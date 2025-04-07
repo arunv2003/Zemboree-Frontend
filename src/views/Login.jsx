@@ -27,10 +27,8 @@ import { email, object, minLength, string, pipe, nonEmpty } from 'valibot'
 import classnames from 'classnames'
 
 // Component Imports
-import { ToastContainer , toast } from 'react-toastify';
-import "react-toastify/dist/ReactToastify.css";
-
-
+import { ToastContainer, toast } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
 
 import Logo from '@components/layout/shared/Logo'
 import CustomTextField from '@core/components/mui/TextField'
@@ -81,8 +79,8 @@ const schema = object({
 
 const Login = ({ mode }) => {
   // States
-  const [isPasswordShown, setIsPasswordShown] = useState(false);
-  const [loading ,setLoading] = useState(false);
+  const [isPasswordShown, setIsPasswordShown] = useState(false)
+  const [loading, setLoading] = useState(false)
   const [errorState, setErrorState] = useState(null)
 
   // Vars
@@ -124,51 +122,48 @@ const Login = ({ mode }) => {
 
   const handleClickShowPassword = () => setIsPasswordShown(show => !show)
 
-
-  const onSubmit = async (data) => {
+  const onSubmit = async data => {
     try {
-      setLoading(true);
-      const res = await AuthService.login(data); // Use the values from Formik
+      setLoading(true)
 
-      sessionStorage.setItem("user_token", res.data.accessToken);
+      const res = await AuthService.login(data)
 
-    // Store token
-     // Redirect after successful login
+      console.log(res, 'response response')
 
-     toast.success(res?.message)
+      sessionStorage.setItem('user_token', res.data.accessToken)
+      toast.success(res?.message || 'Login successful')
+
       setTimeout(() => {
-        router.push('/dashboards/crm');
-
-      }, 1000);
+        router.push('/dashboards/crm')
+      }, 1000)
     } catch (error) {
-      setLoading(true); // Store token
+      // console.error('Login error:', error)
 
-      toast.error(error?.response?.data?.message || "Error Caught" )
+      // Extract error message
+      const errorMsg = error?.response?.data?.message || error?.message || 'Something went wrong. Please try again.'
 
-    }finally{
+      toast.error(errorMsg)
+    } finally {
       setLoading(false)
     }
+  }
 
-  };
+  const [isAuthenticated, setIsAuthenticated] = useState(null)
 
-   const [isAuthenticated, setIsAuthenticated] = useState(null);
+  useEffect(() => {
+    // Check if the authentication cookie exists
+    const token = sessionStorage.getItem('user_token')
 
+    if (token) {
+      setIsAuthenticated(true)
+      router.push('/dashboards/crm')
+    } else {
+      setIsAuthenticated(false)
+      router.push('/login')
 
-    useEffect(() => {
-      // Check if the authentication cookie exists
-      const token = sessionStorage.getItem("user_token");
-
-      if (token) {
-        setIsAuthenticated(true);
-        router.push('/dashboards/crm');
-      } else {
-        setIsAuthenticated(false);
-
-       // Redirect to login page if not authenticated
-      }
-    }, [router ,setIsAuthenticated]);
-
-
+      // Redirect to login page if not authenticated
+    }
+  }, [router, setIsAuthenticated])
 
   return (
     <div className='flex bs-full justify-center'>
@@ -296,8 +291,7 @@ const Login = ({ mode }) => {
           </form>
         </div>
       </div>
-            <ToastContainer position="top-right" autoClose={3000} />
-
+      <ToastContainer position='top-right' autoClose={3000} />
     </div>
   )
 }

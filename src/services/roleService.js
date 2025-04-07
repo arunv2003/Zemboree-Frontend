@@ -1,32 +1,26 @@
-
-import axios from 'axios';
+import axios from 'axios'
 
 const BASE_URL = process.env.NEXT_PUBLIC_URL
 
 const roleService = {
   getRoles: async () => {
-    const token = sessionStorage.getItem("user_token");
+    const token = sessionStorage.getItem('user_token')
 
-   try {
-     const headers = {
-       Authorization: `Bearer ${token}`,
-       'Content-Type': 'application/json',
-     };
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
 
-     // Send the POST request with the request body
-     const response = await axios.get(`${BASE_URL}/role/get-role`, { headers });
+      // Send the POST request with the request body
+      const response = await axios.get(`${BASE_URL}/role/get-role`, { headers })
 
-
-return response.data;
-   } catch (error) {
-     console.error('Error fetching data:', error);
-     throw error;
-   }
- },
-
-
-
-
+      return response.data
+    } catch (error) {
+      console.error('Error fetching data:', error)
+      throw error
+    }
+  }
 }
 
-export default roleService;
+export default roleService

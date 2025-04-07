@@ -62,13 +62,78 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         renderExpandedMenuItemIcon={{ icon: <i className='tabler-circle text-xs' /> }}
         menuSectionStyles={menuSectionStyles(verticalNavOptions, theme)}
       >
+        {/*dashboard side bar */}
+        <MenuItem icon={<i className='tabler-smart-home' />} href={`/${locale}/dashboards/crm`}>
+          {'Dashboard'}
+        </MenuItem>
+        {/*  End Dashboard side bar */}
 
+        {/* Start Listing Sidebar */}
+        {/* <SubMenu label='Listing' icon={<i className='tabler-shopping-cart' />}>
+          <MenuItem href={`/${locale}/apps/listing/all`}>All Listing</MenuItem>
+          <MenuItem href={`/${locale}/apps/listing/add`}>Add Listing</MenuItem>
 
-          <MenuItem
-            icon={<i className='tabler-smart-home' />}
-           href={`/${locale}/dashboards/crm`}>{"Home"}</MenuItem>
+          <SubMenu label='Masters'>
+            <MenuItem href={`/${locale}/apps/listing/masters/location`}>Location</MenuItem>
+            <MenuItem href={`/${locale}/apps/listing/masters/business-category`}>Business Category</MenuItem>
+            <MenuItem href={`/${locale}/apps/listing/masters/nature-of-business`}>Nature Of Business</MenuItem>
+          </SubMenu>
 
+          <MenuItem href={`/${locale}/apps/listing/approval`}>Listing Approval</MenuItem>
+        </SubMenu> */}
 
+        <SubMenu label='Listing' icon={<i className='tabler-shopping-cart' />}>
+          <MenuItem href={`/${locale}/apps/listing/all-listing`}>All Listing</MenuItem>
+          <MenuItem href={`/${locale}/apps/listing/add-listing`}>Add Listing</MenuItem>
+
+          <SubMenu label='Masters'>
+            <MenuItem href={`/${locale}/apps/listing/masters/location`}>Location</MenuItem>
+            <MenuItem href={`/${locale}/apps/listing/masters/business-category`}>Business Category</MenuItem>
+            <MenuItem href={`/${locale}/apps/listing/masters/business-nature`}>Nature Of Business</MenuItem>
+          </SubMenu>
+
+          <MenuItem href={`/${locale}/apps/listing/listing-approval`}>Listing Approval</MenuItem>
+        </SubMenu>
+
+        {/* End Listing Sidebar */}
+
+        {/*  Start Ecommerce side bar */}
+        <SubMenu label={dictionary['navigation'].eCommerce} icon={<i className='tabler-shopping-cart' />}>
+          {/* <MenuItem href={`/${locale}/apps/ecommerce/dashboard`}>{dictionary['navigation'].dashboard}</MenuItem> */}
+          <SubMenu label={dictionary['navigation'].products}>
+            <MenuItem href={`/${locale}/apps/ecommerce/products/list`}>{dictionary['navigation'].list}</MenuItem>
+            <MenuItem href={`/${locale}/apps/ecommerce/products/add`}>{dictionary['navigation'].add}</MenuItem>
+            <MenuItem href={`/${locale}/apps/ecommerce/products/category`}>
+              {dictionary['navigation'].category}
+            </MenuItem>
+          </SubMenu>
+          <SubMenu label={dictionary['navigation'].orders}>
+            <MenuItem href={`/${locale}/apps/ecommerce/orders/list`}>{dictionary['navigation'].list}</MenuItem>
+            <MenuItem
+              href={`/${locale}/apps/ecommerce/orders/details/5434`}
+              exactMatch={false}
+              activeUrl='/apps/ecommerce/orders/details'
+            >
+              {dictionary['navigation'].details}
+            </MenuItem>
+          </SubMenu>
+          <SubMenu label={dictionary['navigation'].customers}>
+            <MenuItem href={`/${locale}/apps/ecommerce/customers/list`}>{dictionary['navigation'].list}</MenuItem>
+            <MenuItem
+              href={`/${locale}/apps/ecommerce/customers/details/879861`}
+              exactMatch={false}
+              activeUrl='/apps/ecommerce/customers/details'
+            >
+              {dictionary['navigation'].details}
+            </MenuItem>
+          </SubMenu>
+          <MenuItem href={`/${locale}/apps/ecommerce/manage-reviews`}>
+            {dictionary['navigation'].manageReviews}
+          </MenuItem>
+          <MenuItem href={`/${locale}/apps/ecommerce/referrals`}>{dictionary['navigation'].referrals}</MenuItem>
+          <MenuItem href={`/${locale}/apps/ecommerce/settings`}>{dictionary['navigation'].settings}</MenuItem>
+        </SubMenu>
+        {/*  End Ecommerce side bar */}
 
         {/* <SubMenu label={dictionary['navigation'].frontPages} icon={<i className='tabler-files' />}>
           <MenuItem href='/front-pages/landing-page' target='_blank'>
@@ -88,56 +153,20 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           </MenuItem>
         </SubMenu> */}
         {/* <MenuSection label={dictionary['navigation'].appsPages}> */}
-          {/* <SubMenu label={dictionary['navigation'].eCommerce} icon={<i className='tabler-shopping-cart' />}>
-            <MenuItem href={`/${locale}/apps/ecommerce/dashboard`}>{dictionary['navigation'].dashboard}</MenuItem>
-            <SubMenu label={dictionary['navigation'].products}>
-              <MenuItem href={`/${locale}/apps/ecommerce/products/list`}>{dictionary['navigation'].list}</MenuItem>
-              <MenuItem href={`/${locale}/apps/ecommerce/products/add`}>{dictionary['navigation'].add}</MenuItem>
-              <MenuItem href={`/${locale}/apps/ecommerce/products/category`}>
-                {dictionary['navigation'].category}
-              </MenuItem>
-            </SubMenu>
-            <SubMenu label={dictionary['navigation'].orders}>
-              <MenuItem href={`/${locale}/apps/ecommerce/orders/list`}>{dictionary['navigation'].list}</MenuItem>
-              <MenuItem
-                href={`/${locale}/apps/ecommerce/orders/details/5434`}
-                exactMatch={false}
-                activeUrl='/apps/ecommerce/orders/details'
-              >
-                {dictionary['navigation'].details}
-              </MenuItem>
-            </SubMenu>
-            <SubMenu label={dictionary['navigation'].customers}>
-              <MenuItem href={`/${locale}/apps/ecommerce/customers/list`}>{dictionary['navigation'].list}</MenuItem>
-              <MenuItem
-                href={`/${locale}/apps/ecommerce/customers/details/879861`}
-                exactMatch={false}
-                activeUrl='/apps/ecommerce/customers/details'
-              >
-                {dictionary['navigation'].details}
-              </MenuItem>
-            </SubMenu>
-            <MenuItem href={`/${locale}/apps/ecommerce/manage-reviews`}>
-              {dictionary['navigation'].manageReviews}
-            </MenuItem>
-            <MenuItem href={`/${locale}/apps/ecommerce/referrals`}>{dictionary['navigation'].referrals}</MenuItem>
-            <MenuItem href={`/${locale}/apps/ecommerce/settings`}>{dictionary['navigation'].settings}</MenuItem>
-          </SubMenu> */}
-          {/* <SubMenu label={dictionary['navigation'].academy} icon={<i className='tabler-school' />}>
+
+        {/* <SubMenu label={dictionary['navigation'].academy} icon={<i className='tabler-school' />}>
             <MenuItem href={`/${locale}/apps/academy/dashboard`}>{dictionary['navigation'].dashboard}</MenuItem>
             <MenuItem href={`/${locale}/apps/academy/my-courses`}>{dictionary['navigation'].myCourses}</MenuItem>
             <MenuItem href={`/${locale}/apps/academy/course-details`}>
               {dictionary['navigation'].courseDetails}
             </MenuItem>
           </SubMenu> */}
-          {/* <SubMenu label={dictionary['navigation'].logistics} icon={<i className='tabler-truck' />}>
+        {/* <SubMenu label={dictionary['navigation'].logistics} icon={<i className='tabler-truck' />}>
             <MenuItem href={`/${locale}/apps/logistics/dashboard`}>{dictionary['navigation'].dashboard}</MenuItem>
             <MenuItem href={`/${locale}/apps/logistics/fleet`}>{dictionary['navigation'].fleet}</MenuItem>
           </SubMenu> */}
 
-
-
-          {/* <SubMenu label={dictionary['navigation'].invoice} icon={<i className='tabler-file-description' />}>
+        {/* <SubMenu label={dictionary['navigation'].invoice} icon={<i className='tabler-file-description' />}>
             <MenuItem href={`/${locale}/apps/invoice/list`}>{dictionary['navigation'].list}</MenuItem>
             <MenuItem
               href={`/${locale}/apps/invoice/preview/4987`}
@@ -155,42 +184,44 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             <MenuItem href={`/${locale}/apps/user/list`}>{dictionary['navigation'].list}</MenuItem>
             <MenuItem href={`/${locale}/apps/user/view`}>{dictionary['navigation'].view}</MenuItem>
           </SubMenu> */}
-          <SubMenu label={"Roles and Admins"} icon={<i className='tabler-lock' />}>
-            <MenuItem href={`/${locale}/apps/roles`}>{dictionary['navigation'].roles}</MenuItem>
-            <MenuItem href={`/${locale}/apps/admins`}>{"Admins"}</MenuItem>
-          </SubMenu>
-          <MenuItem
-            href={`/${locale}/apps/category`}
-            icon={<i className='tabler-layout' />}            exactMatch={false}
-            activeUrl='/apps/category'
-          >
-            {"Category"}
-          </MenuItem>
-          <MenuItem
-            href={`/${locale}/apps/subcategory`}
-            icon={<i className='tabler-layout' />}            exactMatch={false}
-            activeUrl='/apps/subcategory'
-          >
-            {"Sub Category"}
-          </MenuItem>
-          <MenuItem
-            href={`/${locale}/apps/business`}
-            icon={<i className='tabler-mail' />}
-            exactMatch={false}
-            activeUrl='/apps/business'
-          >
-            {"Business"}
-          </MenuItem>
-          <MenuItem href={`/${locale}/apps/chat`} icon={<i className='tabler-message-circle-2' />}>
-            {dictionary['navigation'].chat}
-          </MenuItem>
-          <MenuItem href={`/${locale}/apps/calendar`} icon={<i className='tabler-calendar' />}>
-            {dictionary['navigation'].calendar}
-          </MenuItem>
-          <MenuItem href={`/${locale}/apps/kanban`} icon={<i className='tabler-copy' />}>
-            {dictionary['navigation'].kanban}
-          </MenuItem>
-          {/* <SubMenu label={dictionary['navigation'].pages} icon={<i className='tabler-file' />}>
+        <SubMenu label={'Roles and Admins'} icon={<i className='tabler-lock' />}>
+          <MenuItem href={`/${locale}/apps/roles`}>{dictionary['navigation'].roles}</MenuItem>
+          <MenuItem href={`/${locale}/apps/admins`}>{'Admins'}</MenuItem>
+        </SubMenu>
+        <MenuItem
+          href={`/${locale}/apps/category`}
+          icon={<i className='tabler-layout' />}
+          exactMatch={false}
+          activeUrl='/apps/category'
+        >
+          {'Category'}
+        </MenuItem>
+        <MenuItem
+          href={`/${locale}/apps/subcategory`}
+          icon={<i className='tabler-layout' />}
+          exactMatch={false}
+          activeUrl='/apps/subcategory'
+        >
+          {'Sub Category'}
+        </MenuItem>
+        <MenuItem
+          href={`/${locale}/apps/business`}
+          icon={<i className='tabler-mail' />}
+          exactMatch={false}
+          activeUrl='/apps/business'
+        >
+          {'Business'}
+        </MenuItem>
+        <MenuItem href={`/${locale}/apps/chat`} icon={<i className='tabler-message-circle-2' />}>
+          {dictionary['navigation'].chat}
+        </MenuItem>
+        <MenuItem href={`/${locale}/apps/calendar`} icon={<i className='tabler-calendar' />}>
+          {dictionary['navigation'].calendar}
+        </MenuItem>
+        <MenuItem href={`/${locale}/apps/kanban`} icon={<i className='tabler-copy' />}>
+          {dictionary['navigation'].kanban}
+        </MenuItem>
+        {/* <SubMenu label={dictionary['navigation'].pages} icon={<i className='tabler-file' />}>
             <MenuItem href={`/${locale}/pages/user-profile`}>{dictionary['navigation'].userProfile}</MenuItem>
             <MenuItem href={`/${locale}/pages/account-settings`}>{dictionary['navigation'].accountSettings}</MenuItem>
             <MenuItem href={`/${locale}/pages/faq`}>{dictionary['navigation'].faq}</MenuItem>
@@ -263,7 +294,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               </MenuItem>
             </SubMenu>
           </SubMenu> */}
-          {/* <SubMenu label={dictionary['navigation'].wizardExamples} icon={<i className='tabler-dots' />}>
+        {/* <SubMenu label={dictionary['navigation'].wizardExamples} icon={<i className='tabler-dots' />}>
             <MenuItem href={`/${locale}/pages/wizard-examples/checkout`}>{dictionary['navigation'].checkout}</MenuItem>
             <MenuItem href={`/${locale}/pages/wizard-examples/property-listing`}>
               {dictionary['navigation'].propertyListing}
@@ -275,7 +306,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           <MenuItem href={`/${locale}/pages/dialog-examples`} icon={<i className='tabler-square' />}>
             {dictionary['navigation'].dialogExamples}
           </MenuItem> */}
-          {/* <SubMenu label={dictionary['navigation'].widgetExamples} icon={<i className='tabler-chart-bar' />}>
+        {/* <SubMenu label={dictionary['navigation'].widgetExamples} icon={<i className='tabler-chart-bar' />}>
             <MenuItem href={`/${locale}/pages/widget-examples/basic`}>{dictionary['navigation'].basic}</MenuItem>
             <MenuItem href={`/${locale}/pages/widget-examples/advanced`}>{dictionary['navigation'].advanced}</MenuItem>
             <MenuItem href={`/${locale}/pages/widget-examples/statistics`}>
