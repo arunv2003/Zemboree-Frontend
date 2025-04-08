@@ -65,6 +65,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
   useEffect(() => {
     setValue(initialValue)
   }, [initialValue])
+
   useEffect(() => {
     const timeout = setTimeout(() => {
       onChange(value)
@@ -131,47 +132,105 @@ const ListingApprovalTable = ({ reviewsData }) => {
           </div>
         )
       }),
-      columnHelper.accessor('reviewer', {
-        header: 'Reviewer',
+      columnHelper.accessor('parentId', {
+        header: 'Parent Id',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            <CustomAvatar src={row.original.avatar} size={34} />
+            {/* <CustomAvatar src={row.original.avatar} size={34} />  */}
             <div className='flex flex-col items-start'>
-              <Typography
-                component={Link}
-                href={getLocalizedUrl('/apps/ecommerce/customers/details/879861', locale)}
-                color='primary.main'
-                className='font-medium'
-              >
-                {row.original.reviewer}
-              </Typography>
-              <Typography variant='body2'>{row.original.email}</Typography>
+              <Typography variant='body2'>{'33'}</Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('head', {
-        header: 'Review',
-        sortingFn: (rowA, rowB) => rowA.original.review - rowB.original.review,
+      columnHelper.accessor('businessName', {
+        header: 'Business Name',
         cell: ({ row }) => (
-          <div className='flex flex-col gap-1'>
-            <Rating
-              name='product-review'
-              readOnly
-              value={row.original.review}
-              emptyIcon={<i className='tabler-star-filled' />}
-            />
-            <Typography className='font-medium' color='text.primary'>
-              {row.original.head}
-            </Typography>
-            <Typography variant='body2' className='text-wrap'>
-              {row.original.para}
-            </Typography>
+          <div className='flex items-center gap-4'>
+            <div className='flex flex-col items-start'>
+              <Typography variant='body2'>{'Business Name'}</Typography>
+            </div>
           </div>
         )
       }),
-      columnHelper.accessor('date', {
-        header: 'Date',
+      columnHelper.accessor('emailStatus', {
+        header: 'Email Status',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <Chip
+              label={row.original.status}
+              variant='tonal'
+              color={row.original.status === 'Published' ? 'success' : 'warning'}
+              size='small'
+            />
+          </div>
+        )
+      }),
+      columnHelper.accessor('mobileStatus', {
+        header: 'Mobile Status',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <Chip
+              label={row.original.status}
+              variant='tonal'
+              color={row.original.status === 'Published' ? 'success' : 'warning'}
+              size='small'
+            />
+          </div>
+        )
+      }),
+      columnHelper.accessor('listingHits', {
+        header: 'Listing Hits',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            <div className='flex flex-col items-start'>
+              <Typography variant='body2'>{'100'}</Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('callHits', {
+        header: 'Call Hits',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            <div className='flex flex-col items-start'>
+              <Typography variant='body2'>{'100'}</Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('enqHits', {
+        header: 'Enquiry Hits',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            <div className='flex flex-col items-start'>
+              <Typography variant='body2'>{'100'}</Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('categoryName', {
+        header: 'Category Name',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            <div className='flex flex-col items-start'>
+              <Typography variant='body2'>{'Category Name'}</Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('city', {
+        header: 'City',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            <div className='flex flex-col items-start'>
+              <Typography variant='body2'>{'City'}</Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('Create Date', {
+        header: 'Create Date',
         sortingFn: (rowA, rowB) => {
           const dateA = new Date(rowA.original.date)
           const dateB = new Date(rowB.original.date)
@@ -187,6 +246,16 @@ const ListingApprovalTable = ({ reviewsData }) => {
 
           return <Typography>{date}</Typography>
         }
+      }),
+      columnHelper.accessor('Last Update By', {
+        header: 'updateBy',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            <div className='flex flex-col items-start'>
+              <Typography variant='body2'>{'update by'}</Typography>
+            </div>
+          </div>
+        )
       }),
       columnHelper.accessor('status', {
         header: 'Status',
@@ -278,7 +347,7 @@ const ListingApprovalTable = ({ reviewsData }) => {
           <DebouncedInput
             value={globalFilter ?? ''}
             onChange={value => setGlobalFilter(String(value))}
-            placeholder='Search Product'
+            placeholder='Search List Here'
             className='max-sm:is-full'
           />
           <div className='flex max-sm:flex-col sm:items-center gap-4 max-sm:is-full'>
