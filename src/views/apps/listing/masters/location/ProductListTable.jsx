@@ -48,6 +48,8 @@ import { getLocalizedUrl } from '@/utils/i18n'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
+import AddCountry from '@components/dialogs/add-country'
+import OpenDialogOnElementClick from '@components/dialogs/OpenDialogOnElementClick'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -134,22 +136,16 @@ const ProductListTable = ({ productData }) => {
           />
         )
       },
-      columnHelper.accessor('productName', {
-        header: 'Product',
+      columnHelper.accessor('image', {
+        header: 'Image',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' />
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.productName}
-              </Typography>
-              <Typography variant='body2'>{row.original.productBrand}</Typography>
-            </div>
           </div>
         )
       }),
-      columnHelper.accessor('category', {
-        header: 'Category',
+      columnHelper.accessor('countryCode', {
+        header: 'Country Code',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <CustomAvatar skin='light' color={productCategoryObj[row.original.category].color} size={30}>
@@ -159,22 +155,22 @@ const ProductListTable = ({ productData }) => {
           </div>
         )
       }),
-      columnHelper.accessor('stock', {
-        header: 'Stock',
-        cell: ({ row }) => <Switch defaultChecked={row.original.stock} />,
-        enableSorting: false
-      }),
-      columnHelper.accessor('sku', {
-        header: 'SKU',
-        cell: ({ row }) => <Typography>{row.original.sku}</Typography>
-      }),
-      columnHelper.accessor('price', {
-        header: 'Price',
+      columnHelper.accessor('name', {
+        header: 'Name',
         cell: ({ row }) => <Typography>{row.original.price}</Typography>
       }),
-      columnHelper.accessor('qty', {
-        header: 'QTY',
+      columnHelper.accessor('totalStates', {
+        header: 'Total States',
         cell: ({ row }) => <Typography>{row.original.qty}</Typography>
+      }),
+      columnHelper.accessor('totalCities', {
+        header: 'Total Cities',
+        cell: ({ row }) => <Typography>{row.original.sku}</Typography>,
+        enableSorting: false
+      }),
+      columnHelper.accessor('totalArea', {
+        header: 'Total Area',
+        cell: ({ row }) => <Typography>{row.original.sku}</Typography>
       }),
       columnHelper.accessor('status', {
         header: 'Status',
@@ -191,22 +187,15 @@ const ProductListTable = ({ productData }) => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <IconButton>
-              <i className='tabler-edit text-textSecondary' />
+            <Button color='success' href={getLocalizedUrl('/apps/listing/masters/location/states', locale)}>
+              Add States
+            </Button>
+            <IconButton onClick={() => handleEditCategory(row)}>
+              <i className='tabler-edit' />
             </IconButton>
-            <OptionMenu
-              iconButtonProps={{ size: 'medium' }}
-              iconClassName='text-textSecondary'
-              options={[
-                { text: 'Download', icon: 'tabler-download' },
-                {
-                  text: 'Delete',
-                  icon: 'tabler-trash',
-                  menuItemProps: { onClick: () => setData(data?.filter(product => product.id !== row.original.id)) }
-                },
-                { text: 'Duplicate', icon: 'tabler-copy' }
-              ]}
-            />
+            <IconButton>
+              <i className='tabler-trash text-textSecondary' />
+            </IconButton>
           </div>
         ),
         enableSorting: false
@@ -245,17 +234,22 @@ const ProductListTable = ({ productData }) => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
+  const buttonProps = {
+    variant: 'contained',
+    children: 'Add Country'
+  }
+
   return (
     <>
       <Card>
-        <CardHeader title='Filters' />
-        <TableFilters setData={setFilteredData} productData={data} />
+        {/* <CardHeader title='Filters' /> */}
+        {/* <TableFilters setData={setFilteredData} productData={data} /> */}
         <Divider />
         <div className='flex flex-wrap justify-between gap-4 p-6'>
           <DebouncedInput
             value={globalFilter ?? ''}
             onChange={value => setGlobalFilter(String(value))}
-            placeholder='Search Product'
+            placeholder='Search Country'
             className='max-sm:is-full'
           />
           <div className='flex flex-wrap items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
@@ -277,15 +271,15 @@ const ProductListTable = ({ productData }) => {
             >
               Export
             </Button>
-            <Button
+            {/* <Button
               variant='contained'
-              component={Link}
+              // component={Link}
               className='max-sm:is-full is-auto'
-              href={getLocalizedUrl('/apps/ecommerce/products/add', locale)}
               startIcon={<i className='tabler-plus' />}
             >
-              Add Product
-            </Button>
+              Add Country
+            </Button> */}
+            <OpenDialogOnElementClick element={Button} elementProps={buttonProps} dialog={AddCountry} />
           </div>
         </div>
         <div className='overflow-x-auto'>

@@ -2,26 +2,26 @@
 import Grid from '@mui/material/Grid2'
 
 // Component Imports
-import ProductAddHeader from '@views/apps/ecommerce/products/add/ProductAddHeader'
+import ListAddHeader from '@views/apps/listing/add-listing/ListAddHeader'
+
 import AddListing from '@views/apps/listing/add-listing/AddListing'
-import ProductImage from '@views/apps/ecommerce/products/add/ProductImage'
-import ProductVariants from '@views/apps/ecommerce/products/add/ProductVariants'
-import ProductInventory from '@views/apps/ecommerce/products/add/ProductInventory'
-import ProductPricing from '@views/apps/ecommerce/products/add/ProductPricing'
-import ProductOrganize from '@views/apps/ecommerce/products/add/ProductOrganize'
+
+// import ProductImage from '@views/apps/ecommerce/products/add/ProductImage'
+// import ProductVariants from '@views/apps/ecommerce/products/add/ProductVariants'
+// import ProductInventory from '@views/apps/ecommerce/products/add/ProductInventory'
 
 const eCommerceProductsAdd = () => {
   return (
-    <Grid container spacing={6}>
+    <Grid container spacing={12}>
       <Grid size={{ xs: 12 }}>
-        <ProductAddHeader />
+        <ListAddHeader />
       </Grid>
-      <Grid size={{ xs: 12, md: 8 }}>
-        <Grid container spacing={6}>
+      <Grid size={{ xs: 12 }}>
+        <Grid container spacing={12}>
           <Grid size={{ xs: 12 }}>
             <AddListing />
           </Grid>
-          <Grid size={{ xs: 12 }}>
+          {/* <Grid size={{ xs: 12 }}>
             <ProductImage />
           </Grid>
           <Grid size={{ xs: 12 }}>
@@ -29,17 +29,7 @@ const eCommerceProductsAdd = () => {
           </Grid>
           <Grid size={{ xs: 12 }}>
             <ProductInventory />
-          </Grid>
-        </Grid>
-      </Grid>
-      <Grid size={{ xs: 12, md: 4 }}>
-        <Grid container spacing={6}>
-          <Grid size={{ xs: 12 }}>
-            <ProductPricing />
-          </Grid>
-          <Grid size={{ xs: 12 }}>
-            <ProductOrganize />
-          </Grid>
+          </Grid> */}
         </Grid>
       </Grid>
     </Grid>

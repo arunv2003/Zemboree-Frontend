@@ -3,7 +3,7 @@ import Roles from '@views/apps/roles'
 
 // Data Imports
 import { getUserData } from '@/app/server/actions'
-import Category from '@/views/apps/listing/masters/business-category/ProductCategoryTable'
+import Category from '@/views/apps/listing/masters/business-category/BusinessCategoryTable'
 
 /**
  * ! If you need data using an API call, uncomment the below API code, update the `process.env.API_URL` variable in the
@@ -12,7 +12,7 @@ import Category from '@/views/apps/listing/masters/business-category/ProductCate
  * ! because we've used the server action for getting our static data.
  */
 /* const getUserData = async () => {
-  // Vars
+
   const res = await fetch(`${process.env.API_URL}/apps/user-list`)
 
   if (!res.ok) {

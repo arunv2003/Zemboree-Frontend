@@ -3,6 +3,8 @@
 // React Imports
 import { useEffect, useMemo, useState } from 'react'
 
+import { useParams } from 'next/navigation'
+
 // MUI Imports
 import Card from '@mui/material/Card'
 import Button from '@mui/material/Button'
@@ -11,6 +13,7 @@ import IconButton from '@mui/material/IconButton'
 import TablePagination from '@mui/material/TablePagination'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
+import Chip from '@mui/material/Chip'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -36,6 +39,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
+import { getLocalizedUrl } from '@/utils/i18n'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -57,6 +61,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
   useEffect(() => {
     setValue(initialValue)
   }, [initialValue])
+
   useEffect(() => {
     const timeout = setTimeout(() => {
       onChange(value)
@@ -172,12 +177,20 @@ const categoryData = [
 // Column Definitions
 const columnHelper = createColumnHelper()
 
-const ProductCategoryTable = () => {
+const BusinessCategoryTable = () => {
   // States
   const [addCategoryOpen, setAddCategoryOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
   const [data, setData] = useState(...[categoryData])
   const [globalFilter, setGlobalFilter] = useState('')
+
+  const { lang: locale } = useParams()
+
+  const handleEditCategory = category => {
+    setEditMode(true)
+    setEditCategory(category)
+    setOpenDrawer(true)
+  }
 
   const columns = useMemo(
     () => [
@@ -203,52 +216,88 @@ const ProductCategoryTable = () => {
           />
         )
       },
-      columnHelper.accessor('categoryTitle', {
-        header: 'Categories',
+      columnHelper.accessor('id', {
+        header: 'Id',
+        cell: ({ row }) => (
+          <Typography className='font-medium' color='text.primary'>
+            {'12'}
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('categoryName', {
+        header: 'Category Name',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
-            <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' />
+            {/* <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' /> */}
             <div className='flex flex-col items-start'>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.categoryTitle}
               </Typography>
-              <Typography variant='body2'>{row.original.description}</Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('totalProduct', {
-        header: 'Total Products',
-        cell: ({ row }) => <Typography>{row.original.totalProduct.toLocaleString()}</Typography>
-      }),
-      columnHelper.accessor('totalEarning', {
-        header: 'Total Earning',
+      columnHelper.accessor('icon', {
+        header: 'Icon',
         cell: ({ row }) => (
           <Typography>
-            {row.original.totalEarning.toLocaleString('en-IN', { style: 'currency', currency: 'USD' })}
+            <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' />
           </Typography>
+        )
+      }),
+      columnHelper.accessor('thumbnail', {
+        header: 'Thumbnail',
+        cell: ({ row }) => (
+          <Typography>
+            <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' />
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('banner', {
+        header: 'Banner',
+        cell: ({ row }) => (
+          <Typography>
+            <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' />
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('webBanner', {
+        header: 'Web Banner',
+        cell: ({ row }) => (
+          <Typography>
+            <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' />
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('totalListing', {
+        header: 'Total Listing',
+        cell: ({ row }) => <Typography>{'22'}</Typography>
+      }),
+      columnHelper.accessor('status', {
+        header: 'Status',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <Chip label={'Active'} variant='tonal' color={'Active' === 'Active' ? 'success' : 'warning'} size='small' />
+          </div>
         )
       }),
       columnHelper.accessor('actions', {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <IconButton>
-              <i className='tabler-edit text-textSecondary' />
+            <Button
+              variant='contained'
+              className='max-sm:is-full'
+              href={getLocalizedUrl('/apps/listing/masters/view-subcategory', locale)}
+            >
+              View Sub Category
+            </Button>
+            <IconButton onClick={() => handleEditCategory(row)}>
+              <i className='tabler-edit' />
             </IconButton>
-            <OptionMenu
-              iconButtonProps={{ size: 'medium' }}
-              iconClassName='text-textSecondary'
-              options={[
-                { text: 'Download', icon: 'tabler-download' },
-                {
-                  text: 'Delete',
-                  icon: 'tabler-trash',
-                  menuItemProps: { onClick: () => setData(data.filter(category => category.id !== row.original.id)) }
-                },
-                { text: 'Duplicate', icon: 'tabler-copy' }
-              ]}
-            />
+            <IconButton>
+              <i className='tabler-trash text-textSecondary' />
+            </IconButton>
           </div>
         ),
         enableSorting: false
@@ -311,7 +360,7 @@ const ProductCategoryTable = () => {
             <Button
               variant='contained'
               className='max-sm:is-full'
-              onClick={() => setAddCategoryOpen(!addCategoryOpen)}
+              href={getLocalizedUrl('/apps/listing/masters/add-category', locale)}
               startIcon={<i className='tabler-plus' />}
             >
               Add Category
@@ -383,6 +432,7 @@ const ProductCategoryTable = () => {
           }}
         />
       </Card>
+
       <AddCategoryDrawer
         open={addCategoryOpen}
         categoryData={data}
@@ -393,4 +443,4 @@ const ProductCategoryTable = () => {
   )
 }
 
-export default ProductCategoryTable
+export default BusinessCategoryTable
