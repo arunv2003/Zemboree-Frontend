@@ -62,39 +62,39 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         renderExpandedMenuItemIcon={{ icon: <i className='tabler-circle text-xs' /> }}
         menuSectionStyles={menuSectionStyles(verticalNavOptions, theme)}
       >
-        {/*dashboard side bar */}
+        {/* Start Dashboard side bar */}
         <MenuItem icon={<i className='tabler-smart-home' />} href={`/${locale}/dashboards/crm`}>
           {'Dashboard'}
         </MenuItem>
         {/*  End Dashboard side bar */}
 
         {/* Start Listing Sidebar */}
-        {/* <SubMenu label='Listing' icon={<i className='tabler-shopping-cart' />}>
-          <MenuItem href={`/${locale}/apps/listing/all`}>All Listing</MenuItem>
-          <MenuItem href={`/${locale}/apps/listing/add`}>Add Listing</MenuItem>
-
-          <SubMenu label='Masters'>
-            <MenuItem href={`/${locale}/apps/listing/masters/location`}>Location</MenuItem>
-            <MenuItem href={`/${locale}/apps/listing/masters/business-category`}>Business Category</MenuItem>
-            <MenuItem href={`/${locale}/apps/listing/masters/nature-of-business`}>Nature Of Business</MenuItem>
-          </SubMenu>
-
-          <MenuItem href={`/${locale}/apps/listing/approval`}>Listing Approval</MenuItem>
-        </SubMenu> */}
-
         <SubMenu label='Listing' icon={<i className='tabler-shopping-cart' />}>
           <MenuItem href={`/${locale}/apps/listing/all-listing`}>All Listing</MenuItem>
           <MenuItem href={`/${locale}/apps/listing/add-listing`}>Add Listing</MenuItem>
 
           <SubMenu label='Masters'>
-            <MenuItem href={`/${locale}/apps/listing/masters/location`}>Location</MenuItem>
-            <MenuItem href={`/${locale}/apps/listing/masters/business-category`}>Business Category</MenuItem>
+            <SubMenu label='Location'>
+              <MenuItem href={`/${locale}/apps/listing/masters/location`}>Country List</MenuItem>
+              <MenuItem href={`/${locale}/apps/listing/masters/location/states`}>State List</MenuItem>
+              <MenuItem href={`/${locale}/apps/listing/masters/location/cities`}>City List</MenuItem>
+              <MenuItem href={`/${locale}/apps/listing/masters/location/areas`}>Area List</MenuItem>
+            </SubMenu>
+
+            <SubMenu label='Business Category'>
+              <MenuItem href={`/${locale}/apps/listing/masters/view-category`}>Category List</MenuItem>
+              <MenuItem href={`/${locale}/apps/listing/masters/view-subcategory`}>Sub Category List</MenuItem>
+            </SubMenu>
             <MenuItem href={`/${locale}/apps/listing/masters/business-nature`}>Nature Of Business</MenuItem>
+            <MenuItem href={`/${locale}/apps/listing/masters/business-legal`}>Business Legal Status</MenuItem>
+            <MenuItem href={`/${locale}/apps/listing/masters/document-kyc`}>KYC Document Type</MenuItem>
+            <MenuItem href={`/${locale}/apps/listing/masters/number-of-employee`}>Number Of Employee</MenuItem>
+            <MenuItem href={`/${locale}/apps/listing/masters/banker-name`}>Banker Name</MenuItem>
+            <MenuItem href={`/${locale}/apps/listing/masters/gst-turnover`}>Business GST Turnover</MenuItem>
           </SubMenu>
 
           <MenuItem href={`/${locale}/apps/listing/listing-approval`}>Listing Approval</MenuItem>
         </SubMenu>
-
         {/* End Listing Sidebar */}
 
         {/*  Start Ecommerce side bar */}
@@ -316,10 +316,8 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             <MenuItem href={`/${locale}/pages/widget-examples/actions`}>{dictionary['navigation'].actions}</MenuItem>
           </SubMenu> */}
         {/* </MenuSection> */}
-        {/* <MenuSection label={dictionary['navigation'].formsAndTables}>
-          <MenuItem href={`/${locale}/forms/form-layouts`}
-
-           icon={<i className='tabler-layout' />}>
+        <MenuSection label={dictionary['navigation'].formsAndTables}>
+          <MenuItem href={`/${locale}/forms/form-layouts`} icon={<i className='tabler-layout' />}>
             {dictionary['navigation'].formLayouts}
           </MenuItem>
           <MenuItem href={`/${locale}/forms/form-validation`} icon={<i className='tabler-checkup-list' />}>
@@ -413,7 +411,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             </SubMenu>
             <MenuItem disabled>{dictionary['navigation'].disabledMenu}</MenuItem>
           </SubMenu>
-        </MenuSection> */}
+        </MenuSection>
       </Menu>
       {/* <Menu
           popoutMenuOffset={{ mainAxis: 23 }}

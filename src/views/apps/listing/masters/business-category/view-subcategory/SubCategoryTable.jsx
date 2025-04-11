@@ -285,13 +285,16 @@ const SubCategoryTable = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <Button
+            {/* <Button
               variant='contained'
               className='max-sm:is-full'
               href={getLocalizedUrl('/apps/listing/masters/view-category', locale)}
             >
               View Sub Category
-            </Button>
+            </Button> */}
+            <IconButton onClick={() => handleEditCategory(row)}>
+              <i className='tabler-eye' />
+            </IconButton>
             <IconButton onClick={() => handleEditCategory(row)}>
               <i className='tabler-edit' />
             </IconButton>

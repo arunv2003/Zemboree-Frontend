@@ -8,6 +8,7 @@ import CardHeader from '@mui/material/CardHeader'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
+import TextField from '@mui/material/TextField'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -23,6 +24,8 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Style Imports
 import '@/libs/styles/tiptapEditor.css'
+
+// import CategoryImage from '../add-subcategory/subCategoryImage'
 
 const EditorToolbar = ({ editor }) => {
   if (!editor) {
@@ -145,15 +148,59 @@ const ProductInformation = () => {
             <CustomTextField fullWidth label='Description' placeholder='Enter Description' />
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
-            <CustomTextField select fullWidth label='STATUS' defaultValue='ACTIVE'>
+            <CustomTextField select fullWidth label='Status' defaultValue='INACTIVE'>
               <MenuItem value='ACTIVE'>Active</MenuItem>
               <MenuItem value='INACTIVE'>InActive</MenuItem>
             </CustomTextField>
           </Grid>
         </Grid>
-        <div className='flex items-end gap-4'>
-          <Button variant='contained'>Add Category</Button>
-        </div>
+        <Grid container spacing={6} className='mbe-6'>
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <TextField
+              fullWidth
+              type='file'
+              label='Icon Image'
+              InputLabelProps={{ shrink: true }}
+              inputProps={{ accept: 'image/*' }}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <TextField
+              fullWidth
+              type='file'
+              label='Thumbnail Image'
+              InputLabelProps={{ shrink: true }}
+              inputProps={{ accept: 'image/*' }}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <TextField
+              fullWidth
+              type='file'
+              label='Banner Image Web'
+              InputLabelProps={{ shrink: true }}
+              inputProps={{ accept: 'image/*' }}
+            />
+          </Grid>
+        </Grid>
+        <Grid container spacing={6} className='mbe-6'>
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <TextField
+              fullWidth
+              type='file'
+              label='Banner Image Application'
+              InputLabelProps={{ shrink: true }}
+              inputProps={{ accept: 'image/*' }}
+            />
+          </Grid>
+        </Grid>
+        <Grid container spacing={6} className='mbe-6'>
+          <Grid size={{ xs: 12, md: 3 }}>
+            <div className='flex items-end gap-4'>
+              <Button variant='contained'>Add Category</Button>
+            </div>
+          </Grid>
+        </Grid>
       </CardContent>
     </Card>
   )

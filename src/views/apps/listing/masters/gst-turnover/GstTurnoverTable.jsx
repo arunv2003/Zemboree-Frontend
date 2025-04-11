@@ -3,8 +3,6 @@
 // React Imports
 import { useEffect, useMemo, useState } from 'react'
 
-import { useParams } from 'next/navigation'
-
 // MUI Imports
 import Card from '@mui/material/Card'
 import Button from '@mui/material/Button'
@@ -13,7 +11,6 @@ import IconButton from '@mui/material/IconButton'
 import TablePagination from '@mui/material/TablePagination'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
-import Chip from '@mui/material/Chip'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -32,14 +29,17 @@ import {
 } from '@tanstack/react-table'
 
 // Component Imports
-import AddCategoryDrawer from './AddCategoryDrawer'
+import { Chip } from '@mui/material'
+
+import AddGstTurnover from '@components/dialogs/add-gstTurnover'
+
 import OptionMenu from '@core/components/option-menu'
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
-import { getLocalizedUrl } from '@/utils/i18n'
+import OpenDialogOnElementClick from '@components/dialogs/OpenDialogOnElementClick'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -61,7 +61,6 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
   useEffect(() => {
     setValue(initialValue)
   }, [initialValue])
-
   useEffect(() => {
     const timeout = setTimeout(() => {
       onChange(value)
@@ -177,20 +176,17 @@ const categoryData = [
 // Column Definitions
 const columnHelper = createColumnHelper()
 
-const BusinessCategoryTable = () => {
+const buttonProps = {
+  variant: 'contained',
+  children: 'Add GST Turnover'
+}
+
+const GstTurnoverTable = () => {
   // States
   const [addCategoryOpen, setAddCategoryOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
   const [data, setData] = useState(...[categoryData])
   const [globalFilter, setGlobalFilter] = useState('')
-
-  const { lang: locale } = useParams()
-
-  const handleEditCategory = category => {
-    setEditMode(true)
-    setEditCategory(category)
-    setOpenDrawer(true)
-  }
 
   const columns = useMemo(
     () => [
@@ -219,16 +215,19 @@ const BusinessCategoryTable = () => {
       columnHelper.accessor('id', {
         header: 'Id',
         cell: ({ row }) => (
-          <Typography className='font-medium' color='text.primary'>
-            {'12'}
-          </Typography>
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col items-start'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.id}
+              </Typography>
+            </div>
+          </div>
         )
       }),
-      columnHelper.accessor('categoryName', {
-        header: 'Category Name',
+      columnHelper.accessor('name', {
+        header: 'GST Turnover',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
-            {/* <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' /> */}
             <div className='flex flex-col items-start'>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.categoryTitle}
@@ -236,42 +235,6 @@ const BusinessCategoryTable = () => {
             </div>
           </div>
         )
-      }),
-      columnHelper.accessor('icon', {
-        header: 'Icon',
-        cell: ({ row }) => (
-          <Typography>
-            <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' />
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('thumbnail', {
-        header: 'Thumbnail',
-        cell: ({ row }) => (
-          <Typography>
-            <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' />
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('banner', {
-        header: 'Banner',
-        cell: ({ row }) => (
-          <Typography>
-            <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' />
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('webBanner', {
-        header: 'Web Banner',
-        cell: ({ row }) => (
-          <Typography>
-            <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' />
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('totalListing', {
-        header: 'Total Listing',
-        cell: ({ row }) => <Typography>{'22'}</Typography>
       }),
       columnHelper.accessor('status', {
         header: 'Status',
@@ -285,15 +248,8 @@ const BusinessCategoryTable = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <Button
-              variant='contained'
-              className='max-sm:is-full'
-              href={getLocalizedUrl('/apps/listing/masters/view-subcategory', locale)}
-            >
-              View Sub Category
-            </Button>
-            <IconButton onClick={() => handleEditCategory(row)}>
-              <i className='tabler-edit' />
+            <IconButton>
+              <i className='tabler-edit text-textSecondary' />
             </IconButton>
             <IconButton>
               <i className='tabler-trash text-textSecondary' />
@@ -357,14 +313,15 @@ const BusinessCategoryTable = () => {
               <MenuItem value='15'>15</MenuItem>
               <MenuItem value='25'>25</MenuItem>
             </CustomTextField>
-            <Button
+            {/* <Button
               variant='contained'
               className='max-sm:is-full'
-              href={getLocalizedUrl('/apps/listing/masters/add-category', locale)}
+              onClick={() => setAddCategoryOpen(!addCategoryOpen)}
               startIcon={<i className='tabler-plus' />}
             >
-              Add Category
-            </Button>
+              Add Business Nature
+            </Button> */}
+            <OpenDialogOnElementClick element={Button} elementProps={buttonProps} dialog={AddGstTurnover} />
           </div>
         </div>
         <div className='overflow-x-auto'>
@@ -432,15 +389,14 @@ const BusinessCategoryTable = () => {
           }}
         />
       </Card>
-
-      <AddCategoryDrawer
+      {/* <AddBusinessDrawer
         open={addCategoryOpen}
         categoryData={data}
         setData={setData}
         handleClose={() => setAddCategoryOpen(!addCategoryOpen)}
-      />
+      /> */}
     </>
   )
 }
 
-export default BusinessCategoryTable
+export default GstTurnoverTable

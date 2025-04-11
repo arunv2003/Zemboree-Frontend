@@ -7,7 +7,7 @@ const ListAddHeader = () => {
     <div className='flex flex-wrap sm:items-center justify-between max-sm:flex-col gap-2'>
       <div>
         <Typography variant='h4' className='mbe-1'>
-          Add New Category
+          Add Sub Category
         </Typography>
       </div>
     </div>

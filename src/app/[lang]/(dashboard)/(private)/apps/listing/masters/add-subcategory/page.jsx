@@ -17,18 +17,6 @@ const listingAddSubCategory = () => {
           <Grid size={{ xs: 12 }}>
             <AddSubCategory />
           </Grid>
-          <Grid size={{ xs: 12, md: 3 }}>
-            <SubCategoryImage />
-          </Grid>
-          <Grid size={{ xs: 12, md: 3 }}>
-            <SubCategoryImage />
-          </Grid>
-          <Grid size={{ xs: 12, md: 3 }}>
-            <SubCategoryImage />
-          </Grid>
-          <Grid size={{ xs: 12, md: 3 }}>
-            <SubCategoryImage />
-          </Grid>
         </Grid>
       </Grid>
     </Grid>

@@ -8,6 +8,7 @@ import CardHeader from '@mui/material/CardHeader'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
+import { TextField } from '@mui/material'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -135,24 +136,11 @@ const ProductInformation = () => {
 
   return (
     <Card>
-      <CardHeader title='Category Information' />
+      <CardHeader title='Sub Category Information' />
       <CardContent>
         <Grid container spacing={6} className='mbe-6'>
-          <Grid size={{ xs: 12, md: 4 }}>
-            <CustomTextField fullWidth label='Category Name' placeholder='Enter Category Name' />
-          </Grid>
-          <Grid size={{ xs: 12, md: 4 }}>
-            <CustomTextField fullWidth label='Description' placeholder='Enter Description' />
-          </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
-            <CustomTextField
-              select
-              fullWidth
-              label='Category'
-              value={'category 2'}
-
-              // onChange={e => setFormData({ ...formData, country: e.target.value })}
-            >
+            <CustomTextField select fullWidth label='Select Category' value={'category 2'}>
               <MenuItem value=''>Select Category</MenuItem>
               <MenuItem value='category1'>category 1</MenuItem>
               <MenuItem value='category2'>category 2</MenuItem>
@@ -160,16 +148,64 @@ const ProductInformation = () => {
               <MenuItem value='category4'>category 4</MenuItem>
             </CustomTextField>
           </Grid>
+          <Grid size={{ xs: 12, md: 4 }}>
+            <CustomTextField fullWidth label='Sub Category Name' placeholder='Enter Sub Category Name' />
+          </Grid>
+          <Grid size={{ xs: 12, md: 4 }}>
+            <CustomTextField fullWidth label='Description' placeholder='Enter Description' />
+          </Grid>
+        </Grid>
+        <Grid container spacing={6} className='mbe-6'>
           <Grid size={{ xs: 12, sm: 4 }}>
-            <CustomTextField select fullWidth label='STATUS' defaultValue='ACTIVE'>
+            <TextField
+              fullWidth
+              type='file'
+              label='Icon Image'
+              InputLabelProps={{ shrink: true }}
+              inputProps={{ accept: 'image/*' }}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <TextField
+              fullWidth
+              type='file'
+              label='Thumbnail Image'
+              InputLabelProps={{ shrink: true }}
+              inputProps={{ accept: 'image/*' }}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <TextField
+              fullWidth
+              type='file'
+              label='Banner Image For Web'
+              InputLabelProps={{ shrink: true }}
+              inputProps={{ accept: 'image/*' }}
+            />
+          </Grid>
+        </Grid>
+        <Grid container spacing={6} className='mbe-6'>
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <TextField
+              fullWidth
+              type='file'
+              label='Banner Image For Application'
+              InputLabelProps={{ shrink: true }}
+              inputProps={{ accept: 'image/*' }}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <CustomTextField select fullWidth label='Status' defaultValue='INACTIVE'>
               <MenuItem value='ACTIVE'>Active</MenuItem>
               <MenuItem value='INACTIVE'>InActive</MenuItem>
             </CustomTextField>
           </Grid>
         </Grid>
-        <div className='flex items-end gap-4'>
-          <Button variant='contained'>Add Category</Button>
-        </div>
+        <Grid container spacing={6} className='mbe-6'>
+          <div className='flex items-end gap-4'>
+            <Button variant='contained'>Add Sub Category</Button>
+          </div>
+        </Grid>
       </CardContent>
     </Card>
   )

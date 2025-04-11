@@ -29,13 +29,17 @@ import {
 } from '@tanstack/react-table'
 
 // Component Imports
-import AddBusinessDrawer from './AddBusinessDrawer'
+import { Chip } from '@mui/material'
+
+import AddNumberOfEmployee from '@components/dialogs/add-numberEmployee'
+
 import OptionMenu from '@core/components/option-menu'
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
+import OpenDialogOnElementClick from '@components/dialogs/OpenDialogOnElementClick'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -172,7 +176,12 @@ const categoryData = [
 // Column Definitions
 const columnHelper = createColumnHelper()
 
-const BusinessNatureTable = () => {
+const buttonProps = {
+  variant: 'contained',
+  children: 'Add Number Of Employee'
+}
+
+const NumerOfEmployeeTable = () => {
   // States
   const [addCategoryOpen, setAddCategoryOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
@@ -203,30 +212,36 @@ const BusinessNatureTable = () => {
           />
         )
       },
-      columnHelper.accessor('categoryTitle', {
-        header: 'Categories',
+      columnHelper.accessor('id', {
+        header: 'Id',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
-            <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' />
             <div className='flex flex-col items-start'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.categoryTitle}
+                {row.original.id}
               </Typography>
-              <Typography variant='body2'>{row.original.description}</Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('totalProduct', {
-        header: 'Total Products',
-        cell: ({ row }) => <Typography>{row.original.totalProduct.toLocaleString()}</Typography>
-      }),
-      columnHelper.accessor('totalEarning', {
-        header: 'Total Earning',
+      columnHelper.accessor('name', {
+        header: 'Number Of Employee',
         cell: ({ row }) => (
-          <Typography>
-            {row.original.totalEarning.toLocaleString('en-IN', { style: 'currency', currency: 'USD' })}
-          </Typography>
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col items-start'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.categoryTitle}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('status', {
+        header: 'Status',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <Chip label={'Active'} variant='tonal' color={'Active' === 'Active' ? 'success' : 'warning'} size='small' />
+          </div>
         )
       }),
       columnHelper.accessor('actions', {
@@ -236,19 +251,9 @@ const BusinessNatureTable = () => {
             <IconButton>
               <i className='tabler-edit text-textSecondary' />
             </IconButton>
-            <OptionMenu
-              iconButtonProps={{ size: 'medium' }}
-              iconClassName='text-textSecondary'
-              options={[
-                { text: 'Download', icon: 'tabler-download' },
-                {
-                  text: 'Delete',
-                  icon: 'tabler-trash',
-                  menuItemProps: { onClick: () => setData(data.filter(category => category.id !== row.original.id)) }
-                },
-                { text: 'Duplicate', icon: 'tabler-copy' }
-              ]}
-            />
+            <IconButton>
+              <i className='tabler-trash text-textSecondary' />
+            </IconButton>
           </div>
         ),
         enableSorting: false
@@ -308,14 +313,7 @@ const BusinessNatureTable = () => {
               <MenuItem value='15'>15</MenuItem>
               <MenuItem value='25'>25</MenuItem>
             </CustomTextField>
-            <Button
-              variant='contained'
-              className='max-sm:is-full'
-              onClick={() => setAddCategoryOpen(!addCategoryOpen)}
-              startIcon={<i className='tabler-plus' />}
-            >
-              Add Category
-            </Button>
+            <OpenDialogOnElementClick element={Button} elementProps={buttonProps} dialog={AddNumberOfEmployee} />
           </div>
         </div>
         <div className='overflow-x-auto'>
@@ -383,14 +381,14 @@ const BusinessNatureTable = () => {
           }}
         />
       </Card>
-      <AddBusinessDrawer
+      {/* <AddBusinessDrawer
         open={addCategoryOpen}
         categoryData={data}
         setData={setData}
         handleClose={() => setAddCategoryOpen(!addCategoryOpen)}
-      />
+      /> */}
     </>
   )
 }
 
-export default BusinessNatureTable
+export default NumerOfEmployeeTable
