@@ -165,6 +165,9 @@ const AreasListTable = ({ productData }) => {
         cell: ({ row }) => (
           <div className='flex items-center'>
             <IconButton onClick={() => handleEditCategory(row)}>
+              <i className='tabler-eye' />
+            </IconButton>
+            <IconButton onClick={() => handleEditCategory(row)}>
               <i className='tabler-edit' />
             </IconButton>
             <IconButton>

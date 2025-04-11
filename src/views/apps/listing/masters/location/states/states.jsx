@@ -172,9 +172,12 @@ const StateListTable = ({ productData }) => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <Button color='success' href={getLocalizedUrl('/apps/listing/masters/location/cities', locale)}>
+            {/* <Button color='success' href={getLocalizedUrl('/apps/listing/masters/location/cities', locale)}>
               Add Cities
-            </Button>
+            </Button> */}
+            <IconButton onClick={() => handleEditCategory(row)}>
+              <i className='tabler-eye' />
+            </IconButton>
             <IconButton onClick={() => handleEditCategory(row)}>
               <i className='tabler-edit' />
             </IconButton>
