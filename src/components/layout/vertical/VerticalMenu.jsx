@@ -184,6 +184,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             <MenuItem href={`/${locale}/apps/user/list`}>{dictionary['navigation'].list}</MenuItem>
             <MenuItem href={`/${locale}/apps/user/view`}>{dictionary['navigation'].view}</MenuItem>
           </SubMenu> */}
+
         <SubMenu label={'Roles and Admins'} icon={<i className='tabler-lock' />}>
           <MenuItem href={`/${locale}/apps/roles`}>{dictionary['navigation'].roles}</MenuItem>
           <MenuItem href={`/${locale}/apps/admins`}>{'Admins'}</MenuItem>
@@ -221,6 +222,20 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         <MenuItem href={`/${locale}/apps/kanban`} icon={<i className='tabler-copy' />}>
           {dictionary['navigation'].kanban}
         </MenuItem>
+
+        <SubMenu label={'User'} icon={<i className='tabler-user' />}>
+          <MenuItem href={`/${locale}/apps/coustomers/createUser`}>{'Create User'}</MenuItem>
+          <MenuItem href={`/${locale}/apps/coustomers/alluser`}>{'All User'}</MenuItem>
+          <MenuItem href={`/${locale}/apps/coustomers/userdetail`}>{'User Detail'}</MenuItem>
+          <SubMenu label={'Masters'}>
+            <MenuItem href={`/${locale}/apps/coustomers/Master/userInterests`}>{'User Interest'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/coustomers/Master/userGender`}>{'User Gender'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/coustomers/Master/occupation`}>{'User Occupation'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/coustomers/Master/marritalStatus`}>{'Marrital Status'}</MenuItem>
+          </SubMenu>
+        </SubMenu>
+
+
         {/* <SubMenu label={dictionary['navigation'].pages} icon={<i className='tabler-file' />}>
             <MenuItem href={`/${locale}/pages/user-profile`}>{dictionary['navigation'].userProfile}</MenuItem>
             <MenuItem href={`/${locale}/pages/account-settings`}>{dictionary['navigation'].accountSettings}</MenuItem>
@@ -413,7 +428,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             </SubMenu>
             <MenuItem disabled>{dictionary['navigation'].disabledMenu}</MenuItem>
           </SubMenu>
-        </MenuSection> */}
+        </MenuSection>
       </Menu>
       {/* <Menu
           popoutMenuOffset={{ mainAxis: 23 }}
@@ -423,7 +438,8 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           menuSectionStyles={menuSectionStyles(verticalNavOptions, theme)}
         >
           <GenerateVerticalMenu menuData={menuData(dictionary)} />
-        </Menu> */}
+          */}
+      </Menu>
     </ScrollWrapper>
   )
 }
