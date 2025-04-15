@@ -14,6 +14,7 @@ import {
   Button,
   Box,
   Typography,
+  CardHeader,
 } from '@mui/material'
 
 const BlogTable = () => {
@@ -52,7 +53,7 @@ const BlogTable = () => {
     <>
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
         <Typography variant="h4" component="h1">
-          Blog List
+          <CardHeader title="Blog List" />
         </Typography>
         {/* <Button variant="contained" color="primary" onClick={handleNewBlog}>
           + New Blog

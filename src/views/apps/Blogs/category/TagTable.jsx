@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import {
   Container, TextField, Button, Table, TableBody, TableCell,
-  TableContainer, TableHead, TableRow, Paper, Switch, Box
+  TableContainer, TableHead, TableRow, Paper, Switch, Box,
+  CardHeader
 } from '@mui/material';
 
 
@@ -41,7 +42,8 @@ const BlogTagsPage = () => {
 
   return (
     <Container maxWidth="md" sx={{ mt: 4 }}>
-      <h2>Blog Tag</h2>
+      
+      <CardHeader title="Tag Blog" />
 
       {/* Form */}
       <Box display="flex" gap={2} mb={2}>
