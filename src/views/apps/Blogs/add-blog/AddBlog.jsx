@@ -26,7 +26,9 @@ import CustomTextField from '@core/components/mui/TextField'
 import '@/libs/styles/tiptapEditor.css'
 
 const EditorToolbar = ({ editor }) => {
-  if (!editor) return null
+  if (!editor) {
+    return null
+  }
 
   return (
     <div className='flex flex-wrap gap-x-3 gap-y-1 pbs-6 pbe-4 pli-6'>
@@ -36,7 +38,7 @@ const EditorToolbar = ({ editor }) => {
 }
 
 // ProductInformation
-const ProductInformation = () => {
+const AddBlog = () => {
   const [category, setCategory] = useState('')
   const [tag, setTag] = useState('')
   const [productKeywords, setProductKeywords] = useState([])
@@ -239,4 +241,4 @@ const ProductInformation = () => {
   )
 }
 
-export default ProductInformation
+export default AddBlog
