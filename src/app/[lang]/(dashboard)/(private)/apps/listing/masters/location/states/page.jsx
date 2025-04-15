@@ -1,34 +1,33 @@
-// MUI Imports
+'use client'
+
+import { useEffect, useState } from 'react'
 import Grid from '@mui/material/Grid2'
-
-// Component Imports
 import StateListTable from '@views/apps/listing/masters/location/states/states'
-import ProductCard from '@views/apps/listing/masters/location/ProductCard'
 
-// Data Imports
-import { getEcommerceData } from '@/app/server/actions'
+// Service import
+import stateService from '@/services/location/state.services'
 
-/* const getEcommerceData = async () => {
-  // Vars
-  const res = await fetch(`${process.env.API_URL}/apps/ecommerce`)
+const statesList = () => {
+  const [states, setStates] = useState([])
 
-  if (!res.ok) {
-    throw new Error('Failed to fetch ecommerce data')
-  }
+  useEffect(() => {
+    const fetchStates = async () => {
+      try {
+        const response = await stateService.getStates()
+        console.log(response, '🎯 state data')
+        setStates(response?.data || [])
+      } catch (error) {
+        console.error('Error fetching countries:', error)
+      }
+    }
 
-  return res.json()
-} */
-const statesList = async () => {
-  // Vars
-  const data = await getEcommerceData()
+    fetchStates()
+  }, [])
 
   return (
     <Grid container spacing={6}>
-      {/* <Grid size={{ xs: 12 }}>
-        <ProductCard />
-      </Grid> */}
       <Grid size={{ xs: 12 }}>
-        <StateListTable productData={data?.products} />
+        <StateListTable productData={states} />
       </Grid>
     </Grid>
   )

@@ -17,39 +17,62 @@ import Switch from '@mui/material/Switch'
 import { FormControlLabel } from '@mui/material'
 import InputAdornment from '@mui/material/InputAdornment'
 import IconButton from '@mui/material/IconButton'
+import { toast } from 'react-toastify'
+
+// IMPORT APIS
+import countryService from '@/services/location/country.services'
 
 // Component Imports
 import DialogCloseButton from '../DialogCloseButton'
 import CustomTextField from '@core/components/mui/TextField'
 
 const initialData = {
-  countryCode: '91',
-  countryName: 'India',
-  totalStates: '34',
-  totalCities: '23',
-  totalArea: '12',
-  status: 'active'
+  countryCode: '',
+  name: '',
+  status: '',
+  image: ''
 }
 
-const status = ['Status', 'Active', 'Inactive']
+const status = ['STATUS', 'ACTIVE', 'INACTIVE']
 
 const AddCountryInfo = ({ open, setOpen, data }) => {
-  // States
   const [userData, setUserData] = useState(data || initialData)
   const [fileName, setFileName] = useState('')
-
+  const [file, setFile] = useState(null)
   const fileInputRef = useRef(null)
 
   const handleClose = () => {
     setOpen(false)
     setUserData(data || initialData)
+    setFileName('')
+    setFile(null)
   }
 
   const handleFileUpload = event => {
-    const { files } = event.target
+    const selectedFile = event.target.files?.[0]
+    if (selectedFile) {
+      setFileName(selectedFile.name)
+      setFile(selectedFile)
+    }
+  }
 
-    if (files && files.length !== 0) {
-      setFileName(files[0].name)
+  const handleSubmit = async e => {
+    e.preventDefault()
+
+    const formData = new FormData()
+    formData.append('countryCode', userData.countryCode)
+    formData.append('name', userData.name)
+    formData.append('status', userData.status.toUpperCase())
+    if (file) formData.append('image', file)
+    // formData.append('createdBy', req.user._id) // Replace with dynamic ID if needed
+
+    try {
+      const data = await countryService.addCountry(formData)
+      console.log(data, 'response data')
+      toast.success('Country added successfully!')
+      handleClose()
+    } catch (err) {
+      toast.error('Failed to add country.')
     }
   }
 
@@ -69,7 +92,7 @@ const AddCountryInfo = ({ open, setOpen, data }) => {
       <DialogTitle variant='h4' className='flex gap-2 flex-col text-center sm:pbs-6 sm:pbe-6 sm:pli-16'>
         Add Country Information
       </DialogTitle>
-      <form onSubmit={e => e.preventDefault()}>
+      <form onSubmit={handleSubmit}>
         <DialogContent className='overflow-visible pbs-0 sm:pli-16'>
           <Grid container spacing={5}>
             <Grid size={{ xs: 12, sm: 6 }}>
@@ -86,37 +109,10 @@ const AddCountryInfo = ({ open, setOpen, data }) => {
                 fullWidth
                 label='Country Name'
                 placeholder='Enter Country Name'
-                value={userData?.countryName}
-                onChange={e => setUserData({ ...userData, countryName: e.target.value })}
+                value={userData?.name}
+                onChange={e => setUserData({ ...userData, name: e.target.value })}
               />
             </Grid>
-            {/* <Grid size={{ xs: 12 }}>
-              <CustomTextField
-                fullWidth
-                label='Total States'
-                placeholder='Enter Total States'
-                value={userData?.totalStates}
-                onChange={e => setUserData({ ...userData, totalStates: e.target.value })}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <CustomTextField
-                fullWidth
-                label='Total Cities'
-                placeholder='Enter Total City'
-                value={userData?.totalCities}
-                onChange={e => setUserData({ ...userData, totalCities: e.target.value })}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <CustomTextField
-                fullWidth
-                label='Total Area'
-                placeholder='Enter Total Area'
-                value={userData?.totalArea}
-                onChange={e => setUserData({ ...userData, totalArea: e.target.value })}
-              />
-            </Grid> */}
             <Grid size={{ xs: 12, sm: 6 }}>
               <CustomTextField
                 select

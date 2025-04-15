@@ -32,8 +32,6 @@ import {
 import { Chip } from '@mui/material'
 
 import AddNumberOfEmployee from '@components/dialogs/add-numberEmployee'
-
-import OptionMenu from '@core/components/option-menu'
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
@@ -42,15 +40,12 @@ import tableStyles from '@core/styles/table.module.css'
 import OpenDialogOnElementClick from '@components/dialogs/OpenDialogOnElementClick'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
-  // Rank the item
   const itemRank = rankItem(row.getValue(columnId), value)
 
-  // Store the itemRank info
   addMeta({
     itemRank
   })
 
-  // Return if the item should be filtered in/out
   return itemRank.passed
 }
 
@@ -74,7 +69,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 // Vars
-const categoryData = [
+const employeeData = [
   {
     id: 1,
     categoryTitle: 'Smart Phone',
@@ -122,54 +117,6 @@ const categoryData = [
     totalProduct: 14501,
     totalEarning: 65920,
     image: '/images/apps/ecommerce/product-12.png'
-  },
-  {
-    id: 7,
-    categoryTitle: 'Baby Products',
-    description: 'Buy baby products across different categories from top brands.',
-    totalProduct: 8624,
-    totalEarning: 38838,
-    image: '/images/apps/ecommerce/product-14.png'
-  },
-  {
-    id: 8,
-    categoryTitle: 'Growsari',
-    description: 'Shop grocery Items through at best prices in India.',
-    totalProduct: 7389,
-    totalEarning: 72652,
-    image: '/images/apps/ecommerce/product-26.png'
-  },
-  {
-    id: 9,
-    categoryTitle: 'Computer Accessories',
-    description: 'Enhance your computing experience with our range of computer accessories.',
-    totalProduct: 9876,
-    totalEarning: 65421,
-    image: '/images/apps/ecommerce/product-17.png'
-  },
-  {
-    id: 10,
-    categoryTitle: 'Fitness Tracker',
-    description: 'Monitor your health and fitness goals with our range of advanced fitness trackers.',
-    totalProduct: 1987,
-    totalEarning: 32067,
-    image: '/images/apps/ecommerce/product-10.png'
-  },
-  {
-    id: 11,
-    categoryTitle: 'Smart Home Devices',
-    description: 'Transform your home into a smart home with our innovative smart home devices.',
-    totalProduct: 2345,
-    totalEarning: 87654,
-    image: '/images/apps/ecommerce/product-11.png'
-  },
-  {
-    id: 12,
-    categoryTitle: 'Audio Speakers',
-    description: 'Immerse yourself in rich audio quality with our wide range of speakers.',
-    totalProduct: 5678,
-    totalEarning: 32145,
-    image: '/images/apps/ecommerce/product-2.png'
   }
 ]
 
@@ -183,35 +130,15 @@ const buttonProps = {
 
 const NumerOfEmployeeTable = () => {
   // States
-  const [addCategoryOpen, setAddCategoryOpen] = useState(false)
+  const [data, setData] = useState(employeeData)
   const [rowSelection, setRowSelection] = useState({})
-  const [data, setData] = useState(...[categoryData])
   const [globalFilter, setGlobalFilter] = useState('')
+
+  const [openDialog, setOpenDialog] = useState(false)
+  const [selectedRowData, setSelectedRowData] = useState(null)
 
   const columns = useMemo(
     () => [
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
-        )
-      },
       columnHelper.accessor('id', {
         header: 'Id',
         cell: ({ row }) => (
@@ -248,7 +175,7 @@ const NumerOfEmployeeTable = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <IconButton>
+            <IconButton onClick={() => handleEdit(row.original)}>
               <i className='tabler-edit text-textSecondary' />
             </IconButton>
             <IconButton>
@@ -279,7 +206,6 @@ const NumerOfEmployeeTable = () => {
       }
     },
     enableRowSelection: true, //enable row selection for all rows
-    // enableRowSelection: row => row.original.age > 18, // or enable row selection conditionally per row
     globalFilterFn: fuzzyFilter,
     onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
@@ -381,12 +307,6 @@ const NumerOfEmployeeTable = () => {
           }}
         />
       </Card>
-      {/* <AddBusinessDrawer
-        open={addCategoryOpen}
-        categoryData={data}
-        setData={setData}
-        handleClose={() => setAddCategoryOpen(!addCategoryOpen)}
-      /> */}
     </>
   )
 }

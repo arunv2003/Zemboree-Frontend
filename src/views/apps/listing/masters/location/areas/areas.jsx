@@ -95,18 +95,23 @@ const productCategoryObj = {
 }
 
 const productStatusObj = {
-  Scheduled: { title: 'Scheduled', color: 'warning' },
-  Published: { title: 'Publish', color: 'success' },
-  Inactive: { title: 'Inactive', color: 'error' }
+  INACTIVE: { title: 'INACTIVE', color: 'warning' },
+  ACTIVE: { title: 'ACTIVE', color: 'success' }
 }
 
 // Column Definitions
 const columnHelper = createColumnHelper()
 
-const AreasListTable = ({ productData }) => {
+const AreasListTable = ({ areaData }) => {
+  useEffect(() => {
+    if (areaData && areaData.length > 0) {
+      setData(areaData)
+      setFilteredData(areaData)
+    }
+  }, [areaData])
   // States
   const [rowSelection, setRowSelection] = useState({})
-  const [data, setData] = useState(...[productData])
+  const [data, setData] = useState(...[areaData])
   const [filteredData, setFilteredData] = useState(data)
   const [globalFilter, setGlobalFilter] = useState('')
 
@@ -115,28 +120,28 @@ const AreasListTable = ({ productData }) => {
 
   const columns = useMemo(
     () => [
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
-        )
-      },
+      // {
+      //   id: 'select',
+      //   header: ({ table }) => (
+      //     <Checkbox
+      //       {...{
+      //         checked: table.getIsAllRowsSelected(),
+      //         indeterminate: table.getIsSomeRowsSelected(),
+      //         onChange: table.getToggleAllRowsSelectedHandler()
+      //       }}
+      //     />
+      //   ),
+      //   cell: ({ row }) => (
+      //     <Checkbox
+      //       {...{
+      //         checked: row.getIsSelected(),
+      //         disabled: !row.getCanSelect(),
+      //         indeterminate: row.getIsSomeSelected(),
+      //         onChange: row.getToggleSelectedHandler()
+      //       }}
+      //     />
+      //   )
+      // },
       columnHelper.accessor('image', {
         header: 'Area Logo',
         cell: ({ row }) => (
@@ -147,7 +152,7 @@ const AreasListTable = ({ productData }) => {
       }),
       columnHelper.accessor('name', {
         header: 'Name',
-        cell: ({ row }) => <Typography>{row.original.price}</Typography>
+        cell: ({ row }) => <Typography>{row.original.name}</Typography>
       }),
       columnHelper.accessor('status', {
         header: 'Status',
@@ -220,7 +225,7 @@ const AreasListTable = ({ productData }) => {
     <>
       <Card>
         {/* <CardHeader title='Filters' /> */}
-        {/* <TableFilters setData={setFilteredData} productData={data} /> */}
+        {/* <TableFilters setData={setFilteredData} areaData={data} /> */}
         <Divider />
         <div className='flex flex-wrap justify-between gap-4 p-6'>
           <DebouncedInput

@@ -94,18 +94,23 @@ const productCategoryObj = {
 }
 
 const productStatusObj = {
-  Scheduled: { title: 'Scheduled', color: 'warning' },
-  Published: { title: 'Publish', color: 'success' },
-  Inactive: { title: 'Inactive', color: 'error' }
+  INACTIVE: { title: 'INACTIVE', color: 'warning' },
+  ACTIVE: { title: 'ACTIVE', color: 'success' }
 }
 
 // Column Definitions
 const columnHelper = createColumnHelper()
 
 const StateListTable = ({ productData }) => {
-  // States
+  useEffect(() => {
+    if (productData && productData.length > 0) {
+      setData(productData)
+      setFilteredData(productData)
+    }
+  }, [productData])
+
   const [rowSelection, setRowSelection] = useState({})
-  const [data, setData] = useState(...[productData])
+  const [data, setData] = useState(productData || [])
   const [filteredData, setFilteredData] = useState(data)
   const [globalFilter, setGlobalFilter] = useState('')
 
@@ -114,28 +119,28 @@ const StateListTable = ({ productData }) => {
 
   const columns = useMemo(
     () => [
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
-        )
-      },
+      // {
+      //   id: 'select',
+      //   header: ({ table }) => (
+      //     <Checkbox
+      //       {...{
+      //         checked: table.getIsAllRowsSelected(),
+      //         indeterminate: table.getIsSomeRowsSelected(),
+      //         onChange: table.getToggleAllRowsSelectedHandler()
+      //       }}
+      //     />
+      //   ),
+      //   cell: ({ row }) => (
+      //     <Checkbox
+      //       {...{
+      //         checked: row.getIsSelected(),
+      //         disabled: !row.getCanSelect(),
+      //         indeterminate: row.getIsSomeSelected(),
+      //         onChange: row.getToggleSelectedHandler()
+      //       }}
+      //     />
+      //   )
+      // },
       columnHelper.accessor('image', {
         header: 'State Logo',
         cell: ({ row }) => (
@@ -146,16 +151,16 @@ const StateListTable = ({ productData }) => {
       }),
       columnHelper.accessor('name', {
         header: 'Name',
-        cell: ({ row }) => <Typography>{row.original.price}</Typography>
+        cell: ({ row }) => <Typography>{row.original.name}</Typography>
       }),
       columnHelper.accessor('totalCities', {
         header: 'Total Cities',
-        cell: ({ row }) => <Typography>{row.original.sku}</Typography>,
+        cell: ({ row }) => <Typography>{row.original.cityCount}</Typography>,
         enableSorting: false
       }),
       columnHelper.accessor('totalArea', {
         header: 'Total Area',
-        cell: ({ row }) => <Typography>{row.original.sku}</Typography>
+        cell: ({ row }) => <Typography>{row.original.areaCount}</Typography>
       }),
       columnHelper.accessor('status', {
         header: 'Status',
@@ -175,13 +180,13 @@ const StateListTable = ({ productData }) => {
             {/* <Button color='success' href={getLocalizedUrl('/apps/listing/masters/location/cities', locale)}>
               Add Cities
             </Button> */}
-            <IconButton onClick={() => handleEditCategory(row)}>
+            <IconButton onClick={() => handleView(row)}>
               <i className='tabler-eye' />
             </IconButton>
-            <IconButton onClick={() => handleEditCategory(row)}>
+            <IconButton onClick={() => handleEdit(row)}>
               <i className='tabler-edit' />
             </IconButton>
-            <IconButton>
+            <IconButton onClick={() => handleDelete(row)}>
               <i className='tabler-trash text-textSecondary' />
             </IconButton>
           </div>
@@ -259,14 +264,6 @@ const StateListTable = ({ productData }) => {
             >
               Export
             </Button>
-            {/* <Button
-              variant='contained'
-              // component={Link}
-              className='max-sm:is-full is-auto'
-              startIcon={<i className='tabler-plus' />}
-            >
-              Add Country
-            </Button> */}
             <OpenDialogOnElementClick element={Button} elementProps={buttonProps} dialog={AddStates} />
           </div>
         </div>

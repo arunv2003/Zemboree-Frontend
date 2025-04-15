@@ -1,11 +1,9 @@
 import { useState } from 'react'
 
-// MUI Imports
 import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
-import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import Checkbox from '@mui/material/Checkbox'
 import FormControlLabel from '@mui/material/FormControlLabel'
@@ -103,9 +101,6 @@ const DocumentTypeDialog = ({ open, setOpen, data }) => {
       </DialogCloseButton>
       <DialogTitle variant='h5' className='flex flex-col gap-2 text-start sm:pbs-16 sm:pbe-2 sm:pli-16'>
         {data ? 'Edit Number Of Employee' : 'Add Number Of Employee'}
-        {/* <Typography component='span' className='flex flex-col text-center'>
-          {data ? 'Edit permission as per your requirements.' : 'Permissions you may use and assign to your users.'}
-        </Typography> */}
       </DialogTitle>
       {data ? <EditContent handleClose={handleClose} data={data} /> : <AddContent handleClose={handleClose} />}
     </Dialog>

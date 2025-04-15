@@ -1,34 +1,32 @@
-// MUI Imports
+'use client'
+
+import { useState, useEffect } from 'react'
 import Grid from '@mui/material/Grid2'
-
-// Component Imports
 import CityListTable from '@views/apps/listing/masters/location/cities/cities'
-import ProductCard from '@views/apps/listing/masters/location/ProductCard'
 
-// Data Imports
-import { getEcommerceData } from '@/app/server/actions'
+// import services
+import CityService from '@/services/location/city.service'
 
-/* const getEcommerceData = async () => {
-  // Vars
-  const res = await fetch(`${process.env.API_URL}/apps/ecommerce`)
+const citiesList = () => {
+  const [cities, setCities] = useState([])
 
-  if (!res.ok) {
-    throw new Error('Failed to fetch ecommerce data')
-  }
+  useEffect(() => {
+    const fetchCities = async () => {
+      try {
+        const response = await CityService.getCities()
+        setCities(response?.data || [])
+      } catch (error) {
+        console.error('Error fetching city:', error)
+      }
+    }
 
-  return res.json()
-} */
-const citiesList = async () => {
-  // Vars
-  const data = await getEcommerceData()
+    fetchCities()
+  }, [])
 
   return (
     <Grid container spacing={6}>
-      {/* <Grid size={{ xs: 12 }}>
-        <ProductCard />
-      </Grid> */}
       <Grid size={{ xs: 12 }}>
-        <CityListTable productData={data?.products} />
+        <CityListTable cityData={cities} />
       </Grid>
     </Grid>
   )

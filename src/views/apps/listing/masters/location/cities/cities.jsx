@@ -95,21 +95,26 @@ const productCategoryObj = {
 }
 
 const productStatusObj = {
-  Scheduled: { title: 'Scheduled', color: 'warning' },
-  Published: { title: 'Publish', color: 'success' },
-  Inactive: { title: 'Inactive', color: 'error' }
+  INACTIVE: { title: 'INACTIVE', color: 'warning' },
+  ACTIVE: { title: 'ACTIVE', color: 'success' }
 }
 
 // Column Definitions
 const columnHelper = createColumnHelper()
 
-const CitiesListTable = ({ productData }) => {
-  // States
+const CitiesListTable = ({ cityData }) => {
+  useEffect(() => {
+    if (cityData && cityData.length > 0) {
+      setData(cityData)
+      setFilteredData(cityData)
+    }
+  }, [cityData])
+
   const [rowSelection, setRowSelection] = useState({})
-  const [data, setData] = useState(...[productData])
+  const [data, setData] = useState(cityData || [])
   const [filteredData, setFilteredData] = useState(data)
   const [globalFilter, setGlobalFilter] = useState('')
-
+  console.log(data, 'data data')
   // Hooks
   const { lang: locale } = useParams()
 
@@ -147,11 +152,11 @@ const CitiesListTable = ({ productData }) => {
       }),
       columnHelper.accessor('name', {
         header: 'Name',
-        cell: ({ row }) => <Typography>{row.original.price}</Typography>
+        cell: ({ row }) => <Typography>{row.original.name}</Typography>
       }),
       columnHelper.accessor('totalArea', {
         header: 'Total Area',
-        cell: ({ row }) => <Typography>{row.original.sku}</Typography>
+        cell: ({ row }) => <Typography>{row.original.areaCount}</Typography>
       }),
       columnHelper.accessor('status', {
         header: 'Status',
@@ -171,13 +176,13 @@ const CitiesListTable = ({ productData }) => {
             {/* <Button color='success' href={getLocalizedUrl('/apps/listing/masters/location/areas', locale)}>
               Add Area
             </Button> */}
-            <IconButton onClick={() => handleEditCategory(row)}>
+            <IconButton onClick={() => handleView(row)}>
               <i className='tabler-eye' />
             </IconButton>
-            <IconButton onClick={() => handleEditCategory(row)}>
+            <IconButton onClick={() => handleEdit(row)}>
               <i className='tabler-edit' />
             </IconButton>
-            <IconButton>
+            <IconButton onClick={() => handleDelete(row)}>
               <i className='tabler-trash text-textSecondary' />
             </IconButton>
           </div>
@@ -227,7 +232,7 @@ const CitiesListTable = ({ productData }) => {
     <>
       <Card>
         {/* <CardHeader title='Filters' /> */}
-        {/* <TableFilters setData={setFilteredData} productData={data} /> */}
+        {/* <TableFilters setData={setFilteredData} cityData={data} /> */}
         <Divider />
         <div className='flex flex-wrap justify-between gap-4 p-6'>
           <DebouncedInput
@@ -255,14 +260,6 @@ const CitiesListTable = ({ productData }) => {
             >
               Export
             </Button>
-            {/* <Button
-              variant='contained'
-              // component={Link}
-              className='max-sm:is-full is-auto'
-              startIcon={<i className='tabler-plus' />}
-            >
-              Add Country
-            </Button> */}
             <OpenDialogOnElementClick element={Button} elementProps={buttonProps} dialog={AddCities} />
           </div>
         </div>

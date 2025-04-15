@@ -48,7 +48,7 @@ import { getLocalizedUrl } from '@/utils/i18n'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
-import AddCountry from '@components/dialogs/add-country'
+import AddCountry from '@/components/dialogs/add-country/add'
 import OpenDialogOnElementClick from '@components/dialogs/OpenDialogOnElementClick'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -94,53 +94,66 @@ const productCategoryObj = {
 }
 
 const productStatusObj = {
-  Scheduled: { title: 'Scheduled', color: 'warning' },
-  Published: { title: 'Publish', color: 'success' },
-  Inactive: { title: 'Inactive', color: 'error' }
+  INACTIVE: { title: 'INACTIVE', color: 'warning' },
+  ACTIVE: { title: 'ACTIVE', color: 'success' }
 }
 
 // Column Definitions
 const columnHelper = createColumnHelper()
 
-const ProductListTable = ({ productData }) => {
-  // States
+const CountryListTable = ({ productData }) => {
+  useEffect(() => {
+    if (productData && productData.length > 0) {
+      setData(productData)
+      setFilteredData(productData)
+    }
+  }, [productData])
+
+  console.log(productData, 'productData productData')
   const [rowSelection, setRowSelection] = useState({})
-  const [data, setData] = useState(...[productData])
+  const [data, setData] = useState(productData || [])
   const [filteredData, setFilteredData] = useState(data)
   const [globalFilter, setGlobalFilter] = useState('')
 
   // Hooks
+  console.log(data, 'data data')
+
   const { lang: locale } = useParams()
 
   const columns = useMemo(
     () => [
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
-        )
-      },
+      // {
+      //   id: 'select',
+      //   header: ({ table }) => (
+      //     <Checkbox
+      //       {...{
+      //         checked: table.getIsAllRowsSelected(),
+      //         indeterminate: table.getIsSomeRowsSelected(),
+      //         onChange: table.getToggleAllRowsSelectedHandler()
+      //       }}
+      //     />
+      //   ),
+      //   cell: ({ row }) => (
+      //     <Checkbox
+      //       {...{
+      //         checked: row.getIsSelected(),
+      //         disabled: !row.getCanSelect(),
+      //         indeterminate: row.getIsSomeSelected(),
+      //         onChange: row.getToggleSelectedHandler()
+      //       }}
+      //     />
+      //   )
+      // },
       columnHelper.accessor('image', {
         header: 'Image',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' />
+            <img
+              src={`${process.env.NEXT_PUBLIC_URL}/${row.original.image.replace(/\\/g, '/')}`}
+              width={38}
+              height={38}
+              className='rounded bg-actionHover'
+            />
           </div>
         )
       }),
@@ -148,29 +161,26 @@ const ProductListTable = ({ productData }) => {
         header: 'Country Code',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            <CustomAvatar skin='light' color={productCategoryObj[row.original.category].color} size={30}>
-              <i className={classnames(productCategoryObj[row.original.category].icon, 'text-lg')} />
-            </CustomAvatar>
-            <Typography color='text.primary'>{row.original.category}</Typography>
+            <Typography color='text.primary'>{row.original.countryCode}</Typography>
           </div>
         )
       }),
       columnHelper.accessor('name', {
         header: 'Name',
-        cell: ({ row }) => <Typography>{row.original.price}</Typography>
+        cell: ({ row }) => <Typography>{row.original.name}</Typography>
       }),
       columnHelper.accessor('totalStates', {
         header: 'Total States',
-        cell: ({ row }) => <Typography>{row.original.qty}</Typography>
+        cell: ({ row }) => <Typography>{row.original.stateCount}</Typography>
       }),
       columnHelper.accessor('totalCities', {
         header: 'Total Cities',
-        cell: ({ row }) => <Typography>{row.original.sku}</Typography>,
+        cell: ({ row }) => <Typography>{row.original.cityCount}</Typography>,
         enableSorting: false
       }),
       columnHelper.accessor('totalArea', {
         header: 'Total Area',
-        cell: ({ row }) => <Typography>{row.original.sku}</Typography>
+        cell: ({ row }) => <Typography>{row.original.areaCount}</Typography>
       }),
       columnHelper.accessor('status', {
         header: 'Status',
@@ -190,13 +200,13 @@ const ProductListTable = ({ productData }) => {
             {/* <Button color='success' href={getLocalizedUrl('/apps/listing/masters/location/states', locale)}>
               Add States
             </Button> */}
-            <IconButton onClick={() => handleEditCategory(row)}>
+            <IconButton onClick={() => handleView(row)}>
               <i className='tabler-eye' />
             </IconButton>
-            <IconButton onClick={() => handleEditCategory(row)}>
+            <IconButton onClick={() => handleEdit(row)}>
               <i className='tabler-edit' />
             </IconButton>
-            <IconButton>
+            <IconButton onClick={() => handleDelete(row)}>
               <i className='tabler-trash text-textSecondary' />
             </IconButton>
           </div>
@@ -354,4 +364,4 @@ const ProductListTable = ({ productData }) => {
   )
 }
 
-export default ProductListTable
+export default CountryListTable
