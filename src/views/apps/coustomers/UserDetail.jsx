@@ -36,15 +36,15 @@ const UserProfileGrid = () => {
   }
 
   return (
-    <Card className='p-6'>
+    <Card className='p-6 shadow-none '>
       {/* Header Buttons */}
       <div className='flex justify-between items-center mb-6 '>
-        <Typography variant='h6'>User Detail : {user.name}</Typography>
+        <Typography variant='h6' className='ml-6'>User Detail : {user.name}</Typography>
         <div className='flex gap-3'>
-          <button className='bg-blue-500 text-white text-sm px-4 py-1 cursor-pointer  rounded'>
+          <button className='bg-blue-500 text-white text-sm px-4 py-1.5 cursor-pointer  rounded'>
             View Following (0)
           </button>
-          <button className='bg-blue-500 text-white text-sm px-4 py-1  cursor-pointer rounded'>Saved Posts</button>
+          <button className='bg-blue-500 text-white text-sm px-4 py-1.5  cursor-pointer rounded'>Saved Posts</button>
         </div>
       </div>
 
@@ -61,24 +61,43 @@ const UserProfileGrid = () => {
             priority
           />
         </div>
-        <div className='flex-1 space-y-4'>
-        <UserRow label='Name' value={user.name} />
-        <UserRow label='Username' value={user.username} />
-        <UserRow label='Status' value={<Chip label={user.status} color='success' size='small' />} />
+        <div className='flex-1 space-y-6'>
+          <UserRow label='Username' value={user.username} />
+          <UserRow label='Name' value={user.name} />
+          <UserRow label='Status' value={<Chip label={user.status} color='success' size='small' />} />
         </div>
       </div>
 
       {/* User Details */}
       <div className='flex flex-col lg:flex-row gap-10 px-7'>
-        <div className='flex-1 space-y-4'>
+        <div className='flex-1 space-y-6'>
           <UserRow label='Email' value={user.email} />
-          <UserRow label='Email Verified' value={user.isEmailVerified ? 'Yes' : 'No'} />
+          <UserRow
+            label='Email Verified'
+            value={
+              user.isEmailVerified ? (
+                <span className='text-white bg-success p-1 rounded font-medium'>Verified</span>
+              ) : (
+                <span className='text-white bg-error p-1 rounded font-medium'>Non Verified</span>
+              )
+            }
+          />
+
           <UserRow label='Marital Status' value={user.manualStatus} />
           <UserRow label='Gender' value={user.gender} />
           <UserRow label='Tell Us What You Love' value={user.interest} />
           <UserRow label='Occupation' value={user.occupation} />
           <UserRow label='Phone' value={user.phone} />
-          <UserRow label='Phone Verified' value={user.isPhoneVerified ? 'Yes' : 'No'} />
+          <UserRow
+            label='Phone Number'
+            value={
+              user.isPhoneVerified ? (
+                <span className='text-white bg-success p-1 rounded font-medium'>Verified</span>
+              ) : (
+                <span className='text-white bg-error p-1 rounded font-medium'>Non Verified</span>
+              )
+            }
+          />
           <UserRow label='Account Created By' value={user.createdby} />
           <UserRow label='Address' value={user.address} />
           <UserRow label='DOB' value={user.DOB} />
@@ -88,14 +107,14 @@ const UserProfileGrid = () => {
         </div>
       </div>
 
-      <Divider className='my-6 '  />
+      <Divider className='my-6 ' />
 
       {/* Login Info */}
-      
-      <Typography variant='h6' className='mb-4 px-7'>
+
+      <Typography variant='h6' className='mb-4 px-7 '>
         User Last Login Detail
       </Typography>
-      <div className='flex flex-wrap gap-5 px-7'>
+      <div className='flex flex-wrap gap-5 px-7 py-6'>
         <Detail label='Login Mode' value={user.loginDetails.mode} />
         <Detail label='Device Type' value={user.loginDetails.deviceType} />
         <Detail label='Device Model' value={user.loginDetails.deviceModel} />

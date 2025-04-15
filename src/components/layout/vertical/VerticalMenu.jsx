@@ -223,14 +223,14 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           {dictionary['navigation'].kanban}
         </MenuItem>
 
-        <SubMenu label={'User'} icon={<i className='tabler-user' />}>
+        <SubMenu label={'User'} icon={<i className='tabler-users' />}>
           <MenuItem href={`/${locale}/apps/coustomers/createUser`}>{'Create User'}</MenuItem>
           <MenuItem href={`/${locale}/apps/coustomers/alluser`}>{'All User'}</MenuItem>
           <MenuItem href={`/${locale}/apps/coustomers/userdetail`}>{'User Detail'}</MenuItem>
           <SubMenu label={'Masters'}>
-            <MenuItem href={`/${locale}/apps/coustomers/Master/userInterests`}>{'User Interest'}</MenuItem>
-            <MenuItem href={`/${locale}/apps/coustomers/Master/userGender`}>{'User Gender'}</MenuItem>
-            <MenuItem href={`/${locale}/apps/coustomers/Master/occupation`}>{'User Occupation'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/coustomers/Master/userInterests`}>{'Interest'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/coustomers/Master/userGender`}>{'Gender'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/coustomers/Master/occupation`}>{'Occupation'}</MenuItem>
             <MenuItem href={`/${locale}/apps/coustomers/Master/marritalStatus`}>{'Marrital Status'}</MenuItem>
           </SubMenu>
         </SubMenu>

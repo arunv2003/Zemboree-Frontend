@@ -7,15 +7,17 @@ import { useParams } from 'next/navigation'
 
 import {
   Card,
-  CardHeader,
-  Button,
-  Checkbox,
   Divider,
-  IconButton,
+  Button,
   MenuItem,
-  TablePagination,
-  Typography
+  IconButton,
+  Typography,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions
 } from '@mui/material'
+
 import {
   createColumnHelper,
   flexRender,
@@ -28,14 +30,17 @@ import {
   getPaginationRowModel,
   getSortedRowModel
 } from '@tanstack/react-table'
-import { rankItem } from '@tanstack/match-sorter-utils'
 
+import { rankItem } from '@tanstack/match-sorter-utils'
 import classnames from 'classnames'
 
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import { getLocalizedUrl } from '@/utils/i18n'
 import tableStyles from '@core/styles/table.module.css'
+import EditUserDetail from '@/views/apps/coustomers/EditUserDetail'
+
+import UserDetails from '@/views/apps/coustomers/UserDetail'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
@@ -68,6 +73,15 @@ const ProductListTable = ({ productData = [] }) => {
   const [data, setData] = useState(productData)
   const [globalFilter, setGlobalFilter] = useState('')
   const { lang: locale } = useParams()
+
+  // Modal state
+  const [modalOpen, setModalOpen] = useState(false)
+  const [modalMode, setModalMode] = useState('view') //View
+  const [selectedUser, setSelectedUser] = useState(null)
+
+  const [EditModalOpen, setEditModalOpen] = useState(false)
+  const [EditModalMode, setEditModalMode] = useState('edit') // or 'edit'
+  const [EditSelectedUser, setEditSelectedUser] = useState(null)
 
   useEffect(() => {
     setData(productData)
@@ -118,26 +132,45 @@ const ProductListTable = ({ productData = [] }) => {
       columnHelper.accessor('status', {
         header: 'Status',
         cell: ({ row }) => {
-          const status = row.original.status;
+          const status = row.original.status
 
           return (
             <Typography
-              className={ status === 'Active' ? 'bg-[#d1fae5] text-center text-[#10b981] px-2 py-1 rounded' : 'bg-[#fee2e2] text-[#ef4444] px-2 py-1 text-center rounded'}
+              className={
+                status === 'Active'
+                  ? 'bg-[#d1fae5] text-center text-[#10b981] px-2 py-1 rounded'
+                  : 'bg-[#fee2e2] text-[#ef4444] px-2 py-1 text-center rounded'
+              }
             >
               {status}
             </Typography>
-          );
-        },
+          )
+        }
       }),
       columnHelper.accessor('actions', {
         header: 'Actions',
         cell: ({ row }) => (
-          <div className='flex items-center'>
-            <IconButton>
-              <i className='tabler-edit  text-blue-600 text-2xl cursor-pointer'  />
+          <div className='flex items-center gap-2'>
+            <IconButton
+              onClick={() => {
+                setModalMode('view')
+                setSelectedUser(row.original)
+                setModalOpen(true)
+              }}
+            >
+              <i className='tabler-eye text-green-500 text-2xl cursor-pointer' />
+            </IconButton>
+            <IconButton
+              onClick={() => {
+                setEditModalMode('edit')
+                setEditSelectedUser(row.original)
+                setEditModalOpen(true)
+              }}
+            >
+              <i className='tabler-edit text-blue-600 text-2xl cursor-pointer' />
             </IconButton>
             <IconButton>
-              <i className='tabler-trash text-red-500 text-2xl cursor-pointe' />
+              <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
             </IconButton>
           </div>
         ),
@@ -169,7 +202,6 @@ const ProductListTable = ({ productData = [] }) => {
     <Card>
       <Divider />
       <div className='flex flex-wrap justify-between gap-4 p-6'>
-
         <DebouncedInput
           value={globalFilter ?? ''}
           onChange={value => setGlobalFilter(String(value))}
@@ -245,13 +277,42 @@ const ProductListTable = ({ productData = [] }) => {
         </table>
       </div>
 
-      <TablePagination
-        component={() => <TablePaginationComponent table={table} />}
-        count={table.getFilteredRowModel().rows.length}
-        rowsPerPage={table.getState().pagination.pageSize}
-        page={table.getState().pagination.pageIndex}
-        onPageChange={(_, page) => table.setPageIndex(page)}
-      />
+      {/* MODAL */}
+      <Dialog open={modalOpen} onClose={() => setModalOpen(false)} maxWidth='md' fullWidth>
+        {/* <DialogTitle>{modalMode === 'view' ? 'View User' : 'Edit User'}</DialogTitle> */}
+        <DialogContent
+          dividers
+          sx={{
+            maxHeight: '70vh', // Adjust the height as needed
+            overflowY: 'auto'
+          }}
+        >
+          <UserDetails />
+        </DialogContent>
+        <DialogActions className='mt-3'>
+          <Button onClick={() => setModalOpen(false)}>Close</Button>
+          {modalMode === 'edit' && <Button variant='contained'>Save</Button>}
+        </DialogActions>
+      </Dialog>
+
+      <Dialog open={EditModalOpen} onClose={() => setEditModalOpen(false)} maxWidth='md' fullWidth>
+        <DialogContent
+          dividers
+          sx={{
+            maxHeight: '90vh', // Adjust the height as needed
+            overflowY: 'auto',
+            width:'full'
+
+          }}
+        >
+          <EditUserDetail />
+        </DialogContent>
+
+        <DialogActions className='mt-3'>
+          <Button onClick={() => setEditModalOpen(false)}>Close</Button>
+          {modalMode === 'edit' && <Button variant='contained'>Save</Button>}
+        </DialogActions>
+      </Dialog>
     </Card>
   )
 }

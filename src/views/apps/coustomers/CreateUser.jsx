@@ -8,9 +8,10 @@ import Image from 'next/image'
 
 import { OTPInput } from 'input-otp'
 import classnames from 'classnames'
+
 import {
-  Card,
   Grid,
+  Card,
   Button,
   Typography,
   CardHeader,
@@ -70,7 +71,7 @@ const FormLayoutsBasic = () => {
       marriageStatus: '',
       password: '',
       confirmPassword: '',
-      Interest: '',
+      interest: '',
       DOB: '',
       Country: '',
       State: '',
@@ -115,12 +116,43 @@ const FormLayoutsBasic = () => {
     }
   }
 
+  const [imgSrc, setImgSrc] = useState('/images/avatars/1.png')
+
+
+  const handleFileInputChange = file => {
+    const reader = new FileReader()
+    const { files } = file.target
+
+    if (files && files.length !== 0) {
+      reader.onload = () => setImgSrc(reader.result)
+      reader.readAsDataURL(files[0])
+
+      if (reader.result !== null) {
+        setFileInput(reader.result)
+      }
+    }
+  }
+
+  const handleFileInputReset = () => {
+    setFileInput('')
+    setImgSrc('/images/avatars/1.png')
+  }
+
   return (
     <Card>
       <CardHeader title='Create User' />
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)}>
-          <Grid container spacing={5}>
+          <Grid container spacing={12}>
+            <Grid item xs={6}>
+              <Controller
+                name='userId'
+                control={control}
+                rules={{ required: 'User ID is required' }}
+                render={({ field }) => <h3 className='border py-3.5 rounded px-2'>User Id</h3>}
+              ></Controller>
+            </Grid>
+
             <Grid item xs={6}>
               <Controller
                 name='name'
@@ -134,24 +166,6 @@ const FormLayoutsBasic = () => {
                     placeholder='John Doe'
                     helperText={errors.name?.message}
                     error={!!errors.name}
-                  />
-                )}
-              />
-            </Grid>
-
-            <Grid item xs={6}>
-              <Controller
-                name='userId'
-                control={control}
-                rules={{ required: 'User ID is required' }}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    fullWidth
-                    label='User ID'
-                    placeholder='xyz_12234'
-                    helperText={errors.userId?.message}
-                    error={!!errors.userId}
                   />
                 )}
               />
@@ -213,7 +227,7 @@ const FormLayoutsBasic = () => {
                     {...field}
                     fullWidth
                     type='tel'
-                    label='Number'
+                    label='Mobile Number'
                     placeholder='+91 0000000000'
                     helperText={errors.number?.message}
                     error={!!errors.number}
@@ -240,6 +254,7 @@ const FormLayoutsBasic = () => {
               <Controller
                 name='marriageStatus'
                 control={control}
+                rules={{ required: 'Interest is required' }}
                 render={({ field }) => (
                   <TextField
                     {...field}
@@ -259,34 +274,47 @@ const FormLayoutsBasic = () => {
 
             <Grid item xs={6}>
               <Controller
-                name='occupation'
+                name='interest'
                 control={control}
-                rules={{ required: 'Occupation is required' }}
+                rules={{ required: 'Interest is required' }}
                 render={({ field }) => (
                   <TextField
-                    {...field}
+                    select
                     fullWidth
-                    label='Occupation'
-                    error={!!errors.occupation}
-                    helperText={errors.occupation?.message}
-                  />
+                    label='Interest'
+                    SelectProps={{
+                      multiple: true,
+                      value: field.value || [],
+                      onChange: event => field.onChange(event.target.value)
+                    }}
+                    error={!!errors.interest}
+                    helperText={errors.interest?.message}
+                  >
+                    <MenuItem value='study'>Study</MenuItem>
+                    <MenuItem value='reading'>Book Reading</MenuItem>
+                    <MenuItem value='speaking'>Speaking</MenuItem>
+                  </TextField>
                 )}
               />
             </Grid>
 
             <Grid item xs={6}>
-            <Controller
-                name='Interest'
+              <Controller
+                name='Occupation'
                 control={control}
-                rules={{ required: 'Interest is required' }}
                 render={({ field }) => (
                   <TextField
                     {...field}
+                    select
                     fullWidth
-                    label='Interest'
-                    error={!!errors.Interest}
-                    helperText={errors.Interest?.message}
-                  />
+                    label='Occupation'
+                    error={!!errors.marriageStatus}
+                    helperText={errors.occupation?.message}
+                  >
+                    <MenuItem value='Marriage'>Farmer</MenuItem>
+                    <MenuItem value='UnMarriage'>Teacher</MenuItem>
+                    <MenuItem value='Divorce'>Businessman</MenuItem>
+                  </TextField>
                 )}
               />
             </Grid>
@@ -314,15 +342,20 @@ const FormLayoutsBasic = () => {
               <Controller
                 name='Country'
                 control={control}
-                rules={{ required: 'Country is required' }}
+                rules={{ required: 'Interest is required' }}
                 render={({ field }) => (
                   <TextField
                     {...field}
+                    select
                     fullWidth
                     label='Country'
                     error={!!errors.Country}
                     helperText={errors.Country?.message}
-                  />
+                  >
+                    <MenuItem value='Marriage'>India</MenuItem>
+                    <MenuItem value='UnMarriage'>Nepal</MenuItem>
+                    <MenuItem value='Divorce'>China</MenuItem>
+                  </TextField>
                 )}
               />
             </Grid>
@@ -331,15 +364,20 @@ const FormLayoutsBasic = () => {
               <Controller
                 name='State'
                 control={control}
-                rules={{ required: 'State is required' }}
+                rules={{ required: 'Interest is required' }}
                 render={({ field }) => (
                   <TextField
                     {...field}
+                    select
                     fullWidth
                     label='State'
                     error={!!errors.State}
                     helperText={errors.State?.message}
-                  />
+                  >
+                    <MenuItem value='Marriage'>UP</MenuItem>
+                    <MenuItem value='UnMarriage'>Bihar</MenuItem>
+                    <MenuItem value='Divorce'>Delhi</MenuItem>
+                  </TextField>
                 )}
               />
             </Grid>
@@ -352,53 +390,82 @@ const FormLayoutsBasic = () => {
                 render={({ field }) => (
                   <TextField
                     {...field}
+                    select
                     fullWidth
                     label='City'
                     error={!!errors.City}
                     helperText={errors.City?.message}
-                  />
+                  >
+                    <MenuItem value='Marriage'>Lucknow</MenuItem>
+                    <MenuItem value='UnMarriage'>Gorkhapur</MenuItem>
+                    <MenuItem value='Divorce'>Agra</MenuItem>
+                  </TextField>
                 )}
               />
             </Grid>
 
             <Grid item xs={3}>
-            <Controller
+              <Controller
                 name='Area'
                 control={control}
                 rules={{ required: 'Area is required' }}
                 render={({ field }) => (
                   <TextField
                     {...field}
+                    select
                     fullWidth
                     label='Area'
                     error={!!errors.Area}
                     helperText={errors.Area?.message}
-                  />
+                  >
+                    <MenuItem value='Marriage'>Gomti Nagar</MenuItem>
+                    <MenuItem value='UnMarriage'>Chihat</MenuItem>
+                    <MenuItem value='Divorce'>Kamta</MenuItem>
+                  </TextField>
                 )}
               />
             </Grid>
 
             {/* Image Upload */}
-            <Grid item xs={6}>
+            <Grid item xs={6} >
               <Controller
-                name='image'
+                name='Area'
                 control={control}
-                rules={{ required: 'Image is required' }}
+                rules={{ required: 'Area is required' }}
                 render={({ field }) => (
-                  <TextField
-                    type='file'
-                    fullWidth
-                    inputProps={{ accept: 'image/*' }}
-                    onChange={e => field.onChange(e.target.files?.[0])}
-                    error={!!errors.image}
-                    helperText={errors.image?.message}
-                  />
+                  <div className='flex max-sm:flex-col items-center gap-6'>
+                    <img height={100} width={100} className='rounded' src={imgSrc} alt='Profile' />
+
+                    <div className='flex flex-grow flex-col gap-4'>
+                      <div className='flex flex-col sm:flex-row gap-4'>
+                        <Button component='label' variant='contained' htmlFor='account-settings-upload-image'>
+                          Upload  Photo
+                          <input
+                            hidden
+                            type='file'
+                            accept='image/png, image/jpeg'
+                            onChange={e => {
+                              handleFileInputChange(e)
+                              field.onChange(e) // attach to RHF
+                            }}
+                            id='account-settings-upload-image'
+                          />
+                        </Button>
+
+                        <Button variant='tonal' color='secondary' onClick={handleFileInputReset}>
+                          Reset
+                        </Button>
+                      </div>
+
+                      <Typography variant='body2'>Allowed JPG, GIF or PNG. Max size of 800K</Typography>
+                    </div>
+                  </div>
                 )}
               />
             </Grid>
 
             {/* Gender */}
-            <Grid item xs={4}>
+            <Grid item xs={6} >
               <Typography variant='body2'>Gender</Typography>
               <div className='flex gap-4'>
                 {['Male', 'Female', 'Other'].map(value => (
@@ -409,18 +476,6 @@ const FormLayoutsBasic = () => {
                 ))}
               </div>
               {errors.gender && <p className='text-red-500 text-xs mt-1'>{errors.gender.message}</p>}
-            </Grid>
-
-            {/* InActive Toggle */}
-            <Grid item xs={2}>
-              <p className='text-xs'>Status</p>
-              <Controller
-                name='inActive'
-                control={control}
-                render={({ field }) => (
-                  <FormControlLabel control={<Switch {...field} checked={field.value} />} label='Inactive' />
-                )}
-              />
             </Grid>
 
             {/* Password */}
@@ -488,6 +543,18 @@ const FormLayoutsBasic = () => {
                       )
                     }}
                   />
+                )}
+              />
+            </Grid>
+
+            {/* InActive Toggle */}
+            <Grid item xs={2}>
+              <p className='text-xs'>Status</p>
+              <Controller
+                name='inActive'
+                control={control}
+                render={({ field }) => (
+                  <FormControlLabel control={<Switch {...field} checked={field.value} />} label='Inactive' />
                 )}
               />
             </Grid>
