@@ -1,14 +1,14 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
+
 import Image from 'next/image'
 
 import { OTPInput } from 'input-otp'
 import classnames from 'classnames'
-
 import {
   Grid,
   Card,
@@ -25,6 +25,7 @@ import {
   Switch
 } from '@mui/material'
 import { useForm, Controller } from 'react-hook-form'
+
 import MenuItem from '@mui/material/MenuItem'
 
 import { getLocalizedUrl } from '@/utils/i18n'
@@ -37,29 +38,18 @@ const FormLayoutsBasic = () => {
   const [isEmailOtpModalOpen, setIsEmailOtpModalOpen] = useState(false)
   const [isMobileOtpModalOpen, setIsMobileOtpModalOpen] = useState(false)
   const [otp, setOtp] = useState('')
-
-  const handleOpenEmailOtpModal = () => setIsEmailOtpModalOpen(true)
-
-  const handleCloseEmailOtpModal = () => {
-    setIsEmailOtpModalOpen(false)
-    setOtp('')
-  }
-
-  const handleOpenMobileOtpModal = () => setIsMobileOtpModalOpen(true)
-
-  const handleCloseMobileOtpModal = () => {
-    setIsMobileOtpModalOpen(false)
-    setOtp('')
-  }
+  const [imgSrc, setImgSrc] = useState('/images/avatars/1.png')
+  const [fileInput, setFileInput] = useState(null)
 
   const {
     control,
     register,
     handleSubmit,
-    formState: { errors },
-    watch
+    watch,
+    formState: { errors }
   } = useForm({
     defaultValues: {
+      image: null,
       userId: '',
       name: '',
       email: '',
@@ -71,16 +61,22 @@ const FormLayoutsBasic = () => {
       marriageStatus: '',
       password: '',
       confirmPassword: '',
-      interest: '',
+      interest: [],
       DOB: '',
       Country: '',
       State: '',
       City: '',
-      Area: '',
-      image: null,
-      inActive: false
+      status: '',
+      Area: ''
     }
   })
+
+  // Watch all form values
+  const formValues = watch()
+
+  useEffect(() => {
+    console.log('Current form values:', formValues)
+  }, [formValues])
 
   const Slot = props => {
     return (
@@ -103,7 +99,9 @@ const FormLayoutsBasic = () => {
   const password = watch('password')
 
   const onSubmit = data => {
-    console.log('Form Data:', data)
+    console.log('Form submitted with data:', data)
+
+    // Here you would typically send the data to your API
   }
 
   const handleOtpSubmit = type => {
@@ -111,30 +109,43 @@ const FormLayoutsBasic = () => {
 
     if (type === 'email') {
       handleCloseEmailOtpModal()
+      control._formValues.VerifiedEmailOtp = true
     } else {
       handleCloseMobileOtpModal()
+      control._formValues.VerifiedMobileOtp = true
     }
   }
 
-  const [imgSrc, setImgSrc] = useState('/images/avatars/1.png')
+  const handleOpenEmailOtpModal = () => setIsEmailOtpModalOpen(true)
 
+  const handleCloseEmailOtpModal = () => {
+    setIsEmailOtpModalOpen(false)
+    setOtp('')
+  }
+
+  const handleOpenMobileOtpModal = () => setIsMobileOtpModalOpen(true)
+
+  const handleCloseMobileOtpModal = () => {
+    setIsMobileOtpModalOpen(false)
+    setOtp('')
+  }
 
   const handleFileInputChange = file => {
     const reader = new FileReader()
     const { files } = file.target
 
     if (files && files.length !== 0) {
-      reader.onload = () => setImgSrc(reader.result)
-      reader.readAsDataURL(files[0])
-
-      if (reader.result !== null) {
-        setFileInput(reader.result)
+      reader.onload = () => {
+        setImgSrc(reader.result)
+        setFileInput(files[0])
       }
+
+      reader.readAsDataURL(files[0])
     }
   }
 
   const handleFileInputReset = () => {
-    setFileInput('')
+    setFileInput(null)
     setImgSrc('/images/avatars/1.png')
   }
 
@@ -149,8 +160,17 @@ const FormLayoutsBasic = () => {
                 name='userId'
                 control={control}
                 rules={{ required: 'User ID is required' }}
-                render={({ field }) => <h3 className='border py-3.5 rounded px-2'>User Id</h3>}
-              ></Controller>
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    fullWidth
+                    label='User ID'
+                    placeholder='Enter user ID'
+                    helperText={errors.userId?.message}
+                    error={!!errors.userId}
+                  />
+                )}
+              />
             </Grid>
 
             <Grid item xs={6}>
@@ -254,7 +274,7 @@ const FormLayoutsBasic = () => {
               <Controller
                 name='marriageStatus'
                 control={control}
-                rules={{ required: 'Interest is required' }}
+                rules={{ required: 'Marital status is required' }}
                 render={({ field }) => (
                   <TextField
                     {...field}
@@ -264,9 +284,9 @@ const FormLayoutsBasic = () => {
                     error={!!errors.marriageStatus}
                     helperText={errors.marriageStatus?.message}
                   >
-                    <MenuItem value='Marriage'>Marriage</MenuItem>
-                    <MenuItem value='UnMarriage'>UnMarriage</MenuItem>
-                    <MenuItem value='Divorce'>Divorce</MenuItem>
+                    <MenuItem value='Married'>Married</MenuItem>
+                    <MenuItem value='Unmarried'>Unmarried</MenuItem>
+                    <MenuItem value='Divorced'>Divorced</MenuItem>
                   </TextField>
                 )}
               />
@@ -300,7 +320,7 @@ const FormLayoutsBasic = () => {
 
             <Grid item xs={6}>
               <Controller
-                name='Occupation'
+                name='occupation'
                 control={control}
                 render={({ field }) => (
                   <TextField
@@ -308,12 +328,12 @@ const FormLayoutsBasic = () => {
                     select
                     fullWidth
                     label='Occupation'
-                    error={!!errors.marriageStatus}
+                    error={!!errors.occupation}
                     helperText={errors.occupation?.message}
                   >
-                    <MenuItem value='Marriage'>Farmer</MenuItem>
-                    <MenuItem value='UnMarriage'>Teacher</MenuItem>
-                    <MenuItem value='Divorce'>Businessman</MenuItem>
+                    <MenuItem value='Farmer'>Farmer</MenuItem>
+                    <MenuItem value='Teacher'>Teacher</MenuItem>
+                    <MenuItem value='Businessman'>Businessman</MenuItem>
                   </TextField>
                 )}
               />
@@ -342,7 +362,7 @@ const FormLayoutsBasic = () => {
               <Controller
                 name='Country'
                 control={control}
-                rules={{ required: 'Interest is required' }}
+                rules={{ required: 'Country is required' }}
                 render={({ field }) => (
                   <TextField
                     {...field}
@@ -352,9 +372,9 @@ const FormLayoutsBasic = () => {
                     error={!!errors.Country}
                     helperText={errors.Country?.message}
                   >
-                    <MenuItem value='Marriage'>India</MenuItem>
-                    <MenuItem value='UnMarriage'>Nepal</MenuItem>
-                    <MenuItem value='Divorce'>China</MenuItem>
+                    <MenuItem value='India'>India</MenuItem>
+                    <MenuItem value='Nepal'>Nepal</MenuItem>
+                    <MenuItem value='China'>China</MenuItem>
                   </TextField>
                 )}
               />
@@ -364,7 +384,7 @@ const FormLayoutsBasic = () => {
               <Controller
                 name='State'
                 control={control}
-                rules={{ required: 'Interest is required' }}
+                rules={{ required: 'State is required' }}
                 render={({ field }) => (
                   <TextField
                     {...field}
@@ -374,9 +394,9 @@ const FormLayoutsBasic = () => {
                     error={!!errors.State}
                     helperText={errors.State?.message}
                   >
-                    <MenuItem value='Marriage'>UP</MenuItem>
-                    <MenuItem value='UnMarriage'>Bihar</MenuItem>
-                    <MenuItem value='Divorce'>Delhi</MenuItem>
+                    <MenuItem value='UP'>UP</MenuItem>
+                    <MenuItem value='Bihar'>Bihar</MenuItem>
+                    <MenuItem value='Delhi'>Delhi</MenuItem>
                   </TextField>
                 )}
               />
@@ -396,9 +416,9 @@ const FormLayoutsBasic = () => {
                     error={!!errors.City}
                     helperText={errors.City?.message}
                   >
-                    <MenuItem value='Marriage'>Lucknow</MenuItem>
-                    <MenuItem value='UnMarriage'>Gorkhapur</MenuItem>
-                    <MenuItem value='Divorce'>Agra</MenuItem>
+                    <MenuItem value='Lucknow'>Lucknow</MenuItem>
+                    <MenuItem value='Gorkhapur'>Gorkhapur</MenuItem>
+                    <MenuItem value='Agra'>Agra</MenuItem>
                   </TextField>
                 )}
               />
@@ -418,20 +438,19 @@ const FormLayoutsBasic = () => {
                     error={!!errors.Area}
                     helperText={errors.Area?.message}
                   >
-                    <MenuItem value='Marriage'>Gomti Nagar</MenuItem>
-                    <MenuItem value='UnMarriage'>Chihat</MenuItem>
-                    <MenuItem value='Divorce'>Kamta</MenuItem>
+                    <MenuItem value='Gomti Nagar'>Gomti Nagar</MenuItem>
+                    <MenuItem value='Chihat'>Chihat</MenuItem>
+                    <MenuItem value='Kamta'>Kamta</MenuItem>
                   </TextField>
                 )}
               />
             </Grid>
 
             {/* Image Upload */}
-            <Grid item xs={6} >
+            <Grid item xs={6}>
               <Controller
-                name='Area'
+                name='image'
                 control={control}
-                rules={{ required: 'Area is required' }}
                 render={({ field }) => (
                   <div className='flex max-sm:flex-col items-center gap-6'>
                     <img height={100} width={100} className='rounded' src={imgSrc} alt='Profile' />
@@ -439,24 +458,43 @@ const FormLayoutsBasic = () => {
                     <div className='flex flex-grow flex-col gap-4'>
                       <div className='flex flex-col sm:flex-row gap-4'>
                         <Button component='label' variant='contained' htmlFor='account-settings-upload-image'>
-                          Upload  Photo
-                          <input
-                            hidden
+                          Upload Photo
+                          <TextField
                             type='file'
-                            accept='image/png, image/jpeg'
-                            onChange={e => {
-                              handleFileInputChange(e)
-                              field.onChange(e) // attach to RHF
+                            inputProps={{
+                              accept: 'image/png, image/jpeg',
+                              id: 'account-settings-upload-image',
+                              style: { display: 'none' }
                             }}
-                            id='account-settings-upload-image'
+                            onChange={e => {
+                              const file = e.target.files?.[0]
+
+                              if (file) {
+                                const reader = new FileReader()
+
+                                reader.onload = () => {
+                                  setImgSrc(reader.result)
+                                  field.onChange(file) // Update form value with File object
+                                }
+
+                                reader.readAsDataURL(file)
+                              }
+                            }}
+                            sx={{ display: 'none' }} // Hide the TextField completely
                           />
                         </Button>
 
-                        <Button variant='tonal' color='secondary' onClick={handleFileInputReset}>
+                        <Button
+                          variant='tonal'
+                          color='secondary'
+                          onClick={() => {
+                            setImgSrc('/images/avatars/1.png')
+                            field.onChange(null) // Reset form value
+                          }}
+                        >
                           Reset
                         </Button>
                       </div>
-
                       <Typography variant='body2'>Allowed JPG, GIF or PNG. Max size of 800K</Typography>
                     </div>
                   </div>
@@ -465,7 +503,7 @@ const FormLayoutsBasic = () => {
             </Grid>
 
             {/* Gender */}
-            <Grid item xs={6} >
+            <Grid item xs={6}>
               <Typography variant='body2'>Gender</Typography>
               <div className='flex gap-4'>
                 {['Male', 'Female', 'Other'].map(value => (
@@ -551,7 +589,7 @@ const FormLayoutsBasic = () => {
             <Grid item xs={2}>
               <p className='text-xs'>Status</p>
               <Controller
-                name='inActive'
+                name='status'
                 control={control}
                 render={({ field }) => (
                   <FormControlLabel control={<Switch {...field} checked={field.value} />} label='Inactive' />
@@ -560,7 +598,7 @@ const FormLayoutsBasic = () => {
             </Grid>
 
             {/* Submit Button */}
-            <Grid item xs={12}>
+            <Grid item xs={12} className='flex items-center justify-center'>
               <Button type='submit' variant='contained'>
                 Submit Form
               </Button>
