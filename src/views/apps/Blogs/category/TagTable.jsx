@@ -48,6 +48,7 @@ const BlogTagsPage = () => {
       {/* Form */}
       <Box display="flex" gap={2} mb={2}>
         <TextField
+        size="small"
           label="Name *"
           value={name}
           onChange={(e) => setName(e.target.value)}
