@@ -5,11 +5,11 @@ const BASE_URL = process.env.NEXT_PUBLIC_URL
 const countryService = {
   addCountry: async requestBody => {
     const token = sessionStorage.getItem('user_token')
-
+    console.log(requestBody, 'requestBody requestBody')
     try {
       const headers = {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json'
+        Authorization: `Bearer ${token}`
+        // 'Content-Type': 'application/json'
       }
 
       const response = await axios.post(`${BASE_URL}/location/add-country`, requestBody, { headers })

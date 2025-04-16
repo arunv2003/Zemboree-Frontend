@@ -142,7 +142,7 @@ const StateListTable = ({ productData }) => {
       //   )
       // },
       columnHelper.accessor('image', {
-        header: 'State Logo',
+        header: 'Image',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' />

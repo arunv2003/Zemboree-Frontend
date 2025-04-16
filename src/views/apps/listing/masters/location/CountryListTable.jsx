@@ -115,9 +115,6 @@ const CountryListTable = ({ productData }) => {
   const [filteredData, setFilteredData] = useState(data)
   const [globalFilter, setGlobalFilter] = useState('')
 
-  // Hooks
-  console.log(data, 'data data')
-
   const { lang: locale } = useParams()
 
   const columns = useMemo(
