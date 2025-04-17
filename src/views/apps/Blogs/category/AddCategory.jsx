@@ -74,6 +74,7 @@ export default function BlogCategoryPage() {
 
     setErrors(newErrors);
 
+
     if (!newErrors.sortingNo && !newErrors.categoryName) {
       console.log('Form submitted!');
       // Submit logic here
@@ -81,8 +82,8 @@ export default function BlogCategoryPage() {
   };
 
   return (
-    <div className="p-6">
-      <div className='flex gap-4'>
+    <div className="">
+      <div className='flex gap-4 w-full'>
         <Card>
           <CardHeader title="Blog Category" />
           <CardContent>
@@ -121,14 +122,10 @@ export default function BlogCategoryPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className=''>
           <CardHeader
             title="Upload Image"
-            action={
-              <Typography color="primary" className="cursor-pointer">
-                Add media from URL
-              </Typography>
-            }
+
           />
           <CardContent>
             <div
@@ -166,23 +163,22 @@ export default function BlogCategoryPage() {
         </Card>
       </div>
 
-      <TableContainer className='mt-3' component={Paper}>
-        <Box className="ml-5" display="flex "  gap={2} mt={4}>
-          <TextField
-            size="small"
-            placeholder="Name/Code"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          <Button variant="contained" size="small">Search</Button>
-          <Button className='mr-8'
-            variant="contained"
-            size="small"
-            color="primary"
-            sx={{ ml: 'auto' }}
-          >
-            <i className="tabler-add " title="Add Category" /> Add Category
-          </Button>
+      <TableContainer className='mt-3 w-[84%]' component={Paper}>
+
+        <Box display="flex" alignItems="center" className='mt-2 flex justify-between '>
+
+          <CardHeader title="Category List" className='' />
+
+          <div className='flex gap-2 px-2'>
+            <TextField
+              size="small"
+              placeholder="Name/Code"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            <Button variant="contained" className='py-1' size="">Search</Button>
+          </div>
+
         </Box>
         <Table>
           <TableHead>

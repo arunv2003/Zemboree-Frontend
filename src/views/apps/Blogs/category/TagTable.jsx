@@ -4,20 +4,43 @@ import React, { useState } from 'react';
 import {
   Container, TextField, Button, Table, TableBody, TableCell,
   TableContainer, TableHead, TableRow, Paper, Switch, Box,
-  CardHeader
+  CardHeader,
+  Card, CardContent,
 } from '@mui/material';
+import { Grid } from '@mui/system';
+
 
 
 //  <StyledVerticalNavExpandIcon open={open} transitionDuration={transitionDuration}>
-  //   <i className='tabler-chevron-right' />
-  // </StyledVerticalNavExpandIcon>
+//   <i className='tabler-chevron-right' />
+// </StyledVerticalNavExpandIcon>
 
 const BlogTagsPage = () => {
   const [name, setName] = useState('');
   const [search, setSearch] = useState('');
+  const [categoryName, setCategoryName] = useState('');
   const [tags, setTags] = useState([
     { id: 1, name: 'Nutrition', status: true }
   ]);
+  const [errors, setErrors] = useState({
+    categoryName: '',
+  });
+
+
+  const handleSubmit = () => {
+    const newErrors = {
+      sortingNo: sortingNo ? '' : 'Sorting No is required',
+      categoryName: categoryName ? '' : 'Category Name is required',
+    };
+
+    setErrors(newErrors);
+
+
+    if (!newErrors.sortingNo && !newErrors.categoryName) {
+      console.log('Form submitted!');
+      // Submit logic here
+    }
+  };
 
   const handleSave = () => {
     if (!name.trim()) return;
@@ -33,54 +56,76 @@ const BlogTagsPage = () => {
   const handleDelete = (id) => {
     setTags(tags.filter(tag => tag.id !== id));
   };
-  
+
 
   const filteredTags = tags.filter(tag =>
     tag.name.toLowerCase().includes(search.toLowerCase()) ||
     tag.id.toString().includes(search)
   );
 
+
   return (
-    <Container maxWidth="md" sx={{ mt: 4 }}>
-      
-      <CardHeader title="Tag Blog" />
+    <Container color='primary' className=' h-full w-full mt-0 flex flex-col gap-10'>
+
+
 
       {/* Form */}
-      <Box display="flex" gap={2} mb={2}>
-        <TextField
-        size="small"
-          label="Name *"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          fullWidth
-        />
-      </Box>
+      <Card className='py-5'>
+        <CardHeader title="Tag Blog" />
+        <CardContent>
+          <Grid container item xs={12} spacing={4}>
 
-      <Box display="flex" gap={2} mb={3}>
-      <Button
-          variant="contained"
-          sx={{ backgroundColor: 'red', color: 'white' }}
-          onClick={handleSave}
-        >
-          Save
-        </Button>
-        <Button variant="outlined">Cancel</Button>
-       
-      </Box>
+            <Grid item xs={12} md={6}>
+              <TextField
+                fullWidth
+                label="Name *"
+                size="small"
+                value={categoryName}
+                onChange={(e) => setCategoryName(e.target.value)}
+                error={!!errors.categoryName}
+                helperText={errors.categoryName}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <Box display="flex" gap={2} mb={3}>
+                <Button
+                  variant="contained"
+                  sx={{ backgroundColor: 'red', color: 'white' }}
+                  onClick={handleSave}
+                >
+                  Save
+                </Button>
+                <Button variant="outlined">Cancel</Button>
+
+              </Box>
+            </Grid>
+          </Grid>
+        </CardContent>
+      </Card>
+
+
 
       {/* Search */}
-      <Box display="flex" justifyContent="flex-end" alignItems="center" gap={1} mb={2}>
-        <TextField
-          size="small"
-          placeholder="Name/Code"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <Button variant="contained" size="small">Search</Button>
-      </Box>
+
 
       {/* Table */}
       <TableContainer component={Paper}>
+
+
+        <Box display="flex" alignItems="center" className='mt-2 flex justify-between '>
+
+          <CardHeader title="Tag List" className='' />
+          <div className='flex gap-5'>
+            <TextField
+              size="small"
+              placeholder="Name/Code"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            <Button className='py-2.5 mr-4' variant="contained" size="small">Search</Button>
+          </div>
+        </Box>
+
         <Table>
           <TableHead>
             <TableRow>
@@ -104,7 +149,7 @@ const BlogTagsPage = () => {
                 <TableCell>
                   <Button size="small"> <i className='tabler-edit' /></Button> {' '}
                   <Button size="small" color="error" onClick={() => handleDelete(tag.id)}>
-                  <i className='tabler-trash' />
+                    <i className='tabler-trash' />
                   </Button>
                 </TableCell>
               </TableRow>
@@ -117,6 +162,7 @@ const BlogTagsPage = () => {
           </TableBody>
         </Table>
       </TableContainer>
+
     </Container>
   );
 };

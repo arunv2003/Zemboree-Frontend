@@ -16,6 +16,7 @@ import {
   ListItem
 } from '@mui/material';
 
+// MUI imports
 
 import { useState, useEffect } from 'react'
 import { useForm, Controller } from 'react-hook-form'
@@ -156,7 +157,7 @@ const AddBlog = () => {
                     {...field}
                     fullWidth
                     label='Blog Title'
-                
+
                     error={!!errors.title}
                     helperText={errors.title?.message}
                   />
@@ -164,25 +165,27 @@ const AddBlog = () => {
               />
             </Grid>
 
-            <Grid item xs={12}>
+            {/* <Grid container display="flex" gap={2}> */}
+            {/* Tag */}
+            <Grid item xs={6}>
               <Controller
-                name='category'
+                name='Tag'
                 control={control}
-                rules={{ required: 'Category is required' }}
+                rules={{ required: 'Tag is required' }}
                 render={({ field }) => (
                   <TextField
+                    label="Tag"
                     {...field}
                     select
                     fullWidth
-                    label='Choose Category'
-                    size="small"
+                    size='small'
                     SelectProps={{
                       multiple: true,
                       value: field.value || [],
                       onChange: event => field.onChange(event.target.value)
                     }}
-                    error={!!errors.category}
-                    helperText={errors.category?.message}
+                    error={!!errors.Tag}
+                    helperText={errors.Tag?.message}
                   >
                     <MenuItem value='study'>Study</MenuItem>
                     <MenuItem value='reading'>Book Reading</MenuItem>
@@ -192,48 +195,23 @@ const AddBlog = () => {
               />
             </Grid>
 
-            {/* Upload Image */}
-            {/* <Grid item xs={12}>
-              <Card>
-                <CardHeader
-                  title='Upload Image'
-                  action={
-                    <Typography color='primary' className='cursor-pointer'>
-                      Add media from URL
-                    </Typography>
-                  }
+            {/* Category */}
+            <Grid item xs={6}>
+              <CustomTextField
+                select
+                fullWidth
+                onChange={e => setStock(e.target.value)}
+                slotProps={{
+                  select: { displayEmpty: true }
+                }}
+              >
+                <MenuItem value=''>Select Stock</MenuItem>
+                <MenuItem value='In Stock'>In Stock</MenuItem>
+                <MenuItem value='Out of Stock'>Out of Stock</MenuItem>
+              </CustomTextField>
+              {/* </Grid> */}
 
-
-                />
-                <CardContent>
-                  <div
-                    {...getRootProps()}
-                    className='border-dashed border-2 border-gray-300 p-8 rounded-md text-center hover:bg-gray-50 transition'
-                  >
-                    <input {...getInputProps()} />
-                    <Avatar sx={{ width: 48, height: 48, mx: 'auto', mb: 2, bgcolor: 'grey.100' }} variant='rounded'>
-                      <i className='tabler tabler-upload' />
-                    </Avatar>
-                    <Typography variant='h6'>Drag and drop your image here</Typography>
-                    <Typography variant='body2' color='text.secondary'>
-                      or
-                    </Typography>
-                    <Button variant='outlined' size='small' className='mt-2'>
-                      Browse File
-                    </Button>
-                  </div>
-                  {files.length > 0 && (
-                    <List className='mt-4'>
-                      {files.map((file, i) => (
-                        <ListItem key={i} disablePadding>
-                          {file.name} - {file.size} bytes
-                        </ListItem>
-                      ))}
-                    </List>
-                  )}
-                </CardContent>
-              </Card>
-            </Grid> */}
+            </Grid>
 
             <Grid item xs={12}>
               <Controller
@@ -256,11 +234,7 @@ const AddBlog = () => {
                     <Card>
                       <CardHeader
                         title='Upload Image'
-                        action={
-                          <Typography color='primary' className='cursor-pointer'>
-                            Add media from URL
-                          </Typography>
-                        }
+
                       />
                       <CardContent>
                         <div
@@ -300,7 +274,7 @@ const AddBlog = () => {
               </Typography>
               <Card className='p-0 border shadow-none'>
                 <CardContent className='p-0'>
-                  <EditorToolbar editor={editor}  />
+                  <EditorToolbar editor={editor} />
                   <Divider className='mx-6' />
                   <EditorContent editor={editor} className='min-h-[135px] overflow-y-auto flex px-6 py-4' />
                 </CardContent>
@@ -355,29 +329,7 @@ const AddBlog = () => {
               />
             </Grid>
 
-            {/* Tags */}
-            <Grid item xs={6}>
-              <Controller
-                name='tag'
-                control={control}
-                rules={{ required: 'Tag is required' }}
-                render={({ field }) => (
-                  <>
-                    <label className='block text-sm font-medium mb-1'>Tags</label>
-                    <select
-                      {...field}
-                      className='w-full border border-gray-300 bg-[#bfcbf5] rounded px-3 py-2 focus:outline-none text-sm'
-                    >
-                      <option value=''>Choose One</option>
-                      <option value='ge'>General</option>
-                      <option value='tech'>Technology</option>
-                      <option value='life'>Lifestyle</option>
-                    </select>
-                    {errors.tag && <Typography className='text-red-500 text-sm'>{errors.tag.message}</Typography>}
-                  </>
-                )}
-              />
-            </Grid>
+
 
             {/* Submit */}
             <Grid item xs={12} className='flex justify-between gap-4 mt-6'>
@@ -385,12 +337,9 @@ const AddBlog = () => {
                 <p>Employee Id/Name</p>
               </div>
               <div className='flex gap-5'>
-                <button
-                  type='submit'
-                  className='h-[38px] px-6 rounded bg-[#a88935] text-white text-sm cursor-pointer font-medium hover:bg-[#e60000]'
-                >
+                <Button variant="contained" color="error" onClick={handleSubmit}>
                   Save
-                </button>
+                </Button>
                 <button
                   type='button'
                   className='h-[38px] px-4 rounded border border-gray-400 text-sm cursor-pointer text-black'
@@ -411,6 +360,7 @@ const AddBlog = () => {
             <Grid item xs={12}>
               <Controller
                 name='metaTitle'
+                size='small'
                 control={control}
                 rules={{ required: 'Meta title is required' }}
                 render={({ field }) => (
@@ -441,9 +391,9 @@ const AddBlog = () => {
                       .split(',')
                       .map(i => i.trim())
                       .filter(Boolean)
-                    setseoKeywords([...new Set([...newValue.slice(0, -1), ...split])])
+                    setSeoKeywords([...new Set([...newValue.slice(0, -1), ...split])])
                   } else {
-                    setseoKeywords(newValue)
+                    setSeoKeywords(newValue)
                   }
                 }}
                 renderInput={params => (
@@ -458,6 +408,7 @@ const AddBlog = () => {
               <Controller
                 name='metaDescription'
                 control={control}
+                size='small'
                 rules={{ required: 'Meta description is required' }}
                 render={({ field }) => (
                   <CustomTextField
