@@ -20,6 +20,8 @@ import MenuItem from '@mui/material/MenuItem'
 import TablePagination from '@mui/material/TablePagination'
 import Typography from '@mui/material/Typography'
 
+import { toast } from 'react-toastify'
+
 // Third-party Imports
 import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
@@ -47,6 +49,9 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // Util Imports
 import { getLocalizedUrl } from '@/utils/i18n'
+
+// import services
+import CityService from '@/services/location/city.service'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -84,16 +89,6 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-// Vars
-const productCategoryObj = {
-  Accessories: { icon: 'tabler-headphones', color: 'error' },
-  'Home Decor': { icon: 'tabler-smart-home', color: 'info' },
-  Electronics: { icon: 'tabler-device-laptop', color: 'primary' },
-  Shoes: { icon: 'tabler-shoe', color: 'success' },
-  Office: { icon: 'tabler-briefcase', color: 'warning' },
-  Games: { icon: 'tabler-device-gamepad-2', color: 'secondary' }
-}
-
 const productStatusObj = {
   INACTIVE: { title: 'INACTIVE', color: 'warning' },
   ACTIVE: { title: 'ACTIVE', color: 'success' }
@@ -102,19 +97,29 @@ const productStatusObj = {
 // Column Definitions
 const columnHelper = createColumnHelper()
 
-const CitiesListTable = ({ cityData }) => {
+const CitiesListTable = () => {
   useEffect(() => {
-    if (cityData && cityData.length > 0) {
-      setData(cityData)
-      setFilteredData(cityData)
-    }
-  }, [cityData])
+    handleGet()
+  }, [])
+
+  const handleDelete = async id => {
+    console.log(id, 'row')
+    const data = await CityService.deleteCity(id)
+    toast.success('City Deleted Successfully')
+    handleGet()
+  }
+
+  const handleGet = async () => {
+    const res = await CityService.getCities()
+    setData(res.data)
+    setFilteredData(res.data)
+  }
 
   const [rowSelection, setRowSelection] = useState({})
-  const [data, setData] = useState(cityData || [])
+  const [data, setData] = useState([])
   const [filteredData, setFilteredData] = useState(data)
   const [globalFilter, setGlobalFilter] = useState('')
-  console.log(data, 'data data')
+
   // Hooks
   const { lang: locale } = useParams()
 
@@ -182,7 +187,7 @@ const CitiesListTable = ({ cityData }) => {
             <IconButton onClick={() => handleEdit(row)}>
               <i className='tabler-edit' />
             </IconButton>
-            <IconButton onClick={() => handleDelete(row)}>
+            <IconButton onClick={() => handleDelete(row.original._id)}>
               <i className='tabler-trash text-textSecondary' />
             </IconButton>
           </div>
@@ -260,7 +265,12 @@ const CitiesListTable = ({ cityData }) => {
             >
               Export
             </Button>
-            <OpenDialogOnElementClick element={Button} elementProps={buttonProps} dialog={AddCities} />
+            <OpenDialogOnElementClick
+              element={Button}
+              elementProps={buttonProps}
+              dialog={AddCities}
+              dialogProps={{ onSuccess: handleGet }}
+            />
           </div>
         </div>
         <div className='overflow-x-auto'>

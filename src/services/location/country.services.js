@@ -52,11 +52,24 @@ const countryService = {
       console.error('Error updating country:', error)
       throw error
     }
+  },
+
+  deleteCountry: async (countryId) => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+
+      const response = await axios.delete(`${BASE_URL}/location/delete-country/${countryId}`, { headers })
+      return response.data
+    } catch (error) {
+      console.error('Error dalete country:', error)
+      throw error
+    }
   }
-
-  // deleteCountry: async (countryId) => {
-
-  // }
 }
 
 export default countryService

@@ -30,7 +30,7 @@ const CountryList = () => {
         <ProductCard />
       </Grid> */}
       <Grid size={{ xs: 12 }}>
-        <CountryListTable productData={countries} />
+        <CountryListTable />
       </Grid>
     </Grid>
   )

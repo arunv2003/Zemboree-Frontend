@@ -24,13 +24,13 @@ import CustomTextField from '@core/components/mui/TextField'
 const initialData = {
   countryCode: '',
   name: '',
-  status: '',
+  status: 'INACTIVE',
   image: ''
 }
 
 const statusOptions = ['ACTIVE', 'INACTIVE']
 
-const AddCountryInfo = ({ open, setOpen, data }) => {
+const AddCountryInfo = ({ open, setOpen, data, onSuccess }) => {
   const [userData, setUserData] = useState(data || initialData)
   const [fileName, setFileName] = useState('')
   const [file, setFile] = useState(null)
@@ -46,7 +46,6 @@ const AddCountryInfo = ({ open, setOpen, data }) => {
   const handleFileUpload = e => {
     const selectedFile = e.target.files?.[0]
     if (selectedFile) {
-      console.log('Selected file:', selectedFile)
       setFile(selectedFile)
       setFileName(selectedFile.name)
     } else {
@@ -77,13 +76,10 @@ const AddCountryInfo = ({ open, setOpen, data }) => {
       formData.append('image', file)
     }
 
-    console.log(formData, 'formData formData')
-    console.log(file, fileName, 'file fileName')
-
     try {
       const response = await countryService.addCountry(formData)
-      console.log('API response:', response)
       toast.success('Country added successfully!')
+      if (onSuccess) onSuccess()
       handleClose()
     } catch (err) {
       console.error(err)
@@ -112,8 +108,7 @@ const AddCountryInfo = ({ open, setOpen, data }) => {
             <Grid size={{ xs: 12, sm: 6 }}>
               <CustomTextField
                 fullWidth
-                required
-                label='Country Code'
+                label='Country Code*'
                 placeholder='Enter Country Code'
                 value={userData.countryCode}
                 onChange={e => setUserData({ ...userData, countryCode: e.target.value })}
@@ -122,8 +117,7 @@ const AddCountryInfo = ({ open, setOpen, data }) => {
             <Grid size={{ xs: 12, sm: 6 }}>
               <CustomTextField
                 fullWidth
-                required
-                label='Country Name'
+                label='Country Name *'
                 placeholder='Enter Country Name'
                 value={userData.name}
                 onChange={e => setUserData({ ...userData, name: e.target.value })}
@@ -132,9 +126,8 @@ const AddCountryInfo = ({ open, setOpen, data }) => {
             <Grid size={{ xs: 12, sm: 6 }}>
               <CustomTextField
                 select
-                required
                 fullWidth
-                label='Status'
+                label='Status*'
                 value={userData.status}
                 onChange={e => setUserData({ ...userData, status: e.target.value })}
               >
@@ -151,7 +144,7 @@ const AddCountryInfo = ({ open, setOpen, data }) => {
             <Grid size={{ xs: 12, sm: 6 }}>
               <div className='flex items-end gap-4'>
                 <CustomTextField
-                  label='Country Image'
+                  label='Country Image*'
                   type={file}
                   placeholder='No file chosen'
                   value={fileName}

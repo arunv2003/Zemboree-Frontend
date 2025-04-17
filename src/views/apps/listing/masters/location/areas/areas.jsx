@@ -19,6 +19,7 @@ import Switch from '@mui/material/Switch'
 import MenuItem from '@mui/material/MenuItem'
 import TablePagination from '@mui/material/TablePagination'
 import Typography from '@mui/material/Typography'
+import { toast } from 'react-toastify'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -44,6 +45,12 @@ import CustomAvatar from '@core/components/mui/Avatar'
 import CustomTextField from '@core/components/mui/TextField'
 import OptionMenu from '@core/components/option-menu'
 import TablePaginationComponent from '@components/TablePaginationComponent'
+
+// import services
+import countryService from '@/services/location/country.services'
+import stateService from '@/services/location/state.services'
+import CityService from '@/services/location/city.service'
+import areaService from '@/services/location/area.services'
 
 // Util Imports
 import { getLocalizedUrl } from '@/utils/i18n'
@@ -102,16 +109,26 @@ const productStatusObj = {
 // Column Definitions
 const columnHelper = createColumnHelper()
 
-const AreasListTable = ({ areaData }) => {
+const AreasListTable = () => {
   useEffect(() => {
-    if (areaData && areaData.length > 0) {
-      setData(areaData)
-      setFilteredData(areaData)
-    }
-  }, [areaData])
+    handleGet()
+  }, [])
+
+  const handleGet = async () => {
+    const res = await areaService.getAreas()
+    setData(res.data)
+    setFilteredData(res.data)
+  }
+
+  const handleDelete = async id => {
+    console.log(id, 'row')
+    const data = await areaService.deleteArea(id)
+    toast.success('Area Deleted Successfully')
+    handleGet()
+  }
   // States
   const [rowSelection, setRowSelection] = useState({})
-  const [data, setData] = useState(...[areaData])
+  const [data, setData] = useState([])
   const [filteredData, setFilteredData] = useState(data)
   const [globalFilter, setGlobalFilter] = useState('')
 
@@ -120,28 +137,6 @@ const AreasListTable = ({ areaData }) => {
 
   const columns = useMemo(
     () => [
-      // {
-      //   id: 'select',
-      //   header: ({ table }) => (
-      //     <Checkbox
-      //       {...{
-      //         checked: table.getIsAllRowsSelected(),
-      //         indeterminate: table.getIsSomeRowsSelected(),
-      //         onChange: table.getToggleAllRowsSelectedHandler()
-      //       }}
-      //     />
-      //   ),
-      //   cell: ({ row }) => (
-      //     <Checkbox
-      //       {...{
-      //         checked: row.getIsSelected(),
-      //         disabled: !row.getCanSelect(),
-      //         indeterminate: row.getIsSomeSelected(),
-      //         onChange: row.getToggleSelectedHandler()
-      //       }}
-      //     />
-      //   )
-      // },
       columnHelper.accessor('image', {
         header: 'Image',
         cell: ({ row }) => (
@@ -175,7 +170,7 @@ const AreasListTable = ({ areaData }) => {
             <IconButton onClick={() => handleEditCategory(row)}>
               <i className='tabler-edit' />
             </IconButton>
-            <IconButton>
+            <IconButton onClick={() => handleDelete(row.original._id)}>
               <i className='tabler-trash text-textSecondary' />
             </IconButton>
           </div>
@@ -253,15 +248,12 @@ const AreasListTable = ({ areaData }) => {
             >
               Export
             </Button>
-            {/* <Button
-              variant='contained'
-              // component={Link}
-              className='max-sm:is-full is-auto'
-              startIcon={<i className='tabler-plus' />}
-            >
-              Add Country
-            </Button> */}
-            <OpenDialogOnElementClick element={Button} elementProps={buttonProps} dialog={AddAreas} />
+            <OpenDialogOnElementClick
+              element={Button}
+              elementProps={buttonProps}
+              dialog={AddAreas}
+              dialogProps={{ onSuccess: handleGet }}
+            />
           </div>
         </div>
         <div className='overflow-x-auto'>

@@ -52,11 +52,24 @@ const areaService = {
       console.error('Error updating area:', error)
       throw error
     }
+  },
+
+  deleteArea: async areaId => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+
+      const response = await axios.delete(`${BASE_URL}/location/delete-area/${areaId}`, { headers })
+      return response.data
+    } catch (error) {
+      console.error('Error dalete state:', error)
+      throw error
+    }
   }
-
-  // deleteCountry: async (areaId) => {
-
-  // }
 }
 
 export default areaService

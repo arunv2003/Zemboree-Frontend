@@ -9,16 +9,14 @@ import { useParams } from 'next/navigation'
 
 // MUI Imports
 import Card from '@mui/material/Card'
-import CardHeader from '@mui/material/CardHeader'
 import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
-import Checkbox from '@mui/material/Checkbox'
 import Divider from '@mui/material/Divider'
 import IconButton from '@mui/material/IconButton'
-import Switch from '@mui/material/Switch'
 import MenuItem from '@mui/material/MenuItem'
 import TablePagination from '@mui/material/TablePagination'
 import Typography from '@mui/material/Typography'
+import { toast } from 'react-toastify'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -36,15 +34,9 @@ import {
   getSortedRowModel
 } from '@tanstack/react-table'
 
-// Component Imports
-import TableFilters from '../TableFilters'
-import CustomAvatar from '@core/components/mui/Avatar'
+import stateService from '@/services/location/state.services'
 import CustomTextField from '@core/components/mui/TextField'
-import OptionMenu from '@core/components/option-menu'
 import TablePaginationComponent from '@components/TablePaginationComponent'
-
-// Util Imports
-import { getLocalizedUrl } from '@/utils/i18n'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -52,15 +44,11 @@ import AddStates from '@components/dialogs/add-states'
 import OpenDialogOnElementClick from '@components/dialogs/OpenDialogOnElementClick'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
-  // Rank the item
   const itemRank = rankItem(row.getValue(columnId), value)
-
-  // Store the itemRank info
   addMeta({
     itemRank
   })
 
-  // Return if the item should be filtered in/out
   return itemRank.passed
 }
 
@@ -71,6 +59,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
   useEffect(() => {
     setValue(initialValue)
   }, [initialValue])
+
   useEffect(() => {
     const timeout = setTimeout(() => {
       onChange(value)
@@ -81,16 +70,6 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
   }, [value])
 
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
-}
-
-// Vars
-const productCategoryObj = {
-  Accessories: { icon: 'tabler-headphones', color: 'error' },
-  'Home Decor': { icon: 'tabler-smart-home', color: 'info' },
-  Electronics: { icon: 'tabler-device-laptop', color: 'primary' },
-  Shoes: { icon: 'tabler-shoe', color: 'success' },
-  Office: { icon: 'tabler-briefcase', color: 'warning' },
-  Games: { icon: 'tabler-device-gamepad-2', color: 'secondary' }
 }
 
 const productStatusObj = {
@@ -117,30 +96,20 @@ const StateListTable = ({ productData }) => {
   // Hooks
   const { lang: locale } = useParams()
 
+  const handleDelete = async id => {
+    const res = await stateService.deleteState(id)
+    toast.success('State Deleted Successfully')
+    handleGet()
+  }
+
+  const handleGet = async () => {
+    const res = await stateService.getStates()
+    setData(res.data)
+    setFilteredData(res.data)
+  }
+
   const columns = useMemo(
     () => [
-      // {
-      //   id: 'select',
-      //   header: ({ table }) => (
-      //     <Checkbox
-      //       {...{
-      //         checked: table.getIsAllRowsSelected(),
-      //         indeterminate: table.getIsSomeRowsSelected(),
-      //         onChange: table.getToggleAllRowsSelectedHandler()
-      //       }}
-      //     />
-      //   ),
-      //   cell: ({ row }) => (
-      //     <Checkbox
-      //       {...{
-      //         checked: row.getIsSelected(),
-      //         disabled: !row.getCanSelect(),
-      //         indeterminate: row.getIsSomeSelected(),
-      //         onChange: row.getToggleSelectedHandler()
-      //       }}
-      //     />
-      //   )
-      // },
       columnHelper.accessor('image', {
         header: 'Image',
         cell: ({ row }) => (
@@ -177,16 +146,13 @@ const StateListTable = ({ productData }) => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            {/* <Button color='success' href={getLocalizedUrl('/apps/listing/masters/location/cities', locale)}>
-              Add Cities
-            </Button> */}
             <IconButton onClick={() => handleView(row)}>
               <i className='tabler-eye' />
             </IconButton>
             <IconButton onClick={() => handleEdit(row)}>
               <i className='tabler-edit' />
             </IconButton>
-            <IconButton onClick={() => handleDelete(row)}>
+            <IconButton onClick={() => handleDelete(row.original._id)}>
               <i className='tabler-trash text-textSecondary' />
             </IconButton>
           </div>
@@ -264,7 +230,12 @@ const StateListTable = ({ productData }) => {
             >
               Export
             </Button>
-            <OpenDialogOnElementClick element={Button} elementProps={buttonProps} dialog={AddStates} />
+            <OpenDialogOnElementClick
+              element={Button}
+              elementProps={buttonProps}
+              dialog={AddStates}
+              dialogProps={{ onSuccess: handleGet }}
+            />
           </div>
         </div>
         <div className='overflow-x-auto'>
