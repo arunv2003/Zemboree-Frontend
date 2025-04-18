@@ -8,8 +8,8 @@ const areaService = {
 
     try {
       const headers = {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json'
+        Authorization: `Bearer ${token}`
+        // 'Content-Type': 'application/json'
       }
 
       const response = await axios.post(`${BASE_URL}/location/add-area`, requestBody, { headers })

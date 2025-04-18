@@ -10,7 +10,8 @@ import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
 import TextField from '@mui/material/TextField'
 
-// Third-party Imports
+// React & Others
+import { useState } from 'react'
 import classnames from 'classnames'
 import { useEditor, EditorContent } from '@tiptap/react'
 import { StarterKit } from '@tiptap/starter-kit'
@@ -22,119 +23,106 @@ import { TextAlign } from '@tiptap/extension-text-align'
 import CustomIconButton from '@core/components/mui/IconButton'
 import CustomTextField from '@core/components/mui/TextField'
 
-// Style Imports
+// Styles
 import '@/libs/styles/tiptapEditor.css'
+import { getLocalizedUrl } from '@/utils/i18n'
 
-// import CategoryImage from '../add-subcategory/subCategoryImage'
+// Services
+import categoryService from '@/services/category/category.service'
+import { toast } from 'react-toastify'
+import { useRouter } from 'next/navigation'
 
 const EditorToolbar = ({ editor }) => {
-  if (!editor) {
-    return null
-  }
+  if (!editor) return null
 
   return (
     <div className='flex flex-wrap gap-x-3 gap-y-1 pbs-6 pbe-4 pli-6'>
-      <CustomIconButton
-        {...(editor.isActive('bold') && { color: 'primary' })}
-        variant='tonal'
-        size='small'
-        onClick={() => editor.chain().focus().toggleBold().run()}
-      >
-        <i className={classnames('tabler-bold', { 'text-textSecondary': !editor.isActive('bold') })} />
-      </CustomIconButton>
-      <CustomIconButton
-        {...(editor.isActive('underline') && { color: 'primary' })}
-        variant='tonal'
-        size='small'
-        onClick={() => editor.chain().focus().toggleUnderline().run()}
-      >
-        <i className={classnames('tabler-underline', { 'text-textSecondary': !editor.isActive('underline') })} />
-      </CustomIconButton>
-      <CustomIconButton
-        {...(editor.isActive('italic') && { color: 'primary' })}
-        variant='tonal'
-        size='small'
-        onClick={() => editor.chain().focus().toggleItalic().run()}
-      >
-        <i className={classnames('tabler-italic', { 'text-textSecondary': !editor.isActive('italic') })} />
-      </CustomIconButton>
-      <CustomIconButton
-        {...(editor.isActive('strike') && { color: 'primary' })}
-        variant='tonal'
-        size='small'
-        onClick={() => editor.chain().focus().toggleStrike().run()}
-      >
-        <i className={classnames('tabler-strikethrough', { 'text-textSecondary': !editor.isActive('strike') })} />
-      </CustomIconButton>
-      <CustomIconButton
-        {...(editor.isActive({ textAlign: 'left' }) && { color: 'primary' })}
-        variant='tonal'
-        size='small'
-        onClick={() => editor.chain().focus().setTextAlign('left').run()}
-      >
-        <i
-          className={classnames('tabler-align-left', { 'text-textSecondary': !editor.isActive({ textAlign: 'left' }) })}
-        />
-      </CustomIconButton>
-      <CustomIconButton
-        {...(editor.isActive({ textAlign: 'center' }) && { color: 'primary' })}
-        variant='tonal'
-        size='small'
-        onClick={() => editor.chain().focus().setTextAlign('center').run()}
-      >
-        <i
-          className={classnames('tabler-align-center', {
-            'text-textSecondary': !editor.isActive({ textAlign: 'center' })
-          })}
-        />
-      </CustomIconButton>
-      <CustomIconButton
-        {...(editor.isActive({ textAlign: 'right' }) && { color: 'primary' })}
-        variant='tonal'
-        size='small'
-        onClick={() => editor.chain().focus().setTextAlign('right').run()}
-      >
-        <i
-          className={classnames('tabler-align-right', {
-            'text-textSecondary': !editor.isActive({ textAlign: 'right' })
-          })}
-        />
-      </CustomIconButton>
-      <CustomIconButton
-        {...(editor.isActive({ textAlign: 'justify' }) && { color: 'primary' })}
-        variant='tonal'
-        size='small'
-        onClick={() => editor.chain().focus().setTextAlign('justify').run()}
-      >
-        <i
-          className={classnames('tabler-align-justified', {
-            'text-textSecondary': !editor.isActive({ textAlign: 'justify' })
-          })}
-        />
-      </CustomIconButton>
+      {[
+        { icon: 'bold', command: () => editor.chain().focus().toggleBold().run() },
+        { icon: 'underline', command: () => editor.chain().focus().toggleUnderline().run() },
+        { icon: 'italic', command: () => editor.chain().focus().toggleItalic().run() },
+        { icon: 'strikethrough', command: () => editor.chain().focus().toggleStrike().run() }
+      ].map(({ icon, command }) => (
+        <CustomIconButton
+          key={icon}
+          {...(editor.isActive(icon) && { color: 'primary' })}
+          variant='tonal'
+          size='small'
+          onClick={command}
+        >
+          <i className={classnames(`tabler-${icon}`, { 'text-textSecondary': !editor.isActive(icon) })} />
+        </CustomIconButton>
+      ))}
+      {['left', 'center', 'right', 'justify'].map(align => (
+        <CustomIconButton
+          key={align}
+          {...(editor.isActive({ textAlign: align }) && { color: 'primary' })}
+          variant='tonal'
+          size='small'
+          onClick={() => editor.chain().focus().setTextAlign(align).run()}
+        >
+          <i
+            className={classnames(`tabler-align-${align === 'justify' ? 'justified' : align}`, {
+              'text-textSecondary': !editor.isActive({ textAlign: align })
+            })}
+          />
+        </CustomIconButton>
+      ))}
     </div>
   )
 }
 
-const ProductInformation = () => {
+const CategoryInformation = () => {
+  const router = useRouter()
+
+  const [formData, setFormData] = useState({
+    name: '',
+    description: '',
+    status: 'INACTIVE',
+    iconImage: null,
+    thumbImage: null,
+    bannerImageWeb: null,
+    bannerImageApp: null
+  })
+
   const editor = useEditor({
     extensions: [
       StarterKit,
-      Placeholder.configure({
-        placeholder: 'Write something here...'
-      }),
-      TextAlign.configure({
-        types: ['heading', 'paragraph']
-      }),
-      Underline
+      Underline,
+      TextAlign.configure({ types: ['heading', 'paragraph'] }),
+      Placeholder.configure({ placeholder: 'Write something here...' })
     ],
-    immediatelyRender: false,
-    content: `
-      <p>
-        Keep your account secure with authentication step.
-      </p>
-    `
+    content: `<p>Keep your account secure with authentication step.</p>`
   })
+
+  const handleChange = e => {
+    const { name, value, files } = e.target
+    if (files) {
+      setFormData(prev => ({ ...prev, [name]: files[0] }))
+    } else {
+      setFormData(prev => ({ ...prev, [name]: value }))
+    }
+  }
+
+  const handleSubmit = async () => {
+    try {
+      const userData = new FormData()
+      userData.append('name', formData.name)
+      userData.append('description', formData.description)
+      userData.append('status', formData.status)
+      if (formData.iconImage) userData.append('iconImage', formData.iconImage)
+      if (formData.thumbImage) userData.append('thumbImage', formData.thumbImage)
+      if (formData.bannerImageWeb) userData.append('bannerImageWeb', formData.bannerImageWeb)
+      if (formData.bannerImageApp) userData.append('bannerImageApp', formData.bannerImageApp)
+
+      const res = await categoryService.addCategory(userData)
+      toast.success('Category Added Successfully ')
+      router.push('/en/apps/listing/masters/view-category')
+    } catch (err) {
+      console.error(err)
+      toast.error('Something Went Wrong')
+    }
+  }
 
   return (
     <Card>
@@ -142,63 +130,93 @@ const ProductInformation = () => {
       <CardContent>
         <Grid container spacing={6} className='mbe-6'>
           <Grid size={{ xs: 12, md: 4 }}>
-            <CustomTextField fullWidth label='Category Name' placeholder='Enter Category Name' />
+            <CustomTextField
+              fullWidth
+              label='Category Name'
+              name='name'
+              value={formData.name}
+              onChange={handleChange}
+              placeholder='Enter Category Name'
+            />
           </Grid>
           <Grid size={{ xs: 12, md: 4 }}>
-            <CustomTextField fullWidth label='Description' placeholder='Enter Description' />
+            <CustomTextField
+              fullWidth
+              label='Description'
+              name='description'
+              value={formData.description}
+              onChange={handleChange}
+              placeholder='Enter Description'
+            />
           </Grid>
-          <Grid size={{ xs: 12, sm: 4 }}>
-            <CustomTextField select fullWidth label='Status' defaultValue='INACTIVE'>
-              <MenuItem value='ACTIVE'>Active</MenuItem>
-              <MenuItem value='INACTIVE'>InActive</MenuItem>
+          <Grid size={{ xs: 12, md: 4 }}>
+            <CustomTextField
+              select
+              fullWidth
+              label='Status'
+              name='status'
+              value={formData.status}
+              onChange={handleChange}
+            >
+              <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+              <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
             </CustomTextField>
           </Grid>
         </Grid>
         <Grid container spacing={6} className='mbe-6'>
-          <Grid size={{ xs: 12, sm: 4 }}>
+          <Grid size={{ xs: 12, md: 4 }}>
             <TextField
               fullWidth
               type='file'
+              name='iconImage'
               label='Icon Image'
+              onChange={handleChange}
               InputLabelProps={{ shrink: true }}
               inputProps={{ accept: 'image/*' }}
             />
           </Grid>
-          <Grid size={{ xs: 12, sm: 4 }}>
+          <Grid size={{ xs: 12, md: 4 }}>
             <TextField
               fullWidth
               type='file'
+              name='thumbImage'
               label='Thumbnail Image'
+              onChange={handleChange}
               InputLabelProps={{ shrink: true }}
               inputProps={{ accept: 'image/*' }}
             />
           </Grid>
-          <Grid size={{ xs: 12, sm: 4 }}>
+          <Grid size={{ xs: 12, md: 4 }}>
             <TextField
               fullWidth
               type='file'
+              name='bannerImageWeb'
               label='Banner Image Web'
+              onChange={handleChange}
               InputLabelProps={{ shrink: true }}
               inputProps={{ accept: 'image/*' }}
             />
           </Grid>
         </Grid>
         <Grid container spacing={6} className='mbe-6'>
-          <Grid size={{ xs: 12, sm: 4 }}>
+          <Grid size={{ xs: 12, md: 4 }}>
             <TextField
               fullWidth
               type='file'
+              name='bannerImageApp'
               label='Banner Image Application'
+              onChange={handleChange}
               InputLabelProps={{ shrink: true }}
               inputProps={{ accept: 'image/*' }}
             />
           </Grid>
         </Grid>
+
         <Grid container spacing={6} className='mbe-6'>
-          <Grid size={{ xs: 12, md: 3 }}>
-            <div className='flex items-end gap-4'>
-              <Button variant='contained'>Add Category</Button>
-            </div>
+          <Grid size={{ xs: 3, md: 3 }}>
+            <Button variant='contained' onClick={handleSubmit}>
+              Add Category
+            </Button>
           </Grid>
         </Grid>
       </CardContent>
@@ -206,4 +224,4 @@ const ProductInformation = () => {
   )
 }
 
-export default ProductInformation
+export default CategoryInformation

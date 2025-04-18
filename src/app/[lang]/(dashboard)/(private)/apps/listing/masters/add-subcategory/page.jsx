@@ -4,7 +4,6 @@ import Grid from '@mui/material/Grid2'
 // Component Imports
 import AddSubCategoryHeader from '@views/apps/listing/masters/business-category/add-subcategory/addSubCategoryHeader'
 import AddSubCategory from '@views/apps/listing/masters/business-category/add-subcategory/addSubCategory'
-import SubCategoryImage from '@views/apps/listing/masters/business-category/add-subcategory/subCategoryImage'
 
 const listingAddSubCategory = () => {
   return (

@@ -8,12 +8,12 @@ import { useParams } from 'next/navigation'
 // MUI Imports
 import Card from '@mui/material/Card'
 import Button from '@mui/material/Button'
-import Checkbox from '@mui/material/Checkbox'
 import IconButton from '@mui/material/IconButton'
 import TablePagination from '@mui/material/TablePagination'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
 import Chip from '@mui/material/Chip'
+import { useRouter } from 'next/navigation'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -33,19 +33,20 @@ import {
 
 // Component Imports
 import AddCategoryDrawer from '../AddCategoryDrawer'
-import OptionMenu from '@core/components/option-menu'
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
+
+// Import Services
+import categoryService from '@/services/category/category.service'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import { getLocalizedUrl } from '@/utils/i18n'
+import { toast } from 'react-toastify'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
-  // Rank the item
   const itemRank = rankItem(row.getValue(columnId), value)
 
-  // Store the itemRank info
   addMeta({
     itemRank
   })
@@ -68,162 +69,60 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
     }, debounce)
 
     return () => clearTimeout(timeout)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value])
 
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-// Vars
-const categoryData = [
-  {
-    id: 1,
-    categoryTitle: 'Smart Phone',
-    description: 'Choose from wide range of smartphones online at best prices.',
-    totalProduct: 12548,
-    totalEarning: 98784,
-    image: '/images/apps/ecommerce/product-1.png'
-  },
-  {
-    id: 2,
-    categoryTitle: 'Clothing, Shoes, and jewellery',
-    description: 'Fashion for a wide selection of clothing, shoes, jewellery and watches.',
-    totalProduct: 4689,
-    totalEarning: 45627,
-    image: '/images/apps/ecommerce/product-9.png'
-  },
-  {
-    id: 3,
-    categoryTitle: 'Home and Kitchen',
-    description: 'Browse through the wide range of Home and kitchen products.',
-    totalProduct: 11297,
-    totalEarning: 51097,
-    image: '/images/apps/ecommerce/product-10.png'
-  },
-  {
-    id: 4,
-    categoryTitle: 'Beauty and Personal Care',
-    description: 'Explore beauty and personal care products, shop makeup and etc.',
-    totalProduct: 9474,
-    totalEarning: 74829,
-    image: '/images/apps/ecommerce/product-19.png'
-  },
-  {
-    id: 5,
-    categoryTitle: 'Books',
-    description: 'Over 25 million titles across categories such as business  and etc.',
-    totalProduct: 10257,
-    totalEarning: 63618,
-    image: '/images/apps/ecommerce/product-25.png'
-  },
-  {
-    id: 6,
-    categoryTitle: 'Games',
-    description: 'Every month, get exclusive in-game loot, free games, a free subscription.',
-    totalProduct: 14501,
-    totalEarning: 65920,
-    image: '/images/apps/ecommerce/product-12.png'
-  },
-  {
-    id: 7,
-    categoryTitle: 'Baby Products',
-    description: 'Buy baby products across different categories from top brands.',
-    totalProduct: 8624,
-    totalEarning: 38838,
-    image: '/images/apps/ecommerce/product-14.png'
-  },
-  {
-    id: 8,
-    categoryTitle: 'Growsari',
-    description: 'Shop grocery Items through at best prices in India.',
-    totalProduct: 7389,
-    totalEarning: 72652,
-    image: '/images/apps/ecommerce/product-26.png'
-  },
-  {
-    id: 9,
-    categoryTitle: 'Computer Accessories',
-    description: 'Enhance your computing experience with our range of computer accessories.',
-    totalProduct: 9876,
-    totalEarning: 65421,
-    image: '/images/apps/ecommerce/product-17.png'
-  },
-  {
-    id: 10,
-    categoryTitle: 'Fitness Tracker',
-    description: 'Monitor your health and fitness goals with our range of advanced fitness trackers.',
-    totalProduct: 1987,
-    totalEarning: 32067,
-    image: '/images/apps/ecommerce/product-10.png'
-  },
-  {
-    id: 11,
-    categoryTitle: 'Smart Home Devices',
-    description: 'Transform your home into a smart home with our innovative smart home devices.',
-    totalProduct: 2345,
-    totalEarning: 87654,
-    image: '/images/apps/ecommerce/product-11.png'
-  },
-  {
-    id: 12,
-    categoryTitle: 'Audio Speakers',
-    description: 'Immerse yourself in rich audio quality with our wide range of speakers.',
-    totalProduct: 5678,
-    totalEarning: 32145,
-    image: '/images/apps/ecommerce/product-2.png'
-  }
-]
-
 // Column Definitions
 const columnHelper = createColumnHelper()
 
 const ViewCategoryTable = () => {
-  // States
+  const router = useRouter()
+
+  useEffect(() => {
+    handleGet()
+  }, [])
+
+  const handleGet = async () => {
+    const res = await categoryService.getCategories()
+    console.log(res.data, 'response res')
+    setData(res.data)
+  }
+
+  const handleDelete = async id => {
+    console.log(id, 'id id id')
+    const res = await categoryService.deleteCategory(id)
+    toast.success('Category Deleted Successfully')
+    handleGet()
+  }
+
+  const handleEditCategory = id => {
+    router.push(`/en/apps/listing/masters/update-category/${id}`)
+  }
+
   const [addCategoryOpen, setAddCategoryOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
-  const [data, setData] = useState(...[categoryData])
+  const [data, setData] = useState([])
   const [globalFilter, setGlobalFilter] = useState('')
+
+  const statusObj = {
+    INACTIVE: { title: 'INACTIVE', color: 'warning' },
+    ACTIVE: { title: 'ACTIVE', color: 'success' }
+  }
 
   const { lang: locale } = useParams()
 
-  const handleEditCategory = category => {
-    setEditMode(true)
-    setEditCategory(category)
-    setOpenDrawer(true)
-  }
-
   const columns = useMemo(
     () => [
-      // {
-      //   id: 'select',
-      //   header: ({ table }) => (
-      //     <Checkbox
-      //       {...{
-      //         checked: table.getIsAllRowsSelected(),
-      //         indeterminate: table.getIsSomeRowsSelected(),
-      //         onChange: table.getToggleAllRowsSelectedHandler()
-      //       }}
-      //     />
-      //   ),
+      // columnHelper.accessor('id', {
+      //   header: 'Id',
       //   cell: ({ row }) => (
-      //     <Checkbox
-      //       {...{
-      //         checked: row.getIsSelected(),
-      //         disabled: !row.getCanSelect(),
-      //         indeterminate: row.getIsSomeSelected(),
-      //         onChange: row.getToggleSelectedHandler()
-      //       }}
-      //     />
+      //     <Typography className='font-medium' color='text.primary'>
+      //       {'12'}
+      //     </Typography>
       //   )
-      // },
-      columnHelper.accessor('id', {
-        header: 'Id',
-        cell: ({ row }) => (
-          <Typography className='font-medium' color='text.primary'>
-            {'12'}
-          </Typography>
-        )
-      }),
+      // }),
       columnHelper.accessor('categoryName', {
         header: 'Category Name',
         cell: ({ row }) => (
@@ -231,41 +130,61 @@ const ViewCategoryTable = () => {
             {/* <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' /> */}
             <div className='flex flex-col items-start'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.categoryTitle}
+                {row.original.name}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('icon', {
+      columnHelper.accessor('iconImage', {
         header: 'Icon',
         cell: ({ row }) => (
           <Typography>
-            <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' />
+            <img
+              src={`${process.env.NEXT_PUBLIC_URL}/${row.original.iconImage}`}
+              width={38}
+              height={38}
+              className='rounded bg-actionHover'
+            />
           </Typography>
         )
       }),
-      columnHelper.accessor('thumbnail', {
+      columnHelper.accessor('thumbImage', {
         header: 'Thumbnail',
         cell: ({ row }) => (
           <Typography>
-            <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' />
+            <img
+              src={`${process.env.NEXT_PUBLIC_URL}/${row.original.thumbImage}`}
+              width={38}
+              height={38}
+              className='rounded bg-actionHover'
+            />
           </Typography>
         )
       }),
-      columnHelper.accessor('banner', {
-        header: 'Banner',
+      columnHelper.accessor('bannerImageApp', {
+        header: 'App Banner',
         cell: ({ row }) => (
           <Typography>
-            <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' />
+            <img
+              src={`${process.env.NEXT_PUBLIC_URL}/${row.original.bannerImageApp}`}
+              width={38}
+              height={38}
+              className='rounded bg-actionHover'
+            />
           </Typography>
         )
       }),
-      columnHelper.accessor('webBanner', {
+      columnHelper.accessor('bannerImageWeb', {
         header: 'Web Banner',
         cell: ({ row }) => (
           <Typography>
-            <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' />
+            <img
+              src={`${process.env.NEXT_PUBLIC_URL}/${row.original.bannerImageWeb}`}
+              width={38}
+              height={38}
+              className='rounded bg-actionHover'
+            />
           </Typography>
         )
       }),
@@ -276,29 +195,25 @@ const ViewCategoryTable = () => {
       columnHelper.accessor('status', {
         header: 'Status',
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <Chip label={'Active'} variant='tonal' color={'Active' === 'Active' ? 'success' : 'warning'} size='small' />
-          </div>
+          <Chip
+            label={statusObj[row.original.status].title}
+            variant='tonal'
+            color={statusObj[row.original.status].color}
+            size='small'
+          />
         )
       }),
       columnHelper.accessor('actions', {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            {/* <Button
-              variant='contained'
-              className='max-sm:is-full'
-              href={getLocalizedUrl('/apps/listing/masters/view-subcategory', locale)}
-            >
-              View Sub Category
-            </Button> */}
-            <IconButton onClick={() => handleEditCategory(row)}>
+            <IconButton onClick={() => handleViewCategory(row)}>
               <i className='tabler-eye' />
             </IconButton>
-            <IconButton onClick={() => handleEditCategory(row)}>
+            <IconButton onClick={() => handleEditCategory(row.original._id)}>
               <i className='tabler-edit' />
             </IconButton>
-            <IconButton>
+            <IconButton onClick={() => handleDelete(row.original._id)}>
               <i className='tabler-trash text-textSecondary' />
             </IconButton>
           </div>
@@ -363,7 +278,8 @@ const ViewCategoryTable = () => {
             <Button
               variant='contained'
               className='max-sm:is-full'
-              href={getLocalizedUrl('/apps/listing/masters/add-category', locale)}
+              onClick={() => router.push('/en/apps/listing/masters/add-category')}
+              // href={getLocalizedUrl('/apps/listing/masters/add-category', locale)}
               startIcon={<i className='tabler-plus' />}
             >
               Add Category

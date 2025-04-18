@@ -9,6 +9,8 @@ import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
 import { TextField } from '@mui/material'
+import { useRouter } from 'next/navigation'
+import { toast } from 'react-toastify'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -22,8 +24,13 @@ import { TextAlign } from '@tiptap/extension-text-align'
 import CustomIconButton from '@core/components/mui/IconButton'
 import CustomTextField from '@core/components/mui/TextField'
 
+// Import Services
+import categoryService from '@/services/category/category.service'
+import subCategoryService from '@/services/category/subCategory.service'
+
 // Style Imports
 import '@/libs/styles/tiptapEditor.css'
+import { useEffect, useState } from 'react'
 
 const EditorToolbar = ({ editor }) => {
   if (!editor) {
@@ -114,7 +121,60 @@ const EditorToolbar = ({ editor }) => {
   )
 }
 
-const ProductInformation = () => {
+const AddSubCategory = () => {
+  const router = useRouter()
+  const [categoryList, setCategoryList] = useState([])
+
+  const [formData, setFormData] = useState({
+    category: '',
+    name: '',
+    description: '',
+    status: 'INACTIVE',
+    iconImage: null,
+    thumbImage: null,
+    bannerImageWeb: null,
+    bannerImageApp: null
+  })
+
+  useEffect(() => {
+    handleCategoryGet()
+  }, [])
+
+  const handleCategoryGet = async () => {
+    const res = await categoryService.getCategories()
+    setCategoryList(res.data)
+  }
+
+  const handleChange = e => {
+    const { name, value, files } = e.target
+    if (files) {
+      setFormData(prev => ({ ...prev, [name]: files[0] }))
+    } else {
+      setFormData(prev => ({ ...prev, [name]: value }))
+    }
+  }
+
+  const handleSubmit = async () => {
+    try {
+      const userData = new FormData()
+      userData.append('name', formData.name)
+      userData.append('category', formData.category)
+      userData.append('description', formData.description)
+      userData.append('status', formData.status)
+      if (formData.iconImage) userData.append('iconImage', formData.iconImage)
+      if (formData.thumbImage) userData.append('thumbImage', formData.thumbImage)
+      if (formData.bannerImageWeb) userData.append('bannerImageWeb', formData.bannerImageWeb)
+      if (formData.bannerImageApp) userData.append('bannerImageApp', formData.bannerImageApp)
+      console.log(userData, 'user data')
+      const res = await subCategoryService.addSubCategory(userData)
+      toast.success('Sub Category Added Successfully ')
+      router.push('/en/apps/listing/masters/view-subcategory')
+    } catch (err) {
+      console.error(err)
+      toast.error('Something Went Wrong')
+    }
+  }
+
   const editor = useEditor({
     extensions: [
       StarterKit,
@@ -140,19 +200,44 @@ const ProductInformation = () => {
       <CardContent>
         <Grid container spacing={6} className='mbe-6'>
           <Grid size={{ xs: 12, sm: 4 }}>
-            <CustomTextField select fullWidth label='Select Category' value={'category 2'}>
-              <MenuItem value=''>Select Category</MenuItem>
-              <MenuItem value='category1'>category 1</MenuItem>
-              <MenuItem value='category2'>category 2</MenuItem>
-              <MenuItem value='category3'>category 3</MenuItem>
-              <MenuItem value='category4'>category 4</MenuItem>
+            <CustomTextField
+              select
+              fullWidth
+              label='Select Category'
+              value={formData.category}
+              onChange={e => setFormData({ ...formData, category: e.target.value })}
+            >
+              <MenuItem value='' disabled>
+                {' '}
+                Select Category{' '}
+              </MenuItem>
+              {categoryList &&
+                categoryList.map(item => (
+                  <MenuItem key={item._id} value={item._id}>
+                    {item.name}
+                  </MenuItem>
+                ))}
             </CustomTextField>
           </Grid>
           <Grid size={{ xs: 12, md: 4 }}>
-            <CustomTextField fullWidth label='Sub Category Name' placeholder='Enter Sub Category Name' />
+            <CustomTextField
+              fullWidth
+              label='Sub Category Name'
+              name='name'
+              value={formData.name}
+              onChange={handleChange}
+              placeholder='Enter Sub Category Name'
+            />
           </Grid>
           <Grid size={{ xs: 12, md: 4 }}>
-            <CustomTextField fullWidth label='Description' placeholder='Enter Description' />
+            <CustomTextField
+              fullWidth
+              value={formData.description}
+              name='description'
+              onChange={handleChange}
+              label='Description'
+              placeholder='Enter Description'
+            />
           </Grid>
         </Grid>
         <Grid container spacing={6} className='mbe-6'>
@@ -160,7 +245,9 @@ const ProductInformation = () => {
             <TextField
               fullWidth
               type='file'
+              name='iconImage'
               label='Icon Image'
+              onChange={handleChange}
               InputLabelProps={{ shrink: true }}
               inputProps={{ accept: 'image/*' }}
             />
@@ -169,7 +256,9 @@ const ProductInformation = () => {
             <TextField
               fullWidth
               type='file'
+              name='thumbImage'
               label='Thumbnail Image'
+              onChange={handleChange}
               InputLabelProps={{ shrink: true }}
               inputProps={{ accept: 'image/*' }}
             />
@@ -178,7 +267,9 @@ const ProductInformation = () => {
             <TextField
               fullWidth
               type='file'
+              name='bannerImageWeb'
               label='Banner Image For Web'
+              onChange={handleChange}
               InputLabelProps={{ shrink: true }}
               inputProps={{ accept: 'image/*' }}
             />
@@ -189,13 +280,23 @@ const ProductInformation = () => {
             <TextField
               fullWidth
               type='file'
+              name='bannerImageApp'
               label='Banner Image For Application'
+              onChange={handleChange}
               InputLabelProps={{ shrink: true }}
               inputProps={{ accept: 'image/*' }}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
-            <CustomTextField select fullWidth label='Status' defaultValue='INACTIVE'>
+            <CustomTextField
+              select
+              fullWidth
+              name='status'
+              value={formData.status}
+              onChange={handleChange}
+              label='Status'
+              defaultValue='INACTIVE'
+            >
               <MenuItem value='ACTIVE'>Active</MenuItem>
               <MenuItem value='INACTIVE'>InActive</MenuItem>
             </CustomTextField>
@@ -203,7 +304,9 @@ const ProductInformation = () => {
         </Grid>
         <Grid container spacing={6} className='mbe-6'>
           <div className='flex items-end gap-4'>
-            <Button variant='contained'>Add Sub Category</Button>
+            <Button variant='contained' onClick={handleSubmit}>
+              Add Sub Category
+            </Button>
           </div>
         </Grid>
       </CardContent>
@@ -211,4 +314,4 @@ const ProductInformation = () => {
   )
 }
 
-export default ProductInformation
+export default AddSubCategory
