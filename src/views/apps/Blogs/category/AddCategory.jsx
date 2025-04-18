@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import {
   Container, TextField, Button, Table, TableBody, TableCell,
-  TableContainer, TableHead, TableRow, Paper, Switch, Box
+  TableContainer, TableHead, TableRow, Paper, Switch, Box,
+  MenuItem
 } from '@mui/material';
 
 import {
@@ -26,6 +27,7 @@ import Placeholder from '@tiptap/extension-placeholder';
 import TextAlign from '@tiptap/extension-text-align';
 
 import '@/libs/styles/tiptapEditor.css';
+import CustomTextField from '@/@core/components/mui/TextField';
 
 export default function BlogCategoryPage() {
   const [sortingNo, setSortingNo] = useState('');
@@ -34,6 +36,7 @@ export default function BlogCategoryPage() {
     sortingNo: '',
     categoryName: '',
   });
+  const [status, setStatus] = useState('')
 
   const [files, setFiles] = useState([]);
   const [tags, setTags] = useState([
@@ -70,6 +73,8 @@ export default function BlogCategoryPage() {
     const newErrors = {
       sortingNo: sortingNo ? '' : 'Sorting No is required',
       categoryName: categoryName ? '' : 'Category Name is required',
+      status: status ? '' : 'Status is required'
+
     };
 
     setErrors(newErrors);
@@ -110,6 +115,24 @@ export default function BlogCategoryPage() {
                   helperText={errors.categoryName}
                 />
               </Grid>
+
+
+
+              <CustomTextField
+                select
+                label="Status"
+                value={status}
+                onChange={e => setStatus(e.target.value)}
+                error={!!errors.status}
+                helperText={errors.status}
+                sx={{ width: 430, marginLeft: 5, marginTop: 3 }} // or try `ml: 0` shorthand
+              >
+                <MenuItem value="Published">Published</MenuItem>
+                <MenuItem value="Inactive">Inactive</MenuItem>
+                <MenuItem value="Scheduled">Scheduled</MenuItem>
+              </CustomTextField>
+
+
               <Grid item xs={12} className="flex gap-4 mt-2">
                 <Button variant="contained" color="error" onClick={handleSubmit}>
                   Save

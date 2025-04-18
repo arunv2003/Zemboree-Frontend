@@ -29,7 +29,7 @@ const BlogTagsPage = () => {
 
   const handleSubmit = () => {
     const newErrors = {
-      sortingNo: sortingNo ? '' : 'Sorting No is required',
+
       categoryName: categoryName ? '' : 'Category Name is required',
     };
 
@@ -62,6 +62,7 @@ const BlogTagsPage = () => {
     tag.name.toLowerCase().includes(search.toLowerCase()) ||
     tag.id.toString().includes(search)
   );
+
 
 
   return (

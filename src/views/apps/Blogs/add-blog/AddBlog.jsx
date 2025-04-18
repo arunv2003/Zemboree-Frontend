@@ -156,7 +156,7 @@ const AddBlog = () => {
                     {...field}
                     fullWidth
                     label='Blog Title'
-                
+
                     error={!!errors.title}
                     helperText={errors.title?.message}
                   />
@@ -300,7 +300,7 @@ const AddBlog = () => {
               </Typography>
               <Card className='p-0 border shadow-none'>
                 <CardContent className='p-0'>
-                  <EditorToolbar editor={editor}  />
+                  <EditorToolbar editor={editor} />
                   <Divider className='mx-6' />
                   <EditorContent editor={editor} className='min-h-[135px] overflow-y-auto flex px-6 py-4' />
                 </CardContent>
@@ -390,13 +390,14 @@ const AddBlog = () => {
                   className='h-[38px] px-6 rounded bg-[#a88935] text-white text-sm cursor-pointer font-medium hover:bg-[#e60000]'
                 >
                   Save
-                </buttonz>
-                <button
+                </Button>
+
+                <Button
                   type='button'
                   className='h-[38px] px-4 rounded border border-gray-400 text-sm cursor-pointer text-black'
                 >
                   Cancel
-                </button>
+                </Button>
               </div>
             </Grid>
           </Grid>
