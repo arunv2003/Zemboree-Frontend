@@ -385,7 +385,7 @@ const AddBlog = () => {
                 <p>Employee Id/Name</p>
               </div>
               <div className='flex gap-5'>
-                <buttonz
+                <Button
                   type='submit'
                   className='h-[38px] px-6 rounded bg-[#a88935] text-white text-sm cursor-pointer font-medium hover:bg-[#e60000]'
                 >
