@@ -35,9 +35,13 @@ import AddNumberOfEmployee from '@components/dialogs/add-numberEmployee'
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
+// import Services
+import employeeNoService from '@/services/business/employeeNo.service'
+
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import OpenDialogOnElementClick from '@components/dialogs/OpenDialogOnElementClick'
+import { toast } from 'react-toastify'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
@@ -68,88 +72,66 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-// Vars
-const employeeData = [
-  {
-    id: 1,
-    categoryTitle: 'Smart Phone',
-    description: 'Choose from wide range of smartphones online at best prices.',
-    totalProduct: 12548,
-    totalEarning: 98784,
-    image: '/images/apps/ecommerce/product-1.png'
-  },
-  {
-    id: 2,
-    categoryTitle: 'Clothing, Shoes, and jewellery',
-    description: 'Fashion for a wide selection of clothing, shoes, jewellery and watches.',
-    totalProduct: 4689,
-    totalEarning: 45627,
-    image: '/images/apps/ecommerce/product-9.png'
-  },
-  {
-    id: 3,
-    categoryTitle: 'Home and Kitchen',
-    description: 'Browse through the wide range of Home and kitchen products.',
-    totalProduct: 11297,
-    totalEarning: 51097,
-    image: '/images/apps/ecommerce/product-10.png'
-  },
-  {
-    id: 4,
-    categoryTitle: 'Beauty and Personal Care',
-    description: 'Explore beauty and personal care products, shop makeup and etc.',
-    totalProduct: 9474,
-    totalEarning: 74829,
-    image: '/images/apps/ecommerce/product-19.png'
-  },
-  {
-    id: 5,
-    categoryTitle: 'Books',
-    description: 'Over 25 million titles across categories such as business  and etc.',
-    totalProduct: 10257,
-    totalEarning: 63618,
-    image: '/images/apps/ecommerce/product-25.png'
-  },
-  {
-    id: 6,
-    categoryTitle: 'Games',
-    description: 'Every month, get exclusive in-game loot, free games, a free subscription.',
-    totalProduct: 14501,
-    totalEarning: 65920,
-    image: '/images/apps/ecommerce/product-12.png'
-  }
-]
-
 // Column Definitions
 const columnHelper = createColumnHelper()
 
-const buttonProps = {
-  variant: 'contained',
-  children: 'Add Number Of Employee'
+const statusObj = {
+  INACTIVE: { title: 'INACTIVE', color: 'warning' },
+  ACTIVE: { title: 'ACTIVE', color: 'success' }
 }
 
 const NumerOfEmployeeTable = () => {
-  // States
-  const [data, setData] = useState(employeeData)
+  useEffect(() => {
+    handleGetEmployee()
+  }, [])
+
+  const [open, setOpen] = useState(false)
+  const [editData, setEditData] = useState(null)
   const [rowSelection, setRowSelection] = useState({})
+  const [data, setData] = useState([])
   const [globalFilter, setGlobalFilter] = useState('')
 
-  const [openDialog, setOpenDialog] = useState(false)
-  const [selectedRowData, setSelectedRowData] = useState(null)
+  const handleEditEmployee = data => {
+    setEditData(data)
+    setOpen(true)
+  }
+
+  const handleGetEmployee = async () => {
+    const res = await employeeNoService.getEmpoyeeNos()
+    console.log(res.data, 'res res')
+    setData(res.data)
+  }
+
+  const handleDeleteEmployee = async id => {
+    const res = await employeeNoService.deleteEmpoyeeNo(id)
+    if (res.statusCode == 200 || res.statusCode == 201) {
+      toast.success('Employee Number Deleted')
+      handleGetEmployee()
+    } else {
+      toast.error('Something Went Wrong')
+    }
+  }
 
   const columns = useMemo(
     () => [
-      columnHelper.accessor('id', {
+      columnHelper.display({
+        id: 'index',
         header: 'Id',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col items-start'>
+        cell: ({ table, row }) => {
+          const pageIndex = table.getState().pagination.pageIndex
+          const pageSize = table.getState().pagination.pageSize
+          const rowsInPage = table.getRowModel().rows
+          const currentRowIndex = rowsInPage.findIndex(r => r.id === row.id)
+          const displayIndex = pageIndex * pageSize + currentRowIndex + 1
+
+          return (
+            <div className='flex items-center gap-3'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.id}
+                {displayIndex}
               </Typography>
             </div>
-          </div>
-        )
+          )
+        }
       }),
       columnHelper.accessor('name', {
         header: 'Number Of Employee',
@@ -157,7 +139,7 @@ const NumerOfEmployeeTable = () => {
           <div className='flex items-center gap-3'>
             <div className='flex flex-col items-start'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.categoryTitle}
+                {row.original.name}
               </Typography>
             </div>
           </div>
@@ -166,19 +148,22 @@ const NumerOfEmployeeTable = () => {
       columnHelper.accessor('status', {
         header: 'Status',
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <Chip label={'Active'} variant='tonal' color={'Active' === 'Active' ? 'success' : 'warning'} size='small' />
-          </div>
+          <Chip
+            label={statusObj[row.original.status].title}
+            variant='tonal'
+            color={statusObj[row.original.status].color}
+            size='small'
+          />
         )
       }),
       columnHelper.accessor('actions', {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <IconButton onClick={() => handleEdit(row.original)}>
+            <IconButton onClick={() => handleEditEmployee(row.original)}>
               <i className='tabler-edit text-textSecondary' />
             </IconButton>
-            <IconButton>
+            <IconButton onClick={() => handleDeleteEmployee(row.original._id)}>
               <i className='tabler-trash text-textSecondary' />
             </IconButton>
           </div>
@@ -239,7 +224,15 @@ const NumerOfEmployeeTable = () => {
               <MenuItem value='15'>15</MenuItem>
               <MenuItem value='25'>25</MenuItem>
             </CustomTextField>
-            <OpenDialogOnElementClick element={Button} elementProps={buttonProps} dialog={AddNumberOfEmployee} />
+            <Button
+              variant='contained'
+              onClick={() => {
+                setEditData(null) // ensure it's clear for "Add"
+                setOpen(true)
+              }}
+            >
+              Add Number Of Employee
+            </Button>
           </div>
         </div>
         <div className='overflow-x-auto'>
@@ -307,6 +300,7 @@ const NumerOfEmployeeTable = () => {
           }}
         />
       </Card>
+      <AddNumberOfEmployee open={open} setOpen={setOpen} data={editData} onSuccess={handleGetEmployee} />
     </>
   )
 }

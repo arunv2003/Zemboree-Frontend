@@ -115,14 +115,25 @@ const ViewCategoryTable = () => {
 
   const columns = useMemo(
     () => [
-      // columnHelper.accessor('id', {
-      //   header: 'Id',
-      //   cell: ({ row }) => (
-      //     <Typography className='font-medium' color='text.primary'>
-      //       {'12'}
-      //     </Typography>
-      //   )
-      // }),
+      columnHelper.display({
+        id: 'index',
+        header: 'Id',
+        cell: ({ table, row }) => {
+          const pageIndex = table.getState().pagination.pageIndex
+          const pageSize = table.getState().pagination.pageSize
+          const rowsInPage = table.getRowModel().rows
+          const currentRowIndex = rowsInPage.findIndex(r => r.id === row.id)
+          const displayIndex = pageIndex * pageSize + currentRowIndex + 1
+
+          return (
+            <div className='flex items-center gap-3'>
+              <Typography className='font-medium' color='text.primary'>
+                {displayIndex}
+              </Typography>
+            </div>
+          )
+        }
+      }),
       columnHelper.accessor('categoryName', {
         header: 'Category Name',
         cell: ({ row }) => (

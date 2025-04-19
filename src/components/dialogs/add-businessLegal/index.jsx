@@ -1,109 +1,114 @@
-import { useState } from 'react'
+'use client'
+
+import { useEffect, useState } from 'react'
 
 // MUI Imports
 import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
-import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
-import Checkbox from '@mui/material/Checkbox'
-import FormControlLabel from '@mui/material/FormControlLabel'
-import Alert from '@mui/material/Alert'
-import AlertTitle from '@mui/material/AlertTitle'
+import MenuItem from '@mui/material/MenuItem'
+import { toast } from 'react-toastify'
 
 // Component Imports
-import { MenuItem } from '@mui/material'
-
 import CustomTextField from '@core/components/mui/TextField'
 import DialogCloseButton from '../DialogCloseButton'
 
-const AddContent = ({ handleClose }) => {
-  const status = ['Active', 'Inactive']
-  const [userData, setUserData] = useState({ status: 'inactive' })
+// Service
+import businessStatusService from '@/services/business/businessStatus.service'
 
-  return (
-    <>
-      <DialogContent className='overflow-visible pbs-0 sm:pli-16'>
-        <CustomTextField fullWidth label='' variant='outlined' placeholder='Enter Business Legal' className='mbe-2' />
-      </DialogContent>
-      <DialogContent className='overflow-visible pbs-0 sm:pli-16'>
-        <CustomTextField
-          select
-          fullWidth
-          label='Status'
-          value={userData.status}
-          onChange={e => setUserData({ status: e.target.value })}
-        >
-          {status.map((status, index) => (
-            <MenuItem key={index} value={index === 0 ? '' : status.toLowerCase().replace(/\s+/g, '-')}>
-              {status}
-            </MenuItem>
-          ))}
-        </CustomTextField>
-      </DialogContent>
-      <DialogActions className='flex max-sm:flex-col max-sm:items-start max-sm:gap-2 justify-start pbs-0 sm:pbe-16 sm:pli-16'>
-        <Button type='submit' variant='contained' onClick={handleClose}>
-          Create
-        </Button>
-        <Button onClick={handleClose} variant='tonal' color='secondary' className='max-sm:mis-0'>
-          Discard
-        </Button>
-      </DialogActions>
-    </>
-  )
-}
+const statusOptions = ['ACTIVE', 'INACTIVE']
 
-const EditContent = ({ handleClose, data }) => {
-  return (
-    <DialogContent className='overflow-visible pbs-0 sm:pli-16'>
-      <Alert severity='warning' className='mbe-8'>
-        <AlertTitle>Warning!</AlertTitle>
-        By editing the permission name, you might break the system permissions functionality. Please ensure you&#39;re
-        absolutely certain before proceeding.
-      </Alert>
-      <div className='flex items-end gap-4 mbe-2'>
-        <CustomTextField
-          fullWidth
-          size='small'
-          defaultValue={data}
-          variant='outlined'
-          label='Permission Name'
-          placeholder='Enter Permission Name'
-        />
-        <Button variant='contained' onClick={handleClose}>
-          Update
-        </Button>
-      </div>
-      <FormControlLabel control={<Checkbox />} label='Set as core permission' />
-    </DialogContent>
-  )
-}
+const BusinessLegalDialog = ({ open, setOpen, data, onSuccess }) => {
+  const [form, setForm] = useState({ name: '', status: 'ACTIVE' })
 
-const CategoryDialog = ({ open, setOpen, data }) => {
-  const handleClose = () => {
-    setOpen(false)
+  useEffect(() => {
+    if (data) {
+      setForm({ name: data.name || '', status: data.status || 'ACTIVE' })
+    } else {
+      setForm({ name: '', status: 'ACTIVE' })
+    }
+  }, [data])
+
+  const handleChange = e => {
+    const { name, value } = e.target
+    setForm(prev => ({ ...prev, [name]: value }))
+  }
+
+  const handleClose = () => setOpen(false)
+
+  const handleSubmit = async () => {
+    if (!form.name.trim()) {
+      toast.error('Business Legal Status name is required.')
+      return
+    }
+
+    try {
+      let res
+      if (data?._id) {
+        res = await businessStatusService.updateBusinessStatus(data._id, form)
+      } else {
+        res = await businessStatusService.addBusinessStatus(form)
+      }
+
+      if (res?.statusCode === 200) {
+        toast.success(`Business Legal Status ${data ? 'updated' : 'created'} successfully.`)
+        onSuccess?.()
+        setForm({ name: '', status: 'ACTIVE' })
+        handleClose()
+      } else {
+        throw new Error('Unexpected response')
+      }
+    } catch (error) {
+      toast.error('Something went wrong!')
+    }
   }
 
   return (
     <Dialog
       open={open}
       onClose={handleClose}
-      closeAfterTransition={false}
-      sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+      sx={{ '& .MuiDialog-paper': { overflow: 'visible', width: '100%', maxWidth: 500 } }}
     >
-      <DialogCloseButton onClick={() => setOpen(false)} disableRipple>
+      <DialogCloseButton onClick={handleClose}>
         <i className='tabler-x' />
       </DialogCloseButton>
+
       <DialogTitle variant='h3' className='flex flex-col gap-2 text-start sm:pbs-16 sm:pbe-2 sm:pli-16'>
-        {data ? 'Edit Business Legal' : 'Add Business Legal'}
-        {/* <Typography component='span' className='flex flex-col text-center'>
-          {data ? 'Edit permission as per your requirements.' : 'Permissions you may use and assign to your users.'}
-        </Typography> */}
+        {data ? 'Edit Business Legal Status' : 'Add Business Legal Status'}
       </DialogTitle>
-      {data ? <EditContent handleClose={handleClose} data={data} /> : <AddContent handleClose={handleClose} />}
+
+      <DialogContent className='overflow-visible pbs-0 sm:pli-16'>
+        <CustomTextField
+          fullWidth
+          name='name'
+          label='Business Legal Status'
+          placeholder='Enter Business Legal Status'
+          value={form.name}
+          onChange={handleChange}
+          className='mbe-4'
+        />
+
+        <CustomTextField select fullWidth name='status' label='Status' value={form.status} onChange={handleChange}>
+          {statusOptions.map((status, index) => (
+            <MenuItem key={index} value={status}>
+              {status}
+            </MenuItem>
+          ))}
+        </CustomTextField>
+      </DialogContent>
+
+      <DialogActions className='flex max-sm:flex-col max-sm:items-start max-sm:gap-2 justify-start pbs-0 sm:pbe-16 sm:pli-16'>
+        <Button type='submit' variant='contained' onClick={handleSubmit}>
+          {data ? 'Update' : 'Create'}
+        </Button>
+        <Button onClick={handleClose} variant='tonal' color='secondary'>
+          Discard
+        </Button>
+      </DialogActions>
     </Dialog>
   )
 }
 
-export default CategoryDialog
+export default BusinessLegalDialog
