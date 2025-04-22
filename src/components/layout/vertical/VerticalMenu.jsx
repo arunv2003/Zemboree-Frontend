@@ -203,6 +203,14 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         </SubMenu>
         {/* bug menu end */}
         <MenuItem
+          href={`/${locale}/apps/todo`}
+          icon={<i className='tabler-checklist' />}
+          exactMatch={false}
+          activeUrl='/apps/todo'
+        >
+          {'Todo'}
+        </MenuItem>
+        <MenuItem
           href={`/${locale}/apps/subcategory`}
           icon={<i className='tabler-layout' />}
           exactMatch={false}
