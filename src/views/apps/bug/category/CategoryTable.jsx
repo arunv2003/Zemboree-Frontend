@@ -90,7 +90,7 @@ const CategoryTable = () => {
   const [editValue, setEditValue] = useState('')
   const [data, setData] = useState([])
 
-  const handleUpdate = data => {
+  const handleUpdate = async data => {
     setEditValue('')
     setOpen(false)
     BugService.updateBugCategory(data._id, data)
@@ -108,8 +108,6 @@ const CategoryTable = () => {
   }
 
   const handleDelete = id => {
-    // const updatedData = data.filter(item => item.name !== name)
-    // setData(updatedData)
     BugService.deleteBugCategory(id)
     fetchData()
   }
@@ -163,11 +161,11 @@ const CategoryTable = () => {
                 setEditValue(row.original)
                 setOpen(true)
               }}
-              className='text-red-500  tabler-edit text-xl cursor-pointer'
+              className='text-blue-600  tabler-edit text-xl cursor-pointer'
             ></button>
             <button
               onClick={() => handleDelete(row.original._id)}
-              className='text-danger tabler-trash text-xl cursor-pointer'
+              className='text-red-500 tabler-trash text-xl cursor-pointer'
             ></button>
           </div>
         ),

@@ -128,11 +128,11 @@ const ListTable = () => {
           <div className='flex gap-2'>
             <button
               onClick={() => { setOpen(true) ; setEditValue(row.original) } }
-              className='text-red-500 tabler-edit text-xl cursor-pointer'
+              className='text-blue-600 tabler-edit text-xl cursor-pointer'
             ></button>
             <button
               onClick={() => handleDelete(row.original._id)}
-              className='text-danger tabler-trash text-xl cursor-pointer'
+              className='text-red-500 tabler-trash text-xl cursor-pointer'
             ></button>
           </div>
         ),

@@ -15,7 +15,7 @@ const ListBug = ({ userData }) => {
       <div size={{ xs: 12 }} className='flex flex-col md:flex-row w-full justify-between items-center'>
         <div>
           <Typography variant='h4' className='mbe-1'>
-            Bug Category
+            Bug List
           </Typography>
 
           {/* <Typography>Find all of your company&#39;s administrator accounts and their associate roles.</Typography> */}

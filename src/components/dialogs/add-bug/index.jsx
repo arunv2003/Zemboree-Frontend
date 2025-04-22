@@ -135,13 +135,6 @@ const EditContent = ({ handleClose, handleUpdate, data, activeCategories }) => {
           value={editData.title || ''}
           onChange={e => handleChange('title', e.target.value)}
         />
-
-        {/* <CustomTextField
-          fullWidth
-          label='Bug Category'
-          value={editData.bugCategory || ''}
-          onChange={e => handleChange('bugCategory', e.target.value)}
-        /> */}
         <CustomTextField
           fullWidth
           select
