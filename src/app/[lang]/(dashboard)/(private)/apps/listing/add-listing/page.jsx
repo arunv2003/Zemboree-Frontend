@@ -1,39 +1,36 @@
-// MUI Imports
-import Grid from '@mui/material/Grid2'
+// Next Imports
+import dynamic from 'next/dynamic'
 
 // Component Imports
-import ListAddHeader from '@views/apps/listing/add-listing/ListAddHeader'
+import AddListing from '@views/apps/listing/add-listing'
 
-import AddListing from '@views/apps/listing/add-listing/AddListing'
+const CompanyDetailTab = dynamic(() => import('@/views/apps/listing/add-listing/companyDetail'))
+const PersonalizedUrlTab = dynamic(() => import('@/views/apps/listing/add-listing/personalizedUrl'))
+const LocationInfoTab = dynamic(() => import('@/views/apps/listing/add-listing/LocationInfo'))
+const TimingPaymentTab = dynamic(() => import('@/views/apps/listing/add-listing/TimingPayment'))
+const KeywordsTab = dynamic(() => import('@/views/apps/listing/add-listing/Keywords'))
+const ImagesTab = dynamic(() => import('@/views/apps/listing/add-listing/Images'))
+const GoogleMapTab = dynamic(() => import('@/views/apps/listing/add-listing/GoogleMap'))
+const SocialLinksMap = dynamic(() => import('@/views/apps/listing/add-listing/SocialLink'))
+const BillingPlansTab = dynamic(() => import('@views/apps/listing/add-listing/billing-plans'))
+const NotificationsTab = dynamic(() => import('@views/apps/listing/add-listing/notifications'))
 
-// import ProductImage from '@views/apps/ecommerce/products/add/ProductImage'
-// import ProductVariants from '@views/apps/ecommerce/products/add/ProductVariants'
-// import ProductInventory from '@views/apps/ecommerce/products/add/ProductInventory'
+// Vars
+const tabContentList = () => ({
+  companyDetail: <CompanyDetailTab />,
+  personalizedUrl: <PersonalizedUrlTab />,
+  locationInfo: <LocationInfoTab />,
+  timingPayment: <TimingPaymentTab />,
+  keywords: <KeywordsTab />,
+  images: <ImagesTab />,
+  googleMap: <GoogleMapTab />,
+  socialLinks: <SocialLinksMap />,
+  'billing-plans': <BillingPlansTab />,
+  notifications: <NotificationsTab />
+})
 
-const eCommerceProductsAdd = () => {
-  return (
-    <Grid container spacing={12}>
-      <Grid size={{ xs: 12 }}>
-        <ListAddHeader />
-      </Grid>
-      <Grid size={{ xs: 12 }}>
-        <Grid container spacing={12}>
-          <Grid size={{ xs: 12 }}>
-            <AddListing />
-          </Grid>
-          {/* <Grid size={{ xs: 12 }}>
-            <ProductImage />
-          </Grid>
-          <Grid size={{ xs: 12 }}>
-            <ProductVariants />
-          </Grid>
-          <Grid size={{ xs: 12 }}>
-            <ProductInventory />
-          </Grid> */}
-        </Grid>
-      </Grid>
-    </Grid>
-  )
+const AddListingPage = () => {
+  return <AddListing tabContentList={tabContentList()} />
 }
 
-export default eCommerceProductsAdd
+export default AddListingPage
