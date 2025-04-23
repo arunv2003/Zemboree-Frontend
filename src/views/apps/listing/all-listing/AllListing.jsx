@@ -116,22 +116,23 @@ const ListingApprovalTable = ({ reviewsData }) => {
           />
         )
       },
-      columnHelper.accessor('product', {
-        header: 'Product',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            <img src={row.original.productImage} width={38} height={38} className='rounded bg-actionHover' />
-            <div className='flex flex-col items-start'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.product}
-              </Typography>
-              <Typography variant='body2' className='text-wrap'>
-                {row.original.companyName}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
+
+      // columnHelper.accessor('product', {
+      //   header: 'Product',
+      //   cell: ({ row }) => (
+      //     <div className='flex items-center gap-4'>
+      //       <img src={row.original.productImage} width={38} height={38} className='rounded bg-actionHover' />
+      //       <div className='flex flex-col items-start'>
+      //         <Typography className='font-medium' color='text.primary'>
+      //           {row.original.product}
+      //         </Typography>
+      //         <Typography variant='body2' className='text-wrap'>
+      //           {row.original.companyName}
+      //         </Typography>
+      //       </div>
+      //     </div>
+      //   )
+      // }),
       columnHelper.accessor('parentId', {
         header: 'Parent Id',
         cell: ({ row }) => (
@@ -229,7 +230,7 @@ const ListingApprovalTable = ({ reviewsData }) => {
           </div>
         )
       }),
-      columnHelper.accessor('Create Date', {
+      columnHelper.accessor('createDate', {
         header: 'Create Date',
         sortingFn: (rowA, rowB) => {
           const dateA = new Date(rowA.original.date)
@@ -247,8 +248,8 @@ const ListingApprovalTable = ({ reviewsData }) => {
           return <Typography>{date}</Typography>
         }
       }),
-      columnHelper.accessor('Last Update By', {
-        header: 'updateBy',
+      columnHelper.accessor('lastUpdateBy', {
+        header: 'Last Update By',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col items-start'>
@@ -256,6 +257,42 @@ const ListingApprovalTable = ({ reviewsData }) => {
             </div>
           </div>
         )
+      }),
+      columnHelper.accessor('lastUpdateDate', {
+        header: 'Last Update Date',
+        sortingFn: (rowA, rowB) => {
+          const dateA = new Date(rowA.original.date)
+          const dateB = new Date(rowB.original.date)
+
+          return dateA.getTime() - dateB.getTime()
+        },
+        cell: ({ row }) => {
+          const date = new Date(row.original.date).toLocaleDateString('en-US', {
+            month: 'short',
+            day: '2-digit',
+            year: 'numeric'
+          })
+
+          return <Typography>{date}</Typography>
+        }
+      }),
+      columnHelper.accessor('lastActive', {
+        header: 'Last Active',
+        sortingFn: (rowA, rowB) => {
+          const dateA = new Date(rowA.original.date)
+          const dateB = new Date(rowB.original.date)
+
+          return dateA.getTime() - dateB.getTime()
+        },
+        cell: ({ row }) => {
+          const date = new Date(row.original.date).toLocaleDateString('en-US', {
+            month: 'short',
+            day: '2-digit',
+            year: 'numeric'
+          })
+
+          return <Typography>{date}</Typography>
+        }
       }),
       columnHelper.accessor('status', {
         header: 'Status',
@@ -278,7 +315,7 @@ const ListingApprovalTable = ({ reviewsData }) => {
             iconClassName='text-textSecondary'
             options={[
               {
-                text: 'View',
+                text: 'Edit',
                 icon: 'tabler-eye',
                 href: getLocalizedUrl('/apps/ecommerce/orders/details/5434', locale),
                 linkProps: { className: 'flex items-center gap-2 is-full plb-2 pli-4' }

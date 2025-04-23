@@ -95,36 +95,35 @@ const AddCategoryDrawer = props => {
       <div className='p-6'>
         <form onSubmit={handleSubmit(data => handleFormSubmit(data))} className='flex flex-col gap-5'>
           <Controller
-            name='title'
+            name='categoryName'
             control={control}
             rules={{ required: true }}
             render={({ field }) => (
               <CustomTextField
                 {...field}
                 fullWidth
-                label='Title'
-                placeholder='Fashion'
+                label='Category Name'
+                placeholder='Enter Company Name'
                 {...(errors.title && { error: true, helperText: 'This field is required.' })}
               />
             )}
           />
           <Controller
-            name='description'
+            name='totalListing'
             control={control}
-            rules={{ required: true }}
             render={({ field }) => (
               <CustomTextField
                 {...field}
                 fullWidth
-                label='Description'
-                placeholder='Enter a description...'
-                {...(errors.description && { error: true, helperText: 'This field is required.' })}
+                label='Total Listing'
+                placeholder='Enter Total Listing'
+                {...(errors.title && { error: true, helperText: 'This field is required.' })}
               />
             )}
           />
           <div className='flex items-end gap-4'>
             <CustomTextField
-              label='Attachment'
+              label='Icon'
               placeholder='No file chosen'
               value={fileName}
               className='flex-auto'
@@ -146,38 +145,81 @@ const AddCategoryDrawer = props => {
               <input hidden id='contained-button-file' type='file' onChange={handleFileUpload} ref={fileInputRef} />
             </Button>
           </div>
-          <CustomTextField
-            select
-            fullWidth
-            label='Parent Category'
-            value={category}
-            onChange={e => setCategory(e.target.value)}
-          >
-            <MenuItem value='HouseHold'>HouseHold</MenuItem>
-            <MenuItem value='Management'>Management</MenuItem>
-            <MenuItem value='Electronics'>Electronics</MenuItem>
-            <MenuItem value='Office'>Office</MenuItem>
-            <MenuItem value='Accessories'>Accessories</MenuItem>
-          </CustomTextField>
-          <CustomTextField
-            fullWidth
-            label='Comment'
-            value={comment}
-            onChange={e => setComment(e.target.value)}
-            multiline
-            rows={4}
-            placeholder='Write a Comment...'
-          />
-          <CustomTextField
-            select
-            fullWidth
-            label='Category Status'
-            value={status}
-            onChange={e => setStatus(e.target.value)}
-          >
-            <MenuItem value='Published'>Published</MenuItem>
-            <MenuItem value='Inactive'>Inactive</MenuItem>
-            <MenuItem value='Scheduled'>Scheduled</MenuItem>
+          <div className='flex items-end gap-4'>
+            <CustomTextField
+              label='Thumbnail'
+              placeholder='No file chosen'
+              value={fileName}
+              className='flex-auto'
+              slotProps={{
+                input: {
+                  readOnly: true,
+                  endAdornment: fileName ? (
+                    <InputAdornment position='end'>
+                      <IconButton size='small' edge='end' onClick={() => setFileName('')}>
+                        <i className='tabler-x' />
+                      </IconButton>
+                    </InputAdornment>
+                  ) : null
+                }
+              }}
+            />
+            <Button component='label' variant='tonal' htmlFor='contained-button-file' className='min-is-fit'>
+              Choose
+              <input hidden id='contained-button-file' type='file' onChange={handleFileUpload} ref={fileInputRef} />
+            </Button>
+          </div>
+          <div className='flex items-end gap-4'>
+            <CustomTextField
+              label='Banner'
+              placeholder='No file chosen'
+              value={fileName}
+              className='flex-auto'
+              slotProps={{
+                input: {
+                  readOnly: true,
+                  endAdornment: fileName ? (
+                    <InputAdornment position='end'>
+                      <IconButton size='small' edge='end' onClick={() => setFileName('')}>
+                        <i className='tabler-x' />
+                      </IconButton>
+                    </InputAdornment>
+                  ) : null
+                }
+              }}
+            />
+            <Button component='label' variant='tonal' htmlFor='contained-button-file' className='min-is-fit'>
+              Choose
+              <input hidden id='contained-button-file' type='file' onChange={handleFileUpload} ref={fileInputRef} />
+            </Button>
+          </div>
+          <div className='flex items-end gap-4'>
+            <CustomTextField
+              label='Web Banner'
+              placeholder='No file chosen'
+              value={fileName}
+              className='flex-auto'
+              slotProps={{
+                input: {
+                  readOnly: true,
+                  endAdornment: fileName ? (
+                    <InputAdornment position='end'>
+                      <IconButton size='small' edge='end' onClick={() => setFileName('')}>
+                        <i className='tabler-x' />
+                      </IconButton>
+                    </InputAdornment>
+                  ) : null
+                }
+              }}
+            />
+            <Button component='label' variant='tonal' htmlFor='contained-button-file' className='min-is-fit'>
+              Choose
+              <input hidden id='contained-button-file' type='file' onChange={handleFileUpload} ref={fileInputRef} />
+            </Button>
+          </div>
+          <CustomTextField select fullWidth label='Status' value={status} onChange={e => setStatus(e.target.value)}>
+            <MenuItem value='ACTIVE'>Active</MenuItem>
+            <MenuItem value='INACTIVE'>Inactive</MenuItem>
           </CustomTextField>
           <div className='flex items-center gap-4'>
             <Button variant='contained' type='submit'>
