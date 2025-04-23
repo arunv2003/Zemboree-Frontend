@@ -71,6 +71,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {/* Start Listing Sidebar */}
         <SubMenu label='Listing' icon={<i className='tabler-shopping-cart' />}>
           <MenuItem href={`/${locale}/apps/listing/all-listing`}>All Listing</MenuItem>
+          <MenuItem href={`/${locale}/apps/listing/update-listing`}>Update Listing</MenuItem>
           <MenuItem href={`/${locale}/apps/listing/add-listing`}>Add Listing</MenuItem>
 
           <SubMenu label='Masters'>

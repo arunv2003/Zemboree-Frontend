@@ -12,6 +12,7 @@ const KeywordsTab = dynamic(() => import('@/views/apps/listing/add-listing/Keywo
 const ImagesTab = dynamic(() => import('@/views/apps/listing/add-listing/Images'))
 const GoogleMapTab = dynamic(() => import('@/views/apps/listing/add-listing/GoogleMap'))
 const SocialLinksMap = dynamic(() => import('@/views/apps/listing/add-listing/SocialLink'))
+const SecurityMap = dynamic(() => import('@/views/apps/listing/add-listing/Security'))
 const BillingPlansTab = dynamic(() => import('@views/apps/listing/add-listing/billing-plans'))
 const NotificationsTab = dynamic(() => import('@views/apps/listing/add-listing/notifications'))
 
@@ -25,6 +26,7 @@ const tabContentList = () => ({
   images: <ImagesTab />,
   googleMap: <GoogleMapTab />,
   socialLinks: <SocialLinksMap />,
+  security: <SecurityMap />,
   'billing-plans': <BillingPlansTab />,
   notifications: <NotificationsTab />
 })

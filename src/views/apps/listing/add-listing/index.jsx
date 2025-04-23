@@ -53,7 +53,7 @@ const AddListing = ({ tabContentList }) => {
             <Tab label='Images' icon={<i className='tabler-photo' />} iconPosition='start' value='images' />
             <Tab label='Google Map' icon={<i className='tabler-gps' />} iconPosition='start' value='googleMap' />
             <Tab label='Social Links' icon={<i className='tabler-share' />} iconPosition='start' value='socialLinks' />
-            <Tab label='Enquiries' icon={<i className='tabler-info-circle' />} iconPosition='start' value='enquiries' />
+            <Tab label='Security' icon={<i className='tabler-info-circle' />} iconPosition='start' value='security' />
           </CustomTabList>
         </Grid>
         <Grid size={{ xs: 12 }}>
