@@ -530,7 +530,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
 
           <Grid size={{ xs: 4 }} className='flex'>
             <Typography color='text.primary flex item-start'>Gender</Typography>
-            <RadioGroup row aria-label='controlled' name='controlled' value={formData._id} onChange={e => setFormData({ ...formData, gender: e.target.value })}>
+            <RadioGroup row aria-label='controlled' name='controlled' value={formData.gender} onChange={e => setFormData({ ...formData, gender: e.target.value })}>
               {
                 genders.map((gen, index) =>
                 (
