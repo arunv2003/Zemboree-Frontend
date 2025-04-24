@@ -58,6 +58,7 @@
     "classnames": "2.5.1",
     "cmdk": "1.0.4",
     "date-fns": "4.1.0",
+    "dayjs": "^1.11.13",
     "emoji-mart": "5.6.0",
     "formik": "^2.4.6",
     "fs-extra": "11.2.0",
