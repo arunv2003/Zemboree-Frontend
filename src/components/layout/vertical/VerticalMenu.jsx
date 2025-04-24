@@ -577,8 +577,8 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           menuSectionStyles={menuSectionStyles(verticalNavOptions, theme)}
         >
           <GenerateVerticalMenu menuData={menuData(dictionary)} />
-          */}
       </Menu>
+          */}
     </ScrollWrapper>
   )
 }
