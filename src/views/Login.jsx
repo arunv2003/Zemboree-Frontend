@@ -273,10 +273,10 @@ const Login = ({ mode }) => {
               Login
             </Button>
             <div className='flex justify-center items-center flex-wrap gap-2'>
-              <Typography>New on our platform?</Typography>
-              <Typography component={Link} href={getLocalizedUrl('/register', locale)} color='primary.main'>
+              {/* <Typography>New on our platform?</Typography> */}
+              {/* <Typography component={Link} href={getLocalizedUrl('/register', locale)} color='primary.main'>
                 Create an account
-              </Typography>
+              </Typography> */}
             </div>
             {/* <Divider className='gap-2'>or</Divider>
             <Button
