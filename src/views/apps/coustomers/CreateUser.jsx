@@ -71,7 +71,7 @@ const CreateUserForm = () => {
     dathOfBirth: '',
     imgSrc: '/images/avatars/1.png',
     image: null,
-    referralCode:'',
+    referralCode: '',
     status: ''
   })
 
@@ -127,9 +127,13 @@ const CreateUserForm = () => {
 
 
   const [country, setCountry] = useState()
-
-
-
+  const [state, setState] = useState()
+  const [allCitys, setcityes] = useState()
+  const [allArea, setAllArea] = useState()
+  const [maritalStatus, setMaritalStatus] = useState()
+  const [interest, setInterest] = useState()
+  const [occupation, setoccupation] = useState()
+  const [getGender, setgetGender] = useState()
 
   const countrys = async () => {
     const result = await Country.getCountry()
@@ -143,55 +147,26 @@ const CreateUserForm = () => {
 
 
 
-  const [state, setState] = useState()
-
-
-
-  const CountryId = formData.country
-
-
-
   const states = async (CountryId) => {
     const result = await Country.getState(CountryId)
 
     setState(result.data)
   }
 
-  useEffect(() => {
-    states(CountryId)
-  }, [CountryId])
-
-
-  const [allCitys, setcityes] = useState()
-
-  const stateId = formData.state
-
+ 
   const citys = async (stateId) => {
     const result = await Country.getCity(stateId)
     setcityes(result.data)
   }
-  useEffect(() => {
-    citys(stateId)
-  }, [stateId])
 
-
-
-
-  const [allArea, setAllArea] = useState()
-  const cityId = formData.city
+  
   const area = async (cityId) => {
     const result = await Country.getArea(cityId)
 
     setAllArea(result.data)
 
   }
-  useEffect(() => {
-    area(cityId)
-  }, [cityId])
-
-
-  const [maritalStatus, setMaritalStatus] = useState()
-
+  
   const getmaritalStatus = async () => {
     const result = await MaritalStatus.getMaritalStatus()
 
@@ -203,9 +178,6 @@ const CreateUserForm = () => {
   }, [])
 
 
-
-  const [interest, setInterest] = useState()
-
   const getInterest = async () => {
     const result = await Interest.getInterest()
     setInterest(result.data)
@@ -215,9 +187,6 @@ const CreateUserForm = () => {
     getInterest()
   }, [])
 
-
-  const [occupation, setoccupation] = useState()
-
   const getoccupation = async () => {
     const result = await Occupation.getOccupation()
     setoccupation(result.data)
@@ -226,8 +195,6 @@ const CreateUserForm = () => {
     getoccupation()
   }, [])
 
-
-  const [getGender, setgetGender] = useState()
 
   const gender = async () => {
     const result = await Gender.getGender()
@@ -474,9 +441,13 @@ const CreateUserForm = () => {
             <CustomTextField
               select
               fullWidth
-              label='Country'
+              label="Country"
               value={formData.country}
-              onChange={e => setFormData({ ...formData, country: e.target.value })}
+              onChange={e => {
+                const selectedCountryId = e.target.value;
+                setFormData({ ...formData, country: selectedCountryId });
+                states(selectedCountryId); // call your function with the selected country ID
+              }}
               error={!!errors.country}
               helperText={errors.country}
             >
@@ -485,44 +456,51 @@ const CreateUserForm = () => {
                 country.map((item) => (
                   <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
                 ))}
-
-
             </CustomTextField>
+
           </Grid>
           <Grid size={{ xs: 3 }}>
             <CustomTextField
               select
               fullWidth
-              label='State'
+              label="State"
               value={formData.state}
-              onChange={e => setFormData({ ...formData, state: e.target.value })}
+              onChange={e => {
+                const selectedStateId = e.target.value;
+                setFormData({ ...formData, state: selectedStateId });
+                citys(selectedStateId); // call your function with the selected state ID
+              }}
               error={!!errors.state}
               helperText={errors.state}
             >
               <MenuItem value='' disabled>Select State</MenuItem>
-              {Array.isArray(state) && state.map((state) => (
-                <MenuItem key={state._id} value={state._id}>{state.name}</MenuItem>
+              {Array.isArray(state) && state.map((item) => (
+                <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
               ))}
             </CustomTextField>
+
           </Grid>
           <Grid size={{ xs: 3 }}>
             <CustomTextField
               select
               fullWidth
-              label='City'
+              label="City"
               value={formData.city}
-              onChange={e => setFormData({ ...formData, city: e.target.value })}
+              onChange={e => {
+                const selectedCityId = e.target.value;
+                setFormData({ ...formData, city: selectedCityId });
+                area(selectedCityId); // optionally pass selected city if needed
+              }}
               error={!!errors.city}
               helperText={errors.city}
             >
               <MenuItem value='' disabled>Select City</MenuItem>
-              {
-                Array.isArray(allCitys) && allCitys.map((city) => (
+              {Array.isArray(allCitys) &&
+                allCitys.map((city) => (
                   <MenuItem key={city._id} value={city._id}>{city.name}</MenuItem>
-                ))
-              }
-
+                ))}
             </CustomTextField>
+
           </Grid>
           <Grid size={{ xs: 3 }}>
             <CustomTextField
