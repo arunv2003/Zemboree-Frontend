@@ -3,7 +3,6 @@
 import Grid from '@mui/material/Grid2'
 import Typography from '@mui/material/Typography'
 
-// Component Imports
 
 import CategoryTable from './CategoryTable'
 
@@ -17,12 +16,9 @@ const CategoryBug = () => {
           <Typography variant='h4' className='mbe-1'>
             Bug Category
           </Typography>
-
-          {/* <Typography>Find all of your company&#39;s administrator accounts and their associate roles.</Typography> */}
         </div>
       </div>
       <Grid size={{ xs: 12 }}>
-        
           <CategoryTable  />
       </Grid>
     </Grid>

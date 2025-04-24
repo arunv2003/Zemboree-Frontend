@@ -71,6 +71,7 @@ const ListTable = () => {
     setLoading(true)
     try {
       const response = await BugService.getAllBugs()
+      
       setData(response.data)
     } catch (error) {
       console.error('Error fetching data:', error)
@@ -95,7 +96,7 @@ const ListTable = () => {
       }),
       columnHelper.accessor('category', {
         header: 'Category',
-        cell: ({ row }) => <Typography>{row.original.category}</Typography>
+        cell: ({ row }) => <Typography>{row.original.category.name}</Typography>
       }),
       columnHelper.accessor('status', {
         header: 'Status',
@@ -111,7 +112,7 @@ const ListTable = () => {
       }),
       columnHelper.accessor('createdBy', {
         header: 'Created By',
-        cell: ({ row }) => <Typography>{row.original.createdBy}</Typography>
+        cell: ({ row }) => <Typography>{row.original.createdBy.email}</Typography>
       }),
       columnHelper.accessor('image', {
         header: 'Screenshot',

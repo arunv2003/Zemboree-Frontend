@@ -10,10 +10,7 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import Chip from '@mui/material/Chip'
 import TablePagination from '@mui/material/TablePagination'
-import IconButton from '@mui/material/IconButton' // ❌ Unused
 import MenuItem from '@mui/material/MenuItem'
-// import EditIcon from '@mui/icons-material/Edit'
-// import DeleteIcon from '@mui/icons-material/Delete';
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -34,16 +31,13 @@ import {
 // import { getPermissionsData } from '@/app/server/actions' // ❌ Commented out as we are using dummyData
 
 // Component Imports
-import OpenDialogOnElementClick from '@components/dialogs/OpenDialogOnElementClick'
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
-import PermissionDialog from '@components/dialogs/permission-dialog'
 import BugCategoryModal from '@/components/dialogs/bug-category'
 import BugService from '@/services/bugService'
-import { fetchData } from 'next-auth/client/_utils'
 
 // Vars
 const colors = {
@@ -93,22 +87,22 @@ const CategoryTable = () => {
   const handleUpdate = async data => {
     setEditValue('')
     setOpen(false)
-    BugService.updateBugCategory(data._id, data)
+    await BugService.updateBugCategory(data._id, data)
     fetchData()
   }
 
   const handleAddCategory = async data => {
     setEditValue('')
     setOpen(true)
-    BugService.createBugCategory(data)
+    await BugService.createBugCategory(data)
     console.log('Add Category:', data)
     setOpen(false)
     setEditValue('')
     fetchData()
   }
 
-  const handleDelete = id => {
-    BugService.deleteBugCategory(id)
+  const handleDelete = async id => {
+    await BugService.deleteBugCategory(id)
     fetchData()
   }
   const fetchData = async () => {
@@ -126,7 +120,6 @@ const CategoryTable = () => {
   }
 
   useEffect(() => {
-
     fetchData()
   }, [])
 
@@ -202,8 +195,6 @@ const CategoryTable = () => {
     getFacetedUniqueValues: getFacetedUniqueValues(),
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
-
-
 
   return (
     <>
