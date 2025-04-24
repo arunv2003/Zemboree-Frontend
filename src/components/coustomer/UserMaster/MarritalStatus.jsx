@@ -1,20 +1,22 @@
 'use client'
 
+import { useState, useEffect } from 'react'
+import Marital from '@/services/customers/maritalstatus'
 
-import { useState } from 'react'
-
-
-
+import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 // MUI Imports
 import {
   Card,
-  CardHeader,
-  Button,
   Dialog,
   DialogTitle,
   DialogContent,
   DialogActions,
-  TextField
+  Button,
+  TextField,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem
 } from '@mui/material'
 
 // Table Imports
@@ -27,38 +29,70 @@ import {
 
 // Style Imports
 import styles from '@core/styles/table.module.css'
-
-// Sample Data (no image)
-const defaultData = [
-  { id: 1, name: 'Marriage', status: 'Active' },
-  { id: 2, name: 'Un Marriage', status: 'In Active' },
-  { id: 3, name: 'Divorce', status: 'In Active' },
-]
+import { toast } from 'react-toastify'
 
 const columnHelper = createColumnHelper()
 
-const ColumnVisibility = () => {
-  const [data, setData] = useState(defaultData)
+const ColumnVisibility = ({ getedData }) => {
+  const [data, setData] = useState(getedData || [])
+
+  // console.log('data',data)
+
   const [columnVisibility, setColumnVisibility] = useState({})
-  const [editRow, setEditRow] = useState(null)
+
+  const [editRow, setEditRow] = useState({
+    name: "",
+    status: ''
+  })
   const [open, setOpen] = useState(false)
 
+  // If parent passes new data, update state
+  useEffect(() => {
+    setData(getedData || [])
+  }, [getedData])
+
   const handleEdit = row => {
+
+    // console.log('row',row)
     setEditRow(row)
     setOpen(true)
   }
 
-  const handleDelete = rowId => {
-    setData(prev => prev.filter(row => row.id !== rowId))
+  const handleDelete = async (row) => {
+    // console.log(row._id)
+    try {
+      const result = await Marital.deleteMaritalStatus(row._id)
+      // console.log(result)
+      setData(prev => prev.filter(item => item._id !== row._id))
+
+      toast.success(result.message)
+
+    } catch (error) {
+      console.error('Error deleting marital status:', error)
+    }
   }
 
-  const handleSave = () => {
-    setData(prev => prev.map(item => (item.id === editRow.id ? editRow : item)))
+
+
+
+
+
+  const handleSave = async () => {
+    console.log(editRow)
+    const result = await Marital.updateMaritalStatus(editRow)
+    // console.log(result)
+    toast.success(result.message)
+    setData(prev =>
+      prev.map(item => (item._id === editRow._id ? editRow : item))
+    )
     setOpen(false)
   }
 
   const handleChange = (field, value) => {
-    setEditRow(prev => ({ ...prev, [field]: value }))
+    setEditRow(prev => ({
+      ...prev,
+      [field]: field === 'status' ? value.toUpperCase() : value
+    }))
   }
 
   const columns = [
@@ -68,23 +102,27 @@ const ColumnVisibility = () => {
     }),
     columnHelper.accessor('status', {
       header: 'Status',
-      cell: info => (
-        <span
-          style={{
-            color: info.getValue()==='Active' ? '#10b981' : '#ef4444',
-            fontWeight: 500,
-            backgroundColor: info.getValue() === 'Active' ? '#d1fae5' : '#fee2e2',
-            padding: '4px 0',
-            borderRadius: '4px',
-            width: '80px',
-            textAlign: 'center',
-            display: 'inline-block',
-            cursor: 'default'
-          }}
-        >
-          {info.getValue()}
-        </span>
-      )
+      cell: info => {
+        const value = info.getValue()
+        const isActive = value === 'ACTIVE'
+        return (
+          <span
+            style={{
+              color: isActive ? '#10b981' : '#ef4444',
+              fontWeight: 500,
+              backgroundColor: isActive ? '#d1fae5' : '#fee2e2',
+              padding: '4px 0',
+              borderRadius: '4px',
+              width: '80px',
+              textAlign: 'center',
+              display: 'inline-block',
+              cursor: 'default'
+            }}
+          >
+            {value}
+          </span>
+        )
+      }
     }),
     columnHelper.display({
       id: 'action',
@@ -97,7 +135,7 @@ const ColumnVisibility = () => {
           />
           <i
             className='tabler-trash text-red-500 text-2xl cursor-pointer'
-            onClick={() => handleDelete(row.original.id)}
+            onClick={() => handleDelete(row.original)}
           />
         </div>
       )
@@ -114,11 +152,7 @@ const ColumnVisibility = () => {
 
   return (
     <>
-      <Card>
-
-      {/* Marrige Status table  code start*/}
-
-        <CardHeader title='Marital List' />
+      <Card className='shadow-none'>
         <div className='overflow-x-auto'>
           <table className={styles.table}>
             <thead>
@@ -147,9 +181,17 @@ const ColumnVisibility = () => {
         </div>
       </Card>
 
-      {/* Edit Modal */}
-      <Dialog open={open} onClose={() => setOpen(false)} maxWidth='sm' fullWidth>
-        <DialogTitle>Edit Material Status</DialogTitle>
+
+<Dialog
+        open={open}
+        maxWidth='md'
+        scroll='body'
+        sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+      >
+        <DialogCloseButton disableRipple onClick={() => setOpen(false)}>
+          <i className='tabler-x' />
+        </DialogCloseButton>
+        <DialogTitle>Edit Marital Status</DialogTitle>
         <DialogContent>
           {editRow && (
             <>
@@ -161,21 +203,20 @@ const ColumnVisibility = () => {
                 placeholder='Occupation'
                 onChange={e => handleChange('name', e.target.value)}
               />
-              <label style={{ marginTop: '1rem', display: 'block', fontWeight: 500 }}>Status</label>
-              <select
-                value={editRow.status}
-                onChange={e => handleChange('status', e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '10px',
-                  borderRadius: '4px',
-                  border: '1px solid #ccc',
-                  marginTop: '0.5rem'
-                }}
-              >
-                <option value='Active'>Active</option>
-                <option value='In Active'>In Active</option>
-              </select>
+              {editRow && (
+                <FormControl fullWidth style={{ marginTop: '1rem' }}>
+
+                  <InputLabel>Status</InputLabel>
+                  <Select
+                    value={editRow.status}
+                    label='Status'
+                    onChange={e => handleChange('status', e.target.value)}
+                  >
+                    <MenuItem value='INACTIVE'>Inactive</MenuItem>
+                    <MenuItem value='ACTIVE'>Active</MenuItem>
+                  </Select>
+                </FormControl>
+              )}
             </>
           )}
         </DialogContent>
@@ -185,7 +226,12 @@ const ColumnVisibility = () => {
             Save
           </Button>
         </DialogActions>
+       
       </Dialog>
+      {/* Edit Modal */}
+      {/* <Dialog open={open} onClose={() => setOpen(false)} maxWidth='sm' fullWidth>
+       
+      </Dialog> */}
     </>
   )
 }

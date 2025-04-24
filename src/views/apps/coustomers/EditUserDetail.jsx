@@ -1,92 +1,218 @@
 'use client'
 
-import { useState } from 'react'
+// React Imports
+import { useEffect, useState } from 'react'
 
-import Link from 'next/link'
-import { useParams } from 'next/navigation'
-import Image from 'next/image'
-
-import { OTPInput } from 'input-otp'
-import classnames from 'classnames'
-
-import {
-  Grid,
-  Card,
-  Button,
-  Typography,
-  CardHeader,
-  CardContent,
-  IconButton,
-  InputAdornment,
-  TextField,
-  Dialog,
-  DialogActions,
-  FormControlLabel,
-  Switch
-} from '@mui/material'
-import { useForm, Controller } from 'react-hook-form'
+// MUI Imports
+import Card from '@mui/material/Card'
+import Grid from '@mui/material/Grid2'
+import CardContent from '@mui/material/CardContent'
+import Typography from '@mui/material/Typography'
+import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
+import InputAdornment from '@mui/material/InputAdornment'
+import IconButton from '@mui/material/IconButton'
+import TextField from '@mui/material/TextField'
 
-import { getLocalizedUrl } from '@/utils/i18n'
+import { useParams } from 'next/navigation'
+import classnames from 'classnames'
 import styles from '@/libs/styles/inputOtp.module.css'
+
+import Dialog from '@mui/material/Dialog'
+import DialogActions from '@mui/material/DialogActions'
+
+
+
+import Radio from '@mui/material/Radio'
+import RadioGroup from '@mui/material/RadioGroup'
+import FormControlLabel from '@mui/material/FormControlLabel'
+import Switch from '@mui/material/Switch'
+// Third-party Imports
+import { toast } from 'react-toastify'
+
+// Component Imports
 import CustomTextField from '@core/components/mui/TextField'
+import MobileOtp from '@/components/coustomer/sendOtp/MobileOtp'
+import EmailOtp from '@/components/coustomer/sendOtp/EmailOtp'
 
-const FormLayoutsBasic = () => {
-  const [isPasswordShown, setIsPasswordShown] = useState(false)
-  const [isConfirmPasswordShown, setIsConfirmPasswordShown] = useState(false)
-  const [isEmailOtpModalOpen, setIsEmailOtpModalOpen] = useState(false)
-  const [isMobileOtpModalOpen, setIsMobileOtpModalOpen] = useState(false)
-  const [otp, setOtp] = useState('')
+// import seervices
+import maritalStatus from '@/services/customers/maritalstatus'
+import countrys from '@/services/customers/countryService'
+import interest from '@/services/customers/interestService'
+import occupation from '@/services/customers/occupation'
+import updateUsers from '@/services/customers/createService'
+import Gender from '@/services/customers/gender'
 
-  const handleOpenEmailOtpModal = () => setIsEmailOtpModalOpen(true)
+const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
 
-  const handleCloseEmailOtpModal = () => {
-    setIsEmailOtpModalOpen(false)
-    setOtp('')
+  const userId = EditSelectedUser._id
+
+  useEffect(() => {
+    getMaritalStatus()
+  }, [])
+
+  const getMaritalStatus = async () => {
+    const res = await maritalStatus.getMaritalStatus()
+    setMaritalList(res.data)
   }
 
-  const handleOpenMobileOtpModal = () => setIsMobileOtpModalOpen(true)
+  const [maritalList, setMaritalList] = useState([])
+  const [states, setstate] = useState([])
+  const [country, setcountry] = useState([])
+  const [city, setcity] = useState()
+  const [area, setarea] = useState([])
+  const [interests, setinterest] = useState([])
+  const [occupations, setoccupation] = useState([])
+  const [genders, setgenders] = useState([])
+  // console.log('genders', genders)
 
-  const handleCloseMobileOtpModal = () => {
-    setIsMobileOtpModalOpen(false)
-    setOtp('')
+
+  useEffect(() => {
+    getCountry()
+
+  }, [])
+
+  const getCountry = async () => {
+    const res = await countrys.getCountry()
+    setcountry(res.data)
   }
 
-  // const [fileInput, setFileInput] = useState('')
 
-  const [imgSrc, setImgSrc] = useState('/images/avatars/1.png')
+  const getState = async (id) => {
+    const res = await countrys.getState(id)
 
-  const {
-    control,
-    register,
-    handleSubmit,
-    formState: { errors },
-    watch
-  } = useForm({
-    defaultValues: {
-      imgSrc: '',
-      userId: '',
-      name: '',
-      email: '',
-      VerifiedEmailOtp: false,
-      number: '',
-      VerifiedMobileOtp: false,
-      gender: '',
-      occupation: '',
-      marriageStatus: '',
-      password: '',
-      confirmPassword: '',
-      interest: '',
-      DOB: '',
-      Country: '',
-      State: '',
-      City: '',
-      Area: '',
-      image: null,
-      inActive: false
-    }
+    setstate(res.data)
+  }
+
+  useEffect(() => {
+    getState(EditSelectedUser.country?._id)
+  }, [])
+
+  const getCity = async (id) => {
+    const res = await countrys.getCity(id)
+    setcity(res.data)
+  }
+
+  useEffect(() => {
+    getCity(EditSelectedUser.state._id)
+  }, [])
+
+  const getarea = async (id) => {
+    const res = await countrys.getArea(id)
+    setarea(res.data)
+  }
+  useEffect(() => {
+    getarea(EditSelectedUser.city?._id)
+  }, [])
+
+  const getinterest = async () => {
+    const res = await interest.getInterest()
+    setinterest(res.data)
+  }
+
+  const getoccupation = async () => {
+    const res = await occupation.getOccupation()
+    setoccupation(res.data)
+  }
+
+  const Genders = async () => {
+    const response = await Gender.getGender()
+    // console.log(response.data)
+    setgenders(response.data)
+  }
+
+  useEffect(() => {
+    getinterest()
+    getoccupation()
+    Genders()
+  }, [])
+
+  const [formData, setFormData] = useState({
+    email: EditSelectedUser.email,
+    emailVarified: 'false',
+    phone: EditSelectedUser.phone,
+    numberVarified: 'false',
+    password: '',
+    confirmPassword: '',
+    isPasswordShown: false,
+    isConfirmPasswordShown: false,
+    firstName: EditSelectedUser?.firstName,
+    lastName: EditSelectedUser?.lastName,
+    country: EditSelectedUser?.country._id,
+    state: EditSelectedUser?.state?._id,
+    city: EditSelectedUser?.city?._id,
+    area: EditSelectedUser?.area?._id,
+    occupation: EditSelectedUser?.occupation._id,
+    MaritalStatus: EditSelectedUser.maritalStatus._id,
+    interest: EditSelectedUser.interest?.map(item => item._id) || [],
+    gender: EditSelectedUser?.gender?._id,
+    dathOfBirt: EditSelectedUser?.dathOfBirth,
+    imgSrc: '/images/avatars/1.png',
+    image: null,
+    status: EditSelectedUser?.status
   })
 
+  const [isEmailOtpModalOpen, setEmailOtpModalOpen] = useState(false)
+
+  const [MobileOtpModalOpen, setMobileOtpModalOpen] = useState(false)
+  const [otpType, setOtpType] = useState('')
+
+  const { lang: locale } = useParams()
+
+
+  const [otp, setOtp] = useState(null)
+
+  const handleEmailOpenOtpModal = (type) => {
+    setOtpType(type)
+    setEmailOtpModalOpen(true)
+  }
+  const handleEmailCloseOtpModal = () => {
+    setEmailOtpModalOpen(false)
+  }
+
+  const handleMobileOpenOtpModal = (type) => {
+    setOtpType(type)
+    setMobileOtpModalOpen(true)
+  }
+  const handleMobileCloseOtpModal = () => {
+    setMobileOtpModalOpen(false)
+  }
+
+  const [errors, setErrors] = useState({
+    email: '',
+    phone: '',
+    password: '',
+    confirmPassword: '',
+    firstName: '',
+    lastName: '',
+    MaritalStatus: '',
+    interest: '',
+    occupation: '',
+    country: '',
+    state: '',
+    city: '',
+    area: '',
+    gender: '',
+    dathOfBirt: '',
+    status: ''
+  })
+
+  const handleClickShowPassword = () =>
+    setFormData(prev => ({ ...prev, isPasswordShown: !prev.isPasswordShown }))
+
+  const handleClickShowConfirmPassword = () =>
+    setFormData(prev => ({ ...prev, isConfirmPasswordShown: !prev.isConfirmPasswordShown }))
+
+  const handleFileChange = e => {
+    const file = e.target.files?.[0]
+    if (file) {
+      const reader = new FileReader()
+      reader.onload = () => {
+        setFormData(prev => ({ ...prev, imgSrc: reader.result, image: file }))
+      }
+      reader.readAsDataURL(file)
+    }
+  }
   const Slot = props => {
     return (
       <div className={classnames(styles.slot, { [styles.slotActive]: props.isActive })}>
@@ -96,604 +222,405 @@ const FormLayoutsBasic = () => {
     )
   }
 
-  const FakeCaret = () => {
-    return (
-      <div className={styles.fakeCaret}>
-        <div className='w-px h-5 bg-textPrimary' />
-      </div>
-    )
+  const handleResetImage = () => {
+    setFormData(prev => ({ ...prev, imgSrc: '/images/avatars/1.png', image: null }))
   }
 
-  const { lang: locale } = useParams()
-  const password = watch('password')
+  const validateForm = () => {
+    const newErrors = {}
+    const { email, phone, password, confirmPassword, firstName, lastName, MaritalStatus, interest, occupation, country, state, city, area, gender, dathOfBirt } = formData
 
-  const onSubmit = data => {
-    console.log('Form Data:', data)
+    if (!firstName) newErrors.firstName = 'First Name is required'
+    if (!lastName) newErrors.lastName = 'Last Name is required'
+    if (!email) newErrors.email = 'Email is required'
+    if (!phone) newErrors.phone = 'Number is required'
+    if (password && confirmPassword && password !== confirmPassword) newErrors.confirmPassword = 'Passwords do not match'
+    if (!MaritalStatus) newErrors.MaritalStatus = 'Marital Status is required'
+    if (!interest.length) newErrors.interest = 'Interest is required'
+    if (!occupation) newErrors.occupation = 'Occupation is required'
+    if (!country) newErrors.country = 'Country is required'
+    if (!state) newErrors.state = 'State is required'
+    if (!city) newErrors.city = 'City is required'
+    if (!area) newErrors.area = 'Area is required'
+    if (!gender) newErrors.gender = 'Gender is required'
+    if (!dathOfBirt) newErrors.dathOfBirt = 'Date is required'
+
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
   }
 
-  const handleOtpSubmit = type => {
-    console.log(`${type} OTP submitted:`, otp)
+  const handleSubmit = async () => {
 
-    if (type === 'email') {
-      handleCloseEmailOtpModal()
+    if (validateForm()) {
+      const response = await updateUsers.updateUser(formData, userId)
+      // console.log(response.data)
+      onSuccess()
+      setEditModalOpen(false)
+      toast.success(response.message)
+
+
     } else {
-      handleCloseMobileOtpModal()
+      toast.error('Please fix the errors.')
     }
-  }
-
-  const handleFileInputChange = file => {
-    const reader = new FileReader()
-    const { files } = file.target
-
-    if (files && files.length !== 0) {
-      reader.onload = () => setImgSrc(reader.result)
-      reader.readAsDataURL(files[0])
-
-      if (reader.result !== null) {
-        setFileInput(reader.result)
-      }
-    }
-  }
-
-  const handleFileInputReset = () => {
-    setFileInput('')
-    setImgSrc('/images/avatars/1.png')
   }
 
   return (
-    <Card className='shadow-none'>
-      <CardHeader title='Edit User' />
+    <Card className='shadow-none '>
       <CardContent>
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <Grid container spacing={12}>
-            <Grid item xs={6}>
-              <Controller
-                name='name'
-                control={control}
-                rules={{ required: 'Name is required' }}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    fullWidth
-                    label='Name'
-                    placeholder='John Doe'
-                    helperText={errors.name?.message}
-                    error={!!errors.name}
+        <Typography className='text-xl' variant='h6' sx={{ mb: 4 }}>
+          Edit User
+        </Typography>
+        <Grid container spacing={8}>
+          <Grid size={{ xs: 6 }}>
+            <CustomTextField
+              fullWidth
+              label='First Name'
+              placeholder="Enter Name"
+              value={formData.firstName}
+              onChange={e => setFormData({ ...formData, firstName: e.target.value })}
+              error={!!errors.firstName}
+              helperText={errors.firstName}
+            />
+          </Grid>
+          <Grid size={{ xs: 6 }}>
+            <CustomTextField
+              fullWidth
+              label='Last Name'
+              placeholder="Enter Last Name"
+              value={formData.lastName}
+              onChange={e => setFormData({ ...formData, lastName: e.target.value })}
+              error={!!errors.lastName}
+              helperText={errors.lastName}
+            />
+          </Grid>
+          <Grid size={{ xs: 6 }} className='flex  item-center justify-center gap-4'>
+            <CustomTextField
+              fullWidth
+              type='email'
+              label='Email'
+              placeholder="Enter Email"
+              value={formData.email}
+              onChange={e => setFormData({ ...formData, email: e.target.value })}
+              error={!!errors.email}
+              helperText={errors.email}
+            />
+            <Button className='text-white bg-[#7367F0] w-60 h-10 mt-4' onClick={() => handleEmailOpenOtpModal()}>
+              Send OTP
+            </Button>
+
+            <Grid size={{ xs: 6 }} className='h-10 mt-4'>
+              <FormControlLabel
+                control={
+                  <Switch
+                    // checked={formData.emailVarified}
+                    onChange={e => setFormData({ ...formData, emailVarified: e.target.checked })}
                   />
-                )}
+                }
+                label={formData.emailVarified === true ? 'Varified' : 'Invarified'}
               />
-            </Grid>
-            <Grid item xs={6}>
-              <Controller
-                name='lastName'
-                control={control}
-                rules={{ required: 'Name is required' }}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    fullWidth
-                    label='Name'
-                    placeholder='John Doe'
-                    helperText={errors.name?.message}
-                    error={!!errors.name}
-                  />
-                )}
-              />
-            </Grid>
-
-            {/* Email and OTP */}
-            <Grid item xs={6}>
-              <Controller
-                name='email'
-                control={control}
-                rules={{
-                  required: 'Email is required',
-                  pattern: {
-                    value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                    message: 'Invalid email address'
-                  }
-                }}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    fullWidth
-                    type='email'
-                    label='Email'
-                    placeholder='johndoe@gmail.com'
-                    helperText={errors.email?.message}
-                    error={!!errors.email}
-                  />
-                )}
-              />
-            </Grid>
-            <Grid item xs={6} className=' flex gap-3 items-center justify-center'>
-            <Button variant='text' className='mt-2 w-full py-3.5 ' onClick={handleOpenEmailOtpModal}>
-                Send OTP
-              </Button>
-              <Controller
-                name='VerifiedEmailOtp'
-                control={control}
-                render={({ field }) => (
-                  <FormControlLabel control={<Switch {...field} checked={field.value} />} label='Verified' />
-                )}
-              />
-            </Grid>
-
-            {/* Mobile and OTP */}
-            <Grid item xs={6}>
-              <Controller
-                name='number'
-                control={control}
-                rules={{
-                  required: 'Number is required',
-                  pattern: {
-                    value: /^[0-9+\s]+$/,
-                    message: 'Invalid phone number'
-                  }
-                }}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    fullWidth
-                    type='tel'
-                    label='Mobile Number'
-                    placeholder='+91 0000000000'
-                    helperText={errors.number?.message}
-                    error={!!errors.number}
-                  />
-                )}
-              />
-
-            </Grid>
-
-            <Grid item xs={6} className=' flex gap-3 items-center justify-center'>
-            <Button variant='text' className=' mt-2 w-full py-3.5' onClick={handleOpenMobileOtpModal}>
-                Send OTP
-              </Button>
-              <Controller
-                name='VerifiedMobileOtp'
-                control={control}
-                render={({ field }) => (
-                  <FormControlLabel control={<Switch {...field} checked={field.value} />} label='Verified' />
-                )}
-              />
-            </Grid>
-
-            {/* Marital Status */}
-            <Grid item xs={6}>
-              <Controller
-                name='marriageStatus'
-                control={control}
-                rules={{ required: 'Interest is required' }}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    select
-                    fullWidth
-                    label='Marital Status'
-                    error={!!errors.marriageStatus}
-                    helperText={errors.marriageStatus?.message}
-                  >
-                    <MenuItem value='Marriage'>Marriage</MenuItem>
-                    <MenuItem value='UnMarriage'>UnMarriage</MenuItem>
-                    <MenuItem value='Divorce'>Divorce</MenuItem>
-                  </TextField>
-                )}
-              />
-            </Grid>
-
-            <Grid item xs={6}>
-              <Controller
-                name='Occupation'
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    select
-                    fullWidth
-                    label='Occupation'
-                    error={!!errors.marriageStatus}
-                    helperText={errors.occupation?.message}
-                  >
-                    <MenuItem value='Marriage'>Farmer</MenuItem>
-                    <MenuItem value='UnMarriage'>Teacher</MenuItem>
-                    <MenuItem value='Divorce'>Businessman</MenuItem>
-                  </TextField>
-                )}
-              />
-            </Grid>
-
-            <Grid item xs={12}>
-              <Controller
-                name='interest'
-                control={control}
-                rules={{ required: 'Interest is required' }}
-                render={({ field }) => (
-                  <TextField
-                    select
-                    fullWidth
-                    label='Interest'
-                    SelectProps={{
-                      multiple: true,
-                      value: field.value || [],
-                      onChange: event => field.onChange(event.target.value)
-                    }}
-                    error={!!errors.interest}
-                    helperText={errors.interest?.message}
-                  >
-                    <MenuItem value='study'>Study</MenuItem>
-                    <MenuItem value='reading'>Book Reading</MenuItem>
-                    <MenuItem value='speaking'>Speaking</MenuItem>
-                  </TextField>
-                )}
-              />
-            </Grid>
-
-
-
-            <Grid item xs={12}>
-              <Controller
-                name='DOB'
-                control={control}
-                rules={{ required: 'Date of Birth is required' }}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    fullWidth
-                    label='Date of Birth'
-                    type='date'
-                    InputLabelProps={{ shrink: true }}
-                    error={!!errors.DOB}
-                    helperText={errors.DOB?.message}
-                  />
-                )}
-              />
-            </Grid>
-
-            <Grid item xs={6}>
-              <Controller
-                name='Country'
-                control={control}
-                rules={{ required: 'Interest is required' }}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    select
-                    fullWidth
-                    label='Country'
-                    error={!!errors.Country}
-                    helperText={errors.Country?.message}
-                  >
-                    <MenuItem value='Marriage'>India</MenuItem>
-                    <MenuItem value='UnMarriage'>Nepal</MenuItem>
-                    <MenuItem value='Divorce'>China</MenuItem>
-                  </TextField>
-                )}
-              />
-            </Grid>
-
-            <Grid item xs={6}>
-              <Controller
-                name='State'
-                control={control}
-                rules={{ required: 'Interest is required' }}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    select
-                    fullWidth
-                    label='State'
-                    error={!!errors.State}
-                    helperText={errors.State?.message}
-                  >
-                    <MenuItem value='Marriage'>UP</MenuItem>
-                    <MenuItem value='UnMarriage'>Bihar</MenuItem>
-                    <MenuItem value='Divorce'>Delhi</MenuItem>
-                  </TextField>
-                )}
-              />
-            </Grid>
-
-            <Grid item xs={6}>
-              <Controller
-                name='City'
-                control={control}
-                rules={{ required: 'City is required' }}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    select
-                    fullWidth
-                    label='City'
-                    error={!!errors.City}
-                    helperText={errors.City?.message}
-                  >
-                    <MenuItem value='Marriage'>Lucknow</MenuItem>
-                    <MenuItem value='UnMarriage'>Gorkhapur</MenuItem>
-                    <MenuItem value='Divorce'>Agra</MenuItem>
-                  </TextField>
-                )}
-              />
-            </Grid>
-
-            <Grid item xs={6}>
-              <Controller
-                name='Area'
-                control={control}
-                rules={{ required: 'Area is required' }}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    select
-                    fullWidth
-                    label='Area'
-                    error={!!errors.Area}
-                    helperText={errors.Area?.message}
-                  >
-                    <MenuItem value='Marriage'>Gomti Nagar</MenuItem>
-                    <MenuItem value='UnMarriage'>Chihat</MenuItem>
-                    <MenuItem value='Divorce'>Kamta</MenuItem>
-                  </TextField>
-                )}
-              />
-            </Grid>
-
-            {/* Image Upload */}
-            <Grid item xs={8}>
-              <Controller
-                name='Area'
-                control={control}
-                rules={{ required: 'Area is required' }}
-                render={({ field }) => (
-                  <div className='flex max-sm:flex-col items-center gap-6'>
-                    <img height={100} width={100} className='rounded' src={imgSrc} alt='Profile' />
-
-                    <div className='flex flex-grow flex-col gap-4'>
-                      <div className='flex flex-col sm:flex-row gap-4'>
-                        <Button component='label' variant='contained' htmlFor='account-settings-upload-image'>
-                          Upload  Photo
-                          <input
-                            hidden
-                            type='file'
-                            accept='image/png, image/jpeg'
-                            onChange={e => {
-                              handleFileInputChange(e)
-                              field.onChange(e) // attach to RHF
-                            }}
-                            id='account-settings-upload-image'
-                          />
-                        </Button>
-
-                        <Button variant='tonal' color='secondary' onClick={handleFileInputReset}>
-                          Reset
-                        </Button>
-                      </div>
-
-                      <Typography variant='body2'>Allowed JPG, GIF or PNG. Max size of 800K</Typography>
-                    </div>
-                  </div>
-                )}
-              />
-            </Grid>
-
-            {/* Gender */}
-            <Grid item xs={4}>
-              <Typography variant='body2'>Gender</Typography>
-              <div className='flex gap-4'>
-                {['Male', 'Female', 'Other'].map(value => (
-                  <label key={value} className='flex items-center gap-2'>
-                    <input type='radio' value={value} {...register('gender', { required: 'Gender is required' })} />
-                    {value}
-                  </label>
-                ))}
-              </div>
-              {errors.gender && <p className='text-red-500 text-xs mt-1'>{errors.gender.message}</p>}
-            </Grid>
-
-            {/* Password */}
-            <Grid item xs={6}>
-              <Controller
-                name='password'
-                control={control}
-                rules={{
-                  required: 'Password is required',
-                  minLength: {
-                    value: 8,
-                    message: 'Password must be at least 8 characters'
-                  },
-                  pattern: {
-                    value: /^(?=.*[a-zA-Z])(?=.*\d)(?=.*[!@#$%^&*()_+])[A-Za-z\d!@#$%^&*()_+]{8,}$/,
-                    message: 'Must contain letters, numbers & symbols'
-                  }
-                }}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    fullWidth
-                    label='Password'
-                    type={isPasswordShown ? 'text' : 'password'}
-                    error={!!errors.password}
-                    helperText={errors.password?.message || 'Use 8+ characters with letters, numbers & symbols'}
-                    InputProps={{
-                      endAdornment: (
-                        <InputAdornment position='end'>
-                          <IconButton onClick={() => setIsPasswordShown(prev => !prev)}>
-                            <i className={isPasswordShown ? 'tabler-eye-off' : 'tabler-eye'} />
-                          </IconButton>
-                        </InputAdornment>
-                      )
-                    }}
-                  />
-                )}
-              />
-            </Grid>
-
-            {/* Confirm Password */}
-            <Grid item xs={6}>
-              <Controller
-                name='confirmPassword'
-                control={control}
-                rules={{
-                  required: 'Please confirm your password',
-                  validate: value => value === password || 'The passwords do not match'
-                }}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    fullWidth
-                    label='Confirm Password'
-                    type={isConfirmPasswordShown ? 'text' : 'password'}
-                    error={!!errors.confirmPassword}
-                    helperText={errors.confirmPassword?.message}
-                    InputProps={{
-                      endAdornment: (
-                        <InputAdornment position='end'>
-                          <IconButton onClick={() => setIsConfirmPasswordShown(prev => !prev)}>
-                            <i className={isConfirmPasswordShown ? 'tabler-eye-off' : 'tabler-eye'} />
-                          </IconButton>
-                        </InputAdornment>
-                      )
-                    }}
-                  />
-                )}
-              />
-            </Grid>
-
-            {/* InActive Toggle */}
-            <Grid item xs={2}>
-              <p className='text-xs'>Status</p>
-              <Controller
-                name='inActive'
-                control={control}
-                render={({ field }) => (
-                  <FormControlLabel control={<Switch {...field} checked={field.value} />} label='Inactive' />
-                )}
-              />
-            </Grid>
-
-            {/* Submit Button */}
-            <Grid item xs={12} className='flex gap-10 items-center justify-center'>
-              <Button type='submit' variant='contained'>
-                Update
-              </Button>
             </Grid>
           </Grid>
-        </form>
+          <Grid size={{ xs: 6 }} className='flex  item-center justify-center gap-4'>
+            <CustomTextField
+              fullWidth
+              type='number'
+              placeholder='Enter Number'
+              label='Mobile Number'
+              value={formData.phone}
+              onChange={e => setFormData({ ...formData, phone: e.target.value })}
+              error={!!errors.phone}
+              helperText={errors.phone}
+            />
+            <Button className='text-white bg-[#7367F0] w-60 h-10 mt-4' onClick={() => handleMobileOpenOtpModal()}>Send OTP</Button>
+            <Grid size={{ xs: 6 }} className='h-10 mt-4' >
+              <FormControlLabel
+                control={
+                  <Switch
+                    // checked={formData.numberVarified}
+                    onChange={e => setFormData({ ...formData, numberVarified: e.target.checked })}
+                  />
+                }
+                label={formData.numberVarified === true ? 'Varified' : 'Invarified'}
+              />
+            </Grid>
+          </Grid>
+
+          <Grid size={{ xs: 6 }}>
+            <CustomTextField
+              select
+              fullWidth
+              label="Marital Status"
+              placeholder="Enter Marital Status"
+              value={formData.MaritalStatus}
+              onChange={e => setFormData({ ...formData, MaritalStatus: e.target.value })}
+              error={!!errors?.MaritalStatus}
+              helperText={errors?.MaritalStatus}
+            >
+              <MenuItem value='' disabled>Select</MenuItem>
+              {maritalList?.map((item) => (
+                <MenuItem key={item._id} value={item._id}>
+                  {item.name}
+                </MenuItem>
+              ))}
+            </CustomTextField>
+
+          </Grid>
+
+          <Grid size={{ xs: 6 }}>
+            <CustomTextField
+              select
+              fullWidth
+              label='Interest'
+              value={formData.interest}
+              SelectProps={{
+                multiple: true,
+                onChange: e => setFormData({ ...formData, interest: e.target.value })
+              }}
+              error={!!errors.interest}
+              helperText={errors.interest}
+            >
+              {interests && interests.map((item) => (
+                <MenuItem key={item._id} value={item._id}>
+                  {item.name}
+                </MenuItem>
+              ))}
+            </CustomTextField>
+          </Grid>
+
+
+          <Grid size={{ xs: 6 }}>
+            <CustomTextField
+              select
+              fullWidth
+              label='Occupation Status'
+              placeholder="Enter  Status"
+              value={formData.occupation}
+              onChange={e => setFormData({ ...formData, occupation: e.target.value })}
+              error={!!errors?.occupation}
+              helperText={errors?.occupation}
+            >
+              <MenuItem value='' disabled>Select occupation</MenuItem>
+              {
+                occupations && occupations?.map((item) => (
+                  <MenuItem value={item._id}>{item.name}</MenuItem>
+                ))
+              }
+
+
+            </CustomTextField>
+          </Grid>
+          <Grid size={{ xs: 6 }}>
+            <CustomTextField
+              type='date'
+              fullWidth
+              label='Date Of Birth'
+              value={formData.dathOfBirt}
+              onChange={e => setFormData({ ...formData, dathOfBirt: e.target.value })}
+              InputLabelProps={{ shrink: true }}
+              error={!!errors.dathOfBirt}
+              helperText={errors.dathOfBirt}
+            />
+          </Grid>
+          <Grid size={{ xs: 3 }}>
+            <CustomTextField
+              select
+              fullWidth
+              label='Country'
+              value={formData.country}
+              onChange={e => setFormData({ ...formData, country: e.target.value })}
+              error={!!errors.country}
+              helperText={errors.country}
+            >
+              <MenuItem value='' disabled>Select Country</MenuItem>
+              {
+                country?.map((item) => (
+                  <MenuItem value={item._id}>{item.name}</MenuItem>
+                ))
+
+              }
+            </CustomTextField>
+          </Grid>
+          <Grid size={{ xs: 3 }}>
+            <CustomTextField
+              select
+              fullWidth
+              label='State'
+              value={formData.state}
+              onChange={e => setFormData({ ...formData, state: e.target.value })}
+              error={!!errors.state}
+              helperText={errors.state}
+            >
+              <MenuItem value='' disabled>Select State</MenuItem>
+              {
+                states?.map((item) => (
+                  <MenuItem value={item._id}>{item.name}</MenuItem>
+                ))
+              }
+            </CustomTextField>
+          </Grid>
+          <Grid size={{ xs: 3 }}>
+            <CustomTextField
+              select
+              fullWidth
+              label='City'
+              value={formData.city}
+              onChange={e => setFormData({ ...formData, city: e.target.value })}
+              error={!!errors.city}
+              helperText={errors.city}
+            >
+              <MenuItem value='' disabled>Select City</MenuItem>
+
+              {
+                city?.map((item) => (
+                  <MenuItem value={item._id}>{item.name}</MenuItem>
+                ))
+              }
+
+
+            </CustomTextField>
+          </Grid>
+          <Grid size={{ xs: 3 }}>
+            <CustomTextField
+              select
+              fullWidth
+              label='Area'
+              value={formData.area}
+              onChange={e => setFormData({ ...formData, area: e.target.value })}
+              error={!!errors.area}
+              helperText={errors.area}
+            >
+              <MenuItem value='' disabled>Select Area</MenuItem>
+
+              {
+                area?.map((item) => (
+                  <MenuItem value={item._id}>{item.name}</MenuItem>
+                ))
+              }
+            </CustomTextField>
+          </Grid>
+
+          <Grid size={{ xs: 6 }}>
+            <div className='flex max-sm:flex-col items-center gap-6'>
+              <img height={100} width={100} className='rounded' src={formData.imgSrc} alt='Profile' />
+
+              <div className='flex flex-grow flex-col gap-4'>
+                <div className='flex flex-col sm:flex-row gap-4'>
+                  <Button component='label' variant='contained' htmlFor='account-settings-upload-image'>
+                    Upload Photo
+                    <TextField
+                      type='file'
+                      InputProps={{
+                        accept: 'image/png, image/jpeg',
+                        id: 'account-settings-upload-image',
+                        style: { display: 'none' }
+                      }}
+                      onChange={handleFileChange}
+                      sx={{ display: 'none' }}
+                    />
+                  </Button>
+
+                  <Button variant='tonal' color='secondary' onClick={handleResetImage}>
+                    Reset
+                  </Button>
+                </div>
+                <Typography variant='body2'>Allowed JPG, GIF or PNG. Max size of 800K</Typography>
+              </div>
+            </div>
+          </Grid>
+
+          <Grid size={{ xs: 4 }} className='flex'>
+            <Typography color='text.primary flex item-start'>Gender</Typography>
+            <RadioGroup row aria-label='controlled' name='controlled' value={formData._id} onChange={e => setFormData({ ...formData, gender: e.target.value })}>
+              {
+                genders.map((gen, index) =>
+                (
+                  <FormControlLabel key={index} value={gen._id} control={<Radio />} label={gen?.name} />
+                )
+                )
+              }
+            </RadioGroup>
+            {errors.gender && <Typography color='red'>{errors.gender}</Typography>}
+          </Grid>
+          <Grid item xs={2}>
+            <CustomTextField
+              select
+              fullWidth
+              label="Status"
+              value={formData.status} // Always "ACTIVE" or "INACTIVE"
+              onChange={(e) =>
+                setFormData({ ...formData, status: e.target.value }) // set directly
+              }
+            >
+              <MenuItem value="ACTIVE">Active</MenuItem>
+              <MenuItem value="INACTIVE">Inactive</MenuItem>
+            </CustomTextField>
+          </Grid>
+
+          <Grid size={{ xs: 6 }}>
+            <CustomTextField
+              fullWidth
+              label='Password'
+              type={formData.isPasswordShown ? 'text' : 'password'}
+              value={formData.password}
+              onChange={e => setFormData({ ...formData, password: e.target.value })}
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position='end'>
+                    <IconButton onClick={handleClickShowPassword} edge='end'>
+                      <i className={formData.isPasswordShown ? 'tabler-eye-off' : 'tabler-eye'} />
+                    </IconButton>
+                  </InputAdornment>
+                )
+              }}
+              error={!!errors.password}
+              helperText={errors.password}
+            />
+          </Grid>
+
+          <Grid size={{ xs: 6 }}>
+            <CustomTextField
+              fullWidth
+              label='Confirm Password'
+              type={formData.isConfirmPasswordShown ? 'text' : 'password'}
+              value={formData.confirmPassword}
+              onChange={e => setFormData({ ...formData, confirmPassword: e.target.value })}
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position='end'>
+                    <IconButton onClick={handleClickShowConfirmPassword} edge='end'>
+                      <i className={formData.isConfirmPasswordShown ? 'tabler-eye-off' : 'tabler-eye'} />
+                    </IconButton>
+                  </InputAdornment>
+                )
+              }}
+              error={!!errors.confirmPassword}
+              helperText={errors.confirmPassword}
+            />
+          </Grid>
+
+
+        </Grid>
+
+        <Button variant='contained' sx={{ mt: 5 }} onClick={handleSubmit}>
+          Submit
+        </Button>
       </CardContent>
 
-      {/* Email OTP Modal */}
-      <Dialog open={isEmailOtpModalOpen} onClose={handleCloseEmailOtpModal}>
-        <Card className='flex flex-col sm:is-[450px]'>
-          <CardContent className='sm:!p-12'>
-            <Link href={getLocalizedUrl('/', locale)} className='flex justify-center mbe-6'>
-              <Image src='/images/MyLogo/SmallLogoHappening.png' alt='Logo' width={80} height={100} priority />
-            </Link>
-            <div className='flex flex-col gap-1 mbe-6'>
-              <Typography variant='h4'>OTP For Email Verification</Typography>
-              <Typography>We sent a verification code to your Email. Enter it below.</Typography>
-              <Typography className='font-medium' color='text.primary'>
-                ******gmail.com
-              </Typography>
-            </div>
-            <form
-              noValidate
-              autoComplete='off'
-              onSubmit={e => {
-                e.preventDefault()
-                handleOtpSubmit('email')
-              }}
-              className='flex flex-col gap-6'
-            >
-              <div className='flex flex-col gap-2'>
-                <Typography>Type your 6 digit security code</Typography>
-                <OTPInput
-                  onChange={setOtp}
-                  value={otp}
-                  maxLength={6}
-                  containerClassName='flex items-center'
-                  render={({ slots }) => (
-                    <div className='flex items-center justify-between w-full gap-4'>
-                      {slots.slice(0, 6).map((slot, idx) => (
-                        <Slot key={idx} {...slot} />
-                      ))}
-                    </div>
-                  )}
-                />
-              </div>
-              <Button fullWidth variant='contained' type='submit'>
-                Verify my Email
-              </Button>
-              <div className='flex justify-center items-center flex-wrap gap-2'>
-                <Typography>Didn&#39;t get the code?</Typography>
-                <Typography color='primary.main' component={Link} href='/' onClick={e => e.preventDefault()}>
-                  Resend
-                </Typography>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
+      <Dialog open={isEmailOtpModalOpen} onClose={handleEmailCloseOtpModal}>
+        <EmailOtp />
         <DialogActions>
-          <Button onClick={handleCloseEmailOtpModal}>Cancel</Button>
+          <Button onClick={handleEmailCloseOtpModal}>Cancel</Button>
         </DialogActions>
       </Dialog>
 
-      {/* Mobile OTP Modal */}
-      <Dialog open={isMobileOtpModalOpen} onClose={handleCloseMobileOtpModal}>
-        <Card className='flex flex-col sm:is-[450px]'>
-          <CardContent className='sm:!p-12'>
-            <Link href={getLocalizedUrl('/', locale)} className='flex justify-center mbe-6'>
-              <Image src='/images/MyLogo/SmallLogoHappening.png' alt='Logo' width={80} height={100} priority />
-            </Link>
-            <div className='flex flex-col gap-1 mbe-6'>
-              <Typography variant='h4'>OTP For Number Verification</Typography>
-              <Typography>We sent a verification code to your mobile. Enter it below.</Typography>
-              <Typography className='font-medium' color='text.primary'>
-                ******1234
-              </Typography>
-            </div>
-            <form
-              noValidate
-              autoComplete='off'
-              onSubmit={e => {
-                e.preventDefault()
-                handleOtpSubmit('mobile')
-              }}
-              className='flex flex-col gap-6'
-            >
-              <div className='flex flex-col gap-2'>
-                <Typography>Type your 6 digit security code</Typography>
-                <OTPInput
-                  onChange={setOtp}
-                  value={otp}
-                  maxLength={6}
-                  containerClassName='flex items-center'
-                  render={({ slots }) => (
-                    <div className='flex items-center justify-between w-full gap-4'>
-                      {slots.slice(0, 6).map((slot, idx) => (
-                        <Slot key={idx} {...slot} />
-                      ))}
-                    </div>
-                  )}
-                />
-              </div>
-              <Button fullWidth variant='contained' type='submit'>
-                Verify my Number
-              </Button>
-              <div className='flex justify-center items-center flex-wrap gap-2'>
-                <Typography>Didn&#39;t get the code?</Typography>
-                <Typography color='primary.main' component={Link} href='/' onClick={e => e.preventDefault()}>
-                  Resend
-                </Typography>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
+      <Dialog open={MobileOtpModalOpen} onClose={handleMobileCloseOtpModal} className='overflow-hidden'>
+        <MobileOtp />
         <DialogActions>
-          <Button onClick={handleCloseMobileOtpModal}>Cancel</Button>
+          <Button onClick={handleMobileCloseOtpModal}>Cancel</Button>
         </DialogActions>
       </Dialog>
     </Card>
   )
 }
 
-export default FormLayoutsBasic
+export default EditUser

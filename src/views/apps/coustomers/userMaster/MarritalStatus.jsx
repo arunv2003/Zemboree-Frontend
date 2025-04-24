@@ -1,10 +1,7 @@
 'use client'
 
 // React Imports
-import { useState } from 'react'
-
-// Next Imports
-import Link from 'next/link'
+import { useEffect, useState } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -13,20 +10,26 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import CardHeader from '@mui/material/CardHeader'
 import CardContent from '@mui/material/CardContent'
-import IconButton from '@mui/material/IconButton'
-import InputAdornment from '@mui/material/InputAdornment'
 import MenuItem from '@mui/material/MenuItem'
+import Dialog from '@mui/material/Dialog'
+import DialogTitle from '@mui/material/DialogTitle'
+import DialogContent from '@mui/material/DialogContent'
+import DialogActions from '@mui/material/DialogActions'
+
+// App Imports
+import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
+import maritalStatus from '@/services/customers/maritalstatus'
+import CustomTextField from '@core/components/mui/TextField'
+import ColumnVisibility from '@/components/coustomer/UserMaster/MarritalStatus'
+
+// Form & Toast
 import { useForm, Controller } from 'react-hook-form'
 import { toast } from 'react-toastify'
 
-// Components Imports
-import CustomTextField from '@core/components/mui/TextField'
-
-import ColumnVisibility from '@/components/coustomer/UserMaster/MarritalStatus'
-
-const FormLayoutsBasic = () => {
+const MaritalForm = () => {
   const [loading, setLoading] = useState(false)
-  const [active, setActive] = useState('Inactive')
+  const [openInterestModal, setOpenInterestModal] = useState(false)
+  const [getedData, setGetedData] = useState([])
 
   const {
     control,
@@ -36,85 +39,135 @@ const FormLayoutsBasic = () => {
   } = useForm({
     defaultValues: {
       name: '',
-      image: '',
       status: 'Inactive'
     }
   })
 
-  const onSubmit = async data => {
-    setLoading(true)
-    const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
-
-    await sleep(2000)
-    setLoading(false)
-    toast.success('Form Submitted')
-    console.log('Form Data:', data)
-    reset()
+  const getAllMaritalStatus = async () => {
+    try {
+      const result = await maritalStatus.getMaritalStatus()
+      setGetedData(result.data)
+    } catch (error) {
+      console.error('Error fetching marital status:', error)
+    }
   }
+
+  useEffect(() => {
+    getAllMaritalStatus()
+  }, [])
+
+  const onSubmit = async data => {
+    setLoading(true);
+  
+    const formattedData = {
+      ...data,
+      name: data.name.toUpperCase(),
+      status: data.status.toUpperCase()
+    };
+  
+    try {
+      const result = await maritalStatus.createMaritalStatus(formattedData);
+      toast.success(result.message);
+      reset();
+      setOpenInterestModal(false);
+      await getAllMaritalStatus(); // Refresh list
+    } catch (error) {
+      const errorMessage =
+        error.response?.data?.message ||
+        error.message ||
+        'Failed to create marital status.';
+      toast.error(errorMessage);
+      console.error(error);
+    }
+  
+    setLoading(false);
+  };
+  
 
   return (
     <Card>
-      {/* Marital Status Form code start */}
-
-      <CardHeader title='Marital Status' />
       <CardContent>
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <Grid container spacing={6}>
-            <Grid size={{ xs: 4 }}>
-              <Controller
-                name='name'
-                control={control}
-                rules={{ required: true }}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    fullWidth
-                    label='Marital Status'
-                    placeholder='Marriage'
-                    error={!!errors.name}
-                    helperText={errors.name && 'This field is required.'}
-                  />
-                )}
-              />
-            </Grid>
-
-            <Grid size={{ xs: 4 }}>
-              <Controller
-                name='status'
-                control={control}
-                rules={{ required: true }}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    fullWidth
-                    select
-                    label='Status'
-                    error={!!errors.status}
-                    helperText={errors.status && 'This field is required.'}
-                  >
-                    <MenuItem value='Active' className='px-1'>
-                      Active
-                    </MenuItem>
-                    <MenuItem value='Inactive' className='px-1'>
-                      Inactive
-                    </MenuItem>
-                  </CustomTextField>
-                )}
-              />
-            </Grid>
-
-            <Grid xs={12}>
-              <Button className='mt-5' variant='contained' type='submit'>
-                {loading ? 'Submitting...' : 'Add Marital Status'}
-              </Button>
-            </Grid>
-          </Grid>
-        </form>
+        <Grid xs={12} className='flex items-center justify-between'>
+          <CardHeader title='Marital Status' />
+          <Button
+            variant='outlined'
+            className='bg-[#7367F0] text-white'
+            onClick={() => setOpenInterestModal(true)}
+          >
+            Add Marital Status
+          </Button>
+        </Grid>
       </CardContent>
 
-      <ColumnVisibility />
+      {/* Modal */}
+      <Dialog
+        open={openInterestModal}
+        maxWidth='lg'
+        scroll='body'
+        sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+      >
+        <DialogCloseButton disableRipple onClick={() => setOpenInterestModal(false)}>
+          <i className='tabler-x' />
+        </DialogCloseButton>
+
+        <DialogTitle>
+          <Typography variant='h4'>Marital Status</Typography>
+        </DialogTitle>
+
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <DialogContent>
+            <Grid container spacing={6}>
+              <Grid size={{xs:12}}>
+                <Controller
+                  name='name'
+                  control={control}
+                  rules={{ required: true }}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      fullWidth
+                      label='Marital Status'
+                      placeholder='Marriage'
+                      error={!!errors.name}
+                      helperText={errors.name && 'This field is required.'}
+                    />
+                  )}
+                />
+              </Grid>
+              <Grid size={{xs:12}}>
+                <Controller
+                  name='status'
+                  control={control}
+                  rules={{ required: true }}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      fullWidth
+                      select
+                      label='Status'
+                      error={!!errors.status}
+                      helperText={errors.status && 'This field is required.'}
+                    >
+                      <MenuItem value='Active'>Active</MenuItem>
+                      <MenuItem value='Inactive'>Inactive</MenuItem>
+                    </CustomTextField>
+                  )}
+                />
+              </Grid>
+            </Grid>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setOpenInterestModal(false)}>Cancel</Button>
+            <Button type='submit' variant='contained'>
+              {loading ? 'Saving...' : 'Save'}
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
+
+      <ColumnVisibility getedData={getedData} />
     </Card>
   )
 }
 
-export default FormLayoutsBasic
+export default MaritalForm

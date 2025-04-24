@@ -226,7 +226,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         <SubMenu label={'User'} icon={<i className='tabler-users' />}>
           <MenuItem href={`/${locale}/apps/coustomers/createUser`}>{'Create User'}</MenuItem>
           <MenuItem href={`/${locale}/apps/coustomers/alluser`}>{'All User'}</MenuItem>
-          <MenuItem href={`/${locale}/apps/coustomers/userdetail`}>{'User Detail'}</MenuItem>
+          {/* <MenuItem href={`/${locale}/apps/coustomers/userdetail`}>{'User Detail'}</MenuItem> */}
           <SubMenu label={'Masters'}>
             <MenuItem href={`/${locale}/apps/coustomers/Master/userInterests`}>{'Interest'}</MenuItem>
             <MenuItem href={`/${locale}/apps/coustomers/Master/userGender`}>{'Gender'}</MenuItem>

@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import gender from '@/services/customers/gender'
 
 // MUI Imports
 import {
@@ -11,7 +12,11 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  TextField
+  TextField,
+  MenuItem,
+  FormControl,
+  InputLabel,
+  Select
 } from '@mui/material'
 
 // Table Imports
@@ -25,33 +30,43 @@ import {
 // Style Imports
 import styles from '@core/styles/table.module.css'
 
-// Sample Data
-const defaultData = [
-  { id: 1, image: '/images/avatars/1.png', name: 'John Doe', status: 'Active' },
-  { id: 2, image: '/images/avatars/2.png', name: 'Jane Smith', status: 'Inactive' },
-  { id: 3, image: '/images/avatars/3.png', name: 'Alice Brown', status: 'Inactive' },
-  { id: 4, image: '/images/avatars/4.png', name: 'Bob White', status: 'Active' }
-]
+import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
+import Grid from '@mui/material/Grid2'
+import { toast } from 'react-toastify'
 
 const columnHelper = createColumnHelper()
 
-const ColumnVisibility = () => {
-  const [data, setData] = useState(defaultData)
+const ColumnVisibility = ({ genderData = [], onSuccess }) => {
+  const [data, setData] = useState([])
+
+  useEffect(() => {
+    setData(genderData)
+  }, [genderData])
+
   const [columnVisibility, setColumnVisibility] = useState({})
-  const [editRow, setEditRow] = useState(null)
+  const [editRow, setEditRow] = useState({
+    name: '',
+    status: ''
+  })
+
   const [open, setOpen] = useState(false)
 
-  const handleEdit = row => {
+  const handleEdit = (row) => {
     setEditRow(row)
     setOpen(true)
   }
 
-  const handleDelete = rowId => {
-    setData(prev => prev.filter(row => row.id !== rowId))
+  const handleDelete = async (rowId) => {
+    const result = await gender.deleteGender(rowId)
+    onSuccess()
+    toast.success(result.message)
   }
 
-  const handleSave = () => {
-    setData(prev => prev.map(item => (item.id === editRow.id ? editRow : item)))
+  const handleSave = async () => {
+    const result = await gender.updategender(editRow)
+    setData(result)
+    onSuccess()
+    toast.success(result.message)
     setOpen(false)
   }
 
@@ -81,9 +96,9 @@ const ColumnVisibility = () => {
       cell: info => (
         <span
           style={{
-            color: info.getValue()==='Active' ? '#10b981' : '#ef4444',
+            color: info.getValue() === 'ACTIVE' ? '#10b981' : '#ef4444',
             fontWeight: 500,
-            backgroundColor: info.getValue() === 'Active' ? '#d1fae5' : '#fee2e2',
+            backgroundColor: info.getValue() === 'ACTIVE' ? '#d1fae5' : '#fee2e2',
             padding: '4px 0',
             borderRadius: '4px',
             width: '80px',
@@ -107,7 +122,7 @@ const ColumnVisibility = () => {
           />
           <i
             className='tabler-trash text-red-500 text-2xl cursor-pointer'
-            onClick={() => handleDelete(row.original.id)}
+            onClick={() => handleDelete(row.original._id)}
           />
         </div>
       )
@@ -124,8 +139,7 @@ const ColumnVisibility = () => {
 
   return (
     <>
-      <Card>
-        <CardHeader title='Gender List' />
+      <Card className='shadow-none'>
         <div className='overflow-x-auto'>
           <table className={styles.table}>
             <thead>
@@ -155,35 +169,39 @@ const ColumnVisibility = () => {
       </Card>
 
       {/* Edit Modal */}
-      <Dialog open={open} onClose={() => setOpen(false)} maxWidth='sm' fullWidth>
-        <DialogTitle>Edit Interest</DialogTitle>
-        <DialogContent>
+      <Dialog
+        open={open}
+        maxWidth='md'
+        scroll='body'
+        sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+      >
+        <DialogCloseButton disableRipple onClick={() => setOpen(false)}>
+          <i className='tabler-x' />
+        </DialogCloseButton>
+
+        <DialogTitle>Edit Gender</DialogTitle>
+        <DialogContent className='w-[400px]'>
+          <TextField
+            margin='dense'
+            label='Name'
+            fullWidth
+            value={editRow.name}
+            placeholder='Interest'
+            onChange={e => handleChange('name', e.target.value)}
+          />
+
           {editRow && (
-            <>
-              <TextField
-                margin='dense'
-                label='Name'
-                fullWidth
-                value={editRow.name}
-                placeholder='Interest'
-                onChange={e => handleChange('name', e.target.value)}
-              />
-              <label style={{ marginTop: '1rem', display: 'block', fontWeight: 500 }}>Status</label>
-              <select
+            <FormControl fullWidth style={{ marginTop: '1rem' }}>
+              <InputLabel>Status</InputLabel>
+              <Select
                 value={editRow.status}
+                label='Status'
                 onChange={e => handleChange('status', e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '10px',
-                  borderRadius: '4px',
-                  border: '1px solid #ccc',
-                  marginTop: '0.5rem'
-                }}
               >
-                <option value='Active'>Active</option>
-                <option value='Inactive'>Inactive</option>
-              </select>
-            </>
+                <MenuItem value='INACTIVE'>Inactive</MenuItem>
+                <MenuItem value='ACTIVE'>Active</MenuItem>
+              </Select>
+            </FormControl>
           )}
         </DialogContent>
         <DialogActions>

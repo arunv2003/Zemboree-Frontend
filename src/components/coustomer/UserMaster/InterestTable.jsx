@@ -1,6 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+
+import Interest from '@/services/customers/interestService'
 
 // MUI Imports
 import {
@@ -11,9 +13,13 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  TextField
+  TextField,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem
 } from '@mui/material'
-
+import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 // Table Imports
 import {
   createColumnHelper,
@@ -24,34 +30,55 @@ import {
 
 // Style Imports
 import styles from '@core/styles/table.module.css'
+import { toast } from 'react-toastify'
 
-// Sample Data
-const defaultData = [
-  { id: 1, image: '/images/avatars/1.png', name: 'John Doe', status: 'Active' },
-  { id: 2, image: '/images/avatars/2.png', name: 'Jane Smith', status: 'Inactive' },
-  { id: 3, image: '/images/avatars/3.png', name: 'Alice Brown', status: 'Inactive' },
-  { id: 4, image: '/images/avatars/4.png', name: 'Bob White', status: 'Active' }
-]
 
 const columnHelper = createColumnHelper()
 
-const ColumnVisibility = () => {
-  const [data, setData] = useState(defaultData)
-  const [columnVisibility, setColumnVisibility] = useState({})
-  const [editRow, setEditRow] = useState(null)
-  const [open, setOpen] = useState(false)
+const ColumnVisibility = ({ getInterest = [], onSuccess }) => {
 
-  const handleEdit = row => {
+  const [data, setData] = useState([])
+
+
+  useEffect(() => {
+    setData(getInterest)
+  }, [getInterest])
+
+
+  const [columnVisibility, setColumnVisibility] = useState({})
+  const [editRow, setEditRow] = useState({
+    name:'',
+    status:''
+  })
+ 
+ const [open, setOpen] = useState(false)
+
+  const handleEdit = (row) => {
     setEditRow(row)
     setOpen(true)
   }
 
-  const handleDelete = rowId => {
-    setData(prev => prev.filter(row => row.id !== rowId))
+  const handleDelete = async (rowId) => {
+
+    const id = rowId._id
+    console.log(id)
+
+    const result = await Interest.deleteInterest(id)
+    onSuccess()
+    toast.success(result.message)
+
+    // setData(prev => prev.filter(row => row.id !== rowId))
   }
 
-  const handleSave = () => {
-    setData(prev => prev.map(item => (item.id === editRow.id ? editRow : item)))
+  const handleSave = async() => {
+    console.log('editRow',editRow)
+    
+    const result = await Interest.updateInterest(editRow)
+    console.log(result)
+    onSuccess()
+    toast.success(result.message)
+
+    // setData(prev => prev.map(item => (item.id === editRow.id ? editRow : item)))
     setOpen(false)
   }
 
@@ -81,9 +108,9 @@ const ColumnVisibility = () => {
       cell: info => (
         <span
           style={{
-            color: info.getValue()==='Active' ? '#10b981' : '#ef4444',
+            color: info.getValue() === 'ACTIVE' ? '#10b981' : '#ef4444',
             fontWeight: 500,
-            backgroundColor:info.getValue() === 'Active' ? '#d1fae5' : '#fee2e2',
+            backgroundColor: info.getValue() === 'ACTIVE' ? '#d1fae5' : '#fee2e2',
             padding: '4px 0',
             borderRadius: '4px',
             width: '80px',
@@ -107,7 +134,7 @@ const ColumnVisibility = () => {
           />
           <i
             className='tabler-trash text-red-500 text-2xl cursor-pointer'
-            onClick={() => handleDelete(row.original.id)}
+            onClick={() => handleDelete(row.original)}
           />
         </div>
       )
@@ -124,8 +151,8 @@ const ColumnVisibility = () => {
 
   return (
     <>
-      <Card>
-        <CardHeader title='Interest List' />
+      <Card className='shadow-none'>
+
         <div className='overflow-x-auto'>
           <table className={styles.table}>
             <thead>
@@ -154,10 +181,19 @@ const ColumnVisibility = () => {
         </div>
       </Card>
 
-      {/* Edit Modal */}
-      <Dialog open={open} onClose={() => setOpen(false)} maxWidth='sm' fullWidth>
-        <DialogTitle>Edit Interest</DialogTitle>
-        <DialogContent>
+
+
+      <Dialog
+        open={open}
+        maxWidth='lg'
+        scroll='body'
+        sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+      >
+        <DialogCloseButton disableRipple onClick={() => setOpen(false)}>
+          <i className='tabler-x' />
+        </DialogCloseButton>
+
+        <DialogContent className='w-[400px]'>
           {editRow && (
             <>
               <TextField
@@ -168,21 +204,19 @@ const ColumnVisibility = () => {
                 placeholder='Interest'
                 onChange={e => handleChange('name', e.target.value)}
               />
-              <label style={{ marginTop: '1rem', display: 'block', fontWeight: 500 }}>Status</label>
-              <select
-                value={editRow.status}
-                onChange={e => handleChange('status', e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '10px',
-                  borderRadius: '4px',
-                  border: '1px solid #ccc',
-                  marginTop: '0.5rem'
-                }}
-              >
-                <option value='Active'>Active</option>
-                <option value='Inactive'>Inactive</option>
-              </select>
+              {editRow && (
+                <FormControl fullWidth style={{ marginTop: '1rem' }}>
+                  <InputLabel>Status</InputLabel>
+                  <Select
+                    value={editRow.status}
+                    label='Status'
+                    onChange={e => handleChange('status', e.target.value)}
+                  >
+                    <MenuItem value='INACTIVE'>Inactive</MenuItem>
+                    <MenuItem value='ACTIVE'>Active</MenuItem>
+                  </Select>
+                </FormControl>
+              )}
             </>
           )}
         </DialogContent>
@@ -193,6 +227,7 @@ const ColumnVisibility = () => {
           </Button>
         </DialogActions>
       </Dialog>
+
     </>
   )
 }
