@@ -227,8 +227,15 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           <MenuItem href={`/${locale}/apps/followup/scheduled-calls`}>Scheduled Calls</MenuItem>
           <MenuItem href={`/${locale}/apps/followup/meeting-report`}>Meeting Report</MenuItem>
           <MenuItem href={`/${locale}/apps/followup/call-report`}>Call Report</MenuItem>
-          </SubMenu >
+        </SubMenu >
         {/* follow up end */}
+
+        {/* employee start */}
+        <SubMenu label={'Employee'} icon={<i className='tabler-user-check' />}>
+          <MenuItem href={`/${locale}/apps/employee/master`}>Master</MenuItem>
+          <MenuItem href={`/${locale}/apps/employee/all-employees`}>All Employees</MenuItem>
+        </SubMenu>
+        {/* employee end */}
         <MenuItem
           href={`/${locale}/apps/todo`}
           icon={<i className='tabler-checklist' />}
