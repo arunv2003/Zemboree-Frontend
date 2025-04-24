@@ -65,6 +65,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
   useEffect(() => {
     setValue(initialValue)
   }, [initialValue])
+
   useEffect(() => {
     const timeout = setTimeout(() => {
       onChange(value)
@@ -115,63 +116,168 @@ const ListingApprovalTable = ({ reviewsData }) => {
           />
         )
       },
-      columnHelper.accessor('product', {
-        header: 'Product',
+
+      // columnHelper.accessor('product', {
+      //   header: 'Product',
+      //   cell: ({ row }) => (
+      //     <div className='flex items-center gap-4'>
+      //       <img src={row.original.productImage} width={38} height={38} className='rounded bg-actionHover' />
+      //       <div className='flex flex-col items-start'>
+      //         <Typography className='font-medium' color='text.primary'>
+      //           {row.original.product}
+      //         </Typography>
+      //         <Typography variant='body2' className='text-wrap'>
+      //           {row.original.companyName}
+      //         </Typography>
+      //       </div>
+      //     </div>
+      //   )
+      // }),
+      columnHelper.accessor('parentId', {
+        header: 'Parent Id',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            <img src={row.original.productImage} width={38} height={38} className='rounded bg-actionHover' />
+            {/* <CustomAvatar src={row.original.avatar} size={34} />  */}
             <div className='flex flex-col items-start'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.product}
-              </Typography>
-              <Typography variant='body2' className='text-wrap'>
-                {row.original.companyName}
-              </Typography>
+              <Typography variant='body2'>{'33'}</Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('reviewer', {
-        header: 'Reviewer',
+      columnHelper.accessor('businessName', {
+        header: 'Business Name',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            <CustomAvatar src={row.original.avatar} size={34} />
             <div className='flex flex-col items-start'>
-              <Typography
-                component={Link}
-                href={getLocalizedUrl('/apps/ecommerce/customers/details/879861', locale)}
-                color='primary.main'
-                className='font-medium'
-              >
-                {row.original.reviewer}
-              </Typography>
-              <Typography variant='body2'>{row.original.email}</Typography>
+              <Typography variant='body2'>{'Business Name'}</Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('head', {
-        header: 'Review',
-        sortingFn: (rowA, rowB) => rowA.original.review - rowB.original.review,
+      columnHelper.accessor('emailStatus', {
+        header: 'Email Status',
         cell: ({ row }) => (
-          <div className='flex flex-col gap-1'>
-            <Rating
-              name='product-review'
-              readOnly
-              value={row.original.review}
-              emptyIcon={<i className='tabler-star-filled' />}
+          <div className='flex items-center gap-3'>
+            <Chip
+              label={row.original.status}
+              variant='tonal'
+              color={row.original.status === 'Published' ? 'success' : 'warning'}
+              size='small'
             />
-            <Typography className='font-medium' color='text.primary'>
-              {row.original.head}
-            </Typography>
-            <Typography variant='body2' className='text-wrap'>
-              {row.original.para}
-            </Typography>
           </div>
         )
       }),
-      columnHelper.accessor('date', {
-        header: 'Date',
+      columnHelper.accessor('mobileStatus', {
+        header: 'Mobile Status',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <Chip
+              label={row.original.status}
+              variant='tonal'
+              color={row.original.status === 'Published' ? 'success' : 'warning'}
+              size='small'
+            />
+          </div>
+        )
+      }),
+      columnHelper.accessor('listingHits', {
+        header: 'Listing Hits',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            <div className='flex flex-col items-start'>
+              <Typography variant='body2'>{'100'}</Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('callHits', {
+        header: 'Call Hits',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            <div className='flex flex-col items-start'>
+              <Typography variant='body2'>{'100'}</Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('enqHits', {
+        header: 'Enquiry Hits',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            <div className='flex flex-col items-start'>
+              <Typography variant='body2'>{'100'}</Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('categoryName', {
+        header: 'Category Name',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            <div className='flex flex-col items-start'>
+              <Typography variant='body2'>{'Category Name'}</Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('city', {
+        header: 'City',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            <div className='flex flex-col items-start'>
+              <Typography variant='body2'>{'City'}</Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('createDate', {
+        header: 'Create Date',
+        sortingFn: (rowA, rowB) => {
+          const dateA = new Date(rowA.original.date)
+          const dateB = new Date(rowB.original.date)
+
+          return dateA.getTime() - dateB.getTime()
+        },
+        cell: ({ row }) => {
+          const date = new Date(row.original.date).toLocaleDateString('en-US', {
+            month: 'short',
+            day: '2-digit',
+            year: 'numeric'
+          })
+
+          return <Typography>{date}</Typography>
+        }
+      }),
+      columnHelper.accessor('lastUpdateBy', {
+        header: 'Last Update By',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            <div className='flex flex-col items-start'>
+              <Typography variant='body2'>{'update by'}</Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('lastUpdateDate', {
+        header: 'Last Update Date',
+        sortingFn: (rowA, rowB) => {
+          const dateA = new Date(rowA.original.date)
+          const dateB = new Date(rowB.original.date)
+
+          return dateA.getTime() - dateB.getTime()
+        },
+        cell: ({ row }) => {
+          const date = new Date(row.original.date).toLocaleDateString('en-US', {
+            month: 'short',
+            day: '2-digit',
+            year: 'numeric'
+          })
+
+          return <Typography>{date}</Typography>
+        }
+      }),
+      columnHelper.accessor('lastActive', {
+        header: 'Last Active',
         sortingFn: (rowA, rowB) => {
           const dateA = new Date(rowA.original.date)
           const dateB = new Date(rowB.original.date)
@@ -209,7 +315,7 @@ const ListingApprovalTable = ({ reviewsData }) => {
             iconClassName='text-textSecondary'
             options={[
               {
-                text: 'View',
+                text: 'Edit',
                 icon: 'tabler-eye',
                 href: getLocalizedUrl('/apps/ecommerce/orders/details/5434', locale),
                 linkProps: { className: 'flex items-center gap-2 is-full plb-2 pli-4' }
@@ -278,7 +384,7 @@ const ListingApprovalTable = ({ reviewsData }) => {
           <DebouncedInput
             value={globalFilter ?? ''}
             onChange={value => setGlobalFilter(String(value))}
-            placeholder='Search Product'
+            placeholder='Search List Here'
             className='max-sm:is-full'
           />
           <div className='flex max-sm:flex-col sm:items-center gap-4 max-sm:is-full'>

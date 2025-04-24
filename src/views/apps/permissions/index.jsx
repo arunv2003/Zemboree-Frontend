@@ -63,7 +63,7 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
   // States
-  const [value, setValue] = useState(initialValue);
+  const [value, setValue] = useState(initialValue)
 
   useEffect(() => {
     setValue(initialValue)
@@ -86,34 +86,33 @@ const columnHelper = createColumnHelper()
 const Permissions = () => {
   // States
   const [open, setOpen] = useState(false)
-  const [rowSelection, setRowSelection] = useState({});
-  const [refresh, setRefresh] = useState(false);
+  const [rowSelection, setRowSelection] = useState({})
+  const [refresh, setRefresh] = useState(false)
   const [editValue, setEditValue] = useState('')
 
   const [data, setData] = useState([])
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useState('')
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await adminService.getAdmins();
+        const response = await adminService.getAdmins()
 
         // Check if response.data is valid before setting it
         if (response?.data && Array.isArray(response.data)) {
-          setData(response.data);
+          setData(response.data)
         } else {
-          console.error("Invalid API response:", response);
-          setData([]); // Prevents undefined errors
+          console.error('Invalid API response:', response)
+          setData([]) // Prevents undefined errors
         }
       } catch (error) {
-        console.error("Error fetching permissions data:", error);
-        setData([]); // Prevent crash if API fails
+        console.error('Error fetching permissions data:', error)
+        setData([]) // Prevent crash if API fails
       }
-    };
+    }
 
-    fetchData();
-  }, [refresh]);
-
+    fetchData()
+  }, [refresh])
 
   // Vars
   const buttonProps = {
