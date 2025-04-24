@@ -579,7 +579,8 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           <GenerateVerticalMenu menuData={menuData(dictionary)} />
       </Menu>
           */}
-    </ScrollWrapper>
+       {/* </Menu> */}
+     </ScrollWrapper >
   )
 }
 
