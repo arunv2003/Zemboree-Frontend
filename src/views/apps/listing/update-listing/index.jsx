@@ -2,6 +2,7 @@
 
 // React Imports
 import { useEffect, useMemo, useState } from 'react'
+import { useRouter } from 'next/navigation'
 
 // Next Imports
 import Link from 'next/link'
@@ -85,11 +86,16 @@ const columnHelper = createColumnHelper()
 
 const UpdateListingTable = ({ reviewsData }) => {
   // States
+  const router = useRouter()
   const [status, setStatus] = useState('All')
   const [rowSelection, setRowSelection] = useState({})
   const [allData, setAllData] = useState(...[reviewsData])
   const [data, setData] = useState(allData)
   const [globalFilter, setGlobalFilter] = useState('')
+
+  const handleEditListing = id => {
+    router.push(`/en/apps/listing/masters/edit-listing/${id}`)
+  }
 
   // Hooks
   const { lang: locale } = useParams()
@@ -313,7 +319,7 @@ const UpdateListingTable = ({ reviewsData }) => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <Button fullWidth variant='contained' color='primary'>
+            <Button fullWidth variant='contained' color='primary' onClick={() => handleEditListing(row.original.id)}>
               Manage Listing
             </Button>
             {/* <IconButton onClick={() => handleEditBank(row.original)}>
