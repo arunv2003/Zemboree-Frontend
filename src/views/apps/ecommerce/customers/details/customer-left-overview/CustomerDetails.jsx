@@ -15,7 +15,7 @@ const CustomerDetails = ({ customerData }) => {
   // Vars
   const buttonProps = {
     variant: 'contained',
-    children: 'Edit Details'
+    children: 'Edit Detailsasasass'
   }
 
   return (

@@ -15,6 +15,12 @@ import { db as profileData } from '@/fake-db/pages/userProfile'
 import { db as faqData } from '@/fake-db/pages/faq'
 import { db as pricingData } from '@/fake-db/pages/pricing'
 import { db as statisticsData } from '@/fake-db/pages/widgetExamples'
+import {db as allUser} from '@/fake-db/apps/all-user'
+
+
+export const getAllUser =async ()=>{
+  return allUser
+}
 
 export const getEcommerceData = async () => {
   return eCommerceData
