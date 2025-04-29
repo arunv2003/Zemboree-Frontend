@@ -1,128 +1,89 @@
-import React, { useState } from 'react'
-import CustomTextField from '@/@core/components/mui/TextField'
-import { Button, Card, Box } from '@mui/material'
-import { Grid } from '@mui/system'
+'use client'
+// React Imports
+
+import { useState } from 'react'
+
+// MUI Imports
+import Tab from '@mui/material/Tab'
+import TabPanel from '@mui/lab/TabPanel'
+import TabContext from '@mui/lab/TabContext'
+
+// Component Imports
+import CustomTabList from '@core/components/mui/TabList'
+import { Box, Button, useMediaQuery, useTheme } from '@mui/material'
+import { TabList } from '@mui/lab'
+import GeneralTab from './tabs/General'
+import { EmployeeFormProvider, useEmployeeFormContext } from '@/contexts/EmployeeFormContext'
+// import BasicEmployeeForm from './BasicEmployeeForm'
 
 const AddEmployee = ({ handleAddView }) => {
-    const [formData, setFormData] = useState({
-        name: '',
-        email: '',
-        phone: '',
-        address: '',
-    })
+    // States
+    const [value, setValue] = useState('1')
 
-    const [errors, setErrors] = useState({
-        name: '',
-        email: '',
-        phone: '',
-        address: '',
-    })
-
-    const validate = () => {
-        let valid = true
-        const newErrors = {
-            name: '',
-            email: '',
-            phone: '',
-            address: '',
-        }
-
-        if (!formData.name.trim()) {
-            newErrors.name = 'Name is required'
-            valid = false
-        }
-
-        if (!formData.email.trim()) {
-            newErrors.email = 'Email is required'
-            valid = false
-        }
-
-        if (!formData.phone.trim()) {
-            newErrors.phone = 'Phone is required'
-            valid = false
-        }
-
-        if (!formData.address.trim()) {
-            newErrors.address = 'Address is required'
-            valid = false
-        }
-
-        setErrors(newErrors)
-        return valid
+    const handleChange = (event, newValue) => {
+        setValue(newValue)
     }
 
-    const handleSubmit = (e) => {
-        e.preventDefault()
-        if (!validate()) return
-
-        console.log('Form submitted:', formData)
-        handleAddView()
+    // Common styles for tabs
+    const tabSx = {
+        // minWidth: 160,
+        // textTransform: 'none',
+        // whiteSpace: 'nowrap',
+        // textAlign: 'left',
+        // padding: '6px 16px',
+        // justifyContent: 'flex-start'
     }
 
-    const handleChange = (field) => (e) => {
-        setFormData({ ...formData, [field]: e.target.value })
-        setErrors({ ...errors, [field]: '' }) // Clear error on change
-    }
+    // ** Hooks
+    const theme = useTheme()
+    const isBelowLg = useMediaQuery(theme.breakpoints.down('lg'))
 
     return (
-        <Card>
-            <Box component="form" onSubmit={handleSubmit} sx={{ p: 2 }}>
-                <Grid container spacing={2}>
-                    <Grid item xs={12} sm={6}>
-                        <CustomTextField
-                            fullWidth
-                            label="Name"
-                            name="name"
-                            placeholder="Enter Name"
-                            value={formData.name}
-                            onChange={handleChange('name')}
-                            error={!!errors.name}
-                            helperText={errors.name}
-                        />
-                    </Grid>
-                    <Grid item xs={12} sm={6}>
-                        <CustomTextField
-                            fullWidth
-                            label="Email"
-                            name="email"
-                            placeholder="Enter Email"
-                            value={formData.email}
-                            onChange={handleChange('email')}
-                            error={!!errors.email}
-                            helperText={errors.email}
-                        />
-                    </Grid>
-                    <Grid item xs={12} sm={6}>
-                        <CustomTextField
-                            fullWidth
-                            label="Phone"
-                            name="phone"
-                            placeholder="Enter Phone Number"
-                            value={formData.phone}
-                            onChange={handleChange('phone')}
-                            error={!!errors.phone}
-                            helperText={errors.phone}
-                        />
-                    </Grid>
-                    <Grid item xs={12} sm={6}>
-                        <CustomTextField
-                            fullWidth
-                            label="Address"
-                            name="address"
-                            placeholder="Enter Address"
-                            value={formData.address}
-                            onChange={handleChange('address')}
-                            error={!!errors.address}
-                            helperText={errors.address}
-                        />
-                    </Grid>
-                </Grid>
+        <EmployeeFormProvider onSuccess={handleAddView} >
+            <TabContext value={value}>
+                {/* <div className={isBelowLg ? '' : 'flex'}> */}
+                <TabList
+                    //   pill='true'
+                    //   orientation={isBelowLg ? 'horizontal' : 'vertical'}
+                    variant='scrollable'
+                    scrollButtons='auto'
+                    onChange={handleChange}
+                    aria-label='customized tabs example'
+                // sx={{ borderBottom: isBelowLg ? 1 : 0, borderRight: isBelowLg ? 0 : 1, borderColor: 'divider' }}
+                >
+                    <Tab value='1' label='General' sx={tabSx} />
+                    <Tab value='2' label='Profile' sx={tabSx} />
+                    <Tab value='3' label='Set Salary' sx={tabSx} />
+                    <Tab value='4' label='Leave' sx={tabSx} />
+                    <Tab value='5' label='Core HR' sx={tabSx} />
+                    <Tab value='6' label='Pay Slip' sx={tabSx} />
+                    <Tab value='7' label='Remaining Leave' sx={tabSx} />
+                </TabList>
+                <TabPanel value='1' sx={{ width: '100%' }}>
+                    <GeneralTab handleAddView={handleAddView} />
+                </TabPanel>
+                <TabPanel value='2' sx={{ width: '100%' }}>
+                    <h1>tab 1</h1>
+                </TabPanel>
+                <TabPanel value='3' sx={{ width: '100%' }}>
+                    <h1>tab 2</h1>
+                </TabPanel>
+                <TabPanel value='4' sx={{ width: '100%' }}>
+                    <h1>tab 3</h1>
+                </TabPanel>
+                <TabPanel value='5' sx={{ width: '100%' }}>
+                    <h1>tab 4</h1>
+                </TabPanel>
+                <TabPanel value='6' sx={{ width: '100%' }}>
+                    <h1>tab 5</h1>
+                </TabPanel>
+                <TabPanel value='7' sx={{ width: '100%' }}>
+                    <h1>tab 6</h1>
+                </TabPanel>
+                {/* </div> */}
+            </TabContext>
+        </EmployeeFormProvider>
 
-                <Button type="submit" variant="contained" color="primary" sx={{ mt: 3 }}>
-                    Submit
-                </Button>
-            </Box>
-        </Card>
     )
 }
 

@@ -37,6 +37,8 @@ import { Grid } from '@mui/system'
 import { Chip } from '@mui/material'
 import BranchService from '@/services/employee/Master/BranchService'
 import EmployeeMasterModal from '@/components/dialogs/employee-master'
+import EmployeeService from '../../../../services/employee/EmployeeService'
+import EmployeeDataModal from '@/components/dialogs/employee-data'
 
 // Vars
 const colors = {
@@ -81,29 +83,10 @@ const AllEmployee = ({handleAddEmployee}) => {
   const [loading, setLoading] = useState(true)
   const [open, setOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
-  const [editValue, setEditValue] = useState('')
-  const [data, setData] = useState([])
+  const [editValue, setEditValue] = useState({})
+  const [data, setData] = useState(null)
 
-  const handleUpdate = async data => {
-    setLoading(true)
-    setEditValue('')
-    setOpen(false)
-    await BranchService.update(data._id, data)
-    fetchData()
-    setLoading(false)
-  }
-
-  const handleAdd = async data => {
-    setLoading(true)
-    setEditValue('')
-    // await BugService.createBugCategory(data)
-    await BranchService.create(data)
-    console.log('Add Category:', data)
-    setOpen(false)
-    setEditValue('')
-    fetchData()
-    setLoading(false)
-  }
+  
 
   const handleDelete = async id => {
     setLoading(true)
@@ -111,15 +94,11 @@ const AllEmployee = ({handleAddEmployee}) => {
     fetchData()
     setLoading(false)
   }
-  const handleClose = () => {
-    setOpen(false)
-    setEditValue('')
-  }
 
   const fetchData = async () => {
     try {
       setLoading(true)
-      const response = await BranchService.get()
+      const response = await EmployeeService.getAll()
       console.log(response)
       setData(response.data)
     } catch (error) {
@@ -137,26 +116,30 @@ const AllEmployee = ({handleAddEmployee}) => {
 
   const columns = useMemo(
     () => [
+      columnHelper.accessor('employee_id', {
+        header: 'Employee ID',
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.employee_id}</Typography>
+      }),
       columnHelper.accessor('name', {
         header: 'Name',
         cell: ({ row }) => <Typography color='text.primary'>{row.original.name}</Typography>
       }),
-      columnHelper.accessor('Status', {
-        header: 'Status',
-        cell: ({ row }) => (
-          <Chip
-            variant='tonal'
-            label={row.original.status}
-            color={colors[row.original.status] || 'default'}
-            size='small'
-            className='capitalize'
-          />
-        )
+
+      columnHelper.accessor('email', {
+        header: 'Email',
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.email}</Typography>
       }),
       columnHelper.accessor('action', {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex gap-2'>
+            <button
+              onClick={() => {
+                setEditValue(row.original)
+                setOpen(true)
+              }}
+              className='text-blue-600 tabler-eye text-xl cursor-pointer'
+            ></button>
             <button
               onClick={() => {
                 setEditValue(row.original)
@@ -308,15 +291,7 @@ const AllEmployee = ({handleAddEmployee}) => {
             />
           </Card>
         )}
-        <EmployeeMasterModal
-          open={open}
-          setOpen={setOpen}
-          data={editValue}
-          handleUpdate={handleUpdate}
-          handleAdd={handleAdd}
-          handleClose={handleClose}
-          title='Branch Name'
-        />
+        <EmployeeDataModal data={editValue} open={open} setOpen={setOpen} />
       </Grid>
     </Grid>
   )

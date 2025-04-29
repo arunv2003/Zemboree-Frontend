@@ -14,6 +14,7 @@ import { useMediaQuery, useTheme } from '@mui/material'
 import BranchTab from './tabs/Branch'
 import DesignationTab from './tabs/Destination'
 import DepartmentTab from './tabs/Department'
+import DocumentTypeTab from './tabs/DocumentType'
 
 const EmployeeMaster = () => {
   // States
@@ -52,6 +53,7 @@ const EmployeeMaster = () => {
           <Tab value='1' label='Branch' sx={tabSx} />
           <Tab value='2' label='Designation' sx={tabSx} />
           <Tab value='3' label='Department' sx={tabSx} />
+          <Tab value='4' label='Document Type' sx={tabSx} />
         </CustomTabList>
         <TabPanel value='1' sx={{ width: '100%' }}>
           <BranchTab />
@@ -61,6 +63,9 @@ const EmployeeMaster = () => {
         </TabPanel>
         <TabPanel value='3' sx={{ width: '100%' }}>
           <DepartmentTab />
+        </TabPanel>
+        <TabPanel value='4' sx={{ width: '100%' }}>
+          <DocumentTypeTab />
         </TabPanel>
       </div>
     </TabContext>
