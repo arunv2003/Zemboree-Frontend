@@ -7,6 +7,9 @@ import { useEffect, useMemo, useState } from 'react'
 import Card from '@mui/material/Card'
 import CardHeader from '@mui/material/CardHeader'
 import TablePagination from '@mui/material/TablePagination'
+import Chip from '@mui/material/Chip'
+import IconButton from '@mui/material/IconButton'
+import { useRouter } from 'next/navigation'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -24,6 +27,7 @@ import { rankItem } from '@tanstack/match-sorter-utils'
 // Component Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
+import OptionMenu from '@core/components/option-menu'
 
 // Icon Imports
 import ChevronRight from '@menu/svg/ChevronRight'
@@ -33,6 +37,13 @@ import styles from '@core/styles/table.module.css'
 
 // Data Imports
 import defaultData from '@/views/react-table/data'
+import { color } from '@mui/system'
+
+// Api Calls 
+import blogService from '@/services/blog/blogservice'
+
+import ImageFile from "./image"
+import { Button } from '@mui/material'
 
 // Column Definitions
 const columnHelper = createColumnHelper()
@@ -62,36 +73,94 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-const BlogTable = () => {
+const productStatusObj = {
+  ACTIVE: { title: 'ACTIVE', color: 'success' },
+  INACTIVE: { title: 'INACTIVE', color: 'warning' }
+}
+
+const BlogList = () => {
+
+  const router = useRouter()
+
+  useEffect(() => {
+    blogList()
+  }, [])
+
   const [globalFilter, setGlobalFilter] = useState('')
-  const [data] = useState(() => defaultData)
+  const [data, setData] = useState([])
+
+  // Fetching blog list and sorting by createdAt
+  const blogList = async () => {
+    const res = await blogService.getBlog()
+    const sortedData = res.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)) // Sort by most recent
+    setData(sortedData)
+  }
+
+  const handleDelete = async (id) => {
+    const res = await blogService.deleteBlog(id)
+    blogList()
+  }
+
+  const handleEdit = async (id) => {
+    router.push(`/en/apps/blogs/update-blog/${id}`)
+  }
+
+  const handleAdd = () => {
+    router.push(`/en/apps/blogs/add-blog`);
+  }
 
   const columns = useMemo(
     () => [
-      columnHelper.accessor('Blog ID', {
+      columnHelper.accessor('_id', {
         cell: info => info.getValue(),
         header: 'Blog ID'
       }),
-      columnHelper.accessor('Author Name', {
+      columnHelper.accessor('authorName', {
         cell: info => info.getValue(),
         header: 'Author Name'
       }),
-      columnHelper.accessor('Blog Title', {
+      columnHelper.accessor('blogTitle', {
         cell: info => info.getValue(),
         header: 'Blog Title'
       }),
-      columnHelper.accessor('Catergory', {
-        cell: info => info.getValue(),
-        header: 'Catergory'
+
+      columnHelper.accessor('status', {
+        header: 'Status',
+        cell: ({ row }) => {
+          const status = row.original.status
+          const statusData = productStatusObj[status]
+
+          return statusData ? (
+            <Chip
+              label={statusData.title}
+              variant='tonal'
+              color={statusData.color}
+              size='small'
+            />
+          ) : (
+            <Chip
+              label='Unknown'
+              variant='outlined'
+              color='default'
+              size='small'
+            />
+          )
+        }
       }),
-      columnHelper.accessor('Status', {
-        cell: info => info.getValue(),
-        header: 'Status'
-      }),
-      columnHelper.accessor('', {
-        cell: info => info.getValue(),
-        header: 'Action'
-      }),
+      columnHelper.accessor('actions', {
+        header: 'Actions',
+        cell: ({ row }) => (
+          <div className='flex items-center'>
+            <Button size="small" onClick={() => handleEdit(row.original._id)}>
+              <i className="tabler-edit" />
+            </Button>
+            <Button size="small" color="error" onClick={() => handleDelete(row.original._id)}>
+              <i className="tabler-trash" />
+            </Button>
+          </div>
+        ),
+        enableSorting: false
+      })
     ],
     []
   )
@@ -106,11 +175,24 @@ const BlogTable = () => {
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel()
+    getPaginationRowModel: getPaginationRowModel(),
+    initialState: {
+      sorting: [{ id: 'createdAt', desc: true }]
+    }
   })
 
   return (
     <Card>
+      <Button
+        type="button"
+        variant="contained"
+        sx={{ color: 'white', marginLeft: '90%', marginTop: '20px' }}
+        size="large"
+        onClick={handleAdd}
+      >
+        Add Blog
+      </Button>
+
       <CardHeader
         title='Blog List'
         action={
@@ -137,10 +219,10 @@ const BlogTable = () => {
                         onClick={header.column.getToggleSortingHandler()}
                       >
                         {flexRender(header.column.columnDef.header, header.getContext())}
-                        {{
+                        {({
                           asc: <ChevronRight fontSize='1.25rem' className='-rotate-90' />,
                           desc: <ChevronRight fontSize='1.25rem' className='rotate-90' />
-                        }[header.column.getIsSorted()] ?? null}
+                        }[header.column.getIsSorted()] ?? null)}
                       </div>
                     )}
                   </th>
@@ -184,4 +266,4 @@ const BlogTable = () => {
   )
 }
 
-export default BlogTable
+export default BlogList
