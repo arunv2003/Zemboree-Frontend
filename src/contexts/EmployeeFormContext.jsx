@@ -13,7 +13,7 @@ import EmployeeService from '@/services/employee/EmployeeService';
 const initialFormData = {
     firstName: '',
     lastName: '',
-    employee_id: 'EMP0008',
+    employee_id: 'EMP0001',
     email: '',
     phone: '',
     address: '',
@@ -35,7 +35,7 @@ const initSecurityFormData = {
     username: '',
     password: '',
     confirmPassword: '',
-    login_access: true,
+    loginAccess: true,
     attendance_type: 'mannual',
 };
 
@@ -69,6 +69,8 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
         documentType: '',
         fileURL: ''
     })
+    const [isEditMode, setIsEditMode] = useState(false); // Add edit mode state
+    const [editEmployeeId, seteditEmployeeId] = useState('')
     const [documentFormData, setDocumentFormData] = useState({
         documentType: '',
         fileURL: ''
@@ -341,6 +343,84 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
         setDocumentList(prev => prev.filter((_, i) => i !== index))
     }
 
+    // --- Form Reset Function ---
+    const resetForm = () => {
+        setIsEditMode(false);
+        seteditEmployeeId(null);
+        setFormData(initialFormData);
+        setSecurityFormData(initSecurityFormData);
+        setBankFormData(initBankFormData);
+        setDocumentFormData({
+            documentType: '',
+            fileURL: ''
+        });
+        setDocumentList([]);
+        setErrors(getInitialErrors(initialFormData));
+        setSecurityErrors(getInitialErrors(initSecurityFormData));
+        setBankErrors(getInitialErrors(initBankFormData));
+        setDocumentErrors(getInitialErrors({
+            documentType: '',
+            fileURL: ''
+        }));
+        // Reset fetched lists that depend on selections if necessary
+        setStateList([]);
+        setCityList([]);
+    };
+
+    const handleLoadData = async (data) => {
+        if (!data) return;
+        console.log('Received Data:', data)
+        setIsEditMode(true);
+        seteditEmployeeId(data._id)
+
+        setFormData({
+            firstName: data.name.split(' ')[0] || '',
+            lastName: data.name.split(' ')[1] || '',
+            employee_id: data.employee_id || 'EMP0001',
+            email: data.email || '',
+            phone: data.phone || '',
+            address: data.address?.street || '',
+            country: data.address?.country._id || '',
+            state: data.address?.state._id || '',
+            city: data.address?.city._id || '',
+            pincode: data.address?.pincode || '',
+            gender: data.gender?._id,
+            dob: data.dob.split('T')[0] || '',
+            designation: data.designation?._id || '',
+            department: data.department?._id,
+            maritalStatus: data.maritalStatus?._id || '',
+            joiningDate: data.joiningDate.split('T')[0] || '',
+            role: data.role || '',
+            branch: data.branch?._id || '',
+        })
+        setSecurityFormData({
+            username: data.email || '',
+            password: '',
+            confirmPassword: '',
+            loginAccess: data.user_id?.loginAccess || false,
+            attendance_type: data?.attendance_type || 'mannual'
+        })
+        setBankFormData({
+            accountNumber: data.bankDetails?.accountNumber || '',
+            accountHolderName: data.bankDetails?.accountHolderName || '',
+            ifscCode: data.bankDetails?.ifscCode || '',
+            bankName: data.bankDetails?.bankName || '',
+            branchName: data.bankDetails?.branchName || ''
+        })
+        if (data.address?.country) {
+            await getStatesbyId(data.address?.country?._id); // await to ensure state list is populated
+        }
+        if (data.address?.state) {
+            await getCityByStateId(data.address?.state?._id); // await to ensure city list is populated
+        }
+        const docs = data.documents?.map(doc => ({
+            documentType: doc.documentType._id || '',
+            fileURL: doc.fileURL || ''
+        })) || []
+        setDocumentList(docs || [])
+
+    }
+
 
     const handleSubmit = async (e) => {
         e.preventDefault()
@@ -349,7 +429,8 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
         const validPersonal = validate()
         const validSecurity = validateSecurity()
         const validBank = validateBank()
-        if (!validPersonal || !validBank || !validSecurity) return
+        
+        // if (!validPersonal || !validBank || (!isEditMode && !validSecurity)) return
 
         console.log('Personal Data:', formData)
         console.log('Security Data:', securityFormData)
@@ -374,13 +455,31 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
         }
         console.log('Employee Data:', employeeData)
         try {
-            const response = await EmployeeService.createEmployee(employeeData)
-            console.log('Employee created successfully:', response)
+            if (isEditMode) {
+                // Update employee logic here
+                const response = await EmployeeService.updateEmployee(editEmployeeId , employeeData)
+                console.log('Employee updated successfully:', response)
+
+            } else {
+
+                const response = await EmployeeService.createEmployee(employeeData)
+                console.log('Employee created successfully:', response)
+            }
         } catch (error) {
             console.error('Error creating employee:', error);
         }
 
         onSuccess()
+        resetForm() // Reset the form after submission
+    }
+
+    const deleteEmployee = async (id) => {
+        try {
+            const response = await EmployeeService.deleteEmployee(id)
+            console.log('Employee deleted successfully:', response)
+        } catch (error) {
+            console.error('Error deleting employee:', error);
+        }
     }
 
 
@@ -419,7 +518,10 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
         bankErrors,
         handleBankChange,
         validateBank,
-
+        handleLoadData,
+        isEditMode,
+        deleteEmployee,
+        resetForm
     };
 
     return (

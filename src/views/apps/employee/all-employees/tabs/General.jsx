@@ -24,7 +24,9 @@ const GeneralTab = ({ handleAddView }) => {
     const handleChange = (event, newValue) => {
         setValue(newValue)
     }
-    const { handleSubmit } = useEmployeeFormContext();
+    const { handleSubmit, isEditMode} = useEmployeeFormContext();
+
+    
 
     // Common styles for tabs
     const tabSx = {
@@ -60,22 +62,21 @@ const GeneralTab = ({ handleAddView }) => {
                         <Tab value='4' label='Bank Account' sx={tabSx} />
                     </CustomTabList>
                     <TabPanel value='1' sx={{ width: '100%' }}>
-                        <BasicEmployeeForm nextHandle={() => setValue('2')} />
+                        <BasicEmployeeForm handleCancel={handleAddView} nextHandle={() => setValue('2')} />
                     </TabPanel>
                     <TabPanel value='2' sx={{ width: '100%' }}>
-                        <SecurityForm nextHandle={() => setValue('3')} />
+                        <SecurityForm handleCancel={handleAddView} nextHandle={() => setValue('3')} />
                     </TabPanel>
                     <TabPanel value='3' sx={{ width: '100%' }}>
-                        <DocumentTypeForm nextHandle={() => setValue('4')} />
+                        <DocumentTypeForm handleCancel={handleAddView} nextHandle={() => setValue('4')} />
                     </TabPanel>
                     <TabPanel value='4' sx={{ width: '100%' }}>
-                        <BankFormData nextHandle={() => setValue('5')} />
-                    </TabPanel>
-                    <TabPanel value='5' sx={{ width: '100%' }}>
-                        <h1>tab 4</h1>
+                        <BankFormData handleCancel={handleAddView} nextHandle={() => setValue('5')} />
                     </TabPanel>
                 </div>
-            <Button className='flex justify-end' variant="contained" color="primary" onClick={handleSubmit} sx={{ mt: 5 }} >Create Employee</Button>
+                {value == '4' &&<Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5 }}>
+                    <Button className='flex justify-end' variant="contained" color="primary" onClick={handleSubmit} sx={{ mt: 5 }} >{isEditMode ? 'Update Employee' : 'Create Employee'}</Button>
+                </Box>}
             </TabContext>
         </Box>
     )

@@ -10,6 +10,7 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import MenuItem from '@mui/material/MenuItem'
 
+
 // Third-party Imports
 import { rankItem } from '@tanstack/match-sorter-utils'
 import {
@@ -24,6 +25,7 @@ import {
   getPaginationRowModel,
   getSortedRowModel
 } from '@tanstack/react-table'
+import { toast } from "react-toastify";
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
@@ -36,8 +38,9 @@ import { useEmployeeForm } from '../../useEmployeeForm'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
-import { Grid } from '@mui/material'
+import { Box, Grid } from '@mui/material'
 import { useEmployeeFormContext } from '@/contexts/EmployeeFormContext'
+import { is } from 'valibot'
 
 // Vars
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -48,7 +51,7 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
 
 const columnHelper = createColumnHelper()
 
-const DocumentTypeForm = ({ nextHandle }) => {
+const DocumentTypeForm = ({ nextHandle , handleCancel }) => {
   const {
     documentFormData,
     documentErrors,
@@ -58,6 +61,7 @@ const DocumentTypeForm = ({ nextHandle }) => {
     removeDocument,
     updateDocument,
     documentList,
+    isEditMode,
     setDocumentFormData // Assuming you can expose this from your useEmployeeForm hook
   } = useEmployeeFormContext();
   const fileInputRef = useRef(null);
@@ -99,7 +103,7 @@ const DocumentTypeForm = ({ nextHandle }) => {
                   fileURL: data.fileURL
                 })
                 console.log(row);
-                
+
                 setEditIndex(row.index)
               }}
               className="text-blue-500 tabler-edit text-xl cursor-pointer"
@@ -181,14 +185,25 @@ const DocumentTypeForm = ({ nextHandle }) => {
       fileInputRef.current.value = ''; // Clear the file input value
     }
   }
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    console.log('handleSubmit');
+   if (!isEditMode && documentList.length === 0) {
+    toast.error('Please add documents before proceeding.')
+    return
+   }
+    e.preventDefault()
+    nextHandle()
+  }
 
   return (
-    <Grid container spacing={4}>
-      <Grid item xs={12}>
-        <Typography variant="h4" className="mb-4">
-          {editIndex !== null ? 'Edit Document' : 'Add Documents'}
-        </Typography>
-        <Card>
+    <Grid container spacing={4} component="form" onSubmit={handleSubmit} noValidate>
+      <Grid item xs={12} >
+        <Card sx={{ p: 4 }} >
+          <Typography variant="h5" className="mb-4">
+            {editIndex !== null ? 'Edit Document' : 'Add Documents'}
+          </Typography>
+
           <CardContent className="flex flex-col sm:flex-row gap-4 flex-wrap items-start sm:items-center">
             <CustomTextField
               select
@@ -269,7 +284,16 @@ const DocumentTypeForm = ({ nextHandle }) => {
               </tbody>
             </table>
           </div>
+
         </Card>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5 }}>
+          <Button className='m-2' onClick={() => handleCancel()} variant="outlined" color="primary">
+            Cancel
+          </Button>
+          <Button className='m-2' type="submit" variant="contained" color="primary">
+            Next
+          </Button>
+        </Box>
       </Grid>
     </Grid>
   )

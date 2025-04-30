@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState } from 'react'
+import React from 'react'
 import { Button, Card, Box, Typography, Grid, MenuItem, InputAdornment, IconButton } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { useEmployeeFormContext } from '@/contexts/EmployeeFormContext'
@@ -99,11 +99,11 @@ const BankFormData = ({ nextHandle }) => {
 
                 </Grid>
 
-                <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5 }}>
+                {/* <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5 }}>
                     <Button type="submit" variant="contained" color="primary">
                         Next
                     </Button>
-                </Box>
+                </Box> */}
             </Box>
         </Card>
     )

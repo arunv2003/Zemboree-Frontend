@@ -6,18 +6,19 @@ import maritalStatus from '@/services/customers/maritalstatus'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { useEmployeeForm } from '../../useEmployeeForm'
 import { useEmployeeFormContext } from '@/contexts/EmployeeFormContext'
-const SecurityForm = ({ nextHandle }) => {
+const SecurityForm = ({ nextHandle, handleCancel }) => {
     const {
         securityFormData,
         securityErrors,
         handleSecurityChange,
-        validateSecurity
+        validateSecurity,
+        isEditMode,
     } = useEmployeeFormContext();
 
     const handleSubmit = (e) => {
         e.preventDefault()
         const validSecurity = validateSecurity()
-        if (!validSecurity) return
+        if (!validSecurity && !isEditMode) return
         console.log('Security Data:', securityFormData)
         nextHandle()
     }
@@ -62,20 +63,20 @@ const SecurityForm = ({ nextHandle }) => {
                             helperText={securityErrors.password}
                             slotProps={{
                                 input: {
-                                  endAdornment: (
-                                    <InputAdornment position='end'>
-                                      <IconButton
-                                        edge='end'
-                                        onClick={() => setpasswordVisile({ ...passwordVisile, showPassword: !passwordVisile.showPassword })}
-                                        onMouseDown={e => e.preventDefault()}
-                                        aria-label='toggle password visibility'
-                                      >
-                                        <i className={passwordVisile.showPassword ? 'tabler-eye' : 'tabler-eye-off'} />
-                                      </IconButton>
-                                    </InputAdornment>
-                                  )
+                                    endAdornment: (
+                                        <InputAdornment position='end'>
+                                            <IconButton
+                                                edge='end'
+                                                onClick={() => setpasswordVisile({ ...passwordVisile, showPassword: !passwordVisile.showPassword })}
+                                                onMouseDown={e => e.preventDefault()}
+                                                aria-label='toggle password visibility'
+                                            >
+                                                <i className={passwordVisile.showPassword ? 'tabler-eye' : 'tabler-eye-off'} />
+                                            </IconButton>
+                                        </InputAdornment>
+                                    )
                                 }
-                              }}
+                            }}
                         />
                     </Grid>
                     <Grid item xs={12} sm={4}>
@@ -85,27 +86,27 @@ const SecurityForm = ({ nextHandle }) => {
                             label="Confirm Password"
                             name="Confirm Password"
                             placeholder="Enter Confirm Password"
-                            type={passwordVisile.showConfirmPassword ? 'text' : 'password'} 
+                            type={passwordVisile.showConfirmPassword ? 'text' : 'password'}
                             value={securityFormData.confirmPassword}
                             onChange={handleSecurityChange('confirmPassword')}
                             error={!!securityErrors.confirmPassword}
                             helperText={securityErrors.confirmPassword}
                             slotProps={{
                                 input: {
-                                  endAdornment: (
-                                    <InputAdornment position='end'>
-                                      <IconButton
-                                        edge='end'
-                                        onClick={() => setpasswordVisile({ ...passwordVisile, showConfirmPassword: !passwordVisile.showConfirmPassword })}
-                                        onMouseDown={e => e.preventDefault()}
-                                        aria-label='toggle password visibility'
-                                      >
-                                        <i className={passwordVisile.showPassword ? 'tabler-eye' : 'tabler-eye-off'} />
-                                      </IconButton>
-                                    </InputAdornment>
-                                  )
+                                    endAdornment: (
+                                        <InputAdornment position='end'>
+                                            <IconButton
+                                                edge='end'
+                                                onClick={() => setpasswordVisile({ ...passwordVisile, showConfirmPassword: !passwordVisile.showConfirmPassword })}
+                                                onMouseDown={e => e.preventDefault()}
+                                                aria-label='toggle password visibility'
+                                            >
+                                                <i className={passwordVisile.showPassword ? 'tabler-eye' : 'tabler-eye-off'} />
+                                            </IconButton>
+                                        </InputAdornment>
+                                    )
                                 }
-                              }}
+                            }}
                         />
                     </Grid>
 
@@ -114,10 +115,10 @@ const SecurityForm = ({ nextHandle }) => {
                             select
                             fullWidth
                             label="Login Access"
-                            value={securityFormData.login_access}
-                            onChange={(e) => handleSecurityChange('login_access')(e)}
-                            error={!!securityErrors.login_access}
-                            helperText={securityErrors.login_access}
+                            value={securityFormData.loginAccess}
+                            onChange={(e) => handleSecurityChange('loginAccess')(e)}
+                            error={!!securityErrors.loginAccess}
+                            helperText={securityErrors.loginAccess}
                         >
                             <MenuItem value={true} >Allow</MenuItem>
                             <MenuItem value={false} >Block</MenuItem>
@@ -142,7 +143,10 @@ const SecurityForm = ({ nextHandle }) => {
                 </Grid>
 
                 <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5 }}>
-                    <Button type="submit" variant="contained" color="primary">
+                    <Button className='m-2' onClick={() => handleCancel()} variant="outlined" color="primary">
+                        Cancel
+                    </Button>
+                    <Button className='m-2' type="submit" variant="contained" color="primary">
                         Next
                     </Button>
                 </Box>

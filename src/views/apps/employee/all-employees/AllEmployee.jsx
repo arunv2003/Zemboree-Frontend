@@ -34,11 +34,9 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import { Grid } from '@mui/system'
-import { Chip } from '@mui/material'
-import BranchService from '@/services/employee/Master/BranchService'
-import EmployeeMasterModal from '@/components/dialogs/employee-master'
 import EmployeeService from '../../../../services/employee/EmployeeService'
 import EmployeeDataModal from '@/components/dialogs/employee-data'
+import { useEmployeeFormContext } from '@/contexts/EmployeeFormContext'
 
 // Vars
 const colors = {
@@ -50,6 +48,8 @@ const colors = {
   ACTIVE: 'success',
   INACTIVE: 'error'
 }
+
+
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
@@ -85,15 +85,8 @@ const AllEmployee = ({handleAddEmployee}) => {
   const [rowSelection, setRowSelection] = useState({})
   const [editValue, setEditValue] = useState({})
   const [data, setData] = useState(null)
+  const {handleLoadData , deleteEmployee, resetForm} = useEmployeeFormContext()
 
-  
-
-  const handleDelete = async id => {
-    setLoading(true)
-    await BranchService.delete(id)
-    fetchData()
-    setLoading(false)
-  }
 
   const fetchData = async () => {
     try {
@@ -111,6 +104,7 @@ const AllEmployee = ({handleAddEmployee}) => {
   useEffect(() => {
     fetchData()
   }, [])
+  
 
   const [globalFilter, setGlobalFilter] = useState('')
 
@@ -142,13 +136,14 @@ const AllEmployee = ({handleAddEmployee}) => {
             ></button>
             <button
               onClick={() => {
-                setEditValue(row.original)
-                setOpen(true)
+                resetForm()
+                handleLoadData(row.original)
+                handleAddEmployee()
               }}
               className='text-blue-600  tabler-edit text-xl cursor-pointer'
             ></button>
             <button
-              onClick={() => handleDelete(row.original._id)}
+              onClick={() => {deleteEmployee(row.original._id); fetchData()}}
               className='text-red-500 tabler-trash text-xl cursor-pointer'
             ></button>
           </div>

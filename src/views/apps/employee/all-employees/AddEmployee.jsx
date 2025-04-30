@@ -39,7 +39,7 @@ const AddEmployee = ({ handleAddView }) => {
     const isBelowLg = useMediaQuery(theme.breakpoints.down('lg'))
 
     return (
-        <EmployeeFormProvider onSuccess={handleAddView} >
+        // <EmployeeFormProvider onSuccess={handleAddView} >
             <TabContext value={value}>
                 {/* <div className={isBelowLg ? '' : 'flex'}> */}
                 <TabList
@@ -82,7 +82,6 @@ const AddEmployee = ({ handleAddView }) => {
                 </TabPanel>
                 {/* </div> */}
             </TabContext>
-        </EmployeeFormProvider>
 
     )
 }

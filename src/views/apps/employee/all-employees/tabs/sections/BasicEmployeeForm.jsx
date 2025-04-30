@@ -3,7 +3,7 @@ import { Button, Card, Box, Typography, Grid, MenuItem } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { useEmployeeFormContext } from '@/contexts/EmployeeFormContext'
 
-const BasicEmployeeForm = ({ nextHandle, handleAddView }) => {
+const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
     const {
         formData,
         errors,
@@ -19,7 +19,8 @@ const BasicEmployeeForm = ({ nextHandle, handleAddView }) => {
         getStatesbyId,
         getCityByStateId,
         validate,
-        roleList
+        roleList,
+        isEditMode,
     } = useEmployeeFormContext();
 
     const handleNextButtonClick = (e) => {
@@ -35,7 +36,7 @@ const BasicEmployeeForm = ({ nextHandle, handleAddView }) => {
         <Card sx={{ p: 4 }}>
             <Box component="form" onSubmit={handleNextButtonClick} noValidate>
                 <Typography variant="h5" sx={{ mb: 4 }}>
-                    Add New Employee
+                    {isEditMode ? "Edit Employee Data" : "Add New Employee"}
                 </Typography>
 
                 <Grid container spacing={3}>
@@ -415,10 +416,10 @@ const BasicEmployeeForm = ({ nextHandle, handleAddView }) => {
                 </Grid>
 
                 <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5 }}>
-                    <Button variant="outlined" color="secondary" onClick={handleAddView} sx={{ mr: 2 }}>
+                    <Button className='m-2' onClick={() => handleCancel()} variant="outlined" color="primary">
                         Cancel
                     </Button>
-                    <Button type="submit" variant="contained" color="primary">
+                    <Button className='m-2' type="submit" variant="contained" color="primary">
                         Next
                     </Button>
                 </Box>

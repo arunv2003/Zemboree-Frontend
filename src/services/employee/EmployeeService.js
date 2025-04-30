@@ -29,24 +29,24 @@ const EmployeeService = {
       throw error
     }
   },
-//   update: async (id, values) => {
-//     try {
-//       const response = await axios.put(`${BASE_URL}/employee/${id}`, values)
-//       return response.data
-//     } catch (error) {
-//       console.error('Error fetching data:', error)
-//       throw error
-//     }
-//   },
-//   delete: async id => {
-//     try {
-//       const response = await axios.delete(`${BASE_URL}/employee/${id}`)
-//       return response.data
-//     } catch (error) {
-//       console.error('Error fetching data:', error)
-//       throw error
-//     }
-//   }
+  updateEmployee: async (id, values) => {
+    try {
+      const response = await axios.put(`${BASE_URL}/update-employee/${id}`, values)
+      return response.data
+    } catch (error) {
+      console.error('Error fetching data:', error)
+      throw error
+    }
+  },
+  deleteEmployee: async id => {
+    try {
+      const response = await axios.delete(`${BASE_URL}/delete-employee/${id}`)
+      return response.data
+    } catch (error) {
+      console.error('Error fetching data:', error)
+      throw error
+    }
+  }
 }
 
 export default EmployeeService
