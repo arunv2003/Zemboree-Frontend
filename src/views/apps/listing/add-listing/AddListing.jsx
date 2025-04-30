@@ -6,7 +6,8 @@ import Grid from '@mui/material/Grid2'
 import Card from '@mui/material/Card'
 import CardHeader from '@mui/material/CardHeader'
 import CardContent from '@mui/material/CardContent'
-import Typography from '@mui/material/Typography'
+import Button from '@mui/material/Button'
+import MenuItem from '@mui/material/MenuItem'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -134,27 +135,59 @@ const ProductInformation = () => {
 
   return (
     <Card>
-      <CardHeader title='Product Information' />
+      <CardHeader title='List Information' />
       <CardContent>
         <Grid container spacing={6} className='mbe-6'>
-          <Grid size={{ xs: 12 }}>
-            <CustomTextField fullWidth label='Product Name' placeholder='iPhone 14' />
+          <Grid size={{ xs: 12, md: 4 }}>
+            <CustomTextField fullWidth label='BUSINESS NAME' placeholder='Enter Business Name' />
           </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <CustomTextField fullWidth label='SKU' placeholder='FXSK123U' />
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <CustomTextField select fullWidth label='EMAIL STATUS' defaultValue='Verified'>
+              <MenuItem value='Verified'>Verified</MenuItem>
+              <MenuItem value='notVerified'>Not Verified</MenuItem>
+            </CustomTextField>
           </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <CustomTextField fullWidth label='Barcode' placeholder='0123-4567' />
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <CustomTextField select fullWidth label='MOBILE STATUS' defaultValue='Verified'>
+              <MenuItem value='Verified'>Verified</MenuItem>
+              <MenuItem value='notVerified'>Not Verified</MenuItem>
+            </CustomTextField>
           </Grid>
         </Grid>
-        <Typography className='mbe-1'>Description (Optional)</Typography>
-        <Card className='p-0 border shadow-none'>
-          <CardContent className='p-0'>
-            <EditorToolbar editor={editor} />
-            <Divider className='mli-6' />
-            <EditorContent editor={editor} className='bs-[135px] overflow-y-auto flex ' />
-          </CardContent>
-        </Card>
+        <Grid container spacing={6} className='mbe-6'>
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <CustomTextField fullWidth label='LISTING HITS' placeholder='000' />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <CustomTextField fullWidth label='CALL HITS' placeholder='000' />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <CustomTextField fullWidth label='ENQUIRY HITS' placeholder='000' />
+          </Grid>
+        </Grid>
+        <Grid container spacing={6} className='mbe-6'>
+          <Grid size={{ xs: 12, md: 4 }}>
+            <CustomTextField select fullWidth label='CATEGORY NAME' defaultValue='Category 1'>
+              <MenuItem value='Verified'>Category 1</MenuItem>
+              <MenuItem value='Verified'>Category 2</MenuItem>
+              <MenuItem value='Verified'>Category 3</MenuItem>
+              <MenuItem value='Verified'>Category 4</MenuItem>
+              <MenuItem value='Verified'>Category 5</MenuItem>
+            </CustomTextField>
+          </Grid>
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <CustomTextField fullWidth label='CITY' placeholder='Enter City Name' />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <CustomTextField select fullWidth label='STATUS' defaultValue='ACTIVE'>
+              <MenuItem value='ACTIVE'>Active</MenuItem>
+              <MenuItem value='INACTIVE'>In Active</MenuItem>
+            </CustomTextField>
+          </Grid>
+        </Grid>
+        <div className='flex items-end gap-4'>
+          <Button variant='contained'>Add List</Button>
+        </div>
       </CardContent>
     </Card>
   )

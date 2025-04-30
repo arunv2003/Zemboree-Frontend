@@ -32,12 +32,12 @@ const ListingApprove = async () => {
 
   return (
     <Grid container spacing={6}>
-      <Grid size={{ xs: 12, md: 6 }}>
+      {/* <Grid size={{ xs: 12, md: 6 }}>
         <TotalReviews />
       </Grid>
       <Grid size={{ xs: 12, md: 6 }}>
         <ReviewsStatistics />
-      </Grid>
+      </Grid> */}
       <Grid size={{ xs: 12 }}>
         <AllListing reviewsData={data?.reviews} />
       </Grid>
