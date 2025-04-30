@@ -62,6 +62,7 @@ const DocumentTypeForm = ({ nextHandle , handleCancel }) => {
     updateDocument,
     documentList,
     isEditMode,
+    resetForm,
     setDocumentFormData // Assuming you can expose this from your useEmployeeForm hook
   } = useEmployeeFormContext();
   const fileInputRef = useRef(null);
@@ -188,10 +189,10 @@ const DocumentTypeForm = ({ nextHandle , handleCancel }) => {
   const handleSubmit = (e) => {
     e.preventDefault()
     console.log('handleSubmit');
-   if (!isEditMode && documentList.length === 0) {
-    toast.error('Please add documents before proceeding.')
-    return
-   }
+    if (!isEditMode && documentList.length === 0) {
+      toast.error('Please add documents before proceeding.')
+      return
+    }
     e.preventDefault()
     nextHandle()
   }
@@ -287,7 +288,7 @@ const DocumentTypeForm = ({ nextHandle , handleCancel }) => {
 
         </Card>
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5 }}>
-          <Button className='m-2' onClick={() => handleCancel()} variant="outlined" color="primary">
+          <Button className='m-2' onClick={() => { handleCancel(); resetForm() }} variant="outlined" color="primary">
             Cancel
           </Button>
           <Button className='m-2' type="submit" variant="contained" color="primary">

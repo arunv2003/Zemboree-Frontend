@@ -21,6 +21,7 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
         validate,
         roleList,
         isEditMode,
+        resetForm
     } = useEmployeeFormContext();
 
     const handleNextButtonClick = (e) => {
@@ -416,7 +417,7 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
                 </Grid>
 
                 <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5 }}>
-                    <Button className='m-2' onClick={() => handleCancel()} variant="outlined" color="primary">
+                    <Button className='m-2' onClick={() => {handleCancel(); resetForm()}} variant="outlined" color="primary">
                         Cancel
                     </Button>
                     <Button className='m-2' type="submit" variant="contained" color="primary">

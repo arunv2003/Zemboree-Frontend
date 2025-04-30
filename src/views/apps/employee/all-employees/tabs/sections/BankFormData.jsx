@@ -4,12 +4,13 @@ import React from 'react'
 import { Button, Card, Box, Typography, Grid, MenuItem, InputAdornment, IconButton } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { useEmployeeFormContext } from '@/contexts/EmployeeFormContext'
-const BankFormData = ({ nextHandle }) => {
+const BankFormData = ({ nextHandle, handleCancel }) => {
     const {
         bankFormData,
         bankErrors,
         handleBankChange,
         validateBank,
+        resetForm
     } = useEmployeeFormContext();
 
     const handleSubmit = (e) => {
@@ -99,11 +100,11 @@ const BankFormData = ({ nextHandle }) => {
 
                 </Grid>
 
-                {/* <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5 }}>
-                    <Button type="submit" variant="contained" color="primary">
-                        Next
+                <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5 }}>
+                    <Button className='m-2' onClick={() => { handleCancel(); resetForm() }} variant="outlined" color="primary">
+                        Cancel
                     </Button>
-                </Box> */}
+                </Box>
             </Box>
         </Card>
     )

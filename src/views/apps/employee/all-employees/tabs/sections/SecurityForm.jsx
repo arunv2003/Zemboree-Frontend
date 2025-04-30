@@ -13,6 +13,7 @@ const SecurityForm = ({ nextHandle, handleCancel }) => {
         handleSecurityChange,
         validateSecurity,
         isEditMode,
+        resetForm
     } = useEmployeeFormContext();
 
     const handleSubmit = (e) => {
@@ -143,7 +144,7 @@ const SecurityForm = ({ nextHandle, handleCancel }) => {
                 </Grid>
 
                 <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5 }}>
-                    <Button className='m-2' onClick={() => handleCancel()} variant="outlined" color="primary">
+                    <Button className='m-2' onClick={() => {handleCancel(); resetForm()}} variant="outlined" color="primary">
                         Cancel
                     </Button>
                     <Button className='m-2' type="submit" variant="contained" color="primary">
