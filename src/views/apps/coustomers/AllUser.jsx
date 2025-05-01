@@ -17,7 +17,8 @@ import {
   Dialog,
   DialogTitle,
   DialogContent,
-  DialogActions
+  DialogActions,
+  Tooltip
 } from '@mui/material'
 
 import {
@@ -221,7 +222,10 @@ const ProductListTable = () => {
                 setModalOpen(true)
               }}
             >
-              <i className='tabler-eye text-green-500 text-2xl cursor-pointer' />
+              <Tooltip title="View" placement="top-end">
+                <i className='tabler-eye text-green-500 text-2xl cursor-pointer' />
+              </Tooltip>
+
             </IconButton>
             <IconButton
               onClick={() => {
@@ -230,10 +234,16 @@ const ProductListTable = () => {
                 setEditModalOpen(true)
               }}
             >
-              <i className='tabler-edit text-blue-600 text-2xl cursor-pointer' />
+              <Tooltip title="Edit" placement="top-end">
+                <i className='tabler-edit text-blue-600 text-2xl cursor-pointer' />
+              </Tooltip>
+
             </IconButton>
             <IconButton onClick={() => handleDelete(row.original._id)}>
-              <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
+              <Tooltip title="Delete" placement="top-end">
+                <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
+              </Tooltip>
+
             </IconButton>
           </div>
         ),

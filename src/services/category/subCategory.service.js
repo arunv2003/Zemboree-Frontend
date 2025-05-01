@@ -38,6 +38,8 @@ const subCategoryService = {
   },
 
   getSubCategoryById: async id => {
+    
+    console.log(id,'fffffffffff')
     const token = sessionStorage.getItem('user_token')
 
     try {
@@ -47,7 +49,9 @@ const subCategoryService = {
       }
 
       const response = await axios.get(`${BASE_URL}/category/get-subcategoryById/${id}`, { headers })
+      console.log(response)
       return response.data
+
     } catch (error) {
       console.error('Error getting category:', error)
       throw error
