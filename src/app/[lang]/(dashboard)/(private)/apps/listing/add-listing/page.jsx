@@ -3,6 +3,7 @@ import dynamic from 'next/dynamic'
 
 // Component Imports
 import AddListing from '@views/apps/listing/add-listing'
+import { AddListingProvider } from '@/hooks/useAddListingForm'
 
 const CompanyDetailTab = dynamic(() => import('@/views/apps/listing/add-listing/companyDetail'))
 const PersonalizedUrlTab = dynamic(() => import('@/views/apps/listing/add-listing/personalizedUrl'))
@@ -31,8 +32,9 @@ const tabContentList = () => ({
   notifications: <NotificationsTab />
 })
 
+
 const AddListingPage = () => {
-  return <AddListing tabContentList={tabContentList()} />
+  return (<AddListingProvider> <AddListing tabContentList={tabContentList()} /></AddListingProvider>)
 }
 
 export default AddListingPage
