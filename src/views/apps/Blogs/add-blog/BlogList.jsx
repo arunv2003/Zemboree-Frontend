@@ -37,13 +37,14 @@ import styles from '@core/styles/table.module.css'
 
 // Data Imports
 import defaultData from '@/views/react-table/data'
-import { color } from '@mui/system'
+import { Box, color } from '@mui/system'
 
 // Api Calls 
 import blogService from '@/services/blog/blogservice'
 
 import ImageFile from "./image"
 import { Button } from '@mui/material'
+import { toast } from 'react-toastify'
 
 // Column Definitions
 const columnHelper = createColumnHelper()
@@ -92,14 +93,20 @@ const BlogList = () => {
   // Fetching blog list and sorting by createdAt
   const blogList = async () => {
     const res = await blogService.getBlog()
-    const sortedData = res.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)) // Sort by most recent
+    const sortedData = res.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
     setData(sortedData)
   }
 
   const handleDelete = async (id) => {
-    const res = await blogService.deleteBlog(id)
-    blogList()
-  }
+    try {
+      const res = await blogService.deleteBlog(id);
+      toast.success(res.message || 'Blog deleted successfully');
+      blogList();
+    } catch (error) {
+      toast.error('Failed to delete blog');
+    }
+  };
+
 
   const handleEdit = async (id) => {
     router.push(`/en/apps/blogs/update-blog/${id}`)
@@ -183,26 +190,30 @@ const BlogList = () => {
 
   return (
     <Card>
-      <Button
-        type="button"
-        variant="contained"
-        sx={{ color: 'white', marginLeft: '90%', marginTop: '20px' }}
-        size="large"
-        onClick={handleAdd}
-      >
-        Add Blog
-      </Button>
+
 
       <CardHeader
         title='Blog List'
         action={
-          <DebouncedInput
-            value={globalFilter ?? ''}
-            onChange={value => setGlobalFilter(String(value))}
-            placeholder='Search all columns...'
-          />
+          <Box sx={{ display: 'flex', gap: 2 }}>
+            <DebouncedInput
+              value={globalFilter ?? ''}
+              onChange={value => setGlobalFilter(String(value))}
+              placeholder='Search all columns...'
+            />
+            <Button
+              type="button"
+              variant="contained"
+              sx={{ color: 'white' }}
+              size="medium"
+              onClick={handleAdd}
+            >
+              Add Blog
+            </Button>
+          </Box>
         }
       />
+
       <div className='overflow-x-auto'>
         <table className={styles.table}>
           <thead>

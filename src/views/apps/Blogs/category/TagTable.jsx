@@ -118,28 +118,42 @@ const BlogTagsPage = () => {
   }
 
   // working here
-  const handleDelete = async id => {
-    const response = await blogTagService.deleteBlogTag(id)
-    console.log(response)
-    handelTag()
-  }
+
+
+  const handleDelete = async (id) => {
+    try {
+      const response = await blogTagService.deleteBlogTag(id);
+      console.log(response);
+
+      if (response?.message) {
+        toast.success(response.message); // Success message from API
+      } else {
+        toast.success('Tag deleted successfully');
+      }
+
+      handelTag(); // Refresh the tag list
+    } catch (error) {
+      console.error('Delete failed:', error);
+      toast.error('Failed to delete tag');
+    }
+  };
+
 
   const handleTagBlok = () => {
     setTagBlog(true)
   }
 
-  // const filteredTags = tagList.filter(tag =>
-  //   tag.name.toLowerCase().includes(search.toLowerCase()) ||
-  //   tag.id.toString().includes(search)
-  // );
-
   return (
-    <Grid className='h-full w-full mt-0 flex flex-col gap-10 p-5 '>
+    <Grid className='w-full flex flex-col '>
       {/* Form Section */}
 
       {/* Table Section */}
       <TableContainer component={Paper}>
-        <Grid size={{ xs: 12 }} className='flex items-center justify-end p-5'>
+        <Grid size={{ xs: 12 }} className='flex items-center justify-start'>
+          <CardHeader title='Tag List' />
+        </Grid>
+        <Box display='flex' alignItems='center' className=' flex justify-between ml-4  w-full'>
+
           <Button
             variant='contained'
             // sx={{ color: 'white', mt: 4 }}
@@ -147,11 +161,8 @@ const BlogTagsPage = () => {
           >
             Tag Blog
           </Button>
-        </Grid>
-        <Box display='flex' alignItems='center' className='mt-2 flex justify-between w-full'>
-          <CardHeader title='Tag List' />
 
-          <div className='flex gap-5'>
+          <div className='flex gap-2'>
             <TextField
               size='small'
               placeholder='Name/Code'
@@ -196,6 +207,7 @@ const BlogTagsPage = () => {
                         onClick={() => {
                           setTagId(tag._id);
                           setTagIdUpdate(true);
+                          setCategoryUpdateName({ name: tag.name }) //new work here
                         }}
                       >
                         <i className='tabler-edit' />

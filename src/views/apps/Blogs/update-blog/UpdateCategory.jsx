@@ -32,15 +32,17 @@ import CustomTextField from '@/@core/components/mui/TextField';
 import blogCategoryService from '@/services/blog/blogCategoryservice';
 import { toast } from 'react-toastify';
 
-export default function UpdateCategory({ categoryId, onClose, onSuccess }) {
-    const [sortingNo, setSortingNo] = useState('');
-    const [categoryName, setCategoryName] = useState('');
+export default function UpdateCategory({ categoryId, onClose, onSuccess, categoryData }) {
+    console.log("categoryData" + categoryData.name);
+
+    const [sortingNo, setSortingNo] = useState(categoryData.sortingNo);
+    const [categoryName, setCategoryName] = useState(categoryData.name);
     const [errors, setErrors] = useState({
         sortingNo: '',
         categoryName: '',
         status: '',
     });
-    const [status, setStatus] = useState('');
+    const [status, setStatus] = useState(categoryData.status);
     const [files, setFiles] = useState([]);
     const [tags, setTags] = useState([
         { id: 1, name: 'Tag 1', status: true },
@@ -226,7 +228,7 @@ export default function UpdateCategory({ categoryId, onClose, onSuccess }) {
 
                             <input {...getInputProps()} />
                             <Avatar
-                                sx={{ width: 48, height: 48, mx: 'auto', mb: 2, bgcolor: 'grey.100' }}
+                                sx={{ width: 8, height: 8, mx: 'auto', mb: 2, bgcolor: 'grey.100' }}
                                 variant="rounded"
                             >
                                 <i className="tabler tabler-upload" />
