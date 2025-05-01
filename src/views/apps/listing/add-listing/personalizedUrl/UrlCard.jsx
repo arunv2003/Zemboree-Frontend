@@ -2,8 +2,25 @@
 
 import { useState } from 'react'
 import { Box, Button, Card, CardContent, FormHelperText, TextField, Typography, Alert } from '@mui/material'
+import { useAddListingFormContext } from '@/hooks/useAddListingForm'
 
-const PersonalizedUrlForm = () => {
+const PersonalizedUrlForm = ({ nextHandle }) => {
+
+  const {
+    urlFormData,
+    urlErrors,
+    handleUrlChange,
+    validateUrl,
+  } = useAddListingFormContext()
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    const isVAlid = validateUrl()
+    if (!isVAlid) return
+    console.log('url Data:', urlFormData)
+    nextHandle()
+  }
+
   const [url, setUrl] = useState('')
   const [urlAvailable, setUrlAvailable] = useState(false)
   const [urlSaved, setUrlSaved] = useState(false)
@@ -14,13 +31,6 @@ const PersonalizedUrlForm = () => {
       // Mock check - replace with actual API call
       setUrlAvailable(true)
       setUrlSaved(false)
-      setShowWarning(false)
-    }
-  }
-
-  const handleSave = () => {
-    if (urlAvailable) {
-      setUrlSaved(true)
       setShowWarning(false)
     }
   }
@@ -49,10 +59,13 @@ const PersonalizedUrlForm = () => {
           <TextField
             size='small'
             placeholder='xyzcompany'
-            value={url}
-            onChange={e => setUrl(e.target.value)}
+            name={url}
+            value={urlFormData.url}
+            onChange={handleUrlChange('url')}
+            error={!!urlErrors.alternateNo}
+            helperText={urlErrors.alternateNo}
           />
-          <Button variant='contained' color='primary' onClick={handleCheckAvailability}>
+          <Button type='submit' variant='contained' color='primary' onClick={handleCheckAvailability}>
             Check Availability
           </Button>
         </Box>
@@ -82,11 +95,11 @@ const PersonalizedUrlForm = () => {
           <Button variant='contained' color='primary' onClick={handleNext}>
             Save & Next
           </Button>
-          {urlAvailable && !urlSaved && (
-            <Button variant='contained' color='success' onClick={handleSave}>
-              Save
-            </Button>
-          )}
+          {/* {urlAvailable && !urlSaved && ( */}
+          <Button variant='contained' color='success' onClick={handleSubmit}>
+            Save
+          </Button>
+          {/* )} */}
         </Box>
       </CardContent>
     </Card>

@@ -11,10 +11,40 @@ import TabPanel from '@mui/lab/TabPanel'
 
 // Component Imports
 import CustomTabList from '@core/components/mui/TabList'
+import { Box, Button } from '@mui/material'
 
 const AddListing = ({ tabContentList }) => {
   // States
   const [activeTab, setActiveTab] = useState('companyDetail')
+
+  const tabOrder = [
+    'companyDetail',
+    'personalizedUrl',
+    'locationInfo',
+    'timingPayment',
+    'keywords',
+    'images',
+    'googleMap',
+    'socialLinks',
+    'security'
+  ]
+
+  const handleNext = () => {
+    const currentIndex = tabOrder.indexOf(activeTab)
+    if (currentIndex < tabOrder.length - 1) {
+      setActiveTab(tabOrder[currentIndex + 1])
+    }
+  }
+
+  const handlePrev = () => {
+    const currentIndex = tabOrder.indexOf(activeTab)
+    if (currentIndex > 0) {
+      setActiveTab(tabOrder[currentIndex - 1])
+    }
+  }
+
+  const isFirstTab = activeTab === tabOrder[0]
+  const isLastTab = activeTab === tabOrder[tabOrder.length - 1]
 
   const handleChange = (event, value) => {
     setActiveTab(value)
@@ -61,6 +91,26 @@ const AddListing = ({ tabContentList }) => {
             {tabContentList[activeTab]}
           </TabPanel>
         </Grid>
+        {/* <Grid item xs={12}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 4 }}>
+            <Button
+              variant='contained'
+              color='secondary'
+              onClick={handlePrev}
+              disabled={isFirstTab}
+              sx={{ minWidth: 120 }}
+            >
+              Previous
+            </Button>
+            <Button
+              variant='contained'
+              onClick={handleNext}
+              sx={{ minWidth: 120 }}
+            >
+              {isLastTab ? 'Submit' : 'Next'}
+            </Button>
+          </Box>
+        </Grid> */}
       </Grid>
     </TabContext>
   )

@@ -3,33 +3,33 @@ import { Button, Typography } from '@mui/material'
 import Grid from '@mui/material/Grid2'
 import CustomTextField from '@core/components/mui/TextField'
 
-const OtpVerification = ({ label, placeholder, value, onChange, type = 'mobile' }) => {
+const OtpVerification = ({ label, placeholder, value, onChange, type = '', error, helperText }) => {
   const [otpSent, setOtpSent] = useState(false)
   const [otp, setOtp] = useState('')
   const [verified, setVerified] = useState(false)
-  const [error, setError] = useState('')
+  const [errormsg, setErrormsg] = useState('')
 
   const handleSendOtp = () => {
     if (type === 'mobile' && !/^\d{10}$/.test(value)) {
-      setError('Enter a valid 10-digit mobile number')
+      setErrormsg('Enter a valid 10-digit mobile number')
       return
     }
     if (type === 'email' && !/\S+@\S+\.\S+/.test(value)) {
-      setError('Enter a valid email address')
+      setErrormsg('Enter a valid email address')
       return
     }
 
     setOtpSent(true)
-    setError('')
+    setErrormsg('')
     console.log(`Sending OTP to ${type}:`, value)
   }
 
   const handleVerifyOtp = () => {
     if (otp === '123456') {
       setVerified(true)
-      setError('')
+      setErrormsg('')
     } else {
-      setError('Invalid OTP')
+      setErrormsg('Invalid OTP')
     }
   }
 
@@ -42,7 +42,9 @@ const OtpVerification = ({ label, placeholder, value, onChange, type = 'mobile' 
           value={value}
           placeholder={placeholder}
           disabled={verified || otpSent}
-          onChange={e => onChange(e.target.value)}
+          onChange={e => onChange({ target: { name: type === 'email' ? 'email' : (label.includes('1') ? 'phoneNo' : 'alternateNo'), value: e.target.value } })}
+          error={error}
+          helperText={helperText}
         />
       </Grid>
 
@@ -57,7 +59,9 @@ const OtpVerification = ({ label, placeholder, value, onChange, type = 'mobile' 
       {otpSent && !verified && (
         <>
           <Grid size={{ xs: 12, sm: 3 }}>
-            <CustomTextField fullWidth label='Enter OTP' value={otp} onChange={e => setOtp(e.target.value)} />
+            <CustomTextField fullWidth label='Enter OTP' value={otp}
+              onChange={e => setOtp(e.target.value)}
+            />
           </Grid>
           <Grid size={{ xs: 12, sm: 2 }} sx={{ my: 5 }}>
             <Button fullWidth variant='contained' onClick={handleVerifyOtp}>
@@ -73,9 +77,9 @@ const OtpVerification = ({ label, placeholder, value, onChange, type = 'mobile' 
         </Grid>
       )}
 
-      {error && (
+      {errormsg && (
         <Grid item xs={12}>
-          <Typography color='error'>{error}</Typography>
+          <Typography color='error'>{errormsg}</Typography>
         </Grid>
       )}
     </Grid>

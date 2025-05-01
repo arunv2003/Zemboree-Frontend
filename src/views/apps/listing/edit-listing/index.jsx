@@ -57,7 +57,7 @@ const EditListing = ({ tabContentList }) => {
               value='reviewRating'
             />
             <Tab
-              label='Following'
+              label='Followed'
               icon={<i className='tabler-bookmark' />}
               iconPosition='start'
               value='following'
