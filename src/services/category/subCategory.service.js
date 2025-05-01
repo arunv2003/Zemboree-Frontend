@@ -58,6 +58,23 @@ const subCategoryService = {
     }
   },
 
+  getByCategoryId: async id => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+
+      const response = await axios.get(`${BASE_URL}/category/get-bycategoryId/${id}`, { headers })
+      return response.data
+    } catch (error) {
+      console.error('Error getting category:', error)
+      throw error
+    }
+  },
+
   updateSubCategory: async (subCategoryId, requestBody) => {
     const token = sessionStorage.getItem('user_token')
 

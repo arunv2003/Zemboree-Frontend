@@ -14,6 +14,8 @@ const roleService = {
 
       // Send the POST request with the request body
       const response = await axios.get(`${BASE_URL}/role/get-role`, { headers })
+      console.log('Response:', response.data);
+      
 
       return response.data
     } catch (error) {

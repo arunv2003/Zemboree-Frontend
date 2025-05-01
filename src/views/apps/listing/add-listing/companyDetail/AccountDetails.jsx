@@ -20,26 +20,29 @@ import IconButton from '@mui/material/IconButton'
 import CustomTextField from '@core/components/mui/TextField'
 import OtpVerification from './OtpVerification'
 
+import { useAddListingFormContext } from '@/hooks/useAddListingForm'
+
 // Styled Component Imports
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { TextField } from '@mui/material'
 
-const FormLayoutsSeparator = () => {
-  // States
-  const [formData, setFormData] = useState({
-    username: '',
-    email: '',
-    password: '',
-    isPasswordShown: false,
-    confirmPassword: '',
-    isConfirmPasswordShown: false,
-    firstName: '',
-    lastName: '',
-    country: '',
-    language: [],
-    date: null,
-    phoneNumber: ''
-  })
+const FormLayoutsSeparator = ({ nextHandle }) => {
+
+  const {
+    companyFormData,
+    companyErrors,
+    handleCompanyChange,
+    validateCompany,
+    testData
+  } = useAddListingFormContext()
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    const isVAlid = validateCompany()
+    if (!isVAlid) return
+    console.log('Security Data:', companyFormData)
+    nextHandle()
+  }
 
   const [email, setEmail] = useState('')
   const [mobile1, setMobile1] = useState('')
@@ -67,33 +70,11 @@ const FormLayoutsSeparator = () => {
     }
   }
 
-  const handleClickShowPassword = () => setFormData(show => ({ ...show, isPasswordShown: !show.isPasswordShown }))
-
-  const handleClickShowConfirmPassword = () =>
-    setFormData(show => ({ ...show, isConfirmPasswordShown: !show.isConfirmPasswordShown }))
-
-  const handleReset = () => {
-    setFormData({
-      username: '',
-      email: '',
-      password: '',
-      isPasswordShown: false,
-      confirmPassword: '',
-      isConfirmPasswordShown: false,
-      firstName: '',
-      lastName: '',
-      country: '',
-      language: [],
-      date: null,
-      phoneNumber: ''
-    })
-  }
-
   return (
     <Card>
       {/* <CardHeader title='Multi Column with Form Separator' /> */}
       <Divider />
-      <form onSubmit={e => e.preventDefault()}>
+      <form onSubmit={handleSubmit}>
         <CardContent>
           <Grid container spacing={6}>
             <Grid size={{ xs: 12 }}>
@@ -105,19 +86,24 @@ const FormLayoutsSeparator = () => {
               <CustomTextField
                 fullWidth
                 label='Company Name'
-                placeholder='johnDoe '
-                value={formData.username}
-                onChange={e => setFormData({ ...formData, username: e.target.value })}
+                placeholder='johnDoe'
+                name='companyName'
+                value={companyFormData.companyName}
+                onChange={handleCompanyChange('companyName')}
+                error={!!companyErrors.companyName}
+                helperText={companyErrors.companyName}
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <CustomTextField
                 fullWidth
                 type='text'
+                name='establishYear'
                 label='Year Of Establishment'
-                value={formData.email}
-                placeholder='0000'
-                onChange={e => setFormData({ ...formData, email: e.target.value })}
+                value={companyFormData.establishYear}
+                onChange={handleCompanyChange('establishYear')}
+                error={!!companyErrors.establishYear}
+                helperText={companyErrors.establishYear}
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
@@ -125,8 +111,11 @@ const FormLayoutsSeparator = () => {
                 fullWidth
                 label='Company CEO Name'
                 placeholder='johnDoe '
-                value={formData.username}
-                onChange={e => setFormData({ ...formData, username: e.target.value })}
+                name='companyCeo'
+                value={companyFormData.companyCeo}
+                onChange={handleCompanyChange('companyCeo')}
+                error={!!companyErrors.companyCeo}
+                helperText={companyErrors.companyCeo}
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
@@ -134,8 +123,10 @@ const FormLayoutsSeparator = () => {
                 select
                 fullWidth
                 label='Nature Of Business'
-                value={formData.country}
-                onChange={e => setFormData({ ...formData, country: e.target.value })}
+                value={companyFormData.businessNature}
+                onChange={handleCompanyChange('businessNature')}
+                error={!!companyErrors.businessNature}
+                helperText={companyErrors.businessNature}
               >
                 <MenuItem value=''>Select Country</MenuItem>
                 <MenuItem value='UK'>UK</MenuItem>
@@ -149,8 +140,10 @@ const FormLayoutsSeparator = () => {
                 select
                 fullWidth
                 label='Business Category'
-                value={formData.country}
-                onChange={e => setFormData({ ...formData, country: e.target.value })}
+                value={companyFormData.businessCategory}
+                onChange={handleCompanyChange('businessCategory')}
+                error={!!companyErrors.businessCategory}
+                helperText={companyErrors.businessCategory}
               >
                 <MenuItem value=''>Select Country</MenuItem>
                 <MenuItem value='UK'>UK</MenuItem>
@@ -164,8 +157,10 @@ const FormLayoutsSeparator = () => {
                 select
                 fullWidth
                 label='Business Sub Category'
-                value={formData.country}
-                onChange={e => setFormData({ ...formData, country: e.target.value })}
+                value={companyFormData.businessSubCategory}
+                onChange={handleCompanyChange('businessSubCategory')}
+                error={!!companyErrors.businessSubCategory}
+                helperText={companyErrors.businessSubCategory}
               >
                 <MenuItem value=''>Select Country</MenuItem>
                 <MenuItem value='UK'>UK</MenuItem>
@@ -179,10 +174,12 @@ const FormLayoutsSeparator = () => {
                 select
                 fullWidth
                 label='Number Of Employee'
-                value={formData.country}
-                onChange={e => setFormData({ ...formData, country: e.target.value })}
+                value={companyFormData.employeeNumber}
+                onChange={handleCompanyChange('employeeNumber')}
+                error={!!companyErrors.employeeNumber}
+                helperText={companyErrors.employeeNumber}
               >
-                <MenuItem value=''>Select Country</MenuItem>
+                <MenuItem value='' selected>Select Country</MenuItem>
                 <MenuItem value='UK'>UK</MenuItem>
                 <MenuItem value='USA'>USA</MenuItem>
                 <MenuItem value='Australia'>Australia</MenuItem>
@@ -194,8 +191,10 @@ const FormLayoutsSeparator = () => {
                 select
                 fullWidth
                 label='Business Legal Status'
-                value={formData.country}
-                onChange={e => setFormData({ ...formData, country: e.target.value })}
+                value={companyFormData.businessLegal}
+                onChange={handleCompanyChange('businessLegal')}
+                error={!!companyErrors.businessLegal}
+                helperText={companyErrors.businessLegal}
               >
                 <MenuItem value=''>Select Country</MenuItem>
                 <MenuItem value='UK'>UK</MenuItem>
@@ -209,8 +208,10 @@ const FormLayoutsSeparator = () => {
                 fullWidth
                 label='Company Website'
                 placeholder='johnDoe '
-                value={formData.username}
-                onChange={e => setFormData({ ...formData, username: e.target.value })}
+                value={companyFormData.companyWebsite}
+                onChange={handleCompanyChange('companyWebsite')}
+                error={!!companyErrors.companyWebsite}
+                helperText={companyErrors.companyWebsite}
               />
             </Grid>
             <Grid size={{ xs: 12 }}>
@@ -220,8 +221,10 @@ const FormLayoutsSeparator = () => {
                 multiline
                 label='About Us'
                 placeholder='Tell, Something About Yourself'
-                value={formData.username}
-                onChange={e => setCardData({ ...formData, username: e.target.value })}
+                value={companyFormData.aboutUs}
+                onChange={handleCompanyChange('aboutUs')}
+                error={!!companyErrors.aboutUs}
+                helperText={companyErrors.aboutUs}
               />
             </Grid>
             <Grid size={{ xs: 12 }}>
@@ -237,8 +240,10 @@ const FormLayoutsSeparator = () => {
                 fullWidth
                 label='Home Landline'
                 placeholder='Enter Home Landline '
-                value={formData.username}
-                onChange={e => setFormData({ ...formData, username: e.target.value })}
+                value={companyFormData.homeLandline}
+                onChange={handleCompanyChange('homeLandline')}
+                error={!!companyErrors.homeLandline}
+                helperText={companyErrors.homeLandline}
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 4 }}>
@@ -246,8 +251,10 @@ const FormLayoutsSeparator = () => {
                 fullWidth
                 label='Office Landline'
                 placeholder='Enter Office Landline '
-                value={formData.username}
-                onChange={e => setFormData({ ...formData, username: e.target.value })}
+                value={companyFormData.officeLandline}
+                onChange={handleCompanyChange('officeLandline')}
+                error={!!companyErrors.officeLandline}
+                helperText={companyErrors.officeLandline}
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 4 }}>
@@ -255,241 +262,48 @@ const FormLayoutsSeparator = () => {
                 fullWidth
                 label='Toll Free Number'
                 placeholder='Enter Toll Free Number '
-                value={formData.username}
-                onChange={e => setFormData({ ...formData, username: e.target.value })}
+                value={companyFormData.tollFreeNumber}
+                onChange={handleCompanyChange('tollFreeNumber')}
+                error={!!companyErrors.tollFreeNumber}
+                helperText={companyErrors.tollFreeNumber}
               />
             </Grid>
             <Grid size={{ xs: 12 }}>
               <OtpVerification
                 label='Email Verification'
                 placeholder='Enter Email'
+                name='email'
                 type='email'
-                value={email}
-                onChange={setEmail}
+                value={companyFormData.email}
+                onChange={handleCompanyChange('email')}
+                error={!!companyErrors.email}
+                helperText={companyErrors.email}
               />
             </Grid>
             <Grid size={{ xs: 12 }}>
               <OtpVerification
                 label='Mobile Number 1'
                 placeholder='Enter Number 1'
+                name='phoneNo'
                 type='mobile'
-                value={mobile1}
-                onChange={setMobile1}
+                value={companyFormData.phoneNo}
+                onChange={handleCompanyChange('phoneNo')}
+                error={!!companyErrors.phoneNo}
+                helperText={companyErrors.phoneNo}
               />
             </Grid>
             <Grid size={{ xs: 12 }}>
               <OtpVerification
                 label='Mobile Number 2'
                 placeholder='Enter Number 2'
+                name='alternateNo'
                 type='mobile'
-                value={mobile2}
-                onChange={setMobile2}
+                value={companyFormData.alternateNo}
+                onChange={handleCompanyChange('alternateNo')}
+                error={!!companyErrors.alternateNo}
+                helperText={companyErrors.alternateNo}
               />
             </Grid>
-
-            {/* Start Email Verification Input */}
-            {/* <Grid size={{ xs: 12, sm: 3 }}>
-              <CustomTextField
-                fullWidth
-                label='Email'
-                value={email}
-                disabled={isVerified || otpSent}
-                onChange={e => setEmail(e.target.value)}
-              />
-            </Grid> */}
-
-            {/* Send OTP Button */}
-            {/* {!otpSent && (
-              <Grid size={{ xs: 12, sm: 3 }} sx={{ my: 5 }}>
-                <Button fullWidth variant='contained' onClick={handleSendOtp}>
-                  Send OTP
-                </Button>
-              </Grid>
-            )} */}
-
-            {/* OTP Input and Submit */}
-            {/* {otpSent && !isVerified && (
-              <>
-                <Grid size={{ xs: 12, sm: 3 }}>
-                  <CustomTextField fullWidth label='Enter OTP' value={otp} onChange={e => setOtp(e.target.value)} />
-                </Grid>
-                <Grid size={{ xs: 12, sm: 3 }} sx={{ my: 5 }}>
-                  <Button fullWidth variant='contained' color='primary' onClick={handleVerifyOtp}>
-                    Verify
-                  </Button>
-                </Grid>
-              </>
-            )} */}
-
-            {/* Verified Message */}
-            {/* {isVerified && (
-              <Grid size={{ xs: 12, sm: 3 }} sx={{ my: 5 }}>
-                <Typography color='success.main'>✅ Verified</Typography>
-              </Grid>
-            )} */}
-
-            {/* Error Message */}
-            {/* {error && (
-              <Grid item xs={12} sx={{ my: 5 }}>
-                <Typography color='error'>{error}</Typography>
-              </Grid>
-            )} */}
-
-            {/* End Email Verification */}
-
-            {/* Start Mobile 1 Verification */}
-            {/* <Grid container spacing={4} alignItems='center' sx={{ mt: 4 }}> */}
-            {/* <Grid size={{ xs: 12, sm: 3 }}>
-              <CustomTextField
-                fullWidth
-                label='Mobile Number 1'
-                value={mobile1}
-                disabled={mobile1Verified || mobile1OtpSent}
-                onChange={e => setMobile1(e.target.value)}
-              />
-            </Grid>
-
-            {!mobile1OtpSent && (
-              <Grid size={{ xs: 12, sm: 3 }} sx={{ my: 5 }}>
-                <Button
-                  fullWidth
-                  variant='contained'
-                  onClick={() => {
-                    if (!mobile1.match(/^\d{10}$/)) {
-                      setMobile1Error('Enter valid 10-digit number')
-                      return
-                    }
-                    setMobile1OtpSent(true)
-                    setMobile1Error('')
-                    console.log('Sending OTP to Mobile 1:', mobile1)
-                  }}
-                >
-                  Send OTP
-                </Button>
-              </Grid>
-            )}
-
-            {mobile1OtpSent && !mobile1Verified && (
-              <>
-                <Grid size={{ xs: 12, sm: 3 }}>
-                  <CustomTextField
-                    fullWidth
-                    label='Enter OTP'
-                    value={mobile1Otp}
-                    onChange={e => setMobile1Otp(e.target.value)}
-                  />
-                </Grid>
-                <Grid size={{ xs: 12, sm: 3 }} sx={{ my: 5 }}>
-                  <Button
-                    fullWidth
-                    variant='contained'
-                    color='primary'
-                    onClick={() => {
-                      if (mobile1Otp === '123456') {
-                        setMobile1Verified(true)
-                        setMobile1Error('')
-                      } else {
-                        setMobile1Error('Invalid OTP for Mobile 1')
-                      }
-                    }}
-                  >
-                    Verify
-                  </Button>
-                </Grid>
-              </>
-            )}
-
-            {mobile1Verified && (
-              <Grid size={{ xs: 12, sm: 3 }} sx={{ my: 5 }}>
-                <Typography color='success.main'>✅ Verified</Typography>
-              </Grid>
-            )}
-
-            {mobile1Error && (
-              <Grid item xs={12} sx={{ my: 2 }}>
-                <Typography color='error'>{mobile1Error}</Typography>
-              </Grid>
-            )} */}
-            {/* </Grid> */}
-            {/* End Mobile 1 Verification */}
-
-            {/* Start Mobile 2 Verification */}
-            {/* Mobile Number 2 */}
-            {/* <Grid container spacing={4} alignItems='center' sx={{ mt: 4 }}> */}
-            {/* <Grid size={{ xs: 12, sm: 3 }}>
-              <CustomTextField
-                fullWidth
-                label='Mobile Number 2'
-                value={mobile2}
-                disabled={mobile2Verified || mobile2OtpSent}
-                onChange={e => setMobile2(e.target.value)}
-              />
-            </Grid>
-
-            {!mobile2OtpSent && (
-              <Grid size={{ xs: 12, sm: 3 }} sx={{ my: 5 }}>
-                <Button
-                  fullWidth
-                  variant='contained'
-                  onClick={() => {
-                    if (!mobile2.match(/^\d{10}$/)) {
-                      setMobile2Error('Enter valid 10-digit number')
-                      return
-                    }
-                    setMobile2OtpSent(true)
-                    setMobile2Error('')
-                    console.log('Sending OTP to Mobile 2:', mobile2)
-                  }}
-                >
-                  Send OTP
-                </Button>
-              </Grid>
-            )}
-
-            {mobile2OtpSent && !mobile2Verified && (
-              <>
-                <Grid size={{ xs: 12, sm: 3 }}>
-                  <CustomTextField
-                    fullWidth
-                    label='Enter OTP'
-                    value={mobile2Otp}
-                    onChange={e => setMobile2Otp(e.target.value)}
-                  />
-                </Grid>
-                <Grid size={{ xs: 12, sm: 3 }} sx={{ my: 5 }}>
-                  <Button
-                    fullWidth
-                    variant='contained'
-                    color='primary'
-                    onClick={() => {
-                      if (mobile2Otp === '123456') {
-                        setMobile2Verified(true)
-                        setMobile2Error('')
-                      } else {
-                        setMobile2Error('Invalid OTP for Mobile 2')
-                      }
-                    }}
-                  >
-                    Verify
-                  </Button>
-                </Grid>
-              </>
-            )}
-
-            {mobile2Verified && (
-              <Grid size={{ xs: 12, sm: 3 }} sx={{ my: 5 }}>
-                <Typography color='success.main'>✅ Verified</Typography>
-              </Grid>
-            )}
-
-            {mobile2Error && (
-              <Grid item xs={12} sx={{ my: 2 }}>
-                <Typography color='error'>{mobile2Error}</Typography>
-              </Grid>
-            )} */}
-            {/* </Grid> */}
-
-            {/* End Mobile 2 Verification */}
           </Grid>
         </CardContent>
         <Divider />
@@ -509,8 +323,10 @@ const FormLayoutsSeparator = () => {
           </Button>
         </CardActions>
       </form>
-    </Card>
+    </Card >
   )
 }
+
+
 
 export default FormLayoutsSeparator
