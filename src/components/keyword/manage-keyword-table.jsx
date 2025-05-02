@@ -124,14 +124,27 @@ const Managekeyword = ({ datas, onSuccess }) => {
   const [EditModalOpen, setEditModalOpen] = useState(false)
 
   const [EditModalMode, setEditModalMode] = useState('edit')
-  const [EditSelectedUser, setEditSelectedUser] = useState(null)
 
+  const [EditSelectedUser, setEditSelectedUser] = useState(null);
 
-  const [formData, setFormData] = useState({
-    category: '',
-    subcategory: '',
-    name: []
-  });
+// Initialize formData with empty values
+const [formData, setFormData] = useState({
+  category: '',
+  subcategory: '',
+  name: ''
+});
+
+// Update formData when EditSelectedUser changes
+useEffect(() => {
+  if (EditSelectedUser) {
+    setFormData({
+      category: EditSelectedUser?.category?._id ,
+      subcategory: EditSelectedUser?.subcategory?._id ,
+      name: EditSelectedUser?.name || ''
+    });
+  }
+}, [EditSelectedUser]);
+
 
   const [errors, setErrors] = useState({
     category: '',
@@ -173,12 +186,10 @@ const Managekeyword = ({ datas, onSuccess }) => {
 
     const hasError = Object.values(newErrors).some(error => error !== '');
     if (hasError) return;
-    console.log('formData', formData);
     const keywordId = EditSelectedUser._id
 
 
     const result = await keyword.updateKeyword(keywordId, formData)
-    // console.log(result)
     onSuccess()
     toast.success(result.message)
     setEditModalOpen(false)

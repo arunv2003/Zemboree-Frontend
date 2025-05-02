@@ -177,7 +177,7 @@ export default function KeywordsReportPage() {
   }
 
   return (
-    <Grid container spacing={2} className="p-8 w-full ">
+    <Grid container spacing={2} className=" w-full ">
       {/* Header */}
       <Grid size={{ xs: 12 }}>
         <Paper elevation={2}>

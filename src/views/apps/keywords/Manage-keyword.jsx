@@ -108,7 +108,6 @@ const ManageKeyword = () => {
 
   useEffect(() => {
     getCategory()
-    getSubCategory()
   }, [])
 
 
@@ -150,7 +149,10 @@ const ManageKeyword = () => {
                 fullWidth
                 label='Category'
                 value={formData.category}
-                onChange={e => setFormData({ ...formData, category: e.target.value })}
+                onChange={e =>{ 
+                  setFormData({ ...formData, category: e.target.value })
+                  getSubCategory(e.target.value)
+                }}
                 error={!!errors.category}
                 helperText={errors.category}
               >

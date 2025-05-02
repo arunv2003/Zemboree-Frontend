@@ -23,6 +23,7 @@ import CountryService from '@/services/location/country.services';
 import stateService from '@/services/location/state.services';
 import CityService from '@/services/location/city.service';
 import areaService from '@/services/customers/countryService';
+import { toast } from 'react-toastify';
 
 const KeywordPricingForms = () => {
     const [selectedCountry, setSelectedCountry] = useState('');
@@ -65,18 +66,6 @@ const KeywordPricingForms = () => {
           ]);
         }
       }, [AreaList]);
-
-
-    // const [pricingData, setPricingData] = useState([
-    //     { area: 'Software Development Company in Noida', listingPrice: '10.00', positionPrices: ['100', '100', '100', '100', '100'] },
-    //     { area: 'Web Development Company in Noida', listingPrice: '20.00', positionPrices: ['120', '120', '120', '120', '120'] },
-    //     { area: 'Mobile App Development', listingPrice: '30.00', positionPrices: ['150', '150', '150', '150', '150'] },
-    //     { area: 'E-commerce Development', listingPrice: '40.00', positionPrices: ['200', '200', '200', '200', '200'] },
-    //     { area: 'E-commerce Development', listingPrice: '40.00', positionPrices: ['200', '200', '200', '200', '200'] },
-    //     { area: 'E-commerce Development', listingPrice: '40.00', positionPrices: ['200', '200', '200', '200', '200'] },
-    //     { area: 'E-commerce Development', listingPrice: '40.00', positionPrices: ['200', '200', '200', '200', '200'] },
-    //     { area: 'E-commerce Development', listingPrice: '40.00', positionPrices: ['200', '200', '200', '200', '200'] },
-    // ]);
 
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(5);
@@ -122,7 +111,6 @@ const KeywordPricingForms = () => {
 
     const fetchCity = async (stateId) => {
         const response = await CityService.getCityById(stateId)
-        console.log(response)
         setStatesCityList(response.data)
     }
     const fetchArea = async (cityId) => {
@@ -155,9 +143,8 @@ const KeywordPricingForms = () => {
                 positionPrices: row.positionPrices,
             }));
 
-            console.log('Form Data:', formData);
         } else {
-            console.log('Validation failed');
+            toast.error('Validation failed')
         }
     };
 
@@ -168,7 +155,6 @@ const KeywordPricingForms = () => {
             listingPrice: row.listingPrice,
             positionPrices: row.positionPrices
         }));
-        console.log('Saving Data:', formData);
     };
 
     return (
