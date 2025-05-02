@@ -31,6 +31,7 @@ import {
 import styles from '@core/styles/table.module.css'
 
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
+import Tooltip from '@mui/material/Tooltip';
 import Grid from '@mui/material/Grid2'
 import { toast } from 'react-toastify'
 
@@ -74,6 +75,11 @@ const ColumnVisibility = ({ genderData = [], onSuccess }) => {
     setEditRow(prev => ({ ...prev, [field]: value }))
   }
 
+
+
+
+
+
   const columns = [
     columnHelper.accessor('image', {
       header: 'Image',
@@ -116,14 +122,21 @@ const ColumnVisibility = ({ genderData = [], onSuccess }) => {
       header: 'Action',
       cell: ({ row }) => (
         <div className='flex items-center gap-4'>
-          <i
-            className='tabler-edit text-blue-600 text-2xl cursor-pointer'
-            onClick={() => handleEdit(row.original)}
-          />
-          <i
-            className='tabler-trash text-red-500 text-2xl cursor-pointer'
-            onClick={() => handleDelete(row.original._id)}
-          />
+          <Tooltip title="Edit" placement="top-end">
+            <i
+              className='tabler-edit text-blue-600 text-2xl cursor-pointer'
+              onClick={() => handleEdit(row.original)}
+            />
+          </Tooltip>
+
+          <Tooltip title="Delete" placement="top-end">
+            <i
+              className='tabler-trash text-red-500 text-2xl cursor-pointer'
+              onClick={() => handleDelete(row.original._id)}
+            />
+          </Tooltip>
+
+
         </div>
       )
     })
