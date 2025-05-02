@@ -16,7 +16,8 @@ import {
   FormControl,
   InputLabel,
   Select,
-  MenuItem
+  MenuItem,
+  Tooltip
 } from '@mui/material'
 
 // Table Imports
@@ -129,14 +130,20 @@ const ColumnVisibility = ({ getedData }) => {
       header: 'Action',
       cell: ({ row }) => (
         <div className='flex items-center gap-6'>
+          
+          <Tooltip title="Edit" placement="top-end">
           <i
             className='tabler-edit text-blue-600 text-2xl cursor-pointer'
             onClick={() => handleEdit(row.original)}
           />
-          <i
-            className='tabler-trash text-red-500 text-2xl cursor-pointer'
-            onClick={() => handleDelete(row.original)}
-          />
+          </Tooltip>
+          <Tooltip title="Delete" placement="top-end">
+            <i
+              className='tabler-trash text-red-500 text-2xl cursor-pointer'
+              onClick={() => handleDelete(row.original)}
+            />
+          </Tooltip>
+
         </div>
       )
     })
@@ -182,7 +189,7 @@ const ColumnVisibility = ({ getedData }) => {
       </Card>
 
 
-<Dialog
+      <Dialog
         open={open}
         maxWidth='md'
         scroll='body'
@@ -226,7 +233,7 @@ const ColumnVisibility = ({ getedData }) => {
             Save
           </Button>
         </DialogActions>
-       
+
       </Dialog>
       {/* Edit Modal */}
       {/* <Dialog open={open} onClose={() => setOpen(false)} maxWidth='sm' fullWidth>
