@@ -1,5 +1,8 @@
 'use client'
 
+// React
+import { useState } from 'react'
+
 // MUI Imports
 import Divider from '@mui/material/Divider'
 import Grid from '@mui/material/Grid2'
@@ -7,7 +10,8 @@ import Card from '@mui/material/Card'
 import CardHeader from '@mui/material/CardHeader'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
-import { useState } from 'react'
+import Pagination from '@mui/material/Pagination'
+import { FormControl, FormControlLabel, Radio, RadioGroup } from '@mui/material'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -17,14 +21,11 @@ import { Underline } from '@tiptap/extension-underline'
 import { Placeholder } from '@tiptap/extension-placeholder'
 import { TextAlign } from '@tiptap/extension-text-align'
 
-// Components Imports
+// Component Imports
 import CustomIconButton from '@core/components/mui/IconButton'
-import CustomTextField from '@core/components/mui/TextField'
 
-// Style Imports
+// Styles
 import '@/libs/styles/tiptapEditor.css'
-
-import { FormControl, FormControlLabel, Radio, RadioGroup } from '@mui/material'
 
 const EditorToolbar = ({ editor }) => {
   if (!editor) return null
@@ -71,12 +72,12 @@ const EditorToolbar = ({ editor }) => {
         <i className={classnames('tabler-strikethrough', { 'text-textSecondary': !editor.isActive('strike') })} />
       </CustomIconButton>
 
-      {/* Superscript (x²) */}
+      {/* Superscript */}
       <CustomIconButton
         {...(editor.isActive('superscript') && { color: 'primary' })}
         variant='tonal'
         size='small'
-        onClick={() => editor.chain().focus().toggleSuperscript().run()}
+        onClick={() => editor.chain().focus().toggleSuperscript?.().run()}
       >
         <i className={classnames('tabler-superscript', { 'text-textSecondary': !editor.isActive('superscript') })} />
       </CustomIconButton>
@@ -86,16 +87,10 @@ const EditorToolbar = ({ editor }) => {
         <CustomIconButton
           key={tag}
           variant='tonal'
-          size='small' // use small if 'extraSmall' is not supported
-          onClick={() =>
-            editor
-              .chain()
-              .focus()
-              .toggleHeading({ level: i + 1 })
-              .run()
-          }
+          size='small'
+          onClick={() => editor.chain().focus().toggleHeading({ level: i + 1 }).run()}
           {...(editor.isActive('heading', { level: i + 1 }) && { color: 'primary' })}
-          className='px-1.5 py-1 h-7 min-w-[28px] text-[0.7rem]' // override for extra small
+          className='px-1.5 py-1 h-7 min-w-[28px] text-[0.7rem]'
         >
           <span
             className={classnames({
@@ -168,12 +163,16 @@ const EditorToolbar = ({ editor }) => {
     </div>
   )
 }
-// ProductInformation
+
 const Tag = () => {
   const [category, setCategory] = useState('')
   const [tag, setTag] = useState('')
+  const [page, setPage] = useState(1)
 
-  // editor
+  const handleChange = (event, value) => {
+    setPage(value)
+  }
+
   const editor = useEditor({
     extensions: [
       StarterKit,
@@ -189,6 +188,21 @@ const Tag = () => {
     autofocus: true
   })
 
+  return (
+    <Grid container spacing={4}>
+      <Grid xs={12}>
+        <Card>
+          <CardHeader title='Blog Editor' />
+          <CardContent>
+            <EditorToolbar editor={editor} />
+            <EditorContent editor={editor} className='tiptap-editor mt-4 border p-3 rounded-md' />
+            <Divider sx={{ my: 4 }} />
+            <Pagination count={10} page={page} onChange={handleChange} />
+          </CardContent>
+        </Card>
+      </Grid>
+    </Grid>
+  )
 }
 
 export default Tag

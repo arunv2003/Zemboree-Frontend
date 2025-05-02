@@ -138,12 +138,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
         {/* Start Blog Page */}
         <SubMenu label='Blog' icon={<i className='tabler-notes' />}>
-          <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/add-blog`}>
+          {/* <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/add-blog`}>
             {'Add Blog'}
-          </MenuItem>
-          <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/blog-list`}>
-            {'Blog List'}
-          </MenuItem>
+          </MenuItem> */}
           <SubMenu label='Master'>
             <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/category`}>
               {'Category'}
@@ -153,6 +150,10 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {'Tag'}
             </MenuItem>
           </SubMenu>
+          <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/blog-list`}>
+            {'Blog List'}
+          </MenuItem>
+
         </SubMenu>
 
         {/* End Blog Page */}
