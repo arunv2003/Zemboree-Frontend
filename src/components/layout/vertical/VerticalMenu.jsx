@@ -22,6 +22,11 @@ import StyledVerticalNavExpandIcon from '@menu/styles/vertical/StyledVerticalNav
 import menuItemStyles from '@core/styles/vertical/menuItemStyles'
 import menuSectionStyles from '@core/styles/vertical/menuSectionStyles'
 
+import Accordion from '@mui/material/Accordion'
+import Typography from '@mui/material/Typography'
+import AccordionSummary from '@mui/material/AccordionSummary'
+import AccordionDetails from '@mui/material/AccordionDetails'
+
 const RenderExpandIcon = ({ open, transitionDuration }) => (
   <StyledVerticalNavExpandIcon open={open} transitionDuration={transitionDuration}>
     <i className='tabler-chevron-right' />
@@ -221,6 +226,30 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         <MenuItem href={`/${locale}/apps/kanban`} icon={<i className='tabler-copy' />}>
           {dictionary['navigation'].kanban}
         </MenuItem>
+
+
+        {/* announcement */}
+        <MenuItem href={`/${locale}/apps/announce`} icon={<i className='tabler-message-circle-2' />}>
+          Announcement
+        </MenuItem>
+     
+
+     {/* utsav */}
+     <SubMenu label='Utsav' icon={<i className='tabler-shopping-cart' />}>
+          <MenuItem href={`/${locale}/apps/utsav/master`}>Master</MenuItem>
+          <MenuItem href={`/${locale}/apps/utsav/managecoupon`}>Manage Coupon</MenuItem>
+
+          {/* <SubMenu label='Masters'>
+            <MenuItem href={`/${locale}/apps/listing/masters/location`}>Location</MenuItem>
+            <MenuItem href={`/${locale}/apps/listing/masters/business-category`}>Business Category</MenuItem>
+            <MenuItem href={`/${locale}/apps/listing/masters/business-nature`}>Nature Of Business</MenuItem>
+          </SubMenu> */}
+
+          {/* <MenuItem href={`/${locale}/apps/listing/listing-approval`}>Listing Approval</MenuItem> */}
+        </SubMenu>
+
+
+
         {/* <SubMenu label={dictionary['navigation'].pages} icon={<i className='tabler-file' />}>
             <MenuItem href={`/${locale}/pages/user-profile`}>{dictionary['navigation'].userProfile}</MenuItem>
             <MenuItem href={`/${locale}/pages/account-settings`}>{dictionary['navigation'].accountSettings}</MenuItem>

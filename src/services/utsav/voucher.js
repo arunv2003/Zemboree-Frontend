@@ -1,0 +1,108 @@
+import axios from "axios";
+
+import React from 'react'
+const BASE_URL = process.env.NEXT_PUBLIC_URL;
+
+const voucherRoute = {
+
+    getVoucher: async () => {
+        const token = sessionStorage.getItem("user_token");
+
+        try {
+            const response = await axios.get(`${BASE_URL}/voucher/getvoucher`);
+            return response.data;
+        } catch (error) {
+            console.error(error);
+        }
+    },
+
+    PostVoucher: async (voucher) => {
+        const token = sessionStorage.getItem("user_token");
+        // console.log(AllData)
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            };
+
+            // Send the POST request with the request body
+            const response = await axios.post(`${BASE_URL}/voucher/addvoucher`, voucher, { headers });
+
+
+            return response.data;
+
+        } catch (error) {
+            console.error('Error fetching data:', error);
+            throw error;
+        }
+    },
+
+
+    putData: async (id, EditData) => {
+        const token = sessionStorage.getItem("user_token");
+        // console.log(id, "iiddddddd");
+        // console.log(EditData);
+        try {
+
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            };
+            const response = await axios.put(`${BASE_URL}/voucher/editVoucher/${id}`, EditData, { headers });
+            console.log(response.data);
+        } catch (error) {
+            console.error(error);
+        }
+    },
+
+
+    deleteData: async (id) => {
+        const token = sessionStorage.getItem("user_token");
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                //   'Content-Type': 'application/json',
+            };
+
+            const response = await axios.delete(`${BASE_URL}/voucher/deletevoucher/${id}`, { headers });
+            // console.log(response.data);
+        } catch (error) {
+            console.error(error);
+        }
+    },
+
+    getdatabyid: async (id) => {
+        const token = sessionStorage.getItem("user_token");
+        console.log(id)
+        try {
+
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            };
+            const response = await axios.get(`${BASE_URL}/voucher/show/${id}`, { headers });
+            return response.data;
+        } catch (error) {
+            console.error(error);
+        }
+    },
+
+    getsearch: async (searchvoucher) => {
+        const token = sessionStorage.getItem("user_token");
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            };
+            const response = await axios.post(`${BASE_URL}/voucher/search`, searchvoucher, { headers });
+            return response.data;
+        } catch (error) {
+            console.error(error);
+        }
+
+    }
+
+
+
+}
+export default voucherRoute

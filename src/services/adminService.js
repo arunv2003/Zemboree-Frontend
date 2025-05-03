@@ -23,6 +23,8 @@ return response.data;
      throw error;
    }
  },
+
+ 
  getAdmins: async () => {
   const token = sessionStorage.getItem("user_token");
 
