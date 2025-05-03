@@ -1,0 +1,626 @@
+'use client'
+
+// React Imports
+import { useEffect, useState } from 'react'
+
+// MUI Imports
+import Card from '@mui/material/Card'
+import Grid from '@mui/material/Grid2'
+import CardContent from '@mui/material/CardContent'
+import Typography from '@mui/material/Typography'
+import Button from '@mui/material/Button'
+import MenuItem from '@mui/material/MenuItem'
+import InputAdornment from '@mui/material/InputAdornment'
+import IconButton from '@mui/material/IconButton'
+import TextField from '@mui/material/TextField'
+
+import { useParams } from 'next/navigation'
+import classnames from 'classnames'
+import styles from '@/libs/styles/inputOtp.module.css'
+
+import Dialog from '@mui/material/Dialog'
+import DialogActions from '@mui/material/DialogActions'
+
+
+
+import Radio from '@mui/material/Radio'
+import RadioGroup from '@mui/material/RadioGroup'
+import FormControlLabel from '@mui/material/FormControlLabel'
+import Switch from '@mui/material/Switch'
+// Third-party Imports
+import { toast } from 'react-toastify'
+
+// Component Imports
+import CustomTextField from '@core/components/mui/TextField'
+import MobileOtp from '@/components/coustomer/sendOtp/MobileOtp'
+import EmailOtp from '@/components/coustomer/sendOtp/EmailOtp'
+
+// import seervices
+import maritalStatus from '@/services/customers/maritalstatus'
+import countrys from '@/services/customers/countryService'
+import interest from '@/services/customers/interestService'
+import occupation from '@/services/customers/occupation'
+import updateUsers from '@/services/customers/createService'
+import Gender from '@/services/customers/gender'
+
+const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
+
+  const userId = EditSelectedUser._id
+
+  useEffect(() => {
+    getMaritalStatus()
+  }, [])
+
+  const getMaritalStatus = async () => {
+    const res = await maritalStatus.getMaritalStatus()
+    setMaritalList(res.data)
+  }
+
+  const [maritalList, setMaritalList] = useState([])
+  const [states, setstate] = useState([])
+  const [country, setcountry] = useState([])
+  const [city, setcity] = useState()
+  const [area, setarea] = useState([])
+  const [interests, setinterest] = useState([])
+  const [occupations, setoccupation] = useState([])
+  const [genders, setgenders] = useState([])
+  // console.log('genders', genders)
+
+
+  useEffect(() => {
+    getCountry()
+
+  }, [])
+
+  const getCountry = async () => {
+    const res = await countrys.getCountry()
+    setcountry(res.data)
+  }
+
+
+  const getState = async (id) => {
+    const res = await countrys.getState(id)
+
+    setstate(res.data)
+  }
+
+  useEffect(() => {
+    getState(EditSelectedUser.country?._id)
+  }, [])
+
+  const getCity = async (id) => {
+    const res = await countrys.getCity(id)
+    setcity(res.data)
+  }
+
+  useEffect(() => {
+    getCity(EditSelectedUser.state._id)
+  }, [])
+
+  const getarea = async (id) => {
+    const res = await countrys.getArea(id)
+    setarea(res.data)
+  }
+  useEffect(() => {
+    getarea(EditSelectedUser.city?._id)
+  }, [])
+
+  const getinterest = async () => {
+    const res = await interest.getInterest()
+    setinterest(res.data)
+  }
+
+  const getoccupation = async () => {
+    const res = await occupation.getOccupation()
+    setoccupation(res.data)
+  }
+
+  const Genders = async () => {
+    const response = await Gender.getGender()
+    // console.log(response.data)
+    setgenders(response.data)
+  }
+
+  useEffect(() => {
+    getinterest()
+    getoccupation()
+    Genders()
+  }, [])
+
+  const [formData, setFormData] = useState({
+    email: EditSelectedUser.email,
+    emailVarified: 'false',
+    phone: EditSelectedUser.phone,
+    numberVarified: 'false',
+    password: '',
+    confirmPassword: '',
+    isPasswordShown: false,
+    isConfirmPasswordShown: false,
+    firstName: EditSelectedUser?.firstName,
+    lastName: EditSelectedUser?.lastName,
+    country: EditSelectedUser?.country._id,
+    state: EditSelectedUser?.state?._id,
+    city: EditSelectedUser?.city?._id,
+    area: EditSelectedUser?.area?._id,
+    occupation: EditSelectedUser?.occupation._id,
+    MaritalStatus: EditSelectedUser.maritalStatus._id,
+    interest: EditSelectedUser.interest?.map(item => item._id) || [],
+    gender: EditSelectedUser?.gender?._id,
+    dathOfBirt: EditSelectedUser?.dathOfBirth,
+    imgSrc: '/images/avatars/1.png',
+    image: null,
+    status: EditSelectedUser?.status
+  })
+
+  const [isEmailOtpModalOpen, setEmailOtpModalOpen] = useState(false)
+
+  const [MobileOtpModalOpen, setMobileOtpModalOpen] = useState(false)
+  const [otpType, setOtpType] = useState('')
+
+  const { lang: locale } = useParams()
+
+
+  const [otp, setOtp] = useState(null)
+
+  const handleEmailOpenOtpModal = (type) => {
+    setOtpType(type)
+    setEmailOtpModalOpen(true)
+  }
+  const handleEmailCloseOtpModal = () => {
+    setEmailOtpModalOpen(false)
+  }
+
+  const handleMobileOpenOtpModal = (type) => {
+    setOtpType(type)
+    setMobileOtpModalOpen(true)
+  }
+  const handleMobileCloseOtpModal = () => {
+    setMobileOtpModalOpen(false)
+  }
+
+  const [errors, setErrors] = useState({
+    email: '',
+    phone: '',
+    password: '',
+    confirmPassword: '',
+    firstName: '',
+    lastName: '',
+    MaritalStatus: '',
+    interest: '',
+    occupation: '',
+    country: '',
+    state: '',
+    city: '',
+    area: '',
+    gender: '',
+    dathOfBirt: '',
+    status: ''
+  })
+
+  const handleClickShowPassword = () =>
+    setFormData(prev => ({ ...prev, isPasswordShown: !prev.isPasswordShown }))
+
+  const handleClickShowConfirmPassword = () =>
+    setFormData(prev => ({ ...prev, isConfirmPasswordShown: !prev.isConfirmPasswordShown }))
+
+  const handleFileChange = e => {
+    const file = e.target.files?.[0]
+    if (file) {
+      const reader = new FileReader()
+      reader.onload = () => {
+        setFormData(prev => ({ ...prev, imgSrc: reader.result, image: file }))
+      }
+      reader.readAsDataURL(file)
+    }
+  }
+  const Slot = props => {
+    return (
+      <div className={classnames(styles.slot, { [styles.slotActive]: props.isActive })}>
+        {props.char !== null && <div>{props.char}</div>}
+        {props.hasFakeCaret && <FakeCaret />}
+      </div>
+    )
+  }
+
+  const handleResetImage = () => {
+    setFormData(prev => ({ ...prev, imgSrc: '/images/avatars/1.png', image: null }))
+  }
+
+  const validateForm = () => {
+    const newErrors = {}
+    const { email, phone, password, confirmPassword, firstName, lastName, MaritalStatus, interest, occupation, country, state, city, area, gender, dathOfBirt } = formData
+
+    if (!firstName) newErrors.firstName = 'First Name is required'
+    if (!lastName) newErrors.lastName = 'Last Name is required'
+    if (!email) newErrors.email = 'Email is required'
+    if (!phone) newErrors.phone = 'Number is required'
+    if (password && confirmPassword && password !== confirmPassword) newErrors.confirmPassword = 'Passwords do not match'
+    if (!MaritalStatus) newErrors.MaritalStatus = 'Marital Status is required'
+    if (!interest.length) newErrors.interest = 'Interest is required'
+    if (!occupation) newErrors.occupation = 'Occupation is required'
+    if (!country) newErrors.country = 'Country is required'
+    if (!state) newErrors.state = 'State is required'
+    if (!city) newErrors.city = 'City is required'
+    if (!area) newErrors.area = 'Area is required'
+    if (!gender) newErrors.gender = 'Gender is required'
+    if (!dathOfBirt) newErrors.dathOfBirt = 'Date is required'
+
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
+  }
+
+  const handleSubmit = async () => {
+
+    if (validateForm()) {
+      const response = await updateUsers.updateUser(formData, userId)
+      // console.log(response.data)
+      onSuccess()
+      setEditModalOpen(false)
+      toast.success(response.message)
+
+
+    } else {
+      toast.error('Please fix the errors.')
+    }
+  }
+
+  return (
+    <Card className='shadow-none '>
+      <CardContent>
+        <Typography className='text-xl' variant='h6' sx={{ mb: 4 }}>
+          Edit User
+        </Typography>
+        <Grid container spacing={8}>
+          <Grid size={{ xs: 6 }}>
+            <CustomTextField
+              fullWidth
+              label='First Name'
+              placeholder="Enter Name"
+              value={formData.firstName}
+              onChange={e => setFormData({ ...formData, firstName: e.target.value })}
+              error={!!errors.firstName}
+              helperText={errors.firstName}
+            />
+          </Grid>
+          <Grid size={{ xs: 6 }}>
+            <CustomTextField
+              fullWidth
+              label='Last Name'
+              placeholder="Enter Last Name"
+              value={formData.lastName}
+              onChange={e => setFormData({ ...formData, lastName: e.target.value })}
+              error={!!errors.lastName}
+              helperText={errors.lastName}
+            />
+          </Grid>
+          <Grid size={{ xs: 6 }} className='flex  item-center justify-center gap-4'>
+            <CustomTextField
+              fullWidth
+              type='email'
+              label='Email'
+              placeholder="Enter Email"
+              value={formData.email}
+              onChange={e => setFormData({ ...formData, email: e.target.value })}
+              error={!!errors.email}
+              helperText={errors.email}
+            />
+            <Button className='text-white bg-[#7367F0] w-60 h-10 mt-4' onClick={() => handleEmailOpenOtpModal()}>
+              Send OTP
+            </Button>
+
+            <Grid size={{ xs: 6 }} className='h-10 mt-4'>
+              <FormControlLabel
+                control={
+                  <Switch
+                    // checked={formData.emailVarified}
+                    onChange={e => setFormData({ ...formData, emailVarified: e.target.checked })}
+                  />
+                }
+                label={formData.emailVarified === true ? 'Varified' : 'Invarified'}
+              />
+            </Grid>
+          </Grid>
+          <Grid size={{ xs: 6 }} className='flex  item-center justify-center gap-4'>
+            <CustomTextField
+              fullWidth
+              type='number'
+              placeholder='Enter Number'
+              label='Mobile Number'
+              value={formData.phone}
+              onChange={e => setFormData({ ...formData, phone: e.target.value })}
+              error={!!errors.phone}
+              helperText={errors.phone}
+            />
+            <Button className='text-white bg-[#7367F0] w-60 h-10 mt-4' onClick={() => handleMobileOpenOtpModal()}>Send OTP</Button>
+            <Grid size={{ xs: 6 }} className='h-10 mt-4' >
+              <FormControlLabel
+                control={
+                  <Switch
+                    // checked={formData.numberVarified}
+                    onChange={e => setFormData({ ...formData, numberVarified: e.target.checked })}
+                  />
+                }
+                label={formData.numberVarified === true ? 'Varified' : 'Invarified'}
+              />
+            </Grid>
+          </Grid>
+
+          <Grid size={{ xs: 6 }}>
+            <CustomTextField
+              select
+              fullWidth
+              label="Marital Status"
+              placeholder="Enter Marital Status"
+              value={formData.MaritalStatus}
+              onChange={e => setFormData({ ...formData, MaritalStatus: e.target.value })}
+              error={!!errors?.MaritalStatus}
+              helperText={errors?.MaritalStatus}
+            >
+              <MenuItem value='' disabled>Select</MenuItem>
+              {maritalList?.map((item) => (
+                <MenuItem key={item._id} value={item._id}>
+                  {item.name}
+                </MenuItem>
+              ))}
+            </CustomTextField>
+
+          </Grid>
+
+          <Grid size={{ xs: 6 }}>
+            <CustomTextField
+              select
+              fullWidth
+              label='Interest'
+              value={formData.interest}
+              SelectProps={{
+                multiple: true,
+                onChange: e => setFormData({ ...formData, interest: e.target.value })
+              }}
+              error={!!errors.interest}
+              helperText={errors.interest}
+            >
+              {interests && interests.map((item) => (
+                <MenuItem key={item._id} value={item._id}>
+                  {item.name}
+                </MenuItem>
+              ))}
+            </CustomTextField>
+          </Grid>
+
+
+          <Grid size={{ xs: 6 }}>
+            <CustomTextField
+              select
+              fullWidth
+              label='Occupation Status'
+              placeholder="Enter  Status"
+              value={formData.occupation}
+              onChange={e => setFormData({ ...formData, occupation: e.target.value })}
+              error={!!errors?.occupation}
+              helperText={errors?.occupation}
+            >
+              <MenuItem value='' disabled>Select occupation</MenuItem>
+              {
+                occupations && occupations?.map((item) => (
+                  <MenuItem value={item._id}>{item.name}</MenuItem>
+                ))
+              }
+
+
+            </CustomTextField>
+          </Grid>
+          <Grid size={{ xs: 6 }}>
+            <CustomTextField
+              type='date'
+              fullWidth
+              label='Date Of Birth'
+              value={formData.dathOfBirt}
+              onChange={e => setFormData({ ...formData, dathOfBirt: e.target.value })}
+              InputLabelProps={{ shrink: true }}
+              error={!!errors.dathOfBirt}
+              helperText={errors.dathOfBirt}
+            />
+          </Grid>
+          <Grid size={{ xs: 3 }}>
+            <CustomTextField
+              select
+              fullWidth
+              label='Country'
+              value={formData.country}
+              onChange={e => setFormData({ ...formData, country: e.target.value })}
+              error={!!errors.country}
+              helperText={errors.country}
+            >
+              <MenuItem value='' disabled>Select Country</MenuItem>
+              {
+                country?.map((item) => (
+                  <MenuItem value={item._id}>{item.name}</MenuItem>
+                ))
+
+              }
+            </CustomTextField>
+          </Grid>
+          <Grid size={{ xs: 3 }}>
+            <CustomTextField
+              select
+              fullWidth
+              label='State'
+              value={formData.state}
+              onChange={e => setFormData({ ...formData, state: e.target.value })}
+              error={!!errors.state}
+              helperText={errors.state}
+            >
+              <MenuItem value='' disabled>Select State</MenuItem>
+              {
+                states?.map((item) => (
+                  <MenuItem value={item._id}>{item.name}</MenuItem>
+                ))
+              }
+            </CustomTextField>
+          </Grid>
+          <Grid size={{ xs: 3 }}>
+            <CustomTextField
+              select
+              fullWidth
+              label='City'
+              value={formData.city}
+              onChange={e => setFormData({ ...formData, city: e.target.value })}
+              error={!!errors.city}
+              helperText={errors.city}
+            >
+              <MenuItem value='' disabled>Select City</MenuItem>
+
+              {
+                city?.map((item) => (
+                  <MenuItem value={item._id}>{item.name}</MenuItem>
+                ))
+              }
+
+
+            </CustomTextField>
+          </Grid>
+          <Grid size={{ xs: 3 }}>
+            <CustomTextField
+              select
+              fullWidth
+              label='Area'
+              value={formData.area}
+              onChange={e => setFormData({ ...formData, area: e.target.value })}
+              error={!!errors.area}
+              helperText={errors.area}
+            >
+              <MenuItem value='' disabled>Select Area</MenuItem>
+
+              {
+                area?.map((item) => (
+                  <MenuItem value={item._id}>{item.name}</MenuItem>
+                ))
+              }
+            </CustomTextField>
+          </Grid>
+
+          <Grid size={{ xs: 6 }}>
+            <div className='flex max-sm:flex-col items-center gap-6'>
+              <img height={100} width={100} className='rounded' src={formData.imgSrc} alt='Profile' />
+
+              <div className='flex flex-grow flex-col gap-4'>
+                <div className='flex flex-col sm:flex-row gap-4'>
+                  <Button component='label' variant='contained' htmlFor='account-settings-upload-image'>
+                    Upload Photo
+                    <TextField
+                      type='file'
+                      InputProps={{
+                        accept: 'image/png, image/jpeg',
+                        id: 'account-settings-upload-image',
+                        style: { display: 'none' }
+                      }}
+                      onChange={handleFileChange}
+                      sx={{ display: 'none' }}
+                    />
+                  </Button>
+
+                  <Button variant='tonal' color='secondary' onClick={handleResetImage}>
+                    Reset
+                  </Button>
+                </div>
+                <Typography variant='body2'>Allowed JPG, GIF or PNG. Max size of 800K</Typography>
+              </div>
+            </div>
+          </Grid>
+
+          <Grid size={{ xs: 4 }} className='flex'>
+            <Typography color='text.primary flex item-start'>Gender</Typography>
+            <RadioGroup row aria-label='controlled' name='controlled' value={formData.gender} onChange={e => setFormData({ ...formData, gender: e.target.value })}>
+              {
+                genders.map((gen, index) =>
+                (
+                  <FormControlLabel key={index} value={gen._id} control={<Radio />} label={gen?.name} />
+                )
+                )
+              }
+            </RadioGroup>
+            {errors.gender && <Typography color='red'>{errors.gender}</Typography>}
+          </Grid>
+          <Grid item xs={2}>
+            <CustomTextField
+              select
+              fullWidth
+              label="Status"
+              value={formData.status} // Always "ACTIVE" or "INACTIVE"
+              onChange={(e) =>
+                setFormData({ ...formData, status: e.target.value }) // set directly
+              }
+            >
+              <MenuItem value="ACTIVE">Active</MenuItem>
+              <MenuItem value="INACTIVE">Inactive</MenuItem>
+            </CustomTextField>
+          </Grid>
+
+          <Grid size={{ xs: 6 }}>
+            <CustomTextField
+              fullWidth
+              label='Password'
+              type={formData.isPasswordShown ? 'text' : 'password'}
+              value={formData.password}
+              onChange={e => setFormData({ ...formData, password: e.target.value })}
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position='end'>
+                    <IconButton onClick={handleClickShowPassword} edge='end'>
+                      <i className={formData.isPasswordShown ? 'tabler-eye-off' : 'tabler-eye'} />
+                    </IconButton>
+                  </InputAdornment>
+                )
+              }}
+              error={!!errors.password}
+              helperText={errors.password}
+            />
+          </Grid>
+
+          <Grid size={{ xs: 6 }}>
+            <CustomTextField
+              fullWidth
+              label='Confirm Password'
+              type={formData.isConfirmPasswordShown ? 'text' : 'password'}
+              value={formData.confirmPassword}
+              onChange={e => setFormData({ ...formData, confirmPassword: e.target.value })}
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position='end'>
+                    <IconButton onClick={handleClickShowConfirmPassword} edge='end'>
+                      <i className={formData.isConfirmPasswordShown ? 'tabler-eye-off' : 'tabler-eye'} />
+                    </IconButton>
+                  </InputAdornment>
+                )
+              }}
+              error={!!errors.confirmPassword}
+              helperText={errors.confirmPassword}
+            />
+          </Grid>
+
+
+        </Grid>
+
+        <Button variant='contained' sx={{ mt: 5 }} onClick={handleSubmit}>
+          Submit
+        </Button>
+      </CardContent>
+
+      <Dialog open={isEmailOtpModalOpen} onClose={handleEmailCloseOtpModal}>
+        <EmailOtp />
+        <DialogActions>
+          <Button onClick={handleEmailCloseOtpModal}>Cancel</Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog open={MobileOtpModalOpen} onClose={handleMobileCloseOtpModal} className='overflow-hidden'>
+        <MobileOtp />
+        <DialogActions>
+          <Button onClick={handleMobileCloseOtpModal}>Cancel</Button>
+        </DialogActions>
+      </Dialog>
+    </Card>
+  )
+}
+
+export default EditUser

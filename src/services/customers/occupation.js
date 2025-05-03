@@ -1,0 +1,88 @@
+import axios from "axios";
+
+const BASE_URL = process.env.NEXT_PUBLIC_URL
+
+const occupation = {
+  createOccupation: async (data, rowId) => {
+    
+    const token = sessionStorage.getItem('user_token');
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+
+        // No need to manually set Content-Type for FormData
+      };
+
+      const response = await axios.post(`${BASE_URL}/occupation/create-occupation`, data, {
+        headers,
+      });
+
+      // console.log('Response:', response.data);
+      
+      return response.data;
+    } catch (error) {
+      console.error('Error creating gender:', error.response?.data || error.message);
+      throw error;
+    }
+  },
+
+  getOccupation: async () => {
+    const token = sessionStorage.getItem('user_token');
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+      };
+
+      const response = await axios.get(`${BASE_URL}/occupation/get-occupation`, {
+        headers,
+      });
+
+      console.log('Response:', response.data);
+      return response.data;
+    } catch (error) {
+      console.error('Error creating gender:', error.response?.data || error.message);
+      throw error;
+    }
+  },
+
+
+  updateOccupation: async (data) => {
+    console.log(data)
+    const id = data._id
+    const token = sessionStorage.getItem('user_token')
+  
+    const headers = {
+      Authorization: `Bearer ${token}`
+    }
+  
+    const response = await axios.put(
+      `${BASE_URL}/occupation/update-occupation/${id}`, // ✅ PUT request
+      data, // ✅ Request body
+      { headers } // ✅ Config object
+    )
+  
+    return response.data
+  },
+
+  deleteOccupation: async (rowId) => {
+    const token = sessionStorage.getItem('user_token');
+    const headers = {
+      Authorization: `Bearer ${token}`,
+    };
+
+    const response = await axios.delete(
+      `${BASE_URL}/occupation/delete-occupation/${rowId}`, // ✅ corrected path
+      { headers }
+    );
+
+    return response.data;
+  },
+
+
+
+};
+
+export default occupation;
+

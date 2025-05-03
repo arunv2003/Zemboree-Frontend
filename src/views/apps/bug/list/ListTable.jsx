@@ -1,0 +1,306 @@
+'use client'
+
+import { useEffect, useState, useMemo } from 'react'
+import Card from '@mui/material/Card'
+import CardContent from '@mui/material/CardContent'
+import Button from '@mui/material/Button'
+import Typography from '@mui/material/Typography'
+import Chip from '@mui/material/Chip'
+import TablePagination from '@mui/material/TablePagination'
+import MenuItem from '@mui/material/MenuItem'
+import classnames from 'classnames'
+import { rankItem } from '@tanstack/match-sorter-utils'
+import {
+  createColumnHelper,
+  flexRender,
+  getCoreRowModel,
+  useReactTable,
+  getFilteredRowModel,
+  getFacetedRowModel,
+  getFacetedUniqueValues,
+  getFacetedMinMaxValues,
+  getPaginationRowModel,
+  getSortedRowModel
+} from '@tanstack/react-table'
+
+import CustomTextField from '@core/components/mui/TextField'
+import TablePaginationComponent from '@components/TablePaginationComponent'
+import AddBugModal from '@/components/dialogs/add-bug'
+import tableStyles from '@core/styles/table.module.css'
+import BugService from '@/services/bugService'
+
+const colors = {
+  ACTIVE: 'success',
+  INACTIVE: 'error'
+}
+
+const fuzzyFilter = (row, columnId, value, addMeta) => {
+  const itemRank = rankItem(row.getValue(columnId), value)
+  addMeta({ itemRank })
+  return itemRank.passed
+}
+
+const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
+  const [value, setValue] = useState(initialValue)
+
+  useEffect(() => {
+    setValue(initialValue)
+  }, [initialValue])
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      onChange(value)
+    }, debounce)
+
+    return () => clearTimeout(timeout)
+  }, [value])
+
+  return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
+}
+
+const columnHelper = createColumnHelper()
+
+const ListTable = () => {
+  const [open, setOpen] = useState(false)
+  const [editValue, setEditValue] = useState(null)
+  const [data, setData] = useState([])
+  const [globalFilter, setGlobalFilter] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  const fetchData = async () => {
+    setLoading(true)
+    try {
+      const response = await BugService.getAllBugs()
+      
+      setData(response.data)
+    } catch (error) {
+      console.error('Error fetching data:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchData()
+  }, [])
+
+  const columns = useMemo(
+    () => [
+      columnHelper.accessor('title', {
+        header: 'Title',
+        cell: ({ row }) => <Typography>{row.original.title}</Typography>
+      }),
+      columnHelper.accessor('description', {
+        header: 'Description',
+        cell: ({ row }) => <Typography>{row.original.description}</Typography>
+      }),
+      columnHelper.accessor('category', {
+        header: 'Category',
+        cell: ({ row }) => <Typography>{row.original.category.name}</Typography>
+      }),
+      columnHelper.accessor('status', {
+        header: 'Status',
+        cell: ({ row }) => (
+          <Chip
+            variant='tonal'
+            label={row.original.status}
+            color={colors[row.original.status] || 'default'}
+            size='small'
+            className='capitalize'
+          />
+        )
+      }),
+      columnHelper.accessor('createdBy', {
+        header: 'Created By',
+        cell: ({ row }) => <Typography>{row.original.createdBy.email}</Typography>
+      }),
+      columnHelper.accessor('image', {
+        header: 'Screenshot',
+        cell: ({ row }) =>
+          row.original.image ? (
+            <img src={row.original.image} alt='screenshot' className='w-[70px] h-auto rounded' />
+          ) : (
+            <Typography color='text.secondary'>No Image</Typography>
+          )
+      }),
+      columnHelper.accessor('action', {
+        header: 'Actions',
+        cell: ({ row }) => (
+          <div className='flex gap-2'>
+            <button
+              onClick={() => { setOpen(true) ; setEditValue(row.original) } }
+              className='text-blue-600 tabler-edit text-xl cursor-pointer'
+            ></button>
+            <button
+              onClick={() => handleDelete(row.original._id)}
+              className='text-red-500 tabler-trash text-xl cursor-pointer'
+            ></button>
+          </div>
+        ),
+        enableSorting: false
+      })
+    ],
+    []
+  )
+
+  const table = useReactTable({
+    data,
+    columns,
+    filterFns: { fuzzy: fuzzyFilter },
+    state: { globalFilter },
+    initialState: { pagination: { pageSize: 9 } },
+    globalFilterFn: fuzzyFilter,
+    onGlobalFilterChange: setGlobalFilter,
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    getFacetedRowModel: getFacetedRowModel(),
+    getFacetedUniqueValues: getFacetedUniqueValues(),
+    getFacetedMinMaxValues: getFacetedMinMaxValues()
+  })
+
+  const handleAdd = async (data) => {
+    const formData = new FormData()
+    formData.append('title', data.bugTitle)
+    formData.append('description', data.bugDescription)
+    formData.append('category', data.bugCategory)
+    formData.append('status', data.status)
+    formData.append('image', data.screenShot)
+
+    try {
+      setLoading(true)
+      await BugService.addBug(formData)
+      await fetchData()
+    } catch (error) {
+      console.error('Error adding bug:', error)
+    } finally {
+      setOpen(false)
+      setLoading(false)
+    }
+  }
+
+  const handleUpdate = async data => {
+    const formData = new FormData()
+    formData.append('title', data.title)
+    formData.append('description', data.description)
+    formData.append('category', data.category)
+    formData.append('status', data.status)
+    formData.append('image', data.image)
+    try {
+      setLoading(true)
+      await BugService.updateBug(data._id, formData)
+    } catch (error) {
+      console.error('Error adding bug:', error)
+    } finally {
+      setOpen(false)
+      await fetchData()
+      setLoading(false)
+    }
+  }
+
+  const handleDelete = async id => {
+    try {
+      await BugService.deleteBug(id)
+      await fetchData()
+    } catch (error) {
+      console.error('Error deleting bug:', error)
+    }
+  }
+
+
+  return (
+    <>
+      <Card>
+        <CardContent className='flex flex-col gap-4 sm:flex-row items-start sm:items-center justify-between flex-wrap'>
+          <div className='flex items-center gap-2'>
+            <Typography>Show</Typography>
+            <CustomTextField
+              select
+              value={table.getState().pagination.pageSize}
+              onChange={e => table.setPageSize(Number(e.target.value))}
+              className='is-[70px]'
+            >
+              <MenuItem value='5'>5</MenuItem>
+              <MenuItem value='7'>7</MenuItem>
+              <MenuItem value='9'>9</MenuItem>
+            </CustomTextField>
+          </div>
+          <div className='flex flex-wrap gap-4'>
+            <DebouncedInput
+              value={globalFilter ?? ''}
+              onChange={value => setGlobalFilter(String(value))}
+              placeholder='Search Bug...'
+              className='max-sm:is-full'
+            />
+            <Button variant='contained' onClick={() => { setOpen(true); setEditValue(null) }}>
+              Add Bug
+            </Button>
+          </div>
+        </CardContent>
+
+        <div className='overflow-x-auto max-h-[500px] overflow-y-auto'>
+          <table className={tableStyles.table}>
+            <thead>
+              {table.getHeaderGroups().map(headerGroup => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map(header => (
+                    <th key={header.id}>
+                      {header.isPlaceholder ? null : (
+                        <div
+                          className={classnames({
+                            'flex items-center': header.column.getIsSorted(),
+                            'cursor-pointer select-none': header.column.getCanSort()
+                          })}
+                          onClick={header.column.getToggleSortingHandler()}
+                        >
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                          {header.column.getIsSorted() === 'asc' ? (
+                            <i className='tabler-chevron-up text-xl' />
+                          ) : header.column.getIsSorted() === 'desc' ? (
+                            <i className='tabler-chevron-down text-xl' />
+                          ) : null}
+                        </div>
+                      )}
+                    </th>
+                  ))}
+                </tr>
+              ))}
+            </thead>
+            <tbody>
+              {table.getFilteredRowModel().rows.length === 0 ? (
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                    No data available
+                  </td>
+                </tr>
+              ) : (
+                table.getRowModel().rows.map(row => (
+                  <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                    {row.getVisibleCells().map(cell => (
+                      <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                    ))}
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        <TablePagination
+          component={() => <TablePaginationComponent table={table} />}
+          count={table.getFilteredRowModel().rows.length}
+          rowsPerPage={table.getState().pagination.pageSize}
+          page={table.getState().pagination.pageIndex}
+          onPageChange={(_, page) => {
+            table.setPageIndex(page)
+          }}
+        />
+      </Card>
+
+      <AddBugModal open={open} setOpen={setOpen} data={editValue} handleUpdate={handleUpdate} handleAddBug={handleAdd} />
+    </>
+  )
+}
+
+export default ListTable

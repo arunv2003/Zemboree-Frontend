@@ -1,0 +1,94 @@
+import axios from 'axios'
+
+const BASE_URL = process.env.NEXT_PUBLIC_URL
+
+const businessStatusService = {
+  addBusinessStatus: async requestBody => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`
+        // 'Content-Type': 'application/json'
+      }
+
+      const response = await axios.post(`${BASE_URL}/business-status/add-status`, requestBody, { headers })
+      return response.data
+    } catch (error) {
+      console.error('Error adding business status:', error)
+      throw error
+    }
+  },
+
+  getBusinessStatuss: async () => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+
+      const response = await axios.get(`${BASE_URL}/business-status/get-status`, { headers })
+      return response.data
+    } catch (error) {
+      console.error('Error getting business status:', error)
+      throw error
+    }
+  },
+
+  // getBusinessStatusById: async id => {
+  //   const token = sessionStorage.getItem('user_token')
+
+  //   try {
+  //     const headers = {
+  //       Authorization: `Bearer ${token}`,
+  //       'Content-Type': 'application/json'
+  //     }
+
+  //     const response = await axios.get(`${BASE_URL}/business-status/get-natureById/${id}`, { headers })
+  //     return response.data
+  //   } catch (error) {
+  //     console.error('Error getting business nature:', error)
+  //     throw error
+  //   }
+  // },
+
+  updateBusinessStatus: async (statusId, requestBody) => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`
+        // 'Content-Type': 'application/json'
+      }
+
+      const response = await axios.put(`${BASE_URL}/business-status/update-status/${statusId}`, requestBody, {
+        headers
+      })
+      return response.data
+    } catch (error) {
+      console.error('Error updating business status:', error)
+      throw error
+    }
+  },
+
+  deleteBusinessStatus: async statusId => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+
+      const response = await axios.delete(`${BASE_URL}/business-status/delete-status/${statusId}`, { headers })
+      return response.data
+    } catch (error) {
+      console.error('Error delete business status:', error)
+      throw error
+    }
+  }
+}
+
+export default businessStatusService

@@ -1,0 +1,117 @@
+import axios from "axios";
+import { toast } from "react-toastify";
+
+const BASE_URL = process.env.NEXT_PUBLIC_URL;
+
+
+const userRegister = {
+
+  createUser: async (data) => {
+
+    // console.log(data)
+    const token = sessionStorage.getItem("user_token");
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "multipart/form-data",
+      };
+
+      const response = await axios.post(`${BASE_URL}/create-new-user/create-user`, data, { headers })
+      return response.data
+    } catch (error) {
+      console.error("API Error:", error.response?.data.message || error.message);
+      throw error;
+    }
+
+  },
+
+  allusers: async () => {
+    const token = sessionStorage.getItem("user_token");
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "multipart/form-data",
+      };
+
+      const response = await axios.get(`${BASE_URL}/create-new-user/get-user`, { headers })
+      return response.data
+
+    } catch (error) {
+      console.error("API Error:", error.response?.data || error.message);
+      throw error;
+    }
+  },
+
+  deleteuser: async (id) => {
+    const token = sessionStorage.getItem("user_token");
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        // "Content-Type": "multipart/form-data",
+      };
+
+      const response = await axios.delete(`${BASE_URL}/create-new-user/delete-user/${id}`, { headers })
+      return response.data
+
+    } catch (error) {
+
+      console.error("API Error:", error.response?.data || error.message);
+      throw error;
+
+    }
+  },
+
+  updateUser: async (formData, userId) => {
+    const token = sessionStorage.getItem("user_token");
+
+    console.log('formData', formData)
+
+    try {
+      // Optional: log formData entries
+      if (formData instanceof FormData) {
+        for (const [key, value] of formData.entries()) {
+          console.log(`${key}: ${value}`);
+        }
+      }
+
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        // Do NOT set "Content-Type" manually when sending FormData
+      };
+
+      const response = await axios.put(
+        `${BASE_URL}/create-new-user/update-user/${userId}`,
+        formData,
+        { headers }
+      );
+
+      console.log(response.data);
+      return response.data;
+    } catch (error) {
+      console.error("API Error:", error.response?.data || error.message);
+      throw error;
+    }
+  },
+
+  getsingle: async (id) => {
+    const token = sessionStorage.getItem("user_token");
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        // Do NOT set "Content-Type" manually when sending FormData
+      };
+
+      const response = await axios.get(`${BASE_URL}/create-new-user/single-user/${id}`, { headers })
+      return response.data
+
+    } catch (error) {
+      console.error("API Error:", error.response?.data || error.message);
+      throw error;
+    }
+
+  }
+
+}
+
+export default userRegister

@@ -1,0 +1,228 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import Occupation from '@/services/customers/occupation'
+import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
+// MUI Imports
+import {
+  Card,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+  TextField,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  Tooltip
+} from '@mui/material'
+
+// Table Imports
+import {
+  createColumnHelper,
+  flexRender,
+  getCoreRowModel,
+  useReactTable
+} from '@tanstack/react-table'
+
+// Style Imports
+import styles from '@core/styles/table.module.css'
+import { toast } from 'react-toastify'
+
+const columnHelper = createColumnHelper()
+
+const OccupationTable = ({ getAlloccupation }) => {
+  const [data, setData] = useState(getAlloccupation?.data || [])
+
+  const [columnVisibility, setColumnVisibility] = useState({})
+  const [editRow, setEditRow] = useState({ _id: '', name: '', status: '' })
+  const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    if (getAlloccupation?.data) {
+      console.log('Occupation data from props:', getAlloccupation.data)
+      setData(getAlloccupation.data)
+    }
+  }, [getAlloccupation])
+  const handleEdit = row => {
+    setEditRow(row)
+    setOpen(true)
+  }
+
+  const handleDelete = async rowId => {
+    try {
+      const result = await Occupation.deleteOccupation(rowId)
+      toast.success(result.message)
+      setData(prev => prev.filter(item => item._id !== rowId))
+    } catch (err) {
+      console.error('Error deleting occupation:', err)
+      toast.error('Failed to delete occupation')
+    }
+  }
+
+  const handleSave = async () => {
+    if (!editRow._id) {
+      toast.error('Invalid occupation selected for update')
+      return
+    }
+
+    try {
+      const updatedResult = await Occupation.updateOccupation(editRow)
+      toast.success('Occupation updated')
+      setData(prev =>
+        prev.map(item => (item._id === editRow._id ? { ...item, ...editRow } : item))
+      )
+      setOpen(false)
+    } catch (err) {
+      console.error('Error updating occupation:', err)
+      toast.error('Failed to update occupation')
+    }
+  }
+
+  const handleChange = (field, value) => {
+    setEditRow(prev => ({ ...prev, [field]: value }))
+  }
+
+  const columns = [
+    columnHelper.accessor('name', {
+      header: 'Name',
+      cell: info => info.getValue()
+    }),
+    columnHelper.accessor('status', {
+      header: 'Status',
+      cell: info => {
+        const status = info.getValue()
+        return (
+          <span
+            style={{
+              color: status === 'ACTIVE' ? '#10b981' : '#ef4444',
+              fontWeight: 500,
+              backgroundColor: status === 'ACTIVE' ? '#d1fae5' : '#fee2e2',
+              padding: '4px 0',
+              borderRadius: '4px',
+              width: '80px',
+              textAlign: 'center',
+              display: 'inline-block',
+              cursor: 'default'
+            }}
+          >
+            {status}
+          </span>
+        )
+      }
+    }),
+    columnHelper.display({
+      id: 'action',
+      header: 'Action',
+      cell: ({ row }) => (
+        <div className='flex items-center gap-6'>
+
+          <Tooltip title="Edit" placement="top-end">
+            <i
+              className='tabler-edit text-blue-600 text-2xl cursor-pointer'
+              onClick={() => handleEdit(row.original)}
+            />
+          </Tooltip>
+          <Tooltip title="Delete" placement="top-end">
+            <i
+              className='tabler-trash text-red-500 text-2xl cursor-pointer'
+              onClick={() => handleDelete(row.original._id)}
+            />
+          </Tooltip>
+
+        </div>
+      )
+    })
+  ]
+
+  const table = useReactTable({
+    data,
+    columns,
+    state: { columnVisibility },
+    onColumnVisibilityChange: setColumnVisibility,
+    getCoreRowModel: getCoreRowModel()
+  })
+
+  return (
+    <>
+      <Card className='shadow-none'>
+        <div className='overflow-x-auto'>
+          <table className={styles.table}>
+            <thead>
+              {table.getHeaderGroups().map(headerGroup => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map(header => (
+                    <th key={header.id}>
+                      {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                    </th>
+                  ))}
+                </tr>
+              ))}
+            </thead>
+            <tbody>
+              {table.getRowModel().rows.map(row => (
+                <tr key={row.id}>
+                  {row.getVisibleCells().map(cell => (
+                    <td key={cell.id}>
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+
+      {/* Edit Modal */}
+      {/* <Dialog open={open} onClose={() => setOpen(false)} maxWidth='sm' fullWidth>
+       
+      </Dialog> */}
+
+      <Dialog
+        open={open}
+        maxWidth='md'
+        scroll='body'
+        sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+      >
+        <DialogCloseButton disableRipple onClick={() => setOpen(false)}>
+          <i className='tabler-x' />
+        </DialogCloseButton>
+
+        <DialogTitle>Edit Occupation</DialogTitle>
+        <DialogContent dividers>
+          <TextField
+            margin='dense'
+            label='Name'
+            fullWidth
+            value={editRow.name}
+            placeholder='Occupation'
+            onChange={e => handleChange('name', e.target.value)}
+          />
+
+          <FormControl fullWidth margin='normal'>
+            <InputLabel>Status</InputLabel>
+            <Select
+              label='Status'
+              value={editRow.status}
+              onChange={e => handleChange('status', e.target.value)}
+            >
+              <MenuItem value='ACTIVE'>Active</MenuItem>
+              <MenuItem value='INACTIVE'>Inactive</MenuItem>
+            </Select>
+          </FormControl>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpen(false)}>Cancel</Button>
+          <Button variant='contained' onClick={handleSave}>
+            Save
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </>
+  )
+}
+
+export default OccupationTable
