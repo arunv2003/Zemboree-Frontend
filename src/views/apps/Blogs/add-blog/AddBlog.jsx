@@ -5,7 +5,6 @@ import {
   CardHeader,
   CardContent,
   Divider,
-  Grid,
   Typography,
   TextField,
   MenuItem,
@@ -13,9 +12,13 @@ import {
   Avatar,
   Button,
   List,
-  ListItem
-} from '@mui/material';
+  ListItem,
+  IconButton,
+  Box,
+  Grid2
+} from '@mui/material'
 
+import Grid from "@mui/material/Grid2"
 
 import { useState, useEffect } from 'react'
 import { useForm, Controller } from 'react-hook-form'
@@ -29,49 +32,29 @@ import { TextAlign } from '@tiptap/extension-text-align'
 
 import CustomIconButton from '@core/components/mui/IconButton'
 import CustomTextField from '@core/components/mui/TextField'
+import CustomAutocomplete from '@core/components/mui/Autocomplete'
+// Api Call import
+import blogService from '@/services/blog/blogservice'
+import blogTagService from '@/services/blog/blogTagService'
+
+import ImageFile from "./image"
 
 import '@/libs/styles/tiptapEditor.css'
+import { toast } from 'react-toastify'
+import blogCategoryService from '@/services/blog/blogCategoryservice'
 
 const EditorToolbar = ({ editor }) => {
   if (!editor) return null
 
   const buttons = [
     { icon: 'tabler-bold', action: () => editor.chain().focus().toggleBold().run(), active: editor.isActive('bold') },
-    {
-      icon: 'tabler-underline',
-      action: () => editor.chain().focus().toggleUnderline().run(),
-      active: editor.isActive('underline')
-    },
-    {
-      icon: 'tabler-italic',
-      action: () => editor.chain().focus().toggleItalic().run(),
-      active: editor.isActive('italic')
-    },
-    {
-      icon: 'tabler-strikethrough',
-      action: () => editor.chain().focus().toggleStrike().run(),
-      active: editor.isActive('strike')
-    },
-    {
-      icon: 'tabler-align-left',
-      action: () => editor.chain().focus().setTextAlign('left').run(),
-      active: editor.isActive({ textAlign: 'left' })
-    },
-    {
-      icon: 'tabler-align-center',
-      action: () => editor.chain().focus().setTextAlign('center').run(),
-      active: editor.isActive({ textAlign: 'center' })
-    },
-    {
-      icon: 'tabler-align-right',
-      action: () => editor.chain().focus().setTextAlign('right').run(),
-      active: editor.isActive({ textAlign: 'right' })
-    },
-    {
-      icon: 'tabler-align-justified',
-      action: () => editor.chain().focus().setTextAlign('justify').run(),
-      active: editor.isActive({ textAlign: 'justify' })
-    }
+    { icon: 'tabler-underline', action: () => editor.chain().focus().toggleUnderline().run(), active: editor.isActive('underline') },
+    { icon: 'tabler-italic', action: () => editor.chain().focus().toggleItalic().run(), active: editor.isActive('italic') },
+    { icon: 'tabler-strikethrough', action: () => editor.chain().focus().toggleStrike().run(), active: editor.isActive('strike') },
+    { icon: 'tabler-align-left', action: () => editor.chain().focus().setTextAlign('left').run(), active: editor.isActive({ textAlign: 'left' }) },
+    { icon: 'tabler-align-center', action: () => editor.chain().focus().setTextAlign('center').run(), active: editor.isActive({ textAlign: 'center' }) },
+    { icon: 'tabler-align-right', action: () => editor.chain().focus().setTextAlign('right').run(), active: editor.isActive({ textAlign: 'right' }) },
+    { icon: 'tabler-align-justified', action: () => editor.chain().focus().setTextAlign('justify').run(), active: editor.isActive({ textAlign: 'justify' }) }
   ]
 
   return (
@@ -92,20 +75,43 @@ const EditorToolbar = ({ editor }) => {
 }
 
 const AddBlog = () => {
-  const [files, setFiles] = useState([])
+
+  useEffect(() => {
+    handleBlogTagGet()
+    handleBlogCategoryGet()
+  }, [])
+
+  const handleBlogTagGet = async () => {
+    const res = await blogTagService.getBlogTag();
+    setBlogTagList(res.data)
+  }
+
+  const handleBlogCategoryGet = async () => {
+    const res = await blogCategoryService.getBlogCategory();
+    setBlogCategoryTagList(res.data)
+  }
+
   const [productKeywords, setProductKeywords] = useState([])
   const [seoKeywords, setSeoKeywords] = useState([])
+  const [files, setFiles] = useState([])
   const [editorContent, setEditorContent] = useState('')
+  const [blogTagList, setBlogTagList] = useState([]);
+  const [blogCategoryList, setBlogCategoryTagList] = useState([]);
 
   const {
     control,
     handleSubmit,
-    setError,
+    reset,
     formState: { errors }
-  } = useForm()
-
-  const { getRootProps, getInputProps } = useDropzone({
-    onDrop: acceptedFiles => setFiles(acceptedFiles)
+  } = useForm({
+    defaultValues: {
+      title: '',
+      author: '',
+      metaTitle: '',
+      metaDescription: '',
+      Tags: [],
+      category: ''
+    }
   })
 
   const editor = useEditor({
@@ -127,18 +133,62 @@ const AddBlog = () => {
     }
   }, [editor])
 
-  const onSubmit = data => {
-    if (!editorContent || editorContent === '<p></p>') {
-      alert('Content is required')
-      return
-    }
-    if (!files.length) {
-      alert('Please upload an image')
-      return
-    }
+  console.log(files, "file file")
 
-    console.log('Form Submitted:', { ...data, content: editorContent, image: files[0] })
+  const onSubmit = async data => {
+    try {
+
+      console.log(data, "data data")
+      console.log(files, "file file")
+
+      const formData = new FormData()
+      formData.append('blogTitle', data.title)
+      formData.append('authorName', data.author)
+      formData.append('metaTitle', data.metaTitle)
+      formData.append('metaDescription', data.metaDescription)
+      formData.append('description', editorContent)
+
+      formData.append('category', data.category || '')
+
+      formData.append('tags', JSON.stringify(data.Tags))
+      formData.append('blogKeywords', JSON.stringify(productKeywords))
+      formData.append('seoKeywords', JSON.stringify(seoKeywords))
+      formData.append('status', data.status)
+
+
+
+      if (files.length) {
+        formData.append('image', files[0]) // just the first file
+      }
+      console.log(files, "files")
+      const response = await blogService.addBlog(formData)
+      toast.success(response?.data)
+      reset()
+      setFiles([])
+      setProductKeywords([])
+      setSeoKeywords([])
+    } catch (error) {
+      // console.error('Error submitting form:', error)
+      toast.error(error.message)
+    }
   }
+
+  const { getRootProps, getInputProps } = useDropzone({
+    onDrop: acceptedFiles => {
+      setFiles(acceptedFiles.map(file => Object.assign(file)))
+    }
+  })
+
+  const categories = [
+    { label: 'General', value: 'ge' },
+    { label: 'Technology', value: 'tech' },
+    { label: 'Lifestyle', value: 'life' }
+  ]
+  const productStatusObj = {
+    ACTIVE: { title: 'ACTIVE', color: 'success' },
+    INACTIVE: { title: 'INACTIVE', color: 'warning' }
+  }
+
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className='flex gap-4'>
@@ -146,7 +196,8 @@ const AddBlog = () => {
         <CardHeader title='Add Blog' />
         <CardContent>
           <Grid container spacing={6}>
-            <Grid item xs={12}>
+            {/* Title */}
+            <Grid size={{ xs: 12 }}>
               <Controller
                 name='title'
                 control={control}
@@ -156,7 +207,6 @@ const AddBlog = () => {
                     {...field}
                     fullWidth
                     label='Blog Title'
-
                     error={!!errors.title}
                     helperText={errors.title?.message}
                   />
@@ -164,137 +214,78 @@ const AddBlog = () => {
               />
             </Grid>
 
-            <Grid item xs={12}>
+
+            <Controller
+              name='category' // ✅ lowercase
+              control={control}
+              rules={{ required: 'Category is required' }}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  select
+                  fullWidth
+                  label='Category'
+                  size='small'
+                  SelectProps={{
+                    multiple: false,
+                    value: field.value || '',
+                    onChange: event => field.onChange(event.target.value)
+                  }}
+                  error={!!errors.category}
+                  helperText={errors.category?.message}
+                >
+                  <MenuItem value='' disabled>Select Category</MenuItem>
+                  {blogCategoryList && blogCategoryList.map((item) => (
+                    <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                  ))}
+                </TextField>
+              )}
+            />
+
+            {/* Tags */}
+            <Grid size={{ xs: 12 }}>
               <Controller
-                name='category'
+                name='Tags'
                 control={control}
-                rules={{ required: 'Category is required' }}
+                rules={{ required: 'Tags is required' }}
                 render={({ field }) => (
                   <TextField
                     {...field}
                     select
                     fullWidth
-                    label='Choose Category'
-                    size="small"
+                    label='Tag'
+                    size='small'
                     SelectProps={{
                       multiple: true,
                       value: field.value || [],
                       onChange: event => field.onChange(event.target.value)
                     }}
-                    error={!!errors.category}
-                    helperText={errors.category?.message}
+                    error={!!errors.Tags}
+                    helperText={errors.Tags?.message}
                   >
-                    <MenuItem value='study'>Study</MenuItem>
-                    <MenuItem value='reading'>Book Reading</MenuItem>
-                    <MenuItem value='speaking'>Speaking</MenuItem>
+                    <MenuItem value='' disabled>Select Tag</MenuItem>
+                    {blogTagList && blogTagList.map((item) => (
+                      <MenuItem value={item._id}>{item.name}</MenuItem>
+                    ))}
+
+
                   </TextField>
                 )}
               />
             </Grid>
 
-            {/* Upload Image */}
-            {/* <Grid item xs={12}>
-              <Card>
-                <CardHeader
-                  title='Upload Image'
-                  action={
-                    <Typography color='primary' className='cursor-pointer'>
-                      Add media from URL
-                    </Typography>
-                  }
-
-
-                />
-                <CardContent>
-                  <div
-                    {...getRootProps()}
-                    className='border-dashed border-2 border-gray-300 p-8 rounded-md text-center hover:bg-gray-50 transition'
-                  >
-                    <input {...getInputProps()} />
-                    <Avatar sx={{ width: 48, height: 48, mx: 'auto', mb: 2, bgcolor: 'grey.100' }} variant='rounded'>
-                      <i className='tabler tabler-upload' />
-                    </Avatar>
-                    <Typography variant='h6'>Drag and drop your image here</Typography>
-                    <Typography variant='body2' color='text.secondary'>
-                      or
-                    </Typography>
-                    <Button variant='outlined' size='small' className='mt-2'>
-                      Browse File
-                    </Button>
-                  </div>
-                  {files.length > 0 && (
-                    <List className='mt-4'>
-                      {files.map((file, i) => (
-                        <ListItem key={i} disablePadding>
-                          {file.name} - {file.size} bytes
-                        </ListItem>
-                      ))}
-                    </List>
-                  )}
-                </CardContent>
+            {/* Image Upload */}
+            <Grid size={{ xs: 12, }}>
+              <Typography className='mb-1'>
+                File Upload <span className='text-red-600'>*</span>
+              </Typography>
+              <Card className='p-0 border shadow-none'>
+                <ImageFile onFileChange={(files) => setFiles(files)} />
               </Card>
-            </Grid> */}
-
-            <Grid item xs={12}>
-              <Controller
-                name='image'
-                control={control}
-                defaultValue={null}
-                rules={{ required: 'Image is required' }}
-                render={({ field }) => {
-                  const { onChange, value } = field
-                  const { getRootProps, getInputProps } = useDropzone({
-                    accept: { 'image/*': [] },
-                    onDrop: acceptedFiles => {
-                      if (acceptedFiles.length) {
-                        onChange(acceptedFiles[0])
-                      }
-                    }
-                  })
-
-                  return (
-                    <Card>
-                      <CardHeader
-                        title='Upload Image'
-                        action={
-                          <Typography color='primary' className='cursor-pointer'>
-                            Add media from URL
-                          </Typography>
-                        }
-                      />
-                      <CardContent>
-                        <div
-                          {...getRootProps()}
-                          className='border-dashed border-2 border-gray-300 p-8 rounded-md text-center hover:bg-gray-50 transition'
-                        >
-                          <input {...getInputProps()} />
-                          <Avatar sx={{ width: 48, height: 48, mx: 'auto', mb: 2, bgcolor: 'grey.100' }} variant='rounded'>
-                            <i className='tabler tabler-upload' />
-                          </Avatar>
-                          <Typography variant='h6'>Drag and drop your image here</Typography>
-                          <Typography variant='body2' color='text.secondary'>
-                            or
-                          </Typography>
-                          <Button variant='outlined' size='small' className='mt-2'>
-                            Browse File
-                          </Button>
-                        </div>
-                        {value && (
-                          <List className='mt-4'>
-                            <ListItem disablePadding>{value.name} - {value.size} bytes</ListItem>
-                          </List>
-                        )}
-                        {errors.image && <Typography className='text-red-500 text-sm mt-2'>{errors.image.message}</Typography>}
-                      </CardContent>
-                    </Card>
-                  )
-                }}
-              />
             </Grid>
 
-
-            {/* Content Editor */}
-            <Grid item xs={12}>
+            {/* Content */}
+            <Grid size={{ xs: 12 }}>
               <Typography className='mb-1'>
                 Content / Description <span className='text-red-600'>*</span>
               </Typography>
@@ -307,8 +298,8 @@ const AddBlog = () => {
               </Card>
             </Grid>
 
-            {/* Author Name */}
-            <Grid item xs={12}>
+            {/* Author */}
+            <Grid size={{ xs: 12 }}>
               <Controller
                 name='author'
                 control={control}
@@ -327,12 +318,11 @@ const AddBlog = () => {
             </Grid>
 
             {/* Product Keywords */}
-            <Grid item xs={12}>
+            <Grid size={{ xs: 12 }}>
               <Autocomplete
                 multiple
                 freeSolo
                 disableCloseOnSelect
-                rules={{ required: 'Category is required' }}// first
                 options={[]}
                 value={productKeywords}
                 onChange={(event, newValue) => {
@@ -348,68 +338,66 @@ const AddBlog = () => {
                   }
                 }}
                 renderInput={params => (
-                  <CustomTextField {...params} fullWidth label='Product Keywords' placeholder='Fashion, Trending' error={!!errors.author}
-                    helperText={errors.author?.message} /> //second
-
+                  <CustomTextField
+                    {...params}
+                    fullWidth
+                    label='Product Keywords'
+                    placeholder='Fashion, Trending'
+                  />
                 )}
               />
             </Grid>
 
-            {/* Tags */}
-            <Grid item xs={6}>
+
+
+            {/* Status */}
+            <Grid size={{ xs: 12 }}>
               <Controller
-                name='tag'
+                name='status'
                 control={control}
-                rules={{ required: 'Tag is required' }}
+                rules={{ required: 'Status is required' }}
                 render={({ field }) => (
-                  <>
-                    <label className='block text-sm font-medium mb-1'>Tags</label>
-                    <select
-                      {...field}
-                      className='w-full border border-gray-300 bg-[#bfcbf5] rounded px-3 py-2 focus:outline-none text-sm'
-                    >
-                      <option value=''>Choose One</option>
-                      <option value='ge'>General</option>
-                      <option value='tech'>Technology</option>
-                      <option value='life'>Lifestyle</option>
-                    </select>
-                    {errors.tag && <Typography className='text-red-500 text-sm'>{errors.tag.message}</Typography>}
-                  </>
+                  <TextField
+                    {...field}
+                    select
+                    fullWidth
+                    label='Status'
+                    size='small'
+                    value={field.value || ''}
+                    onChange={field.onChange}
+                    error={!!errors.status}
+                    helperText={errors.status?.message}
+                  >
+                    <MenuItem value='' disabled>Select Status</MenuItem>
+                    <MenuItem value='ACTIVE'>Active</MenuItem>
+                    <MenuItem value='INACTIVE'>Inactive</MenuItem>
+                  </TextField>
                 )}
               />
             </Grid>
 
-            {/* Submit */}
-            <Grid item xs={12} className='flex justify-between gap-4 mt-6'>
-              <div>
-                <p>Employee Id/Name</p>
-              </div>
-              <div className='flex gap-5'>
-                <Button
-                  type='submit'
-                  className='h-[38px] px-6 rounded bg-[#a88935] text-white text-sm cursor-pointer font-medium hover:bg-[#e60000]'
-                >
+
+            {/* Submit Buttons */}
+            <Grid2 size={{ xs: 12, ml: 6, mt: 6 }}>
+              <Box display="flex" gap={2} mb={3} mt={12} ml={180}>
+                <Button type="submit" variant="contained" sx={{ color: 'white' }}>
                   Save
                 </Button>
-
-                <Button
-                  type='button'
-                  className='h-[38px] px-4 rounded border border-gray-400 text-sm cursor-pointer text-black'
-                >
+                <Button variant="outlined" onClick={() => reset()}>
                   Cancel
                 </Button>
-              </div>
-            </Grid>
+              </Box>
+            </Grid2>
           </Grid>
         </CardContent>
       </Card>
 
-      {/* SEO Section */}
+      {/* SEO Panel */}
       <Card className='w-[44%]'>
         <CardHeader title='SEO Setting' />
         <CardContent>
           <Grid container spacing={6}>
-            <Grid item xs={12}>
+            <Grid size={{ xs: 12 }}>
               <Controller
                 name='metaTitle'
                 control={control}
@@ -427,12 +415,11 @@ const AddBlog = () => {
               />
             </Grid>
 
-            <Grid item xs={12}>
+            <Grid2 size={{ xs: 12, ml: 6, mt: 6 }} width={500}>
               <Autocomplete
                 multiple
                 freeSolo
                 disableCloseOnSelect
-                rules={{ required: 'Category is required' }}// first
                 options={[]}
                 value={seoKeywords}
                 onChange={(event, newValue) => {
@@ -442,20 +429,25 @@ const AddBlog = () => {
                       .split(',')
                       .map(i => i.trim())
                       .filter(Boolean)
-                    setseoKeywords([...new Set([...newValue.slice(0, -1), ...split])])
+                    setSeoKeywords([...new Set([...newValue.slice(0, -1), ...split])])
                   } else {
-                    setseoKeywords(newValue)
+                    setSeoKeywords(newValue)
                   }
                 }}
                 renderInput={params => (
-                  <CustomTextField {...params} fullWidth label='SEO Keywords' placeholder='Fashion, Trending' error={!!errors.author}
-                    helperText={errors.author?.message} /> //second
-
+                  <CustomTextField
+                    {...params}
+                    fullWidth
+                    label='SEO Keywords'
+                    placeholder='Fashion, Trending'
+                  />
                 )}
               />
-            </Grid>
+            </Grid2>
 
-            <Grid item xs={12}>
+
+            {/* Grid2 xs={6} ml={6} mt={6} */}
+            <Grid2 size={{ xs: 12, ml: 6, mt: 6 }} width={500}>
               <Controller
                 name='metaDescription'
                 control={control}
@@ -472,7 +464,7 @@ const AddBlog = () => {
                   />
                 )}
               />
-            </Grid>
+            </Grid2>
           </Grid>
         </CardContent>
       </Card>

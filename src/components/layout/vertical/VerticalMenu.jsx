@@ -138,12 +138,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
         {/* Start Blog Page */}
         <SubMenu label='Blog' icon={<i className='tabler-notes' />}>
-          <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/add-blog`}>
+          {/* <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/add-blog`}>
             {'Add Blog'}
-          </MenuItem>
-          <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/blog-list`}>
-            {'Blog List'}
-          </MenuItem>
+          </MenuItem> */}
           <SubMenu label='Master'>
             <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/category`}>
               {'Category'}
@@ -153,6 +150,10 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {'Tag'}
             </MenuItem>
           </SubMenu>
+          <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/blog-list`}>
+            {'Blog List'}
+          </MenuItem>
+
         </SubMenu>
 
         {/* End Blog Page */}
@@ -218,6 +219,24 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           <MenuItem href={`/${locale}/apps/bug/category`}>Bug Category</MenuItem>
         </SubMenu>
         {/* bug menu end */}
+        {/* follow up start */}
+        <SubMenu label={'Follow Up'} icon={<i className='tabler-user-check' />}>
+          <MenuItem href={`/${locale}/apps/followup/master`}>Master</MenuItem>
+          <MenuItem href={`/${locale}/apps/followup/all-meetings`}>All Meeting</MenuItem>
+          <MenuItem href={`/${locale}/apps/followup/all-calls`}>All Calls</MenuItem>
+          <MenuItem href={`/${locale}/apps/followup/scheduled-meetings`}>Scheduled Meeting</MenuItem>
+          <MenuItem href={`/${locale}/apps/followup/scheduled-calls`}>Scheduled Calls</MenuItem>
+          <MenuItem href={`/${locale}/apps/followup/meeting-report`}>Meeting Report</MenuItem>
+          <MenuItem href={`/${locale}/apps/followup/call-report`}>Call Report</MenuItem>
+        </SubMenu >
+        {/* follow up end */}
+
+        {/* employee start */}
+        <SubMenu label={'Employee'} icon={<i className='tabler-user-check' />}>
+          <MenuItem href={`/${locale}/apps/employee/master`}>Master</MenuItem>
+          <MenuItem href={`/${locale}/apps/employee/all-employees`}>All Employees</MenuItem>
+        </SubMenu>
+        {/* employee end */}
         <MenuItem
           href={`/${locale}/apps/todo`}
           icon={<i className='tabler-checklist' />}
@@ -252,16 +271,26 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           {dictionary['navigation'].kanban}
         </MenuItem>
 
+
+
+
         <SubMenu label={'User'} icon={<i className='tabler-users' />}>
           <MenuItem href={`/${locale}/apps/coustomers/createUser`}>{'Create User'}</MenuItem>
           <MenuItem href={`/${locale}/apps/coustomers/alluser`}>{'All User'}</MenuItem>
-          {/* <MenuItem href={`/${locale}/apps/coustomers/userdetail`}>{'User Detail'}</MenuItem> */}
           <SubMenu label={'Masters'}>
             <MenuItem href={`/${locale}/apps/coustomers/Master/userInterests`}>{'Interest'}</MenuItem>
             <MenuItem href={`/${locale}/apps/coustomers/Master/userGender`}>{'Gender'}</MenuItem>
             <MenuItem href={`/${locale}/apps/coustomers/Master/occupation`}>{'Occupation'}</MenuItem>
             <MenuItem href={`/${locale}/apps/coustomers/Master/marritalStatus`}>{'Marrital Status'}</MenuItem>
           </SubMenu>
+        </SubMenu>
+
+
+        <SubMenu label={'Keywords'} icon ={<i className='tabler-tags' />}>
+          <MenuItem href={`/${locale}/apps/keywords/manage-keyword`}>{'Manage Keyword'}</MenuItem>
+          <MenuItem href={`/${locale}/apps/keywords/import-keyword`}>{'Import Keyword'}</MenuItem>
+          <MenuItem href={`/${locale}/apps/keywords/keyword-report`}>{'Report'}</MenuItem>
+          <Menu href={`/${locale}/apps/keywords/import-singleKeyword`}></Menu>
         </SubMenu>
 
 
@@ -559,6 +588,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           menuSectionStyles={menuSectionStyles(verticalNavOptions, theme)}
         >
           <GenerateVerticalMenu menuData={menuData(dictionary)} />
+      </Menu>
           */}
        {/* </Menu> */}
      </ScrollWrapper >

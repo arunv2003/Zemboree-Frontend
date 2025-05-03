@@ -17,13 +17,16 @@ const AddContent = ({ handleClose, handleAddBug, activeCategories }) => {
     bugTitle: '',
     bugDescription: '',
     status: 'ACTIVE',
-    updatedBy: '',
     bugCategory: '',
     screenShot: ''
   })
+  console.log('bugData', bugData);
+  
   const [screenshotFile, setScreenshotFile] = useState(null)
 
   const handleChange = (field, value) => {
+    console.log('field', field, 'value', value);
+    
     setBugData(prev => ({ ...prev, [field]: value }))
   }
 
@@ -57,8 +60,8 @@ const AddContent = ({ handleClose, handleAddBug, activeCategories }) => {
           onChange={e => handleChange('bugCategory', e.target.value)}
         >
           {activeCategories.map((category, index) => (
-            <MenuItem key={index} value={category}>
-              {category}
+            <MenuItem key={index} value={category.id}>
+              {category.name}
             </MenuItem>
           ))}
         </CustomTextField>
@@ -102,11 +105,25 @@ const AddContent = ({ handleClose, handleAddBug, activeCategories }) => {
 }
 
 const EditContent = ({ handleClose, handleUpdate, data, activeCategories }) => {
-  const [editData, setEditData] = useState(data || {})
+  const [editData, setEditData] = useState({
+    title: '',
+    description: '',
+    status: 'ACTIVE',
+    image: '',
+    category: '', // will hold the category ID (_id)
+  })
   const [screenshotFile, setScreenshotFile] = useState(null)
 
   useEffect(() => {
-    setEditData(data)
+    if (data) {
+      setEditData({
+        title: data.title || '',
+        description: data.description || '',
+        status: data.status || 'ACTIVE',
+        image: data.image || '',
+        category: data.category?._id || '', // store just the _id
+      })
+    }
   }, [data])
 
   const handleChange = (field, value) => {
@@ -118,42 +135,47 @@ const EditContent = ({ handleClose, handleUpdate, data, activeCategories }) => {
     if (file) {
       setScreenshotFile(file)
       const objectURL = URL.createObjectURL(file)
-      handleChange('screenShot', objectURL)
+      handleChange('image', objectURL)
     }
   }
 
   const handleSubmit = () => {
-    handleUpdate(editData)
+    handleUpdate({
+      ...data,
+      ...editData,
+      category: editData.category, 
+      image: editData.image
+    })
   }
 
   return (
     <>
-      <DialogContent dividers className='overflow-auto  flex flex-col gap-4'>
+      <DialogContent dividers className='overflow-auto flex flex-col gap-4'>
         <CustomTextField
           fullWidth
           label='Bug Title'
-          value={editData.title || ''}
+          value={editData.title}
           onChange={e => handleChange('title', e.target.value)}
         />
         <CustomTextField
           fullWidth
           select
-          label='category'
+          label='Category'
           value={editData.category}
           onChange={e => handleChange('category', e.target.value)}
         >
           {activeCategories.map((category, index) => (
-            <MenuItem key={index} value={category}>
-              {category}
+            <MenuItem key={index} value={category.id}>
+              {category.name}
             </MenuItem>
           ))}
         </CustomTextField>
         <CustomTextField
           fullWidth
           label='Bug Description'
-          value={editData.description || ''}
-          multiline 
-          rows={4} 
+          value={editData.description}
+          multiline
+          rows={4}
           onChange={e => handleChange('description', e.target.value)}
         />
         <div>
@@ -167,7 +189,7 @@ const EditContent = ({ handleClose, handleUpdate, data, activeCategories }) => {
           fullWidth
           select
           label='Status'
-          value={editData.status || 'ACTIVE'}
+          value={editData.status}
           onChange={e => handleChange('status', e.target.value)}
         >
           <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
@@ -195,7 +217,7 @@ const AddBugModal = ({ open, setOpen, data, handleUpdate, handleAddBug }) => {
       const response = await BugService.getAllBugCategories()
       const activeCategories = response.data
         .filter(category => category.status === 'ACTIVE')
-        .map(category => category.name)
+        .map(category => ({ id: category._id, name: category.name }))
       setCategoryList(activeCategories)
     } catch (error) {
       console.log('Error fetching category list:', error)

@@ -15,7 +15,8 @@ import {
   FormControl,
   InputLabel,
   Select,
-  MenuItem
+  MenuItem,
+  Tooltip
 } from '@mui/material'
 
 // Table Imports
@@ -117,14 +118,20 @@ const OccupationTable = ({ getAlloccupation }) => {
       header: 'Action',
       cell: ({ row }) => (
         <div className='flex items-center gap-6'>
-          <i
-            className='tabler-edit text-blue-600 text-2xl cursor-pointer'
-            onClick={() => handleEdit(row.original)}
-          />
-          <i
-            className='tabler-trash text-red-500 text-2xl cursor-pointer'
-            onClick={() => handleDelete(row.original._id)}
-          />
+
+          <Tooltip title="Edit" placement="top-end">
+            <i
+              className='tabler-edit text-blue-600 text-2xl cursor-pointer'
+              onClick={() => handleEdit(row.original)}
+            />
+          </Tooltip>
+          <Tooltip title="Delete" placement="top-end">
+            <i
+              className='tabler-trash text-red-500 text-2xl cursor-pointer'
+              onClick={() => handleDelete(row.original._id)}
+            />
+          </Tooltip>
+
         </div>
       )
     })
