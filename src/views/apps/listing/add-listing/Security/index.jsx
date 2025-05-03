@@ -7,44 +7,72 @@ import { useState } from 'react'
 import Card from '@mui/material/Card'
 import CardHeader from '@mui/material/CardHeader'
 import CardContent from '@mui/material/CardContent'
-import Grid from '@mui/material/Grid2'
+import Grid from '@mui/material/Grid'
 import InputAdornment from '@mui/material/InputAdornment'
 import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 
-//Component Imports
+// Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 
-const ChangePasswordCard = () => {
-  // States
+// Hook Imports
+import { useAddListingFormContext } from '@/hooks/useAddListingForm'
+
+const ChangePasswordCard = ({ nextHandle }) => {
+  // States for password visibility
   const [isCurrentPasswordShown, setIsCurrentPasswordShown] = useState(false)
   const [isConfirmPasswordShown, setIsConfirmPasswordShown] = useState(false)
   const [isNewPasswordShown, setIsNewPasswordShown] = useState(false)
 
-  const handleClickShowCurrentPassword = () => {
-    setIsCurrentPasswordShown(!isCurrentPasswordShown)
+  // Form context
+  const {
+    passwordData,
+    passwordErrors,
+    handlePasswordChange,
+    validatePassword,
+    submitAllData
+  } = useAddListingFormContext()
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    const isValid = validatePassword()
+    if (!isValid) return
+    console.log(passwordData, "passwordData")
+    try {
+      // First validate all other sections if needed
+      // Then submit all data
+      // await submitAllData()
+      nextHandle() // Proceed to next step or show success message
+    } catch (error) {
+      console.error('Submission failed:', error)
+      // Handle error (show toast, etc.)
+    }
   }
 
   return (
     <Card>
       <CardHeader title='Change Password' />
       <CardContent>
-        <form>
+        <form onSubmit={handleSubmit}>
           <Grid container spacing={6}>
-            <Grid size={{ xs: 12, sm: 6 }}>
+            <Grid item xs={12} sm={6}>
               <CustomTextField
                 fullWidth
                 label='Current Password'
                 type={isCurrentPasswordShown ? 'text' : 'password'}
                 placeholder='············'
+                value={passwordData.currentPassword}
+                onChange={handlePasswordChange('currentPassword')}
+                error={!!passwordErrors.currentPassword}
+                helperText={passwordErrors.currentPassword}
                 slotProps={{
                   input: {
                     endAdornment: (
                       <InputAdornment position='end'>
                         <IconButton
                           edge='end'
-                          onClick={handleClickShowCurrentPassword}
+                          onClick={() => setIsCurrentPasswordShown(!isCurrentPasswordShown)}
                           onMouseDown={e => e.preventDefault()}
                         >
                           <i className={isCurrentPasswordShown ? 'tabler-eye-off' : 'tabler-eye'} />
@@ -56,13 +84,17 @@ const ChangePasswordCard = () => {
               />
             </Grid>
           </Grid>
-          <Grid container className='mbs-0' spacing={6}>
-            <Grid size={{ xs: 12, sm: 6 }}>
+          <Grid container spacing={6} sx={{ mt: 0 }}>
+            <Grid item xs={12} sm={6}>
               <CustomTextField
                 fullWidth
                 label='New Password'
                 type={isNewPasswordShown ? 'text' : 'password'}
                 placeholder='············'
+                value={passwordData.newPassword}
+                onChange={handlePasswordChange('newPassword')}
+                error={!!passwordErrors.newPassword}
+                helperText={passwordErrors.newPassword}
                 slotProps={{
                   input: {
                     endAdornment: (
@@ -80,12 +112,16 @@ const ChangePasswordCard = () => {
                 }}
               />
             </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
+            <Grid item xs={12} sm={6}>
               <CustomTextField
                 fullWidth
                 label='Confirm New Password'
                 type={isConfirmPasswordShown ? 'text' : 'password'}
                 placeholder='············'
+                value={passwordData.confirmPassword}
+                onChange={handlePasswordChange('confirmPassword')}
+                error={!!passwordErrors.confirmPassword}
+                helperText={passwordErrors.confirmPassword}
                 slotProps={{
                   input: {
                     endAdornment: (
@@ -103,7 +139,7 @@ const ChangePasswordCard = () => {
                 }}
               />
             </Grid>
-            <Grid size={{ xs: 12 }} className='flex flex-col gap-4'>
+            <Grid item xs={12} className='flex flex-col gap-4'>
               <Typography variant='h6'>Password Requirements:</Typography>
               <div className='flex flex-col gap-4'>
                 <div className='flex items-center gap-2.5'>
@@ -120,8 +156,10 @@ const ChangePasswordCard = () => {
                 </div>
               </div>
             </Grid>
-            <Grid size={{ xs: 12 }} className='flex gap-4'>
-              <Button variant='contained'>Save Changes</Button>
+            <Grid item xs={12} className='flex gap-4'>
+              <Button variant='contained' type='submit'>
+                Save Changes
+              </Button>
               <Button variant='tonal' type='reset' color='secondary'>
                 Reset
               </Button>

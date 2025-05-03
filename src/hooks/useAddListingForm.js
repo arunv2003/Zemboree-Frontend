@@ -1,5 +1,34 @@
 'use client'
-import React, { createContext, useContext, useState } from 'react'
+import React, { createContext, useContext, useEffect, useState } from 'react'
+import businessNatureService from '@/services/business/businessNature.service'
+import businessStatusService from '@/services/business/businessStatus.service'
+import categoryService from '@/services/category/category.service'
+import employeeNoService from '@/services/business/employeeNo.service'
+import countryService from '@/services/location/country.services'
+import stateService from '@/services/location/state.services'
+import CityService from '@/services/location/city.service'
+import areaService from '@/services/location/area.services'
+import bankService from '@/services/business/bank.service'
+
+// Add these constants at the top of your useAddListingForm.js file
+const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+// Then your existing initTimingFormData
+const initTimingFormData = {
+  bankerName: '',
+  displayHours: true,
+  payments: [],
+  timings: Object.fromEntries(
+    weekDays.map(day => [
+      day,
+      {
+        open: '09:00',
+        close: '17:00',
+        is24Hours: false,
+        isClosed: day === 'Sunday'
+      }
+    ])
+  )
+}
 
 // Initial form data structures
 const initialFormData = {
@@ -46,29 +75,27 @@ const initialFormData = {
     financingAvailable: ''
   },
   bankerName: '',
-  keywords: [
-    {
-      keywordId: '',
-      name: ''
-    }
-  ],
+  weekDays: [],
+  keywords: [],
   googleLocation: {
-    latitude: '',
+    lattitute: '',
     longitude: ''
   },
-  socialMediaLinks: [
-    {
-      platform: '',
-      url: ''
-    }
-  ],
+  socialLinks: [{ platform: 'email', url: '' }],
   businessImages: [
     {
       images: ''
     }
   ],
   logo: '',
-  coverImage: ''
+  coverImage: '',
+  lattitute: '',
+  longitude: '',
+  passwordData: {
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: ''
+  }
 }
 
 const initCompanyFormData = {
@@ -103,6 +130,29 @@ const initLocationFormData = {
   address: ''
 }
 
+const initKeywordsFormData = {
+  keywords: []
+}
+
+const initImageData = {
+  businessImages: [],
+  logo: null,
+  coverImage: null
+}
+
+const initGoogleMapData = {
+  lattitute: '',
+  longitude: ''
+}
+
+const initSocialLinksData = [{ platform: 'email', url: '' }]
+
+const initPasswordData = {
+  currentPassword: '',
+  newPassword: '',
+  confirmPassword: ''
+}
+
 const getInitialErrors = fields => {
   const errors = {}
   for (const key in fields) {
@@ -126,7 +176,146 @@ export const AddListingProvider = ({ onSuccess, children }) => {
   const [locationFormData, setLocationFormData] = useState(initLocationFormData)
   const [locationErrors, setLocationErrors] = useState(getInitialErrors(initLocationFormData))
 
+  const [timingFormData, setTimingFormData] = useState(initTimingFormData)
+  const [timingErrors, setTimingErrors] = useState(getInitialErrors(initTimingFormData))
+
+  const [keywordsFormData, setKeywordsFormData] = useState(initKeywordsFormData)
+  const [keywordsErrors, setKeywordsErrors] = useState(getInitialErrors(initKeywordsFormData))
+
+  const [imageData, setImageData] = useState(initImageData)
+  const [imageErrors, setImageErrors] = useState({})
+
+  const [googleMapData, setGoogleMapData] = useState(initGoogleMapData)
+  const [googleMapErrors, setGoogleMapErrors] = useState(initGoogleMapData)
+
+  const [socialLinksData, setSocialLinksData] = useState(initSocialLinksData)
+  const [socialLinksErrors, setSocialLinksErrors] = useState([])
+
+  const [passwordData, setPasswordData] = useState(initPasswordData)
+  const [passwordErrors, setPasswordErrors] = useState(initPasswordData)
+
+  const [businessNature, setBusinessNature] = useState([])
+  const [legalStatus, setLegalStatus] = useState([])
+  const [employeeNumber, setEmployeeNumber] = useState([])
+  const [category, setCategory] = useState([])
+  const [countries, setCountries] = useState([])
+  const [states, setStates] = useState([])
+  const [cities, setCities] = useState([])
+  const [areas, setAreas] = useState([])
+  const [isStatesLoading, setIsStatesLoading] = useState(false)
+  const [isCitiesLoading, setIsCitiesLoading] = useState(false)
+  const [isAreasLoading, setIsAreasLoading] = useState(false)
+  const [bankerName, setBankerName] = useState([])
+
+  console.log(
+    companyFormData,
+    urlFormData,
+    locationFormData,
+    timingFormData,
+    keywordsFormData,
+    keywordsFormData,
+    imageData,
+    googleMapData,
+    socialLinksData,
+    passwordData,
+    'all data'
+  )
   const [testData, settestData] = useState('test')
+
+  useEffect(() => {
+    getBusinessNature()
+    getLegalStatus()
+    getEmployeeNumber()
+    getBusinessCategory()
+    getCountries()
+    getStates()
+    getCities()
+    getAreas()
+    getBankerName()
+  }, [])
+
+  // Start Getting data From services
+  const getBusinessNature = async () => {
+    const res = await businessNatureService.getBusinessNatures()
+    setBusinessNature(res.data)
+  }
+
+  const getBusinessCategory = async () => {
+    const res = await categoryService.getCategories()
+    setCategory(res.data)
+  }
+
+  const getBusinessSubCategory = async () => {
+    const res = await businessNatureService.getBusinessNatures()
+    setBusinessNature(res.data)
+  }
+
+  const getEmployeeNumber = async () => {
+    const res = await employeeNoService.getEmpoyeeNos()
+    setEmployeeNumber(res.data)
+  }
+
+  const getLegalStatus = async () => {
+    const res = await businessStatusService.getBusinessStatuss()
+    setLegalStatus(res.data)
+  }
+
+  const getCountries = async () => {
+    try {
+      const res = await countryService.getCountries()
+      setCountries(res.data)
+    } catch (error) {
+      console.error('Failed to fetch countries:', error)
+    }
+  }
+
+  const getStates = async countryId => {
+    try {
+      setIsStatesLoading(true)
+      const res = await stateService.getStateById(countryId)
+      setStates(res.data)
+      setCities([]) // Clear cities when country changes
+      setAreas([]) // Clear areas when country changes
+    } catch (error) {
+      console.error('Failed to fetch states:', error)
+    } finally {
+      setIsStatesLoading(false)
+    }
+  }
+
+  const getCities = async stateId => {
+    try {
+      setIsCitiesLoading(true)
+      const res = await CityService.getCityById(stateId)
+      setCities(res.data)
+      setAreas([]) // Clear areas when state changes
+    } catch (error) {
+      console.error('Failed to fetch cities:', error)
+    } finally {
+      setIsCitiesLoading(false)
+    }
+  }
+
+  const getAreas = async cityId => {
+    try {
+      setIsAreasLoading(true)
+      const res = await areaService.getAreas(cityId)
+      setAreas(res.data)
+    } catch (error) {
+      console.error('Failed to fetch areas:', error)
+    } finally {
+      setIsAreasLoading(false)
+    }
+  }
+
+  const getBankerName = async () => {
+    {
+      const res = await bankService.getBanks()
+      setBankerName(res.data)
+    }
+  }
+
+  // End Services Code
 
   const validate = () => {
     const newErrors = getInitialErrors(initialFormData)
@@ -288,6 +477,213 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     return valid
   }
 
+  const validateTiming = () => {
+    const newErrors = {}
+    let valid = true
+
+    if (!timingFormData.bankerName.trim()) {
+      newErrors.bankerName = 'Banker Name is required'
+      valid = false
+    }
+
+    if (timingFormData.displayHours) {
+      // Validate timings if displayHours is true
+      for (const day of weekDays) {
+        const dayTiming = timingFormData.timings[day]
+        if (!dayTiming.isClosed && !dayTiming.is24Hours) {
+          if (!dayTiming.open || !dayTiming.close) {
+            newErrors.timings = 'Please set opening and closing times'
+            valid = false
+            break
+          }
+        }
+      }
+    }
+
+    if (timingFormData.payments.length === 0) {
+      newErrors.payments = 'At least one payment method is required'
+      valid = false
+    }
+
+    setTimingErrors(newErrors)
+    return valid
+  }
+
+  const validateKeywords = () => {
+    const newErrors = getInitialErrors(initKeywordsFormData)
+    let valid = true
+
+    if (!keywordsFormData.keywords || keywordsFormData.keywords.length === 0) {
+      newErrors.keywords = 'Keywords are required'
+      valid = false
+    }
+
+    setKeywordsErrors(newErrors)
+    return valid
+  }
+
+  const validateImages = () => {
+    const { businessImages, logo, coverImage } = imageData
+    let valid = true
+    const errors = {}
+
+    if (!businessImages.length) {
+      errors.businessImages = 'At least one business image is required'
+      valid = false
+    }
+    if (!logo) {
+      errors.logo = 'Logo is required'
+      valid = false
+    }
+    if (!coverImage) {
+      errors.coverImage = 'Cover image is required'
+      valid = false
+    }
+
+    setImageErrors(errors)
+    return valid
+  }
+
+  const validateGoogleMap = () => {
+    const newErrors = getInitialErrors(initGoogleMapData)
+    let valid = true
+
+    if (!googleMapData.lattitute.trim()) {
+      newErrors.lattitute = 'Lattitute is required'
+      valid = false
+    }
+    if (!googleMapData.longitude.trim()) {
+      newErrors.longitude = 'Longitude is required'
+      valid = false
+    }
+    setGoogleMapErrors(newErrors)
+    return valid
+  }
+
+  const handleBusinessImagesChange = e => {
+    if (e.target.files) {
+      setImageData(prev => ({
+        ...prev,
+        businessImages: [...prev.businessImages, ...Array.from(e.target.files)]
+      }))
+    }
+  }
+
+  const handleLogoChange = e => {
+    if (e.target.files && e.target.files[0]) {
+      setImageData(prev => ({
+        ...prev,
+        logo: e.target.files[0]
+      }))
+    }
+  }
+
+  const handleCoverImageChange = e => {
+    if (e.target.files && e.target.files[0]) {
+      setImageData(prev => ({
+        ...prev,
+        coverImage: e.target.files[0]
+      }))
+    }
+  }
+
+  const validatePassword = () => {
+    const newErrors = { ...initPasswordData }
+    let valid = true
+
+    if (!passwordData.currentPassword.trim()) {
+      newErrors.currentPassword = 'Current password is required'
+      valid = false
+    }
+
+    if (!passwordData.newPassword.trim()) {
+      newErrors.newPassword = 'New password is required'
+      valid = false
+    } else if (passwordData.newPassword.length < 8) {
+      newErrors.newPassword = 'Password must be at least 8 characters'
+      valid = false
+    } else if (!/[a-z]/.test(passwordData.newPassword) || !/[A-Z]/.test(passwordData.newPassword)) {
+      newErrors.newPassword = 'Password must contain both lowercase and uppercase letters'
+      valid = false
+    } else if (!/[0-9!@#$%^&*(),.?":{}|<>]/.test(passwordData.newPassword)) {
+      newErrors.newPassword = 'Password must contain at least one number or symbol'
+      valid = false
+    }
+
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
+      newErrors.confirmPassword = 'Passwords do not match'
+      valid = false
+    }
+
+    setPasswordErrors(newErrors)
+    return valid
+  }
+
+  const removeBusinessImage = index => {
+    setImageData(prev => {
+      const updated = [...prev.businessImages]
+      updated.splice(index, 1)
+      return { ...prev, businessImages: updated }
+    })
+  }
+
+  const validateSocialLinks = () => {
+    let valid = true
+    const newErrors = []
+
+    socialLinksData.forEach((link, index) => {
+      newErrors[index] = { url: '' }
+      if (!link.url.trim()) {
+        newErrors[index].url = 'URL is required'
+        valid = false
+      } else if (!isValidUrl(link.url)) {
+        newErrors[index].url = 'Please enter a valid URL'
+        valid = false
+      }
+    })
+
+    setSocialLinksErrors(newErrors)
+    return valid
+  }
+
+  const isValidUrl = url => {
+    try {
+      new URL(url)
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  // Add these handler functions
+  const handleSocialLinkChange = (index, field, value) => {
+    const updated = [...socialLinksData]
+    updated[index][field] = value
+    setSocialLinksData(updated)
+
+    // Clear error if it exists
+    if (socialLinksErrors[index]?.[field]) {
+      const newErrors = [...socialLinksErrors]
+      newErrors[index] = { ...newErrors[index], [field]: '' }
+      setSocialLinksErrors(newErrors)
+    }
+  }
+
+  const addSocialLink = () => {
+    setSocialLinksData([...socialLinksData, { platform: 'email', url: '' }])
+  }
+
+  const removeSocialLink = index => {
+    const updated = [...socialLinksData]
+    updated.splice(index, 1)
+    setSocialLinksData(updated)
+
+    // Also update errors array
+    const newErrors = [...socialLinksErrors]
+    newErrors.splice(index, 1)
+    setSocialLinksErrors(newErrors)
+  }
+
   const resetForm = () => {
     setFormData(initialFormData)
     setErrors(getInitialErrors(initialFormData))
@@ -311,12 +707,84 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     }
   }
 
+  // const handleLocationChange = field => e => {
+  //   const value = e.target.value
+  //   setLocationFormData(prev => ({ ...prev, [field]: value }))
+  //   if (locationErrors[field]) {
+  //     setLocationErrors(prev => ({ ...prev, [field]: '' }))
+  //   }
+  // }
+
   const handleLocationChange = field => e => {
     const value = e.target.value
     setLocationFormData(prev => ({ ...prev, [field]: value }))
+
     if (locationErrors[field]) {
       setLocationErrors(prev => ({ ...prev, [field]: '' }))
     }
+
+    // Fetch dependent data when a location field changes
+    if (field === 'country') {
+      getStates(value) // value should be country ID
+    } else if (field === 'state') {
+      getCities(value) // value should be state ID
+    } else if (field === 'city') {
+      getAreas(value) // value should be city ID
+    }
+  }
+
+  const handleTimingChange = (dayOrField, field, value) => {
+    setTimingFormData(prev => {
+      if (field === null) {
+        return { ...prev, [dayOrField]: value } // top-level field
+      }
+      return {
+        ...prev,
+        timings: {
+          ...prev.timings,
+          [dayOrField]: {
+            ...prev.timings[dayOrField],
+            [field]: value
+          }
+        }
+      }
+    })
+  }
+
+  const handleKeywordsChange = (field, value) => {
+    setKeywordsFormData(prev => ({ ...prev, [field]: value }))
+    if (keywordsErrors[field]) {
+      setKeywordsErrors(prev => ({ ...prev, [field]: '' }))
+    }
+  }
+
+  const handleGoogleMapChange = field => e => {
+    const value = e.target.value
+    setGoogleMapData(prev => ({ ...prev, [field]: value }))
+    if (googleMapErrors[field]) {
+      setGoogleMapErrors(prev => ({ ...prev, [field]: '' }))
+    }
+  }
+
+  const handlePasswordChange = field => e => {
+    const value = e.target.value
+    setPasswordData(prev => ({ ...prev, [field]: value }))
+    if (passwordErrors[field]) {
+      setPasswordErrors(prev => ({ ...prev, [field]: '' }))
+    }
+  }
+
+  // Handler for payment toggles
+  const handlePaymentToggle = method => {
+    setTimingFormData(prev => {
+      const currentPayments = prev.payments || []
+      return {
+        ...prev,
+        payments: currentPayments.includes(method)
+          ? currentPayments.filter(p => p !== method)
+          : [...currentPayments, method]
+      }
+    })
   }
 
   const handleChange = field => e => {
@@ -335,10 +803,17 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     const companyValid = validateCompany()
     const urlValid = validateUrl()
     const locationValid = validateLocation()
-    if (!companyValid || !urlValid || !locationValid) return
+    const timingValid = validateTiming()
+    const keywordValid = validateKeywords()
+    const googleMapValid = validateGoogleMap()
+    if (!companyValid || !urlValid || !locationValid || !timingValid || !keywordValid || !googleMapValid) return
     console.log('Company Data:', companyFormData)
     console.log('url Data:', urlFormData)
     console.log('location Data:', locationValid)
+    console.log('timing Data:', timingFormData)
+    console.log(' keyword:', keywordsFormData)
+    // console.log('image data:', imageData)
+    console.log('google data:', googleMapData)
     nextHandle()
   }
 
@@ -352,14 +827,69 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     companyFormData,
     companyErrors,
     validateCompany,
-    
+
     handleUrlChange,
     urlFormData,
     urlErrors,
     validateUrl,
+
+    handleLocationChange,
+    locationFormData,
+    locationErrors,
+    validateLocation,
+
+    handleTimingChange,
+    timingFormData,
+    timingErrors,
+    validateTiming,
+    handlePaymentToggle,
+
+    handleKeywordsChange,
+    keywordsFormData,
+    keywordsErrors,
+    validateKeywords,
+
+    imageData,
+    imageErrors,
+    handleBusinessImagesChange,
+    handleLogoChange,
+    handleCoverImageChange,
+    removeBusinessImage,
+    validateImages,
+
+    handleGoogleMapChange,
+    googleMapData,
+    googleMapErrors,
+    validateGoogleMap,
+
+    socialLinksData,
+    socialLinksErrors,
+    handleSocialLinkChange,
+    addSocialLink,
+    removeSocialLink,
+    validateSocialLinks,
+
+    passwordData,
+    passwordErrors,
+    handlePasswordChange,
+    validatePassword,
+
+    businessNature,
+    legalStatus,
+    employeeNumber,
+    category,
+    countries,
+    states,
+    cities,
+    areas,
+    isStatesLoading,
+    isCitiesLoading,
+    isAreasLoading,
+    bankerName,
+
     handleSecurityChange,
-    validate, // Expose validation functions
-    testData
+    validate // Expose validation functions
+    // testData
   }
   return <AddListingFormContext.Provider value={value}>{children}</AddListingFormContext.Provider>
 }
@@ -372,167 +902,3 @@ export const useAddListingFormContext = () => {
   }
   return context
 }
-
-// export const useAddListingForm = () => {
-//   const [formData, setFormData] = useState(initialFormData)
-//   const [currentTab, setCurrentTab] = useState('companyDetail')
-//   const [errors, setErrors] = useState({})
-
-//   // Handle change for form fields
-//   const handleChange = (field, value) => {
-//     setFormData(prev => ({
-//       ...prev,
-//       [field]: value
-//     }))
-
-//     // Clear error when field changes
-//     if (errors[field]) {
-//       setErrors(prev => {
-//         const newErrors = { ...prev }
-//         delete newErrors[field]
-//         return newErrors
-//       })
-//     }
-//   }
-
-//   // Handle array fields (like keywords)
-//   const handleArrayChange = (field, value, action = 'add') => {
-//     setFormData(prev => {
-//       const currentArray = prev[field] || []
-//       let newArray
-
-//       if (action === 'add') {
-//         newArray = [...currentArray, value]
-//       } else if (action === 'remove') {
-//         newArray = currentArray.filter(item => item !== value)
-//       } else if (action === 'replace') {
-//         newArray = value
-//       }
-
-//       return {
-//         ...prev,
-//         [field]: newArray
-//       }
-//     })
-//   }
-
-//   // Reset form
-//   const handleReset = () => {
-//     setFormData(initialFormData)
-//     setErrors({})
-//   }
-
-//   // Validate current tab
-//   const validateCurrentTab = () => {
-//     const newErrors = {}
-//     let isValid = true
-
-//     switch (currentTab) {
-//       case 'companyDetail':
-//         if (!formData.companyName.trim()) {
-//           newErrors.companyName = 'Company name is required'
-//           isValid = false
-//         }
-//         if (!formData.establishYear) {
-//           newErrors.establishYear = 'Establishment year is required'
-//           isValid = false
-//         }
-//         if (!formData.email) {
-//           newErrors.email = 'Email is required'
-//           isValid = false
-//         } else if (!/^\S+@\S+\.\S+$/.test(formData.email)) {
-//           newErrors.email = 'Email is invalid'
-//           isValid = false
-//         }
-//         if (!formData.phoneNo) {
-//           newErrors.phoneNo = 'Phone number is required'
-//           isValid = false
-//         }
-//         break
-
-//       case 'locationInfo':
-//         if (!formData.country) {
-//           newErrors.country = 'Country is required'
-//           isValid = false
-//         }
-//         if (!formData.address) {
-//           newErrors.address = 'Address is required'
-//           isValid = false
-//         }
-//         break
-
-//       // Add validation for other tabs as needed
-//     }
-
-//     setErrors(newErrors)
-//     return isValid
-//   }
-
-//   // Handle next tab
-//   const handleNext = () => {
-//     if (validateCurrentTab()) {
-//       const tabOrder = [
-//         'companyDetail',
-//         'personalizedUrl',
-//         'locationInfo',
-//         'timingPayment',
-//         'keywords',
-//         'images',
-//         'googleMap',
-//         'socialLinks',
-//         'security'
-//       ]
-
-//       const currentIndex = tabOrder.indexOf(currentTab)
-//       if (currentIndex < tabOrder.length - 1) {
-//         setCurrentTab(tabOrder[currentIndex + 1])
-//       }
-//     }
-//   }
-
-//   // Handle previous tab
-//   const handlePrevious = () => {
-//     const tabOrder = [
-//       'companyDetail',
-//       'personalizedUrl',
-//       'locationInfo',
-//       'timingPayment',
-//       'keywords',
-//       'images',
-//       'googleMap',
-//       'socialLinks',
-//       'security'
-//     ]
-
-//     const currentIndex = tabOrder.indexOf(currentTab)
-//     if (currentIndex > 0) {
-//       setCurrentTab(tabOrder[currentIndex - 1])
-//     }
-//   }
-
-//   // Final form submission
-//   const handleSubmit = e => {
-//     e.preventDefault()
-
-//     if (validateCurrentTab()) {
-//       // Here you would typically make an API call to submit the data
-//       console.log('Submitting form data:', formData)
-//       // await apiService.submitListing(formData);
-//       return true
-//     }
-//     return false
-//   }
-
-//   return {
-//     formData,
-//     errors,
-//     currentTab,
-//     setCurrentTab,
-//     handleChange,
-//     handleArrayChange,
-//     handleReset,
-//     handleNext,
-//     handlePrevious,
-//     handleSubmit
-//   }
-// }
