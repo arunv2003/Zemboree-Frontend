@@ -21,6 +21,7 @@ import StyledVerticalNavExpandIcon from '@menu/styles/vertical/StyledVerticalNav
 // Style Imports
 import menuItemStyles from '@core/styles/vertical/menuItemStyles'
 import menuSectionStyles from '@core/styles/vertical/menuSectionStyles'
+import { useAuth } from '@/contexts/AuthContext'
 
 const RenderExpandIcon = ({ open, transitionDuration }) => (
   <StyledVerticalNavExpandIcon open={open} transitionDuration={transitionDuration}>
@@ -33,6 +34,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
   const theme = useTheme()
   const verticalNavOptions = useVerticalNav()
   const params = useParams()
+  const {hasPermission} = useAuth()
 
   // Vars
   const { isBreakpointReached, transitionDuration } = verticalNavOptions
@@ -148,7 +150,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {/* employee start */}
         <SubMenu label={'Employee'} icon={<i className='tabler-user-check' />}>
           <MenuItem href={`/${locale}/apps/employee/master`}>Master</MenuItem>
-          <MenuItem href={`/${locale}/apps/employee/all-employees`}>All Employees</MenuItem>
+          {hasPermission('employees:view') && <MenuItem href={`/${locale}/apps/employee/all-employees`}>All Employees</MenuItem>}
         </SubMenu>
         {/* employee end */}
         <MenuItem
@@ -159,6 +161,14 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         >
           {'Todo'}
         </MenuItem>
+        {hasPermission('role:view') &&<MenuItem
+          href={`/${locale}/apps/role`}
+          icon={<i className='tabler-checklist' />}
+          exactMatch={false}
+          activeUrl='/apps/role'
+        >
+          {'Role and Permission'}
+        </MenuItem>}
 
 
         <SubMenu label={'User'} icon={<i className='tabler-users' />}>
@@ -170,13 +180,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             <MenuItem href={`/${locale}/apps/coustomers/Master/occupation`}>{'Occupation'}</MenuItem>
             <MenuItem href={`/${locale}/apps/coustomers/Master/marritalStatus`}>{'Marrital Status'}</MenuItem>
           </SubMenu>
-        </SubMenu>
+        </SubMenu> 
 
-
-  
-
-
-        <SubMenu label={'Keywords'} icon ={<i className='tabler-tags' />}>
+        <SubMenu label={'Keywords'} icon={<i className='tabler-tags' />}>
           <MenuItem href={`/${locale}/apps/keywords/manage-keyword`}>{'Manage Keyword'}</MenuItem>
           <MenuItem href={`/${locale}/apps/keywords/import-keyword`}>{'Import Keyword'}</MenuItem>
           <MenuItem href={`/${locale}/apps/keywords/keyword-report`}>{'Report'}</MenuItem>
