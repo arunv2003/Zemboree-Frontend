@@ -2,6 +2,8 @@
 
 import { Box, Button, IconButton, MenuItem, Select, TextField, Typography, Stack } from '@mui/material'
 import { useAddListingFormContext } from "@/hooks/useAddListingForm"
+import manageBusinessService from '@/services/business/manageBusiness.service'
+import { toast } from 'react-toastify'
 
 const SOCIAL_OPTIONS = [
   { label: 'Email', value: 'email' },
@@ -17,15 +19,54 @@ export default function SocialLinksForm({ nextHandle }) {
     handleSocialLinkChange,
     addSocialLink,
     removeSocialLink,
-    validateSocialLinks
+    validateSocialLinks,
+    allData
   } = useAddListingFormContext()
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
+    console.log(allData, "before");
+
     const isValid = validateSocialLinks()
     if (!isValid) return
-    console.log(socialLinksData, "asdf asdf asdf")
-    nextHandle()
+
+    const formData = new FormData()
+
+    // Append nested objects as JSON strings
+    formData.append('companyFormData', JSON.stringify(allData.companyFormData))
+    formData.append('locationFormData', JSON.stringify(allData.locationFormData))
+    formData.append('urlFormData', JSON.stringify(allData.urlFormData))
+    formData.append('timingFormData', JSON.stringify(allData.timingFormData))
+    formData.append('socialFormData', JSON.stringify(allData.socialLinksData))
+    formData.append('keywords', JSON.stringify(allData.keywordsFormData))
+    formData.append('googleMapData', JSON.stringify(allData.googleMapData))
+    formData.append('businessImages', JSON.stringify(allData.imageData.businessImages)) // optional if needed
+    formData.append('logo', JSON.stringify(allData.imageData.logo)) // optional if needed
+    formData.append('coverImage', JSON.stringify(allData.imageData.coverImage)) // optional if needed
+
+    // Append images if present
+    if (allData.imageData.logo) formData.append('logo', allData.imageData.logo)
+    if (allData.imageData.coverImage) formData.append('coverImage', allData.imageData.coverImage)
+    if (allData.imageData.businessImages && allData.imageData.businessImages.length > 0) {
+      allData.imageData.businessImages.forEach((img, index) => {
+        formData.append('businessImages', img)
+      })
+    }
+    console.log(allData, "after");
+
+
+    try {
+      const res = await manageBusinessService.addBusiness(formData)
+      if (res.statusCode == 201) {
+        toast.success(res.message)
+      } else {
+        toast.error("Something Went Wrong")
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      const errorMessage = error.response?.data?.message || error.message || "Something went wrong";
+      toast.error(errorMessage);
+    }
   }
 
   return (
@@ -75,9 +116,9 @@ export default function SocialLinksForm({ nextHandle }) {
         </Stack>
       ))}
 
-      <Box mt={2}>
+      <Box mt={5}>
         <Button variant='contained' color='primary' onClick={handleSubmit}>
-          Save & Next
+          Create Listing
         </Button>
       </Box>
     </Box>

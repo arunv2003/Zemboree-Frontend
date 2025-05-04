@@ -19,6 +19,7 @@ import CustomTextField from '@core/components/mui/TextField'
 // Hook Imports
 import { useAddListingFormContext } from '@/hooks/useAddListingForm'
 
+
 const ChangePasswordCard = ({ nextHandle }) => {
   // States for password visibility
   const [isCurrentPasswordShown, setIsCurrentPasswordShown] = useState(false)
@@ -31,24 +32,9 @@ const ChangePasswordCard = ({ nextHandle }) => {
     passwordErrors,
     handlePasswordChange,
     validatePassword,
-    submitAllData
-  } = useAddListingFormContext()
+    allData,
 
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    const isValid = validatePassword()
-    if (!isValid) return
-    console.log(passwordData, "passwordData")
-    try {
-      // First validate all other sections if needed
-      // Then submit all data
-      // await submitAllData()
-      nextHandle() // Proceed to next step or show success message
-    } catch (error) {
-      console.error('Submission failed:', error)
-      // Handle error (show toast, etc.)
-    }
-  }
+  } = useAddListingFormContext()
 
   return (
     <Card>
