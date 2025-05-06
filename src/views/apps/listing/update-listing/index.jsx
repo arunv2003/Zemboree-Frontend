@@ -36,17 +36,14 @@ import {
 } from '@tanstack/react-table'
 
 // Component Imports
-import CustomAvatar from '@core/components/mui/Avatar'
-import OptionMenu from '@core/components/option-menu'
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
-
-// Util Imports
-import { getLocalizedUrl } from '@/utils/i18n'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import { Box, CardContent, IconButton, TextField } from '@mui/material'
+import { toast } from 'react-toastify'
+import manageBusinessService from '@/services/business/manageBusiness.service'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -85,13 +82,37 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 const columnHelper = createColumnHelper()
 
 const UpdateListingTable = ({ reviewsData }) => {
-  // States
+
   const router = useRouter()
+  const [phone, setPhone] = useState("");
+  const [business, setBusiness] = useState(null);
+  const [error, setError] = useState("");
   const [status, setStatus] = useState('All')
   const [rowSelection, setRowSelection] = useState({})
-  const [allData, setAllData] = useState(...[reviewsData])
+  const [allData, setAllData] = useState([])
   const [data, setData] = useState(allData)
   const [globalFilter, setGlobalFilter] = useState('')
+
+  const handleSearch = async () => {
+    setError("");
+    setAllData([]);
+    setData([]);
+    if (!phone) {
+      toast.success("Please Enter Phone")
+    }
+
+    try {
+      const res = await manageBusinessService.getBusinessByNumber(phone);
+      if (res?.data) {
+        const businessArray = [res.data];
+        setAllData(businessArray);
+        setData(businessArray); // <-- this is crucial
+      }
+    } catch (error) {
+      const errorMessage = error.response?.data?.message || error.message || "Something went wrong";
+      toast.error(errorMessage);
+    }
+  };
 
   const handleEditListing = id => {
     router.push(`/en/apps/listing/masters/edit-listing/${id}`)
@@ -141,13 +162,13 @@ const UpdateListingTable = ({ reviewsData }) => {
       //     </div>
       //   )
       // }),
-      columnHelper.accessor('parentId', {
-        header: 'Parent Id',
+      columnHelper.accessor('vendorId', {
+        header: 'Vendor Id',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* <CustomAvatar src={row.original.avatar} size={34} />  */}
             <div className='flex flex-col items-start'>
-              <Typography variant='body2'>{'33'}</Typography>
+              <Typography variant='body2'>{row.original.vendorId}</Typography>
             </div>
           </div>
         )
@@ -157,34 +178,28 @@ const UpdateListingTable = ({ reviewsData }) => {
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col items-start'>
-              <Typography variant='body2'>{'Business Name'}</Typography>
+              <Typography variant='body2'>{row.original?.companyInfo?.companyName}</Typography>
             </div>
           </div>
         )
       }),
       columnHelper.accessor('emailStatus', {
-        header: 'Email Status',
+        header: 'Email',
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <Chip
-              label={row.original.status}
-              variant='tonal'
-              color={row.original.status === 'Published' ? 'success' : 'warning'}
-              size='small'
-            />
+          <div className='flex items-center gap-4'>
+            <div className='flex flex-col items-start'>
+              <Typography variant='body2'>{row.original?.contactInfo?.email}</Typography>
+            </div>
           </div>
         )
       }),
-      columnHelper.accessor('mobileStatus', {
-        header: 'Mobile Status',
+      columnHelper.accessor('phoneNo', {
+        header: 'Mobile',
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <Chip
-              label={row.original.status}
-              variant='tonal'
-              color={row.original.status === 'Published' ? 'success' : 'warning'}
-              size='small'
-            />
+          <div className='flex items-center gap-4'>
+            <div className='flex flex-col items-start'>
+              <Typography variant='body2'>{row.original?.contactInfo?.phoneNo}</Typography>
+            </div>
           </div>
         )
       }),
@@ -223,7 +238,7 @@ const UpdateListingTable = ({ reviewsData }) => {
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col items-start'>
-              <Typography variant='body2'>{'Category Name'}</Typography>
+              <Typography variant='body2'>{row.original.companyInfo?.businessCategory?.name} </Typography>
             </div>
           </div>
         )
@@ -233,7 +248,7 @@ const UpdateListingTable = ({ reviewsData }) => {
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col items-start'>
-              <Typography variant='body2'>{'City'}</Typography>
+              <Typography variant='body2'>{row.original.locationInfo?.city?.name}</Typography>
             </div>
           </div>
         )
@@ -247,7 +262,7 @@ const UpdateListingTable = ({ reviewsData }) => {
           return dateA.getTime() - dateB.getTime()
         },
         cell: ({ row }) => {
-          const date = new Date(row.original.date).toLocaleDateString('en-US', {
+          const date = new Date(row.original.createdAt).toLocaleDateString('en-US', {
             month: 'short',
             day: '2-digit',
             year: 'numeric'
@@ -275,7 +290,7 @@ const UpdateListingTable = ({ reviewsData }) => {
           return dateA.getTime() - dateB.getTime()
         },
         cell: ({ row }) => {
-          const date = new Date(row.original.date).toLocaleDateString('en-US', {
+          const date = new Date(row.original.updatedAt).toLocaleDateString('en-US', {
             month: 'short',
             day: '2-digit',
             year: 'numeric'
@@ -319,7 +334,7 @@ const UpdateListingTable = ({ reviewsData }) => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <Button fullWidth variant='contained' color='primary' onClick={() => handleEditListing(row.original.id)}>
+            <Button fullWidth variant='contained' color='primary' onClick={() => handleEditListing(row.original._id)}>
               Manage Listing
             </Button>
             {/* <IconButton onClick={() => handleEditBank(row.original)}>
@@ -363,15 +378,14 @@ const UpdateListingTable = ({ reviewsData }) => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  useEffect(() => {
-    const filteredData = allData?.filter(review => {
-      if (status !== 'All' && review.status !== status) return false
+  // useEffect(() => {
+  //   const filteredData = allData?.filter(review => {
+  //     if (status !== 'All' && review.status !== status) return false
+  //     return true
+  //   })
 
-      return true
-    })
-
-    setData(filteredData)
-  }, [status, allData, setData])
+  //   setData(filteredData)
+  // }, [status, allData, setData])
 
   return (
     <>
@@ -463,10 +477,10 @@ const UpdateListingTable = ({ reviewsData }) => {
           </Typography>
           <Grid container spacing={2} justifyContent='center'>
             <Grid item size={{ xs: 12, md: 3 }}>
-              <CustomTextField fullWidth label='Mobile Number' variant='outlined' defaultValue='9854785478' />
+              <CustomTextField fullWidth label='Mobile Number' value={phone} variant='outlined' onChange={(e) => setPhone(e.target.value)} />
             </Grid>
             <Grid size={{ xs: 12, md: 1 }} display='flex' alignItems='center' className='pt-4'>
-              <Button fullWidth variant='contained' color='primary'>
+              <Button fullWidth variant='contained' color='primary' onClick={handleSearch}>
                 Check
               </Button>
             </Grid>

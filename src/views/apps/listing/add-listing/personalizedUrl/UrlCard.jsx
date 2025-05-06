@@ -62,8 +62,8 @@ const PersonalizedUrlForm = ({ nextHandle }) => {
             name={url}
             value={urlFormData.url}
             onChange={handleUrlChange('url')}
-            error={!!urlErrors.alternateNo}
-            helperText={urlErrors.alternateNo}
+            error={!!urlErrors.url}
+            helperText={urlErrors.url}
           />
           <Button type='submit' variant='contained' color='primary' onClick={handleCheckAvailability}>
             Check Availability

@@ -1,7 +1,6 @@
 'use client'
 
-// React Imports
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -10,69 +9,76 @@ import Button from '@mui/material/Button'
 import Divider from '@mui/material/Divider'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
-import CardHeader from '@mui/material/CardHeader'
 import CardContent from '@mui/material/CardContent'
 import CardActions from '@mui/material/CardActions'
-import InputAdornment from '@mui/material/InputAdornment'
-import IconButton from '@mui/material/IconButton'
 
 // Components Imports
 import CustomTextField from '@core/components/mui/TextField'
 import OtpVerification from './OtpVerification'
+import subCategoryService from '@/services/category/subCategory.service'
 
 import { useAddListingFormContext } from '@/hooks/useAddListingForm'
 
-// Styled Component Imports
-import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
-import { TextField } from '@mui/material'
-
 const FormLayoutsSeparator = ({ nextHandle }) => {
+  const [subCategories, setSubCategories] = useState([])
+  const [isSubCategoriesLoading, setIsSubCategoriesLoading] = useState(false)
 
   const {
     companyFormData,
     companyErrors,
     handleCompanyChange,
     validateCompany,
-    testData
+    businessNature,
+    legalStatus,
+    employeeNumber,
+    category,
+    handleReset
   } = useAddListingFormContext()
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    const isVAlid = validateCompany()
-    if (!isVAlid) return
-    console.log('Security Data:', companyFormData)
+    const isValid = validateCompany()
+    if (!isValid) return
     nextHandle()
   }
 
-  const [email, setEmail] = useState('')
-  const [mobile1, setMobile1] = useState('')
-  const [mobile2, setMobile2] = useState('')
-
-  const handleSendOtp = () => {
-    if (!email.includes('@')) {
-      setError('Please enter a valid email.')
-      return
+  // Load subcategories when businessCategory changes
+  useEffect(() => {
+    if (companyFormData.businessCategory) {
+      fetchSubCategories(companyFormData.businessCategory)
+    } else {
+      setSubCategories([])
     }
+  }, [companyFormData.businessCategory])
 
-    // Replace with API call to send OTP
-    console.log('Sending OTP to:', email)
-    setOtpSent(true)
-    setError('')
+  const fetchSubCategories = async (categoryId) => {
+    try {
+      setIsSubCategoriesLoading(true)
+      const res = await subCategoryService.getByCategoryId(categoryId)
+      console.log(res.data, "sub sub sub sub")
+      // Ensure we always get an array, even if response is empty/null/undefined
+      // const subCategoriesData = Array.isArray(res.data)
+      //   ? res.data
+      //   : []
+
+      setSubCategories(res.data)
+    } catch (error) {
+      console.error('Failed to fetch subcategories:', error)
+      setSubCategories([]) // Fallback to empty array
+    } finally {
+      setIsSubCategoriesLoading(false)
+    }
   }
 
-  const handleVerifyOtp = () => {
-    // Replace with API call to verify OTP
-    if (otp === '123456') {
-      setIsVerified(true)
-      setError('')
-    } else {
-      setError('Invalid OTP. Please try again.')
-    }
+  const handleCategoryChange = (e) => {
+    // Update the form context first
+    handleCompanyChange('businessCategory')(e)
+    // Clear the subcategory when category changes
+    handleCompanyChange('businessSubCategory')({ target: { value: '' } })
   }
 
   return (
     <Card>
-      {/* <CardHeader title='Multi Column with Form Separator' /> */}
       <Divider />
       <form onSubmit={handleSubmit}>
         <CardContent>
@@ -128,11 +134,10 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 error={!!companyErrors.businessNature}
                 helperText={companyErrors.businessNature}
               >
-                <MenuItem value=''>Select Country</MenuItem>
-                <MenuItem value='UK'>UK</MenuItem>
-                <MenuItem value='USA'>USA</MenuItem>
-                <MenuItem value='Australia'>Australia</MenuItem>
-                <MenuItem value='Germany'>Germany</MenuItem>
+                <MenuItem value='' disabled>Select Business Nature</MenuItem>
+                {businessNature && businessNature.map((item) => (
+                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                ))}
               </CustomTextField>
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
@@ -141,15 +146,14 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 fullWidth
                 label='Business Category'
                 value={companyFormData.businessCategory}
-                onChange={handleCompanyChange('businessCategory')}
+                onChange={handleCategoryChange}
                 error={!!companyErrors.businessCategory}
                 helperText={companyErrors.businessCategory}
               >
-                <MenuItem value=''>Select Country</MenuItem>
-                <MenuItem value='UK'>UK</MenuItem>
-                <MenuItem value='USA'>USA</MenuItem>
-                <MenuItem value='Australia'>Australia</MenuItem>
-                <MenuItem value='Germany'>Germany</MenuItem>
+                <MenuItem value='' disabled>Select Business Category</MenuItem>
+                {category && category.map((item) => (
+                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                ))}
               </CustomTextField>
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
@@ -159,14 +163,20 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 label='Business Sub Category'
                 value={companyFormData.businessSubCategory}
                 onChange={handleCompanyChange('businessSubCategory')}
+                disabled={!companyFormData.businessCategory || isSubCategoriesLoading}
                 error={!!companyErrors.businessSubCategory}
                 helperText={companyErrors.businessSubCategory}
               >
-                <MenuItem value=''>Select Country</MenuItem>
-                <MenuItem value='UK'>UK</MenuItem>
-                <MenuItem value='USA'>USA</MenuItem>
-                <MenuItem value='Australia'>Australia</MenuItem>
-                <MenuItem value='Germany'>Germany</MenuItem>
+                <MenuItem value='' disabled>
+                  {isSubCategoriesLoading
+                    ? 'Loading...'
+                    : subCategories.length === 0
+                      ? 'No subcategories available'
+                      : 'Select Sub Category'}
+                </MenuItem>
+                {subCategories.length > 0 && subCategories.map((item) => (
+                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                ))}
               </CustomTextField>
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
@@ -179,11 +189,10 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 error={!!companyErrors.employeeNumber}
                 helperText={companyErrors.employeeNumber}
               >
-                <MenuItem value='' selected>Select Country</MenuItem>
-                <MenuItem value='UK'>UK</MenuItem>
-                <MenuItem value='USA'>USA</MenuItem>
-                <MenuItem value='Australia'>Australia</MenuItem>
-                <MenuItem value='Germany'>Germany</MenuItem>
+                <MenuItem value='' disabled>Select Employee Number</MenuItem>
+                {employeeNumber && employeeNumber.map((item) => (
+                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                ))}
               </CustomTextField>
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
@@ -196,11 +205,10 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 error={!!companyErrors.businessLegal}
                 helperText={companyErrors.businessLegal}
               >
-                <MenuItem value=''>Select Country</MenuItem>
-                <MenuItem value='UK'>UK</MenuItem>
-                <MenuItem value='USA'>USA</MenuItem>
-                <MenuItem value='Australia'>Australia</MenuItem>
-                <MenuItem value='Germany'>Germany</MenuItem>
+                <MenuItem value='' disabled>Select Legal Status</MenuItem>
+                {legalStatus && legalStatus.map((item) => (
+                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                ))}
               </CustomTextField>
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
@@ -315,18 +323,14 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
             type='reset'
             variant='tonal'
             color='secondary'
-            onClick={() => {
-              handleReset()
-            }}
+            onClick={handleReset}
           >
             Reset
           </Button>
         </CardActions>
       </form>
-    </Card >
+    </Card>
   )
 }
-
-
 
 export default FormLayoutsSeparator

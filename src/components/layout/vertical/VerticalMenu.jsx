@@ -273,10 +273,12 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           {dictionary['navigation'].kanban}
         </MenuItem>
 
+
+
+
         <SubMenu label={'User'} icon={<i className='tabler-users' />}>
           <MenuItem href={`/${locale}/apps/coustomers/createUser`}>{'Create User'}</MenuItem>
           <MenuItem href={`/${locale}/apps/coustomers/alluser`}>{'All User'}</MenuItem>
-          {/* <MenuItem href={`/${locale}/apps/coustomers/userdetail`}>{'User Detail'}</MenuItem> */}
           <SubMenu label={'Masters'}>
             <MenuItem href={`/${locale}/apps/coustomers/Master/userInterests`}>{'Interest'}</MenuItem>
             <MenuItem href={`/${locale}/apps/coustomers/Master/userGender`}>{'Gender'}</MenuItem>
@@ -284,6 +286,15 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             <MenuItem href={`/${locale}/apps/coustomers/Master/marritalStatus`}>{'Marrital Status'}</MenuItem>
           </SubMenu>
         </SubMenu>
+
+
+        <SubMenu label={'Keywords'} icon={<i className='tabler-tags' />}>
+          <MenuItem href={`/${locale}/apps/keywords/manage-keyword`}>{'Manage Keyword'}</MenuItem>
+          <MenuItem href={`/${locale}/apps/keywords/import-keyword`}>{'Import Keyword'}</MenuItem>
+          <MenuItem href={`/${locale}/apps/keywords/keyword-report`}>{'Report'}</MenuItem>
+          <Menu href={`/${locale}/apps/keywords/import-singleKeyword`}></Menu>
+        </SubMenu>
+
 
         {/* <SubMenu label={dictionary['navigation'].pages} icon={<i className='tabler-file' />}>
             <MenuItem href={`/${locale}/pages/user-profile`}>{dictionary['navigation'].userProfile}</MenuItem>

@@ -17,7 +17,8 @@ import {
   FormControl,
   InputLabel,
   Select,
-  MenuItem
+  MenuItem,
+  Tooltip
 } from '@mui/material'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 // Table Imports
@@ -47,11 +48,11 @@ const ColumnVisibility = ({ getInterest = [], onSuccess }) => {
 
   const [columnVisibility, setColumnVisibility] = useState({})
   const [editRow, setEditRow] = useState({
-    name:'',
-    status:''
+    name: '',
+    status: ''
   })
- 
- const [open, setOpen] = useState(false)
+
+  const [open, setOpen] = useState(false)
 
   const handleEdit = (row) => {
     setEditRow(row)
@@ -70,9 +71,9 @@ const ColumnVisibility = ({ getInterest = [], onSuccess }) => {
     // setData(prev => prev.filter(row => row.id !== rowId))
   }
 
-  const handleSave = async() => {
-    console.log('editRow',editRow)
-    
+  const handleSave = async () => {
+    console.log('editRow', editRow)
+
     const result = await Interest.updateInterest(editRow)
     console.log(result)
     onSuccess()
@@ -128,14 +129,20 @@ const ColumnVisibility = ({ getInterest = [], onSuccess }) => {
       header: 'Action',
       cell: ({ row }) => (
         <div className='flex items-center gap-4'>
-          <i
-            className='tabler-edit text-blue-600 text-2xl cursor-pointer'
-            onClick={() => handleEdit(row.original)}
-          />
-          <i
-            className='tabler-trash text-red-500 text-2xl cursor-pointer'
-            onClick={() => handleDelete(row.original)}
-          />
+
+          <Tooltip title="Edit" placement="top-end">
+            <i
+              className='tabler-edit text-blue-600 text-2xl cursor-pointer'
+              onClick={() => handleEdit(row.original)}
+            />
+          </Tooltip>
+          <Tooltip title="Delete" placement="top-end">
+            <i
+              className='tabler-trash text-red-500 text-2xl cursor-pointer'
+              onClick={() => handleDelete(row.original)}
+            />
+          </Tooltip>
+
         </div>
       )
     })
