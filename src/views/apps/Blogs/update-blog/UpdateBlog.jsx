@@ -1,8 +1,16 @@
 'use client'
 
 import {
-  Card, CardHeader, CardContent, Divider, Typography,
-  TextField, MenuItem, Autocomplete, Button, Box
+  Card,
+  CardHeader,
+  CardContent,
+  Divider,
+  Typography,
+  TextField,
+  MenuItem,
+  Autocomplete,
+  Button,
+  Box
 } from '@mui/material'
 import Grid from '@mui/material/Grid'
 
@@ -16,7 +24,7 @@ import { Placeholder } from '@tiptap/extension-placeholder'
 import { TextAlign } from '@tiptap/extension-text-align'
 import classnames from 'classnames'
 import { toast } from 'react-toastify'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 
 import CustomIconButton from '@core/components/mui/IconButton'
 import CustomTextField from '@core/components/mui/TextField'
@@ -27,19 +35,48 @@ import '@/libs/styles/tiptapEditor.css'
 import blogService from '@/services/blog/blogservice'
 import blogTagService from '@/services/blog/blogTagService'
 import blogCategoryService from '@/services/blog/blogCategoryservice'
+import { getValue } from '@mui/system'
 
 const EditorToolbar = ({ editor }) => {
   if (!editor) return null
 
   const buttons = [
     { icon: 'tabler-bold', action: () => editor.chain().focus().toggleBold().run(), active: editor.isActive('bold') },
-    { icon: 'tabler-underline', action: () => editor.chain().focus().toggleUnderline().run(), active: editor.isActive('underline') },
-    { icon: 'tabler-italic', action: () => editor.chain().focus().toggleItalic().run(), active: editor.isActive('italic') },
-    { icon: 'tabler-strikethrough', action: () => editor.chain().focus().toggleStrike().run(), active: editor.isActive('strike') },
-    { icon: 'tabler-align-left', action: () => editor.chain().focus().setTextAlign('left').run(), active: editor.isActive({ textAlign: 'left' }) },
-    { icon: 'tabler-align-center', action: () => editor.chain().focus().setTextAlign('center').run(), active: editor.isActive({ textAlign: 'center' }) },
-    { icon: 'tabler-align-right', action: () => editor.chain().focus().setTextAlign('right').run(), active: editor.isActive({ textAlign: 'right' }) },
-    { icon: 'tabler-align-justified', action: () => editor.chain().focus().setTextAlign('justify').run(), active: editor.isActive({ textAlign: 'justify' }) }
+    {
+      icon: 'tabler-underline',
+      action: () => editor.chain().focus().toggleUnderline().run(),
+      active: editor.isActive('underline')
+    },
+    {
+      icon: 'tabler-italic',
+      action: () => editor.chain().focus().toggleItalic().run(),
+      active: editor.isActive('italic')
+    },
+    {
+      icon: 'tabler-strikethrough',
+      action: () => editor.chain().focus().toggleStrike().run(),
+      active: editor.isActive('strike')
+    },
+    {
+      icon: 'tabler-align-left',
+      action: () => editor.chain().focus().setTextAlign('left').run(),
+      active: editor.isActive({ textAlign: 'left' })
+    },
+    {
+      icon: 'tabler-align-center',
+      action: () => editor.chain().focus().setTextAlign('center').run(),
+      active: editor.isActive({ textAlign: 'center' })
+    },
+    {
+      icon: 'tabler-align-right',
+      action: () => editor.chain().focus().setTextAlign('right').run(),
+      active: editor.isActive({ textAlign: 'right' })
+    },
+    {
+      icon: 'tabler-align-justified',
+      action: () => editor.chain().focus().setTextAlign('justify').run(),
+      active: editor.isActive({ textAlign: 'justify' })
+    }
   ]
 
   return (
@@ -61,6 +98,7 @@ const EditorToolbar = ({ editor }) => {
 
 const UpdateBlog = () => {
   const { id } = useParams()
+  const router = useRouter()
 
   const [productKeywords, setProductKeywords] = useState([])
   const [seoKeywords, setSeoKeywords] = useState([])
@@ -68,12 +106,25 @@ const UpdateBlog = () => {
   const [blogTagList, setBlogTagList] = useState([])
   const [blogCategoryList, setBlogCategoryList] = useState([])
 
+  const handleSend = () => {
+    router.push(`/en/apps/blogs/blog-list`)
+  }
   const {
-    control, handleSubmit, reset, formState: { errors }, setValue
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors },
+    setValue,
+    getValues
   } = useForm({
     defaultValues: {
-      title: '', author: '', metaTitle: '', metaDescription: '',
-      Tags: [], category: '', status: ''
+      title: '',
+      author: '',
+      metaTitle: '',
+      metaDescription: '',
+      Tags: [],
+      category: '',
+      status: ''
     }
   })
 
@@ -96,10 +147,8 @@ const UpdateBlog = () => {
           blogTagService.getBlogTag(),
           blogCategoryService.getBlogCategory()
         ])
-        console.log(catRes, "catres catres");
 
         const blog = blogRes.data
-        console.log(blog, "blog data");
 
         setBlogTagList(tagRes.data)
         setBlogCategoryList(catRes.data)
@@ -110,13 +159,14 @@ const UpdateBlog = () => {
         setValue('metaDescription', blog.metaDescription)
         setValue('category', blog.category?._id || '')
         setValue('Tags', blog.tags?.map(tag => tag._id) || [])
+
         setValue('status', blog.status || '')
 
         setFiles(blog.image)
         setProductKeywords(blog.blogKeywords || [])
+
         setSeoKeywords(blog.seoKeywords || [])
         editor?.commands.setContent(blog.description || '')
-
       } catch (error) {
         toast.error('Failed to load blog details')
       }
@@ -135,9 +185,10 @@ const UpdateBlog = () => {
       formData.append('description', editor?.getHTML() || '')
       formData.append('category', data.category)
 
-      if (Array.isArray(data.tags)) {
-        data.tags.forEach(tag => formData.append('tags', tag)) // Append each tag as a separate value
-      }
+      // if (Array.isArray(data.tags)) {
+      //   data.tags.forEach(tag => formData.append('tags', tag)) // Append each tag as a separate value
+      // }
+      formData.append('tags', JSON.stringify(data.Tags))
       formData.append('blogKeywords', JSON.stringify(productKeywords))
       formData.append('seoKeywords', JSON.stringify(seoKeywords))
       formData.append('status', data.status)
@@ -148,6 +199,7 @@ const UpdateBlog = () => {
 
       const res = await blogService.updateBlog(id, formData)
       toast.success(res?.data?.message || 'Blog updated successfully!')
+      handleSend()
     } catch (error) {
       toast.error(error.message || 'Failed to update blog')
     }
@@ -202,7 +254,9 @@ const UpdateBlog = () => {
                     error={!!errors.category}
                     helperText={errors.category?.message}
                   >
-                    <MenuItem value='' disabled>Select Category</MenuItem>
+                    <MenuItem value='' disabled>
+                      Select Category
+                    </MenuItem>
                     {blogCategoryList.map(cat => (
                       <MenuItem key={cat._id} value={cat._id}>
                         {cat.name}
@@ -212,7 +266,6 @@ const UpdateBlog = () => {
                 )}
               />
             </Grid>
-
 
             {/* Tags */}
             <Grid item xs={12}>
@@ -235,9 +288,13 @@ const UpdateBlog = () => {
                     error={!!errors.Tags}
                     helperText={errors.Tags?.message}
                   >
-                    <MenuItem value='' disabled>Select Tags</MenuItem>
+                    <MenuItem value='' disabled>
+                      Select Tags
+                    </MenuItem>
                     {blogTagList.map(tag => (
-                      <MenuItem key={tag._id} value={tag._id}>{tag.name}</MenuItem>
+                      <MenuItem key={tag._id} value={tag._id}>
+                        {tag.name}
+                      </MenuItem>
                     ))}
                   </TextField>
                 )}
@@ -246,17 +303,21 @@ const UpdateBlog = () => {
 
             {/* Image Upload */}
             <Grid item xs={12}>
-              <Typography className='mb-1'>Image Upload <span className='text-red-600'>*</span></Typography>
+              <Typography className='mb-1'>
+                Image Upload <span className='text-red-600'>*</span>
+              </Typography>
               <Card className='p-0 border shadow-none'>
                 {/* <Image src={`http://localhost:8000/${files}`} width={50} height={50} /> */}
-                <img src={`http://localhost:8000/${files}`} alt="" />
+                <img className='mt-4 ml-44 rounded-md h-40' src={`http://localhost:8000/${files}`} alt='' />
                 <ImageFile onFileChange={setFiles} />
               </Card>
             </Grid>
 
             {/* Blog Content */}
             <Grid item xs={12}>
-              <Typography className='mb-1'>Content / Description <span className='text-red-600'>*</span></Typography>
+              <Typography className='mb-1'>
+                Content / Description <span className='text-red-600'>*</span>
+              </Typography>
               <Card className='p-0 border shadow-none'>
                 <CardContent className='p-0'>
                   <EditorToolbar editor={editor} />
@@ -296,7 +357,10 @@ const UpdateBlog = () => {
                 onChange={(event, newValue) => {
                   const last = newValue[newValue.length - 1]
                   if (typeof last === 'string' && last.includes(',')) {
-                    const split = last.split(',').map(i => i.trim()).filter(Boolean)
+                    const split = last
+                      .split(',')
+                      .map(i => i.trim())
+                      .filter(Boolean)
                     setProductKeywords([...new Set([...newValue.slice(0, -1), ...split])])
                   } else {
                     setProductKeywords(newValue)
@@ -321,11 +385,8 @@ const UpdateBlog = () => {
                     fullWidth
                     label='Status'
                     size='small'
-                    error={!!errors.status}
-                    helperText={errors.status?.message}
                   >
-                    <MenuItem value='' disabled>Select Status</MenuItem>
-                    <MenuItem value='ACTIVE'>Active</MenuItem>
+                    <MenuItem value='PENDING'>Pending</MenuItem>
                     <MenuItem value='INACTIVE'>Inactive</MenuItem>
                   </TextField>
                 )}
@@ -335,8 +396,10 @@ const UpdateBlog = () => {
             {/* Submit Buttons */}
             <Grid xs={12}>
               <Box display='flex' gap={2} justifyContent='end' mt={4}>
-                <Button type='submit' variant='contained' sx={{ color: 'white' }}>Save</Button>
-                <Button variant='outlined' onClick={() => reset()}>Cancel</Button>
+                <Button type='submit' variant='contained' sx={{ color: 'white' }}>
+                  Save
+                </Button>
+
               </Box>
             </Grid>
           </Grid>
@@ -377,7 +440,10 @@ const UpdateBlog = () => {
                 onChange={(event, newValue) => {
                   const last = newValue[newValue.length - 1]
                   if (typeof last === 'string' && last.includes(',')) {
-                    const split = last.split(',').map(i => i.trim()).filter(Boolean)
+                    const split = last
+                      .split(',')
+                      .map(i => i.trim())
+                      .filter(Boolean)
                     setSeoKeywords([...new Set([...newValue.slice(0, -1), ...split])])
                   } else {
                     setSeoKeywords(newValue)

@@ -142,18 +142,20 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             {'Add Blog'}
           </MenuItem> */}
           <SubMenu label='Master'>
-            <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/category`}>
+            <MenuItem href={`/${locale}/apps/blogs/category`}>
               {'Category'}
             </MenuItem>
 
-            <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/masters`}>
+            <MenuItem href={`/${locale}/apps/blogs/masters`}>
               {'Tag'}
             </MenuItem>
           </SubMenu>
-          <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/blog-list`}>
+
+          <MenuItem href={`/${locale}/apps/blogs/blog-list`}>
             {'Blog List'}
           </MenuItem>
-
+          <MenuItem href={`/${locale}/apps/blogs/approve-blogs`}>{"Approve"}</MenuItem>
+          {/* <Menu href={`/${locale}/apps/blogs/update-approvel`}></Menu> */}
         </SubMenu>
 
         {/* End Blog Page */}
@@ -228,7 +230,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           <MenuItem href={`/${locale}/apps/followup/scheduled-calls`}>Scheduled Calls</MenuItem>
           <MenuItem href={`/${locale}/apps/followup/meeting-report`}>Meeting Report</MenuItem>
           <MenuItem href={`/${locale}/apps/followup/call-report`}>Call Report</MenuItem>
-        </SubMenu >
+        </SubMenu>
         {/* follow up end */}
 
         {/* employee start */}
@@ -282,7 +284,6 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             <MenuItem href={`/${locale}/apps/coustomers/Master/marritalStatus`}>{'Marrital Status'}</MenuItem>
           </SubMenu>
         </SubMenu>
-
 
         {/* <SubMenu label={dictionary['navigation'].pages} icon={<i className='tabler-file' />}>
             <MenuItem href={`/${locale}/pages/user-profile`}>{dictionary['navigation'].userProfile}</MenuItem>
@@ -580,8 +581,8 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           <GenerateVerticalMenu menuData={menuData(dictionary)} />
       </Menu>
           */}
-       {/* </Menu> */}
-     </ScrollWrapper >
+      {/* </Menu> */}
+    </ScrollWrapper>
   )
 }
 
