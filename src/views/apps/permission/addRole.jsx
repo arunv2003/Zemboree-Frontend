@@ -127,7 +127,12 @@ export default function AddRolePage({ setviewAddRole }) {
               <TableRow>
                 <TableCell><strong>Main Module</strong></TableCell>
                 <TableCell><strong>Sub Module</strong></TableCell>
-                <TableCell><strong>Permissions</strong></TableCell>
+                {/* <TableCell><strong>Permissions</strong></TableCell> */}
+                {/* {PERMISSIONS.map(perm => (
+                  <TableCell sx={{ textTransform: 'capitalize' }} key={perm}><strong>{perm}</strong></TableCell>
+                ))} */}
+                <TableCell colSpan={PERMISSIONS.length} align="center"><strong>Permissions</strong></TableCell>
+
               </TableRow>
             </TableHead>
 
@@ -140,7 +145,6 @@ export default function AddRolePage({ setviewAddRole }) {
                   const key = isNested ? `${module.name}_${sub.name}` : module.name
                   return (
                     <TableRow key={`${key}-${index}`}>
-                      {/* Main Module cell with rowspan if nested */}
                       {index === 0 && (
                         <TableCell
                           rowSpan={submodules.length}
@@ -149,28 +153,29 @@ export default function AddRolePage({ setviewAddRole }) {
                           {module.name}
                         </TableCell>
                       )}
-                      {/* Sub Module */}
                       <TableCell sx={{ textTransform: 'capitalize' }}>
                         {sub.name || '—'}
                       </TableCell>
-                      {/* Permissions with names and checkboxes */}
-                      <TableCell>
-                        {sub.permissions.map((perm) => (
-                          <label key={perm} style={{ marginRight: '12px', display: 'inline-flex', alignItems: 'center' }}>
-                            <Checkbox
-                              size="small"
-                              checked={permissions[key]?.[perm] || false}
-                              onChange={() => handleCheckboxChange(key, perm)}
-                            />
-                            <span style={{ textTransform: 'capitalize', fontSize: '14px' }}>{perm}</span>
-                          </label>
-                        ))}
-                      </TableCell>
+                      {PERMISSIONS.map((perm) => (
+                        <TableCell key={perm}>
+                          {sub.permissions.includes(perm) ? (
+                            <>
+                              <Checkbox
+                                size="small"
+                                checked={permissions[key]?.[perm] || false}
+                                onChange={() => handleCheckboxChange(key, perm)}
+                              />
+                              <span style={{ textTransform: 'capitalize', fontSize: '14px' }}>{perm || '—'}</span>
+                            </>
+                          ) : null}
+                        </TableCell>
+                      ))}
                     </TableRow>
                   )
                 })
               })}
             </TableBody>
+
           </Table>
         </TableContainer>
 

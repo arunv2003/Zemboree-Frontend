@@ -25,10 +25,12 @@ import GenderUser from '@/services/customers/gender'
 // Components
 import CustomTextField from '@core/components/mui/TextField'
 import ColumnVisibility from '@/components/coustomer/UserMaster/GenderTable'
+import { useAuth } from '@/contexts/AuthContext'
 
 const GenderForm = () => {
   const [loading, setLoading] = useState(false)
   const [openGendertModal, setOpenGendertModal] = useState(false)
+  const {hasPermission} = useAuth();
 
   // Local form state
   const [userData, setUserData] = useState({
@@ -96,13 +98,13 @@ const GenderForm = () => {
       <CardContent>
         <Grid xs={12} className='flex items-center justify-between'>
           <CardHeader title='Gender List' />
-          <Button
+          {hasPermission("user_user_master:add") && <Button
             variant='outlined'
             className='bg-[#7367F0] text-white'
             onClick={() => setOpenGendertModal(true)}
           >
             Add Gender
-          </Button>
+          </Button>}
         </Grid>
       </CardContent>
 

@@ -8,7 +8,7 @@ import { useState } from 'react'
 const PermissionManagement = () => {
   const [viewAddRole, setviewAddRole] = useState(false)
   return (
-    <ProtectedRoute permission="employees:view">
+    <ProtectedRoute permission="role:view">
       <div>{viewAddRole ? <AddRole setviewAddRole={setviewAddRole} /> : <PermissionView setviewAddRole={setviewAddRole} />}</div>
     </ProtectedRoute>
   )

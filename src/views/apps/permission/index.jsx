@@ -39,6 +39,7 @@ import BranchService from '@/services/employee/Master/BranchService'
 import EmployeeMasterModal from '@/components/dialogs/employee-master'
 import RoleService from '@/services/role/roleService'
 import { useRouter } from 'next/navigation'
+import { useAuth } from '@/contexts/AuthContext'
 
 
 // Vars
@@ -87,6 +88,7 @@ const PermissionView = ({ setviewAddRole }) => {
     const [editValue, setEditValue] = useState('')
     const [data, setData] = useState([])
     const route = useRouter()
+    const {isLoading} = useAuth()
 
     const handleUpdate = async data => {
         setLoading(true)
@@ -211,7 +213,7 @@ const PermissionView = ({ setviewAddRole }) => {
                 </div>
             </div>
             <Grid className='w-full' item xs={12}>
-                {loading ? (
+                {loading || isLoading ? (
                     <div className='flex justify-center items-center h-full'>
                         <Typography variant='h6'>Loading...</Typography>
                     </div>

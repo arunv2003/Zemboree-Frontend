@@ -19,7 +19,7 @@ import {
 } from '@mui/material'
 import RoleService from '@/services/role/roleService'
 import { useRouter } from 'next/navigation'
-import { MODULES } from './permissionData'
+import { MODULES, PERMISSIONS } from './permissionData'
 import { toast } from 'react-toastify'
 
 export default function EditRole({ id }) {
@@ -97,7 +97,7 @@ export default function EditRole({ id }) {
 
     console.log('Edited Payload:', payload)
 
-    const res = await RoleService.update(id, payload) 
+    const res = await RoleService.update(id, payload)
 
   }
 
@@ -135,7 +135,12 @@ export default function EditRole({ id }) {
               <TableRow>
                 <TableCell><strong>Main Module</strong></TableCell>
                 <TableCell><strong>Sub Module</strong></TableCell>
-                <TableCell><strong>Permissions</strong></TableCell>
+                {/* <TableCell><strong>Permissions</strong></TableCell> */}
+                {/* {PERMISSIONS.map(perm => (
+                  <TableCell sx={{ textTransform: 'capitalize' }} key={perm}><strong>{perm}</strong></TableCell>
+                ))} */}
+                <TableCell colSpan={PERMISSIONS.length} align="center"><strong>Permissions</strong></TableCell>
+
               </TableRow>
             </TableHead>
             <TableBody>
@@ -147,33 +152,32 @@ export default function EditRole({ id }) {
                   const key = isNested ? `${module.name}_${sub.name}` : module.name
                   return (
                     <TableRow key={`${key}-${index}`}>
-                      {index === 0 && (
-                        <TableCell
-                          rowSpan={submodules.length}
-                          sx={{ verticalAlign: 'top', textTransform: 'capitalize' }}
-                        >
-                          {module.name}
-                        </TableCell>
-                      )}
-                      <TableCell sx={{ textTransform: 'capitalize' }}>
-                        {sub.name || '—'}
+                    {index === 0 && (
+                      <TableCell
+                        rowSpan={submodules.length}
+                        sx={{ verticalAlign: 'top', textTransform: 'capitalize' }}
+                      >
+                        {module.name}
                       </TableCell>
-                      <TableCell>
-                        {sub.permissions.map((perm) => (
-                          <label
-                            key={perm}
-                            style={{ marginRight: '12px', display: 'inline-flex', alignItems: 'center' }}
-                          >
+                    )}
+                    <TableCell sx={{ textTransform: 'capitalize' }}>
+                      {sub.name || '—'}
+                    </TableCell>
+                    {PERMISSIONS.map((perm) => (
+                      <TableCell key={perm}>
+                        {sub.permissions.includes(perm) ? (
+                          <>
                             <Checkbox
                               size="small"
                               checked={permissions[key]?.[perm] || false}
                               onChange={() => handleCheckboxChange(key, perm)}
                             />
-                            <span style={{ textTransform: 'capitalize', fontSize: '14px' }}>{perm}</span>
-                          </label>
-                        ))}
+                            <span style={{ textTransform: 'capitalize', fontSize: '14px' }}>{perm || '—'}</span>
+                          </>
+                        ) : null}
                       </TableCell>
-                    </TableRow>
+                    ))}
+                  </TableRow>
                   )
                 })
               })}

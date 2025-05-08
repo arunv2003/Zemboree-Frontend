@@ -29,6 +29,12 @@ export const AuthProvider = ({ children }) => {
     if (user?.userType === "ADMIN") {
       return true
     }
+    console.log('permissions', permissions);
+    console.log('key', key);
+    console.log('permissions.has(key)', permissions.has(key));
+    console.log(user?.userType);
+    
+    
     
     return permissions.has(key)}
   // In AuthContext.jsx
@@ -49,17 +55,6 @@ const fetchUser = async () => {
   }
 } 
 
-  // const fetchUser = async () => {
-  //   try {
-  //     const response = await AuthService.getUser()
-  //     console.log('response', user);
-  //       setUser(response)
-        
-  //       setPermissions(flattenPermissions(response?.role?.permissions))
-  //   } catch (error) {
-  //     console.error('Error fetching user data:', error)
-  //   }
-  // }
 
   return (
     <AuthContext.Provider value={{ user, permissions, hasPermission , fetchUser , isLoading}}>
@@ -68,7 +63,6 @@ const fetchUser = async () => {
   )
 }
 
-// export const useAuth2 = () => useContext(AuthContext)
 
 export const useAuth = () => {
     const context = useContext(AuthContext);

@@ -34,7 +34,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
   const theme = useTheme()
   const verticalNavOptions = useVerticalNav()
   const params = useParams()
-  const {hasPermission} = useAuth()
+  const { hasPermission } = useAuth()
 
   // Vars
   const { isBreakpointReached, transitionDuration } = verticalNavOptions
@@ -77,12 +77,12 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           <MenuItem href={`/${locale}/apps/listing/add-listing`}>Add Listing</MenuItem>
 
           <SubMenu label='Masters'>
-            <SubMenu label='Location'>
+            {hasPermission("location_master:view") && <SubMenu label='Location'>
               <MenuItem href={`/${locale}/apps/listing/masters/location`}>Country List</MenuItem>
               <MenuItem href={`/${locale}/apps/listing/masters/location/states`}>State List</MenuItem>
               <MenuItem href={`/${locale}/apps/listing/masters/location/cities`}>City List</MenuItem>
               <MenuItem href={`/${locale}/apps/listing/masters/location/areas`}>Area List</MenuItem>
-            </SubMenu>
+            </SubMenu>}
 
             <SubMenu label='Business Category'>
               <MenuItem href={`/${locale}/apps/listing/masters/view-category`}>Category List</MenuItem>
@@ -102,38 +102,29 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
 
         {/* Start Blog Page */}
-        <SubMenu label='Blog' icon={<i className='tabler-notes' />}>
-          {/* <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/add-blog`}>
-            {'Add Blog'}
-          </MenuItem> */}
-          <SubMenu label='Master'>
+        {( hasPermission("blog_master:view") || hasPermission("blog_all_blogs:view") ) && <SubMenu label='Blog' icon={<i className='tabler-notes' />}>
+          {hasPermission("blog_master:view") && <SubMenu label='Master'>
             <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/category`}>
               {'Category'}
             </MenuItem>
-
             <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/masters`}>
               {'Tag'}
             </MenuItem>
-          </SubMenu>
-          <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/blog-list`}>
+          </SubMenu>}
+          {hasPermission("blog_all_blogs:view") && <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/blog-list`}>
             {'Blog List'}
-          </MenuItem>
+          </MenuItem>}
 
-        </SubMenu>
+        </SubMenu>}
 
         {/* End Blog Page */}
 
 
-        <SubMenu label={'Roles and Admins'} icon={<i className='tabler-lock' />}>
-          <MenuItem href={`/${locale}/apps/roles`}>{dictionary['navigation'].roles}</MenuItem>
-          <MenuItem href={`/${locale}/apps/admins`}>{'Admins'}</MenuItem>
-        </SubMenu>
-
         {/* bug menu start */}
-        <SubMenu label={'Bug'} icon={<i className='tabler-bug' />}>
-          <MenuItem href={`/${locale}/apps/bug/list`}>Bug List</MenuItem>
-          <MenuItem href={`/${locale}/apps/bug/category`}>Bug Category</MenuItem>
-        </SubMenu>
+        {(hasPermission("bug_all_bugs:view") || hasPermission("bug_category:view")) && <SubMenu label={'Bug'} icon={<i className='tabler-bug' />}>
+          {hasPermission("bug_all_bugs:view") && <MenuItem href={`/${locale}/apps/bug/list`}>Bug List</MenuItem>}
+          {hasPermission("bug_category:view") && <MenuItem href={`/${locale}/apps/bug/category`}>Bug Category</MenuItem>}
+        </SubMenu>}
         {/* bug menu end */}
         {/* follow up start */}
         <SubMenu label={'Follow Up'} icon={<i className='tabler-user-check' />}>
@@ -148,20 +139,20 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {/* follow up end */}
 
         {/* employee start */}
-        <SubMenu label={'Employee'} icon={<i className='tabler-user-check' />}>
-          <MenuItem href={`/${locale}/apps/employee/master`}>Master</MenuItem>
-          {hasPermission('employees:view') && <MenuItem href={`/${locale}/apps/employee/all-employees`}>All Employees</MenuItem>}
-        </SubMenu>
+        {(hasPermission("employees_master:view") || hasPermission('employees_all_employees:view')) && <SubMenu label={'Employee'} icon={<i className='tabler-user-check' />}>
+          {hasPermission("employees_master:view") && <MenuItem href={`/${locale}/apps/employee/master`}>Master</MenuItem>}
+          {hasPermission('employees_all_employees:view') && <MenuItem href={`/${locale}/apps/employee/all-employees`}>All Employees</MenuItem>}
+        </SubMenu>}
         {/* employee end */}
-        <MenuItem
+        {hasPermission("todos_all_todo:view") && <MenuItem
           href={`/${locale}/apps/todo`}
           icon={<i className='tabler-checklist' />}
           exactMatch={false}
           activeUrl='/apps/todo'
         >
           {'Todo'}
-        </MenuItem>
-        {hasPermission('role:view') &&<MenuItem
+        </MenuItem>}
+        {hasPermission('role:view') && <MenuItem
           href={`/${locale}/apps/role`}
           icon={<i className='tabler-checklist' />}
           exactMatch={false}
@@ -171,16 +162,16 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         </MenuItem>}
 
 
-        <SubMenu label={'User'} icon={<i className='tabler-users' />}>
-          <MenuItem href={`/${locale}/apps/coustomers/createUser`}>{'Create User'}</MenuItem>
-          <MenuItem href={`/${locale}/apps/coustomers/alluser`}>{'All User'}</MenuItem>
-          <SubMenu label={'Masters'}>
+        {(hasPermission("user_create_user:add") || hasPermission("user_all_users:view") || hasPermission("user_user_master:view")) && <SubMenu label={'User'} icon={<i className='tabler-users' />}>
+          {hasPermission("user_create_user:add") && <MenuItem href={`/${locale}/apps/coustomers/createUser`}>{'Create User'}</MenuItem>}
+          {hasPermission("user_all_users:view") && <MenuItem href={`/${locale}/apps/coustomers/alluser`}>{'All User'}</MenuItem>}
+          {hasPermission("user_user_master:view") && <SubMenu label={'Masters'}>
             <MenuItem href={`/${locale}/apps/coustomers/Master/userInterests`}>{'Interest'}</MenuItem>
             <MenuItem href={`/${locale}/apps/coustomers/Master/userGender`}>{'Gender'}</MenuItem>
             <MenuItem href={`/${locale}/apps/coustomers/Master/occupation`}>{'Occupation'}</MenuItem>
             <MenuItem href={`/${locale}/apps/coustomers/Master/marritalStatus`}>{'Marrital Status'}</MenuItem>
-          </SubMenu>
-        </SubMenu> 
+          </SubMenu>}
+        </SubMenu>}
 
         <SubMenu label={'Keywords'} icon={<i className='tabler-tags' />}>
           <MenuItem href={`/${locale}/apps/keywords/manage-keyword`}>{'Manage Keyword'}</MenuItem>

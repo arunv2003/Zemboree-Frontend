@@ -34,10 +34,12 @@ import ColumnVisibility from '@/components/coustomer/UserMaster/InterestTable'
 
 // Toast
 import { toast } from 'react-toastify'
+import { useAuth } from '@/contexts/AuthContext'
 
 const InterestForm = () => {
   const [loading, setLoading] = useState(false)
   const [openInterestModal, setOpenInterestModal] = useState(false)
+  const {hasPermission} = useAuth()
 
   const [getInterest,setgetInterest]=useState()
 
@@ -103,13 +105,13 @@ const InterestForm = () => {
       <CardContent>
         <Grid container justifyContent='space-between' alignItems='center'>
           <Typography variant='h6'>Interest List</Typography>
-          <Button
+          {hasPermission("user_user_master:add") && <Button
             variant='outlined'
             className='bg-[#7367F0] text-white'
             onClick={() => setOpenInterestModal(true)}
           >
             Add Interest
-          </Button>
+          </Button>}
         </Grid>
       </CardContent>
 
