@@ -10,97 +10,97 @@ import { toast } from 'react-toastify'
 
 function Utsavmaster() {
 
-  
-    const [formErrors, setFormErrors] = useState({})
-      const validateFields = data => {
-        let errors = {}
-    
-        if (!data.vouchertype) errors.vouchertype = 'voucher Type is required'
-        if (!data.status) errors.status = 'Status is required'
-        
-        return errors
-      }
-    
+
+  const [formErrors, setFormErrors] = useState({})
+  const validateFields = data => {
+    let errors = {}
+
+    if (!data.vouchertype) errors.vouchertype = 'voucher Type is required'
+    if (!data.status) errors.status = 'Status is required'
+
+    return errors
+  }
 
 
-const[getVoucherdata,SetgetVoucherdata]= useState([]);
 
-// addVouchermodal
+  const [getVoucherdata, SetgetVoucherdata] = useState([]);
+
+  // addVouchermodal
   const [open, setOpen] = useState(false)
   const handleClickOpen = () => setOpen(true)
   const handleClose = () => setOpen(false)
 
-  
+
   // onchange voucher
-  const [voucher,setvoucher]=useState({});
-  const OnchangeVoucher=(e)=>{
-    setvoucher({...voucher,[e.target.name]:e.target.value});
+  const [voucher, setvoucher] = useState({});
+  const OnchangeVoucher = (e) => {
+    setvoucher({ ...voucher, [e.target.name]: e.target.value });
     console.log(voucher);
   }
- 
-  // post voucher
-// const SubmitVoucher=async()=>{
-//   let response= await voucherRoute.PostVoucher(voucher);
-//   console.log(response);
-//   handleClose();
-//   fetchData();
-// }
 
-const SubmitVoucher = async () => {
-  const errors = validateFields(voucher)
-  if (Object.keys(errors).length > 0) {
-    setFormErrors(errors)
-    return
+  // post voucher
+  // const SubmitVoucher=async()=>{
+  //   let response= await voucherRoute.PostVoucher(voucher);
+  //   console.log(response);
+  //   handleClose();
+  //   fetchData();
+  // }
+
+  const SubmitVoucher = async () => {
+    const errors = validateFields(voucher)
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors)
+      return
+    }
+
+    setFormErrors({})
+    // let result = await AnnounceService.PostAnnouce(Alldata)
+    let response = await voucherRoute.PostVoucher(voucher);
+    handleClose();
+    fetchData();
+    toast.success('Voucher Added');
   }
 
-  setFormErrors({})
-  // let result = await AnnounceService.PostAnnouce(Alldata)
-  let response= await voucherRoute.PostVoucher(voucher);
-  handleClose();
-  fetchData();
-  toast.success('Voucher Added');
-}
+
+
+  const fetchData = async () => {
+    let response = await voucherRoute.getVoucher()
+    console.log(response.data)
+    SetgetVoucherdata(response.data)
+  }
+
+  useEffect(() => {
+
+    fetchData();
+  }, []);
+
+
+  console.log(getVoucherdata);
 
 
 
-const fetchData = async () => {
-  let response = await voucherRoute.getVoucher()
-  console.log(response.data)
-  SetgetVoucherdata(response.data)
-}
-
-useEffect(()=>{
-  
-  fetchData();
-},[]);
 
 
-console.log(getVoucherdata);
 
-
-  
-
-
-  
   return (
     <div className='p-6'>
       <div className='flex justify-center mb-5 mt-0'><h1 >Masters</h1></div>
 
 
 
-{/* Voucher modal */}
-<AddvoucherModal open={open} SubmitVoucher={SubmitVoucher} handleClickOpen={handleClickOpen} voucher={voucher} OnchangeVoucher={OnchangeVoucher} formErrors={formErrors}  handleClose={handleClose}/>
+      {/* Voucher modal */}
+      <AddvoucherModal open={open} SubmitVoucher={SubmitVoucher} handleClickOpen={handleClickOpen} voucher={voucher} OnchangeVoucher={OnchangeVoucher} formErrors={formErrors} handleClose={handleClose} />
 
 
 
 
 
 
-{/* master tab */}
-<div>
-<Tabtable getVoucherdata={getVoucherdata} handleClickOpen={handleClickOpen} fetchData={fetchData} SetgetVoucherdata={SetgetVoucherdata}/>
+      {/* master tab */}
+      <div>
+        <Tabtable getVoucherdata={getVoucherdata} handleClickOpen={handleClickOpen} fetchData={fetchData} SetgetVoucherdata={SetgetVoucherdata} />
 
-</div>
+      </div>
 
 
     </div>

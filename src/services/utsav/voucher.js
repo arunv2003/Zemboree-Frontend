@@ -1,4 +1,5 @@
 import axios from "axios";
+import { Voces } from "next/font/google";
 
 import React from 'react'
 const BASE_URL = process.env.NEXT_PUBLIC_URL;
@@ -7,9 +8,13 @@ const voucherRoute = {
 
     getVoucher: async () => {
         const token = sessionStorage.getItem("user_token");
+        const headers = {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        };
 
         try {
-            const response = await axios.get(`${BASE_URL}/voucher/getvoucher`);
+            const response = await axios.get(`${BASE_URL}/voucher/getvoucher`, { headers });
             return response.data;
         } catch (error) {
             console.error(error);
@@ -17,6 +22,7 @@ const voucherRoute = {
     },
 
     PostVoucher: async (voucher) => {
+        
         const token = sessionStorage.getItem("user_token");
         // console.log(AllData)
         try {
@@ -39,6 +45,7 @@ const voucherRoute = {
 
 
     putData: async (id, EditData) => {
+        console.log(id, EditData, "nejedi");
         const token = sessionStorage.getItem("user_token");
         // console.log(id, "iiddddddd");
         // console.log(EditData);

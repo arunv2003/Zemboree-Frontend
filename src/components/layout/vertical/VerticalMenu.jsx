@@ -311,15 +311,13 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         <SubMenu label='Utsav' icon={<i className='tabler-shopping-cart' />}>
           <MenuItem href={`/${locale}/apps/utsav/master`}>Master</MenuItem>
           <MenuItem href={`/${locale}/apps/utsav/managecoupon`}>Manage Coupon</MenuItem>
-
-          {/* <SubMenu label='Masters'>
-            <MenuItem href={`/${locale}/apps/listing/masters/location`}>Location</MenuItem>
-            <MenuItem href={`/${locale}/apps/listing/masters/business-category`}>Business Category</MenuItem>
-            <MenuItem href={`/${locale}/apps/listing/masters/business-nature`}>Nature Of Business</MenuItem>
-          </SubMenu> */}
-
-          {/* <MenuItem href={`/${locale}/apps/listing/listing-approval`}>Listing Approval</MenuItem> */}
         </SubMenu>
+        {/*  */}
+
+        <MenuItem href={`/${locale}/apps/utsav/vendorwisecoupon`} icon={<i className='tabler-message-circle-2' />}>
+          Vendor Wise Coupons
+        </MenuItem>
+
 
 
 

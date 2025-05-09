@@ -7,9 +7,13 @@ const billRoute = {
 
     getbill: async () => {
         const token = sessionStorage.getItem("user_token");
+        const headers = {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        };
 
         try {
-            const response = await axios.get(`${BASE_URL}/billing/getbill`);
+            const response = await axios.get(`${BASE_URL}/billing/getbill`, { headers });
             return response.data;
         } catch (error) {
             console.error(error);

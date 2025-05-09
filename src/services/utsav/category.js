@@ -7,9 +7,13 @@ const categoryRoute = {
 
     getcategory: async () => {
         const token = sessionStorage.getItem("user_token");
+        const headers = {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        };
 
         try {
-            const response = await axios.get(`${BASE_URL}/category/getcategory`);
+            const response = await axios.get(`${BASE_URL}/category/getcategory`, { headers });
             return response.data;
         } catch (error) {
             console.error(error);
@@ -26,7 +30,7 @@ const categoryRoute = {
             };
 
             // Send the POST request with the request body
-            const response = await axios.post(`${BASE_URL}/category/addcategory`, formData, headers);
+            const response = await axios.post(`${BASE_URL}/category/addcategory`, formData, { headers });
 
 
             return response.data;
@@ -48,7 +52,7 @@ const categoryRoute = {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
             };
-            const response = await axios.put(`${BASE_URL}/category/edit/${id}`, EditData, headers);
+            const response = await axios.put(`${BASE_URL}/category/edit/${id}`, EditData, { headers });
             console.log(response.data);
         } catch (error) {
             console.error(error);
