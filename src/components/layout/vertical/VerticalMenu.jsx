@@ -98,6 +98,13 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         </SubMenu>
         {/* End Listing Sidebar */}
 
+        {/* Start Product Sidebar */}
+        <SubMenu label={'Product'} icon={<i className='tabler-box' />}>
+          <MenuItem href={`/${locale}/apps/product/update-product`}>Update Product</MenuItem>
+          <MenuItem href={`/${locale}/apps/product/add-product`}>Add Product</MenuItem>
+        </SubMenu >
+        {/* End Product Sidebar */}
+
         {/*  Start Ecommerce side bar */}
         <SubMenu label={dictionary['navigation'].eCommerce} icon={<i className='tabler-shopping-cart' />}>
           {/* <MenuItem href={`/${locale}/apps/ecommerce/dashboard`}>{dictionary['navigation'].dashboard}</MenuItem> */}
@@ -286,7 +293,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         </SubMenu>
 
 
-        <SubMenu label={'Keywords'} icon ={<i className='tabler-tags' />}>
+        <SubMenu label={'Keywords'} icon={<i className='tabler-tags' />}>
           <MenuItem href={`/${locale}/apps/keywords/manage-keyword`}>{'Manage Keyword'}</MenuItem>
           <MenuItem href={`/${locale}/apps/keywords/import-keyword`}>{'Import Keyword'}</MenuItem>
           <MenuItem href={`/${locale}/apps/keywords/keyword-report`}>{'Report'}</MenuItem>
@@ -590,8 +597,8 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           <GenerateVerticalMenu menuData={menuData(dictionary)} />
       </Menu>
           */}
-       {/* </Menu> */}
-     </ScrollWrapper >
+      {/* </Menu> */}
+    </ScrollWrapper >
   )
 }
 

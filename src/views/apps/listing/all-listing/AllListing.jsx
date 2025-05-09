@@ -85,16 +85,18 @@ const ListingApprovalTable = ({ reviewsData }) => {
     getAllBusiness();
   }, [])
 
-  try {
-    const getAllBusiness = async (req, res) => {
+
+  const getAllBusiness = async (req, res) => {
+    try {
       const response = await manageBusinessService.getAllBusiness()
       console.log(response.data, "response");
       setData(response.data)
       // setGlobalFilter(response.data)
+
+    } catch (error) {
+      const errorMessage = error.response?.data?.message || error.message || "Something went wrong";
+      toast.error(errorMessage);
     }
-  } catch (error) {
-    const errorMessage = error.response?.data?.message || error.message || "Something went wrong";
-    toast.error(errorMessage);
   }
 
   // Hooks
