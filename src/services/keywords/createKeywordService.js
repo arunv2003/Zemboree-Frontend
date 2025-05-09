@@ -1,9 +1,6 @@
 import axios from "axios"
 import { toast } from "react-toastify"
 
-
-
-
 const BASE_URL = process.env.NEXT_PUBLIC_URL
 
 const KeywordService = {
@@ -22,7 +19,6 @@ const KeywordService = {
             throw error
         }
     },
-
 
     getKeyword: async () => {
         const token = sessionStorage.getItem('user_token')
@@ -73,7 +69,7 @@ const KeywordService = {
             throw error
         }
     },
-    updateKeyword: async (keywordId ,formData) => {
+    updateKeyword: async (keywordId, formData) => {
 
         const token = sessionStorage.getItem('user_token')
         try {
@@ -81,7 +77,7 @@ const KeywordService = {
                 Authorization: `Bearer ${token}`
             }
 
-            const response = await axios.put(`${BASE_URL}/keyword/update-keywords/${keywordId}`,formData,{headers})
+            const response = await axios.put(`${BASE_URL}/keyword/update-keywords/${keywordId}`, formData, { headers })
             return response.data
         } catch (error) {
             console.error('Error adding Keyword:', error)

@@ -13,9 +13,10 @@ import Button from '@mui/material/Button'
 import Checkbox from '@mui/material/Checkbox'
 import Chip from '@mui/material/Chip'
 import MenuItem from '@mui/material/MenuItem'
-import Rating from '@mui/material/Rating'
 import TablePagination from '@mui/material/TablePagination'
 import Typography from '@mui/material/Typography'
+
+import manageBusinessService from '@/services/business/manageBusiness.service'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -41,25 +42,17 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // Util Imports
 import { getLocalizedUrl } from '@/utils/i18n'
-
-// Style Imports
 import tableStyles from '@core/styles/table.module.css'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
-  // Rank the item
   const itemRank = rankItem(row.getValue(columnId), value)
-
-  // Store the itemRank info
   addMeta({
     itemRank
   })
-
-  // Return if the item should be filtered in/out
   return itemRank.passed
 }
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
-  // States
   const [value, setValue] = useState(initialValue)
 
   useEffect(() => {
@@ -72,7 +65,6 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
     }, debounce)
 
     return () => clearTimeout(timeout)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value])
 
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
@@ -82,12 +74,28 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 const columnHelper = createColumnHelper()
 
 const ListingApprovalTable = ({ reviewsData }) => {
-  // States
+
   const [status, setStatus] = useState('All')
   const [rowSelection, setRowSelection] = useState({})
   const [allData, setAllData] = useState(...[reviewsData])
   const [data, setData] = useState(allData)
   const [globalFilter, setGlobalFilter] = useState('')
+
+  useEffect(() => {
+    getAllBusiness();
+  }, [])
+
+  try {
+    const getAllBusiness = async (req, res) => {
+      const response = await manageBusinessService.getAllBusiness()
+      console.log(response.data, "response");
+      setData(response.data)
+      // setGlobalFilter(response.data)
+    }
+  } catch (error) {
+    const errorMessage = error.response?.data?.message || error.message || "Something went wrong";
+    toast.error(errorMessage);
+  }
 
   // Hooks
   const { lang: locale } = useParams()
@@ -133,13 +141,13 @@ const ListingApprovalTable = ({ reviewsData }) => {
       //     </div>
       //   )
       // }),
-      columnHelper.accessor('parentId', {
-        header: 'Parent Id',
+      columnHelper.accessor('vendorId', {
+        header: 'Vendor Id',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* <CustomAvatar src={row.original.avatar} size={34} />  */}
             <div className='flex flex-col items-start'>
-              <Typography variant='body2'>{'33'}</Typography>
+              <Typography variant='body2'>{row.original.vendorId}</Typography>
             </div>
           </div>
         )
@@ -149,34 +157,28 @@ const ListingApprovalTable = ({ reviewsData }) => {
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col items-start'>
-              <Typography variant='body2'>{'Business Name'}</Typography>
+              <Typography variant='body2'>{row.original?.companyInfo?.companyName}</Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('emailStatus', {
-        header: 'Email Status',
+      columnHelper.accessor('email', {
+        header: 'Email',
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <Chip
-              label={row.original.status}
-              variant='tonal'
-              color={row.original.status === 'Published' ? 'success' : 'warning'}
-              size='small'
-            />
+          <div className='flex items-center gap-4'>
+            <div className='flex flex-col items-start'>
+              <Typography variant='body2'>{row.original?.contactInfo?.email}</Typography>
+            </div>
           </div>
         )
       }),
-      columnHelper.accessor('mobileStatus', {
-        header: 'Mobile Status',
+      columnHelper.accessor('phoneNo', {
+        header: 'Mobile',
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <Chip
-              label={row.original.status}
-              variant='tonal'
-              color={row.original.status === 'Published' ? 'success' : 'warning'}
-              size='small'
-            />
+          <div className='flex items-center gap-4'>
+            <div className='flex flex-col items-start'>
+              <Typography variant='body2'>{row.original?.contactInfo?.phoneNo}</Typography>
+            </div>
           </div>
         )
       }),
@@ -215,7 +217,7 @@ const ListingApprovalTable = ({ reviewsData }) => {
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col items-start'>
-              <Typography variant='body2'>{'Category Name'}</Typography>
+              <Typography variant='body2'>{row.original.companyInfo?.businessCategory?.name} </Typography>
             </div>
           </div>
         )
@@ -225,7 +227,7 @@ const ListingApprovalTable = ({ reviewsData }) => {
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col items-start'>
-              <Typography variant='body2'>{'City'}</Typography>
+              <Typography variant='body2'>{row.original.locationInfo?.city?.name}</Typography>
             </div>
           </div>
         )
@@ -239,7 +241,7 @@ const ListingApprovalTable = ({ reviewsData }) => {
           return dateA.getTime() - dateB.getTime()
         },
         cell: ({ row }) => {
-          const date = new Date(row.original.date).toLocaleDateString('en-US', {
+          const date = new Date(row.original.createdAt).toLocaleDateString('en-US', {
             month: 'short',
             day: '2-digit',
             year: 'numeric'
@@ -267,7 +269,7 @@ const ListingApprovalTable = ({ reviewsData }) => {
           return dateA.getTime() - dateB.getTime()
         },
         cell: ({ row }) => {
-          const date = new Date(row.original.date).toLocaleDateString('en-US', {
+          const date = new Date(row.original.updatedAt).toLocaleDateString('en-US', {
             month: 'short',
             day: '2-digit',
             year: 'numeric'
