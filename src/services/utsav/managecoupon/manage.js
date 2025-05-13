@@ -105,6 +105,79 @@ const CouponRoute = {
         }
 
     }
+    ,
+    getActiveCoupon: async () => {
+        const token = sessionStorage.getItem("user_token");
+        const headers = {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        };
+
+        try {
+            const response = await axios.get(`${BASE_URL}/coupon/onlyactive`, { headers });
+            return response.data;
+        } catch (error) {
+            console.error(error);
+        }
+    },
+
+    getPendingCoupon: async () => {
+        const token = sessionStorage.getItem("user_token");
+        const headers = {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        };
+
+        try {
+            const response = await axios.get(`${BASE_URL}/coupon/onlypending`, { headers });
+            return response.data;
+        } catch (error) {
+            console.error(error);
+        }
+    },
+    getExpiredCoupon: async () => {
+        const token = sessionStorage.getItem("user_token");
+        const headers = {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        };
+
+        try {
+            const response = await axios.get(`${BASE_URL}/coupon/onlyexpired`, { headers });
+            return response.data;
+        } catch (error) {
+            console.error(error);
+        }
+    },
+
+    getRejectedCoupon: async () => {
+        const token = sessionStorage.getItem("user_token");
+        const headers = {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        };
+
+        try {
+            const response = await axios.get(`${BASE_URL}/coupon/onlyrejected`, { headers });
+            return response.data;
+        } catch (error) {
+            console.error(error);
+        }
+    },
+    getSearchCoupon: async (search) => {
+        const token = sessionStorage.getItem("user_token");
+        const headers = {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        };
+
+        try {
+            const response = await axios.post(`${BASE_URL}/coupon/search`,search, { headers });
+            return response.data;
+        } catch (error) {
+            console.error(error);
+        }
+    },
 
 
 

@@ -42,6 +42,10 @@ function Showcoupon() {
   const [showcoupon, setshowcoupon] = useState([])
   const { id } = useParams()
 
+
+
+
+
   useEffect(() => {
     const editid = async () => {
       const result = await CouponRoute.getdatabyid(id)
@@ -196,16 +200,16 @@ function Showcoupon() {
                   <TabPanel value='2'>
                     <Typography className='flex mx-6 mt-0 flex-col'>
                       <p className='m-2'>
-                        <span className='font-bold mx-2'>Country:</span> {showcoupon.country}
+                        <span className='font-bold mx-2'>Country:</span> {showcoupon.country?.name}
                       </p>
                       <p className='m-2'>
-                        <span className='font-bold mx-2'>State:</span> {showcoupon.state}
+                        <span className='font-bold mx-2'>State:</span> {showcoupon.state?.name}
                       </p>
                       <p className='m-2'>
-                        <span className='font-bold mx-2'>City:</span> {showcoupon.city}
+                        <span className='font-bold mx-2'>City:</span> {showcoupon.city?.name}
                       </p>
                       <p className='m-2'>
-                        <span className='font-bold mx-2'>Area:</span> {showcoupon.area}
+                        <span className='font-bold mx-2'>Area:</span> {showcoupon.area?.name}
                       </p>
                     </Typography>
                   </TabPanel>
@@ -222,10 +226,16 @@ function Showcoupon() {
                         {showcoupon.redeemdays?.join(', ')}
                       </p>
 
-                      <p className='m-2'>
-                        <span className='font-bold mx-2'>How To Redeem:</span>
-                        {showcoupon.how_to_redeem?.join(', ')}
-                      </p>
+                      <div className="m-2 mx-4">
+                        <span className="font-bold">How To Redeem:</span>
+                        <ol className="list-decimal list-inside ml-6">
+                          {showcoupon.how_to_redeem?.map((step, idx) => (
+                            <li key={idx}>{step}</li>
+                          ))}
+                        </ol>
+                      </div>
+
+
 
                       <p className='m-2'>
                         <span className='font-bold mx-2'>Terms And Conditions:</span> {showcoupon.terms}
@@ -251,8 +261,8 @@ function Showcoupon() {
 
 
 
-                      <Historytable />
-                      <Link href={`/apps/utsav/managecoupon/${id}`}><button>click</button></Link>
+                      <Historytable id={showcoupon._id} />
+                      {/* <Link href={`/apps/utsav/managecoupon/${id}`}><button>click</button></Link> */}
 
 
 
@@ -269,20 +279,22 @@ function Showcoupon() {
                       </p>
 
                       <p className='m-2'>
-                        <span className='font-bold mx-2'>Name:</span> Ramji
+                        <span className='font-bold mx-2'>Name:</span> {showcoupon?.BusinessId?.companyInfo?.companyCeo}
                       </p>
 
                       <p className='m-2'>
-                        <span className='font-bold mx-2'>Country:</span> {""}
+                        <span className='font-bold mx-2'>Country:</span>{showcoupon?.BusinessId?.locationInfo?.country?.name}
+                      </p>
+
+                      {/* </p> */}
+                      <p className='m-2'>
+                        <span className='font-bold mx-2'>State:</span> {showcoupon?.BusinessId?.locationInfo?.state?.name}
                       </p>
                       <p className='m-2'>
-                        <span className='font-bold mx-2'>State:</span> {''}
+                        <span className='font-bold mx-2'>City:</span> {showcoupon?.BusinessId?.locationInfo?.city?.name}
                       </p>
                       <p className='m-2'>
-                        <span className='font-bold mx-2'>City:</span> {''}
-                      </p>
-                      <p className='m-2'>
-                        <span className='font-bold mx-2'>Area:</span> {''}
+                        <span className='font-bold mx-2'>Area:</span> {showcoupon?.BusinessId?.locationInfo?.area?.name}
                       </p>
                     </Typography>
                   </TabPanel>
@@ -290,8 +302,8 @@ function Showcoupon() {
               </div>
             </TabContext>
           </div>
-        </div>
-      </div>
+        </div >
+      </div >
     </>
   )
 }

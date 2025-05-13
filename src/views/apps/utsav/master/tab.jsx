@@ -45,7 +45,7 @@ const statusStyles = {
   InActive: 'error'
 }
 
-function Tabtable({ handleClickOpen,getVoucherdata, fetchData ,SetgetVoucherdata }) {
+function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdata }) {
 
   const [value, setValue] = useState('1')
 
@@ -55,18 +55,18 @@ function Tabtable({ handleClickOpen,getVoucherdata, fetchData ,SetgetVoucherdata
 
     if (!data.vouchertype) errors.vouchertype = 'voucher Type is required'
     if (!data.status) errors.status = 'Status is required'
-    
+
     return errors
   }
 
 
   // pagination
   const [currentPage, setCurrentPage] = useState(1);
-const itemsPerPage = 5; // or whatever number of rows per page you want
+  const itemsPerPage = 5; // or whatever number of rows per page you want
 
-const paginatedData = [...getVoucherdata]
-  .reverse()
-  .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+  const paginatedData = [...getVoucherdata]
+    .reverse()
+    .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
 
 
@@ -104,49 +104,49 @@ const paginatedData = [...getVoucherdata]
     status: '',
     id: ''
   });
-  
 
 
-const onchangeVoucher=(e)=>{
-  setEditVoucher({...Editvoucher,[e.target.name]:e.target.value});
-  console.log(Editvoucher);
-}
 
-
-    // show default Edit data in edit modal
-    const editid = async updateid => {
-      let result = await voucherRoute.getdatabyid(updateid)
-      // console.log(updateid)
-      console.log(result.data);
-      // setEditVoucher(result.data)
-      setEditVoucher({
-        vouchertype:result.data.vouchertype,
-    
-        status: result.data.status,
-        
-        id: result.data._id
-      })
-
-    }
-
-    
-// update
-
-const updatereq = async id => {
-  const errors = validateFields(Editvoucher)
-  if (Object.keys(errors).length > 0) {
-    setFormErrors(errors)
-    return
+  const onchangeVoucher = (e) => {
+    setEditVoucher({ ...Editvoucher, [e.target.name]: e.target.value });
+    console.log(Editvoucher);
   }
 
-  setFormErrors({})
-  let response = await voucherRoute.putData(id, Editvoucher)
-  fetchData();
-  handleVoucherClose();
-  toast.success('Voucher Updated')
-};
-    
-      // delete voucher
+
+  // show default Edit data in edit modal
+  const editid = async updateid => {
+    let result = await voucherRoute.getdatabyid(updateid)
+    // console.log(updateid)
+    console.log(result.data);
+    // setEditVoucher(result.data)
+    setEditVoucher({
+      vouchertype: result.data.vouchertype,
+
+      status: result.data.status,
+
+      id: result.data._id
+    })
+
+  }
+
+
+  // update
+
+  const updatereq = async id => {
+    const errors = validateFields(Editvoucher)
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors)
+      return
+    }
+
+    setFormErrors({})
+    let response = await voucherRoute.putData(id, Editvoucher)
+    fetchData();
+    handleVoucherClose();
+    toast.success('Voucher Updated')
+  };
+
+  // delete voucher
 
   const deleteid = async id => {
     let response = await voucherRoute.deleteData(id);
@@ -155,13 +155,13 @@ const updatereq = async id => {
   }
 
   // search voucher
-  const [searchvoucher,setsearchvoucher]= useState();
-  
+  const [searchvoucher, setsearchvoucher] = useState();
+
   // voucher search onchange
-const voucherSearch=(e)=>{
-setsearchvoucher({...searchvoucher,[e.target.name]:e.target.value});
-console.log(searchvoucher);
-GetSearchVoucher();
+  const voucherSearch = (e) => {
+    setsearchvoucher({ ...searchvoucher, [e.target.name]: e.target.value });
+    console.log(searchvoucher);
+    GetSearchVoucher();
   }
 
 
@@ -171,82 +171,82 @@ GetSearchVoucher();
       let res = await voucherRoute.getsearch(searchvoucher);
       // console.log(res)\
       SetgetVoucherdata(res.data);
-      
-      
+
+
     } catch (error) {
       console.log(error)
     }
-    
-    
+
+
   }
 
 
   // Tab2
-//bill onchnge
+  //bill onchnge
 
-const[getbill,setgetbill]= useState([]);
+  const [getbill, setgetbill] = useState([]);
 
-const [formErrors1, setFormErrors1] = useState({})
+  const [formErrors1, setFormErrors1] = useState({})
   const validateFields1 = data => {
     let errors = {}
 
     if (!data.billingtype) errors.billingtype = 'Billing Type is required'
     if (!data.status) errors.status = 'Status is required'
-    
+
     return errors
   }
 
 
 
-const [Billdata, setBilldata] = useState({ status: 'InActive' })
-const OnchangeBill = e => {
-  setBilldata({ ...Billdata, [e.target.name]: e.target.value })
-  console.log(Billdata);
-}
-
-
-// submitbill
-const SubmitBill = async () => {
-  const errors = validateFields1(Billdata)
-  if (Object.keys(errors).length > 0) {
-    setFormErrors1(errors)
-    return
+  const [Billdata, setBilldata] = useState({ status: 'InActive' })
+  const OnchangeBill = e => {
+    setBilldata({ ...Billdata, [e.target.name]: e.target.value })
+    console.log(Billdata);
   }
 
-  setFormErrors1({})
-  // let result = await AnnounceService.PostAnnouce(Alldata)
-  let response= await billRoute.PostBilling(Billdata);
-  console.log(response);
-  handleBillClose()
-  fetchbill()
-  toast.success('Bill Type Added')
-}
+
+  // submitbill
+  const SubmitBill = async () => {
+    const errors = validateFields1(Billdata)
+    if (Object.keys(errors).length > 0) {
+      setFormErrors1(errors)
+      return
+    }
+
+    setFormErrors1({})
+    // let result = await AnnounceService.PostAnnouce(Alldata)
+    let response = await billRoute.PostBilling(Billdata);
+    console.log(response);
+    handleBillClose()
+    fetchbill()
+    toast.success('Bill Type Added')
+  }
 
 
-// fetch bill
-const fetchbill = async () => {
-  let response = await billRoute.getbill()
-  console.log(response.data)
-  setgetbill(response.data)
-}
+  // fetch bill
+  const fetchbill = async () => {
+    let response = await billRoute.getbill()
+    console.log(response.data)
+    setgetbill(response.data)
+  }
 
-useEffect(()=>{
-  
-  fetchbill();
-},[]);
+  useEffect(() => {
+
+    fetchbill();
+  }, []);
 
 
 
-// bill search
+  // bill search
 
   // search voucher
-  const [searchbill,setsearchbill]= useState();
-  
+  const [searchbill, setsearchbill] = useState();
+
   // voucher search onchange
-const billSearch=(e)=>{
-setsearchbill({...searchbill,[e.target.name]:e.target.value});
-console.log(searchbill);
-GetSearchbill();
+  const billSearch = (e) => {
+    setsearchbill({ ...searchbill, [e.target.name]: e.target.value });
+    console.log(searchbill);
+    GetSearchbill();
   }
 
 
@@ -256,13 +256,13 @@ GetSearchbill();
       let res = await billRoute.getsearch(searchbill);
       // console.log(res.data)
       setgetbill(res.data);
-      
-      
+
+
     } catch (error) {
       console.log(error)
     }
-    
-    
+
+
   }
 
 
@@ -271,40 +271,49 @@ GetSearchbill();
 
 
 
-// Tab 3
+  // Tab 3
 
 
   // category onchange
 
 
   const [Category, setCategory] = useState({ categoryname: "", status: "" });
-  const [image, setImage] = useState({});
-  
+  const [image, setImage] = useState({
+    webthumbnail: null,
+    mobthumbnail: null,
+  });
+
   const OnchangeCategory = (e) => {
     setCategory({ ...Category, [e.target.name]: e.target.value });
   };
-  
+
   const onchangeimage = (e) => {
-    setImage((prev) => ({ ...prev, [e.target.name]: e.target.files[0] }));
+    const { name, files } = e.target;
+
+    if (files && files.length > 0) {
+      const file = files[0];
+      console.log(`Selected ${name}:`, file); // ✅ Debug
+
+      setImage(prev => ({
+        ...prev,
+        [name]: file,  // ✅ Save the File object
+      }));
+    }
   };
-
-
-  
 
 
   // getcategory
 
-  const[categorydata,setcategorydata]=useState([]);
-  // fetch category
-  const getcategorydata=async()=>{
-const response= await categoryRoute.getcategory();
-console.log(response.data);
-setcategorydata(response.data);
+  const [categorydata, setcategorydata] = useState([]);
+  const getcategorydata = async () => {
+    const response = await categoryRoute.getcategory();
+    console.log(response.data);
+    setcategorydata(response.data);
 
   }
 
 
-  useEffect(()=>getcategorydata,[]);
+  useEffect(() => getcategorydata, []);
 
   // form error
   const [formErrors2, setFormErrors2] = useState({})
@@ -313,51 +322,51 @@ setcategorydata(response.data);
 
     if (!data.categoryname) errors.categoryname = 'Category name is required'
     if (!data.status) errors.status = 'Status is required'
-    
+
     return errors
   }
 
 
-  
+
   // addcategory
 
   const addcategory = async () => {
     const { categoryname, status } = Category;
-  
+
+    console.log("Webthumbnail:", image.webthumbnail);
+    console.log("Mobthumbnail:", image.mobthumbnail);
+
+    const errors = validateFields2(Category);
+    if (Object.keys(errors).length > 0) {
+      setFormErrors2(errors);
+      return;
+    }
+
     const formData = new FormData();
     formData.append("categoryname", categoryname);
     formData.append("status", status);
-  
-    if (image.webthumbnail) {
-      // console.log(image.webthumbnail);
+
+    if (image?.webthumbnail) {
       formData.append("webthumbnail", image.webthumbnail);
     }
-    if (image.mobthumbnail) {
+
+    if (image?.mobthumbnail) {
       formData.append("mobthumbnail", image.mobthumbnail);
     }
 
-    
-    const errors = validateFields2(Category)
-    if (Object.keys(errors).length > 0) {
-      setFormErrors2(errors)
-      return
-    }
-  
-    setFormErrors2({})
+    setFormErrors2({});
     const response = await categoryRoute.PostCategory(formData);
-    console.log(response)
+    console.log(response);
     handleCategoryClose();
     getcategorydata();
-    toast.success('Category Added')
-    
+    toast.success("Category Added");
   };
+
 
 
   return (
     <>
-
-
-<Dialog
+      <Dialog
         onClose={handleVoucherOpen}
         aria-labelledby='customized-dialog-title'
         open={VocuherEditopen}
@@ -375,30 +384,25 @@ setcategorydata(response.data);
         </DialogTitle>
         <DialogContent>
           <Typography>
-         
+            <div className='flex flex-col m-2'>
+              <div className='m-2'>
+                <TextField
+                  name='vouchertype'
+                  label='Voucher Type'
+                  value={Editvoucher.vouchertype}
+                  onChange={onchangeVoucher}
+                  fullWidth
+                  multiline
+                  rows={1} // Increase this for more height
+                  variant='outlined'
+                  error={!!formErrors.vouchertype}
+                  helperText={formErrors.vouchertype}
 
+                />
+              </div>
+            </div>
 
-           <div className='flex flex-col m-2'>
-                        <div className='m-2'>
-
-                          <TextField
-                          
-                            name='vouchertype'
-                            label='Voucher Type'
-                            value={Editvoucher.vouchertype}
-                            onChange={onchangeVoucher}
-                            fullWidth
-                            multiline
-                            rows={1} // Increase this for more height
-                            variant='outlined'
-                            error={!!formErrors.vouchertype}
-                            helperText={formErrors.vouchertype}
-                        
-                          />
-                        </div>
-                      </div>
-
-             <div className='m-4'>
+            <div className='m-4'>
               <CustomTextField
                 className='my-2'
                 select
@@ -418,13 +422,13 @@ setcategorydata(response.data);
                 <MenuItem value='Active'>Active</MenuItem>
                 <MenuItem value='InActive'>InActive</MenuItem>
               </CustomTextField>
-            </div>     
+            </div>
 
 
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={(()=>{
+          <Button onClick={(() => {
             updatereq(Editvoucher.id)
           })} variant='contained'>
             Update
@@ -436,28 +440,7 @@ setcategorydata(response.data);
       </Dialog>
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
       {/* bill modal */}
-
       <Dialog
         onClose={handleBillClose}
         aria-labelledby='customized-dialog-title'
@@ -526,10 +509,7 @@ setcategorydata(response.data);
         </DialogActions>
       </Dialog>
 
-
-
       {/* categoryModal */}
-
       <Dialog
         onClose={handleCategoryClose}
         aria-labelledby='customized-dialog-title'
@@ -559,13 +539,13 @@ setcategorydata(response.data);
                   multiline
                   rows={1} // Increase this for more height
                   variant='outlined'
-                   error={!!formErrors2.categoryname}
-                            helperText={formErrors2.categoryname}
+                  error={!!formErrors2.categoryname}
+                  helperText={formErrors2.categoryname}
                 />
               </div>
             </div>
 
-            {/* web thumbnail */}
+            {/* Web thumbnail section */}
             <div className='flex flex-col m-2'>
               <label htmlFor='webimage' className='mx-2'>
                 Web Thumbnail Image
@@ -573,12 +553,24 @@ setcategorydata(response.data);
               <div className='m-2'>
                 <Button variant='outlined' component='label' fullWidth>
                   Upload File
-                  <input type='file'   name='webthumbnail' hidden onChange={onchangeimage} id='webimage' />
+                  <input
+                    type='file'
+                    name='webthumbnail'
+                    hidden
+                    onChange={onchangeimage}
+                    id='webimage'
+                  />
                 </Button>
+                {/* ✅ Show selected file name */}
+                {image.webthumbnail && (
+                  <Typography variant='body2' className='mt-2 text-green-700'>
+                    Selected: {image.webthumbnail.name}
+                  </Typography>
+                )}
               </div>
             </div>
 
-            {/*  */}
+            {/* Mobile thumbnail section */}
             <div className='flex flex-col m-2'>
               <label htmlFor='mobimage' className='mx-2'>
                 Mobile Thumbnail Image
@@ -586,10 +578,23 @@ setcategorydata(response.data);
               <div className='m-2'>
                 <Button variant='outlined' component='label' fullWidth>
                   Upload File
-                  <input type='file' name='mobthumbnail' hidden onChange={onchangeimage} id='mobimage' />
+                  <input
+                    type='file'
+                    name='mobthumbnail'
+                    hidden
+                    onChange={onchangeimage}
+                    id='mobimage'
+                  />
                 </Button>
+                {/* ✅ Show selected file name */}
+                {image.mobthumbnail && (
+                  <Typography variant='body2' className='mt-2 text-green-700'>
+                    Selected: {image.mobthumbnail.name}
+                  </Typography>
+                )}
               </div>
             </div>
+
 
             <div className='m-4'>
               <CustomTextField
@@ -600,7 +605,7 @@ setcategorydata(response.data);
                 label='Status'
                 id='controlled-select'
                 value={Category.status || ''}
-                 error={!!formErrors2.status}
+                error={!!formErrors2.status}
                 helperText={formErrors2.status}
                 slotProps={{
                   select: {
@@ -625,7 +630,7 @@ setcategorydata(response.data);
       </Dialog>
 
 
-{/* Tab1 */}
+      {/* Tab1 */}
       <div className='m-auto shadow'>
         <TabContext value={value}>
           <TabList variant='fullWidth' onChange={handleChange} aria-label='full width tabs example'>
@@ -680,31 +685,31 @@ setcategorydata(response.data);
                     </TableRow>
                   </TableHead>
                   <TableBody>
-  {paginatedData.map((item, index) => (
-    <TableRow key={index} className='border-b'>
-      <TableCell className='p-2'>
-        <Square />
-      </TableCell>
+                    {paginatedData.map((item, index) => (
+                      <TableRow key={index} className='border-b'>
+                        <TableCell className='p-2'>
+                          <Square />
+                        </TableCell>
 
-      <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-        <div className='font-medium'>{item.vouchertype}</div>
-      </TableCell>
+                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
+                          <div className='font-medium'>{item.vouchertype}</div>
+                        </TableCell>
 
-      <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                  <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
-        
-      </TableCell>
-     
+                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
+                          <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
+
+                        </TableCell>
 
 
-      <TableCell className='px-4 py-2 flex items-center gap-3'>
-        <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(()=>{editid(item._id),handleVoucherOpen()})} />
-        <Trash2 className='text-red-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(()=>{deleteid(item._id)})} />
-      </TableCell>
 
-    </TableRow>
-  ))}
-</TableBody>
+                        <TableCell className='px-4 py-2 flex items-center gap-3'>
+                          <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(() => { editid(item._id), handleVoucherOpen() })} />
+                          <Trash2 className='text-red-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(() => { deleteid(item._id) })} />
+                        </TableCell>
+
+                      </TableRow>
+                    ))}
+                  </TableBody>
 
 
 
@@ -712,13 +717,13 @@ setcategorydata(response.data);
               </TableContainer>
 
               <div className='flex justify-end m-4'>
-              <PaginationRounded
-  count={Math.ceil(getVoucherdata.length / itemsPerPage)}
-  page={currentPage}
-  onChange={(event, value) => setCurrentPage(value)}
-/>
+                <PaginationRounded
+                  count={Math.ceil(getVoucherdata.length / itemsPerPage)}
+                  page={currentPage}
+                  onChange={(event, value) => setCurrentPage(value)}
+                />
 
-        </div>
+              </div>
             </Typography>
           </TabPanel>
 
@@ -731,7 +736,7 @@ setcategorydata(response.data);
                 <Grid size={{ xs: 12, md: 2 }}>
                   <CustomTextField
                     id='form-props-search'
-                  
+
                     onChange={billSearch}
                     name='billingvalue'
                     label='Search field'
@@ -755,8 +760,8 @@ setcategorydata(response.data);
             </div>
 
             <Typography>
-       
-       <Tab2 getbill={getbill} statusStyles={statusStyles} fetchbill={fetchbill}/>
+
+              <Tab2 getbill={getbill} statusStyles={statusStyles} fetchbill={fetchbill} />
             </Typography>
           </TabPanel>
 
@@ -780,7 +785,7 @@ setcategorydata(response.data);
             </div>
 
             <Typography>
-              <Tab3 categorydata={categorydata} getcategorydata={getcategorydata} statusStyles={statusStyles}/>
+              <Tab3 categorydata={categorydata} getcategorydata={getcategorydata} statusStyles={statusStyles} />
             </Typography>
           </TabPanel>
         </TabContext>

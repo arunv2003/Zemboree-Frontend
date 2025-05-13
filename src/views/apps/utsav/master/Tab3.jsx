@@ -8,14 +8,15 @@ import billRoute from '@/services/utsav/billing'
 import { toast } from 'react-toastify'
 import PaginationRounded from './pagination'
 import categoryRoute from '@/services/utsav/category'
+import Avatar from '@mui/material/Avatar'
 
 
 // const imageBaseUrl = 'http://localhost:8000/uploads';
-const imageBaseUrl = 'http://localhost:8000/uploads1'; 
+const imageBaseUrl = 'http://localhost:8000/uploads1';
 
 
 
-function Tab3({categorydata,statusStyles,getcategorydata}) {
+function Tab3({ categorydata, statusStyles, getcategorydata }) {
 
 
   const [formErrors, setFormErrors] = useState({})
@@ -24,116 +25,115 @@ function Tab3({categorydata,statusStyles,getcategorydata}) {
 
     if (!data.categoryname) errors.categoryname = 'Category name is required'
     if (!data.status) errors.status = 'Status is required'
-    
+
     return errors
   }
 
-console.log(categorydata, "kjjjjj")
+  console.log(categorydata, "kjjjjj")
 
   // pagination 
 
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 5; // or whatever number of rows per page you want
-  
+
   const paginatedData = [...categorydata]
     .reverse()
     .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
-  
-  
 
-  const[Categoryupdate,setcategoryupdate]=useState({});
-  const[Categoryupdateimage,setCategoryupdateimage]= useState({});
+
+
+  const [Categoryupdate, setcategoryupdate] = useState({});
+  const [Categoryupdateimage, setCategoryupdateimage] = useState({});
 
   const [Categoryopen, setCategoryOpen] = useState(false)
-    const handleCategoryOpen = () => setCategoryOpen(true)
-    const handleCategoryClose = () => setCategoryOpen(false)
+  const handleCategoryOpen = () => setCategoryOpen(true)
+  const handleCategoryClose = () => setCategoryOpen(false)
 
 
-    const OnchangeCategory = (e) => {
-      setcategoryupdate({ ...Categoryupdate, [e.target.name]: e.target.value });
-    };
-    
-    const onchangeimage = (e) => {
-      setCategoryupdateimage((prev) => ({ ...prev, [e.target.name]: e.target.files[0] }));
-    };
+  const OnchangeCategory = (e) => {
+    setcategoryupdate({ ...Categoryupdate, [e.target.name]: e.target.value });
+  };
 
-// click edit button and get id from edit button (edit form mein data show krne k liye)
-const updateCategory=async(id)=>{
-  try {
-    const response= await categoryRoute.getdatabyid(id);
-    console.log(response.data);
-    setcategoryupdate({categoryname: response.data.categoryname,
-      status: response.data.status,
-      id: response.data._id
-    });
-    
-  } catch (error) {
-   console.log(error); 
-  }
-  // console.log(id);
+  const onchangeimage = (e) => {
+    setCategoryupdateimage((prev) => ({ ...prev, [e.target.name]: e.target.files[0] }));
+  };
 
-}
+  // click edit button and get id from edit button (edit form mein data show krne k liye)
+  const updateCategory = async (id) => {
+    try {
+      const response = await categoryRoute.getdatabyid(id);
+      console.log(response.data);
+      setcategoryupdate({
+        categoryname: response.data.categoryname,
+        status: response.data.status,
+        id: response.data._id
+      });
 
-// 
-const updatereq = async id => {
-  // console.log(id,"uodatew")
-  const { categoryname, status } = Categoryupdate;
-  
-  const formData = new FormData();
-  formData.append("categoryname", categoryname);
-  formData.append("status", status);
+    } catch (error) {
+      console.log(error);
+    }
+    // console.log(id);
 
-  if (Categoryupdateimage.webthumbnail) {
-    // console.log(image.webthumbnail);
-    formData.append("webthumbnail", Categoryupdateimage.webthumbnail);
-  }
-  if (Categoryupdateimage.mobthumbnail) {
-    formData.append("mobthumbnail", Categoryupdateimage.mobthumbnail);
   }
 
+  // 
+  const updatereq = async id => {
+    // console.log(id,"uodatew")
+    const { categoryname, status } = Categoryupdate;
 
-  const errors = validateFields(Categoryupdate)
-  if (Object.keys(errors).length > 0) {
-    setFormErrors(errors)
-    return
+    const formData = new FormData();
+    formData.append("categoryname", categoryname);
+    formData.append("status", status);
+
+    if (Categoryupdateimage.webthumbnail) {
+      // console.log(image.webthumbnail);
+      formData.append("webthumbnail", Categoryupdateimage.webthumbnail);
+    }
+    if (Categoryupdateimage.mobthumbnail) {
+      formData.append("mobthumbnail", Categoryupdateimage.mobthumbnail);
+    }
+
+
+    const errors = validateFields(Categoryupdate)
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors)
+      return
+    }
+
+    setFormErrors({})
+    let response = await categoryRoute.putData(id, formData)
+    console.log(response)
+    getcategorydata();
+    handleCategoryClose();
+    toast.success('Category Updated')
+  };
+
+
+
+  // delete
+
+  const deletecategory = async (id) => {
+    console.log(id)
+    try {
+      const deletecategory = await categoryRoute.deleteData(id);
+      // console.log(deletecategory);\
+      getcategorydata();
+      toast.success('Category Deleted');
+
+
+    } catch (error) {
+      console.log(error)
+    }
+
   }
-
-  setFormErrors({})
-  let response = await categoryRoute.putData(id,formData  )
-  console.log(response)
-  getcategorydata();
-  handleCategoryClose();
-  toast.success('Category Updated')
-};
-
-
-
-// delete
-
-const deletecategory=async(id)=>{
-console.log(id)
-  try {
-    const deletecategory= await categoryRoute.deleteData(id);
-    // console.log(deletecategory);\
-getcategorydata();
-toast.success('Category Deleted');
-    
-    
-  } catch (error) {
-console.log(error)    
-  }
-
-}
-
-
 
 
   return (
 
-<>
+    <>
 
-{/* edit category modal */}
-<Dialog
+      {/* edit category modal */}
+      <Dialog
         onClose={handleCategoryClose}
         aria-labelledby='customized-dialog-title'
         open={Categoryopen}
@@ -143,7 +143,7 @@ console.log(error)
       >
         <DialogTitle id='customized-dialog-title'>
           <Typography variant='h5' component='span'>
-           Edit Category
+            Edit Category
           </Typography>
           <DialogCloseButton onClick={handleCategoryClose} disableRipple>
             <i className='tabler-x' />
@@ -176,7 +176,7 @@ console.log(error)
               <div className='m-2'>
                 <Button variant='outlined' component='label' fullWidth>
                   Upload File
-                  <input type='file'   name='webthumbnail' hidden onChange={onchangeimage} id='webimage' />
+                  <input type='file' name='webthumbnail' hidden onChange={onchangeimage} id='webimage' />
                 </Button>
               </div>
             </div>
@@ -218,7 +218,7 @@ console.log(error)
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={(()=>updatereq(Categoryupdate.id))} variant='contained'>
+          <Button onClick={(() => updatereq(Categoryupdate.id))} variant='contained'>
             Update Category
           </Button>
           <Button onClick={handleCategoryClose} variant='tonal' color='secondary'>
@@ -229,66 +229,65 @@ console.log(error)
 
 
 
-{/* table */}
+      {/* table */}
 
-    <TableContainer>
-    <Table className={tableStyles.table}>
-      <TableHead>
-        <TableRow>
-          <TableCell className='p-2'>Category Name</TableCell>
-          <TableCell className='p-2'>Web thumbnail</TableCell>
-          <TableCell className='p-2'>Mobile thumbnail</TableCell>
-          <TableCell className='p-2'>Status</TableCell>
-          <TableCell className='p-2'>Action</TableCell>
-        </TableRow>
-      </TableHead>
-      <TableBody>
-       
-       {paginatedData.map((item,index)=>
+      <TableContainer >
+        <Table className={tableStyles.table}>
+          <TableHead>
+            <TableRow>
+              <TableCell className='p-2'>Category Name</TableCell>
+              <TableCell className='p-2'>Web thumbnail</TableCell>
+              <TableCell className='p-2'>Mobile thumbnail</TableCell>
+              <TableCell className='p-2'>Status</TableCell>
+              <TableCell className='p-2'>Action</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
 
-       
-      <TableRow key={index} className='border-b'>
-          <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-            <div className='font-medium'>{item.categoryname}</div>
-          </TableCell>
-
-          
-
-          <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-          <img src={`${process.env.NEXT_PUBLIC_URL}/uploads1/${item.webthumbnail}`} className='h-12 rounded'
- />
-          </TableCell>
-
-          <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-          <img src={`${process.env.NEXT_PUBLIC_URL}/uploads1/${item.mobthumbnail}`} className='h-12 rounded'
- />
-          </TableCell>
-
-          <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-            <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
-            </TableCell>
-
-          <TableCell className='px-4 py-2 flex items-center gap-3'>
-            <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(()=>{updateCategory(item._id),handleCategoryOpen()})} />
-            <Trash2 className='text-red-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(()=>deletecategory(item._id))} />
-          </TableCell>
-        </TableRow>
-      )}
-      </TableBody>
-    </Table>
-  </TableContainer>
+            {paginatedData.map((item, index) =>
 
 
-<div className='flex justify-end m-4'>
-  <PaginationRounded
-  count={Math.ceil(categorydata.length / itemsPerPage)}
-  page={currentPage}
-  onChange={(event, value) => setCurrentPage(value)}
-/>
+              <TableRow key={index} className='border-b'>
+                <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
+                  <div className='font-medium'>{item.categoryname}</div>
+                </TableCell>
 
-</div>
 
-  </>
+
+                <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
+
+                  <Avatar src={`${process.env.NEXT_PUBLIC_URL}/uploads/${item.webthumbnail}`} alt='' />
+                </TableCell>
+
+                <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
+                  <Avatar src={`${process.env.NEXT_PUBLIC_URL}/uploads/${item.mobthumbnail}`} alt='' />
+                </TableCell>
+
+                <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
+                  <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
+                </TableCell>
+
+                <TableCell className='px-4 py-2 flex items-center gap-3'>
+                  <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(() => { updateCategory(item._id), handleCategoryOpen() })} />
+                  <Trash2 className='text-red-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(() => deletecategory(item._id))} />
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </TableContainer>
+
+
+      <div className='flex justify-end m-4'>
+        <PaginationRounded
+          count={Math.ceil(categorydata.length / itemsPerPage)}
+          page={currentPage}
+          onChange={(event, value) => setCurrentPage(value)}
+        />
+
+      </div>
+
+    </>
   )
 }
 

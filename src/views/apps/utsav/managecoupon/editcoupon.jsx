@@ -29,6 +29,9 @@ import { TextAlign } from '@tiptap/extension-text-align'
 import CustomIconButton from '@core/components/mui/IconButton'
 import { toast } from 'react-toastify'
 import { redirect, useParams } from 'next/navigation'
+import stateService from '@/services/location/state.services'
+import CityService from '@/services/location/city.service'
+import countryService from '@/services/location/country.services'
 
 const AddcouponModal = ({ }) => {
   const [voucherTypes, setVoucherTypes] = useState([])
@@ -112,78 +115,109 @@ const AddcouponModal = ({ }) => {
 
   // country
 
-  const [countries, setCountries] = useState([])
-  const [states, setStates] = useState([])
-  const [cities, setCities] = useState([])
-  const [selectedCountry, setSelectedCountry] = useState('')
-  const [selectedState, setSelectedState] = useState('')
+  const [country, setCountry] = useState()
+  const [state, setState] = useState()
+  const [allCitys, setcityes] = useState()
+  const [allArea, setAllArea] = useState()
+
+  const countrys = async () => {
+    const result = await countryService.getCountries()
+    console.log(result.data, "bbbbbbbbbbb")
+    setCountry(result.data)
+  }
 
   useEffect(() => {
-    fetch('https://countriesnow.space/api/v0.1/countries/positions')
-      .then(res => res.json())
-      .then(data => {
-        const countryNames = data.data.map(item => item.name)
-        setCountries(countryNames)
-      })
+    countrys()
   }, [])
 
-  const handleCountryChange = async e => {
-    const country = e.target.value
-    setSelectedCountry(country)
-    setaddcoupondata(prev => ({ ...prev, country }))
 
-    const res = await fetch('https://countriesnow.space/api/v0.1/countries/states', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ country })
-    })
-    const data = await res.json()
-    setStates(data.data.states.map(state => state.name))
+
+  const states = async (CountryId) => {
+    const result = await stateService.getStateById(CountryId)
+
+    setState(result.data)
   }
 
-  const handleStateChange = async e => {
-    const state = e.target.value
-    setSelectedState(state)
-    setaddcoupondata(prev => ({ ...prev, state }))
 
-    const res = await fetch('https://countriesnow.space/api/v0.1/countries/state/cities', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ country: selectedCountry, state })
-    })
-    const data = await res.json()
-    setCities(data.data)
+  const citys = async (stateId) => {
+    const result = await CityService.getCityById(stateId)
+    setcityes(result.data)
   }
+
+
+  // const area = async (cityId) => {
+  //   const result = await Country.getArea(cityId)
+
+  //   setAllArea(result.data)
+
+  // }
+
 
   // form
   const [formErrors, setFormErrors] = useState({})
+  // const validateFields = data => {
+  //   let errors = {}
+
+  //   if (!data.vouchertype) errors.vouchertype = 'voucher Type is required'
+  //   if (!data.status) errors.status = 'Status is required'
+  //   if (!data.description) errors.description = 'Deal Description is required'
+  //   if (!data.title) errors.title = 'Title is required'
+  //   if (!data.category) errors.category = 'Category is required'
+  //   if (!data.expiryDate) errors.expiryDate = 'expiryDate is required'
+  //   if (!data.redeemdays) errors.redeemdays = 'Redeem Days is required'
+  //   if (!data.totaluserAvail) errors.totaluserAvail = 'Total Number of User can Avail This coupon  is required'
+  //   if (!data.user_assigned) errors.user_assigned = 'How Many Coupon Per User Assigned  is required'
+  //   if (!data.redeem_on_single_bill) errors.redeem_on_single_bill = 'Voucher Redeem on Single Bill is required'
+  //   // if (!data.how_to_redeem) errors.how_to_redeem = 'How to Redeem is required'
+  //   if (!data.how_to_redeem || !Array.isArray(data.how_to_redeem) || data.how_to_redeem.some(item => !item.trim())) {
+  //     errors.how_to_redeem = 'All How to Redeem steps must be filled'
+  //   }
+
+
+
+  //   if (!data.country) errors.country = 'Country is required'
+  //   if (!data.state) errors.state = 'State is required'
+  //   if (!data.city) errors.city = 'City is required'
+  //   // if (!data.area) errors.area = 'Area is required'
+  //   if (!data.terms) errors.terms = 'Terms & Condition is required'
+  //   if (!data.fixedvalue) errors.fixedvalue = 'Fixed Value is required'
+  //   // if (!data.percentage) errors.percentage = 'Percentage is required'
+
+  //   return errors
+  // }
+
+
   const validateFields = data => {
     let errors = {}
 
-    if (!data.vouchertype) errors.vouchertype = 'voucher Type is required'
+    // Validate discount fields conditionally
+    if (data.discountType === 'fixed') {
+      if (!data.fixedvalue) {
+        errors.fixedvalue = 'Fixed value is required'
+      }
+    } else if (data.discountType === 'percentage') {
+      if (!data.percentage) {
+        errors.percentage = 'Percentage is required'
+      }
+    }
+
+    // Validate remaining common fields
+    if (!data.vouchertype) errors.vouchertype = 'Voucher Type is required'
     if (!data.status) errors.status = 'Status is required'
     if (!data.description) errors.description = 'Deal Description is required'
     if (!data.title) errors.title = 'Title is required'
     if (!data.category) errors.category = 'Category is required'
-    if (!data.expiryDate) errors.expiryDate = 'expiryDate is required'
+    if (!data.expiryDate) errors.expiryDate = 'Expiry Date is required'
     if (!data.redeemdays) errors.redeemdays = 'Redeem Days is required'
-    if (!data.totaluserAvail) errors.totaluserAvail = 'Total Number of User can Avail This coupon  is required'
-    if (!data.user_assigned) errors.user_assigned = 'How Many Coupon Per User Assigned  is required'
-    if (!data.redeem_on_single_bill) errors.redeem_on_single_bill = 'Voucher Redeem on Single Bill is required'
-    // if (!data.how_to_redeem) errors.how_to_redeem = 'How to Redeem is required'
-    if (!data.how_to_redeem || !Array.isArray(data.how_to_redeem) || data.how_to_redeem.some(item => !item.trim())) {
-      errors.how_to_redeem = 'All How to Redeem steps must be filled'
-    }
-
-
-
+    if (!data.totaluserAvail) errors.totaluserAvail = 'Total Number of users who can avail this coupon is required'
+    if (!data.user_assigned) errors.user_assigned = 'How many coupons per user is required'
+    if (!data.redeem_on_single_bill) errors.redeem_on_single_bill = 'Voucher redeem on single bill is required'
+    if (!data.how_to_redeem) errors.how_to_redeem = 'How to redeem is required'
     if (!data.country) errors.country = 'Country is required'
     if (!data.state) errors.state = 'State is required'
     if (!data.city) errors.city = 'City is required'
-    if (!data.area) errors.area = 'Area is required'
-    if (!data.terms) errors.terms = 'Terms & Condition is required'
-    if (!data.fixedvalue) errors.fixedvalue = 'Fixed Value is required'
-    // if (!data.percentage) errors.percentage = 'Percentage is required'
+    // if (!data.area) errors.area = 'Area is required'
+    if (!data.terms) errors.terms = 'Terms & Conditions are required'
 
     return errors
   }
@@ -366,36 +400,43 @@ const AddcouponModal = ({ }) => {
           {/* display */}
           <div className='p-6'>
             <h4 className='text-center mt-2'>Display Info</h4>
-            <div className='border-2 rounded shadow border-gray-600 w-96 h-56 p-4'>
-              <div className='flex flex-row items-center px-4'>
-                <h4>Parent ID:</h4>
-                <p className='mx-2'>546</p>
+            <div className='border-2 rounded shadow border-gray-600 w-96 h-fit p-4'>
+              {/* <div className='flex flex-row items-center'>
+                                <p>Parent ID:</p>
+                                <p className='mx-2'>{addcoupondata.BusinesId?.vendorId}</p>
+                            </div> */}
+
+              <div className='flex flex-row items-center '>
+                <p>Business Name:</p>
+                <p className='mx-2'>{addcoupondata.BusinessId?.companyInfo?.companyName}</p>
+              </div>
+              <div className='flex flex-row items-center '>
+                <p>Country:</p>
+                <p className='mx-2'>{addcoupondata.BusinessId?.locationInfo?.country.name}</p>
+              </div>
+              <div className='flex flex-row items-center '>
+                <p>State:</p>
+                <p className='mx-2'>{addcoupondata.BusinessId?.locationInfo?.state.name}</p>
+              </div>
+              <div className='flex flex-row items-center '>
+                <p>City:</p>
+                <p className='mx-2'>{addcoupondata.BusinessId?.locationInfo?.city.name}</p>
               </div>
 
-              <div className='flex flex-row items-center px-4 '>
-                <h4>Business Name:</h4>
-                <p className='mx-2'>name</p>
-              </div>
-              <div className='flex flex-row items-center px-4 '>
-                <h4>Country:</h4>
-                <p className='mx-2'>India</p>
-              </div>
-              <div className='flex flex-row items-center px-4 '>
-                <h4>State:</h4>
-                <p className='mx-2'>U.P</p>
-              </div>
-              <div className='flex flex-row items-center px-4 '>
-                <h4>City:</h4>
-                <p className='mx-2'>Ayodhyaji</p>
+              <div className='flex flex-row items-center '>
+                <p>Area:</p>
+                <p className='mx-2'>{addcoupondata.BusinessId?.locationInfo?.area.name}</p>
               </div>
 
-              <div className='flex flex-row items-center px-4 '>
-                <h4>Area:</h4>
-                <p className='mx-2'>areaname</p>
-              </div>
             </div>
+
           </div>
+
+
         </div>
+
+
+
 
         <div className='flex flex-col m-2'>
           <div className='m-2'>
@@ -413,10 +454,10 @@ const AddcouponModal = ({ }) => {
             />
           </div>
         </div>
-      </div>
+      </div >
 
       {/* validity */}
-      <div className='shadow p-6 m-2'>
+      < div className='shadow p-6 m-2' >
         <h2 className='m-4'>Validity</h2>
 
         <div className='flex'>
@@ -520,11 +561,11 @@ const AddcouponModal = ({ }) => {
             </div>
           </div>
         </div>
-      </div>
+      </div >
 
       {/*Redeem  */}
 
-      <div className='shadow p-6 m-2'>
+      < div className='shadow p-6 m-2' >
         <div>
           <h2 className='m-4'>Redeem</h2>
         </div>
@@ -557,7 +598,8 @@ const AddcouponModal = ({ }) => {
               {fields.map((value, index) => (
                 <Box key={index} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <CustomTextField
-                    className='w-96'
+                    // className='w-96'
+                    fullWidth
                     label={`How to Redeem ${index + 1}`}
                     value={value}
                     onChange={e => handleChange(index, e)}
@@ -603,11 +645,11 @@ const AddcouponModal = ({ }) => {
             />
           </div>
         </div>
-      </div>
+      </div >
 
       {/* Discount Information */}
 
-      <div className='shadow p-6 m-2'>
+      < div className='shadow p-6 m-2' >
         <div className='m-4'>
           <h2>Discount Information</h2>
         </div>
@@ -693,100 +735,117 @@ const AddcouponModal = ({ }) => {
             </Grid>
           </Grid>
         </FormControl>
-      </div>
+      </div >
 
       {/* location */}
 
-      <div className='shadow p-6 m-2'>
+      < div className='shadow p-6 m-2' >
         <div>
           <h2 className='m-4'>Location</h2>
         </div>
 
-        <div className='flex flex-row justify-between flex-wrap'>
+
+        <div className='flex justify-between m-4'>
+
 
 
           {/* Country */}
-          <div className='m-2'>
+          <Grid size={{ xs: 3 }}>
             <CustomTextField
               select
-              className='w-96 m-2'
-              label='Country'
-              value={selectedCountry || addcoupondata.country || ''}
-              onChange={handleCountryChange}
+              className='w-96'
+              // fullWidth
+              label="Country"
+              value={addcoupondata.country}
+              onChange={e => {
+                const selectedCountryId = e.target.value;
+                setaddcoupondata({ ...addcoupondata, country: selectedCountryId });
+                states(selectedCountryId); // call your function with the selected country ID
+              }}
               error={!!formErrors.country}
               helperText={formErrors.country}
             >
-              {countries.map((c, idx) => (
-                <MenuItem key={idx} value={c}>
-                  {c}
-                </MenuItem>
-              ))}
+              <MenuItem value='' disabled>Select Country</MenuItem>
+              {Array.isArray(country) &&
+                country.map((item) => (
+                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                ))}
             </CustomTextField>
-          </div>
 
-          {/* State */}
-          <div className='m-2'>
+          </Grid>
+
+          <Grid size={{ xs: 3 }}>
             <CustomTextField
               select
-              className='w-96 m-2'
-              label='State'
+              // fullWidth
+              className='w-96'
+              label="State"
+              value={addcoupondata.state}
+              onChange={e => {
+                const selectedStateId = e.target.value;
+                setaddcoupondata({ ...addcoupondata, state: selectedStateId });
+                citys(selectedStateId); // call your function with the selected state ID
+              }}
               error={!!formErrors.state}
               helperText={formErrors.state}
-              value={selectedState || addcoupondata.state || ''}
-              onChange={handleStateChange}
             >
-              {states.map((s, idx) => (
-                <MenuItem key={idx} value={s}>
-                  {s}
-                </MenuItem>
+              <MenuItem value='' disabled>Select State</MenuItem>
+              {Array.isArray(state) && state.map((item) => (
+                <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
               ))}
             </CustomTextField>
-          </div>
+
+          </Grid>
+
         </div>
 
-        <div className='flex justify-between flex-row flex-wrap'>
+        <div className='flex justify-between m-4'>
 
 
-          {/* City */}
-          <div className='m-2'>
-
+          <Grid size={{ xs: 3 }}>
             <CustomTextField
               select
-              className='w-96 m-2'
-              label='City'
-              value={addcoupondata.city || ''}
+              // fullWidth
+              className='w-96'
+              label="City"
+              value={addcoupondata.BusinessId?.locationInfo?.city?.name}
+              onChange={e => {
+                const selectedCityId = e.target.value;
+                setaddcoupondata({ ...addcoupondata, city: selectedCityId });
+                area(selectedCityId); // optionally pass selected city if needed
+              }}
               error={!!formErrors.city}
               helperText={formErrors.city}
-              onChange={e => setaddcoupondata({ ...addcoupondata, city: e.target.value })}
             >
-              {cities.map((c, idx) => (
-                <MenuItem key={idx} value={c}>
-                  {c}
-                </MenuItem>
-              ))}
+              <MenuItem value='' disabled>Select City</MenuItem>
+              {Array.isArray(allCitys) &&
+                allCitys.map((city) => (
+                  <MenuItem key={city._id} value={city._id}>{city.name}</MenuItem>
+                ))}
             </CustomTextField>
-            <p className='m-2 text-sm'>Selected city: {addcoupondata.city}</p>
-          </div>
 
-          {/* Area */}
-          <div className='flex flex-col m-2'>
-            <div className='m-2'>
-              <CustomTextField
-                name='area'
-                className='w-96'
-                label='Area'
-                onChange={onAddcoupon}
-                error={!!formErrors.area}
-                helperText={formErrors.area}
-                value={addcoupondata.area || ''}
-                //   fullWidth
+          </Grid>
 
-                multiline
-                rows={1} // Increase this for more height
-                variant='outlined'
-              />
-            </div>
-          </div>
+
+          <Grid size={{ xs: 3 }}>
+            <CustomTextField
+              select
+              // fullWidth
+              className='w-96'
+              label='Area'
+              value={addcoupondata.BusinessId?.locationInfo?.area.name || ''}
+              onChange={e => setaddcoupondata({ ...addcoupondata, area: e.target.value })}
+            // error={!!formErrors.area}
+            // helperText={formErrors.area}
+            >
+              <MenuItem value='' disabled>Select Area</MenuItem>
+              {
+                Array.isArray(allArea) && allArea.map((area) => (
+                  <MenuItem key={area._id} value={area._id}>{area.name}</MenuItem>
+                ))
+              }
+            </CustomTextField>
+          </Grid>
 
         </div>
         <div className='m-2 mr-4'>
@@ -800,16 +859,17 @@ const AddcouponModal = ({ }) => {
             value={addcoupondata.status || ''}
             error={!!formErrors.status}
             helperText={formErrors.status}
+            disabled
           >
-            <MenuItem value='Active'>Active</MenuItem>
-            <MenuItem value='InActive'>InActive</MenuItem>
+            {/* <MenuItem value='Active'>Active</MenuItem>
+            <MenuItem value='InActive'>InActive</MenuItem> */}
             <MenuItem value='Pending'>Pending</MenuItem>
           </CustomTextField>
         </div>
-      </div>
+      </div >
       {/* button */}
 
-      <div className='flex justify-end'>
+      < div className='flex justify-end' >
         <div>
           <Button onClick={SubmitCoupon} className='m-2' variant='contained'>
             Update Coupon
@@ -818,7 +878,7 @@ const AddcouponModal = ({ }) => {
             Cancel
           </Button>
         </div>
-      </div>
+      </div >
     </>
   )
 }

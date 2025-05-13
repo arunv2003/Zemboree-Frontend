@@ -32,10 +32,16 @@ function Couponhistory() {
 
 
     const [currentPage, setCurrentPage] = useState(1);
-    const itemsPerPage = 5; // or whatever number of rows per page you want
+    const itemsPerPage = 10; // or whatever number of rows per page you want
 
-    const paginatedData = [...HistoryData]
-        .reverse()
+    // const paginatedData = [...HistoryData]
+    //     .reverse()
+    //     .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+    const filteredData = [...HistoryData]
+        .filter(item => item.redeemAt && (Array.isArray(item.redeemAt) ? item.redeemAt.length > 0 : true))
+        .reverse();
+
+    const paginatedData = filteredData
         .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
 
@@ -49,10 +55,6 @@ function Couponhistory() {
             return new Date(expiryDates).toLocaleDateString('en-GB');
         }
     };
-
-
-
-
 
 
     return (
@@ -130,7 +132,7 @@ function Couponhistory() {
                 <div className='flex justify-end m-4'>
 
                     <PaginationRounded
-                        count={Math.ceil(HistoryData.length / itemsPerPage)}
+                        count={Math.ceil(filteredData.length / itemsPerPage)}
                         page={currentPage}
                         onChange={(event, value) => setCurrentPage(value)}
                     />

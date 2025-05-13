@@ -18,7 +18,7 @@ import { Pencil } from 'lucide-react'
 
 const statusStyles = {
     Active: 'success',
-    InActive: 'error'
+    Expired: 'error'
 }
 
 
@@ -143,7 +143,7 @@ function Allcoupon() {
                 <TabPanel value='1'>
                     <Typography>
 
-                        <TableContainer>
+                        <TableContainer className='shadow p-4'>
                             <Table className={tableStyles.table}>
                                 <TableHead>
                                     <TableRow>
@@ -171,7 +171,7 @@ function Allcoupon() {
                                         <TableCell className='p-2'>Status</TableCell>
                                         <TableCell className='p-2 '>Redeem</TableCell>
                                         <TableCell className='p-2'>History</TableCell>
-                                        <TableCell className='p-2'>Actions</TableCell>
+
                                     </TableRow>
                                 </TableHead>
                                 <TableBody>
@@ -199,31 +199,33 @@ function Allcoupon() {
                                             <TableCell>
                                                 <Link href={`/apps/utsav/managecoupon/redeemhistory/${item._id}`} passHref>
                                                     {/* <Button variant='contained'>Redeem</Button> */}
-                                                    Redeem
+
+                                                    <Button size='small' variant='tonal'>Redeem</Button>
+
                                                 </Link>
                                             </TableCell>
                                             <TableCell>
 
                                                 <Link href={`/apps/utsav/managecoupon/couponhistory/${item._id}`} passHref>
                                                     {/* <Button variant='contained' >History</Button> */}
-                                                    History
+                                                    <Button variant='contained' size='small'>
+                                                        History
+                                                    </Button>
+
                                                 </Link>
                                             </TableCell>
 
-                                            <TableCell>
-                                                <Link href={`/apps/utsav/managecoupon/edit/${item._id}`} passHref>
-                                                    <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' />
-                                                </Link>
 
-
-                                            </TableCell>
 
                                         </TableRow>
                                     )}
                                 </TableBody>
                             </Table>
 
-                            <div className='flex justify-end m-3'>
+                            <div className='flex justify-between items-center m-4'>
+                                <div className='text-sm text-gray-600'>
+                                    Showing {(currentPage - 1) * itemsPerPage + 1}–{Math.min(currentPage * itemsPerPage, Activecoupondata.length)} of {Activecoupondata.length} entries
+                                </div>
                                 <PaginationRounded
                                     count={Math.ceil(Activecoupondata.length / itemsPerPage)}
                                     page={currentPage}
@@ -244,7 +246,7 @@ function Allcoupon() {
                 <TabPanel value='2'>
                     <Typography>
 
-                        <TableContainer>
+                        <TableContainer className='shadow p-4'>
                             <Table className={tableStyles.table}>
                                 <TableHead>
                                     <TableRow>
@@ -270,7 +272,7 @@ function Allcoupon() {
                                         <TableCell className='p-2'>Total Coupons</TableCell>
                                         <TableCell className='p-2'>Total Redeem</TableCell>
                                         <TableCell className='p-2'>Status</TableCell>
-                                        <TableCell className='p-2'>Actions</TableCell>
+
                                     </TableRow>
                                 </TableHead>
                                 <TableBody>
@@ -301,11 +303,14 @@ function Allcoupon() {
                                 </TableBody>
                             </Table>
 
-                            <div className='flex justify-end m-3'>
+                            <div className='flex justify-between items-center m-4'>
+                                <div className='text-sm text-gray-600'>
+                                    Showing {(currentPage - 1) * itemsPerPage + 1}–{Math.min(currentPage * itemsPerPage, Pendingcoupondata.length)} of {Pendingcoupondata.length} entries
+                                </div>
                                 <PaginationRounded
-                                    count={Math.ceil(Pendingcoupondata.length / itemsPerPage1)}
-                                    page={currentPage1}
-                                    onChange={(event, value) => setCurrentPage1(value)}
+                                    count={Math.ceil(Pendingcoupondata.length / itemsPerPage)}
+                                    page={currentPage}
+                                    onChange={(event, value) => setCurrentPage(value)}
                                 />
                             </div>
                         </TableContainer>
@@ -317,7 +322,7 @@ function Allcoupon() {
                 </TabPanel>
                 <TabPanel value='3'>
                     <Typography>
-                        <TableContainer>
+                        <TableContainer className='shadow p-4'>
                             <Table className={tableStyles.table}>
                                 <TableHead>
                                     <TableRow>
@@ -343,7 +348,7 @@ function Allcoupon() {
                                         <TableCell className='p-2'>Total Coupons</TableCell>
                                         <TableCell className='p-2'>Total Redeem</TableCell>
                                         <TableCell className='p-2'>Status</TableCell>
-                                        <TableCell className='p-2'>Actions</TableCell>
+
                                     </TableRow>
                                 </TableHead>
                                 <TableBody>
@@ -374,11 +379,14 @@ function Allcoupon() {
                                 </TableBody>
                             </Table>
 
-                            <div className='flex justify-end m-3'>
+                            <div className='flex justify-between items-center m-4'>
+                                <div className='text-sm text-gray-600'>
+                                    Showing {(currentPage - 1) * itemsPerPage + 1}–{Math.min(currentPage * itemsPerPage, Expiredcoupondata.length)} of {Expiredcoupondata.length} entries
+                                </div>
                                 <PaginationRounded
-                                    count={Math.ceil(Expiredcoupondata.length / itemsPerPage2)}
-                                    page={currentPage2}
-                                    onChange={(event, value) => setCurrentPage2(value)}
+                                    count={Math.ceil(Expiredcoupondata.length / itemsPerPage)}
+                                    page={currentPage}
+                                    onChange={(event, value) => setCurrentPage(value)}
                                 />
                             </div>
                         </TableContainer>
@@ -387,7 +395,7 @@ function Allcoupon() {
 
                 <TabPanel value='4'>
                     <Typography>
-                        <TableContainer>
+                        <TableContainer className='shadow p-4'>
                             <Table className={tableStyles.table}>
                                 <TableHead>
                                     <TableRow>
@@ -413,7 +421,7 @@ function Allcoupon() {
                                         <TableCell className='p-2'>Total Coupons</TableCell>
                                         <TableCell className='p-2'>Total Redeem</TableCell>
                                         <TableCell className='p-2'>Status</TableCell>
-                                        <TableCell className='p-2'>Actions</TableCell>
+
                                     </TableRow>
                                 </TableHead>
                                 <TableBody>
@@ -444,11 +452,14 @@ function Allcoupon() {
                                 </TableBody>
                             </Table>
 
-                            <div className='flex justify-end m-3'>
+                            <div className='flex justify-between items-center m-4'>
+                                <div className='text-sm text-gray-600'>
+                                    Showing {(currentPage - 1) * itemsPerPage + 1}–{Math.min(currentPage * itemsPerPage, Rejectedcoupondata.length)} of {Rejectedcoupondata.length} entries
+                                </div>
                                 <PaginationRounded
-                                    count={Math.ceil(Rejectedcoupondata.length / itemsPerPage3)}
-                                    page={currentPage3}
-                                    onChange={(event, value) => setCurrentPage3(value)}
+                                    count={Math.ceil(Rejectedcoupondata.length / itemsPerPage)}
+                                    page={currentPage}
+                                    onChange={(event, value) => setCurrentPage(value)}
                                 />
                             </div>
                         </TableContainer>

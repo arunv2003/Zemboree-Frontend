@@ -14,6 +14,7 @@ import CustomChip from '@core/components/mui/Chip'
 // import { GenerateVerticalMenu } from '@components/GenerateMenu'
 // Hook Imports
 import useVerticalNav from '@menu/hooks/useVerticalNav'
+import { TbSpeakerphone, TbTicket } from 'react-icons/tb';
 
 // Styled Component Imports
 import StyledVerticalNavExpandIcon from '@menu/styles/vertical/StyledVerticalNavExpandIcon'
@@ -302,21 +303,28 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
 
         {/* announcement */}
-        <MenuItem href={`/${locale}/apps/announce`} icon={<i className='tabler-message-circle-2' />}>
+        <MenuItem
+          href={`/${locale}/apps/announce`}
+          icon={<TbSpeakerphone size={20} />}
+        >
           Announcement
         </MenuItem>
 
 
+
         {/* utsav */}
-        <SubMenu label='Utsav' icon={<i className='tabler-shopping-cart' />}>
+        <SubMenu label='Utsav' icon={<TbTicket size={20} />}        >
           <MenuItem href={`/${locale}/apps/utsav/master`}>Master</MenuItem>
           <MenuItem href={`/${locale}/apps/utsav/managecoupon`}>Manage Coupon</MenuItem>
+          <MenuItem href={`/${locale}/apps/utsav/vendorwisecoupon`}>
+            Vendor Wise Coupons
+          </MenuItem>
+          <MenuItem href={`/${locale}/apps/utsav/approval`}>
+            Approval
+          </MenuItem>
         </SubMenu>
         {/*  */}
 
-        <MenuItem href={`/${locale}/apps/utsav/vendorwisecoupon`} icon={<i className='tabler-message-circle-2' />}>
-          Vendor Wise Coupons
-        </MenuItem>
 
 
 

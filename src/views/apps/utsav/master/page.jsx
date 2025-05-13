@@ -84,7 +84,7 @@ function Utsavmaster() {
 
   return (
     <div className='p-6'>
-      <div className='flex justify-center mb-5 mt-0'><h1 >Masters</h1></div>
+      <div className='flex mb-5 mt-0'><h3 >Masters</h3></div>
 
 
 

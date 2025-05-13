@@ -529,7 +529,7 @@ function Redeemhistory() {
                             setInputValue(newInputValue);
                         }}
                         renderInput={(params) => (
-                            <TextField {...params} label="Search by Mobile" variant="outlined" />
+                            <TextField {...params} label="Search by Customer Mobile" variant="outlined" />
                         )}
                     />
 
@@ -611,7 +611,7 @@ function Redeemhistory() {
                             <span className="font-bold m-2">Name:</span> {ShowUser.firstName}
                         </p>
                         <p>
-                            <span className="font-bold m-2">City:</span> lko
+                            <span className="font-bold m-2">City:</span> {ShowUser.city?.name}
                         </p>
                     </div>
                     <div className="border-2 border-gray-500 rounded p-2 m-2 w-96">

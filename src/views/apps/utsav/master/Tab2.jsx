@@ -8,36 +8,36 @@ import billRoute from '@/services/utsav/billing'
 import { toast } from 'react-toastify'
 import PaginationRounded from './pagination'
 
-function Tab2({getbill,statusStyles,fetchbill}) {
+function Tab2({ getbill, statusStyles, fetchbill }) {
 
 
 
 
-const[billEditdata,setBillEditdata]= useState({});
+  const [billEditdata, setBillEditdata] = useState({});
 
-const [BillEditopen, setBillEditOpen] = useState(false)
+  const [BillEditopen, setBillEditOpen] = useState(false)
   const handleBillEditOpen = () => setBillEditOpen(true)
   const handleBillEditClose = () => setBillEditOpen(false)
 
 
 
-const [formErrors1, setFormErrors1] = useState({})
+  const [formErrors1, setFormErrors1] = useState({})
   const validateFields1 = data => {
     let errors = {}
 
     if (!data.billingtype) errors.billingtype = 'Billing Type is required'
     if (!data.status) errors.status = 'Status is required'
-    
+
     return errors
   }
 
 
 
-const editbillchange=(e)=>{
-    setBillEditdata({...billEditdata,[e.target.name]:e.target.value});
+  const editbillchange = (e) => {
+    setBillEditdata({ ...billEditdata, [e.target.name]: e.target.value });
     console.log(billEditdata);
 
-}
+  }
 
 
 
@@ -47,26 +47,26 @@ const editbillchange=(e)=>{
     console.log(updateid)
     console.log(result.data);
     setBillEditdata({
-      billingtype:result.data.billingtype,
-  
+      billingtype: result.data.billingtype,
+
       status: result.data.status,
-      
+
       id: result.data._id
     })
 
   }
 
 
-// edit final submit
-const EditBill = async (id) => {
+  // edit final submit
+  const EditBill = async (id) => {
     const errors = validateFields1(billEditdata)
     if (Object.keys(errors).length > 0) {
       setFormErrors1(errors)
       return
     }
-  
+
     setFormErrors1({})
-    let result = await billRoute.putData(id,billEditdata)
+    let result = await billRoute.putData(id, billEditdata)
     // let response= await billRoute(billEditdata);
     console.log(result);
     fetchbill()
@@ -75,8 +75,8 @@ const EditBill = async (id) => {
   }
 
 
-//   delete bill
-const deleteid = async id => {
+  //   delete bill
+  const deleteid = async id => {
     let response = await billRoute.deleteData(id);
     toast.error('Bill Deleted');
     fetchbill();
@@ -85,17 +85,17 @@ const deleteid = async id => {
 
 
 
-// pagination
+  // pagination
 
-const [currentPage, setCurrentPage] = useState(1);
-const itemsPerPage = 5; // or whatever number of rows per page you want
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 5; // or whatever number of rows per page you want
 
-const paginatedData = [...getbill]
-  .reverse()
-  .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+  const paginatedData = [...getbill]
+    .reverse()
+    .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
 
-// 
+  // 
 
 
 
@@ -106,10 +106,10 @@ const paginatedData = [...getbill]
 
 
     <>
-  
-{/* bill edit modal */}
-  
-  <Dialog
+
+      {/* bill edit modal */}
+
+      <Dialog
         onClose={handleBillEditClose}
         aria-labelledby='customized-dialog-title'
         open={BillEditopen}
@@ -119,7 +119,7 @@ const paginatedData = [...getbill]
       >
         <DialogTitle id='customized-dialog-title'>
           <Typography variant='h5' component='span'>
-          Edit Billing Type
+            Edit Billing Type
           </Typography>
           <DialogCloseButton onClick={handleBillEditClose} disableRipple>
             <i className='tabler-x' />
@@ -166,8 +166,8 @@ const paginatedData = [...getbill]
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={(()=>{
-EditBill(billEditdata.id)
+          <Button onClick={(() => {
+            EditBill(billEditdata.id)
           })} variant='contained'>
             Update
           </Button>
@@ -181,60 +181,60 @@ EditBill(billEditdata.id)
 
 
 
-{/* Tab2 table */}
+      {/* Tab2 table */}
 
 
-           <TableContainer>
-                <Table className={tableStyles.table}>
-                  <TableHead>
-                    <TableRow>
-                      
-                      <TableCell className='p-4'>Billing Type</TableCell>
-                      <TableCell className='p-2'>Status</TableCell>
-                      <TableCell className='p-2'>Action</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
+      <TableContainer>
+        <Table className={tableStyles.table}>
+          <TableHead>
+            <TableRow>
 
-                    {paginatedData.map((item,index)=>
+              <TableCell className='p-4'>Billing Type</TableCell>
+              <TableCell className='p-2'>Status</TableCell>
+              <TableCell className='p-2'>Action</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
 
-                    <TableRow key={index} className='border-b'>
-                      <TableCell className='p-4 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                        <div className='font-medium'>{item.billingtype}</div>
-                      </TableCell>
+            {paginatedData.map((item, index) =>
+
+              <TableRow key={index} className='border-b'>
+                <TableCell className='p-4 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
+                  <div className='font-medium'>{item.billingtype}</div>
+                </TableCell>
 
 
-                      <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
+                <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
                   <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
-        
-                   </TableCell>
 
-                      <TableCell className='px-4 py-2 flex items-center gap-3'>
-                        <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(()=>{
-                            editid(item._id),handleBillEditOpen()
-                        })} />
-                        <Trash2 className='text-red-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(()=>{
-                            deleteid(item._id)
-                        })} />
-                      </TableCell>
-                    </TableRow>
+                </TableCell>
 
-                    )}
+                <TableCell className='px-4 py-2 flex items-center gap-3'>
+                  <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(() => {
+                    editid(item._id), handleBillEditOpen()
+                  })} />
+                  <Trash2 className='text-red-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(() => {
+                    deleteid(item._id)
+                  })} />
+                </TableCell>
+              </TableRow>
 
-                  </TableBody>
-                </Table>
-              </TableContainer>
+            )}
 
-              <div className='flex justify-end m-4'>
-              <PaginationRounded
-  count={Math.ceil(getbill.length / itemsPerPage)}
-  page={currentPage}
-  onChange={(event, value) => setCurrentPage(value)}
-/>
+          </TableBody>
+        </Table>
+      </TableContainer>
 
-        </div>
+      <div className='flex justify-end m-4'>
+        <PaginationRounded
+          count={Math.ceil(getbill.length / itemsPerPage)}
+          page={currentPage}
+          onChange={(event, value) => setCurrentPage(value)}
+        />
 
-</>
+      </div>
+
+    </>
   )
 }
 

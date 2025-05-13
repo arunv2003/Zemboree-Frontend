@@ -7,57 +7,50 @@ import Link from 'next/link'
 import CouponRoute from '@/services/utsav/managecoupon/manage'
 
 const statusStyles = {
-    Active: 'success',
-    InActive: 'error'
-  }
+  Active: 'success',
+  Expired: 'error'
+}
 
 function Managehome() {
 
-      // States
-      const [open, setOpen] = useState(false)
-      const handleClickOpen = () => setOpen(true)
-      const handleClose = () => setOpen(false)
+  // States
+  const [open, setOpen] = useState(false)
+  const handleClickOpen = () => setOpen(true)
+  const handleClose = () => setOpen(false)
 
-      const [coupondata,setcoupondata]=useState([]);
+  const [coupondata, setcoupondata] = useState([]);
 
 
-// fetch coupon
+  // fetch coupon
 
-const getcoupon=async()=>{
-  
-    const response= await CouponRoute.getCoupon();
-// console.log(response.data);
-setcoupondata(response.data);
+  const getcoupon = async () => {
 
-}
+    const response = await CouponRoute.getCoupon();
+    // console.log(response.data);
+    setcoupondata(response.data);
 
-useEffect(()=>{
-  getcoupon(),[]
-});
+  }
+
+  useEffect(() => {
+    getcoupon()
+  }, []);
 
 
 
   return (
     <>
 
-{/* add modal */}
+      {/* add modal */}
 
-    <div className='text-center mb-4'>
-        <h2>Manage Coupon</h2>
-    </div>
+      <div className=' mx-4 my-2'>
+        <h3>Manage Coupon</h3>
+      </div>
 
-    <div className='flex justify-end m-5'>
-    <Link href="/apps/utsav/managecoupon/addcoupon" passHref>
-  <Button variant="contained">
-    Add Coupon
-  </Button>
-</Link>
 
-    </div>
 
-{/* table  */}
-    <CouponTable coupondata={coupondata} getcoupon={getcoupon} setcoupondata={setcoupondata}  statusStyles={statusStyles} />
-    
+      {/* table  */}
+      <CouponTable coupondata={coupondata} getcoupon={getcoupon} setcoupondata={setcoupondata} statusStyles={statusStyles} />
+
     </>
   )
 }

@@ -18,7 +18,7 @@ function home() {
     }, []);
     return (
         <>
-            <VendorTable vendordata={vendordata} />
+            <VendorTable vendordata={vendordata} setvendordata={setvendordata} />
 
         </>
     )

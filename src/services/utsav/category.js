@@ -22,11 +22,15 @@ const categoryRoute = {
 
     PostCategory: async (formData) => {
 
+        // console.log(formData);
+        for (let pair of formData.entries()) {
+            console.log(`${pair[0]}:`, pair[1]);
+        }
         const token = sessionStorage.getItem("user_token");
         try {
             const headers = {
                 Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json',
+                // 'Content-Type': 'application/json',
             };
 
             // Send the POST request with the request body

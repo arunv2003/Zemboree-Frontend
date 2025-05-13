@@ -19,7 +19,7 @@ const VendorWiseCouponRoute = {
         }
     },
     getActiveCoupons: async (BusinessId) => {
-        console.log(BusinessId, "services")
+        // console.log(BusinessId, "services")
         const token = sessionStorage.getItem("user_token");
         const headers = {
             Authorization: `Bearer ${token}`,
@@ -34,7 +34,7 @@ const VendorWiseCouponRoute = {
         }
     },
     getPendingCoupons: async (BusinessId) => {
-        console.log(BusinessId, "services")
+        // console.log(BusinessId, "services")
         const token = sessionStorage.getItem("user_token");
         const headers = {
             Authorization: `Bearer ${token}`,
@@ -49,7 +49,7 @@ const VendorWiseCouponRoute = {
         }
     },
     getExpiredCoupons: async (BusinessId) => {
-        console.log(BusinessId, "services")
+        // console.log(BusinessId, "services")
         const token = sessionStorage.getItem("user_token");
         const headers = {
             Authorization: `Bearer ${token}`,
@@ -64,7 +64,7 @@ const VendorWiseCouponRoute = {
         }
     },
     getRejectedCoupons: async (BusinessId) => {
-        console.log(BusinessId, "services")
+        // console.log(BusinessId, "services")
         const token = sessionStorage.getItem("user_token");
         const headers = {
             Authorization: `Bearer ${token}`,
@@ -73,6 +73,23 @@ const VendorWiseCouponRoute = {
 
         try {
             const response = await axios.get(`${BASE_URL}/vendor/rejected/${BusinessId}`, { headers });
+            return response.data;
+        } catch (error) {
+            console.error(error);
+        }
+    },
+
+
+    getSearchCoupons: async (search) => {
+        // console.log(BusinessId, "services")
+        const token = sessionStorage.getItem("user_token");
+        const headers = {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        };
+
+        try {
+            const response = await axios.post(`${BASE_URL}/vendor/search`, search, { headers });
             return response.data;
         } catch (error) {
             console.error(error);
