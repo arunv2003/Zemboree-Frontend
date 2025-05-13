@@ -28,6 +28,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import AddBugModal from '@/components/dialogs/add-bug'
 import tableStyles from '@core/styles/table.module.css'
 import BugService from '@/services/bugService'
+import { useAuth } from '@/contexts/AuthContext'
 
 const colors = {
   ACTIVE: 'success',
@@ -66,6 +67,7 @@ const ListTable = () => {
   const [data, setData] = useState([])
   const [globalFilter, setGlobalFilter] = useState('')
   const [loading, setLoading] = useState(false)
+  const {hasPermission} = useAuth()
 
   const fetchData = async () => {
     setLoading(true)
@@ -127,14 +129,14 @@ const ListTable = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex gap-2'>
-            <button
+            {hasPermission("bug_all_bugs:edit") && <button
               onClick={() => { setOpen(true) ; setEditValue(row.original) } }
               className='text-blue-600 tabler-edit text-xl cursor-pointer'
-            ></button>
-            <button
+            ></button>}
+            {hasPermission("bug_all_bugs:delete") && <button
               onClick={() => handleDelete(row.original._id)}
               className='text-red-500 tabler-trash text-xl cursor-pointer'
-            ></button>
+            ></button>}
           </div>
         ),
         enableSorting: false
@@ -167,6 +169,7 @@ const ListTable = () => {
     formData.append('category', data.bugCategory)
     formData.append('status', data.status)
     formData.append('image', data.screenShot)
+
 
     try {
       setLoading(true)
@@ -233,9 +236,9 @@ const ListTable = () => {
               placeholder='Search Bug...'
               className='max-sm:is-full'
             />
-            <Button variant='contained' onClick={() => { setOpen(true); setEditValue(null) }}>
+            {hasPermission("bug_all_bugs:add") && <Button variant='contained' onClick={() => { setOpen(true); setEditValue(null) }}>
               Add Bug
-            </Button>
+            </Button>}
           </div>
         </CardContent>
 

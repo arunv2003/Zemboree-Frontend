@@ -38,6 +38,7 @@ import { Chip } from '@mui/material'
 import EmployeeMasterModal from '@/components/dialogs/employee-master'
 import DesignationService from '@/services/employee/Master/DesignationService'
 import DepartmentService from '@/services/employee/Master/DepartmentService'
+import { useAuth } from '@/contexts/AuthContext'
 
 // Vars
 const colors = {
@@ -84,6 +85,7 @@ const DepartmentTab = () => {
   const [rowSelection, setRowSelection] = useState({})
   const [editValue, setEditValue] = useState('')
   const [data, setData] = useState([])
+   const {hasPermission} = useAuth()
 
   const handleUpdate = async data => {
     setLoading(true)
@@ -156,17 +158,17 @@ const DepartmentTab = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex gap-2'>
-            <button
+            {hasPermission("employees_master:edit") &&<button
               onClick={() => {
                 setEditValue(row.original)
                 setOpen(true)
               }}
               className='text-blue-600  tabler-edit text-xl cursor-pointer'
-            ></button>
-            <button
+            ></button>}
+            {hasPermission("employees_master:delete") &&<button
               onClick={() => handleDelete(row.original._id)}
               className='text-red-500 tabler-trash text-xl cursor-pointer'
-            ></button>
+            ></button>}
           </div>
         ),
         enableSorting: false
@@ -240,9 +242,9 @@ const DepartmentTab = () => {
                   placeholder='Search Service...'
                   className='max-sm:is-full'
                 />
-                <Button variant='contained' onClick={() => setOpen(true)}>
+                {hasPermission("employees_master:add") &&<Button variant='contained' onClick={() => setOpen(true)}>
                   Add Department
-                </Button>
+                </Button>}
               </div>
             </CardContent>
             <div className='overflow-x-auto'>

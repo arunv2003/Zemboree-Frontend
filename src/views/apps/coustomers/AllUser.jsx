@@ -52,6 +52,7 @@ import getAllusers from '@/services/customers/createService'
 
 import dayjs from 'dayjs'
 import { toast } from 'react-toastify'
+import { useAuth } from '@/contexts/AuthContext'
 
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -84,6 +85,7 @@ const ProductListTable = () => {
   useEffect(() => {
     getusers()
   }, [])
+  const {hasPermission} = useAuth();
 
   const getusers = async () => {
     const res = await getAllusers.allusers()
@@ -227,7 +229,7 @@ const ProductListTable = () => {
               </Tooltip>
 
             </IconButton>
-            <IconButton
+             {hasPermission("user_all_users:edit") &&<IconButton
               onClick={() => {
                 setEditModalMode('edit')
                 setEditSelectedUser(row.original)
@@ -238,13 +240,12 @@ const ProductListTable = () => {
                 <i className='tabler-edit text-blue-600 text-2xl cursor-pointer' />
               </Tooltip>
 
-            </IconButton>
-            <IconButton onClick={() => handleDelete(row.original._id)}>
+            </IconButton>}
+            {hasPermission("user_all_users:delete") &&<IconButton onClick={() => handleDelete(row.original._id)}>
               <Tooltip title="Delete" placement="top-end">
                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
               </Tooltip>
-
-            </IconButton>
+            </IconButton>}
           </div>
         ),
         enableSorting: false

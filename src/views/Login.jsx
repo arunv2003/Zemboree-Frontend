@@ -107,8 +107,8 @@ const Login = ({ mode }) => {
   } = useForm({
     resolver: valibotResolver(schema),
     defaultValues: {
-      email: 'admin@vuexy.com',
-      password: 'admin'
+      email: 'superadmin@gmail.com',
+      password: '123456'
     }
   })
 
@@ -189,8 +189,8 @@ const Login = ({ mode }) => {
           </div>
           <Alert icon={false} className='bg-[var(--mui-palette-primary-lightOpacity)]'>
             <Typography variant='body2' color='primary.main'>
-              Email: <span className='font-medium'>admin@vuexy.com</span> / Pass:{' '}
-              <span className='font-medium'>admin</span>
+              Email: <span className='font-medium'>superadmin@gmail.com</span> / Pass:{' '}
+              <span className='font-medium'>123456</span>
             </Typography>
           </Alert>
           <form
@@ -291,7 +291,7 @@ const Login = ({ mode }) => {
           </form>
         </div>
       </div>
-      <ToastContainer position='top-right' autoClose={3000} />
+      
     </div>
   )
 }
