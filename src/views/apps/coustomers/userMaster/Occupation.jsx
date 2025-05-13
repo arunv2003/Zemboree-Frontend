@@ -27,10 +27,12 @@ import { toast } from 'react-toastify'
 // Components Imports
 import CustomTextField from '@core/components/mui/TextField'
 import OccupationTable from '@/components/coustomer/UserMaster/Occupation'
+import { useAuth } from '@/contexts/AuthContext'
 
 const InterestForm = () => {
   const [loading, setLoading] = useState(false)
   const [openInterestModal, setOpenInterestModal] = useState(false)
+  const {hasPermission} = useAuth()
 
 
 
@@ -89,9 +91,9 @@ const InterestForm = () => {
       <CardContent>
         <Grid xs={12} className='flex items-center justify-between'>
           <CardHeader title='Occupation List' />
-          <Button variant='outlined' className='bg-[#7367F0] text-white' onClick={() => setOpenInterestModal(true)}>
+          {hasPermission("user_user_master:add") && <Button variant='outlined' className='bg-[#7367F0] text-white' onClick={() => setOpenInterestModal(true)}>
             Add Occupation
-          </Button>
+          </Button>}
         </Grid>
       </CardContent>
 

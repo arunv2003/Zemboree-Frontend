@@ -38,6 +38,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import tableStyles from '@core/styles/table.module.css'
 import BugCategoryModal from '@/components/dialogs/bug-category'
 import BugService from '@/services/bugService'
+import { useAuth } from '@/contexts/AuthContext'
 
 // Vars
 const colors = {
@@ -83,6 +84,7 @@ const CategoryTable = () => {
   const [rowSelection, setRowSelection] = useState({})
   const [editValue, setEditValue] = useState('')
   const [data, setData] = useState([])
+  const {hasPermission} = useAuth();
 
   const handleUpdate = async data => {
     setEditValue('')
@@ -149,17 +151,17 @@ const CategoryTable = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex gap-2'>
-            <button
+            {hasPermission("bug_category:edit") &&<button
               onClick={() => {
                 setEditValue(row.original)
                 setOpen(true)
               }}
               className='text-blue-600  tabler-edit text-xl cursor-pointer'
-            ></button>
-            <button
+            ></button>}
+            {hasPermission("bug_category:delete") && <button
               onClick={() => handleDelete(row.original._id)}
               className='text-red-500 tabler-trash text-xl cursor-pointer'
-            ></button>
+            ></button>}
           </div>
         ),
         enableSorting: false

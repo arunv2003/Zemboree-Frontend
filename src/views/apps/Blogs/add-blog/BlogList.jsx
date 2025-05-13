@@ -45,6 +45,7 @@ import blogService from '@/services/blog/blogservice'
 import ImageFile from "./image"
 import { Button } from '@mui/material'
 import { toast } from 'react-toastify'
+import { useAuth } from '@/contexts/AuthContext'
 
 // Column Definitions
 const columnHelper = createColumnHelper()
@@ -82,6 +83,7 @@ const productStatusObj = {
 const BlogList = () => {
 
   const router = useRouter()
+  const {hasPermission} = useAuth()
 
   useEffect(() => {
     blogList()
@@ -158,12 +160,12 @@ const BlogList = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <Button size="small" onClick={() => handleEdit(row.original._id)}>
+            {hasPermission("blog_all_blogs:edit") && <Button size="small" onClick={() => handleEdit(row.original._id)}>
               <i className="tabler-edit" />
-            </Button>
-            <Button size="small" color="error" onClick={() => handleDelete(row.original._id)}>
+            </Button>}
+            {hasPermission("blog_all_blogs:delete") && <Button size="small" color="error" onClick={() => handleDelete(row.original._id)}>
               <i className="tabler-trash" />
-            </Button>
+            </Button>}
           </div>
         ),
         enableSorting: false
@@ -201,7 +203,7 @@ const BlogList = () => {
               onChange={value => setGlobalFilter(String(value))}
               placeholder='Search all columns...'
             />
-            <Button
+            {hasPermission("blog_all_blogs:add") && <Button
               type="button"
               variant="contained"
               sx={{ color: 'white' }}
@@ -209,7 +211,7 @@ const BlogList = () => {
               onClick={handleAdd}
             >
               Add Blog
-            </Button>
+            </Button>}
           </Box>
         }
       />
