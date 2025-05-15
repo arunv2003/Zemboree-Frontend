@@ -23,6 +23,10 @@ import '@/app/globals.css'
 
 // Generated Icon CSS Imports
 import '@assets/iconify-icons/generated-icons.css'
+// import { ToastContainer } from 'react-toastify'
+import { AuthProvider, useAuth } from '@/contexts/AuthContext'
+import SetUserCheck from './SetUserCheck'
+import { ToastContainer } from 'react-toastify'
 
 
 export const metadata = {
@@ -43,14 +47,20 @@ const RootLayout = async props => {
 
 
   return (
-    <TranslationWrapper headersList={headersList} lang={params.lang}>
-      <html id='__next' lang={params.lang} dir={direction} suppressHydrationWarning>
-        <body className='flex is-full min-bs-full flex-auto flex-col'>
-          <InitColorSchemeScript attribute='data' defaultMode={systemMode} />
-          {children}
-        </body>
-      </html>
-    </TranslationWrapper>
+    <AuthProvider>
+      <TranslationWrapper headersList={headersList} lang={params.lang}>
+        <html id='__next' lang={params.lang} dir={direction} suppressHydrationWarning>
+          <body className='flex is-full min-bs-full flex-auto flex-col'>
+            <SetUserCheck >
+              <ToastContainer position='top-right' autoClose={3000} />
+              <InitColorSchemeScript attribute='data' defaultMode={systemMode} />
+              {children}
+            </SetUserCheck>
+            {/* <ToastContainer position='top-right' autoClose={3000} /> */}
+          </body>
+        </html>
+      </TranslationWrapper>
+    </AuthProvider>
   )
 }
 

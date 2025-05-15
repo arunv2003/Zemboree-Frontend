@@ -27,6 +27,7 @@ import Grid from '@mui/material/Grid2'
 import blogTagService from '@/services/blog/blogTagService'
 import { toast } from 'react-toastify'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
+import { useAuth } from '@/contexts/AuthContext'
 
 const BlogTagsPage = () => {
   const [openTagBlog, setTagBlog] = useState(false)
@@ -37,6 +38,7 @@ const BlogTagsPage = () => {
   const [categoryUpdateName, setCategoryUpdateName] = useState({
     name: ''
   })
+  const {hasPermission} = useAuth()
 
 
 
@@ -154,13 +156,13 @@ const BlogTagsPage = () => {
         </Grid>
         <Box display='flex' alignItems='center' className=' flex justify-between ml-4  w-full'>
 
-          <Button
+          {hasPermission("blog_master:add") && <Button
             variant='contained'
             // sx={{ color: 'white', mt: 4 }}
             onClick={handleTagBlok}
           >
             Tag Blog
-          </Button>
+          </Button>}
 
           <div className='flex gap-2'>
             <TextField
@@ -200,7 +202,7 @@ const BlogTagsPage = () => {
                   <TableCell sx={{ py: 2.5 }}>{tag.name}</TableCell>
                   <TableCell sx={{ py: 2.5 }}>
                     <Box display='flex' gap={2.5}>
-                      <Button
+                      {hasPermission("blog_master:edit") && <Button
                         size='small'
                         sx={{ minWidth: '32px' }}
 
@@ -211,16 +213,16 @@ const BlogTagsPage = () => {
                         }}
                       >
                         <i className='tabler-edit' />
-                      </Button>
+                      </Button>}
 
-                      <Button
+                      {hasPermission("blog_master:delete") && <Button
                         size='small'
                         color='error'
                         sx={{ minWidth: '32px' }}
                         onClick={() => handleDelete(tag._id)} //Working here
                       >
                         <i className='tabler-trash' />
-                      </Button>
+                      </Button>}
                     </Box>
                   </TableCell>
                 </TableRow>

@@ -3,6 +3,7 @@
 import React from 'react'
 
 import dynamic from 'next/dynamic'
+import { ProtectedRoute } from '@/utils/ProtectedRoute'
 
 // Disable SSR to avoid hydration mismatches
 const TodoBoard = dynamic(() => import('@/views/apps/todo/TodoBoard'), { ssr: false })
@@ -10,9 +11,9 @@ const TodoBoard = dynamic(() => import('@/views/apps/todo/TodoBoard'), { ssr: fa
 
 const Todo = () => {
   return (
-    <div>
+    <ProtectedRoute permission="todos_all_todo:view">
       <TodoBoard />
-    </div>
+    </ProtectedRoute>
   )
 }
 

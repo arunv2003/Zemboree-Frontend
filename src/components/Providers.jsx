@@ -10,6 +10,7 @@ import AppReactToastify from '@/libs/styles/AppReactToastify'
 
 // Util Imports
 import { getMode, getSettingsFromCookie, getSystemMode } from '@core/utils/serverHelpers'
+import { ToastContainer } from 'react-toastify'
 
 const Providers = async props => {
   // Props
@@ -22,6 +23,7 @@ const Providers = async props => {
 
   return (
     <NextAuthProvider basePath={process.env.NEXTAUTH_BASEPATH}>
+      {/* <ToastContainer position='top-right' autoClose={3000} /> */}
       <VerticalNavProvider>
         <SettingsProvider settingsCookie={settingsCookie} mode={mode}>
           <ThemeProvider direction={direction} systemMode={systemMode}>
