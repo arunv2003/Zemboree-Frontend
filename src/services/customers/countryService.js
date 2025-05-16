@@ -15,7 +15,7 @@ const country = {
                 "Content-Type": "multipart/form-data",
             };
 
-            const response = await axios.get(`${BASE_URL}/location/getall-country`, { headers })
+            const response = await axios.get(`${BASE_URL}/location/country`, { headers })
             return response.data
         } catch (error) {
             console.error("API Error:", error.response?.data || error.message);
@@ -41,7 +41,7 @@ const country = {
             };
 
 
-            const response = await axios.get(`${BASE_URL}/location/get-state/${id}`, { headers })
+            const response = await axios.get(`${BASE_URL}/location/state/${id}`, { headers })
             return response.data
         } catch (error) {
             console.error("API Error:", error.response?.data || error.message);
@@ -65,7 +65,7 @@ const country = {
                 "Content-Type": "multipart/form-data",
             };
 
-            const response = await axios.get(`${BASE_URL}/location/get-city/${id}`, { headers })
+            const response = await axios.get(`${BASE_URL}/location/city/${id}`, { headers })
             return response.data
 
         } catch (error) {
@@ -89,7 +89,7 @@ const country = {
                 Authorization: `Bearer ${token}`,
             };
 
-            const response=await axios.get(`${BASE_URL}/location/get-area/${id}`,{headers})
+            const response=await axios.get(`${BASE_URL}/location/area/${id}`,{headers})
             console.log(response.data)
 
             return response.data

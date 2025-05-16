@@ -100,8 +100,8 @@ const ManageKeyword = () => {
     setCategory(result.data)
   }
 
-  const getSubCategory = async () => {
-    const result = await SubCategory.getSubCategories()
+  const getSubCategory = async (id) => {
+    const result = await SubCategory.getByCategoryId(id)
     setSubCategory(result.data)
   }
 
@@ -174,8 +174,8 @@ const ManageKeyword = () => {
                 label='Sub Category'
                 value={formData.subcategory}
                 onChange={e => setFormData({ ...formData, subcategory: e.target.value })}
-                error={!!errors.subCategory}
-                helperText={errors.subCategory}
+                error={!!errors.subcategory}
+                helperText={errors.subcategory}
               >
                 <MenuItem value='' disabled>Select Sub Category</MenuItem>
                 {
