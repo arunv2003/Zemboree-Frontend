@@ -1,5 +1,6 @@
 
 import axios from 'axios';
+import { toast } from 'react-toastify';
 
 const BASE_URL = process.env.NEXT_PUBLIC_URL
 
@@ -21,6 +22,7 @@ const adminService = {
 
     } catch (error) {
       console.error('Error fetching data:', error);
+      
       throw error;
     }
   },

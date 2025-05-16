@@ -29,7 +29,7 @@ const countryService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.get(`${BASE_URL}/location/getall-country`, { headers })
+      const response = await axios.get(`${BASE_URL}/location/country`, { headers })
       return response.data
     } catch (error) {
       console.error('Error getting country:', error)

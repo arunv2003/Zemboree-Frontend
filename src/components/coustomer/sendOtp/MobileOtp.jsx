@@ -22,11 +22,12 @@ import Logo from '@components/layout/shared/Logo'
 
 // Util Imports
 import { getLocalizedUrl } from '@/utils/i18n'
-
+import OtpService from '@/services/otp/SendOtp'
 
 // Style Imports
 import styles from '@/libs/styles/inputOtp.module.css'
 import Image from 'next/image'
+import { toast } from 'react-toastify'
 
 const Slot = props => {
   return (
@@ -45,9 +46,21 @@ const FakeCaret = () => {
   )
 }
 
-const MobileOtp = () => {
+const MobileOtp = ({ Number, onSuccess, MobileOtp }) => {
+
+  const mobileString = Number.toString();
+  const masked = '*'.repeat(mobileString.length - 4) + mobileString.slice(-4);
+ 
   // States
   const [otp, setOtp] = useState(null)
+  const HandleVerifyOtp = async () => {
+    const result = await OtpService.verifyOtp(Number, otp)
+    onSuccess(false)
+    if (result.success === true) {
+      MobileOtp(true)
+    }
+    toast.success(result.message)
+  }
 
   // Hooks
   const { lang: locale } = useParams()
@@ -64,7 +77,7 @@ const MobileOtp = () => {
             We sent a verification code to your mobile. Enter the code from the mobile in the field below.
           </Typography>
           <Typography className='font-medium' color='text.primary'>
-            ******1234
+           {masked}
           </Typography>
         </div>
         <form noValidate autoComplete='off' onSubmit={e => e.preventDefault()} className='flex flex-col gap-6'>
@@ -84,8 +97,8 @@ const MobileOtp = () => {
               )}
             />
           </div>
-          <Button fullWidth variant='contained' type='submit'>
-            Verify my account
+          <Button fullWidth variant='contained' onClick={HandleVerifyOtp} type='submit'>
+            Verify
           </Button>
           <div className='flex justify-center items-center flex-wrap gap-2'>
             <Typography>Didn&#39;t get the code?</Typography>

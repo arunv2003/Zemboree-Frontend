@@ -47,7 +47,7 @@ const CityService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.get(`${BASE_URL}/location/get-city/${id}`, { headers })
+      const response = await axios.get(`${BASE_URL}/location/city/${id}`, { headers })
       return response.data
     } catch (error) {
       console.error('Error dalete state:', error)

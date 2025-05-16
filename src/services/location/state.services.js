@@ -47,7 +47,7 @@ const stateService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.get(`${BASE_URL}/location/get-state/${id}`, { headers })
+      const response = await axios.get(`${BASE_URL}/location/state/${id}`, { headers })
       return response.data
     } catch (error) {
       console.error('Error dalete state:', error)
