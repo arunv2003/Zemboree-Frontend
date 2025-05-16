@@ -10,7 +10,8 @@ import { useEffect, useState } from 'react'
 import CustomTextField from '@core/components/mui/TextField'
 import DialogCloseButton from '../DialogCloseButton'
 import BugService from '@/services/bugService'
-import { Typography } from '@mui/material'
+import { CircularProgress, Typography } from '@mui/material'
+import ImageService from '@/services/imageService'
 
 const AddContent = ({ handleClose, handleAddBug, activeCategories }) => {
   const [bugData, setBugData] = useState({
@@ -21,22 +22,38 @@ const AddContent = ({ handleClose, handleAddBug, activeCategories }) => {
     screenShot: ''
   })
   console.log('bugData', bugData);
-  
-  const [screenshotFile, setScreenshotFile] = useState(null)
+
 
   const handleChange = (field, value) => {
     console.log('field', field, 'value', value);
-    
+
     setBugData(prev => ({ ...prev, [field]: value }))
   }
 
-  const handleScreenshotChange = e => {
-    const file = e.target.files[0]
-    if (file) {
-      setScreenshotFile(file)
-      const objectURL = URL.createObjectURL(file)
-      handleChange('screenShot', objectURL)
+  //image uplpoad loader
+  const [imageLoader, setImageLoader] = useState(false)
+
+
+
+  const handleScreenshotChange = async e => {
+    setImageLoader(true)
+    try {
+      const file = e.target.files[0]
+      if (file) {
+        const formData = new FormData()
+        formData.append('image', file)
+        const uploadRes = await ImageService.uploadImage(formData)
+
+        handleChange('screenShot', uploadRes.data.url)
+      }
+    } catch (error) {
+      console.log('Error uploading image:', error);
+
+    } finally {
+      setImageLoader(false)
     }
+
+
   }
 
   const handleSubmit = () => {
@@ -70,8 +87,8 @@ const AddContent = ({ handleClose, handleAddBug, activeCategories }) => {
           label='Bug Description'
           value={bugData.bugDescription}
           onChange={e => handleChange('bugDescription', e.target.value)}
-          multiline 
-          rows={4} 
+          multiline
+          rows={4}
         />
 
         <div>
@@ -93,7 +110,7 @@ const AddContent = ({ handleClose, handleAddBug, activeCategories }) => {
         </CustomTextField>
       </DialogContent>
       <DialogActions className='flex justify-center gap-2 p-2 m-2'>
-        <Button variant='contained' onClick={handleSubmit}>
+        <Button disabled={imageLoader} variant='contained' onClick={handleSubmit}>
           Add Bug
         </Button>
         <Button variant='outlined' onClick={handleClose}>
@@ -112,7 +129,6 @@ const EditContent = ({ handleClose, handleUpdate, data, activeCategories }) => {
     image: '',
     category: '', // will hold the category ID (_id)
   })
-  const [screenshotFile, setScreenshotFile] = useState(null)
 
   useEffect(() => {
     if (data) {
@@ -126,24 +142,39 @@ const EditContent = ({ handleClose, handleUpdate, data, activeCategories }) => {
     }
   }, [data])
 
+  console.log('editData', editData);
+  
+
   const handleChange = (field, value) => {
     setEditData(prev => ({ ...prev, [field]: value }))
   }
+  const [imageLoader, setImageLoader] = useState(false)
 
-  const handleScreenshotChange = e => {
-    const file = e.target.files[0]
-    if (file) {
-      setScreenshotFile(file)
-      const objectURL = URL.createObjectURL(file)
-      handleChange('image', objectURL)
+  const handleScreenshotChange = async e => {
+    setImageLoader(true)
+    try {
+      const file = e.target.files[0]
+      if (file) {
+        const formData = new FormData()
+        formData.append('image', file)
+        const uploadRes = await ImageService.uploadImage(formData)
+
+        handleChange('image', uploadRes.data.url)
+      }
+    } catch (error) {
+      console.log('Error uploading image:', error);
+
+    } finally {
+      setImageLoader(false)
     }
+
   }
 
   const handleSubmit = () => {
     handleUpdate({
       ...data,
       ...editData,
-      category: editData.category, 
+      category: editData.category,
       image: editData.image
     })
   }
@@ -181,8 +212,15 @@ const EditContent = ({ handleClose, handleUpdate, data, activeCategories }) => {
         <div>
           <label className='block font-medium mb-1'>Screenshot</label>
           <input type='file' accept='image/*' onChange={handleScreenshotChange} />
+          
           {editData.image && (
             <img src={editData.image} alt='Screenshot Preview' className='mt-2 max-h-32 rounded border' />
+          )}
+          {/* show loader */}
+          {imageLoader && (
+            <div className='flex justify-center items-center'>
+              <CircularProgress size={24} color='primary' />
+            </div>
           )}
         </div>
         <CustomTextField
@@ -197,7 +235,7 @@ const EditContent = ({ handleClose, handleUpdate, data, activeCategories }) => {
         </CustomTextField>
       </DialogContent>
       <DialogActions className='flex justify-center gap-2 p-2 m-2'>
-        <Button variant='contained' onClick={handleSubmit}>
+        <Button variant='contained' disabled={imageLoader} onClick={handleSubmit}>
           Update Bug
         </Button>
         <Button variant='outlined' onClick={handleClose}>

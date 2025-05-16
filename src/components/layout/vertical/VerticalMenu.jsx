@@ -102,7 +102,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
 
         {/* Start Blog Page */}
-        {( hasPermission("blog_master:view") || hasPermission("blog_all_blogs:view") ) && <SubMenu label='Blog' icon={<i className='tabler-notes' />}>
+        {(hasPermission("blog_master:view") || hasPermission("blog_all_blogs:view")) && <SubMenu label='Blog' icon={<i className='tabler-notes' />}>
           {hasPermission("blog_master:view") && <SubMenu label='Master'>
             <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/category`}>
               {'Category'}
@@ -172,6 +172,35 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             <MenuItem href={`/${locale}/apps/coustomers/Master/marritalStatus`}>{'Marrital Status'}</MenuItem>
           </SubMenu>}
         </SubMenu>}
+
+        {/* start spritual menu */}
+        <SubMenu label={'Spritual'} icon={<i className='tabler-users' />}>
+          <SubMenu label={'Hinduism'} >
+            <MenuItem href={`/${locale}/apps/spritual/hinduism/manage`}>{'Manage Temple'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Manage Content'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Festivals'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/spritual/hinduism/live`}>{'Live Darshan'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/spritual/hinduism/setting`}>{'Setting'}</MenuItem>
+          </SubMenu>
+          <SubMenu label={'Ismlam'} href={`/${locale}/apps/spritual/masters`}></SubMenu>
+          <SubMenu label={'Sikh'} href={`/${locale}/apps/spritual/masters`}></SubMenu>
+        </SubMenu>
+        {/* end spritual menu */}
+
+        {/* start spritual menu */}
+        <SubMenu label={'Spritual'} icon={<i className='tabler-users' />}>
+          <SubMenu label={'Hinduism'} >
+            <MenuItem href={`/${locale}/apps/spritual/hinduism/manage`}>{'Manage Temple'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Manage Content'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Festivals'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/spritual/hinduism/live`}>{'Live Darshan'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/spritual/hinduism/setting`}>{'Setting'}</MenuItem>
+          </SubMenu>
+          <SubMenu label={'Ismlam'} href={`/${locale}/apps/spritual/masters`}></SubMenu>
+          <SubMenu label={'Sikh'} href={`/${locale}/apps/spritual/masters`}></SubMenu>
+        </SubMenu>
+        {/* end spritual menu */}
+
 
 {/* keyword Route */}
         <SubMenu label={'Keywords'} icon={<i className='tabler-tags' />}>

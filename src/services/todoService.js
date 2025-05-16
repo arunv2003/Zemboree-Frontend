@@ -13,7 +13,7 @@ const TodoService = {
   getTodos: async () => {
     try {
       // Send the GET request to fetch todos
-      const response = await axios.get(`${BASE_URL}/todo/get-all-todos`)
+      const response = await axios.get(`${BASE_URL}/todo`)
       return response.data
     } catch (error) {
       console.error('Error fetching data:', error)
@@ -24,7 +24,7 @@ const TodoService = {
   addTodo: async data => {
     try {
       // Send the POST request with the request body
-      const response = await axios.post(`${BASE_URL}/todo/add-todo`, data)
+      const response = await axios.post(`${BASE_URL}/todo`, data)
       return response.data
     } catch (error) {
       console.error('Error fetching data:', error)
@@ -33,7 +33,7 @@ const TodoService = {
   },
   updateTodo: async (id, data) => {
     try {
-      const response = await axios.put(`${BASE_URL}/todo/update-todo/${id}`, data)
+      const response = await axios.put(`${BASE_URL}/todo/${id}`, data)
       return response.data
     } catch (error) {
       console.error('Error fetching data:', error)
@@ -42,7 +42,7 @@ const TodoService = {
   },
   deleteTodo: async id => {
     try {
-      const response = await axios.delete(`${BASE_URL}/todo/delete-todo/${id}`)
+      const response = await axios.delete(`${BASE_URL}/todo/${id}`)
       return response.data
     } catch (error) {
       console.error('Error fetching data:', error)

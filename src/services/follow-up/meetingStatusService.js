@@ -11,7 +11,7 @@ axios.defaults.headers.common['Authorization'] = headers.Authorization
 const MeetingStatusService = {
   get: async () => {
     try {
-      const response = await axios.get(`${BASE_URL}/get-meeting-status`)
+      const response = await axios.get(`${BASE_URL}/meeting-status`)
       return response.data
     } catch (error) {
       console.error('Error fetching data:', error)
@@ -20,7 +20,7 @@ const MeetingStatusService = {
   },
   create: async values => {
     try {
-      const response = await axios.post(`${BASE_URL}/add-meeting-status`, values)
+      const response = await axios.post(`${BASE_URL}/meeting-status`, values)
       return response.data
     } catch (error) {
       console.error('Error fetching data:', error)
@@ -29,7 +29,7 @@ const MeetingStatusService = {
   },
   update: async (id, values) => {
     try {
-      const response = await axios.put(`${BASE_URL}/update-meeting-status/${id}`, values)
+      const response = await axios.put(`${BASE_URL}/meeting-status/${id}`, values)
       return response.data
     } catch (error) {
       console.error('Error fetching data:', error)
@@ -38,7 +38,7 @@ const MeetingStatusService = {
   },
   delete: async id => {
     try {
-      const response = await axios.delete(`${BASE_URL}/delete-meeting-status/${id}`)
+      const response = await axios.delete(`${BASE_URL}/meeting-status/${id}`)
       return response.data
     } catch (error) {
       console.error('Error fetching data:', error)
