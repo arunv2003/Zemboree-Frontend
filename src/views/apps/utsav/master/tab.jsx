@@ -41,8 +41,8 @@ import categoryRoute from '@/services/utsav/category'
 
 
 const statusStyles = {
-  Active: 'success',
-  InActive: 'error'
+  ACTIVE: 'success',
+  INACTIVE: 'error'
 }
 
 function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdata }) {
@@ -198,7 +198,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
 
 
 
-  const [Billdata, setBilldata] = useState({ status: 'InActive' })
+  const [Billdata, setBilldata] = useState({ status: 'INACTIVE' })
   const OnchangeBill = e => {
     setBilldata({ ...Billdata, [e.target.name]: e.target.value })
     console.log(Billdata);
@@ -207,20 +207,33 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
 
   // submitbill
   const SubmitBill = async () => {
-    const errors = validateFields1(Billdata)
+    const errors = validateFields1(Billdata);
     if (Object.keys(errors).length > 0) {
-      setFormErrors1(errors)
-      return
+      setFormErrors1(errors);
+      return;
     }
 
-    setFormErrors1({})
-    // let result = await AnnounceService.PostAnnouce(Alldata)
-    let response = await billRoute.PostBilling(Billdata);
-    console.log(response);
-    handleBillClose()
-    fetchbill()
-    toast.success('Bill Type Added')
-  }
+    setFormErrors1({});
+
+    try {
+      const response = await billRoute.PostBilling(Billdata);
+      console.log(response);
+
+      if (response?.statusCode === 400) {
+        toast.error(response.message || "Failed to add bill type");
+        return;
+      }
+
+      toast.success("Bill Type Added");
+      handleBillClose();
+      fetchbill();
+      setBilldata({});
+    } catch (error) {
+      console.error("Billing submission error:", error);
+      toast.error("Something went wrong while adding the bill type");
+    }
+  };
+
 
 
   // fetch bill
@@ -333,8 +346,8 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
   const addcategory = async () => {
     const { categoryname, status } = Category;
 
-    console.log("Webthumbnail:", image.webthumbnail);
-    console.log("Mobthumbnail:", image.mobthumbnail);
+    // console.log("Webthumbnail:", image.webthumbnail);
+    // console.log("Mobthumbnail:", image.mobthumbnail);
 
     const errors = validateFields2(Category);
     if (Object.keys(errors).length > 0) {
@@ -360,6 +373,8 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
     handleCategoryClose();
     getcategorydata();
     toast.success("Category Added");
+    setCategory({});
+    setImage({ webthumbnail: null, mobthumbnail: null });
   };
 
 
@@ -419,8 +434,8 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
                   }
                 }}
               >
-                <MenuItem value='Active'>Active</MenuItem>
-                <MenuItem value='InActive'>InActive</MenuItem>
+                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
               </CustomTextField>
             </div>
 
@@ -463,7 +478,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
 
             <div className='flex flex-col m-2'>
               <div className='m-2'>
-                <TextField
+                <CustomTextField
                   name='billingtype'
                   label='Billing Type'
                   onChange={OnchangeBill}
@@ -491,15 +506,15 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
                 error={!!formErrors1.status}
                 helperText={formErrors1.status}
               >
-                <MenuItem value='Active'>Active</MenuItem>
-                <MenuItem value='InActive'>InActive</MenuItem>
+                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
               </CustomTextField>
             </div>
           </Typography>
         </DialogContent>
         <DialogActions>
           <Button onClick={SubmitBill} variant='contained'>
-            Add Billing
+            Add Billing Type
           </Button>
           <Button onClick={handleBillClose} variant='tonal' color='secondary'>
             Close
@@ -520,7 +535,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
       >
         <DialogTitle id='customized-dialog-title'>
           <Typography variant='h5' component='span'>
-            Category
+            Coupon Category
           </Typography>
           <DialogCloseButton onClick={handleCategoryClose} disableRipple>
             <i className='tabler-x' />
@@ -613,8 +628,8 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
                   }
                 }}
               >
-                <MenuItem value='Active'>Active</MenuItem>
-                <MenuItem value='InActive'>InActive</MenuItem>
+                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
               </CustomTextField>
             </div>
           </Typography>
@@ -634,9 +649,9 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
       <div className='m-auto shadow'>
         <TabContext value={value}>
           <TabList variant='fullWidth' onChange={handleChange} aria-label='full width tabs example'>
-            <Tab value='1' label='Voucher Type' />
+            <Tab value='1' label='Coupon Type' />
             <Tab value='2' label='Billing Type' />
-            <Tab value='3' label='Category' />
+            <Tab value='3' label='Coupon Category' />
           </TabList>
 
           <TabPanel value='1'>
@@ -663,7 +678,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
                     onClick={handleClickOpen}
                     startIcon={<i className='tabler-plus' />}
                   >
-                    Add Voucher Type
+                    Add Coupon Type
                   </Button>
                 </div>
               </div>
@@ -672,14 +687,12 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
 
 
             <Typography>
-              <TableContainer>
+              <TableContainer className='p-4'>
                 <Table className={tableStyles.table}>
                   <TableHead>
                     <TableRow>
-                      <TableCell className='p-2'>
-                        <Square />
-                      </TableCell>
-                      <TableCell className='p-2'>Voucher Type</TableCell>
+
+                      <TableCell className='p-2'>Coupon Type</TableCell>
                       <TableCell className='p-2'>Status</TableCell>
                       <TableCell className='p-2'>Action</TableCell>
                     </TableRow>
@@ -687,9 +700,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
                   <TableBody>
                     {paginatedData.map((item, index) => (
                       <TableRow key={index} className='border-b'>
-                        <TableCell className='p-2'>
-                          <Square />
-                        </TableCell>
+
 
                         <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
                           <div className='font-medium'>{item.vouchertype}</div>
@@ -753,7 +764,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
                     onClick={handleBillOpen}
                     startIcon={<i className='tabler-plus' />}
                   >
-                    Add Billing
+                    Add Billing Type
                   </Button>
                 </div>
               </div>
@@ -778,7 +789,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
                     onClick={handleCategoryOpen}
                     startIcon={<i className='tabler-plus' />}
                   >
-                    Add Category
+                    Add Coupon Category
                   </Button>
                 </div>
               </div>

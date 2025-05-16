@@ -78,6 +78,7 @@ function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
     .reverse()
     .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
+  // console.log(paginatedData, "hiii");
   return (
     <>
       <div className='shadow p-4'>
@@ -203,7 +204,7 @@ function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
                     <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
                   </TableCell>
                   <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                    {item.status === "Active" ? (
+                    {item.status === "ACTIVE" ? (
                       <Link href={`/apps/utsav/managecoupon/redeemhistory/${item._id}`} passHref>
                         <Button
                           variant="contained"
@@ -225,12 +226,12 @@ function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
                     <Link href={`/apps/utsav/managecoupon/showcoupon/${item._id}`} passHref>
                       <Eye className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' />
                     </Link>
-                    {(!item.status === "Active" || item.status === "Pending") ? <Link href={`/apps/utsav/managecoupon/edit/${item._id}`} passHref>
+                    {(!item.status === "ACTIVE" || item.status === "PENDING") ? <Link href={`/apps/utsav/managecoupon/edit/${item._id}`} passHref>
                       <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' />
                     </Link> : <Link passHref disabled>
                       <Pencil className='text-gray-600 size-5 cursor-pointer hover:scale-110 transition' />
                     </Link>}
-                    {(!item.status === "Active" || item.status === "Pending") ? <Trash2
+                    {(!item.status === "ACTIVE" || item.status === "PENDING") ? <Trash2
                       className='text-red-500 size-5 cursor-pointer mb-2 hover:scale-110 transition'
                       onClick={() => {
                         deleteid(item._id)

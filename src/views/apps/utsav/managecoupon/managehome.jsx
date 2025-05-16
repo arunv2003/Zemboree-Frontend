@@ -7,8 +7,9 @@ import Link from 'next/link'
 import CouponRoute from '@/services/utsav/managecoupon/manage'
 
 const statusStyles = {
-  Active: 'success',
-  Expired: 'error'
+  ACTIVE: 'success',
+  PENDING: 'warning',
+  REJECTED: 'error'
 }
 
 function Managehome() {

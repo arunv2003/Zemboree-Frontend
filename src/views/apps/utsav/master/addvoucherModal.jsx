@@ -15,13 +15,13 @@ import { Box, MenuItem, TextField } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { useState } from 'react'
 
-const AddvoucherModal = ({open,SubmitVoucher, handleClose,OnchangeVoucher, voucher,formErrors}) => {
+const AddvoucherModal = ({ open, SubmitVoucher, handleClose, OnchangeVoucher, voucher, formErrors }) => {
 
 
   return (
-    
+
     <>
-     
+
       <Dialog
         onClose={handleClose}
         aria-labelledby='customized-dialog-title'
@@ -40,55 +40,57 @@ const AddvoucherModal = ({open,SubmitVoucher, handleClose,OnchangeVoucher, vouch
         </DialogTitle>
         <DialogContent>
           <Typography>
-         
 
 
-           <div className='flex flex-col m-2'>
-                        <div className='m-2'>
 
-                          <TextField
-                          
-                            name='vouchertype'
-                            label='Voucher Type'
-                            value={voucher.vouchertype ||''}
-                            onChange={OnchangeVoucher}
-                            fullWidth
-                            multiline
-                            rows={1} // Increase this for more height
-                            variant='outlined'
-                            error={!!formErrors.vouchertype}
-                            helperText={formErrors.vouchertype}
-                        
-                          />
-                        </div>
-                      </div>
+            <div className='flex flex-col m-2'>
+              <div className='m-2'>
 
-             <div className='m-4'>
+                <CustomTextField
+
+                  name='vouchertype'
+                  label='Voucher Type'
+                  value={voucher.vouchertype || ''}
+                  onChange={OnchangeVoucher}
+                  fullWidth
+                  multiline
+                  rows={1} // Increase this for more height
+                  variant='outlined'
+                  error={!!formErrors.vouchertype}
+                  helperText={formErrors.vouchertype}
+
+                />
+              </div>
+            </div>
+
+            <div className='m-4'>
               <CustomTextField
                 className='my-2'
                 select
                 fullWidth
-                value={voucher.status ||''}
+                value={voucher.status || ''}
                 name='status'
                 label='Status'
                 id='controlled-select'
+                error={!!formErrors.status}
+                helperText={formErrors.status}
                 slotProps={{
                   select: {
                     onChange: OnchangeVoucher
                   }
                 }}
               >
-                <MenuItem value='Active'>Active</MenuItem>
-                <MenuItem value='InActive'>InActive</MenuItem>
+                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
               </CustomTextField>
-            </div>     
+            </div>
 
 
           </Typography>
         </DialogContent>
         <DialogActions>
           <Button onClick={SubmitVoucher} variant='contained'>
-            Add Voucher
+            Add Coupon Type
           </Button>
           <Button onClick={handleClose} variant='tonal' color='secondary'>
             Close

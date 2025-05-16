@@ -14,7 +14,7 @@ const voucherRoute = {
         };
 
         try {
-            const response = await axios.get(`${BASE_URL}/voucher/getvoucher`, { headers });
+            const response = await axios.get(`${BASE_URL}/voucher/`, { headers });
             return response.data;
         } catch (error) {
             console.error(error);
@@ -22,7 +22,7 @@ const voucherRoute = {
     },
 
     PostVoucher: async (voucher) => {
-        
+
         const token = sessionStorage.getItem("user_token");
         // console.log(AllData)
         try {
@@ -32,7 +32,7 @@ const voucherRoute = {
             };
 
             // Send the POST request with the request body
-            const response = await axios.post(`${BASE_URL}/voucher/addvoucher`, voucher, { headers });
+            const response = await axios.post(`${BASE_URL}/voucher/`, voucher, { headers });
 
 
             return response.data;
@@ -55,7 +55,7 @@ const voucherRoute = {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
             };
-            const response = await axios.put(`${BASE_URL}/voucher/editVoucher/${id}`, EditData, { headers });
+            const response = await axios.put(`${BASE_URL}/voucher/${id}`, EditData, { headers });
             console.log(response.data);
         } catch (error) {
             console.error(error);
@@ -71,7 +71,7 @@ const voucherRoute = {
                 //   'Content-Type': 'application/json',
             };
 
-            const response = await axios.delete(`${BASE_URL}/voucher/deletevoucher/${id}`, { headers });
+            const response = await axios.delete(`${BASE_URL}/voucher/${id}`, { headers });
             // console.log(response.data);
         } catch (error) {
             console.error(error);
@@ -87,7 +87,7 @@ const voucherRoute = {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
             };
-            const response = await axios.get(`${BASE_URL}/voucher/show/${id}`, { headers });
+            const response = await axios.get(`${BASE_URL}/voucher/${id}`, { headers });
             return response.data;
         } catch (error) {
             console.error(error);

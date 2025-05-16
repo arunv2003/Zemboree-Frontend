@@ -14,7 +14,7 @@ import CustomChip from '@core/components/mui/Chip'
 // import { GenerateVerticalMenu } from '@components/GenerateMenu'
 // Hook Imports
 import useVerticalNav from '@menu/hooks/useVerticalNav'
-import { TbSpeakerphone, TbTicket } from 'react-icons/tb';
+import { TbMail, TbSpeakerphone, TbTicket } from 'react-icons/tb';
 
 // Styled Component Imports
 import StyledVerticalNavExpandIcon from '@menu/styles/vertical/StyledVerticalNavExpandIcon'
@@ -108,7 +108,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
 
         {/* Start Blog Page */}
-        {( hasPermission("blog_master:view") || hasPermission("blog_all_blogs:view") ) && <SubMenu label='Blog' icon={<i className='tabler-notes' />}>
+        {(hasPermission("blog_master:view") || hasPermission("blog_all_blogs:view")) && <SubMenu label='Blog' icon={<i className='tabler-notes' />}>
           {hasPermission("blog_master:view") && <SubMenu label='Master'>
             <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/category`}>
               {'Category'}
@@ -209,10 +209,24 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           <MenuItem href={`/${locale}/apps/utsav/approval`}>
             Approval
           </MenuItem>
+
+          {/* promotional banner */}
+          <SubMenu label='Banners' icon={<TbTicket size={20} />}        >
+            <MenuItem href={`/${locale}/apps/utsav/banner`}>Home Banner</MenuItem>
+            <MenuItem href={`/${locale}/apps/utsav/banner/promotional`}>Promotional Banner</MenuItem>
+          </SubMenu>
+
+
         </SubMenu>
         {/*  */}
 
-
+        {/* news paper subcription */}
+        <MenuItem
+          href={`/${locale}/apps/news`}
+          icon={<TbMail size={20} />} // newsletter/mail icon
+        >
+          Newsletter
+        </MenuItem>
 
 
 

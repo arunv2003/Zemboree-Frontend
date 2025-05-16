@@ -16,10 +16,10 @@
 //     const day = String(date.getDate()).padStart(2, '0');
 //     const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
 //     const year = date.getFullYear();
-  
+
 //     return `${day}-${month}-${year}`;
 //   };
-  
+
 
 
 
@@ -28,7 +28,7 @@
 //     return data.sort((a, b) => {
 //       const dateA = new Date(a[sortBy]);
 //       const dateB = new Date(b[sortBy]);
-      
+
 //       if (order === 'asc') {
 //         return dateA - dateB;
 //       } else {
@@ -90,7 +90,7 @@
 //           </TableHead>
 //           <TableBody>
 //             {sortedData.map(item => (
-                
+
 //               <TableRow key={item._id} className='border-b'>
 //                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
 //                   <div className='font-medium'>{item.title}</div>
@@ -111,7 +111,7 @@
 //                 </TableCell>
 
 //                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-//                   <div className='font-medium'>{item.msg}</div>
+//                   <div className='font-medium'>{item.message}</div>
 //                 </TableCell>
 
 //                 <TableCell className='p-2'>
@@ -174,10 +174,11 @@ const AnnouncementTable = ({ currentItems, GetData, itemsPerPage, setItemsPerPag
   const [sortOrder, setSortOrder] = useState('desc'); // Default sort order is descending
   const [sortBy, setSortBy] = useState('createdAt'); // Default sort by 'createdAt'
 
+  console.log(GetData, "hey")
   const formatDate = (dateString) => {
     const date = new Date(dateString);
     const day = String(date.getDate()).padStart(2, '0');
-    const month = String(date.getMonth() + 1).padStart(2, '0'); 
+    const month = String(date.getMonth() + 1).padStart(2, '0');
     const year = date.getFullYear();
     return `${day}-${month}-${year}`;
   };
@@ -205,13 +206,13 @@ const AnnouncementTable = ({ currentItems, GetData, itemsPerPage, setItemsPerPag
 
   // Calculate showing range for footer
   const startIndex = (currentPage - 1) * itemsPerPage + 1;
-  const endIndex = Math.min(currentPage * itemsPerPage, GetData.length);
+  const endIndex = Math.min(currentPage * itemsPerPage, GetData?.length);
 
   return (
     <div className='overflow-x-auto'>
 
       {/* Header with Items per Page Dropdown */}
-     
+
 
       {/* Table */}
       <TableContainer>
@@ -264,10 +265,10 @@ const AnnouncementTable = ({ currentItems, GetData, itemsPerPage, setItemsPerPag
                   <div className='font-medium'>{item.expiryDatetime ? formatDate(item.expiryDatetime) : ''}</div>
                 </TableCell>
                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                  <div className='font-medium'>{item.msg}</div>
+                  <div className='font-medium'>{item.message}</div>
                 </TableCell>
                 <TableCell className='p-2'>
-                  <div className='font-medium'>{item.Announced_By}</div>
+                  <div className='font-medium'>{item.announceBy.fullName}</div>
                 </TableCell>
                 <TableCell className='p-2'>
                   <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
@@ -286,11 +287,11 @@ const AnnouncementTable = ({ currentItems, GetData, itemsPerPage, setItemsPerPag
       {/* Footer: Pagination and Showing Info */}
       <div className='flex justify-between items-center my-4'>
         <div className='text-gray-600 text-sm ml-2'>
-          Showing {startIndex} to {endIndex} of {GetData.length} entries
+          Showing {startIndex} to {endIndex} of {GetData?.length} entries
         </div>
         <div className='flex justify-end'>
           <PaginationRounded
-            count={Math.ceil(GetData.length / itemsPerPage)}
+            count={Math.ceil(GetData?.length / itemsPerPage)}
             page={currentPage}
             onChange={(event, value) => setCurrentPage(value)}
           />

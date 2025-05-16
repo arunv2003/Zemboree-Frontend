@@ -13,7 +13,7 @@ const RedeemRoute = {
         };
 
         try {
-            const response = await axios.get(`${BASE_URL}/coupon/getcoupon`, { headers });
+            const response = await axios.get(`${BASE_URL}/coupon/`, { headers });
             return response.data;
         } catch (error) {
             console.error(error);
@@ -31,7 +31,7 @@ const RedeemRoute = {
             };
 
             // Send the POST request with the request body
-            const response = await axios.post(`${BASE_URL}/redeem/getcode`, addcoupondata, { headers });
+            const response = await axios.post(`${BASE_URL}/redeem/`, addcoupondata, { headers });
 
 
             return response.data;
@@ -72,7 +72,7 @@ const RedeemRoute = {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
             };
-            const response = await axios.get(`${BASE_URL}/redeem/history/${id}`, { headers });
+            const response = await axios.get(`${BASE_URL}/redeem/${id}`, { headers });
             return response.data;
         } catch (error) {
             console.error(error);

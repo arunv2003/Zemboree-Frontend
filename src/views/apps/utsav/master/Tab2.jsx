@@ -159,8 +159,8 @@ function Tab2({ getbill, statusStyles, fetchbill }) {
                 error={!!formErrors1.status}
                 helperText={formErrors1.status}
               >
-                <MenuItem value='Active'>Active</MenuItem>
-                <MenuItem value='InActive'>InActive</MenuItem>
+                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
               </CustomTextField>
             </div>
           </Typography>
@@ -184,7 +184,7 @@ function Tab2({ getbill, statusStyles, fetchbill }) {
       {/* Tab2 table */}
 
 
-      <TableContainer>
+      <TableContainer className='p-4'>
         <Table className={tableStyles.table}>
           <TableHead>
             <TableRow>

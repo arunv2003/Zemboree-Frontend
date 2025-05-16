@@ -13,7 +13,7 @@ const billRoute = {
         };
 
         try {
-            const response = await axios.get(`${BASE_URL}/billing/getbill`, { headers });
+            const response = await axios.get(`${BASE_URL}/billing/`, { headers });
             return response.data;
         } catch (error) {
             console.error(error);
@@ -30,7 +30,7 @@ const billRoute = {
             };
 
             // Send the POST request with the request body
-            const response = await axios.post(`${BASE_URL}/billing/addbill`, billdata, { headers });
+            const response = await axios.post(`${BASE_URL}/billing/`, billdata, { headers });
 
 
             return response.data;
@@ -52,7 +52,7 @@ const billRoute = {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
             };
-            const response = await axios.put(`${BASE_URL}/billing/editBilling/${id}`, EditData, { headers });
+            const response = await axios.put(`${BASE_URL}/billing/${id}`, EditData, { headers });
             console.log(response.data);
         } catch (error) {
             console.error(error);
@@ -68,7 +68,7 @@ const billRoute = {
                 //   'Content-Type': 'application/json',
             };
 
-            const response = await axios.delete(`${BASE_URL}/billing/deleteBilling/${id}`, { headers });
+            const response = await axios.delete(`${BASE_URL}/billing/${id}`, { headers });
             // console.log(response.data);
         } catch (error) {
             console.error(error);
@@ -84,7 +84,7 @@ const billRoute = {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
             };
-            const response = await axios.get(`${BASE_URL}/billing/show/${id}`, { headers });
+            const response = await axios.get(`${BASE_URL}/billing/${id}`, { headers });
             return response.data;
         } catch (error) {
             console.error(error);
