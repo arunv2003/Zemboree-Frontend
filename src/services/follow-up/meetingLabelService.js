@@ -11,7 +11,7 @@ axios.defaults.headers.common['Authorization'] = headers.Authorization
 const MeetingLabelService = {
     get: async () => {
         try {
-            const response = await axios.get(`${BASE_URL}/get-labels`)
+            const response = await axios.get(`${BASE_URL}/labels`)
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)
@@ -20,7 +20,7 @@ const MeetingLabelService = {
     },
     create: async (values) => {
         try {
-            const response = await axios.post(`${BASE_URL}/add-label`, values)
+            const response = await axios.post(`${BASE_URL}/label`, values)
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)
@@ -29,7 +29,7 @@ const MeetingLabelService = {
     },
     update: async (id, values) => {
         try {
-            const response = await axios.put(`${BASE_URL}/update-label/${id}`, values)
+            const response = await axios.put(`${BASE_URL}/label/${id}`, values)
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)
@@ -38,7 +38,7 @@ const MeetingLabelService = {
     },
     delete: async (id) => {
         try {
-            const response = await axios.delete(`${BASE_URL}/delete-label/${id}`)
+            const response = await axios.delete(`${BASE_URL}/label/${id}`)
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)

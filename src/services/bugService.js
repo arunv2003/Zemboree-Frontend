@@ -11,7 +11,7 @@ const BugService = {
     
     getAllBugs: async () => {
         try {
-            const response = await axios.get(`${BASE_URL}/get-all-bugs`)
+            const response = await axios.get(`${BASE_URL}/bugs`)
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)
@@ -20,7 +20,7 @@ const BugService = {
     },
     addBug: async (values) => {
         try {
-            const response = await axios.post(`${BASE_URL}/add-bug`, values)
+            const response = await axios.post(`${BASE_URL}/bug`, values)
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)
@@ -29,7 +29,7 @@ const BugService = {
     },
     updateBug: async (id, values) => {
         try {
-            const response = await axios.put(`${BASE_URL}/update-bug/${id}`, values)
+            const response = await axios.put(`${BASE_URL}/bug/${id}`, values)
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)
@@ -38,7 +38,7 @@ const BugService = {
     },
     deleteBug: async (id) => {
         try {
-            const response = await axios.delete(`${BASE_URL}/delete-bug/${id}`)
+            const response = await axios.delete(`${BASE_URL}/bug/${id}`)
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)
@@ -47,7 +47,7 @@ const BugService = {
     },
     getAllBugCategories: async () => {
         try {
-            const response = await axios.get(`${BASE_URL}/get-all-category`)
+            const response = await axios.get(`${BASE_URL}/categories`)
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)
@@ -56,7 +56,7 @@ const BugService = {
     },
     createBugCategory: async (values) => {
         try {
-            const response = await axios.post(`${BASE_URL}/add-category`, values)
+            const response = await axios.post(`${BASE_URL}/category`, values)
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)
@@ -65,7 +65,7 @@ const BugService = {
     },
     updateBugCategory: async (id, values) => {
         try {
-            const response = await axios.put(`${BASE_URL}/update-category/${id}`, values)
+            const response = await axios.put(`${BASE_URL}/category/${id}`, values)
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)
@@ -74,7 +74,7 @@ const BugService = {
     },
     deleteBugCategory: async (id) => {
         try {
-            const response = await axios.delete(`${BASE_URL}/delete-category/${id}`)
+            const response = await axios.delete(`${BASE_URL}/category/${id}`)
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)

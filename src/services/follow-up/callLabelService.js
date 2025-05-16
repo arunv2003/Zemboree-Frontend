@@ -11,7 +11,7 @@ axios.defaults.headers.common['Authorization'] = headers.Authorization
 const CallLabelService = {
     get: async () => {
         try {
-            const response = await axios.get(`${BASE_URL}/get-call-labels`)
+            const response = await axios.get(`${BASE_URL}/call-labels`)
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)
@@ -20,7 +20,7 @@ const CallLabelService = {
     },
     create: async (values) => {
         try {
-            const response = await axios.post(`${BASE_URL}/add-call-label`, values)
+            const response = await axios.post(`${BASE_URL}call-label`, values)
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)
@@ -29,7 +29,7 @@ const CallLabelService = {
     },
     update: async (id, values) => {
         try {
-            const response = await axios.put(`${BASE_URL}/update-call-label/${id}`, values)
+            const response = await axios.put(`${BASE_URL}/call-label/${id}`, values)
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)
@@ -38,7 +38,7 @@ const CallLabelService = {
     },
     delete: async (id) => {
         try {
-            const response = await axios.delete(`${BASE_URL}/delete-call-label/${id}`)
+            const response = await axios.delete(`${BASE_URL}/call-label/${id}`)
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)
