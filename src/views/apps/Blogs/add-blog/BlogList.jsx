@@ -115,6 +115,7 @@ const BlogList = () => {
     router.push(`/en/apps/blogs/add-blog`)
   }
 
+
   const columns = useMemo(
     () => [
       columnHelper.display({

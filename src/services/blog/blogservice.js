@@ -11,7 +11,7 @@ const blogService = {
         Authorization: `Bearer ${token}`
       }
 
-      const response = await axios.post(`${BASE_URL}/blog/create-blogs`, requestBody, { headers })
+      const response = await axios.post(`${BASE_URL}/blog`, requestBody, { headers })
       return response.data
     } catch (error) {
       throw error
@@ -26,7 +26,7 @@ const blogService = {
         Authorization: `Bearer ${token}`
       }
 
-      const response = await axios.get(`${BASE_URL}/blog/get-blog`, { headers })
+      const response = await axios.get(`${BASE_URL}/blog/`, { headers })
       return response.data
     } catch (error) {
       throw error
@@ -39,7 +39,7 @@ const blogService = {
       const headers = {
         Authorization: `Bearer ${token}`
       }
-      const response = await axios.get(`${BASE_URL}/blog/get-single-blog/${id}`, { headers })
+      const response = await axios.get(`${BASE_URL}/blog/${id}`, { headers })
       return response.data
     } catch (error) {
       throw error
@@ -54,7 +54,7 @@ const blogService = {
         Authorization: `Bearer ${token}`
       }
 
-      const response = await axios.put(`${BASE_URL}/blog/updated-blog/${blogId}`, formData, { headers }) //error
+      const response = await axios.put(`${BASE_URL}/blog/${blogId}`, formData, { headers })
       return response.data
     } catch (error) {
       throw error
@@ -66,7 +66,7 @@ const blogService = {
       const headers = {
         Authorization: `Bearer ${token}`
       }
-      const response = await axios.put(`${BASE_URL}/blog/status-update/${id}`, data, { headers }) //error
+      const response = await axios.put(`${BASE_URL}/blog/${id}`, data, { headers })
       return response.data
     } catch (error) {
       throw error
@@ -81,7 +81,7 @@ const blogService = {
         Authorization: `Bearer ${token}`
       }
 
-      const response = await axios.delete(`${BASE_URL}/blog/blog-delete/${id}`, { headers })
+      const response = await axios.delete(`${BASE_URL}/blog/${id}`, { headers })
       return response.data
     } catch (error) {
       throw error

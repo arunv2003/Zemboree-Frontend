@@ -22,6 +22,7 @@ import StyledVerticalNavExpandIcon from '@menu/styles/vertical/StyledVerticalNav
 import menuItemStyles from '@core/styles/vertical/menuItemStyles'
 import menuSectionStyles from '@core/styles/vertical/menuSectionStyles'
 
+
 const RenderExpandIcon = ({ open, transitionDuration }) => (
   <StyledVerticalNavExpandIcon open={open} transitionDuration={transitionDuration}>
     <i className='tabler-chevron-right' />
@@ -159,6 +160,35 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         </SubMenu>
 
         {/* End Blog Page */}
+
+        {/* Custmore Care Tickets Start Here */}
+
+        <SubMenu label="Support System" icon={<i className='tabler-headset' />} >
+          <SubMenu label='Master'>
+            <MenuItem href={`/${locale}/apps/custmore-tickets/predifiend-reply`}>
+              {'Predefined Reply'}
+            </MenuItem>
+            <MenuItem href={`/${locale}/apps/custmore-tickets/priority`}>
+              {'Priority'}
+            </MenuItem>
+          </SubMenu>
+          <MenuItem href={`/${locale}/apps/custmore-tickets/tickets-card`}>
+            {"All Ticket"}
+          </MenuItem>
+          <MenuItem href={`/${locale}/apps/custmore-tickets/new-ticket`}>
+            {"New Tickets"}
+          </MenuItem>
+          <MenuItem href={`/${locale}/apps/custmore-tickets/my-ticket`}>
+            {"My Tickets"}
+          </MenuItem>
+          <MenuItem href={`/${locale}/apps/custmore-tickets/pre-definend`}>
+            {"Pre Defined"}
+          </MenuItem>
+
+
+        </SubMenu>
+
+
 
         {/* <SubMenu label={dictionary['navigation'].frontPages} icon={<i className='tabler-files' />}>
           <MenuItem href='/front-pages/landing-page' target='_blank'>
