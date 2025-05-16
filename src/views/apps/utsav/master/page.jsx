@@ -32,7 +32,7 @@ function Utsavmaster() {
 
 
   // onchange voucher
-  const [voucher, setvoucher] = useState({});
+  const [voucher, setvoucher] = useState({ status: "INACTIVE" });
   const OnchangeVoucher = (e) => {
     setvoucher({ ...voucher, [e.target.name]: e.target.value });
     console.log(voucher);
@@ -47,19 +47,32 @@ function Utsavmaster() {
   // }
 
   const SubmitVoucher = async () => {
-    const errors = validateFields(voucher)
+    const errors = validateFields(voucher);
     if (Object.keys(errors).length > 0) {
-      setFormErrors(errors)
-      return
+      setFormErrors(errors);
+      return;
     }
 
-    setFormErrors({})
-    // let result = await AnnounceService.PostAnnouce(Alldata)
-    let response = await voucherRoute.PostVoucher(voucher);
-    handleClose();
-    fetchData();
-    toast.success('Voucher Added');
-  }
+    setFormErrors({});
+
+    try {
+      let response = await voucherRoute.PostVoucher(voucher);
+
+      if (response?.statusCode === 400) {
+        toast.error(response.message || "Failed to add voucher");
+        return;
+      }
+
+      toast.success("Voucher Added");
+      handleClose();
+      fetchData();
+      setvoucher({});
+    } catch (error) {
+      console.error("Voucher submission error:", error);
+      toast.error("Something went wrong while adding the voucher");
+    }
+  };
+
 
 
 
@@ -75,7 +88,7 @@ function Utsavmaster() {
   }, []);
 
 
-  console.log(getVoucherdata);
+  // console.log(getVoucherdata);
 
 
 

@@ -10,7 +10,7 @@ import { startOfToday } from 'date-fns'
 import Button from '@mui/material/Button'
 
 import DialogCloseButton from '@components/dialogs/DialogCloseButton'
-import { Checkbox, FormControl, FormGroup, FormLabel, MenuItem, TextField } from '@mui/material'
+import { Checkbox, FormControl, FormGroup, FormLabel, InputAdornment, MenuItem, TextField } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import Grid from '@mui/material/Grid2'
@@ -29,18 +29,19 @@ import { Placeholder } from '@tiptap/extension-placeholder'
 import { TextAlign } from '@tiptap/extension-text-align'
 import CustomIconButton from '@core/components/mui/IconButton'
 import { toast } from 'react-toastify'
-import { redirect } from 'next/dist/server/api-utils'
 import manageBusinessService from '@/services/business/manageBusiness.service'
 import countryService from '@/services/location/country.services'
 import stateService from '@/services/location/state.services'
 import CityService from '@/services/location/city.service'
+import { redirect } from 'next/navigation'
+import areaService from '@/services/location/area.services'
 
 const AddcouponModal = () => {
   const [number, setnumber] = useState({});
   const [BusinessData, setBusinessData] = useState([]);
   const [voucherTypes, setVoucherTypes] = useState([])
   const [categoryTypes, setcategoryTypes] = useState([])
-  const [addcoupondata, setaddcoupondata] = useState({ BusinessId: BusinessData._id, vouchertype: '', category: '', status: "Pending" })
+  const [addcoupondata, setaddcoupondata] = useState({ BusinessId: BusinessData._id, vouchertype: '', category: '', status: "PENDING" })
   const [fields, setFields] = useState([''])
 
   // handle
@@ -83,11 +84,16 @@ const AddcouponModal = () => {
 
   // onchange
   const onAddcoupon = e => {
-    setaddcoupondata({ ...addcoupondata, [e.target.name]: e.target.value })
-    console.log(addcoupondata)
+    const { name, value } = e.target
+    setaddcoupondata(prev => ({
+      ...prev,
+      [name]: value
+    }))
+    // console.log(addcoupondata)
   }
 
-  //
+
+
 
   // fetch voucher
   const fetchData = async () => {
@@ -141,12 +147,12 @@ const AddcouponModal = () => {
   }
 
 
-  // const area = async (cityId) => {
-  //   const result = await Country.getArea(cityId)
+  const area = async (cityId) => {
+    const result = await areaService.getAreaById(cityId)
 
-  //   setAllArea(result.data)
+    setAllArea(result.data);
 
-  // }
+  }
 
 
 
@@ -183,7 +189,7 @@ const AddcouponModal = () => {
     if (!data.country) errors.country = 'Country is required'
     if (!data.state) errors.state = 'State is required'
     if (!data.city) errors.city = 'City is required'
-    // if (!data.area) errors.area = 'Area is required'
+    if (!data.area) errors.area = 'Area is required'
     if (!data.terms) errors.terms = 'Terms & Conditions are required'
 
     return errors
@@ -352,35 +358,36 @@ const AddcouponModal = () => {
 
           </div>
 
+
           {/* display */}
           <div className='p-6'>
             <h4 className='text-center mt-2'>Display Info</h4>
             <div className='border-2 rounded shadow border-gray-600 w-96 h-fit p-4'>
+
               <div className='flex flex-row items-center'>
                 <p>Parent ID:</p>
-                <p className='mx-2'>{BusinessData?.vendorId}</p>
+                <p className='mx-2'>{BusinessData?.vendorId || ''}</p>
               </div>
-
               <div className='flex flex-row items-center '>
                 <p>Business Name:</p>
-                <p className='mx-2'>{BusinessData?.companyInfo?.companyName}</p>
+                <p className='mx-2'>{BusinessData?.companyInfo?.companyName || ''}</p>
               </div>
               <div className='flex flex-row items-center '>
                 <p>Country:</p>
-                <p className='mx-2'>{BusinessData?.locationInfo?.country.name}</p>
+                <p className='mx-2'>{BusinessData?.locationInfo?.country?.name || ''}</p>
               </div>
               <div className='flex flex-row items-center '>
                 <p>State:</p>
-                <p className='mx-2'>{BusinessData?.locationInfo?.state.name}</p>
+                <p className='mx-2'>{BusinessData?.locationInfo?.state?.name || ''}</p>
               </div>
               <div className='flex flex-row items-center '>
                 <p>City:</p>
-                <p className='mx-2'>{BusinessData?.locationInfo?.city.name}</p>
+                <p className='mx-2'>{BusinessData?.locationInfo?.city?.name || ''}</p>
               </div>
 
               <div className='flex flex-row items-center '>
                 <p>Area:</p>
-                <p className='mx-2'>{BusinessData?.locationInfo?.area.name}</p>
+                <p className='mx-2'>{BusinessData?.locationInfo?.area?.name || ''}</p>
               </div>
 
             </div>
@@ -641,12 +648,16 @@ const AddcouponModal = () => {
                 disabled={discountType !== 'fixed'}
                 onKeyDown={e => {
                   if (['e', 'E', '+', '-'].includes(e.key)) {
-                    e.preventDefault()
+                    e.preventDefault();
                   }
                 }}
                 inputProps={{ min: 0 }}
                 InputProps={{
-                  startAdornment: '₹ '
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      ₹&nbsp;
+                    </InputAdornment>
+                  )
                 }}
               />
             </Grid>
@@ -784,8 +795,8 @@ const AddcouponModal = () => {
               label='Area'
               value={addcoupondata.area}
               onChange={e => setaddcoupondata({ ...addcoupondata, area: e.target.value })}
-            // error={!!formErrors.area}
-            // helperText={formErrors.area}
+              error={!!formErrors.area}
+              helperText={formErrors.area}
             >
               <MenuItem value='' disabled>Select Area</MenuItem>
               {
@@ -812,9 +823,8 @@ const AddcouponModal = () => {
             disabled
 
           >
-            <MenuItem value='Active'>Active</MenuItem>
-            <MenuItem value='InActive'>InActive</MenuItem>
-            <MenuItem value='Pending'>Pending</MenuItem>
+
+            <MenuItem value='PENDING'>Pending</MenuItem>
           </CustomTextField>
         </div>
       </div>

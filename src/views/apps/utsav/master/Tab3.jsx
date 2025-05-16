@@ -211,8 +211,8 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
                   }
                 }}
               >
-                <MenuItem value='Active'>Active</MenuItem>
-                <MenuItem value='InActive'>InActive</MenuItem>
+                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
               </CustomTextField>
             </div>
           </Typography>
@@ -231,7 +231,7 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
 
       {/* table */}
 
-      <TableContainer >
+      <TableContainer className='p-4' >
         <Table className={tableStyles.table}>
           <TableHead>
             <TableRow>

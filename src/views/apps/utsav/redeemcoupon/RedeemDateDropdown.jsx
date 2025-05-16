@@ -38,11 +38,11 @@ const RedeemDateDropdown = ({ dates }) => {
             >
                 {expanded ? (
                     <>
-                        <ChevronUp className="mr-1" size={14} />
+                        <ChevronUp className="mr-1 text-black" size={14} />
                     </>
                 ) : (
                     <>
-                        <ChevronDown className="mr-1" size={14} />
+                        <ChevronDown className="mr-1 text-black" size={14} />
                     </>
                 )}
             </button>

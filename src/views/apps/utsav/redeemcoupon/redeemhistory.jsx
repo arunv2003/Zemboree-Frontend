@@ -447,7 +447,7 @@ function Redeemhistory() {
 
         // console.log(res)
     };
-    console.log(RedeemMsg, "sjddkkk")
+    // console.log(RedeemMsg, "sjddkkk")
 
 
     const handleOpenConfirm = () => setOpenConfirm(true);
@@ -466,7 +466,7 @@ function Redeemhistory() {
 
 
 
-    console.log(AllUser, "sjknks")
+    // console.log(AllUser, "sjknks")
 
     return (
         <>

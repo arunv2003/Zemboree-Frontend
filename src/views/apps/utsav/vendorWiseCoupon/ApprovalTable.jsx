@@ -26,8 +26,9 @@ import Grid from '@mui/material/Grid2'
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 const statusStyles = {
-    Active: 'success',
-    InActive: 'error'
+    ACTIVE: 'success',
+    PENDING: 'warning',
+    REJECTED: 'error'
 }
 
 

@@ -13,12 +13,12 @@ import DialogCloseButton from '@components/dialogs/DialogCloseButton'
 import Grid from '@mui/material/Grid2'
 import CustomTextField from '@/@core/components/mui/TextField'
 
-const Show = ({handleShowClose,handleShowOpen,ShowOpen,ModalShowdata}) => {
+const Show = ({ handleShowClose, handleShowOpen, ShowOpen, ModalShowdata }) => {
 
 
   return (
     <>
-     
+
       <Dialog
         onClose={handleShowClose}
         aria-labelledby='customized-dialog-title'
@@ -38,80 +38,80 @@ const Show = ({handleShowClose,handleShowOpen,ShowOpen,ModalShowdata}) => {
           <Typography>
 
 
- <div className='m-4'>
-          <Grid size={{ xs: 12, md: 2 }}>
-          <CustomTextField
-          disabled 
-          className='w-full'
-          id='form-props-disabled'
-          label='Title'
-          value={ModalShowdata.title}
-          multiline
-      maxRows={Infinity} 
-          
-        
-          />
-           </Grid>
-
- </div>
+            <div className='m-4'>
+              <Grid size={{ xs: 12, md: 2 }}>
+                <CustomTextField
+                  disabled
+                  className='w-full'
+                  id='form-props-disabled'
+                  label='Title'
+                  value={ModalShowdata.title}
+                  multiline
+                  maxRows={Infinity}
 
 
-          {/* <div className='m-2'>
+                />
+              </Grid>
+
+            </div>
+
+
+            {/* <div className='m-2'>
               <label htmlFor='title'>Title</label>
               <input type='text' placeholder='Title'  value={ModalShowdata.title}  id='title' className='w-full border px-3 py-2 rounded' />
             </div> */}
 
-            {/* msg */}
-            
-<div className='m-4'>
-  <CustomTextField
-    name='msg'
-    label='Message'
-    value={ModalShowdata.msg}
-    disabled 
-    fullWidth
-    multiline
-    maxRows={Infinity} 
-    variant='outlined'
-  />
-</div>
+            {/* message */}
+
+            <div className='m-4'>
+              <CustomTextField
+                name='message'
+                label='Message'
+                value={ModalShowdata.message}
+                disabled
+                fullWidth
+                multiline
+                maxRows={Infinity}
+                variant='outlined'
+              />
+            </div>
 
 
 
 
 
             {/* expiry time */}
-            
 
-<div className='m-4'>
-  <CustomTextField
-    
-    label='Expiry Date'
-    value={ModalShowdata.expiryDatetime ? ModalShowdata.expiryDatetime.split('T')[0] : ''}
-    disabled 
-    fullWidth
-    multiline
-    rows={1} // Increase this for more height
-    variant='outlined'
-  />
-</div>
 
-           
-{/* branch */}
-            
+            <div className='m-4'>
+              <CustomTextField
 
-<div className='m-4'>
-  <CustomTextField
-    
-    label='Branch'
-    value={ModalShowdata.branch}
-    disabled 
-    fullWidth
-    multiline
-    rows={1} // Increase this for more height
-    variant='outlined'
-  />
-</div>
+                label='Expiry Date'
+                value={ModalShowdata.expiryDatetime ? ModalShowdata.expiryDatetime.split('T')[0] : ''}
+                disabled
+                fullWidth
+                multiline
+                rows={1} // Increase this for more height
+                variant='outlined'
+              />
+            </div>
+
+
+            {/* branch */}
+
+
+            <div className='m-4'>
+              <CustomTextField
+
+                label='Branch'
+                value={ModalShowdata.branch}
+                disabled
+                fullWidth
+                multiline
+                rows={1} // Increase this for more height
+                variant='outlined'
+              />
+            </div>
 
 
 
@@ -120,37 +120,37 @@ const Show = ({handleShowClose,handleShowOpen,ShowOpen,ModalShowdata}) => {
 
               {/* department */}
               <div className='m-4'>
-  <CustomTextField
-    
-    label='Department'
-    value={ModalShowdata.department}
-    disabled 
-    fullWidth
-    multiline
-    rows={1} // Increase this for more height
-    variant='outlined'
-  />
-</div>
+                <CustomTextField
+
+                  label='Department'
+                  value={ModalShowdata.department}
+                  disabled
+                  fullWidth
+                  multiline
+                  rows={1} // Increase this for more height
+                  variant='outlined'
+                />
+              </div>
 
 
               {/* designation */}
               <div className='m-4'>
-  <CustomTextField
-    
-    label='Designation'
-    value={ModalShowdata.designation}
-    disabled 
-    fullWidth
-    multiline
-    rows={1} // Increase this for more height
-    variant='outlined'
-  />
-</div>
+                <CustomTextField
+
+                  label='Designation'
+                  value={ModalShowdata.designation}
+                  disabled
+                  fullWidth
+                  multiline
+                  rows={1} // Increase this for more height
+                  variant='outlined'
+                />
+              </div>
 
 
 
             </div>
-            
+
 
 
 

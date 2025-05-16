@@ -9,7 +9,7 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import Button from '@mui/material/Button'
 
 import DialogCloseButton from '@components/dialogs/DialogCloseButton'
-import { Checkbox, FormControl, FormGroup, FormLabel, MenuItem, TextField } from '@mui/material'
+import { Checkbox, FormControl, FormGroup, FormLabel, InputAdornment, MenuItem, TextField } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import Grid from '@mui/material/Grid2'
@@ -32,6 +32,7 @@ import { redirect, useParams } from 'next/navigation'
 import stateService from '@/services/location/state.services'
 import CityService from '@/services/location/city.service'
 import countryService from '@/services/location/country.services'
+import areaService from '@/services/location/area.services'
 
 const ApprovalEdit = () => {
     const [voucherTypes, setVoucherTypes] = useState([])
@@ -87,8 +88,11 @@ const ApprovalEdit = () => {
 
     // onchange
     const onAddcoupon = e => {
-        setaddcoupondata({ ...addcoupondata, [e.target.name]: e.target.value })
-        console.log(addcoupondata)
+        const { name, value } = e.target
+        setaddcoupondata(prev => ({
+            ...prev,
+            [name]: value
+        }))
     }
 
 
@@ -145,12 +149,12 @@ const ApprovalEdit = () => {
     }
 
 
-    // const area = async (cityId) => {
-    //   const result = await Country.getArea(cityId)
+    const area = async (cityId) => {
+        const result = await areaService.getAreaById(cityId)
 
-    //   setAllArea(result.data)
+        setAllArea(result.data);
 
-    // }
+    }
 
 
     // form
@@ -219,7 +223,7 @@ const ApprovalEdit = () => {
         if (!data.country) errors.country = 'Country is required'
         if (!data.state) errors.state = 'State is required'
         if (!data.city) errors.city = 'City is required'
-        // if (!data.area) errors.area = 'Area is required'
+        if (!data.area) errors.area = 'Area is required'
         if (!data.terms) errors.terms = 'Terms & Conditions are required'
 
         return errors
@@ -239,14 +243,24 @@ const ApprovalEdit = () => {
 
             setaddcoupondata({
                 ...data,
-                how_to_redeem: data.how_to_redeem ?? ['']
+                how_to_redeem: data.how_to_redeem ?? [''],
+                country: data.country?._id || '',
+                state: data.state?._id || '',
+                city: data.city?._id || '',
+                area: data.area?._id || ''
             })
 
-            setFields(data.how_to_redeem ?? ['']) // <- CRUCIAL
+            setFields(data.how_to_redeem ?? [''])
+
+            // fetch dependent dropdowns
+            if (data.country?._id) states(data.country._id)
+            if (data.state?._id) citys(data.state._id)
+            if (data.city?._id) area(data.city._id)
         }
 
         editid()
     }, [])
+
 
     console.log(addcoupondata)
 
@@ -295,6 +309,15 @@ const ApprovalEdit = () => {
 
 
 
+    useEffect(() => {
+        if (addcoupondata.fixedvalue) {
+            setDiscountType('fixed');
+        } else if (addcoupondata.percentage) {
+            setDiscountType('percentage');
+        } else {
+            setDiscountType(''); // Reset if none
+        }
+    }, [addcoupondata.fixedvalue, addcoupondata.percentage]);
 
 
 
@@ -403,35 +426,37 @@ const ApprovalEdit = () => {
                     <div className='p-6'>
                         <h4 className='text-center mt-2'>Display Info</h4>
                         <div className='border-2 rounded shadow border-gray-600 w-96 h-fit p-4'>
-                            {/* <div className='flex flex-row items-center'>
-                                <p>Parent ID:</p>
-                                <p className='mx-2'>{addcoupondata.BusinesId?.vendorId}</p>
-                            </div> */}
-
                             <div className='flex flex-row items-center '>
                                 <p>Business Name:</p>
-                                <p className='mx-2'>{addcoupondata.BusinessId?.companyInfo?.companyName}</p>
+                                <p className='mx-2'>
+                                    {addcoupondata.BusinessId?.companyInfo?.companyName || 'N/A'}
+                                </p>
                             </div>
                             <div className='flex flex-row items-center '>
                                 <p>Country:</p>
-                                <p className='mx-2'>{addcoupondata.BusinessId?.locationInfo?.country.name}</p>
+                                <p className='mx-2'>
+                                    {addcoupondata.BusinessId?.locationInfo?.country?.name || 'N/A'}
+                                </p>
                             </div>
                             <div className='flex flex-row items-center '>
                                 <p>State:</p>
-                                <p className='mx-2'>{addcoupondata.BusinessId?.locationInfo?.state.name}</p>
+                                <p className='mx-2'>
+                                    {addcoupondata.BusinessId?.locationInfo?.state?.name || 'N/A'}
+                                </p>
                             </div>
                             <div className='flex flex-row items-center '>
                                 <p>City:</p>
-                                <p className='mx-2'>{addcoupondata.BusinessId?.locationInfo?.city.name}</p>
+                                <p className='mx-2'>
+                                    {addcoupondata.BusinessId?.locationInfo?.city?.name || 'N/A'}
+                                </p>
                             </div>
-
                             <div className='flex flex-row items-center '>
                                 <p>Area:</p>
-                                <p className='mx-2'>{addcoupondata.BusinessId?.locationInfo?.area.name}</p>
+                                <p className='mx-2'>
+                                    {addcoupondata.BusinessId?.locationInfo?.area?.name || 'N/A'}
+                                </p>
                             </div>
-
                         </div>
-
                     </div>
 
 
@@ -657,19 +682,20 @@ const ApprovalEdit = () => {
                         row
                         value={discountType}
                         onChange={e => {
-                            const selectedType = e.target.value
-                            setDiscountType(selectedType)
+                            const selectedType = e.target.value;
+                            setDiscountType(selectedType);
                             setaddcoupondata(prev => ({
                                 ...prev,
                                 discountType: selectedType,
                                 fixedvalue: selectedType === 'fixed' ? prev.fixedvalue : '',
-                                percentage: selectedType === 'percentage' ? prev.percentage : ''
-                            }))
+                                percentage: selectedType === 'percentage' ? prev.percentage : '',
+                            }));
                         }}
                     >
-                        <FormControlLabel value='fixed' control={<Radio />} label='Fixed Value Discount' />
-                        <FormControlLabel value='percentage' control={<Radio />} label='Percentage Discount' />
+                        <FormControlLabel value="fixed" control={<Radio />} label="Fixed Value Discount" />
+                        <FormControlLabel value="percentage" control={<Radio />} label="Percentage Discount" />
                     </RadioGroup>
+
 
                     <Grid container spacing={2} mt={1}>
                         <Grid item xs={6}>
@@ -692,12 +718,17 @@ const ApprovalEdit = () => {
                                 disabled={discountType !== 'fixed'}
                                 onKeyDown={e => {
                                     if (['e', 'E', '+', '-'].includes(e.key)) {
-                                        e.preventDefault()
+                                        e.preventDefault();
                                     }
                                 }}
                                 inputProps={{ min: 0 }}
                                 InputProps={{
-                                    startAdornment: '₹ '
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+
+                                            ₹&nbsp;
+                                        </InputAdornment>
+                                    )
                                 }}
                             />
                         </Grid>
@@ -753,7 +784,7 @@ const ApprovalEdit = () => {
                             className='w-96'
                             // fullWidth
                             label="Country"
-                            value={addcoupondata.country}
+                            value={addcoupondata.country || ''}
                             onChange={e => {
                                 const selectedCountryId = e.target.value;
                                 setaddcoupondata({ ...addcoupondata, country: selectedCountryId });
@@ -777,7 +808,7 @@ const ApprovalEdit = () => {
                             // fullWidth
                             className='w-96'
                             label="State"
-                            value={addcoupondata.state}
+                            value={addcoupondata.state || ''}
                             onChange={e => {
                                 const selectedStateId = e.target.value;
                                 setaddcoupondata({ ...addcoupondata, state: selectedStateId });
@@ -805,7 +836,7 @@ const ApprovalEdit = () => {
                             // fullWidth
                             className='w-96'
                             label="City"
-                            value={addcoupondata.BusinessId?.locationInfo?.city?.name}
+                            value={addcoupondata.city || ''}
                             onChange={e => {
                                 const selectedCityId = e.target.value;
                                 setaddcoupondata({ ...addcoupondata, city: selectedCityId });
@@ -830,10 +861,10 @@ const ApprovalEdit = () => {
                             // fullWidth
                             className='w-96'
                             label='Area'
-                            value={addcoupondata.BusinessId?.locationInfo?.area.name || ''}
+                            value={addcoupondata.area || ''}
                             onChange={e => setaddcoupondata({ ...addcoupondata, area: e.target.value })}
-                        // error={!!formErrors.area}
-                        // helperText={formErrors.area}
+                            error={!!formErrors.area}
+                            helperText={formErrors.area}
                         >
                             <MenuItem value='' disabled>Select Area</MenuItem>
                             {
@@ -858,9 +889,9 @@ const ApprovalEdit = () => {
                         helperText={formErrors.status}
 
                     >
-                        <MenuItem value='Active'>Active</MenuItem>
-                        <MenuItem value='Pending'>Pending</MenuItem>
-                        <MenuItem value='Rejected'>Rejected</MenuItem>
+                        <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                        <MenuItem value='PENDING'>PENDING</MenuItem>
+                        <MenuItem value='REJECTED'>REJECTED</MenuItem>
                     </CustomTextField>
                 </div>
             </div>

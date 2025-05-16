@@ -13,7 +13,7 @@ const CouponRoute = {
         };
 
         try {
-            const response = await axios.get(`${BASE_URL}/coupon/getcoupon`, { headers });
+            const response = await axios.get(`${BASE_URL}/coupon/`, { headers });
             return response.data;
         } catch (error) {
             console.error(error);
@@ -30,7 +30,7 @@ const CouponRoute = {
             };
 
             // Send the POST request with the request body
-            const response = await axios.post(`${BASE_URL}/coupon/addcoupon`, addcoupondata, { headers });
+            const response = await axios.post(`${BASE_URL}/coupon/`, addcoupondata, { headers });
 
 
             return response.data;
@@ -52,7 +52,7 @@ const CouponRoute = {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
             };
-            const response = await axios.put(`${BASE_URL}/coupon/editcoupon/${id}`, EditData, { headers });
+            const response = await axios.put(`${BASE_URL}/coupon/${id}`, EditData, { headers });
             console.log(response.data);
         } catch (error) {
             console.error(error);
@@ -68,7 +68,7 @@ const CouponRoute = {
                 //   'Content-Type': 'application/json',
             };
 
-            const response = await axios.delete(`${BASE_URL}/coupon/deletecoupon/${id}`, { headers });
+            const response = await axios.delete(`${BASE_URL}/coupon/${id}`, { headers });
             // console.log(response.data);
         } catch (error) {
             console.error(error);
@@ -84,7 +84,7 @@ const CouponRoute = {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
             };
-            const response = await axios.get(`${BASE_URL}/coupon/show/${id}`, { headers });
+            const response = await axios.get(`${BASE_URL}/coupon/${id}`, { headers });
             return response.data;
         } catch (error) {
             console.error(error);
@@ -172,7 +172,7 @@ const CouponRoute = {
         };
 
         try {
-            const response = await axios.post(`${BASE_URL}/coupon/search`,search, { headers });
+            const response = await axios.post(`${BASE_URL}/coupon/search`, search, { headers });
             return response.data;
         } catch (error) {
             console.error(error);

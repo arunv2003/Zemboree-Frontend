@@ -12,7 +12,7 @@ const AnnounceService = {
         };
 
         try {
-            const response = await axios.get(`${BASE_URL}/announce/getAnnounce`, { headers });
+            const response = await axios.get(`${BASE_URL}/announce/`, { headers });
             return response;
         } catch (error) {
             console.error(error);
@@ -29,7 +29,7 @@ const AnnounceService = {
             };
 
             // Send the POST request with the request body
-            const response = await axios.post(`${BASE_URL}/announce/addAnnounce`, AllData, { headers });
+            const response = await axios.post(`${BASE_URL}/announce/`, AllData, { headers });
 
 
             return response.data;
@@ -51,7 +51,7 @@ const AnnounceService = {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
             };
-            const response = await axios.put(`${BASE_URL}/announce/editAnnounce/${id}`, EditData, { headers });
+            const response = await axios.put(`${BASE_URL}/announce/${id}`, EditData, { headers });
             console.log(response.data);
         } catch (error) {
             console.error(error);
@@ -67,7 +67,7 @@ const AnnounceService = {
                 //   'Content-Type': 'application/json',
             };
 
-            const response = await axios.delete(`${BASE_URL}/announce/deleteAnnounce/${id}`, { headers });
+            const response = await axios.delete(`${BASE_URL}/announce/${id}`, { headers });
             // console.log(response.data);
         } catch (error) {
             console.error(error);
@@ -83,7 +83,7 @@ const AnnounceService = {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
             };
-            const response = await axios.get(`${BASE_URL}/announce/show/${id}`, { headers });
+            const response = await axios.get(`${BASE_URL}/announce/${id}`, { headers });
             return response.data;
         } catch (error) {
             console.error(error);

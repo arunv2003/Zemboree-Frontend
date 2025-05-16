@@ -22,14 +22,14 @@ import MenuItem from '@mui/material/MenuItem'
 // datepicker
 import { addDays, subDays, setHours, setMinutes } from 'date-fns'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
-import { Chip, TextField,FormControl,InputLabel,Select } from '@mui/material'
+import { Chip, TextField, FormControl, InputLabel, Select } from '@mui/material'
 import Datatable from './Datatable'
 import AnnouncementTable from './Announcetable'
 
 
 const statusStyles = {
-  Active: 'success',
-  InActive: 'error'
+  ACTIVE: 'success',
+  INACTIVE: 'error'
 }
 
 export default function () {
@@ -39,7 +39,7 @@ export default function () {
     let errors = {}
 
     if (!data.title) errors.title = 'Title is required'
-    if (!data.msg) errors.msg = 'Message is required'
+    if (!data.message) errors.message = 'Message is required'
     if (!data.expiryDatetime) errors.expiryDatetime = 'Expiry date & time is required'
     if (!data.status) errors.status = 'Status is required'
     if (!data.branch) errors.branch = 'Branch is required'
@@ -55,7 +55,7 @@ export default function () {
   const handleClose = () => setOpen(false)
 
   // add announcement
-  const [Alldata, setAlldata] = useState({ status: 'InActive' })
+  const [Alldata, setAlldata] = useState({ status: 'INACTIVE' })
   const [GetData, SetGetData] = useState([])
 
   //  let [editvalue,setEditValue]= useState({})
@@ -89,7 +89,9 @@ export default function () {
 
   const indexOfLastItem = currentPage * itemsPerPage
   const indexOfFirstItem = indexOfLastItem - itemsPerPage
-  const currentItems = GetData.slice(indexOfFirstItem, indexOfLastItem)
+  // const currentItems = GetData?.slice(indexOfFirstItem, indexOfLastItem)
+  const currentItems = Array.isArray(GetData) ? GetData.slice(indexOfFirstItem, indexOfLastItem) : []
+
 
   // getdata
 
@@ -117,21 +119,21 @@ export default function () {
   const [ModalShowdata, setModalShowdata] = useState([])
 
   const [ShowOpen, setShowOpen] = useState(false)
-// showdata function
+  // showdata function
   const handleShowOpen = async showid => {
     setShowOpen(true)
     let result = await AnnounceService.getdatabyid(showid)
     console.log(result.data)
     setModalShowdata(result.data)
-   
+
   }
   const handleShowClose = () => setShowOpen(false)
 
 
 
   // const addSubmit = async () => {
-  //   const { title, expiryDatetime, msg, status, designation, branch, department } = Alldata
-  //   if (!title || !expiryDatetime || !msg || !status) {
+  //   const { title, expiryDatetime, message, status, designation, branch, department } = Alldata
+  //   if (!title || !expiryDatetime || !message || !status) {
   //     return alert('Please fill all fields')
   //   } else {
   //     let result = await AnnounceService.PostAnnouce(Alldata)
@@ -163,7 +165,7 @@ export default function () {
     // setEditValue(result.data)
     setEditData({
       title: result.data.title,
-      msg: result.data.msg,
+      message: result.data.message,
       status: result.data.status,
       expiryDatetime: result.data.expiryDatetime,
       branch: result.data.branch,
@@ -176,8 +178,8 @@ export default function () {
 
   // const updatereq = async id => {
 
-  //   const { title, expiryDatetime, msg, status, designation, branch, department } = EditData
-  //   if (!title || !expiryDatetime || !msg || !status ) {
+  //   const { title, expiryDatetime, message, status, designation, branch, department } = EditData
+  //   if (!title || !expiryDatetime || !message || !status ) {
   //     return alert('Please fill all fields')
   //   } else {
   //     console.log(id)
@@ -207,8 +209,8 @@ export default function () {
 
   const fetchData = async () => {
     let response = await AnnounceService.getAnnounce()
-    // console.log(response.data.notes)
-    SetGetData(response.data.notes)
+    // console.log(response.data.data, "heyy")
+    SetGetData(response.data.data)
   }
 
   // console.log(date)
@@ -271,19 +273,19 @@ export default function () {
               </Box>
             </div>
 
-            {/* msg */}
+            {/* message */}
             <div className='flex flex-col m-2'>
               <div className='m-2'>
                 <TextField
-                  name='msg'
+                  name='message'
                   label='Message'
                   onChange={getinput}
                   fullWidth
                   multiline
                   rows={4} // Increase this for more height
                   variant='outlined'
-                  error={!!formErrors.msg}
-                  helperText={formErrors.msg} 
+                  error={!!formErrors.message}
+                  helperText={formErrors.message}
                 />
               </div>
             </div>
@@ -321,18 +323,18 @@ export default function () {
                   
                 /> */}
 
-<AppReactDatepicker
-        
-        selected={Alldata.expiryDatetime ? new Date(Alldata.expiryDatetime) : null}
-        id='basic-input'
-        onChange={date => setAlldata(prev => ({ ...prev, expiryDatetime: date }))}
-        showTimeSelect
-        placeholderText='Click to select a date'
-        customInput={<CustomTextField label='Expiry Date' fullWidth error={!!formErrors.expiryDatetime}
-        helperText={formErrors.expiryDatetime}    />}
-        timeIntervals={15}
-        minDate={new Date()}
-      />
+                <AppReactDatepicker
+
+                  selected={Alldata.expiryDatetime ? new Date(Alldata.expiryDatetime) : null}
+                  id='basic-input'
+                  onChange={date => setAlldata(prev => ({ ...prev, expiryDatetime: date }))}
+                  showTimeSelect
+                  placeholderText='Click to select a date'
+                  customInput={<CustomTextField label='Expiry Date' fullWidth error={!!formErrors.expiryDatetime}
+                    helperText={formErrors.expiryDatetime} />}
+                  timeIntervals={15}
+                  minDate={new Date()}
+                />
               </Grid>
             </div>
 
@@ -349,7 +351,7 @@ export default function () {
                   value={Alldata.branch || ''}
                   id='controlled-select'
                   error={!!formErrors.branch}
-                  helperText={formErrors.branch} 
+                  helperText={formErrors.branch}
                   slotProps={{
                     select: {
                       onChange: getinput
@@ -369,7 +371,7 @@ export default function () {
 
               <div className='m-4'>
                 <CustomTextField
-                
+
                   value={Alldata.department || ''}
                   select
                   fullWidth
@@ -378,7 +380,7 @@ export default function () {
                   label='Department'
                   id='controlled-select'
                   error={!!formErrors.department}
-                  helperText={formErrors.department} 
+                  helperText={formErrors.department}
                   slotProps={{
                     select: {
                       onChange: getinput
@@ -399,15 +401,15 @@ export default function () {
             <div className='mx-4'>
               <CustomTextField
                 className='my-2'
-                
+
                 select
                 fullWidth
                 // value={Alldata.designation}
                 name='designation'
                 label='Designation'
                 id='controlled-select'
-                  error={!!formErrors.designation}
-                  helperText={formErrors.designation} 
+                error={!!formErrors.designation}
+                helperText={formErrors.designation}
                 slotProps={{
                   select: {
                     onChange: getinput
@@ -438,8 +440,8 @@ export default function () {
                   }
                 }}
               >
-                <MenuItem value='Active'>Active</MenuItem>
-                <MenuItem value='InActive'>InActive</MenuItem>
+                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
               </CustomTextField>
             </div>
           </Typography>
@@ -495,28 +497,28 @@ export default function () {
                   onChange={getedit}
                   id='controlled-text-field'
                   error={!!formErrors.title}
-                  helperText={formErrors.title} 
-                  
+                  helperText={formErrors.title}
+
                 />
               </Box>
             </div>
 
-            {/* msg */}
+            {/* message */}
 
             <div className='flex flex-col m-2'>
               <div className='m-2'>
                 <TextField
-                  name='msg'
-                  value={EditData.msg}
+                  name='message'
+                  value={EditData.message}
                   label='Message'
                   onChange={getedit}
                   fullWidth
                   multiline
                   rows={4} // Increase this for more height
                   variant='outlined'
-                  error={!!formErrors.msg}
-                  helperText={formErrors.msg} 
-                  
+                  error={!!formErrors.message}
+                  helperText={formErrors.message}
+
                 />
               </div>
             </div>
@@ -539,19 +541,19 @@ export default function () {
 
             <div className='m-2 mx-4'>
               <Grid item xs={12} lg={6}>
-                
-          <AppReactDatepicker
-        
-          selected={EditData.expiryDatetime ? new Date(EditData.expiryDatetime) : null}
-          id='basic-input'
-          onChange={date => setEditData(prev => ({ ...prev, expiryDatetime: date }))}
-          showTimeSelect
-          placeholderText='Click to select a date'
-          customInput={<CustomTextField label='Basic' fullWidth error={!!formErrors.expiryDatetime}
-          helperText={formErrors.expiryDatetime}    />}
-          timeIntervals={15}
-          minDate={new Date()}
-        />
+
+                <AppReactDatepicker
+
+                  selected={EditData.expiryDatetime ? new Date(EditData.expiryDatetime) : null}
+                  id='basic-input'
+                  onChange={date => setEditData(prev => ({ ...prev, expiryDatetime: date }))}
+                  showTimeSelect
+                  placeholderText='Click to select a date'
+                  customInput={<CustomTextField label='Basic' fullWidth error={!!formErrors.expiryDatetime}
+                    helperText={formErrors.expiryDatetime} />}
+                  timeIntervals={15}
+                  minDate={new Date()}
+                />
               </Grid>
             </div>
 
@@ -564,11 +566,11 @@ export default function () {
                   select
                   fullWidth
                   name='branch'
-                  value={EditData.branch ||''}
+                  value={EditData.branch || ''}
                   label='Branch'
                   id='controlled-select'
                   error={!!formErrors.branch}
-                  helperText={formErrors.branch} 
+                  helperText={formErrors.branch}
                   slotProps={{
                     select: {
                       onChange: getedit
@@ -590,13 +592,13 @@ export default function () {
                 <CustomTextField
                   select
                   fullWidth
-                  value={EditData.department ||''}
+                  value={EditData.department || ''}
                   className='my-2 w-52'
                   name='department'
                   label='Department'
                   id='controlled-select'
                   error={!!formErrors.department}
-                  helperText={formErrors.department} 
+                  helperText={formErrors.department}
                   slotProps={{
                     select: {
                       onChange: getedit
@@ -634,12 +636,12 @@ export default function () {
                 className='my-2'
                 select
                 fullWidth
-                value={EditData.designation ||''}
+                value={EditData.designation || ''}
                 name='designation'
                 label='Designation'
                 id='controlled-select'
                 error={!!formErrors.designation}
-                  helperText={formErrors.designation} 
+                helperText={formErrors.designation}
                 slotProps={{
                   select: {
                     onChange: getedit
@@ -663,19 +665,19 @@ export default function () {
                 className='my-2'
                 select
                 fullWidth
-                value={EditData.status ||''}
+                value={EditData.status || ''}
                 name='status'
                 label='Status'
                 id='controlled-select'
-                
+
                 slotProps={{
                   select: {
                     onChange: getedit
                   }
                 }}
               >
-                <MenuItem value='Active'>Active</MenuItem>
-                <MenuItem value='InActive'>InActive</MenuItem>
+                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
               </CustomTextField>
             </div>
 
@@ -686,7 +688,7 @@ export default function () {
           <Button
             onClick={() => {
               updatereq(EditData.id)
-              
+
             }}
             variant='contained'
           >
@@ -699,7 +701,7 @@ export default function () {
       </Dialog>
 
 
-{/* edit modal over */}
+      {/* edit modal over */}
 
 
 
@@ -724,61 +726,61 @@ export default function () {
 
 
 
-<div className='flex justify-end items-center mb-2'>
-  <div>
+        <div className='flex justify-end items-center mb-2'>
+          <div>
 
 
-        <FormControl size='small' className='w-18'>
-          <InputLabel id="items-per-page-label">Rows</InputLabel>
-          <Select
-            labelId="items-per-page-label"
-            value={itemsPerPage}
-            label="Rows"
-            onChange={handleItemsPerPageChange}
-          >
-            <MenuItem value={5}>5</MenuItem>
-            <MenuItem value={10}>10</MenuItem>
-            <MenuItem value={20}>20</MenuItem>
-            <MenuItem value={50}>50</MenuItem>
-          </Select>
-        </FormControl>
+            <FormControl size='small' className='w-18'>
+              <InputLabel id="items-per-page-label">Rows</InputLabel>
+              <Select
+                labelId="items-per-page-label"
+                value={itemsPerPage}
+                label="Rows"
+                onChange={handleItemsPerPageChange}
+              >
+                <MenuItem value={5}>5</MenuItem>
+                <MenuItem value={10}>10</MenuItem>
+                <MenuItem value={20}>20</MenuItem>
+                <MenuItem value={50}>50</MenuItem>
+              </Select>
+            </FormControl>
+          </div>
+          <div className='mx-2'>
+
+
+
+            <Button
+              variant='contained'
+              className='max-sm:is-full is-auto'
+              onClick={handleClickOpen}
+              startIcon={<i className='tabler-plus' />}
+            >
+              Add Announcement
+            </Button>
+          </div>
+        </div>
       </div>
-     <div className='mx-2'>
-
-
-
-        <Button
-          variant='contained'
-          className='max-sm:is-full is-auto'
-          onClick={handleClickOpen}
-          startIcon={<i className='tabler-plus' />}
-        >
-          Add Announcement
-        </Button>
-        </div>
-        </div>
-        </div>
       {/* table */}
 
 
 
-<AnnouncementTable
-  currentItems={currentItems}
-  GetData={GetData}
-  itemsPerPage={itemsPerPage}
-  setItemsPerPage={setItemsPerPage} // <-- NEW
-  currentPage={currentPage}
-  setCurrentPage={setCurrentPage}
-  handleShowOpen={handleShowOpen}
-  handleEditOpen={handleEditOpen}
-  editid={editid}
-  deleteAnnounce={deleteAnnounce}
-  statusStyles={statusStyles}
-  handleItemsPerPageChange={handleItemsPerPageChange}
-/>
+      <AnnouncementTable
+        currentItems={currentItems}
+        GetData={GetData}
+        itemsPerPage={itemsPerPage}
+        setItemsPerPage={setItemsPerPage} // <-- NEW
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+        handleShowOpen={handleShowOpen}
+        handleEditOpen={handleEditOpen}
+        editid={editid}
+        deleteAnnounce={deleteAnnounce}
+        statusStyles={statusStyles}
+        handleItemsPerPageChange={handleItemsPerPageChange}
+      />
 
-        
-      </div>
-    
+
+    </div>
+
   )
 }
