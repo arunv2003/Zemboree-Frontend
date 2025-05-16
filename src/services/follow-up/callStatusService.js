@@ -11,7 +11,7 @@ axios.defaults.headers.common['Authorization'] = headers.Authorization
 const CallStatusService = {
   get: async () => {
     try {
-      const response = await axios.get(`${BASE_URL}/get-call-status`)
+      const response = await axios.get(`${BASE_URL}/call-status`)
       return response.data
     } catch (error) {
       console.error('Error fetching data:', error)
@@ -20,7 +20,7 @@ const CallStatusService = {
   },
   create: async values => {
     try {
-      const response = await axios.post(`${BASE_URL}/add-call-status`, values)
+      const response = await axios.post(`${BASE_URL}/call-status`, values)
       return response.data
     } catch (error) {
       console.error('Error fetching data:', error)
@@ -29,7 +29,7 @@ const CallStatusService = {
   },
   update: async (id, values) => {
     try {
-      const response = await axios.put(`${BASE_URL}/update-call-status/${id}`, values)
+      const response = await axios.put(`${BASE_URL}/call-status/${id}`, values)
       return response.data
     } catch (error) {
       console.error('Error fetching data:', error)
@@ -38,7 +38,7 @@ const CallStatusService = {
   },
   delete: async id => {
     try {
-      const response = await axios.delete(`${BASE_URL}/delete-call-status/${id}`)
+      const response = await axios.delete(`${BASE_URL}/call-status/${id}`)
       return response.data
     } catch (error) {
       console.error('Error fetching data:', error)

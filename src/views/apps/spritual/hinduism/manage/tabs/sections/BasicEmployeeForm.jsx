@@ -1,0 +1,432 @@
+import React from 'react'
+import { Button, Card, Box, Typography, Grid, MenuItem } from '@mui/material'
+import CustomTextField from '@/@core/components/mui/TextField'
+import { useEmployeeFormContext } from '@/contexts/EmployeeFormContext'
+
+const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
+    const {
+        formData,
+        errors,
+        handleChange,
+        countryList,
+        stateList,
+        cityList,
+        maritalStatusList,
+        genderList,
+        designationList,
+        departmentList,
+        branchList,
+        getStatesbyId,
+        getCityByStateId,
+        validate,
+        roleList,
+        isEditMode,
+        resetForm
+    } = useEmployeeFormContext();
+
+    const handleNextButtonClick = (e) => {
+
+        e.preventDefault()
+        if (!validate()) return
+        console.log('Form submitted:', formData);
+        
+        nextHandle()
+    }
+
+    return (
+        <Card sx={{ p: 4 }}>
+            <Box component="form" onSubmit={handleNextButtonClick} noValidate>
+                <Typography variant="h5" sx={{ mb: 4 }}>
+                    {isEditMode ? "Edit Employee Data" : "Add New Employee"}
+                </Typography>
+
+                <Grid container spacing={3}>
+                    <Grid item xs={12} sm={4}>
+                        <CustomTextField
+                            fullWidth
+                            required
+                            label="First Name"
+                            name="firstName"
+                            placeholder="Enter First Name"
+                            value={formData.firstName}
+                            onChange={handleChange('firstName')}
+                            error={!!errors.firstName}
+                            helperText={errors.firstName}
+                        />
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                        <CustomTextField
+                            fullWidth
+                            required
+                            label="Last Name"
+                            name="lastName"
+                            placeholder="Enter Last Name"
+                            value={formData.lastName}
+                            onChange={handleChange('lastName')}
+                            error={!!errors.lastName}
+                            helperText={errors.lastName}
+                        />
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                        <CustomTextField
+                            fullWidth
+                            required
+                            label="Employee ID"
+                            name="employeeid"
+                            value={formData.employee_id}
+                            disabled
+                        />
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                        <CustomTextField
+                            fullWidth
+                            required
+                            label="Email"
+                            name="email"
+                            type="email"
+                            placeholder="Enter Email"
+                            value={formData.email}
+                            onChange={handleChange('email')}
+                            error={!!errors.email}
+                            helperText={errors.email}
+                        />
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                        <CustomTextField
+                            fullWidth
+                            required
+                            label="Phone"
+                            name="phone"
+                            type="number"
+                            inputProps={{ maxLength: 10 }}
+                            placeholder="Enter Phone"
+                            value={formData.phone}
+                            onChange={handleChange('phone')}
+                            error={!!errors.phone}
+                            helperText={errors.phone}
+                        />
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                        <CustomTextField
+                            fullWidth
+                            required
+                            label="Address"
+                            name="address"
+                            placeholder="Enter Address"
+                            value={formData.address}
+                            onChange={handleChange('address')}
+                            error={!!errors.address}
+                            helperText={errors.address}
+                        />
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                        <CustomTextField
+                            select
+                            fullWidth
+                            label="Country"
+                            value={formData.country}
+                            onChange={e => { handleChange('country')(e); getStatesbyId(e.target.value); }}
+                            error={!!errors.country}
+                            helperText={errors.country}
+                            slotProps={{
+                                select: {
+                                    displayEmpty: true,
+                                    renderValue: selected => {
+                                        if (selected === '') {
+                                            return <p>Select Country</p>
+                                        }
+                                        const selectedItem = countryList.find(item => item._id === selected)
+                                        return selectedItem ? selectedItem.name : ''
+                                    }
+                                }
+                            }}
+                        >
+                            {Array.isArray(countryList) &&
+                                countryList.map((item) => (
+                                    <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                                ))}
+                        </CustomTextField>
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                        <CustomTextField
+                            select
+                            fullWidth
+                            label="State"
+                            value={formData.state}
+                            onChange={e => { handleChange('state')(e); getCityByStateId(e.target.value); }}
+                            error={!!errors.state}
+                            helperText={errors.state}
+                            slotProps={{
+                                select: {
+                                    displayEmpty: true,
+                                    renderValue: selected => {
+                                        if (selected === '') {
+                                            return <p>Select State</p>
+                                        }
+                                        const selectedItem = stateList.find(item => item._id === selected)
+                                        return selectedItem ? selectedItem.name : ''
+                                    }
+                                }
+                            }}
+                        >
+                            {Array.isArray(stateList) &&
+                                stateList.map((item) => (
+                                    <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                                ))}
+                        </CustomTextField>
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                        <CustomTextField
+                            select
+                            fullWidth
+                            label="City"
+                            value={formData.city}
+                            onChange={e => handleChange('city')(e)}
+                            error={!!errors.city}
+                            helperText={errors.city}
+                            slotProps={{
+                                select: {
+                                    displayEmpty: true,
+                                    renderValue: selected => {
+                                        if (selected === '') {
+                                            return <p>Select City</p>
+                                        }
+                                        const selectedItem = cityList.find(item => item._id === selected)
+                                        return selectedItem ? selectedItem.name : ''
+                                    }
+                                }
+                            }}
+                        >
+                            {Array.isArray(cityList) &&
+                                cityList.map((item) => (
+                                    <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                                ))}
+                        </CustomTextField>
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                        <CustomTextField
+                            fullWidth
+                            label="Pin Code"
+                            name="pinCode"
+                            type="number"
+                            placeholder="Enter Pin Code"
+                            value={formData.pincode}
+                            onChange={handleChange('pincode')}
+                            error={!!errors.pincode}
+                            helperText={errors.pincode}
+                        />
+                    </Grid>
+
+                    <Grid item xs={12} sm={4}>
+                        <CustomTextField
+                            fullWidth
+                            label="Date of Birth"
+                            name="dob"
+                            type="date"
+                            placeholder="Enter Date of Birth"
+                            value={formData.dob}
+                            onChange={handleChange('dob')}
+                            error={!!errors.dob}
+                            helperText={errors.dob}
+                        />
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                        <CustomTextField
+                            select
+                            fullWidth
+                            label="Gender"
+                            value={formData.gender}
+                            onChange={e => { handleChange('gender')(e) }}
+                            error={!!errors.state}
+                            helperText={errors.state}
+                            slotProps={{
+                                select: {
+                                    displayEmpty: true,
+                                    renderValue: selected => {
+                                        if (selected === '') {
+                                            return <p>Select Gender</p>
+                                        }
+                                        const selectedItem = genderList.find(item => item._id === selected)
+                                        return selectedItem ? selectedItem.name : ''
+                                    }
+                                }
+                            }}
+                        >
+                            {Array.isArray(genderList) &&
+                                genderList.map((item) => (
+                                    <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                                ))}
+                        </CustomTextField>
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                        <CustomTextField
+                            select
+                            fullWidth
+                            label="Marital Status"
+                            value={formData.maritalStatus}
+                            onChange={e => { handleChange('maritalStatus')(e) }}
+                            error={!!errors.maritalStatus}
+                            helperText={errors.maritalStatus}
+                            slotProps={{
+                                select: {
+                                    displayEmpty: true,
+                                    renderValue: selected => {
+                                        if (selected === '') {
+                                            return <p>Select Marital Status</p>
+                                        }
+                                        const selectedItem = maritalStatusList.find(item => item._id === selected)
+                                        return selectedItem ? selectedItem.name : ''
+                                    }
+                                }
+                            }}
+                        >
+                            <MenuItem value='' disabled>Select Marital Status</MenuItem>
+                            {Array.isArray(maritalStatusList) &&
+                                maritalStatusList.map((item) => (
+                                    <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                                ))}
+                        </CustomTextField>
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                        <CustomTextField
+                            select
+                            fullWidth
+                            label="Branch"
+                            value={formData.branch}
+                            onChange={e => { handleChange('branch')(e) }}
+                            error={!!errors.branch}
+                            helperText={errors.branch}
+                            slotProps={{
+                                select: {
+                                    displayEmpty: true,
+                                    renderValue: selected => {
+                                        if (selected === '') {
+                                            return <p>Select Branch</p>
+                                        }
+                                        const selectedItem = branchList.find(item => item._id === selected)
+                                        return selectedItem ? selectedItem.name : ''
+                                    }
+                                }
+                            }}
+                        >
+                            {Array.isArray(branchList) &&
+                                branchList.map((item) => (
+                                    <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                                ))}
+                        </CustomTextField>
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                        <CustomTextField
+                            select
+                            fullWidth
+                            label="Designation"
+                            value={formData.designation}
+                            onChange={e => { handleChange('designation')(e) }}
+                            error={!!errors.designation}
+                            helperText={errors.designation}
+                            slotProps={{
+                                select: {
+                                    displayEmpty: true,
+                                    renderValue: selected => {
+                                        if (selected === '') {
+                                            return <p>Select Designation</p>
+                                        }
+                                        const selectedItem = designationList.find(item => item._id === selected)
+                                        return selectedItem ? selectedItem.name : ''
+                                    }
+                                }
+                            }}
+                        >
+                            {Array.isArray(designationList) &&
+                                designationList.map((item) => (
+                                    <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                                ))}
+                        </CustomTextField>
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                        <CustomTextField
+                            select
+                            fullWidth
+                            label="Department"
+                            value={formData.department}
+                            onChange={e => { handleChange('department')(e) }}
+                            error={!!errors.department}
+                            helperText={errors.department}
+                            slotProps={{
+                                select: {
+                                    displayEmpty: true,
+                                    renderValue: selected => {
+                                        if (selected === '') {
+                                            return <p>Select Department</p>
+                                        }
+                                        const selectedItem = departmentList.find(item => item._id === selected)
+                                        return selectedItem ? selectedItem.name : ''
+                                    }
+                                }
+                            }}
+                        >
+                            {Array.isArray(departmentList) &&
+                                departmentList.map((item) => (
+                                    <MenuItem key={item._id} value={String(item._id)}>{item.name}</MenuItem>
+                                ))}
+                        </CustomTextField>
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                        <CustomTextField
+                            select
+                            fullWidth
+                            label="Role"
+                            value={formData.role}
+                            onChange={e => { handleChange('role')(e) }}
+                            error={!!errors.role}
+                            helperText={errors.role}
+                            slotProps={{
+                                select: {
+                                    displayEmpty: true,
+                                    renderValue: selected => {
+                                        if (selected === '') {
+                                            return <p>Select Role</p>
+                                        }
+                                        const selectedItem = roleList.find(item => item._id === selected)
+                                        return selectedItem ? selectedItem.name : ''
+                                    }
+                                }
+                            }}
+                        >
+                            {Array.isArray(roleList) &&
+                                roleList.map((item) => (
+                                    <MenuItem key={item._id} value={String(item._id)}>{item.name}</MenuItem>
+                                ))}
+                        </CustomTextField>
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                        <CustomTextField
+                            fullWidth
+                            label="Date of Joining"
+                            name="joiningDate"
+                            type="date"
+                            placeholder="Enter Date of Joining"
+                            value={formData.joiningDate}
+                            onChange={handleChange('joiningDate')}
+                            error={!!errors.joiningDate}
+                            helperText={errors.joiningDate}
+                        />
+                    </Grid>
+
+
+                </Grid>
+
+                <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5 }}>
+                    <Button className='m-2' onClick={() => { handleCancel(); resetForm() }} variant="outlined" color="primary">
+                        Cancel
+                    </Button>
+                    <Button className='m-2' type="submit" variant="contained" color="primary">
+                        Next
+                    </Button>
+                </Box>
+            </Box>
+        </Card>
+    )
+}
+
+export default BasicEmployeeForm

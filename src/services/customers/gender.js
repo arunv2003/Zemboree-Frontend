@@ -14,7 +14,7 @@ const createUser = {
         "Content-Type": "multipart/form-data",
       };
 
-      const response = await axios.post(`${BASE_URL}/gender/add-gender`, requestBody, {
+      const response = await axios.post(`${BASE_URL}/gender`, requestBody, {
         headers,
       });
 
@@ -37,7 +37,7 @@ const createUser = {
         "Content-Type": "multipart/form-data",
       };
 
-      const response = await axios.get(`${BASE_URL}/gender/get-gender`, { headers })
+      const response = await axios.get(`${BASE_URL}/gender`, { headers })
       return response.data
     } catch (error) {
       console.error("Error creating gender:", error.response?.data || error.message);
@@ -59,7 +59,7 @@ const createUser = {
         Authorization: `Bearer ${token}`,
 
       };
-      const response = await axios.put(`${BASE_URL}/gender/update-gender/${id}`, data, { headers })
+      const response = await axios.put(`${BASE_URL}/gender/${id}`, data, { headers })
       console.log(response)
       return response.data
     } catch (error) {
@@ -76,7 +76,7 @@ const createUser = {
         Authorization: `Bearer ${token}`,
         "Content-Type": "multipart/form-data",
       }
-      const response = await axios.delete(`${BASE_URL}/gender/delete-gender/${id}`, { headers })
+      const response = await axios.delete(`${BASE_URL}/gender${id}`, { headers })
       return response.data
 
     } catch (error) {

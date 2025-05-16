@@ -1,7 +1,7 @@
 import axios from 'axios'
 import { toast } from 'react-toastify'
 
-const BASE_URL = `${process.env.NEXT_PUBLIC_URL}/employee/master`
+const BASE_URL = `${process.env.NEXT_PUBLIC_URL}/employee`
 const token = sessionStorage.getItem('user_token')
 const headers = {
   Authorization: `Bearer ${token}`,

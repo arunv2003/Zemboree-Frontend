@@ -11,7 +11,7 @@ const maritalStatus = {
               Authorization: `Bearer ${token}`,
             };
         
-            const response = await axios.post(`${BASE_URL}/marital-status/create-marital-status`, data, { headers });
+            const response = await axios.post(`${BASE_URL}/marital-status`, data, { headers });
             return response.data;
         
           } catch (error) {
@@ -32,7 +32,7 @@ const maritalStatus = {
                 // No need to manually set Content-Type for FormData
             }
 
-            const response = await axios.get(`${BASE_URL}/marital-status/get-marital-status`,
+            const response = await axios.get(`${BASE_URL}/marital-status`,
                 { headers }
             )
 
@@ -52,7 +52,7 @@ const maritalStatus = {
                 Authorization: `Bearer ${token}`,
             }
 
-            const response=await axios.put(`${BASE_URL}/marital-status/update-marital-status/${id}`,data,{headers})
+            const response=await axios.put(`${BASE_URL}/marital-status/${id}`,data,{headers})
             return response.data
 
         } catch (error) {
@@ -68,7 +68,7 @@ const maritalStatus = {
             const headers = {
                 Authorization: `Bearer ${token}`
             }
-            const response = await axios.delete(`${BASE_URL}/marital-status/delete-marital-status/${rowId}`, { headers })
+            const response = await axios.delete(`${BASE_URL}/marital-status/${rowId}`, { headers })
             return response.data
         } catch (error) {
             console.error('Error creating gender:', error.response?.data || error.message);
