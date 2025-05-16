@@ -186,7 +186,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {/* Dasbord */}
 
 
-        <SubMenu label={'Happening'} icon={<i className='tabler-social' />}>
+        {/* <SubMenu label={'Happening'} icon={<i className='tabler-social' />}>
           <MenuItem icon={<i className='tabler-home' />}>
             Dashboard
           </MenuItem>
@@ -208,7 +208,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             <MenuItem>Poll Approval</MenuItem>
           </SubMenu>
 
-        </SubMenu>
+        </SubMenu> */}
 
         {/* Posts */}
 
