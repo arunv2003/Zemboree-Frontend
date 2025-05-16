@@ -12,8 +12,8 @@ import Grid from '@mui/material/Grid2'
 // Component Imports
 import CustomTabList from '@core/components/mui/TabList'
 
-const CustomerRight = ({ tabContentList ,singleuser}) => {
-   
+const CustomerRight = ({ tabContentList, singleuser }) => {
+
 
   // States
   const [activeTab, setActiveTab] = useState('overview')
@@ -29,7 +29,7 @@ const CustomerRight = ({ tabContentList ,singleuser}) => {
           <Grid size={{ xs: 12 }}>
             <CustomTabList onChange={handleChange} variant='scrollable' pill='true'>
               <Tab icon={<i className='tabler-user' />} value='overview' label='Overview' iconPosition='start' />
-              
+
               <Tab icon={<i className='tabler-lock' />} value='security' label='Security' iconPosition='start' />
               <Tab
                 icon={<i className='tabler-map-pin' />}
@@ -43,12 +43,24 @@ const CustomerRight = ({ tabContentList ,singleuser}) => {
                 label='Notifications'
                 iconPosition='start'
               />
+              <Tab
+                icon={<i className='tabler-hand-click' />}
+                value='follow'
+                label='Followed'
+                iconPosition='start'
+              />
+              <Tab
+                icon={<i className='tabler-bookmark' />}
+                value='savepost'
+                label='Save Post'
+                iconPosition='start'
+              />
             </CustomTabList>
           </Grid>
-          
+
           <Grid size={{ xs: 12 }}>
             <TabPanel value={activeTab} className='p-0'>
-              {tabContentList[activeTab] } 
+              {tabContentList[activeTab]}
             </TabPanel>
           </Grid>
         </Grid>

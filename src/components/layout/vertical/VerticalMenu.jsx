@@ -211,6 +211,37 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         </SubMenu>}
 
 
+        {/* start spritual menu */}
+        <SubMenu label={'Spritual'} icon={<i className='tabler-users' />}>
+          <SubMenu label={'Hinduism'} >
+            <MenuItem href={`/${locale}/apps/spritual/hinduism/manage`}>{'Manage Temple'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Manage Content'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Festivals'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/spritual/hinduism/live`}>{'Live Darshan'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/spritual/hinduism/setting`}>{'Setting'}</MenuItem>
+          </SubMenu>
+          <SubMenu label={'Ismlam'} href={`/${locale}/apps/spritual/masters`}></SubMenu>
+          <SubMenu label={'Sikh'} href={`/${locale}/apps/spritual/masters`}></SubMenu>
+        </SubMenu>
+        {/* end spritual menu */}
+
+        {/* start spritual menu */}
+        <SubMenu label={'Spritual'} icon={<i className='tabler-users' />}>
+          <SubMenu label={'Hinduism'} >
+            <MenuItem href={`/${locale}/apps/spritual/hinduism/manage`}>{'Manage Temple'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Manage Content'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Festivals'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/spritual/hinduism/live`}>{'Live Darshan'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/spritual/hinduism/setting`}>{'Setting'}</MenuItem>
+          </SubMenu>
+          <SubMenu label={'Ismlam'} href={`/${locale}/apps/spritual/masters`}></SubMenu>
+          <SubMenu label={'Sikh'} href={`/${locale}/apps/spritual/masters`}></SubMenu>
+        </SubMenu>
+        {/* end spritual menu */}
+
+
+
+{/* keyword Route */}
         <SubMenu label={'Keywords'} icon={<i className='tabler-tags' />}>
           <MenuItem href={`/${locale}/apps/keywords/manage-keyword`}>{'Manage Keyword'}</MenuItem>
           <MenuItem href={`/${locale}/apps/keywords/import-keyword`}>{'Import Keyword'}</MenuItem>
@@ -219,302 +250,181 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         </SubMenu>
 
 
-        {/* <SubMenu label={dictionary['navigation'].pages} icon={<i className='tabler-file' />}>
-            <MenuItem href={`/${locale}/pages/user-profile`}>{dictionary['navigation'].userProfile}</MenuItem>
-            <MenuItem href={`/${locale}/pages/account-settings`}>{dictionary['navigation'].accountSettings}</MenuItem>
-            <MenuItem href={`/${locale}/pages/faq`}>{dictionary['navigation'].faq}</MenuItem>
-            <MenuItem href={`/${locale}/pages/pricing`}>{dictionary['navigation'].pricing}</MenuItem>
-            <SubMenu label={dictionary['navigation'].miscellaneous}>
-              <MenuItem href={`/${locale}/pages/misc/coming-soon`} target='_blank'>
-                {dictionary['navigation'].comingSoon}
-              </MenuItem>
-              <MenuItem href={`/${locale}/pages/misc/under-maintenance`} target='_blank'>
-                {dictionary['navigation'].underMaintenance}
-              </MenuItem>
-              <MenuItem href={`/${locale}/pages/misc/404-not-found`} target='_blank'>
-                {dictionary['navigation'].pageNotFound404}
-              </MenuItem>
-              <MenuItem href={`/${locale}/pages/misc/401-not-authorized`} target='_blank'>
-                {dictionary['navigation'].notAuthorized401}
-              </MenuItem>
-            </SubMenu>
+
+        {/* Dasbord */}
+
+
+        {/* <SubMenu label={'Happening'} icon={<i className='tabler-social' />}>
+          <MenuItem icon={<i className='tabler-home' />}>
+            Dashboard
+          </MenuItem>
+          <SubMenu label={'Posts'} icon={<i className='tabler-social' />}>
+            <MenuItem href={`/${locale}/apps/posts/post-data`}>Posts</MenuItem>
+            <MenuItem href={`/${locale}/apps/posts/post-story`}>Story</MenuItem>
+            <MenuItem href={`/${locale}/apps/posts/polls-data`}>Polls</MenuItem>
+            <MenuItem href={`/${locale}/apps/posts/reaction`}>Manage Reactions</MenuItem>
           </SubMenu>
-          <SubMenu label={dictionary['navigation'].authPages} icon={<i className='tabler-shield-lock' />}>
-            <SubMenu label={dictionary['navigation'].login}>
-              <MenuItem href={`/${locale}/pages/auth/login-v1`} target='_blank'>
-                {dictionary['navigation'].loginV1}
-              </MenuItem>
-              <MenuItem href={`/${locale}/pages/auth/login-v2`} target='_blank'>
-                {dictionary['navigation'].loginV2}
-              </MenuItem>
-            </SubMenu>
-            <SubMenu label={dictionary['navigation'].register}>
-              <MenuItem href={`/${locale}/pages/auth/register-v1`} target='_blank'>
-                {dictionary['navigation'].registerV1}
-              </MenuItem>
-              <MenuItem href={`/${locale}/pages/auth/register-v2`} target='_blank'>
-                {dictionary['navigation'].registerV2}
-              </MenuItem>
-              <MenuItem href={`/${locale}/pages/auth/register-multi-steps`} target='_blank'>
-                {dictionary['navigation'].registerMultiSteps}
-              </MenuItem>
-            </SubMenu>
-            <SubMenu label={dictionary['navigation'].verifyEmail}>
-              <MenuItem href={`/${locale}/pages/auth/verify-email-v1`} target='_blank'>
-                {dictionary['navigation'].verifyEmailV1}
-              </MenuItem>
-              <MenuItem href={`/${locale}/pages/auth/verify-email-v2`} target='_blank'>
-                {dictionary['navigation'].verifyEmailV2}
-              </MenuItem>
-            </SubMenu>
-            <SubMenu label={dictionary['navigation'].forgotPassword}>
-              <MenuItem href={`/${locale}/pages/auth/forgot-password-v1`} target='_blank'>
-                {dictionary['navigation'].forgotPasswordV1}
-              </MenuItem>
-              <MenuItem href={`/${locale}/pages/auth/forgot-password-v2`} target='_blank'>
-                {dictionary['navigation'].forgotPasswordV2}
-              </MenuItem>
-            </SubMenu>
-            <SubMenu label={dictionary['navigation'].resetPassword}>
-              <MenuItem href={`/${locale}/pages/auth/reset-password-v1`} target='_blank'>
-                {dictionary['navigation'].resetPasswordV1}
-              </MenuItem>
-              <MenuItem href={`/${locale}/pages/auth/reset-password-v2`} target='_blank'>
-                {dictionary['navigation'].resetPasswordV2}
-              </MenuItem>
-            </SubMenu>
-            <SubMenu label={dictionary['navigation'].twoSteps}>
-              <MenuItem href={`/${locale}/pages/auth/two-steps-v1`} target='_blank'>
-                {dictionary['navigation'].twoStepsV1}
-              </MenuItem>
-              <MenuItem href={`/${locale}/pages/auth/two-steps-v2`} target='_blank'>
-                {dictionary['navigation'].twoStepsV2}
-              </MenuItem>
-            </SubMenu>
-          </SubMenu> */}
-        {/* <SubMenu label={dictionary['navigation'].wizardExamples} icon={<i className='tabler-dots' />}>
-            <MenuItem href={`/${locale}/pages/wizard-examples/checkout`}>{dictionary['navigation'].checkout}</MenuItem>
-            <MenuItem href={`/${locale}/pages/wizard-examples/property-listing`}>
-              {dictionary['navigation'].propertyListing}
-            </MenuItem>
-            <MenuItem href={`/${locale}/pages/wizard-examples/create-deal`}>
-              {dictionary['navigation'].createDeal}
-            </MenuItem>
+          <SubMenu label={'Report'} icon={<i className='tabler-label-important' />}>
+            <MenuItem href={`/${locale}/apps/posts/report-data`}>Reported Post</MenuItem>
+            <MenuItem href={`/${locale}/apps/posts/report-story`}>Reported Story</MenuItem>
+            <MenuItem>Reported Comment</MenuItem>
+            <MenuItem>Reported Poll</MenuItem>
           </SubMenu>
-          <MenuItem href={`/${locale}/pages/dialog-examples`} icon={<i className='tabler-square' />}>
-            {dictionary['navigation'].dialogExamples}
-          </MenuItem> */}
-        {/* <SubMenu label={dictionary['navigation'].widgetExamples} icon={<i className='tabler-chart-bar' />}>
-            <MenuItem href={`/${locale}/pages/widget-examples/basic`}>{dictionary['navigation'].basic}</MenuItem>
-            <MenuItem href={`/${locale}/pages/widget-examples/advanced`}>{dictionary['navigation'].advanced}</MenuItem>
-            <MenuItem href={`/${locale}/pages/widget-examples/statistics`}>
-              {dictionary['navigation'].statistics}
-            </MenuItem>
-            <MenuItem href={`/${locale}/pages/widget-examples/charts`}>{dictionary['navigation'].charts}</MenuItem>
-            <MenuItem href={`/${locale}/pages/widget-examples/actions`}>{dictionary['navigation'].actions}</MenuItem>
-          </SubMenu> */}
-        <SubMenu label={dictionary['navigation'].pages} icon={<i className='tabler-file' />}>
-          <MenuItem href={`/${locale}/pages/user-profile`}>{dictionary['navigation'].userProfile}</MenuItem>
-          <MenuItem href={`/${locale}/pages/account-settings`}>{dictionary['navigation'].accountSettings}</MenuItem>
-          <MenuItem href={`/${locale}/pages/faq`}>{dictionary['navigation'].faq}</MenuItem>
-          <MenuItem href={`/${locale}/pages/pricing`}>{dictionary['navigation'].pricing}</MenuItem>
-          <SubMenu label={dictionary['navigation'].miscellaneous}>
-            <MenuItem href={`/${locale}/pages/misc/coming-soon`} target='_blank'>
-              {dictionary['navigation'].comingSoon}
-            </MenuItem>
-            <MenuItem href={`/${locale}/pages/misc/under-maintenance`} target='_blank'>
-              {dictionary['navigation'].underMaintenance}
-            </MenuItem>
-            <MenuItem href={`/${locale}/pages/misc/404-not-found`} target='_blank'>
-              {dictionary['navigation'].pageNotFound404}
-            </MenuItem>
-            <MenuItem href={`/${locale}/pages/misc/401-not-authorized`} target='_blank'>
-              {dictionary['navigation'].notAuthorized401}
-            </MenuItem>
+          <SubMenu label={'Approval'} icon={<i className='tabler-location-check' />}>
+            <MenuItem>Post Approval</MenuItem>
+            <MenuItem>Story Approval</MenuItem>
+            <MenuItem>Poll Approval</MenuItem>
           </SubMenu>
+
+        </SubMenu> */}
+
+        {/* Posts */}
+
+
+
+        {/* Repost  ti-label-important */}
+
+
+
+        {/* Approval  -location-check */}
+
+
+
+
+
+
+
+
+        {/* Dasbord */}
+
+
+        <SubMenu label={'Happening'} icon={<i className='tabler-social' />}>
+          <MenuItem icon={<i className='tabler-home' />}>
+            Dashboard
+          </MenuItem>
+          <SubMenu label={'Posts'} icon={<i className='tabler-social' />}>
+            <MenuItem href={`/${locale}/apps/posts/post-data`}>Posts</MenuItem>
+            <MenuItem href={`/${locale}/apps/posts/post-story`}>Story</MenuItem>
+            <MenuItem href={`/${locale}/apps/posts/polls-data`}>Polls</MenuItem>
+            <MenuItem href={`/${locale}/apps/posts/reaction`}>Manage Reactions</MenuItem>
+          </SubMenu>
+          <SubMenu label={'Report'} icon={<i className='tabler-label-important' />}>
+            <MenuItem href={`/${locale}/apps/posts/report-data`}>Reported Post</MenuItem>
+            <MenuItem href={`/${locale}/apps/posts/report-story`}>Reported Story</MenuItem>
+            <MenuItem>Reported Comment</MenuItem>
+            <MenuItem>Reported Poll</MenuItem>
+          </SubMenu>
+          <SubMenu label={'Approval'} icon={<i className='tabler-location-check' />}>
+            <MenuItem>Post Approval</MenuItem>
+            <MenuItem>Story Approval</MenuItem>
+            <MenuItem>Poll Approval</MenuItem>
+          </SubMenu>
+
         </SubMenu>
-        <SubMenu label={dictionary['navigation'].authPages} icon={<i className='tabler-shield-lock' />}>
-          <SubMenu label={dictionary['navigation'].login}>
-            <MenuItem href={`/${locale}/pages/auth/login-v1`} target='_blank'>
-              {dictionary['navigation'].loginV1}
-            </MenuItem>
-            <MenuItem href={`/${locale}/pages/auth/login-v2`} target='_blank'>
-              {dictionary['navigation'].loginV2}
-            </MenuItem>
+
+        {/* Posts */}
+
+
+
+        {/* Repost  ti-label-important */}
+
+
+
+        {/* Approval  -location-check */}
+
+
+
+
+
+
+
+
+        {/* Dasbord */}
+
+
+        {/* <SubMenu label={'Happening'} icon={<i className='tabler-social' />}>
+          <MenuItem icon={<i className='tabler-home' />}>
+            Dashboard
+          </MenuItem>
+          <SubMenu label={'Posts'} icon={<i className='tabler-social' />}>
+            <MenuItem href={`/${locale}/apps/posts/post-data`}>Posts</MenuItem>
+            <MenuItem href={`/${locale}/apps/posts/post-story`}>Story</MenuItem>
+            <MenuItem href={`/${locale}/apps/posts/polls-data`}>Polls</MenuItem>
+            <MenuItem href={`/${locale}/apps/posts/reaction`}>Manage Reactions</MenuItem>
           </SubMenu>
-          <SubMenu label={dictionary['navigation'].register}>
-            <MenuItem href={`/${locale}/pages/auth/register-v1`} target='_blank'>
-              {dictionary['navigation'].registerV1}
-            </MenuItem>
-            <MenuItem href={`/${locale}/pages/auth/register-v2`} target='_blank'>
-              {dictionary['navigation'].registerV2}
-            </MenuItem>
-            <MenuItem href={`/${locale}/pages/auth/register-multi-steps`} target='_blank'>
-              {dictionary['navigation'].registerMultiSteps}
-            </MenuItem>
+          <SubMenu label={'Report'} icon={<i className='tabler-label-important' />}>
+            <MenuItem href={`/${locale}/apps/posts/report-data`}>Reported Post</MenuItem>
+            <MenuItem href={`/${locale}/apps/posts/report-story`}>Reported Story</MenuItem>
+            <MenuItem>Reported Comment</MenuItem>
+            <MenuItem>Reported Poll</MenuItem>
           </SubMenu>
-          <SubMenu label={dictionary['navigation'].verifyEmail}>
-            <MenuItem href={`/${locale}/pages/auth/verify-email-v1`} target='_blank'>
-              {dictionary['navigation'].verifyEmailV1}
-            </MenuItem>
-            <MenuItem href={`/${locale}/pages/auth/verify-email-v2`} target='_blank'>
-              {dictionary['navigation'].verifyEmailV2}
-            </MenuItem>
+          <SubMenu label={'Approval'} icon={<i className='tabler-location-check' />}>
+            <MenuItem>Post Approval</MenuItem>
+            <MenuItem>Story Approval</MenuItem>
+            <MenuItem>Poll Approval</MenuItem>
           </SubMenu>
-          <SubMenu label={dictionary['navigation'].forgotPassword}>
-            <MenuItem href={`/${locale}/pages/auth/forgot-password-v1`} target='_blank'>
-              {dictionary['navigation'].forgotPasswordV1}
-            </MenuItem>
-            <MenuItem href={`/${locale}/pages/auth/forgot-password-v2`} target='_blank'>
-              {dictionary['navigation'].forgotPasswordV2}
-            </MenuItem>
+
+        </SubMenu> */}
+
+        {/* Posts */}
+
+
+
+        {/* Repost  ti-label-important */}
+
+
+
+        {/* Approval  -location-check */}
+
+
+
+
+
+
+
+
+        {/* Dasbord */}
+
+
+        <SubMenu label={'Happening'} icon={<i className='tabler-social' />}>
+          <MenuItem icon={<i className='tabler-home' />}>
+            Dashboard
+          </MenuItem>
+          <SubMenu label={'Posts'} icon={<i className='tabler-social' />}>
+            <MenuItem href={`/${locale}/apps/posts/post-data`}>Posts</MenuItem>
+            <MenuItem href={`/${locale}/apps/posts/post-story`}>Story</MenuItem>
+            <MenuItem href={`/${locale}/apps/posts/polls-data`}>Polls</MenuItem>
+            <MenuItem href={`/${locale}/apps/posts/reaction`}>Manage Reactions</MenuItem>
           </SubMenu>
-          <SubMenu label={dictionary['navigation'].resetPassword}>
-            <MenuItem href={`/${locale}/pages/auth/reset-password-v1`} target='_blank'>
-              {dictionary['navigation'].resetPasswordV1}
-            </MenuItem>
-            <MenuItem href={`/${locale}/pages/auth/reset-password-v2`} target='_blank'>
-              {dictionary['navigation'].resetPasswordV2}
-            </MenuItem>
+          <SubMenu label={'Report'} icon={<i className='tabler-label-important' />}>
+            <MenuItem href={`/${locale}/apps/posts/report-data`}>Reported Post</MenuItem>
+            <MenuItem href={`/${locale}/apps/posts/report-story`}>Reported Story</MenuItem>
+            <MenuItem>Reported Comment</MenuItem>
+            <MenuItem>Reported Poll</MenuItem>
           </SubMenu>
-          <SubMenu label={dictionary['navigation'].twoSteps}>
-            <MenuItem href={`/${locale}/pages/auth/two-steps-v1`} target='_blank'>
-              {dictionary['navigation'].twoStepsV1}
-            </MenuItem>
-            <MenuItem href={`/${locale}/pages/auth/two-steps-v2`} target='_blank'>
-              {dictionary['navigation'].twoStepsV2}
-            </MenuItem>
+          <SubMenu label={'Approval'} icon={<i className='tabler-location-check' />}>
+            <MenuItem>Post Approval</MenuItem>
+            <MenuItem>Story Approval</MenuItem>
+            <MenuItem>Poll Approval</MenuItem>
           </SubMenu>
+
         </SubMenu>
-        <SubMenu label={dictionary['navigation'].wizardExamples} icon={<i className='tabler-dots' />}>
-          <MenuItem href={`/${locale}/pages/wizard-examples/checkout`}>{dictionary['navigation'].checkout}</MenuItem>
-          <MenuItem href={`/${locale}/pages/wizard-examples/property-listing`}>
-            {dictionary['navigation'].propertyListing}
-          </MenuItem>
-          <MenuItem href={`/${locale}/pages/wizard-examples/create-deal`}>
-            {dictionary['navigation'].createDeal}
-          </MenuItem>
-        </SubMenu>
-        <MenuItem href={`/${locale}/pages/dialog-examples`} icon={<i className='tabler-square' />}>
-          {dictionary['navigation'].dialogExamples}
-        </MenuItem>
-        <SubMenu label={dictionary['navigation'].widgetExamples} icon={<i className='tabler-chart-bar' />}>
-          <MenuItem href={`/${locale}/pages/widget-examples/basic`}>{dictionary['navigation'].basic}</MenuItem>
-          <MenuItem href={`/${locale}/pages/widget-examples/advanced`}>{dictionary['navigation'].advanced}</MenuItem>
-          <MenuItem href={`/${locale}/pages/widget-examples/statistics`}>
-            {dictionary['navigation'].statistics}
-          </MenuItem>
-          <MenuItem href={`/${locale}/pages/widget-examples/charts`}>{dictionary['navigation'].charts}</MenuItem>
-          <MenuItem href={`/${locale}/pages/widget-examples/actions`}>{dictionary['navigation'].actions}</MenuItem>
-        </SubMenu>
-        {/* </MenuSection> */}
-        <MenuSection label={dictionary['navigation'].formsAndTables}>
-          <MenuItem href={`/${locale}/forms/form-layouts`} icon={<i className='tabler-layout' />}>
-            {dictionary['navigation'].formLayouts}
-          </MenuItem>
-          <MenuItem href={`/${locale}/forms/form-validation`} icon={<i className='tabler-checkup-list' />}>
-            {dictionary['navigation'].formValidation}
-          </MenuItem>
-          <MenuItem href={`/${locale}/forms/form-wizard`} icon={<i className='tabler-git-merge' />}>
-            {dictionary['navigation'].formWizard}
-          </MenuItem>
-          <MenuItem href={`/${locale}/react-table`} icon={<i className='tabler-table' />}>
-            {dictionary['navigation'].reactTable}
-          </MenuItem>
-          <MenuItem
-            icon={<i className='tabler-checkbox' />}
-            href={`${process.env.NEXT_PUBLIC_DOCS_URL}/docs/user-interface/form-elements`}
-            suffix={<i className='tabler-external-link text-xl' />}
-            target='_blank'
-          >
-            {dictionary['navigation'].formELements}
-          </MenuItem>
-          <MenuItem
-            icon={<i className='tabler-layout-board-split' />}
-            href={`${process.env.NEXT_PUBLIC_DOCS_URL}/docs/user-interface/mui-table`}
-            suffix={<i className='tabler-external-link text-xl' />}
-            target='_blank'
-          >
-            {dictionary['navigation'].muiTables}
-          </MenuItem>
-        </MenuSection>
-        <MenuSection label={dictionary['navigation'].chartsMisc}>
-          <SubMenu label={dictionary['navigation'].charts} icon={<i className='tabler-chart-donut-2' />}>
-            <MenuItem href={`/${locale}/charts/apex-charts`}>{dictionary['navigation'].apex}</MenuItem>
-            <MenuItem href={`/${locale}/charts/recharts`}>{dictionary['navigation'].recharts}</MenuItem>
-          </SubMenu>
-          <MenuItem
-            icon={<i className='tabler-cards' />}
-            href={`${process.env.NEXT_PUBLIC_DOCS_URL}/docs/user-interface/foundation`}
-            suffix={<i className='tabler-external-link text-xl' />}
-            target='_blank'
-          >
-            {dictionary['navigation'].foundation}
-          </MenuItem>
-          <MenuItem
-            icon={<i className='tabler-atom' />}
-            href={`${process.env.NEXT_PUBLIC_DOCS_URL}/docs/user-interface/components`}
-            suffix={<i className='tabler-external-link text-xl' />}
-            target='_blank'
-          >
-            {dictionary['navigation'].components}
-          </MenuItem>
-          <MenuItem
-            icon={<i className='tabler-list-search' />}
-            href={`${process.env.NEXT_PUBLIC_DOCS_URL}/docs/menu-examples/overview`}
-            suffix={<i className='tabler-external-link text-xl' />}
-            target='_blank'
-          >
-            {dictionary['navigation'].menuExamples}
-          </MenuItem>
-          <MenuItem
-            icon={<i className='tabler-lifebuoy' />}
-            suffix={<i className='tabler-external-link text-xl' />}
-            target='_blank'
-            href='https://pixinvent.ticksy.com'
-          >
-            {dictionary['navigation'].raiseSupport}
-          </MenuItem>
-          <MenuItem
-            icon={<i className='tabler-book-2' />}
-            suffix={<i className='tabler-external-link text-xl' />}
-            target='_blank'
-            href={`${process.env.NEXT_PUBLIC_DOCS_URL}`}
-          >
-            {dictionary['navigation'].documentation}
-          </MenuItem>
-          <SubMenu label={dictionary['navigation'].others} icon={<i className='tabler-box' />}>
-            <MenuItem suffix={<CustomChip label='New' size='small' color='info' round='true' />}>
-              {dictionary['navigation'].itemWithBadge}
-            </MenuItem>
-            <MenuItem
-              href='https://pixinvent.com'
-              target='_blank'
-              suffix={<i className='tabler-external-link text-xl' />}
-            >
-              {dictionary['navigation'].externalLink}
-            </MenuItem>
-            <SubMenu label={dictionary['navigation'].menuLevels}>
-              <MenuItem>{dictionary['navigation'].menuLevel2}</MenuItem>
-              <SubMenu label={dictionary['navigation'].menuLevel2}>
-                <MenuItem>{dictionary['navigation'].menuLevel3}</MenuItem>
-                <MenuItem>{dictionary['navigation'].menuLevel3}</MenuItem>
-              </SubMenu>
-            </SubMenu>
-            <MenuItem disabled>{dictionary['navigation'].disabledMenu}</MenuItem>
-          </SubMenu>
-        </MenuSection>
+
+        {/* Posts */}
+
+
+
+        {/* Repost  ti-label-important */}
+
+
+
+        {/* Approval  -location-check */}
+
+
+
+
+
       </Menu>
-      {/* <Menu
-          popoutMenuOffset={{ mainAxis: 23 }}
-          menuItemStyles={menuItemStyles(verticalNavOptions, theme)}
-          renderExpandIcon={({ open }) => <RenderExpandIcon open={open} transitionDuration={transitionDuration} />}
-          renderExpandedMenuItemIcon={{ icon: <i className='tabler-circle text-xs' /> }}
-          menuSectionStyles={menuSectionStyles(verticalNavOptions, theme)}
-        >
-          <GenerateVerticalMenu menuData={menuData(dictionary)} />
-      </Menu>
-          */}
       {/* </Menu> */}
     </ScrollWrapper >
   )
