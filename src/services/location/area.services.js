@@ -12,7 +12,7 @@ const areaService = {
         // 'Content-Type': 'application/json'
       }
 
-      const response = await axios.post(`${BASE_URL}/location/add-area`, requestBody, { headers })
+      const response = await axios.post(`${BASE_URL}/location/area`, requestBody, { headers })
       return response.data
     } catch (error) {
       console.error('Error adding area:', error)
@@ -29,7 +29,7 @@ const areaService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.get(`${BASE_URL}/location/getall-area`, { headers })
+      const response = await axios.get(`${BASE_URL}/location/area`, { headers })
       return response.data
     } catch (error) {
       console.error('Error getting area:', error)
@@ -46,10 +46,27 @@ const areaService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.put(`${BASE_URL}/location/update-area/${areaId}`, requestBody, { headers })
+      const response = await axios.put(`${BASE_URL}/location/area/${areaId}`, requestBody, { headers })
       return response.data
     } catch (error) {
       console.error('Error updating area:', error)
+      throw error
+    }
+  },
+
+  getSingleArea: async areaId => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+
+      const response = await axios.get(`${BASE_URL}/location/single-area/${areaId}`, { headers })
+      return response.data
+    } catch (error) {
+      console.error('Error get single state:', error)
       throw error
     }
   },
@@ -63,7 +80,7 @@ const areaService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.delete(`${BASE_URL}/location/delete-area/${areaId}`, { headers })
+      const response = await axios.delete(`${BASE_URL}/location/area/${areaId}`, { headers })
       return response.data
     } catch (error) {
       console.error('Error dalete state:', error)

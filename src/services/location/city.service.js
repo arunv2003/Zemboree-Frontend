@@ -12,7 +12,7 @@ const CityService = {
         // 'Content-Type': 'application/json'
       }
 
-      const response = await axios.post(`${BASE_URL}/location/add-city`, requestBody, { headers })
+      const response = await axios.post(`${BASE_URL}/location/city`, requestBody, { headers })
       return response.data
     } catch (error) {
       console.error('Error adding city:', error)
@@ -29,7 +29,7 @@ const CityService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.get(`${BASE_URL}/location/getall-city`, { headers })
+      const response = await axios.get(`${BASE_URL}/location/city`, { headers })
       return response.data
     } catch (error) {
       console.error('Error getting city:', error)
@@ -47,7 +47,25 @@ const CityService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.get(`${BASE_URL}/location/get-city/${id}`, { headers })
+      const response = await axios.get(`${BASE_URL}/location/city/${id}`, { headers })
+      return response.data
+    } catch (error) {
+      console.error('Error dalete state:', error)
+      throw error
+    }
+  },
+
+  // Get Single City Detail
+  getSingleCity: async id => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+
+      const response = await axios.get(`${BASE_URL}/location/single-city/${id}`, { headers })
       return response.data
     } catch (error) {
       console.error('Error dalete state:', error)
@@ -64,7 +82,7 @@ const CityService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.put(`${BASE_URL}/location/update-city/${countryId}`, requestBody, { headers })
+      const response = await axios.put(`${BASE_URL}/location/city/${countryId}`, requestBody, { headers })
       return response.data
     } catch (error) {
       console.error('Error updating city:', error)
@@ -81,7 +99,7 @@ const CityService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.delete(`${BASE_URL}/location/delete-city/${cityId}`, { headers })
+      const response = await axios.delete(`${BASE_URL}/location/city/${cityId}`, { headers })
       return response.data
     } catch (error) {
       console.error('Error dalete state:', error)

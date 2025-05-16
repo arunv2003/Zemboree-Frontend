@@ -41,7 +41,6 @@ import bankService from '@/services/business/bank.service'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
-import OpenDialogOnElementClick from '@components/dialogs/OpenDialogOnElementClick'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   // Rank the item

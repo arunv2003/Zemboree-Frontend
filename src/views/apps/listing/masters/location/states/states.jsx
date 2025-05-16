@@ -2,8 +2,6 @@
 
 // React Imports
 import { useEffect, useMemo, useState } from 'react'
-
-// Next Imports
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 
@@ -42,6 +40,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import tableStyles from '@core/styles/table.module.css'
 import AddStates from '@components/dialogs/add-states'
 import OpenDialogOnElementClick from '@components/dialogs/OpenDialogOnElementClick'
+import AddStatesInfo from '@components/dialogs/add-states'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
@@ -88,6 +87,8 @@ const StateListTable = ({ productData }) => {
     }
   }, [productData])
 
+  const [open, setOpen] = useState(false)
+  const [editData, setEditData] = useState(null)
   const [rowSelection, setRowSelection] = useState({})
   const [data, setData] = useState(productData || [])
   const [filteredData, setFilteredData] = useState(data)
@@ -108,13 +109,24 @@ const StateListTable = ({ productData }) => {
     setFilteredData(res.data)
   }
 
+  const handleEditState = async (id) => {
+    const stateData = await stateService.getSingleState(id)
+    setEditData(stateData.data)
+    setOpen(true)
+  }
+
   const columns = useMemo(
     () => [
       columnHelper.accessor('image', {
         header: 'Image',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' />
+            <img
+              src={`${process.env.NEXT_PUBLIC_URL}/${row.original.image}`}
+              width={38}
+              height={38}
+              className='rounded bg-actionHover'
+            />
           </div>
         )
       }),
@@ -146,10 +158,10 @@ const StateListTable = ({ productData }) => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <IconButton onClick={() => handleView(row)}>
+            {/* <IconButton onClick={() => handleView(row)}>
               <i className='tabler-eye' />
-            </IconButton>
-            <IconButton onClick={() => handleEdit(row)}>
+            </IconButton> */}
+            <IconButton onClick={() => handleEditState(row.original._id)}>
               <i className='tabler-edit' />
             </IconButton>
             <IconButton onClick={() => handleDelete(row.original._id)}>
@@ -303,6 +315,7 @@ const StateListTable = ({ productData }) => {
           }}
         />
       </Card>
+      <AddStatesInfo open={open} setOpen={setOpen} data={editData} onSuccess={handleGet} />
     </>
   )
 }
