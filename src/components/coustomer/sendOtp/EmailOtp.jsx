@@ -19,7 +19,7 @@ import classnames from 'classnames'
 // Component Imports
 import Link from '@components/Link'
 import Logo from '@components/layout/shared/Logo'
-
+import EmailOtpService from '@/services/otp/EmailOtp'
 // Util Imports
 import { getLocalizedUrl } from '@/utils/i18n'
 
@@ -27,6 +27,7 @@ import { getLocalizedUrl } from '@/utils/i18n'
 // Style Imports
 import styles from '@/libs/styles/inputOtp.module.css'
 import Image from 'next/image'
+import { toast } from 'react-toastify'
 
 const Slot = props => {
     return (
@@ -45,9 +46,30 @@ const FakeCaret = () => {
     )
 }
 
-const EmailOtp = () => {
+const EmailOtp = ({ email, onSuccess, emailOtp }) => {
     // States
-    const [otp, setOtp] = useState(null)
+    const [otp, setOtp] = useState()
+
+    const HandleEmailOtp = async () => {
+        const data = {
+            email: email,
+            otp: otp
+        }
+        console.log('data', data)
+        try {
+            const response = await EmailOtpService.verifyOtp(data)
+            console.log('response', response)
+            onSuccess(false)
+            if (response.success === true) {
+                emailOtp(true)
+            }
+
+            toast.success(response?.message)
+        } catch (error) {
+            console.error('Error verifying OTP:', error)
+            toast.error('Failed to verify OTP')
+        }
+    }
 
     // Hooks
     const { lang: locale } = useParams()
@@ -84,8 +106,8 @@ const EmailOtp = () => {
                             )}
                         />
                     </div>
-                    <Button fullWidth variant='contained' type='submit'>
-                        Verify my account
+                    <Button fullWidth variant='contained' type='submit' onClick={HandleEmailOtp}>
+                        Verify
                     </Button>
                     <div className='flex justify-center items-center flex-wrap gap-2'>
                         <Typography>Didn&#39;t get the code?</Typography>
