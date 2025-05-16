@@ -46,7 +46,7 @@ const areaService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.put(`${BASE_URL}/location/update-area/${areaId}`, requestBody, { headers })
+      const response = await axios.put(`${BASE_URL}/location/area/${areaId}`, requestBody, { headers })
       return response.data
     } catch (error) {
       console.error('Error updating area:', error)

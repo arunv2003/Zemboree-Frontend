@@ -29,7 +29,7 @@ const categoryService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.get(`${BASE_URL}/category/get-categories`, { headers })
+      const response = await axios.get(`${BASE_URL}/business-category/categories`, { headers })
       return response.data
     } catch (error) {
       console.error('Error getting category:', error)

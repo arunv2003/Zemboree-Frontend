@@ -47,13 +47,15 @@ import CustomTextField from '@core/components/mui/TextField'
 import MobileOtp from '@/components/coustomer/sendOtp/MobileOtp'
 import EmailOtp from '@/components/coustomer/sendOtp/EmailOtp'
 
+import SMS from '@/services/otp/SendOtp'
+
 
 const CreateUserForm = () => {
   const [formData, setFormData] = useState({
     email: '',
-    emailVerified: 'false',
+    emailVerified: false,
     phone: '',
-    phoneVerified: 'false',
+    phoneVerified: false,
     password: '',
     confirmPassword: '',
     isPasswordShown: false,
@@ -70,13 +72,20 @@ const CreateUserForm = () => {
     gender: '',
     dathOfBirth: '',
     imgSrc: '/images/avatars/1.png',
-    image: null,
+    image: '',
     referralCode: '',
-    status: ''
+    status: 'ACTIVE'
   })
 
   // phoneVerified,emailVerified,
 
+
+  const mobileVerified = (data) => {
+    console.log('data ddddddddd', data)
+    setFormData(prev => ({ ...prev, phoneVerified: data }))
+  }
+
+  console.log(formData, "formData formData");
 
 
 
@@ -98,10 +107,15 @@ const CreateUserForm = () => {
     setEmailOtpModalOpen(false)
   }
 
-  const handleMobileOpenOtpModal = (type) => {
-    setOtpType(type)
+  const handleMobileOpenOtpModal = async () => {
+    console.log('type', formData.phone)
+    const result = await SMS.sendOtp(formData.phone)
+    toast.success(result.message)
     setMobileOtpModalOpen(true)
   }
+
+
+
   const handleMobileCloseOtpModal = () => {
     setMobileOtpModalOpen(false)
   }
@@ -153,20 +167,20 @@ const CreateUserForm = () => {
     setState(result.data)
   }
 
- 
+
   const citys = async (stateId) => {
     const result = await Country.getCity(stateId)
     setcityes(result.data)
   }
 
-  
+
   const area = async (cityId) => {
     const result = await Country.getArea(cityId)
 
     setAllArea(result.data)
 
   }
-  
+
   const getmaritalStatus = async () => {
     const result = await MaritalStatus.getMaritalStatus()
 
@@ -282,6 +296,7 @@ const CreateUserForm = () => {
     }
   }
 
+
   return (
     <Card>
       <CardContent>
@@ -345,21 +360,32 @@ const CreateUserForm = () => {
               placeholder='Enter Number'
               label='Mobile Number'
               value={formData.phone}
-              onChange={e => setFormData({ ...formData, phone: e.target.value })}
+              onChange={e => {
+                const val = e.target.value;
+                if (/^\d*$/.test(val) && val.length <= 10) {
+                  setFormData({ ...formData, phone: val });
+                  if (val.length > 0 && val.length < 10) {
+                    setErrors(prev => ({ ...prev, phone: 'Mobile number must be 10 digits' }));
+                  } else {
+                    setErrors(prev => ({ ...prev, phone: '' }));
+                  }
+                }
+              }}
+               disabled={formData.phoneVerified === true}
               error={!!errors.phone}
               helperText={errors.phone}
             />
-            <Button className='bg-[#7367E9] text-white w-60 h-10 mt-4' onClick={() => handleMobileOpenOtpModal()}>Send OTP</Button>
+            <Button className='bg-[#7367E9] text-white w-60 h-10 mt-4' disabled={formData.phoneVerified === true} onClick={() => handleMobileOpenOtpModal()}>Send OTP</Button>
             <Grid size={{ xs: 6 }} className='h-10 mt-4' >
               <FormControlLabel
                 control={
                   <Switch
-                    // checked={formData.numberVarified}
-                    onChange={e => setFormData({ ...formData, phoneVerified: e.target.checked })}
+                    checked={formData.phoneVerified === true} // ✅ Correct key
                   />
                 }
-                label={formData.phoneVerified === true ? 'verified' : 'Inverified'}
+                label={formData.phoneVerified === true ? 'Verified' : 'Unverified'}
               />
+
             </Grid>
           </Grid>
 
@@ -575,8 +601,8 @@ const CreateUserForm = () => {
               error={!!errors?.status}
               helperText={errors?.status}
             >
-              <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-              <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+              <MenuItem value='ACTIVE'>Active</MenuItem>
+              <MenuItem value='INACTIVE'>In Active</MenuItem>
             </CustomTextField>
           </Grid>
 
@@ -674,7 +700,7 @@ const CreateUserForm = () => {
         </DialogCloseButton>
         <DialogTitle variant='h4' className='flex gap-2 flex-col text-center sm:pli-16'>
 
-          <MobileOtp />
+          <MobileOtp Number={formData?.phone} onSuccess={setMobileOtpModalOpen} MobileOtp={mobileVerified} />
 
         </DialogTitle>
 

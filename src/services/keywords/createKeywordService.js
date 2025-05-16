@@ -14,7 +14,7 @@ const KeywordService = {
             const headers = {
                 Authorization: `Bearer ${token}`
             }
-            const response = await axios.post(`${BASE_URL}/keyword/add-keywords`, data, { headers })
+            const response = await axios.post(`${BASE_URL}/keyword/`, data, { headers })
             return response.data
         } catch (error) {
             console.error('Error adding Keyword:', error)
@@ -31,7 +31,7 @@ const KeywordService = {
                 Authorization: `Bearer ${token}`
             }
 
-            const response = await axios.get(`${BASE_URL}/keyword/get-keywords`, { headers })
+            const response = await axios.get(`${BASE_URL}/keyword/`, { headers })
             return response.data
         } catch (error) {
             console.error('Error adding Keyword:', error)
@@ -47,7 +47,7 @@ const KeywordService = {
                 Authorization: `Bearer ${token}`
             }
 
-            const response = await axios.get(`${BASE_URL}/keyword/single-router/${id}`, { headers })
+            const response = await axios.get(`${BASE_URL}/keyword/${id}`, { headers })
             return response.data
 
         } catch (error) {
@@ -64,7 +64,7 @@ const KeywordService = {
             const headers = {
                 Authorization: `Bearer ${token}`
             }
-            const response = await axios.delete(`${BASE_URL}/keyword/delete-keywords/${id}`, { headers })
+            const response = await axios.delete(`${BASE_URL}/keyword/${id}`, { headers })
             return response.data
 
         } catch (error) {
@@ -81,7 +81,7 @@ const KeywordService = {
                 Authorization: `Bearer ${token}`
             }
 
-            const response = await axios.put(`${BASE_URL}/keyword/update-keywords/${keywordId}`,formData,{headers})
+            const response = await axios.put(`${BASE_URL}/keyword/${keywordId}`,formData,{headers})
             return response.data
         } catch (error) {
             console.error('Error adding Keyword:', error)
