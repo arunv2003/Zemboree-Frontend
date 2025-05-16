@@ -10,17 +10,17 @@ import { useAddListingFormContext } from '@/hooks/useAddListingForm'
 const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
 const paymentOptions = [
-  'Cash',
-  'Master Card',
-  'Visa Card',
-  'Debit Card',
-  'Money Orders',
-  'Cheques',
-  'Credit Card',
-  'Travellers Cheque',
-  'Financing Available',
-  'American Express Card',
-  'Diners Club Card'
+  'cash',
+  'masterCard',
+  'visaCard',
+  'debitCard',
+  'moneyOrders',
+  'cheques',
+  'creditCard',
+  'travellersCheque',
+  'financing',
+  'americanExpress',
+  'dinersClub'
 ]
 
 const TimingPayment = ({ nextHandle }) => {
@@ -32,6 +32,7 @@ const TimingPayment = ({ nextHandle }) => {
     validateTiming,
     bankerName
   } = useAddListingFormContext()
+  console.log(timingFormData, "timingFormData timingFormData");
 
   const handleTimeChange = (day, field, value) => {
     if (day === 'open' || day === 'close') {
@@ -46,12 +47,13 @@ const TimingPayment = ({ nextHandle }) => {
     handleTimingChange(field, null, value)
   }
 
-
   const handleSubmit = (e) => {
     e.preventDefault()
     const isValid = validateTiming()
     if (!isValid) return
-    nextHandle()
+    console.log(timingFormData, "timingFormData");
+
+    // nextHandle()
   }
 
   return (
@@ -200,7 +202,7 @@ const TimingPayment = ({ nextHandle }) => {
             >
               <MenuItem value="" disabled>Select Bank Name</MenuItem>
               {bankerName && bankerName.map((item) => (
-                <MenuItem value={item._id}>{item.name}</MenuItem>
+                <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
               ))}
             </TextField>
           </Grid>

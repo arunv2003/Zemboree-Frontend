@@ -12,7 +12,7 @@ const manageBusinessService = {
                 // 'Content-Type': 'application/json'
             }
 
-            const response = await axios.post(`${BASE_URL}/business/`, requestBody, { headers })
+            const response = await axios.post(`${BASE_URL}/admin-business/`, requestBody, { headers })
             console.log(response.data, 'response service')
             return response.data
         } catch (error) {
@@ -30,7 +30,7 @@ const manageBusinessService = {
                 // 'Content-Type': 'application/json'
             }
 
-            const response = await axios.get(`${BASE_URL}/business/get-business/`, { headers })
+            const response = await axios.get(`${BASE_URL}/admin-business/`, { headers })
             console.log(response.data, 'response service')
             return response.data
         } catch (error) {
@@ -48,14 +48,33 @@ const manageBusinessService = {
                 // 'Content-Type': 'application/json'
             }
 
-            const response = await axios.get(`${BASE_URL}/business/search?phone=${phone}`, { headers })
+            const response = await axios.get(`${BASE_URL}/admin-business/search?phone=${phone}`, { headers })
             console.log(response.data, 'response service')
             return response.data
         } catch (error) {
             console.error('Error adding bank:', error)
             throw error
         }
-    }
+    },
+
+    getBusinessById: async (id) => {
+        const token = sessionStorage.getItem('user_token')
+
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+                // 'Content-Type': 'application/json'
+            }
+
+            const response = await axios.get(`${BASE_URL}/admin-business/${id}`, { headers })
+            console.log(response.data, 'response service')
+            return response.data
+        } catch (error) {
+            console.error('Error adding bank:', error)
+            throw error
+        }
+    },
+
 }
 
 export default manageBusinessService

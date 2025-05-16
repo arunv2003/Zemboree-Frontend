@@ -12,7 +12,7 @@ const businessStatusService = {
         // 'Content-Type': 'application/json'
       }
 
-      const response = await axios.post(`${BASE_URL}/business-status/add-status`, requestBody, { headers })
+      const response = await axios.post(`${BASE_URL}/business-status/`, requestBody, { headers })
       return response.data
     } catch (error) {
       console.error('Error adding business status:', error)
@@ -29,7 +29,7 @@ const businessStatusService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.get(`${BASE_URL}/business-status/get-status`, { headers })
+      const response = await axios.get(`${BASE_URL}/business-status/`, { headers })
       return response.data
     } catch (error) {
       console.error('Error getting business status:', error)
@@ -63,7 +63,7 @@ const businessStatusService = {
         // 'Content-Type': 'application/json'
       }
 
-      const response = await axios.put(`${BASE_URL}/business-status/update-status/${statusId}`, requestBody, {
+      const response = await axios.put(`${BASE_URL}/business-status/${statusId}`, requestBody, {
         headers
       })
       return response.data
@@ -82,7 +82,7 @@ const businessStatusService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.delete(`${BASE_URL}/business-status/delete-status/${statusId}`, { headers })
+      const response = await axios.delete(`${BASE_URL}/business-status/${statusId}`, { headers })
       return response.data
     } catch (error) {
       console.error('Error delete business status:', error)

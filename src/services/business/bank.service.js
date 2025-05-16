@@ -12,7 +12,7 @@ const bankService = {
         // 'Content-Type': 'application/json'
       }
 
-      const response = await axios.post(`${BASE_URL}/bank/add-bank`, requestBody, { headers })
+      const response = await axios.post(`${BASE_URL}/bank/`, requestBody, { headers })
       return response.data
     } catch (error) {
       console.error('Error adding bank:', error)
@@ -29,7 +29,7 @@ const bankService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.get(`${BASE_URL}/bank/get-bank`, { headers })
+      const response = await axios.get(`${BASE_URL}/bank/`, { headers })
       return response.data
     } catch (error) {
       console.error('Error getting bank:', error)
@@ -46,7 +46,7 @@ const bankService = {
         // 'Content-Type': 'application/json'
       }
 
-      const response = await axios.put(`${BASE_URL}/bank/update-bank/${bankId}`, requestBody, {
+      const response = await axios.put(`${BASE_URL}/bank/${bankId}`, requestBody, {
         headers
       })
       return response.data
@@ -65,7 +65,7 @@ const bankService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.delete(`${BASE_URL}/bank/delete-bank/${bankId}`, { headers })
+      const response = await axios.delete(`${BASE_URL}/bank/${bankId}`, { headers })
       return response.data
     } catch (error) {
       console.error('Error delete bankId:', error)

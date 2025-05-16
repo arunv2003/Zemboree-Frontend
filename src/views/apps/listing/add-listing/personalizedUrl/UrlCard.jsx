@@ -45,7 +45,7 @@ const PersonalizedUrlForm = ({ nextHandle }) => {
 
   return (
     <Card>
-      <CardContent>
+      <CardContent component="form" onSubmit={handleSubmit}>
         <Typography variant='h6' mb={2}>
           Personalized URL
         </Typography>
@@ -96,6 +96,7 @@ const PersonalizedUrlForm = ({ nextHandle }) => {
             Save & Next
           </Button>
           {/* {urlAvailable && !urlSaved && ( */}
+          {/* <Button variant='contained' color='success' onClick={handleSubmit}> */}
           <Button variant='contained' color='success' onClick={handleSubmit}>
             Save
           </Button>

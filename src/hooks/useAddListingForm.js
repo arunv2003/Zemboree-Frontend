@@ -14,7 +14,6 @@ import bankService from '@/services/business/bank.service'
 // Add these constants at the top of your useAddListingForm.js file
 const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
-
 // Then your existing initTimingFormData
 const initTimingFormData = {
   bankerName: '',
@@ -111,7 +110,9 @@ const initCompanyFormData = {
   employeeNumber: '',
   businessLegal: '',
   companyWebsite: '',
-  aboutUs: '',
+  aboutUs: ''
+}
+const initContactFormData = {
   homeLandline: '',
   officeLandline: '',
   tollFreeNumber: '',
@@ -176,6 +177,9 @@ export const AddListingProvider = ({ onSuccess, children }) => {
   const [companyFormData, setCompanyFormData] = useState(initCompanyFormData)
   const [companyErrors, setCompanyErrors] = useState(getInitialErrors(initCompanyFormData))
 
+  const [contactFormData, setContactFormData] = useState(initContactFormData)
+  const [contactErrors, setContactErrors] = useState(getInitialErrors(initContactFormData))
+
   const [urlFormData, setUrlFormData] = useState(initUrlFormData)
   const [urlErrors, setUrlErrors] = useState(getInitialErrors(initUrlFormData))
 
@@ -215,17 +219,21 @@ export const AddListingProvider = ({ onSuccess, children }) => {
 
   const allData = {
     companyFormData,
-    urlFormData,  
+    contactFormData,
+    url: urlFormData.url,
     locationFormData,
-    timingFormData,
+    displayHours: timingFormData.displayHours,
+    businessHours: timingFormData.timings,
+    paymentOptions: timingFormData.payments,
+    bankerName: timingFormData.bankerName,
     keywordsFormData,
-    imageData,
     googleMapData,
     socialLinksData,
+    businessImages: imageData.businessImages,
+    logo: imageData.logo,
+    coverImage: imageData.coverImage,
     passwordData,
   }
-
-  const [testData, settestData] = useState('test')
 
   useEffect(() => {
     getBusinessNature()
@@ -443,17 +451,17 @@ export const AddListingProvider = ({ onSuccess, children }) => {
       valid = false
     }
 
-    if (!companyFormData.email.trim()) {
+    if (!contactFormData.email.trim()) {
       newErrors.email = 'Email is required'
       valid = false
     }
 
-    if (!companyFormData.phoneNo.trim()) {
+    if (!contactFormData.phoneNo.trim()) {
       newErrors.phoneNo = 'Phone Number is required'
       valid = false
     }
 
-    if (!companyFormData.alternateNo.trim()) {
+    if (!contactFormData.alternateNo.trim()) {
       newErrors.alternateNo = 'Alternate Number is required'
       valid = false
     }
@@ -464,7 +472,7 @@ export const AddListingProvider = ({ onSuccess, children }) => {
   }
 
   const validateLocation = () => {
-    const newErrors = getInitialErrors(initCompanyFormData)
+    const newErrors = getInitialErrors(initLocationFormData)
     let valid = true
 
     if (!locationFormData.country.trim()) {
@@ -759,6 +767,16 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     }
   }
 
+  const handleContactChange = field => e => {
+    const value = e.target.value
+
+    setContactFormData(prev => ({ ...prev, [field]: value }))
+
+    if (contactErrors[field]) {
+      setContactErrors(prev => ({ ...prev, [field]: '' }))
+    }
+  }
+
   const handleUrlChange = field => e => {
     const value = e.target.value
 
@@ -768,14 +786,6 @@ export const AddListingProvider = ({ onSuccess, children }) => {
       setUrlErrors(prev => ({ ...prev, [field]: '' }))
     }
   }
-
-  // const handleLocationChange = field => e => {
-  //   const value = e.target.value
-  //   setLocationFormData(prev => ({ ...prev, [field]: value }))
-  //   if (locationErrors[field]) {
-  //     setLocationErrors(prev => ({ ...prev, [field]: '' }))
-  //   }
-  // }
 
   const handleLocationChange = field => e => {
     const value = e.target.value
@@ -901,8 +911,11 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     handleSubmit,
 
     handleCompanyChange,
+    handleContactChange,
     companyFormData,
+    contactFormData,
     companyErrors,
+    contactErrors,
     validateCompany,
 
     handleUrlChange,

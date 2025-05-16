@@ -12,7 +12,7 @@ const employeeNoService = {
         // 'Content-Type': 'application/json'
       }
 
-      const response = await axios.post(`${BASE_URL}/emp-number/add-employee`, requestBody, { headers })
+      const response = await axios.post(`${BASE_URL}/emp-number/`, requestBody, { headers })
       return response.data
     } catch (error) {
       console.error('Error adding employee no:', error)
@@ -29,7 +29,7 @@ const employeeNoService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.get(`${BASE_URL}/emp-number/get-employee`, { headers })
+      const response = await axios.get(`${BASE_URL}/emp-number/`, { headers })
       return response.data
     } catch (error) {
       console.error('Error getting employee no:', error)
@@ -46,7 +46,7 @@ const employeeNoService = {
         // 'Content-Type': 'application/json'
       }
 
-      const response = await axios.put(`${BASE_URL}/emp-number/update-employee/${empId}`, requestBody, {
+      const response = await axios.put(`${BASE_URL}/emp-number/${empId}`, requestBody, {
         headers
       })
       return response.data
@@ -65,7 +65,7 @@ const employeeNoService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.delete(`${BASE_URL}/emp-number/delete-employee/${empId}`, { headers })
+      const response = await axios.delete(`${BASE_URL}/emp-number/${empId}`, { headers })
       return response.data
     } catch (error) {
       console.error('Error delete employee no:', error)

@@ -8,8 +8,8 @@ const stateService = {
 
     try {
       const headers = {
-        Authorization: `Bearer ${token}`
-        // 'Content-Type': 'multipart/form-data'
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'multipart/form-data'
       }
 
       const response = await axios.post(`${BASE_URL}/location/state`, requestBody, { headers })
@@ -37,7 +37,7 @@ const stateService = {
     }
   },
 
-  // get states by country id
+  // get States By Country Id
   getStateById: async id => {
     const token = sessionStorage.getItem('user_token')
 
@@ -48,6 +48,25 @@ const stateService = {
       }
 
       const response = await axios.get(`${BASE_URL}/location/state/${id}`, { headers })
+      return response.data
+    } catch (error) {
+      console.error('Error dalete state:', error)
+      throw error
+    }
+  },
+
+  // Get Single State
+  getSingleState: async id => {
+    const token = sessionStorage.getItem('user_token')
+    console.log(id, "service id id id");
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+
+      const response = await axios.get(`${BASE_URL}/location/single-state/${id}`, { headers })
       return response.data
     } catch (error) {
       console.error('Error dalete state:', error)

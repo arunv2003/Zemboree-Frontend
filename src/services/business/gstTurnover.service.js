@@ -12,7 +12,7 @@ const gstTurnoverService = {
         // 'Content-Type': 'application/json'
       }
 
-      const response = await axios.post(`${BASE_URL}/turnover/add-turnover`, requestBody, { headers })
+      const response = await axios.post(`${BASE_URL}/turnover/`, requestBody, { headers })
       return response.data
     } catch (error) {
       console.error('Error adding turnover:', error)
@@ -29,7 +29,7 @@ const gstTurnoverService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.get(`${BASE_URL}/turnover/get-turnover`, { headers })
+      const response = await axios.get(`${BASE_URL}/turnover/`, { headers })
       return response.data
     } catch (error) {
       console.error('Error getting turnover:', error)
@@ -46,7 +46,7 @@ const gstTurnoverService = {
         // 'Content-Type': 'application/json'
       }
 
-      const response = await axios.put(`${BASE_URL}/turnover/update-turnover/${turnoverId}`, requestBody, {
+      const response = await axios.put(`${BASE_URL}/turnover/${turnoverId}`, requestBody, {
         headers
       })
       return response.data
@@ -65,7 +65,7 @@ const gstTurnoverService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.delete(`${BASE_URL}/turnover/delete-turnover/${turnoverId}`, { headers })
+      const response = await axios.delete(`${BASE_URL}/turnover/${turnoverId}`, { headers })
       return response.data
     } catch (error) {
       console.error('Error delete turnover:', error)
