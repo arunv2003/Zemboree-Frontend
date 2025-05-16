@@ -36,6 +36,7 @@ import blogCategoryService from '@/services/blog/blogCategoryservice'
 import { toast } from 'react-toastify'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import UpdateCategory from '../update-blog/UpdateCategory'
+import { useAuth } from '@/contexts/AuthContext'
 
 export default function BlogCategoryPage() {
   const [sortingNo, setSortingNo] = useState('')
@@ -54,6 +55,7 @@ export default function BlogCategoryPage() {
   const [search, setSearch] = useState('')
   const [updateOpen, setUpdateOpen] = useState(false)
   const [openAddCategory, setopenAddCategoty] = useState(false)
+  const {hasPermission} = useAuth()
 
   const editor = useEditor({
     extensions: [
@@ -165,9 +167,9 @@ export default function BlogCategoryPage() {
 
       <TableContainer className=' w-full' component={Paper} elevation={0} sx={{ boxShadow: 'none' }}>
         <Box display='flex' alignItems='center' className='mt-2 flex justify-between '>
-          <Button variant='contained' className=' mr-2  ml-2 h-9 text-white' onClick={() => setopenAddCategoty(true)}>
+          {hasPermission("blog_master:add") && <Button variant='contained' className=' mr-2  ml-2 h-9 text-white' onClick={() => setopenAddCategoty(true)}>
             Add Category
-          </Button>
+          </Button>}
           <div className='flex gap-2 px-2 mr'>
             <TextField
               size='small'
@@ -229,12 +231,12 @@ export default function BlogCategoryPage() {
                     </p>
                   </TableCell>
                   <TableCell>
-                    <Button size='small' onClick={() => handleUpdate(category)}>
+                    {hasPermission("blog_master:edit") && <Button size='small' onClick={() => handleUpdate(category)}>
                       <i className='tabler-edit' />
-                    </Button>
-                    <Button size='small' color='error' onClick={() => handleDelete(category._id)}>
+                    </Button>}
+                    {hasPermission("blog_master:delete") && <Button size='small' color='error' onClick={() => handleDelete(category._id)}>
                       <i className='tabler-trash' />
-                    </Button>
+                    </Button>}
                   </TableCell>
                 </TableRow>
               ))}

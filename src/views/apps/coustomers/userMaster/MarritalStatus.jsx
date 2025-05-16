@@ -25,11 +25,13 @@ import ColumnVisibility from '@/components/coustomer/UserMaster/MarritalStatus'
 // Form & Toast
 import { useForm, Controller } from 'react-hook-form'
 import { toast } from 'react-toastify'
+import { useAuth } from '@/contexts/AuthContext'
 
 const MaritalForm = () => {
   const [loading, setLoading] = useState(false)
   const [openInterestModal, setOpenInterestModal] = useState(false)
   const [getedData, setGetedData] = useState([])
+  const {hasPermission} = useAuth()
 
   const {
     control,
@@ -89,13 +91,13 @@ const MaritalForm = () => {
       <CardContent>
         <Grid xs={12} className='flex items-center justify-between'>
           <CardHeader title='Marital Status' />
-          <Button
+          {hasPermission("user_user_master:add") && <Button
             variant='outlined'
             className='bg-[#7367F0] text-white'
             onClick={() => setOpenInterestModal(true)}
           >
             Add Marital Status
-          </Button>
+          </Button>}
         </Grid>
       </CardContent>
 

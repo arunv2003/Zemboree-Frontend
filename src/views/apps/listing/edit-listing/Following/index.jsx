@@ -20,11 +20,11 @@ const FollowUpsTab = () => {
   return (
     <TabContext value={subTab}>
       <Grid container spacing={6}>
-        <Grid size={{ xs: 12 }}>
+        {/* <Grid size={{ xs: 12 }}>
           <TabList onChange={handleChange} aria-label="Follow Ups Sub Tabs" variant="scrollable">
             <Tab label='Vendor' icon={<i className='tabler-calendar' />} iconPosition='start' value="vendor" />
           </TabList>
-        </Grid>
+        </Grid> */}
         <Grid size={{ xs: 12 }}>
           <TabPanel value="meeting">
             <Vendor />

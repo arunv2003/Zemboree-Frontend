@@ -2,12 +2,29 @@
 import React, { useEffect, useRef, useState } from 'react'
 import Script from 'next/script'
 import { Box, Button, Typography, TextField, Paper } from '@mui/material'
+import { useAddListingFormContext } from "@/hooks/useAddListingForm"
 
-const GoogleMapLocation = () => {
+const GoogleMapLocation = ({ nextHandle }) => {
+
+  const {
+    handleGoogleMapChange,
+    googleMapData,
+    googleMapErrors,
+    validateGoogleMap
+  } = useAddListingFormContext()
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    const isVAlid = validateGoogleMap()
+    if (!isVAlid) return
+    // console.log('image Data:', imageData)
+    nextHandle()
+  }
+
   const mapRef = useRef(null)
   const markerRef = useRef(null)
-  const [lat, setLat] = useState('')
-  const [lng, setLng] = useState('')
+  const [lat, setLat] = useState(googleMapData.lattitute || '')
+  const [lng, setLng] = useState(googleMapData.longitude || '')
   const [isMapLoaded, setIsMapLoaded] = useState(false)
 
   useEffect(() => {
@@ -28,8 +45,16 @@ const GoogleMapLocation = () => {
 
     marker.addListener('dragend', () => {
       const pos = marker.getPosition()
-      setLat(pos.lat().toFixed(6))
-      setLng(pos.lng().toFixed(6))
+      const lattitute = pos.lat().toFixed(6)
+      const longitude = pos.lng().toFixed(6)
+
+      // Update local state
+      setLat(lattitute)
+      setLng(longitude)
+
+      // Update form context state
+      handleGoogleMapChange('lattitute')({ target: { value: lattitute } })
+      handleGoogleMapChange('longitude')({ target: { value: longitude } })
     })
 
     markerRef.current = marker
@@ -37,13 +62,18 @@ const GoogleMapLocation = () => {
 
   const handleUseCurrentLocation = () => {
     navigator.geolocation.getCurrentPosition(position => {
-      const newLat = position.coords.latitude
-      const newLng = position.coords.longitude
+      const lattitute = position.coords.latitude.toFixed(6)
+      const longitude = position.coords.longitude.toFixed(6)
 
-      setLat(newLat.toFixed(6))
-      setLng(newLng.toFixed(6))
+      // Update local state
+      setLat(lattitute)
+      setLng(longitude)
 
-      const newPosition = new window.google.maps.LatLng(newLat, newLng)
+      // Update form context state
+      handleGoogleMapChange('lattitute')({ target: { value: lattitute } })
+      handleGoogleMapChange('longitude')({ target: { value: longitude } })
+
+      const newPosition = new window.google.maps.LatLng(lattitute, longitude)
       markerRef.current.setPosition(newPosition)
       markerRef.current.getMap().panTo(newPosition)
     })
@@ -68,13 +98,29 @@ const GoogleMapLocation = () => {
         <Box ref={mapRef} sx={{ height: 300, mt: 2, borderRadius: 1, overflow: 'hidden' }} />
 
         <Box display='flex' gap={2} mt={2}>
-          <TextField label='Lat Coordinate' value={lat} fullWidth onChange={e => setLat(e.target.value)} />
-          <TextField label='Lng Coordinate' value={lng} fullWidth onChange={e => setLng(e.target.value)} />
+          <TextField
+            label='Lat Coordinate'
+            disabled
+            value={googleMapData.lattitute}
+            onChange={handleGoogleMapChange('lattitute')}
+            error={!!googleMapErrors.lattitute}
+            helperText={googleMapErrors.lattitute}
+            fullWidth
+          />
+          <TextField
+            label='Lng Coordinate'
+            disabled
+            value={googleMapData.longitude}
+            onChange={handleGoogleMapChange('longitude')}
+            error={!!googleMapErrors.longitude}
+            helperText={googleMapErrors.longitude}
+            fullWidth
+          />
         </Box>
 
         <Box mt={3} display='flex' justifyContent='flex-end' gap={1}>
           <Button variant='outlined'>Cancel</Button>
-          <Button variant='contained' color='primary'>
+          <Button variant='contained' color='primary' onClick={handleSubmit}>
             Save & Next
           </Button>
         </Box>

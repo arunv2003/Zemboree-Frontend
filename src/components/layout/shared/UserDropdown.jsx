@@ -28,6 +28,7 @@ import { useSettings } from '@core/hooks/useSettings'
 
 // Util Imports
 import { getLocalizedUrl } from '@/utils/i18n'
+import AuthService from '@/services/authService'
 
 // Styled component for badge content
 const BadgeContentSpan = styled('span')({
@@ -70,6 +71,7 @@ const UserDropdown = () => {
 
   const handleUserLogout = async () => {
     try {
+      await AuthService.logoutUser()
       sessionStorage.removeItem("user_token"), router.push(`/login`)
 
       // Sign out from the app
