@@ -15,14 +15,11 @@ import IconButton from '@mui/material/IconButton'
 import TextField from '@mui/material/TextField'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import { DialogTitle } from '@mui/material'
-
 import { useParams } from 'next/navigation'
 import classnames from 'classnames'
 import styles from '@/libs/styles/inputOtp.module.css'
-
 import Dialog from '@mui/material/Dialog'
 import DialogActions from '@mui/material/DialogActions'
-
 import Country from '@/services/customers/countryService'
 import MaritalStatus from '@/services/customers/maritalstatus'
 import Interest from '@/services/customers/interestService'
@@ -30,14 +27,11 @@ import Occupation from '@/services/customers/occupation'
 import CreateUser from '@/services/customers/createService.js'
 import Gender from '@/services/customers/gender'
 
-
 import Radio from '@mui/material/Radio'
 import RadioGroup from '@mui/material/RadioGroup'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Switch from '@mui/material/Switch'
-
-
-
+import EmailOtpService from '@/services/otp/EmailOtp'
 
 // Third-party Imports
 import { toast } from 'react-toastify'
@@ -48,6 +42,7 @@ import MobileOtp from '@/components/coustomer/sendOtp/MobileOtp'
 import EmailOtp from '@/components/coustomer/sendOtp/EmailOtp'
 
 import SMS from '@/services/otp/SendOtp'
+import { email } from 'valibot'
 
 
 const CreateUserForm = () => {
@@ -77,17 +72,16 @@ const CreateUserForm = () => {
     status: 'ACTIVE'
   })
 
-  // phoneVerified,emailVerified,
-
 
   const mobileVerified = (data) => {
     console.log('data ddddddddd', data)
     setFormData(prev => ({ ...prev, phoneVerified: data }))
   }
 
-  console.log(formData, "formData formData");
-
-
+  const emailVerified = (data) => {
+    console.log('data ddddddddd', data) 
+    setFormData(prev => ({ ...prev, emailVerified: data }))
+  }
 
   const [isEmailOtpModalOpen, setEmailOtpModalOpen] = useState(false)
 
@@ -99,10 +93,18 @@ const CreateUserForm = () => {
 
   const [otp, setOtp] = useState(null)
 
-  const handleEmailOpenOtpModal = (type) => {
-    setOtpType(type)
+  const handleEmailOpenOtpModal =async () => {
+
+    const data = {
+      email: formData.email,
+      name: formData.firstName
+    }
+
+    const response =await EmailOtpService.sendOtp(data)
+    console.log('response', response)
     setEmailOtpModalOpen(true)
   }
+
   const handleEmailCloseOtpModal = () => {
     setEmailOtpModalOpen(false)
   }
@@ -113,13 +115,9 @@ const CreateUserForm = () => {
     toast.success(result.message)
     setMobileOtpModalOpen(true)
   }
-
-
-
   const handleMobileCloseOtpModal = () => {
     setMobileOtpModalOpen(false)
   }
-
   const [errors, setErrors] = useState({
     email: '',
     phone: '',
@@ -138,7 +136,6 @@ const CreateUserForm = () => {
     date: '',
     status: ''
   })
-
 
   const [country, setCountry] = useState()
   const [state, setState] = useState()
@@ -336,8 +333,9 @@ const CreateUserForm = () => {
               onChange={e => setFormData({ ...formData, email: e.target.value })}
               error={!!errors.email}
               helperText={errors.email}
+              disabled={formData.emailVerified === true}
             />
-            <Button className='bg-[#7367E9] text-white w-60 h-10 mt-4' onClick={() => handleEmailOpenOtpModal()}>
+            <Button className='bg-[#7367E9] text-white w-60 h-10 mt-4' disabled={formData.emailVerified === true} onClick={() => handleEmailOpenOtpModal()}>
               Send OTP
             </Button>
 
@@ -345,11 +343,10 @@ const CreateUserForm = () => {
               <FormControlLabel
                 control={
                   <Switch
-                    // checked={formData.emailVarified}
-                    onChange={e => setFormData({ ...formData, emailVerified: e.target.checked })}
+                  checked={formData.emailVerified === true} 
                   />
                 }
-                label={formData.emailVerified === true ? 'Verified' : 'Inverified'}
+                label={formData.emailVerified === true ? 'Verified' : 'Unverified'}
               />
             </Grid>
           </Grid>
@@ -371,7 +368,7 @@ const CreateUserForm = () => {
                   }
                 }
               }}
-               disabled={formData.phoneVerified === true}
+              disabled={formData.phoneVerified === true}
               error={!!errors.phone}
               helperText={errors.phone}
             />
@@ -680,7 +677,7 @@ const CreateUserForm = () => {
         </DialogCloseButton>
         <DialogTitle variant='h4' className='flex gap-2 flex-col text-center   sm:pli-16'>
 
-          <EmailOtp />
+          <EmailOtp email={formData?.email} onSuccess={setEmailOtpModalOpen} emailOtp ={emailVerified }/>
 
         </DialogTitle>
 
