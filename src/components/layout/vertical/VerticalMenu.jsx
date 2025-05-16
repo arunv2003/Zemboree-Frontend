@@ -101,8 +101,8 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {/* End Listing Sidebar */}
 
         {/*  Start Ecommerce side bar */}
-        <SubMenu label={dictionary['navigation'].eCommerce} icon={<i className='tabler-shopping-cart' />}>
-          {/* <MenuItem href={`/${locale}/apps/ecommerce/dashboard`}>{dictionary['navigation'].dashboard}</MenuItem> */}
+        {/* <SubMenu label={dictionary['navigation'].eCommerce} icon={<i className='tabler-shopping-cart' />}>
+       
           <SubMenu label={dictionary['navigation'].products}>
             <MenuItem href={`/${locale}/apps/ecommerce/products/list`}>{dictionary['navigation'].list}</MenuItem>
             <MenuItem href={`/${locale}/apps/ecommerce/products/add`}>{dictionary['navigation'].add}</MenuItem>
@@ -135,7 +135,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           </MenuItem>
           <MenuItem href={`/${locale}/apps/ecommerce/referrals`}>{dictionary['navigation'].referrals}</MenuItem>
           <MenuItem href={`/${locale}/apps/ecommerce/settings`}>{dictionary['navigation'].settings}</MenuItem>
-        </SubMenu>
+        </SubMenu> */}
         {/*  End Ecommerce side bar */}
 
         {/* Start Blog Page */}
@@ -153,7 +153,6 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           </MenuItem>}
 
         </SubMenu>}
-
         {/* End Blog Page */}
 
 
@@ -225,23 +224,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         </SubMenu>
         {/* end spritual menu */}
 
-        {/* start spritual menu */}
-        <SubMenu label={'Spritual'} icon={<i className='tabler-users' />}>
-          <SubMenu label={'Hinduism'} >
-            <MenuItem href={`/${locale}/apps/spritual/hinduism/manage`}>{'Manage Temple'}</MenuItem>
-            <MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Manage Content'}</MenuItem>
-            <MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Festivals'}</MenuItem>
-            <MenuItem href={`/${locale}/apps/spritual/hinduism/live`}>{'Live Darshan'}</MenuItem>
-            <MenuItem href={`/${locale}/apps/spritual/hinduism/setting`}>{'Setting'}</MenuItem>
-          </SubMenu>
-          <SubMenu label={'Ismlam'} href={`/${locale}/apps/spritual/masters`}></SubMenu>
-          <SubMenu label={'Sikh'} href={`/${locale}/apps/spritual/masters`}></SubMenu>
-        </SubMenu>
-        {/* end spritual menu */}
-
-
-
-{/* keyword Route */}
+        {/* keyword Route */}
         <SubMenu label={'Keywords'} icon={<i className='tabler-tags' />}>
           <MenuItem href={`/${locale}/apps/keywords/manage-keyword`}>{'Manage Keyword'}</MenuItem>
           <MenuItem href={`/${locale}/apps/keywords/import-keyword`}>{'Import Keyword'}</MenuItem>
@@ -249,10 +232,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           <Menu href={`/${locale}/apps/keywords/import-singleKeyword`}></Menu>
         </SubMenu>
 
-
-
         {/* Dasbord */}
-
 
         {/* <SubMenu label={'Happening'} icon={<i className='tabler-social' />}>
           <MenuItem icon={<i className='tabler-home' />}>
@@ -277,24 +257,10 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           </SubMenu>
 
         </SubMenu> */}
-
         {/* Posts */}
 
-
-
         {/* Repost  ti-label-important */}
-
-
-
         {/* Approval  -location-check */}
-
-
-
-
-
-
-
-
         {/* Dasbord */}
 
 
@@ -323,22 +289,8 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         </SubMenu>
 
         {/* Posts */}
-
-
-
         {/* Repost  ti-label-important */}
-
-
-
         {/* Approval  -location-check */}
-
-
-
-
-
-
-
-
         {/* Dasbord */}
 
 
@@ -367,63 +319,11 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         </SubMenu> */}
 
         {/* Posts */}
-
-
-
         {/* Repost  ti-label-important */}
 
-
-
         {/* Approval  -location-check */}
-
-
-
-
-
-
-
-
-        {/* Dasbord */}
-
-
-        <SubMenu label={'Happening'} icon={<i className='tabler-social' />}>
-          <MenuItem icon={<i className='tabler-home' />}>
-            Dashboard
-          </MenuItem>
-          <SubMenu label={'Posts'} icon={<i className='tabler-social' />}>
-            <MenuItem href={`/${locale}/apps/posts/post-data`}>Posts</MenuItem>
-            <MenuItem href={`/${locale}/apps/posts/post-story`}>Story</MenuItem>
-            <MenuItem href={`/${locale}/apps/posts/polls-data`}>Polls</MenuItem>
-            <MenuItem href={`/${locale}/apps/posts/reaction`}>Manage Reactions</MenuItem>
-          </SubMenu>
-          <SubMenu label={'Report'} icon={<i className='tabler-label-important' />}>
-            <MenuItem href={`/${locale}/apps/posts/report-data`}>Reported Post</MenuItem>
-            <MenuItem href={`/${locale}/apps/posts/report-story`}>Reported Story</MenuItem>
-            <MenuItem>Reported Comment</MenuItem>
-            <MenuItem>Reported Poll</MenuItem>
-          </SubMenu>
-          <SubMenu label={'Approval'} icon={<i className='tabler-location-check' />}>
-            <MenuItem>Post Approval</MenuItem>
-            <MenuItem>Story Approval</MenuItem>
-            <MenuItem>Poll Approval</MenuItem>
-          </SubMenu>
-
-        </SubMenu>
-
-        {/* Posts */}
-
-
-
         {/* Repost  ti-label-important */}
-
-
-
         {/* Approval  -location-check */}
-
-
-
-
-
       </Menu>
       {/* </Menu> */}
     </ScrollWrapper >

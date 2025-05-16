@@ -13,7 +13,7 @@ const CityService = {
       }
 
       const response = await axios.post(`${BASE_URL}/location/city`, requestBody, { headers })
-      const response = await axios.post(`${BASE_URL}/location/city`, requestBody, { headers })
+
       return response.data
     } catch (error) {
       console.error('Error adding city:', error)
