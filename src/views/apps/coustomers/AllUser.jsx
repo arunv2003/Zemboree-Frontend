@@ -52,6 +52,7 @@ import getAllusers from '@/services/customers/createService'
 
 import dayjs from 'dayjs'
 import { toast } from 'react-toastify'
+import { useAuth } from '@/contexts/AuthContext'
 
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -84,6 +85,7 @@ const ProductListTable = () => {
   useEffect(() => {
     getusers()
   }, [])
+  const { hasPermission } = useAuth();
 
   const getusers = async () => {
     const res = await getAllusers.allusers()
@@ -132,23 +134,14 @@ const ProductListTable = () => {
         )
       },
 
-      columnHelper.display({
-        id: 'index',
+
+      columnHelper.accessor('userId', {
         header: 'Id',
-        cell: ({ table, row }) => {
-          const pageIndex = table.getState().pagination.pageIndex
-          const pageSize = table.getState().pagination.pageSize
-          const rowsInPage = table.getRowModel().rows
-          const currentRowIndex = rowsInPage.findIndex(r => r.id === row.id)
-          const displayIndex = pageIndex * pageSize + currentRowIndex + 1
-          return (
-            <div className='flex items-center gap-3'>
-              <Typography className='font-medium' color='text.primary'>
-                {displayIndex}
-              </Typography>
-            </div>
-          )
-        }
+        cell: ({ row }) => (
+          <Typography className='font-medium' color='text.primary'>
+            {row.original?.userId}
+          </Typography>
+        )
       }),
 
       columnHelper.accessor('userName', {
@@ -227,7 +220,7 @@ const ProductListTable = () => {
               </Tooltip>
 
             </IconButton>
-            <IconButton
+            {hasPermission("user_all_users:edit") && <IconButton
               onClick={() => {
                 setEditModalMode('edit')
                 setEditSelectedUser(row.original)
@@ -238,13 +231,12 @@ const ProductListTable = () => {
                 <i className='tabler-edit text-blue-600 text-2xl cursor-pointer' />
               </Tooltip>
 
-            </IconButton>
-            <IconButton onClick={() => handleDelete(row.original._id)}>
+            </IconButton>}
+            {hasPermission("user_all_users:delete") && <IconButton onClick={() => handleDelete(row.original._id)}>
               <Tooltip title="Delete" placement="top-end">
                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
               </Tooltip>
-
-            </IconButton>
+            </IconButton>}
           </div>
         ),
         enableSorting: false

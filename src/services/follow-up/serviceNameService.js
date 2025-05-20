@@ -11,7 +11,7 @@ axios.defaults.headers.common['Authorization'] = headers.Authorization
 const ServiceNameService = {
     get: async () => {
         try {
-            const response = await axios.get(`${BASE_URL}/get-all-services`)
+            const response = await axios.get(`${BASE_URL}/services`)
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)
@@ -20,7 +20,7 @@ const ServiceNameService = {
     },
     create: async (values) => {
         try {
-            const response = await axios.post(`${BASE_URL}/add-service`, values)
+            const response = await axios.post(`${BASE_URL}/service`, values)
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)
@@ -29,7 +29,7 @@ const ServiceNameService = {
     },
     update: async (id, values) => {
         try {
-            const response = await axios.put(`${BASE_URL}/update-service/${id}`, values)
+            const response = await axios.put(`${BASE_URL}/service/${id}`, values)
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)
@@ -38,7 +38,7 @@ const ServiceNameService = {
     },
     delete: async (id) => {
         try {
-            const response = await axios.delete(`${BASE_URL}/delete-service/${id}`)
+            const response = await axios.delete(`${BASE_URL}/service/${id}`)
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)

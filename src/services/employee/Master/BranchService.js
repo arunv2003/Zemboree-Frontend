@@ -1,6 +1,7 @@
 import axios from 'axios'
+import { toast } from 'react-toastify'
 
-const BASE_URL = `${process.env.NEXT_PUBLIC_URL}/employee/master`
+const BASE_URL = `${process.env.NEXT_PUBLIC_URL}/employee`
 const token = sessionStorage.getItem('user_token')
 const headers = {
   Authorization: `Bearer ${token}`,
@@ -13,10 +14,12 @@ const BranchService = {
   create: async values => {
     try {
       const response = await axios.post(`${BASE_URL}/branch`, values)
+      toast.success(response.data.message)
       return response.data
     } catch (error) {
       console.error('Error fetching data:', error)
-      throw error
+      toast.error(error.response.data.message)
+      // throw error
     }
   },
   get: async () => {
@@ -26,25 +29,29 @@ const BranchService = {
       return response.data
     } catch (error) {
       console.error('Error fetching data:', error)
-      throw error
+      // throw error
     }
   },
   update: async (id, values) => {
     try {
       const response = await axios.put(`${BASE_URL}/branch/${id}`, values)
+      toast.success(response.data.message)
       return response.data
     } catch (error) {
       console.error('Error fetching data:', error)
-      throw error
+      toast.error(error.response.data.message)
+      // throw error
     }
   },
   delete: async id => {
     try {
       const response = await axios.delete(`${BASE_URL}/branch/${id}`)
+      toast.success(response.data.message)
       return response.data
     } catch (error) {
       console.error('Error fetching data:', error)
-      throw error
+      toast.error(error.response.data.message)
+      // throw error
     }
   }
 }

@@ -32,6 +32,7 @@ import {
 // Style Imports
 import styles from '@core/styles/table.module.css'
 import { toast } from 'react-toastify'
+import { useAuth } from '@/contexts/AuthContext'
 
 
 const columnHelper = createColumnHelper()
@@ -39,6 +40,7 @@ const columnHelper = createColumnHelper()
 const ColumnVisibility = ({ getInterest = [], onSuccess }) => {
 
   const [data, setData] = useState([])
+  const { hasPermission } = useAuth()
 
 
   useEffect(() => {
@@ -92,7 +94,7 @@ const ColumnVisibility = ({ getInterest = [], onSuccess }) => {
       header: 'Image',
       cell: info => (
         <img
-          src={info.getValue()}
+          src={`${process.env.NEXT_PUBLIC_URL}/${info.getValue()}`}
           alt='avatar'
           width={40}
           height={40}
@@ -130,18 +132,18 @@ const ColumnVisibility = ({ getInterest = [], onSuccess }) => {
       cell: ({ row }) => (
         <div className='flex items-center gap-4'>
 
-          <Tooltip title="Edit" placement="top-end">
+          {hasPermission("user_user_master:edit") && <Tooltip title="Edit" placement="top-end">
             <i
               className='tabler-edit text-blue-600 text-2xl cursor-pointer'
               onClick={() => handleEdit(row.original)}
             />
-          </Tooltip>
-          <Tooltip title="Delete" placement="top-end">
+          </Tooltip>}
+          {hasPermission("user_user_master:delete") && <Tooltip title="Delete" placement="top-end">
             <i
               className='tabler-trash text-red-500 text-2xl cursor-pointer'
               onClick={() => handleDelete(row.original)}
             />
-          </Tooltip>
+          </Tooltip>}
 
         </div>
       )

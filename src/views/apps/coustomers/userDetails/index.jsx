@@ -36,6 +36,15 @@ const AddressBillingTab = dynamic(
   { ssr: false }
 )
 
+const FollowTab = dynamic(
+  () => import('@/views/apps/coustomers/userDetails/customer-right-overview/follows/index'),
+  { ssr: false }
+)
+const SavePostTab = dynamic(
+  () => import('@/views/apps/coustomers/userDetails/customer-right-overview/savepost/index'),
+  { ssr: false }
+)
+
 // Vars
 
 
@@ -46,19 +55,21 @@ const CustomerDetails = ({ customerData, customerId, selectedUser }) => {
 
   const tabContentList = () => ({
 
-    overview: <OverViewTab  selectedUser={selectedUser} />,
+    overview: <OverViewTab selectedUser={selectedUser} />,
     security: <SecurityTab />,
     addressBilling: <AddressBillingTab />,
-    notifications: <NotificationsTab />
+    notifications: <NotificationsTab />,
+    follow: <FollowTab />,
+    savepost:<SavePostTab/>
   })
 
 
-  const [singleuser,setsingleuser]=useState()
+  const [singleuser, setsingleuser] = useState()
   // console.log(singleuser)
 
   // console.log(selectedUser?._id)
 
-  const userid=selectedUser?._id
+  const userid = selectedUser?._id
 
   const getSingleUser = async () => {
     const response = await SingleUser.getsingle(userid)
@@ -68,15 +79,15 @@ const CustomerDetails = ({ customerData, customerId, selectedUser }) => {
 
   useEffect(() => {
     getSingleUser()
-  },[])
+  }, [])
 
 
-  
+
 
   return (
     <Grid container spacing={6}>
       <Grid size={{ xs: 12 }}>
-        <CustomerDetailsHeader customerId={customerId}  singleuser={singleuser}/>
+        <CustomerDetailsHeader customerId={customerId} singleuser={singleuser} />
       </Grid>
       <Grid size={{ xs: 12, md: 4 }}>
         <CustomerLeftOverview customerData={customerData} singleuser={singleuser} />

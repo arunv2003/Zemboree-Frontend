@@ -14,7 +14,7 @@ const occupation = {
         // No need to manually set Content-Type for FormData
       };
 
-      const response = await axios.post(`${BASE_URL}/occupation/create-occupation`, data, {
+      const response = await axios.post(`${BASE_URL}/occupation/`, data, {
         headers,
       });
 
@@ -35,7 +35,7 @@ const occupation = {
         Authorization: `Bearer ${token}`,
       };
 
-      const response = await axios.get(`${BASE_URL}/occupation/get-occupation`, {
+      const response = await axios.get(`${BASE_URL}/occupation/`, {
         headers,
       });
 
@@ -58,7 +58,7 @@ const occupation = {
     }
   
     const response = await axios.put(
-      `${BASE_URL}/occupation/update-occupation/${id}`, // ✅ PUT request
+      `${BASE_URL}/occupation/${id}`, // ✅ PUT request
       data, // ✅ Request body
       { headers } // ✅ Config object
     )
@@ -73,7 +73,7 @@ const occupation = {
     };
 
     const response = await axios.delete(
-      `${BASE_URL}/occupation/delete-occupation/${rowId}`, // ✅ corrected path
+      `${BASE_URL}/occupation/${rowId}`, // ✅ corrected path
       { headers }
     );
 

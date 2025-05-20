@@ -24,6 +24,7 @@ import ProjectStatus from '@views/dashboards/crm/ProjectStatus'
 import ActiveProjects from '@views/dashboards/crm/ActiveProjects'
 import LastTransaction from '@views/dashboards/crm/LastTransaction'
 import ActivityTimeline from '@views/dashboards/crm/ActivityTimeline'
+import { useAuth } from '@/contexts/AuthContext';
 
 // Server Action Imports
 
@@ -31,6 +32,8 @@ const DashboardCRM = () => {
   // Vars
   const [isAuthenticated, setIsAuthenticated] = useState(null);
   const router = useRouter();
+  // const {fetchUser , user , permissions} = useAuth();
+  const { user, permissions, isLoading} = useAuth();
 
 
   useEffect(() => {
@@ -47,6 +50,10 @@ const DashboardCRM = () => {
      // Redirect to login page if not authenticated
     }
   }, [router]);
+
+  if (isLoading) {
+    return <div>Loading user data...</div>
+  }
 
   return (
     <Grid container spacing={6}>
@@ -108,7 +115,7 @@ const DashboardCRM = () => {
       <Grid size={{ xs: 12, md: 6 }}>
         <ActivityTimeline />
       </Grid>
-                  <ToastContainer position="top-right" autoClose={3000} />
+                  {/* <ToastContainer position="top-right" autoClose={3000} /> */}
 
     </Grid>
   )

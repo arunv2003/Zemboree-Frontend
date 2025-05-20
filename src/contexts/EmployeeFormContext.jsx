@@ -1,3 +1,4 @@
+'use client'
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import countryService from '@/services/location/country.services';
 import stateService from '@/services/location/state.services';

@@ -45,6 +45,7 @@ import blogService from '@/services/blog/blogservice'
 import ImageFile from './image'
 import { Button, Typography } from '@mui/material'
 import { toast } from 'react-toastify'
+import { useAuth } from '@/contexts/AuthContext'
 
 // Column Definitions
 const columnHelper = createColumnHelper()
@@ -82,6 +83,7 @@ const productStatusObj = {
 
 const BlogList = () => {
   const router = useRouter()
+  const { hasPermission } = useAuth()
 
   useEffect(() => {
     blogList()
@@ -229,9 +231,15 @@ const BlogList = () => {
               onChange={value => setGlobalFilter(String(value))}
               placeholder='Search all columns...'
             />
-            <Button type='button' variant='contained' sx={{ color: 'white' }} size='medium' onClick={handleAdd}>
+            {hasPermission("blog_all_blogs:add") && <Button
+              type="button"
+              variant="contained"
+              sx={{ color: 'white' }}
+              size="medium"
+              onClick={handleAdd}
+            >
               Add Blog
-            </Button>
+            </Button>}
           </Box>
         }
       />

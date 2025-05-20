@@ -39,6 +39,7 @@ import blogCategoryService from '@/services/blog/blogCategoryservice'
 import { toast } from 'react-toastify'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import UpdateCategory from '../update-blog/UpdateCategory'
+import { useAuth } from '@/contexts/AuthContext'
 import { Grid } from '@mui/system'
 
 export default function BlogCategoryPage() {
@@ -49,10 +50,8 @@ export default function BlogCategoryPage() {
   const [files, setFiles] = useState([])
   const [search, setSearch] = useState('')
   const [updateOpen, setUpdateOpen] = useState(false)
-  const [openAddCategory, setOpenAddCategory] = useState(false)
-  const [categoryData, setCategoryData] = useState(null)
-  const [categoryId, setCategoryId] = useState(null)
-  const [getCategory, setGetCategory] = useState([])
+  const [openAddCategory, setopenAddCategoty] = useState(false)
+  const { hasPermission } = useAuth()
 
   const editor = useEditor({
     extensions: [

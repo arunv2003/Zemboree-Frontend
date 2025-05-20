@@ -21,21 +21,30 @@ import {
   DialogTitle
 } from '@mui/material';
 
-import blogTagService from '@/services/blog/blogTagService';
-import { toast } from 'react-toastify';
-import DialogCloseButton from '@/components/dialogs/DialogCloseButton';
+import blogTagService from '@/services/blog/blogTagService'
+import { toast } from 'react-toastify'
+import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
+import { useAuth } from '@/contexts/AuthContext'
 
 const BlogTagsPage = () => {
-  const [openTagBlog, setTagBlog] = useState(false);
-  const [name, setName] = useState('');
-  const [search, setSearch] = useState('');
-  const [categoryName, setCategoryName] = useState('');
-  const [categoryUpdateName, setCategoryUpdateName] = useState('');
-  const [tags, setTags] = useState([]);
-  const [errors, setErrors] = useState({ categoryName: '' });
-  const [tagList, setTagList] = useState([]);
-  const [tagIdUpdate, setTagIdUpdate] = useState();
-  const [tagId, setTagId] = useState();
+  const [openTagBlog, setTagBlog] = useState(false)
+
+  const [name, setName] = useState('')
+  const [search, setSearch] = useState('')
+  const [categoryName, setCategoryName] = useState('')
+  const [categoryUpdateName, setCategoryUpdateName] = useState({
+    name: ''
+  })
+  const { hasPermission } = useAuth()
+
+
+
+  const [tags, setTags] = useState()
+  const [errors, setErrors] = useState({
+    categoryName: ''
+  })
+
+  const [tagList, setTagList] = useState()
 
   // Fetch tags from the API
   const handelTag = async () => {
@@ -202,7 +211,7 @@ const BlogTagsPage = () => {
                   <TableCell sx={{ py: 2.5 }}>{tag.name}</TableCell>
                   <TableCell sx={{ py: 2.5 }}>
                     <Box display='flex' gap={2.5}>
-                      <Button
+                      {hasPermission("blog_master:edit") && <Button
                         size='small'
                         sx={{ minWidth: '32px' }}
                         onClick={() => {
@@ -212,16 +221,16 @@ const BlogTagsPage = () => {
                         }}
                       >
                         <i className='tabler-edit' />
-                      </Button>
+                      </Button>}
 
-                      <Button
+                      {hasPermission("blog_master:delete") && <Button
                         size='small'
                         color='error'
                         sx={{ minWidth: '32px' }}
                         onClick={() => handleDelete(tag._id)}
                       >
                         <i className='tabler-trash' />
-                      </Button>
+                      </Button>}
                     </Box>
                   </TableCell>
                 </TableRow>

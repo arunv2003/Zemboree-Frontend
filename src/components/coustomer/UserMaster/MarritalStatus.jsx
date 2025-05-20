@@ -31,11 +31,14 @@ import {
 // Style Imports
 import styles from '@core/styles/table.module.css'
 import { toast } from 'react-toastify'
+import { useAuth } from '@/contexts/AuthContext'
 
 const columnHelper = createColumnHelper()
 
 const ColumnVisibility = ({ getedData }) => {
   const [data, setData] = useState(getedData || [])
+
+  const { hasPermission } = useAuth();
 
   // console.log('data',data)
 
@@ -130,19 +133,19 @@ const ColumnVisibility = ({ getedData }) => {
       header: 'Action',
       cell: ({ row }) => (
         <div className='flex items-center gap-6'>
-          
-          <Tooltip title="Edit" placement="top-end">
-          <i
-            className='tabler-edit text-blue-600 text-2xl cursor-pointer'
-            onClick={() => handleEdit(row.original)}
-          />
-          </Tooltip>
-          <Tooltip title="Delete" placement="top-end">
+
+          {hasPermission("user_user_master:edit") && <Tooltip title="Edit" placement="top-end">
+            <i
+              className='tabler-edit text-blue-600 text-2xl cursor-pointer'
+              onClick={() => handleEdit(row.original)}
+            />
+          </Tooltip>}
+          {hasPermission("user_user_master:delete") && <Tooltip title="Delete" placement="top-end">
             <i
               className='tabler-trash text-red-500 text-2xl cursor-pointer'
               onClick={() => handleDelete(row.original)}
             />
-          </Tooltip>
+          </Tooltip>}
 
         </div>
       )

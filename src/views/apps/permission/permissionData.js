@@ -1,0 +1,41 @@
+// export const MODULES = ['employees', 'todos', 'projects', 'tasks','role']
+// export const PERMISSIONS = ['view', 'edit', 'delete', 'add', 'global_view']
+export const PERMISSIONS = ['view', 'edit', 'delete', 'add', 'global_view']
+
+
+export const MODULES = [
+  {
+    name: 'employees',
+    submodules: [
+      { name: 'master', permissions: ['view', 'add', 'edit', 'delete', 'global_view'] },
+      { name: 'all_employees', permissions: ['view', 'add', 'edit', 'delete', 'global_view'] }
+    ]
+  },
+  {
+    name: 'todos',
+    submodules: [
+      // { name: 'master', permissions: ['view', 'add','edit','delete', 'global_view'] },
+      { name: 'all_todo', permissions: ['view'] }
+    ]
+    //   permissions: ['view', 'add', 'edit']
+  },
+  {
+    name: 'role',
+    permissions: ['view', 'add', 'edit', 'global_view']
+  },
+  {
+    name: 'bug', submodules: [
+      { name: 'all_bugs', permissions: ['view', 'add', 'edit', 'delete', 'global_view'] },
+      { name: 'category', permissions: ['view', 'add', 'edit', 'delete'] }
+    ]
+  },
+  {
+    name: 'user', submodules: [
+      { name: 'all_users', permissions: ['view', 'edit', 'delete', 'global_view'] },
+      { name: 'create_user', permissions: ['add'] },
+      { name: "user_master", permissions: ['view', 'add', 'edit', 'delete'] }
+    ]
+  },
+  { name: 'location_master', permissions: ['view', 'add', 'edit', 'delete'] },
+  { name: 'blog', submodules: [{ name: 'master', permissions: ['view', 'add', 'edit', 'delete'] }, { name: 'all_blogs', permissions: ['view', 'add', 'edit', 'delete', 'global_view'] }] }
+]
