@@ -12,7 +12,7 @@ const countryService = {
         // 'Content-Type': 'application/json'
       }
 
-      const response = await axios.post(`${BASE_URL}/location/add-country`, requestBody, { headers })
+      const response = await axios.post(`${BASE_URL}/location/country`, requestBody, { headers })
       return response.data
     } catch (error) {
       console.error('Error adding country:', error)
@@ -46,7 +46,7 @@ const countryService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.put(`${BASE_URL}/location/update-country/${countryId}`, requestBody, { headers })
+      const response = await axios.put(`${BASE_URL}/location/country/${countryId}`, requestBody, { headers })
       return response.data
     } catch (error) {
       console.error('Error updating country:', error)
@@ -63,7 +63,7 @@ const countryService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.delete(`${BASE_URL}/location/delete-country/${countryId}`, { headers })
+      const response = await axios.delete(`${BASE_URL}/location/country/${countryId}`, { headers })
       return response.data
     } catch (error) {
       console.error('Error dalete country:', error)

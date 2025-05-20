@@ -12,7 +12,7 @@ const kycTypeService = {
         // 'Content-Type': 'application/json'
       }
 
-      const response = await axios.post(`${BASE_URL}/kyc-type/add-kyc`, requestBody, { headers })
+      const response = await axios.post(`${BASE_URL}/kyc-type/`, requestBody, { headers })
       return response.data
     } catch (error) {
       console.error('Error adding kyc type:', error)
@@ -29,7 +29,7 @@ const kycTypeService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.get(`${BASE_URL}/kyc-type/get-kyc`, { headers })
+      const response = await axios.get(`${BASE_URL}/kyc-type/`, { headers })
       return response.data
     } catch (error) {
       console.error('Error getting kyc type:', error)
@@ -63,7 +63,7 @@ const kycTypeService = {
         // 'Content-Type': 'application/json'
       }
 
-      const response = await axios.put(`${BASE_URL}/kyc-type/update-kyc/${kycId}`, requestBody, {
+      const response = await axios.put(`${BASE_URL}/kyc-type/${kycId}`, requestBody, {
         headers
       })
       return response.data
@@ -82,10 +82,10 @@ const kycTypeService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.delete(`${BASE_URL}/kyc-type/delete-kyc/${kycId}`, { headers })
+      const response = await axios.delete(`${BASE_URL}/kyc-type/${kycId}`, { headers })
       return response.data
     } catch (error) {
-      console.error('Error delete business nature:', error)
+      console.error('Error delete kyc type:', error)
       throw error
     }
   }

@@ -41,7 +41,7 @@ import {
 // Component Imports
 import AddCities from '@components/dialogs/add-cities'
 
-import TableFilters from '../TableFilters'
+// import TableFilters from '../TableFilters'
 import CustomAvatar from '@core/components/mui/Avatar'
 import CustomTextField from '@core/components/mui/TextField'
 import OptionMenu from '@core/components/option-menu'
@@ -56,6 +56,7 @@ import CityService from '@/services/location/city.service'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import OpenDialogOnElementClick from '@components/dialogs/OpenDialogOnElementClick'
+import AddCityInfo from '@components/dialogs/add-cities'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -115,6 +116,14 @@ const CitiesListTable = () => {
     setFilteredData(res.data)
   }
 
+  const handleEditCity = async (id) => {
+    const stateData = await CityService.getSingleCity(id)
+    setEditData(stateData.data)
+    setOpen(true)
+  }
+
+  const [open, setOpen] = useState(false)
+  const [editData, setEditData] = useState(null)
   const [rowSelection, setRowSelection] = useState({})
   const [data, setData] = useState([])
   const [filteredData, setFilteredData] = useState(data)
@@ -151,7 +160,7 @@ const CitiesListTable = () => {
         header: 'Image',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' />
+            <img src={`${process.env.NEXT_PUBLIC_URL}/${row.original.image}`} width={38} height={38} className='rounded bg-actionHover' />
           </div>
         )
       }),
@@ -181,10 +190,10 @@ const CitiesListTable = () => {
             {/* <Button color='success' href={getLocalizedUrl('/apps/listing/masters/location/areas', locale)}>
               Add Area
             </Button> */}
-            <IconButton onClick={() => handleView(row)}>
+            {/* <IconButton onClick={() => handleView(row)}>
               <i className='tabler-eye' />
-            </IconButton>
-            <IconButton onClick={() => handleEdit(row)}>
+            </IconButton> */}
+            <IconButton onClick={() => handleEditCity(row.original._id)}>
               <i className='tabler-edit' />
             </IconButton>
             <IconButton onClick={() => handleDelete(row.original._id)}>
@@ -338,6 +347,7 @@ const CitiesListTable = () => {
           }}
         />
       </Card>
+      <AddCityInfo open={open} setOpen={setOpen} data={editData} onSuccess={handleGet} />
     </>
   )
 }

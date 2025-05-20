@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import Tooltip from '@mui/material/Tooltip';
+import Tooltip from '@mui/material/Tooltip'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import {
@@ -47,13 +47,10 @@ import { useRouter } from 'next/navigation'
 import Category from '@/services/category/category.service'
 import SubCategory from '@/services/category/subCategory.service'
 
-
-//impoert service keyword
+//import service keyword
 import keyword from '@/services/keywords/createKeywordService'
 
 import { toast } from 'react-toastify'
-
-
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
@@ -82,8 +79,9 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const Managekeyword = ({ datas, onSuccess }) => {
+  console.log(datas, 'data')
 
-  const router = useRouter();
+  const router = useRouter()
 
   useEffect(() => {
     setData(datas || [])
@@ -95,7 +93,6 @@ const Managekeyword = ({ datas, onSuccess }) => {
     onSuccess()
     toast.success(result.message)
   }
-
 
   const [keywordId, setkeywordId] = useState()
 
@@ -117,6 +114,7 @@ const Managekeyword = ({ datas, onSuccess }) => {
   const [singleOpen, setSingleOpen] = useState(false)
   const [category, setCategory] = useState()
   const [subCategory, setSubCategory] = useState()
+  console.log(subCategory, 'subCategory')
   const [modalMode, setModalMode] = useState('view')
   const [selectedUser, setSelectedUser] = useState(null)
 
@@ -125,83 +123,88 @@ const Managekeyword = ({ datas, onSuccess }) => {
 
   const [EditModalMode, setEditModalMode] = useState('edit')
 
-  const [EditSelectedUser, setEditSelectedUser] = useState(null);
+  const [EditSelectedUser, setEditSelectedUser] = useState(null)
 
-// Initialize formData with empty values
-const [formData, setFormData] = useState({
-  category: '',
-  subcategory: '',
-  name: ''
-});
+  // Initialize formData with empty values
+  const [formData, setFormData] = useState({
+    category: '',
+    subcategory: '',
+    name: ''
+  })
+  console.log(formData, 'formData')
 
-// Update formData when EditSelectedUser changes
-useEffect(() => {
-  if (EditSelectedUser) {
-    setFormData({
-      category: EditSelectedUser?.category?._id ,
-      subcategory: EditSelectedUser?.subcategory?._id ,
-      name: EditSelectedUser?.name || ''
-    });
-  }
-}, [EditSelectedUser]);
+  // Update formData when EditSelectedUser changes
+  useEffect(() => {
+    if (EditSelectedUser) {
+      console.log('EditSelectedUser:', EditSelectedUser);
+      console.log('Subcategory ID:', EditSelectedUser?.subcategory?._id);
 
+      setFormData({
+        category: EditSelectedUser?.category?._id || '',
+        subcategory: EditSelectedUser?.subcategory?._id || '',
+        name: EditSelectedUser?.name || ''
+      });
+
+      // If category exists, load its subcategories
+      if (EditSelectedUser?.category?._id) {
+        getSubCategory(EditSelectedUser.category._id);
+      }
+    }
+  }, [EditSelectedUser]);
 
   const [errors, setErrors] = useState({
     category: '',
     subcategory: '',
     name: ''
-  });
+  })
   const getCategory = async () => {
     const result = await Category.getCategories()
     setCategory(result.data)
   }
 
-  const getSubCategory = async () => {
-    const result = await SubCategory.getSubCategories()
+  const getSubCategory = async (id) => {
+    console.log('id', id)
+    const result = await SubCategory.getByCategoryId(id)
+    console.log(result, 'result')
     setSubCategory(result.data)
   }
 
-
   useEffect(() => {
     getCategory()
-    getSubCategory()
+    // getSubCategory()
   }, [])
 
   const handleKeywordDelete = (keywordToDelete) => {
     setFormData(prev => ({
       ...prev,
       name: prev.name.filter(k => k !== keywordToDelete)
-    }));
-  };
-
+    }))
+  }
 
   const handleSave = async () => {
     const newErrors = {
       category: formData.category ? '' : 'Category is required',
       subcategory: formData.subcategory ? '' : 'Subcategory is required',
       name: formData.name.length > 0 ? '' : 'At least one keyword is required'
-    };
+    }
 
-    setErrors(newErrors);
+    setErrors(newErrors)
 
-    const hasError = Object.values(newErrors).some(error => error !== '');
-    if (hasError) return;
+    const hasError = Object.values(newErrors).some(error => error !== '')
+    if (hasError) return
     const keywordId = EditSelectedUser._id
-
 
     const result = await keyword.updateKeyword(keywordId, formData)
     onSuccess()
     toast.success(result.message)
     setEditModalOpen(false)
     setFormData("")
-  };
+  }
 
   const columns = useMemo(() => {
     const columnHelper = createColumnHelper()
 
-
     return [
-
       columnHelper.accessor('name', {
         header: 'Name',
         cell: ({ row }) => (
@@ -229,7 +232,7 @@ useEffect(() => {
       columnHelper.accessor('actions', {
         header: 'Actions',
         cell: ({ row }) => (
-          <div className='flex items-center gap-2' >
+          <div className='flex items-center gap-2'>
             <IconButton
               onClick={() => {
                 setModalMode('view')
@@ -238,7 +241,7 @@ useEffect(() => {
                 setSingleOpen(true)
               }}
             >
-              <Tooltip title="Show Hits" placement="top-end">
+              <Tooltip title='Show Hits' placement='top-end'>
                 <i className='tabler-hand-move text-orange-500 text-2xl cursor-pointer' />
               </Tooltip>
             </IconButton>
@@ -250,10 +253,9 @@ useEffect(() => {
                 setModalOpen(true)
               }}
             >
-              <Tooltip title="Add Money" placement="top-end">
+              <Tooltip title='Add Money' placement='top-end'>
                 <i className='tabler-currency-rupee text-green-500 text-2xl cursor-pointer' />
               </Tooltip>
-
             </IconButton>
             <IconButton
               onClick={() => {
@@ -262,16 +264,14 @@ useEffect(() => {
                 setEditModalOpen(true)
               }}
             >
-              <Tooltip title="Update" placement="top-end">
+              <Tooltip title='Update' placement='top-end'>
                 <i className='tabler-edit text-blue-600 text-2xl cursor-pointer' />
               </Tooltip>
-
             </IconButton>
             <IconButton onClick={() => handleDelete(row.original)}>
-              <Tooltip title="Delete" placement="top-end">
+              <Tooltip title='Delete' placement='top-end'>
                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
               </Tooltip>
-
             </IconButton>
           </div>
         ),
@@ -279,7 +279,6 @@ useEffect(() => {
       })
     ]
   }, [])
-
 
   const table = useReactTable({
     data,
@@ -300,12 +299,8 @@ useEffect(() => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-
-
-
   return (
     <Card className='shadow-none mt-0'>
-
       <div className='flex flex-wrap justify-between gap-4 pb-6 px-6'>
         <DebouncedInput
           value={globalFilter ?? ''}
@@ -399,44 +394,52 @@ useEffect(() => {
         <DialogTitle variant='h4' className='flex gap-2 flex-col  sm:pbs-16 sm:pbe-6 sm:pli-16'>
           <DialogContent>
             <Grid container spacing={6} className='flex flex-col'>
-              <Grid size={{ xs: 12 }} >
+              <Grid size={{ xs: 12 }}>
                 <CustomTextField
                   select
                   fullWidth
                   label='Category'
                   value={formData.category}
-                  onChange={e => setFormData({ ...formData, category: e.target.value })}
+                  onChange={e => {
+                    setFormData({ ...formData, category: e.target.value })
+                    getSubCategory(e.target.value)
+                  }}
                   error={!!errors.category}
                   helperText={errors.category}
                 >
-                  <MenuItem value='' disabled>Select Category</MenuItem>
+                  <MenuItem value='' disabled>
+                    Select Category
+                  </MenuItem>
                   {Array.isArray(category) &&
-                    category.map((item) => (
+                    category.map(item => (
                       <MenuItem key={item?._id} value={item?._id}>
                         {item?.name}
                       </MenuItem>
                     ))}
-
                 </CustomTextField>
               </Grid>
 
-              <Grid size={{ xs: 12 }} >
+              <Grid size={{ xs: 12 }}>
                 <CustomTextField
                   select
                   fullWidth
                   label='Sub Category'
-                  value={formData.subcategory}
+                  value={formData.subcategory || ''}
                   onChange={e => setFormData({ ...formData, subcategory: e.target.value })}
-                  error={!!errors.subCategory}
-                  helperText={errors.subCategory}
+                  error={!!errors.subcategory}
+                  helperText={errors.subcategory}
                 >
-                  <MenuItem value='' disabled>Select Sub Category</MenuItem>
-                  {
-                    Array.isArray(subCategory) && subCategory.map((item) => (
-                      <MenuItem key={item?._id} value={item?._id}>{item?.name}</MenuItem>
-                    ))
-                  }
+                  <MenuItem value='' disabled>
+                    Select Sub Category
+                  </MenuItem>
+                  {Array.isArray(subCategory) &&
+                    subCategory.map(item => (
+                      <MenuItem key={item?._id} value={item?._id}>
+                        {item?.name}
+                      </MenuItem>
+                    ))}
                 </CustomTextField>
+
               </Grid>
 
               <Grid size={{ xs: 12 }}>
@@ -448,35 +451,31 @@ useEffect(() => {
                     // This handles selection from dropdown or Enter key
                     setFormData(prev => ({
                       ...prev,
-                      name: newValue || '',
-                    }));
+                      name: newValue || ''
+                    }))
                   }}
                   onInputChange={(event, newInputValue) => {
                     // This updates as user types, without requiring Enter
                     setFormData(prev => ({
                       ...prev,
-                      name: newInputValue || '',
-                    }));
+                      name: newInputValue || ''
+                    }))
                   }}
-                  getOptionLabel={(option) => {
-                    return typeof option === 'string' ? option : '';
+                  getOptionLabel={option => {
+                    return typeof option === 'string' ? option : ''
                   }}
-                  renderInput={(params) => (
+                  renderInput={params => (
                     <CustomTextField
                       {...params}
                       fullWidth
-                      label="Keyword"
-                      placeholder="Add keyword"
+                      label='Keyword'
+                      placeholder='Add keyword'
                       error={!!errors.keywords}
                       helperText={errors.keywords}
                     />
                   )}
                 />
-
-
-
               </Grid>
-
             </Grid>
           </DialogContent>
 
@@ -492,4 +491,4 @@ useEffect(() => {
   )
 }
 
-export default Managekeyword;
+export default Managekeyword

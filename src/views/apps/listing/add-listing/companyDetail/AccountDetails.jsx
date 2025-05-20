@@ -25,8 +25,11 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
 
   const {
     companyFormData,
+    contactFormData,
     companyErrors,
+    contactErrors,
     handleCompanyChange,
+    handleContactChange,
     validateCompany,
     businessNature,
     legalStatus,
@@ -38,8 +41,10 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
   const handleSubmit = (e) => {
     e.preventDefault()
     const isValid = validateCompany()
+    console.log(companyFormData, contactFormData, "account");
+
     if (!isValid) return
-    nextHandle()
+    // nextHandle()
   }
 
   // Load subcategories when businessCategory changes
@@ -248,10 +253,10 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 fullWidth
                 label='Home Landline'
                 placeholder='Enter Home Landline '
-                value={companyFormData.homeLandline}
-                onChange={handleCompanyChange('homeLandline')}
-                error={!!companyErrors.homeLandline}
-                helperText={companyErrors.homeLandline}
+                value={contactFormData.homeLandline}
+                onChange={handleContactChange('homeLandline')}
+                error={!!contactErrors.homeLandline}
+                helperText={contactErrors.homeLandline}
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 4 }}>
@@ -259,10 +264,10 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 fullWidth
                 label='Office Landline'
                 placeholder='Enter Office Landline '
-                value={companyFormData.officeLandline}
-                onChange={handleCompanyChange('officeLandline')}
-                error={!!companyErrors.officeLandline}
-                helperText={companyErrors.officeLandline}
+                value={contactFormData.officeLandline}
+                onChange={handleContactChange('officeLandline')}
+                error={!!contactErrors.officeLandline}
+                helperText={contactErrors.officeLandline}
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 4 }}>
@@ -270,10 +275,10 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 fullWidth
                 label='Toll Free Number'
                 placeholder='Enter Toll Free Number '
-                value={companyFormData.tollFreeNumber}
-                onChange={handleCompanyChange('tollFreeNumber')}
-                error={!!companyErrors.tollFreeNumber}
-                helperText={companyErrors.tollFreeNumber}
+                value={contactFormData.tollFreeNumber}
+                onChange={handleContactChange('tollFreeNumber')}
+                error={!!contactErrors.tollFreeNumber}
+                helperText={contactErrors.tollFreeNumber}
               />
             </Grid>
             <Grid size={{ xs: 12 }}>
@@ -282,10 +287,10 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 placeholder='Enter Email'
                 name='email'
                 type='email'
-                value={companyFormData.email}
-                onChange={handleCompanyChange('email')}
-                error={!!companyErrors.email}
-                helperText={companyErrors.email}
+                value={contactFormData.email}
+                onChange={handleContactChange('email')}
+                error={!!contactErrors.email}
+                helperText={contactErrors.email}
               />
             </Grid>
             <Grid size={{ xs: 12 }}>
@@ -294,10 +299,10 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 placeholder='Enter Number 1'
                 name='phoneNo'
                 type='mobile'
-                value={companyFormData.phoneNo}
-                onChange={handleCompanyChange('phoneNo')}
-                error={!!companyErrors.phoneNo}
-                helperText={companyErrors.phoneNo}
+                value={contactFormData.phoneNo}
+                onChange={handleContactChange('phoneNo')}
+                error={!!contactErrors.phoneNo}
+                helperText={contactErrors.phoneNo}
               />
             </Grid>
             <Grid size={{ xs: 12 }}>
@@ -306,10 +311,10 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 placeholder='Enter Number 2'
                 name='alternateNo'
                 type='mobile'
-                value={companyFormData.alternateNo}
-                onChange={handleCompanyChange('alternateNo')}
-                error={!!companyErrors.alternateNo}
-                helperText={companyErrors.alternateNo}
+                value={contactFormData.alternateNo}
+                onChange={handleContactChange('alternateNo')}
+                error={!!contactErrors.alternateNo}
+                helperText={contactErrors.alternateNo}
               />
             </Grid>
           </Grid>

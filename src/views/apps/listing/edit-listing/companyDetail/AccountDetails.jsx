@@ -25,21 +25,6 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { TextField } from '@mui/material'
 
 const FormLayoutsSeparator = () => {
-  // States
-  const [formData, setFormData] = useState({
-    username: '',
-    email: '',
-    password: '',
-    isPasswordShown: false,
-    confirmPassword: '',
-    isConfirmPasswordShown: false,
-    firstName: '',
-    lastName: '',
-    country: '',
-    language: [],
-    date: null,
-    phoneNumber: ''
-  })
 
   const [email, setEmail] = useState('')
   const [mobile1, setMobile1] = useState('')

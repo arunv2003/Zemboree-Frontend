@@ -2,9 +2,6 @@
 
 // React Imports
 import { useEffect, useMemo, useState } from 'react'
-
-// Next Imports
-import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { toast } from 'react-toastify'
 
@@ -35,21 +32,18 @@ import {
 } from '@tanstack/react-table'
 
 // Component Imports
-import TableFilters from './TableFilters'
+// import TableFilters from './TableFilters'
 import CustomAvatar from '@core/components/mui/Avatar'
 import CustomTextField from '@core/components/mui/TextField'
 import OptionMenu from '@core/components/option-menu'
 import TablePaginationComponent from '@components/TablePaginationComponent'
-
-// Util Imports
-import { getLocalizedUrl } from '@/utils/i18n'
-
 import countryService from '@/services/location/country.services'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import AddCountry from '@/components/dialogs/add-country/add'
 import OpenDialogOnElementClick from '@components/dialogs/OpenDialogOnElementClick'
+import AddCountryInfo from '@/components/dialogs/add-country/add'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -59,8 +53,6 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
   addMeta({
     itemRank
   })
-
-  // Return if the item should be filtered in/out
   return itemRank.passed
 }
 
@@ -78,7 +70,6 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
     }, debounce)
 
     return () => clearTimeout(timeout)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value])
 
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
@@ -92,8 +83,15 @@ const productStatusObj = {
 const columnHelper = createColumnHelper()
 
 const CountryListTable = () => {
+
+  const [open, setOpen] = useState(false)
+  const [editData, setEditData] = useState(null)
+  const [rowSelection, setRowSelection] = useState({})
+  const [data, setData] = useState([])
+  const [filteredData, setFilteredData] = useState(data)
+  const [globalFilter, setGlobalFilter] = useState('')
+
   const handleDelete = async id => {
-    console.log(id, 'row')
     const data = await countryService.deleteCountry(id)
     toast.success('Country Deleted Successfully')
     handleGet()
@@ -109,13 +107,13 @@ const CountryListTable = () => {
     setFilteredData(res.data)
   }
 
-  const [rowSelection, setRowSelection] = useState({})
-  const [data, setData] = useState([])
-  const [filteredData, setFilteredData] = useState(data)
-  const [globalFilter, setGlobalFilter] = useState('')
+  const handleEditCountry = data => {
+    setEditData(data)
+    setOpen(true)
+  }
 
   const { lang: locale } = useParams()
-  console.log(data, 'data')
+
   const columns = useMemo(
     () => [
       columnHelper.accessor('image', {
@@ -171,10 +169,10 @@ const CountryListTable = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <IconButton onClick={() => handleView(row)}>
+            {/* <IconButton onClick={() => handleView(row)}>
               <i className='tabler-eye' />
-            </IconButton>
-            <IconButton onClick={() => handleEdit(row)}>
+            </IconButton> */}
+            <IconButton onClick={() => handleEditCountry(row.original)}>
               <i className='tabler-edit' />
             </IconButton>
             <IconButton onClick={() => handleDelete(row.original._id)}>
@@ -241,7 +239,7 @@ const CountryListTable = () => {
               select
               value={table.getState().pagination.pageSize}
               onChange={e => table.setPageSize(Number(e.target.value))}
-              className='flex-auto is-[70px] max-sm:is-full'
+              className='flex-auto max-sm:is-full sm:is-[70px]'
             >
               <MenuItem value='10'>10</MenuItem>
               <MenuItem value='25'>25</MenuItem>
@@ -328,6 +326,7 @@ const CountryListTable = () => {
           }}
         />
       </Card>
+      <AddCountryInfo open={open} setOpen={setOpen} data={editData} onSuccess={handleGet} />
     </>
   )
 }

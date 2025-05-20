@@ -41,6 +41,7 @@ import tableStyles from '@core/styles/table.module.css'
 import { Box, Grid } from '@mui/material'
 import { useEmployeeFormContext } from '@/contexts/EmployeeFormContext'
 import { is } from 'valibot'
+import ImageService from '@/services/imageService'
 
 // Vars
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -51,7 +52,7 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
 
 const columnHelper = createColumnHelper()
 
-const DocumentTypeForm = ({ nextHandle , handleCancel }) => {
+const DocumentTypeForm = ({ nextHandle, handleCancel }) => {
   const {
     documentFormData,
     documentErrors,
@@ -88,9 +89,21 @@ const DocumentTypeForm = ({ nextHandle , handleCancel }) => {
       }),
       columnHelper.accessor('fileURL', {
         header: 'File URL',
-        cell: ({ row }) => (
-          <Typography color="text.primary">{row.original.fileURL}</Typography>
-        )
+        cell: ({ row }) => {
+          //check if the extenion of the image is jpg, jpeg, png, or gif then show the image else show the file name
+          const fileExtension = row.original.fileURL.split('.').pop().toLowerCase();
+          const isImage = ['jpg', 'jpeg', 'png', 'gif'].includes(fileExtension);
+          return isImage ? (
+            <img
+              className='h-20'
+              src={row.original.fileURL}
+              alt='uploaded document'
+            />
+          ) : (
+
+            <Typography color="text.primary">{fileExtension === 'pdf' ? "PDF File" : "Unknown File Type"}</Typography>
+          );
+        }
       }),
       columnHelper.accessor('action', {
         header: 'Actions',
@@ -197,6 +210,24 @@ const DocumentTypeForm = ({ nextHandle , handleCancel }) => {
     nextHandle()
   }
 
+  //image loader
+  const [imageUploadLoading, setImageUploadLoading] = useState(false)
+
+  const handleImageUpload = async (e) => {
+    setImageUploadLoading(true)
+    const file = e.target.files[0]
+    const formData = new FormData()
+    formData.append('image', file)
+    try {
+      const response = await ImageService.uploadImage(formData)
+      handleDocumentChange('fileURL', response.data.url)
+    } catch (error) {
+      console.error('Error uploading file:', error)
+    } finally {
+      setImageUploadLoading(false)
+    }
+  }
+
   return (
     <Grid container spacing={4} component="form" onSubmit={handleSubmit} noValidate>
       <Grid item xs={12} >
@@ -229,7 +260,7 @@ const DocumentTypeForm = ({ nextHandle , handleCancel }) => {
               type="file"
               inputRef={fileInputRef}
               // value={documentFormData.fileURL}
-              onChange={e => handleDocumentChange('fileURL', e.target.value)}
+              onChange={e => handleImageUpload(e)}
               error={!!documentErrors.fileURL}
               helperText={documentErrors.fileURL}
             />
@@ -238,6 +269,7 @@ const DocumentTypeForm = ({ nextHandle , handleCancel }) => {
               <Button
                 variant="contained"
                 onClick={handleAddOrUpdate}
+                disabled={imageUploadLoading}
               >
                 {editIndex !== null ? 'Update' : 'Add'}
               </Button>

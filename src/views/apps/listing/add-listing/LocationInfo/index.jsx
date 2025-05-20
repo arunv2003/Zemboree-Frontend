@@ -30,14 +30,14 @@ const LocationInfo = ({ nextHandle }) => {
     e.preventDefault()
     const isVAlid = validateLocation()
     if (!isVAlid) return
-    console.log('url Data:', locationFormData)
-    nextHandle()
+    console.log('location:', locationFormData)
+    // nextHandle()
   }
 
   return (
     <Card>
       <CardHeader title='Location Information' />
-      <CardContent>
+      <CardContent component="form" onSubmit={handleSubmit}>
         <Grid container spacing={6}>
           <Grid size={{ xs: 12, sm: 6, md: 4 }}>
             <CustomTextField
@@ -153,6 +153,7 @@ const LocationInfo = ({ nextHandle }) => {
           </Grid>
           <Grid item xs={12}>
             <div className='flex items-center gap-4'>
+              {/* <Button variant='contained' color='primary' onClick={handleSubmit}> */}
               <Button variant='contained' color='primary' onClick={handleSubmit}>
                 Next
               </Button>

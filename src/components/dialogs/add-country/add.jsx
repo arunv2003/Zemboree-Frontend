@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useEffect, useRef } from 'react'
 
 // MUI Imports
 import Grid from '@mui/material/Grid2'
@@ -36,6 +36,14 @@ const AddCountryInfo = ({ open, setOpen, data, onSuccess }) => {
   const [file, setFile] = useState(null)
   const fileInputRef = useRef(null)
 
+  useEffect(() => {
+    if (data) {
+      setUserData({ countryCode: data.countryCode || '', name: data.name || '', image: data.image || '', status: data.status || 'INACTIVE' })
+    } else {
+      setUserData({ countryCode: '', name: '', image: '', status: 'INACTIVE' })
+    }
+  }, [data])
+
   const handleClose = () => {
     setOpen(false)
     setUserData(initialData)
@@ -60,6 +68,7 @@ const AddCountryInfo = ({ open, setOpen, data, onSuccess }) => {
     if (fileInputRef.current) fileInputRef.current.value = null
   }
 
+
   const handleSubmit = async e => {
     e.preventDefault()
 
@@ -72,20 +81,34 @@ const AddCountryInfo = ({ open, setOpen, data, onSuccess }) => {
     formData.append('countryCode', userData.countryCode)
     formData.append('name', userData.name)
     formData.append('status', userData.status.toUpperCase())
+
     if (file) {
       formData.append('image', file)
+    } else if (userData.image && data?._id) {
+      formData.append('image', userData.image) // Send existing image path
     }
 
     try {
-      const response = await countryService.addCountry(formData)
-      toast.success('Country added successfully!')
-      if (onSuccess) onSuccess()
-      handleClose()
+      let res
+      if (data?._id) {
+        res = await countryService.updateCountry(data._id, formData)
+      } else {
+        res = await countryService.addCountry(formData)
+      }
+
+      if (res) {
+        toast.success(`Country ${data ? 'updated' : 'created'} successfully.`)
+        onSuccess?.()
+        handleClose()
+      } else {
+        throw new Error('Unexpected response')
+      }
     } catch (err) {
       console.error(err)
-      toast.error('Failed to add country.')
+      toast.error(err.response?.data?.message || 'Failed to add country.')
     }
   }
+
 
   return (
     <Dialog
@@ -145,23 +168,22 @@ const AddCountryInfo = ({ open, setOpen, data, onSuccess }) => {
               <div className='flex items-end gap-4'>
                 <CustomTextField
                   label='Country Image*'
-                  type={file}
+                  type='text'
                   placeholder='No file chosen'
                   value={fileName}
                   className='flex-auto'
-                  slotProps={{
-                    input: {
-                      readOnly: true,
-                      endAdornment: fileName && (
-                        <InputAdornment position='end'>
-                          <IconButton size='small' edge='end' onClick={handleRemoveFile}>
-                            <i className='tabler-x' />
-                          </IconButton>
-                        </InputAdornment>
-                      )
-                    }
+                  InputProps={{
+                    readOnly: true,
+                    endAdornment: fileName && (
+                      <InputAdornment position='end'>
+                        <IconButton size='small' edge='end' onClick={handleRemoveFile}>
+                          <i className='tabler-x' />
+                        </IconButton>
+                      </InputAdornment>
+                    )
                   }}
                 />
+
                 <Button component='label' variant='tonal'>
                   Choose
                   <input hidden type='file' onChange={handleFileUpload} ref={fileInputRef} />
