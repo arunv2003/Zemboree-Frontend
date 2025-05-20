@@ -192,7 +192,7 @@ function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
                     <div className='font-medium'>{item.BusinessName}</div>
                   </TableCell>
                   <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                    <div className='font-medium'>{item.category}</div>
+                    <div className='font-medium'>{item.vouchertype?.vouchertype}</div>
                   </TableCell>
                   <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
                     <div className='font-medium'>{expiryDateFun(item.createdAt)}</div>

@@ -30,7 +30,7 @@ const manageBusinessService = {
                 // 'Content-Type': 'application/json'
             }
 
-            const response = await axios.get(`${BASE_URL}/business/get-business/`, { headers })
+            const response = await axios.get(`${BASE_URL}/business/`, { headers })
             console.log(response.data, 'response service')
             return response.data
         } catch (error) {

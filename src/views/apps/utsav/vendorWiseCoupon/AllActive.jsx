@@ -165,25 +165,25 @@ function AllActive({ statusStyles }) {
                         {paginatedData.map((item, index) => (
                             <TableRow key={index} className='border-b'>
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                    <div className='font-medium'>{item.couponId}</div>
+                                    <div className='font-medium'>{item?.couponId}</div>
                                 </TableCell>
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                    <div className='font-medium'>{item.title}</div>
+                                    <div className='font-medium'>{item?.title}</div>
                                 </TableCell>
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                    <div className='font-medium'>{item.BusinessName}</div>
+                                    <div className='font-medium'>{item?.BusinessName}</div>
                                 </TableCell>
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                    <div className='font-medium'>{item.category}</div>
+                                    <div className='font-medium'>{item.category?.categoryname}</div>
                                 </TableCell>
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                    <div className='font-medium'>{expiryDateFun(item.createdAt)}</div>
+                                    <div className='font-medium'>{expiryDateFun(item?.createdAt)}</div>
                                 </TableCell>
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
                                     <div className='font-medium'>{expiryDateFun(item.expiryDate)}</div>
                                 </TableCell>
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                    <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
+                                    <Chip label={item.status} color={statusStyles[item?.status]} variant='tonal' />
                                 </TableCell>
                                 <TableCell className='px-4 py-2 flex items-center gap-3'>
                                     <Link href={`/apps/utsav/managecoupon/showcoupon/${item._id}`} passHref>

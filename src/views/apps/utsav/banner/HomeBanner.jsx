@@ -1,8 +1,9 @@
 import React from 'react'
+import HomeMain from './HomeBanner/HomeMain'
 
 function HomeBanner() {
   return (
-    <div>HomeBanner</div>
+    < HomeMain />
   )
 }
 

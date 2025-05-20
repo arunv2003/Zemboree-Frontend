@@ -165,10 +165,10 @@ function Showcoupon() {
                         <span className='font-bold mx-2'>Title:</span> {showcoupon.title}
                       </p>
                       <p className='m-2'>
-                        <span className='font-bold mx-2'>Utsav Category:</span> {showcoupon.category}
+                        <span className='font-bold mx-2'>Utsav Category:</span> {showcoupon.category?.categoryname}
                       </p>
                       <p className='m-2'>
-                        <span className='font-bold mx-2'>Voucher Type:</span> {showcoupon.vouchertype}
+                        <span className='font-bold mx-2'>Voucher Type:</span> {showcoupon.vouchertype?.vouchertype}
                       </p>
                       <p className='m-2'>
                         <span className='font-bold mx-2'>Description:</span> {showcoupon.description}

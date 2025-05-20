@@ -328,49 +328,50 @@ const AddcouponModal = () => {
 
             </div>
 
-            <div className='m-2 mr-4'>
-              <CustomTextField
-                className='m-2 w-96'
-                select
-                name='vouchertype'
-                label='Voucher Type'
-                id='controlled-select'
-                // onChange={onAddcoupon}
-                value={addcoupondata.vouchertype}
-                onChange={e => setaddcoupondata({ ...addcoupondata, vouchertype: e.target.value })}
-                error={!!formErrors.vouchertype}
-                helperText={formErrors.vouchertype}
-
-              // value={addcoupondata.vouchertype || ''}
-              >
-                {[...new Map(voucherTypes.map(item => [item.vouchertype, item])).values()].map(type => (
-                  <MenuItem key={type._id} value={type.vouchertype}>
+            {/* Fix for voucher type */}
+            <CustomTextField
+              className='mx-4 w-96'
+              select
+              name='vouchertype'
+              label='Voucher Type'
+              id='controlled-select'
+              value={addcoupondata.vouchertype?._id || addcoupondata.vouchertype || ''}
+              onChange={e => setaddcoupondata({ ...addcoupondata, vouchertype: e.target.value })}
+              error={!!formErrors.vouchertype}
+              helperText={formErrors.vouchertype}
+            >
+              {[...new Map(voucherTypes.map(item => [item.vouchertype, item])).values()]
+                .filter(type => type.status === 'ACTIVE')
+                .map(type => (
+                  <MenuItem key={type._id} value={type._id}>
                     {type.vouchertype}
                   </MenuItem>
                 ))}
-              </CustomTextField>
-            </div>
+            </CustomTextField>
 
-            {/* utsav category */}
+            {/* Fix for category */}
             <div className='m-2 mr-4'>
               <CustomTextField
                 className='m-2 w-96'
                 select
                 name='category'
-                label='Utsav Category'
+                label='Coupon Category'
                 id='controlled-select'
-                value={addcoupondata.category}
+                value={addcoupondata.category?._id || addcoupondata.category || ''}
                 onChange={e => setaddcoupondata({ ...addcoupondata, category: e.target.value })}
                 error={!!formErrors.category}
                 helperText={formErrors.category}
               >
-                {[...new Map(categoryTypes.map(item => [item.categoryname, item])).values()].map(type => (
-                  <MenuItem key={type._id} value={type.categoryname}>
-                    {type.categoryname}
-                  </MenuItem>
-                ))}
+                {[...new Map(categoryTypes.map(item => [item.categoryname, item])).values()]
+                  .filter(type => type.status === 'ACTIVE')
+                  .map(type => (
+                    <MenuItem key={type._id} value={type._id}>
+                      {type.categoryname}
+                    </MenuItem>
+                  ))}
               </CustomTextField>
             </div>
+
 
             <div className='flex flex-col m-2'>
               <div className='m-2'>

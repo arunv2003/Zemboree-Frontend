@@ -1,8 +1,9 @@
 'use client'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import PromotionalTable from './PromotionalTable'
 import AddModal from './AddModal'
 import EditModal from './EditModal'
+import BannerRoute from '@/services/utsav/banner/bannerServices'
 
 function Promotional() {
 
@@ -15,15 +16,27 @@ function Promotional() {
     const handleEditOpen = () => setEditOpen(true)
     const handleEditClose = () => setEditOpen(false)
 
+    // 
+    const [PromotionalData, setPromotionalData] = useState([]);
+    const getdata = async () => {
+        const response = await BannerRoute.getBanner();
+        console.log(response.data);
+        setPromotionalData(response.data);
+    }
+
+    useEffect(() => {
+        getdata();
+    }, []);
+
 
     return (
         <div>
             <h3>Promotional Banners</h3>
 
-            <EditModal Editopen={Editopen} handleEditClose={handleEditClose} handleEditOpen={handleClickOpen} />
+            <EditModal Editopen={Editopen} handleEditClose={handleEditClose} handleEditOpen={handleClickOpen}  />
             {/*  */}
-            <AddModal open={open} handleClickOpen={handleClickOpen} handleClose={handleClose} />
-            <PromotionalTable handleClickOpen={handleClickOpen} handleEditOpen={handleEditOpen} />
+            <AddModal getdata={getdata} open={open} handleClickOpen={handleClickOpen} handleClose={handleClose} />
+            <PromotionalTable PromotionalData={PromotionalData} handleClickOpen={handleClickOpen} getdata={getdata} handleEditOpen={handleEditOpen} />
         </div>
     )
 }

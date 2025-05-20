@@ -9,7 +9,7 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import DialogCloseButton from '@components/dialogs/DialogCloseButton'
 import CustomTextField from '@/@core/components/mui/TextField'
-import { IconButton, InputAdornment, MenuItem } from '@mui/material'
+import { Autocomplete, Avatar, createFilterOptions, IconButton, InputAdornment, MenuItem } from '@mui/material'
 import Grid from '@mui/material/Grid2'
 
 // Map Imports
@@ -24,13 +24,16 @@ import countryService from '@/services/location/country.services'
 import stateService from '@/services/location/state.services'
 import CityService from '@/services/location/city.service'
 import areaService from '@/services/location/area.services'
-import { searchForIcon } from '@iconify/utils'
+import BannerRoute from '@/services/utsav/banner/bannerServices'
+import { toast } from 'react-toastify'
+import manageBusinessService from '@/services/business/manageBusiness.service'
 
-function EditModal({ Editopen, handleEditClose }) {
+function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getdata }) {
+    // Initialize EditData with empty state
     const [EditData, setEditData] = useState({
+        BusinessId: '',
         category: '',
         validity: '',
-        link: '',
         country: '',
         state: '',
         city: '',
@@ -40,9 +43,9 @@ function EditModal({ Editopen, handleEditClose }) {
         longitude: null
     })
 
-
-
-
+    const [inputValue, setInputValue] = useState('');
+    const [BusinessData, setBusinessData] = useState([]);
+    const [formErrors, setFormErrors] = useState({});
     const [categoryTypes, setcategoryTypes] = useState([])
     const [country, setCountry] = useState([])
     const [state, setState] = useState([])
@@ -51,48 +54,206 @@ function EditModal({ Editopen, handleEditClose }) {
     const [selectedPosition, setSelectedPosition] = useState(null)
     const [searchQuery, setSearchQuery] = useState('')
     const [isSearching, setIsSearching] = useState(false)
+    const [image, setImage] = useState({
+        webBanner: null,
+        mobBanner: null,
+    });
+    const [initialBanners, setInitialBanners] = useState({
+        webBanner: '',
+        mobBanner: ''
+    });
+    const [dataLoaded, setDataLoaded] = useState(false);
+    const [SearchData, setSearchData] = useState([]);
+    const [searchValue, setSearchValue] = useState('');
 
-    // Fetch category data
+    // Reset form when modal is closed
+    useEffect(() => {
+        if (!Editopen) {
+            // Reset all the form state
+            setEditData({
+                BusinessId: '',
+                category: '',
+                validity: '',
+                country: '',
+                state: '',
+                city: '',
+                area: '',
+                status: 'ACTIVE',
+                latitude: null,
+                longitude: null
+            });
+            setSelectedPosition(null);
+            setImage({
+                webBanner: null,
+                mobBanner: null,
+            });
+            setInitialBanners({
+                webBanner: '',
+                mobBanner: ''
+            });
+            setFormErrors({});
+            setDataLoaded(false);
+        }
+    }, [Editopen]);
+
+    // Validation function
+    const validateFields = (data) => {
+        let errors = {};
+
+        if (!data.category) errors.category = 'Category is required';
+        if (!data.validity) errors.validity = 'Validity in Days is required';
+        if (!data.latitude) errors.latitude = 'Please select a location on the map';
+        if (!data.longitude) errors.longitude = 'Please select a location on the map';
+        if (!data.country) errors.country = 'Country is required';
+        if (!data.state) errors.state = 'State is required';
+        if (!data.city) errors.city = 'City is required';
+        if (!data.area) errors.area = 'Area is required';
+        if (!data.status) errors.status = 'Status is required';
+
+        return errors;
+    };
+
+    // Load categories and countries on component mount
     useEffect(() => {
         const getcategorydata = async () => {
             const response = await categoryRoute.getcategory()
             setcategoryTypes(response.data)
         }
+
+        const loadCountries = async () => {
+            const result = await countryService.getCountries()
+            setCountry(result.data)
+        }
+
         getcategorydata()
-        countrys()
+        loadCountries()
     }, [])
 
-    // Fetch countries
-    const countrys = async () => {
-        const result = await countryService.getCountries()
-        setCountry(result.data)
-    }
+    // Fetch data when selectedId changes and modal is open
+    useEffect(() => {
+        const fetchData = async () => {
+            if (selectedId && Editopen) {
+                try {
+                    // Reset form data first
+                    setDataLoaded(false);
+
+                    const response = await BannerRoute.getdatabyid(selectedId);
+                    const data = response.data;
+
+                    // Set initial banners
+                    setInitialBanners({
+                        webBanner: data.webBanner || '',
+                        mobBanner: data.mobBanner || ''
+                    });
+
+                    // Set map position if coordinates exist
+                    if (data.latitude && data.longitude) {
+                        setSelectedPosition({
+                            lat: parseFloat(data.latitude),
+                            lng: parseFloat(data.longitude)
+                        });
+                    }
+
+                    // Load location data sequentially
+                    // First load country data (already loaded in the other useEffect)
+
+                    // Now load states based on country
+                    let stateData = [];
+                    if (data.country?._id) {
+                        stateData = await stateService.getStateById(data.country._id);
+                        setState(stateData.data);
+                    }
+
+                    // Load cities based on state
+                    let cityData = [];
+                    if (data.state?._id) {
+                        cityData = await CityService.getCityById(data.state._id);
+                        setcityes(cityData.data);
+                    }
+
+                    // Load areas based on city
+                    let areaData = [];
+                    if (data.city?._id) {
+                        areaData = await areaService.getAreaById(data.city._id);
+                        setAllArea(areaData.data);
+                    }
+
+                    // Now set all the form data at once after all the dependent data is loaded
+                    setEditData({
+                        BusinessId: data.BusinessId || '',
+                        category: data.category || '',
+                        validity: data.validity || '',
+                        country: data.country?._id || '',
+                        state: data.state?._id || '',
+                        city: data.city?._id || '',
+                        area: data.area?._id || '',
+                        status: data.status || 'ACTIVE',
+                        latitude: data.latitude || null,
+                        longitude: data.longitude || null,
+                        link: data.link || ''
+                    });
+
+                    setDataLoaded(true);
+                } catch (error) {
+                    console.error("Error fetching data:", error);
+                    toast.error("Failed to fetch banner data");
+                }
+            }
+        };
+
+        fetchData();
+    }, [selectedId, Editopen]);
 
     // Fetch states based on country
     const states = async (CountryId) => {
-        const result = await stateService.getStateById(CountryId)
-        setState(result.data)
-        setEditData(prev => ({ ...prev, state: '', city: '', area: '' }))
+        if (!CountryId) return;
+
+        try {
+            const result = await stateService.getStateById(CountryId)
+            setState(result.data)
+            setEditData(prev => ({ ...prev, state: '', city: '', area: '' }))
+            setFormErrors(prev => ({ ...prev, state: '', city: '', area: '' }))
+        } catch (error) {
+            console.error("Error fetching states:", error);
+        }
     }
 
     // Fetch cities based on state
     const citys = async (stateId) => {
-        const result = await CityService.getCityById(stateId)
-        setcityes(result.data)
-        setEditData(prev => ({ ...prev, city: '', area: '' }))
+        if (!stateId) return;
+
+        try {
+            const result = await CityService.getCityById(stateId)
+            setcityes(result.data)
+            setEditData(prev => ({ ...prev, city: '', area: '' }))
+            setFormErrors(prev => ({ ...prev, city: '', area: '' }))
+        } catch (error) {
+            console.error("Error fetching cities:", error);
+        }
     }
 
     // Fetch areas based on city
     const area = async (cityId) => {
-        const result = await areaService.getAreaById(cityId)
-        setAllArea(result.data)
-        setEditData(prev => ({ ...prev, area: '' }))
+        if (!cityId) return;
+
+        try {
+            const result = await areaService.getAreaById(cityId)
+            setAllArea(result.data)
+            setEditData(prev => ({ ...prev, area: '' }))
+            setFormErrors(prev => ({ ...prev, area: '' }))
+        } catch (error) {
+            console.error("Error fetching areas:", error);
+        }
     }
 
     // Handle form field changes
     const handleChange = (e) => {
         const { name, value } = e.target
         setEditData(prev => ({ ...prev, [name]: value }))
+        // Clear error when user starts typing
+        if (formErrors[name]) {
+            setFormErrors(prev => ({ ...prev, [name]: '' }))
+        }
     }
 
     // Handle map position selection
@@ -103,12 +264,17 @@ function EditModal({ Editopen, handleEditClose }) {
             latitude: lat,
             longitude: lng
         }))
+        // Clear latitude/longitude errors when user selects a location
+        setFormErrors(prev => ({
+            ...prev,
+            latitude: '',
+            longitude: ''
+        }))
     }
 
     // Handle location search
     const handleSearchChange = (e) => {
         setSearchQuery(e.target.value)
-        console.log(searchQuery, "hiii")
     }
 
     // Geocode search query to get coordinates
@@ -117,7 +283,6 @@ function EditModal({ Editopen, handleEditClose }) {
 
         try {
             setIsSearching(true)
-            // Using Nominatim OpenStreetMap API for geocoding
             const response = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(searchQuery)}&format=json&limit=1`)
             const data = await response.json()
 
@@ -126,78 +291,119 @@ function EditModal({ Editopen, handleEditClose }) {
                 const latitude = parseFloat(lat)
                 const longitude = parseFloat(lon)
 
-                // Update the map position and form data
                 setSelectedPosition({ lat: latitude, lng: longitude })
                 setEditData(prev => ({
                     ...prev,
                     latitude,
                     longitude
                 }))
+                // Clear latitude/longitude errors when location is found
+                setFormErrors(prev => ({
+                    ...prev,
+                    latitude: '',
+                    longitude: ''
+                }))
             } else {
-                alert('Location not found. Please try a different search term.')
+                setFormErrors(prev => ({
+                    ...prev,
+                    latitude: 'Location not found',
+                    longitude: 'Location not found'
+                }))
             }
         } catch (error) {
             console.error('Error searching for location:', error)
-            alert('Error searching for location. Please try again.')
+            setFormErrors(prev => ({
+                ...prev,
+                latitude: 'Error searching location',
+                longitude: 'Error searching location'
+            }))
         } finally {
             setIsSearching(false)
         }
     }
 
-    // Handle form submission
-    const handleSubmit = () => {
-
-        const { category, validity, latitude, longitude, country, state, status, city, area, link } = EditData
-        const formData = new FormData();
-        formData.append("category", category);
-        formData.append("validity", validity);
-        formData.append("latitude", latitude);
-        formData.append("longitude", longitude);
-        formData.append("country", country);
-        formData.append("state", state);
-        formData.append("city", city);
-        formData.append("area", area);
-        formData.append("status", status);
-        formData.append("link", link);
-        if (image) {
-
-            formData.append("webBanner", image.webBanner);
-            formData.append("mobBanner", image.mobBanner);
-        }
-
-        // console.log(formData, "heyyy")
-        for (let [key, value] of formData.entries()) {
-            console.log(`${key}: ${value}`);
-        }
-
-
-
-        // console.log('Form submitted:', EditData)
-        // Add your submission logic here
-        handleEditClose()
-    }
-
-    const [image, setImage] = useState({
-        webBanner: null,
-        mobBanner: null,
-    });
-
+    // Image upload handler
     const onchangeimage = (e) => {
         const { name, files } = e.target;
 
         if (files && files.length > 0) {
             const file = files[0];
-            console.log(`Selected ${name}:`, file); // ✅ Debug
-
             setImage(prev => ({
                 ...prev,
-                [name]: file,  // ✅ Save the File object
+                [name]: file,
             }));
         }
-        // console.log(image, "file")
     };
 
+    // Handle form submission
+    const handleSubmit = async () => {
+        const errors = validateFields(EditData);
+        if (Object.keys(errors).length > 0) {
+            setFormErrors(errors);
+            return;
+        }
 
+        const formData = new FormData();
+        formData.append("category", EditData.category);
+        formData.append("validity", EditData.validity);
+        formData.append("latitude", EditData.latitude);
+        formData.append("longitude", EditData.longitude);
+        formData.append("country", EditData.country);
+        formData.append("state", EditData.state);
+        formData.append("city", EditData.city);
+        formData.append("area", EditData.area);
+        formData.append("status", EditData.status);
+
+        if (EditData.BusinessId) {
+            formData.append("BusinessId", EditData.BusinessId);
+        }
+
+        // Only append images if they were actually changed
+        if (image.webBanner) {
+            formData.append("webBanner", image.webBanner);
+        }
+        if (image.mobBanner) {
+            formData.append("mobBanner", image.mobBanner);
+        }
+
+        try {
+            const response = await BannerRoute.putData(selectedId, formData);
+            toast.success("Banner Updated Successfully");
+            handleEditClose();
+            await getdata();
+            setFormErrors({});
+        } catch (error) {
+            console.error("Error updating banner:", error);
+            toast.error("Failed to update banner");
+        }
+    }
+
+    const onSearch = (e) => {
+        setSearchValue({ ...searchValue, [e.target.name]: e.target.value });
+    }
+
+    const handleSearch = async (searchValue) => {
+        if (searchValue?.length >= 3) { // Only search when at least 3 characters are entered
+            try {
+                const response = await BannerRoute.getsearch({ search: searchValue });
+                if (response.success === true) {
+                    setSearchData(response.data);
+                }
+            } catch (error) {
+                console.error("Error searching businesses:", error);
+            }
+        } else {
+            setSearchData([]); // Clear results when search term is too short
+        }
+    };
+
+    useEffect(() => {
+        if (searchValue) {
+            handleSearch(searchValue)
+        }
+    }, [searchValue]);
+
+    const filter = createFilterOptions();
 
     return (
         <Dialog
@@ -210,7 +416,7 @@ function EditModal({ Editopen, handleEditClose }) {
         >
             <DialogTitle id='customized-dialog-title'>
                 <Typography variant='h5' component='span'>
-                    Edit
+                    Edit Promotional Banner
                 </Typography>
                 <DialogCloseButton onClick={handleEditClose} disableRipple>
                     <i className='tabler-x' />
@@ -218,21 +424,28 @@ function EditModal({ Editopen, handleEditClose }) {
             </DialogTitle>
             <DialogContent>
                 <div className='flex justify-between my-2'>
-                    <CustomTextField
-                        select
-                        // fullWidth
-                        className='w-96'
-                        name='category'
-                        label='Coupon Category'
-                        value={EditData.category}
-                        onChange={handleChange}
-                    >
-                        {[...new Map(categoryTypes.map(item => [item.categoryname, item])).values()].map(type => (
-                            <MenuItem key={type._id} value={type.categoryname}>
-                                {type.categoryname}
-                            </MenuItem>
-                        ))}
-                    </CustomTextField>
+                    <div>
+                        <CustomTextField
+                            className='m-2 w-96'
+                            select
+                            name='category'
+                            label='Coupon Category'
+                            id='controlled-select'
+                            value={EditData.category?._id || EditData.category || ''}
+                            onChange={e => setEditData({ ...EditData, category: e.target.value })}
+                            error={!!formErrors.category}
+                            helperText={formErrors.category}
+                        >
+                            {[...new Map(categoryTypes.map(item => [item.categoryname, item])).values()]
+                                .filter(type => type.status === 'ACTIVE')
+                                .map(type => (
+                                    <MenuItem key={type._id} value={type._id}>
+                                        {type.categoryname}
+                                    </MenuItem>
+                                ))}
+                        </CustomTextField>
+
+                    </div>
 
                     <CustomTextField
                         className='w-96'
@@ -240,61 +453,68 @@ function EditModal({ Editopen, handleEditClose }) {
                         type="number"
                         inputProps={{ min: 0 }}
                         label='Validity in Days'
-                        value={EditData.validity}
+                        value={EditData.validity || ''}
                         onChange={handleChange}
+                        error={!!formErrors.validity}
+                        helperText={formErrors.validity}
                     />
-
                 </div>
 
-
-
-
                 <div className='flex justify-between'>
-
-
-
                     {/* Web thumbnail section */}
                     <div>
-                        <label htmlFor='webBanner' className='text-sm' >
+                        <label htmlFor='webBanner' className='text-sm'>
                             Web Banner Image
                         </label>
-                        <div >
+                        <div>
                             <Button
                                 variant='outlined'
                                 component='label'
-
-                                className='w-96' // Apply width to the visible button
+                                className='w-96'
                             >
-                                Upload File
+                                {image.webBanner ? 'Change File' : 'Upload File'}
                                 <input type='file' hidden name='webBanner' onChange={onchangeimage} />
                             </Button>
-                            {/* ✅ Show selected file name */}
-                            {image.webBanner && (
+                            {image.webBanner ? (
                                 <Typography variant='body2' className='mt-2 text-green-700'>
                                     Selected: {image.webBanner.name}
+                                </Typography>
+                            ) : initialBanners.webBanner ? (
+                                <Typography variant='body2' className='mt-2 text-blue-500'>
+                                    Current: {initialBanners.webBanner}
+                                </Typography>
+                            ) : (
+                                <Typography variant='body2' className='mt-2 text-gray-500'>
+                                    No banner selected
                                 </Typography>
                             )}
                         </div>
                     </div>
 
-
                     <div>
-                        <label htmlFor='mobbanner' className='text-sm' >
+                        <label htmlFor='mobbanner' className='text-sm'>
                             Mob Banner Image
                         </label>
                         <div>
                             <Button
                                 variant='outlined'
                                 component='label'
-                                className='w-96' // Apply width to the visible button
+                                className='w-96'
                             >
-                                Upload File
+                                {image.mobBanner ? 'Change File' : 'Upload File'}
                                 <input type='file' hidden name='mobBanner' onChange={onchangeimage} />
                             </Button>
-                            {/* ✅ Show selected file name */}
-                            {image.mobBanner && (
+                            {image.mobBanner ? (
                                 <Typography variant='body2' className='mt-2 text-green-700'>
                                     Selected: {image.mobBanner.name}
+                                </Typography>
+                            ) : initialBanners.mobBanner ? (
+                                <Typography variant='body2' className='mt-2 text-blue-500'>
+                                    Current: {initialBanners.mobBanner}
+                                </Typography>
+                            ) : (
+                                <Typography variant='body2' className='mt-2 text-gray-500'>
+                                    No banner selected
                                 </Typography>
                             )}
                         </div>
@@ -302,29 +522,79 @@ function EditModal({ Editopen, handleEditClose }) {
                 </div>
 
                 <div className='flex justify-between my-2'>
+                    <Autocomplete
+                        className="w-96"
+                        freeSolo
+                        options={SearchData}
+                        filterOptions={(options, state) => {
+                            const input = state.inputValue.toLowerCase();
+                            return options.filter((option) => {
+                                const companyName = option.companyInfo?.companyName?.toLowerCase() || '';
+                                const vendorId = option.vendorId?.toLowerCase() || '';
+                                const phoneNo = option.contactInfo?.phoneNo?.toLowerCase() || '';
+                                return (
+                                    companyName.includes(input) ||
+                                    vendorId.includes(input) ||
+                                    phoneNo.includes(input)
+                                );
+                            });
+                        }}
 
-
-                    <CustomTextField
-                        className='w-96'
-                        name='link'
-                        label='Redirect Link'
-                        value={EditData.link}
-                        onChange={handleChange}
+                        getOptionLabel={(option) =>
+                            option.companyInfo?.companyName ||
+                            option.vendorId ||
+                            option.contactInfo?.phoneNo ||
+                            ''
+                        }
+                        onInputChange={(event, newInputValue) => {
+                            setInputValue(newInputValue);
+                            handleSearch(newInputValue);
+                        }}
+                        onChange={(event, newValue) => {
+                            if (newValue && newValue._id) {
+                                setEditData(prev => ({
+                                    ...prev,
+                                    BusinessId: newValue._id
+                                }));
+                                setFormErrors(prev => ({ ...prev, BusinessId: '' }));
+                            }
+                        }}
+                        renderInput={(params) => (
+                            <CustomTextField
+                                {...params}
+                                className='w-96'
+                                label="Search Business"
+                                variant="outlined"
+                                placeholder="Type at least 3 characters"
+                                error={!!formErrors.BusinessId}
+                                helperText={formErrors.BusinessId}
+                            />
+                        )}
+                        renderOption={(props, option) => (
+                            <li {...props} key={option._id}>
+                                {option.companyInfo?.companyName} - {option.vendorId} - {option.contactInfo?.phoneNo}
+                            </li>
+                        )}
+                        noOptionsText={
+                            inputValue.length < 3
+                                ? "Type at least 3 characters to search"
+                                : "No businesses found"
+                        }
                     />
-
 
                     <Grid item xs={6}>
                         <CustomTextField
                             select
-                            // fullWidth
                             className='w-96'
                             label="Country"
                             name='country'
-                            value={EditData.country}
+                            value={EditData.country || ''}
                             onChange={(e) => {
                                 handleChange(e)
                                 states(e.target.value)
                             }}
+                            error={!!formErrors.country}
+                            helperText={formErrors.country}
                         >
                             <MenuItem value='' disabled>Select Country</MenuItem>
                             {country.map((item) => (
@@ -332,51 +602,46 @@ function EditModal({ Editopen, handleEditClose }) {
                             ))}
                         </CustomTextField>
                     </Grid>
-
-
                 </div>
 
                 <div className='flex justify-between my-2'>
-
-
-
-
-                    <Grid item xs={6}>
+                    <Grid size={{ xs: 3 }}>
                         <CustomTextField
                             select
-                            // fullWidth
-                            className='w-96 '
+                            className='w-96'
                             label="State"
                             name='state'
-                            value={EditData.state}
-                            onChange={(e) => {
-                                handleChange(e)
-                                citys(e.target.value)
+                            value={EditData.state || ''}
+                            onChange={e => {
+                                const selectedStateId = e.target.value;
+                                setEditData(prev => ({ ...prev, state: selectedStateId }));
+                                citys(selectedStateId);
                             }}
+                            error={!!formErrors.state}
+                            helperText={formErrors.state}
                             disabled={!EditData.country}
                         >
                             <MenuItem value='' disabled>Select State</MenuItem>
-                            {state.map((item) => (
+                            {Array.isArray(state) && state.map((item) => (
                                 <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
                             ))}
                         </CustomTextField>
                     </Grid>
 
-
-
                     <Grid item xs={6}>
                         <CustomTextField
                             select
-                            // fullWidth
                             className='w-96'
                             label="City"
                             name='city'
-                            value={EditData.city}
+                            value={EditData.city || ''}
                             onChange={(e) => {
                                 handleChange(e)
                                 area(e.target.value)
                             }}
                             disabled={!EditData.state}
+                            error={!!formErrors.city}
+                            helperText={formErrors.city}
                         >
                             <MenuItem value='' disabled>Select City</MenuItem>
                             {allCitys.map((city) => (
@@ -384,24 +649,20 @@ function EditModal({ Editopen, handleEditClose }) {
                             ))}
                         </CustomTextField>
                     </Grid>
-
                 </div>
 
                 <div className='flex justify-between my-2'>
-
-
-
-
                     <Grid item xs={6}>
                         <CustomTextField
                             select
-                            // fullWidth
                             className='w-96'
                             label='Area'
                             name='area'
-                            value={EditData.area}
+                            value={EditData.area || ''}
                             onChange={handleChange}
                             disabled={!EditData.city}
+                            error={!!formErrors.area}
+                            helperText={formErrors.area}
                         >
                             <MenuItem value='' disabled>Select Area</MenuItem>
                             {allArea.map((area) => (
@@ -409,8 +670,6 @@ function EditModal({ Editopen, handleEditClose }) {
                             ))}
                         </CustomTextField>
                     </Grid>
-
-
 
                     <Grid size={{ xs: 12, md: 2 }}>
                         <CustomTextField
@@ -441,14 +700,7 @@ function EditModal({ Editopen, handleEditClose }) {
                             }}
                         />
                     </Grid>
-
-
-
-
                 </div>
-
-
-
 
                 {/* Map at the bottom */}
                 <div className='h-96 w-full border rounded-lg overflow-hidden mt-4'>
@@ -464,13 +716,16 @@ function EditModal({ Editopen, handleEditClose }) {
                         label='Latitude'
                         value={EditData.latitude || ''}
                         InputProps={{ readOnly: true }}
+                        error={!!formErrors.latitude}
+                        helperText={formErrors.latitude}
                     />
                     <CustomTextField
-                        // fullWidth
                         className='w-96'
                         label='Longitude'
                         value={EditData.longitude || ''}
                         InputProps={{ readOnly: true }}
+                        error={!!formErrors.longitude}
+                        helperText={formErrors.longitude}
                     />
                 </div>
 
@@ -480,22 +735,22 @@ function EditModal({ Editopen, handleEditClose }) {
                         className='w-96'
                         name='status'
                         label='Status'
-                        value={EditData.status}
+                        value={EditData.status || 'ACTIVE'}
                         onChange={handleChange}
+                        error={!!formErrors.status}
+                        helperText={formErrors.status}
                     >
                         <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
                         <MenuItem value='PENDING'>PENDING</MenuItem>
                     </CustomTextField>
                 </div>
-
-
             </DialogContent>
             <DialogActions>
                 <Button onClick={handleEditClose} variant='tonal' color='secondary'>
                     Cancel
                 </Button>
                 <Button onClick={handleSubmit} variant='contained'>
-                    Save Location
+                    Save Changes
                 </Button>
             </DialogActions>
         </Dialog>

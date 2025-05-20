@@ -10,7 +10,7 @@ import { startOfToday } from 'date-fns'
 import Button from '@mui/material/Button'
 
 import DialogCloseButton from '@components/dialogs/DialogCloseButton'
-import { Checkbox, FormControl, FormGroup, FormLabel, InputAdornment, MenuItem, TextField } from '@mui/material'
+import { Autocomplete, Checkbox, createFilterOptions, FormControl, FormGroup, FormLabel, InputAdornment, MenuItem, TextField } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import Grid from '@mui/material/Grid2'
@@ -35,6 +35,7 @@ import stateService from '@/services/location/state.services'
 import CityService from '@/services/location/city.service'
 import { redirect } from 'next/navigation'
 import areaService from '@/services/location/area.services'
+import BannerRoute from '@/services/utsav/banner/bannerServices'
 
 const AddcouponModal = () => {
   const [number, setnumber] = useState({});
@@ -196,29 +197,6 @@ const AddcouponModal = () => {
   }
 
 
-  // business
-
-  // fetch and stash the business object
-  const getbusiness = async () => {
-    const { data } = await manageBusinessService.getBusinessByNumber(number.BusinessId);
-    setBusinessData(data);
-  };
-
-  useEffect(() => {
-    if (BusinessData._id) {
-      setaddcoupondata(prev => ({
-        ...prev,
-        BusinessId: BusinessData._id,
-        BusinessName: BusinessData.companyInfo?.companyName
-      }));
-    }
-  }, [BusinessData]);
-
-
-  const OnBusiness = (e) => {
-    setnumber({ ...number, [e.target.name]: e.target.value });
-    // console.log(number);
-  }
 
 
 
@@ -243,10 +221,29 @@ const AddcouponModal = () => {
   }
 
 
+  // search
+  const [SearchData, setSearchData] = useState([]);
+  const [searchValue, setSearchValue] = useState('');
+  const onSearch = (e) => {
+    setSearchValue({ ...searchValue, [e.target.name]: e.target.value });
+  }
 
+  const handleSearch = async (searchValue) => {
+    if (searchValue?.length >= 3) { // Only search when at least 3 characters are entered
+      const response = await BannerRoute.getsearch({ search: searchValue });
+      if (response.success === true) {
+        setSearchData(response.data);
+      }
+    } else {
+      setSearchData([]); // Clear results when search term is too short
+    }
+  };
 
+  useEffect(() => { handleSearch() }, [searchValue]);
 
+  const [inputValue, setInputValue] = useState('');
 
+  const filter = createFilterOptions();
 
 
   return (
@@ -266,55 +263,100 @@ const AddcouponModal = () => {
 
 
               <div className='m-4'>
-                <CustomTextField
-                  name='BusinessId'
-                  className='w-96'
-                  placeholder='Enter Business Phone Number'
-                  label='Business ID'
-                  // onChange={(e) =>
-                  //   setaddcoupondata((prev) => ({
-                  //     ...prev,
-                  //     [e.target.name]: e.target.value,
-                  //   }))
-                  // }
-                  onChange={OnBusiness}
-                  multiline
-                  rows={1}
-                  variant='outlined'
+                <Autocomplete
+                  className="w-96"
+                  freeSolo
+                  options={SearchData}
+                  filterOptions={(options, state) => {
+                    const input = state.inputValue.toLowerCase();
+                    return options.filter((option) => {
+                      const companyName = option.companyInfo?.companyName?.toLowerCase() || '';
+                      const vendorId = option.vendorId?.toLowerCase() || '';
+                      const phoneNo = option.contactInfo?.phoneNo?.toLowerCase() || '';
+                      return (
+                        companyName.includes(input) ||
+                        vendorId.includes(input) ||
+                        phoneNo.includes(input)
+                      );
+                    });
+                  }}
+
+                  getOptionLabel={(option) =>
+                    option.companyInfo?.companyName ||
+                    option.vendorId ||
+                    option.contactInfo?.phoneNo ||
+                    ''
+                  }
+                  onInputChange={(event, newInputValue) => {
+                    setInputValue(newInputValue);
+                    handleSearch(newInputValue);
+                  }}
+                  onChange={(event, newValue) => {
+                    if (newValue && newValue._id) {
+                      setaddcoupondata(prev => ({
+                        ...prev,
+                        BusinessId: newValue._id,
+                        BusinessName: newValue.companyInfo?.companyName,
+                      }));
+                      setBusinessData(newValue); // <- Add this
+                      setFormErrors(prev => ({ ...prev, BusinessId: '' }));
+                    }
+                  }}
+
+                  renderInput={(params) => (
+                    <CustomTextField
+                      {...params}
+                      className='w-96'
+
+                      label="Search Business"
+                      variant="outlined"
+                      placeholder="Type at least 3 characters"
+                    // error={!!formErrors.BusinessId}
+                    // helperText={formErrors.BusinessId}
+                    />
+                  )}
+                  renderOption={(props, option) => (
+                    <li {...props} key={option._id}>
+                      {option.companyInfo?.companyName} - {option.vendorId} - {option.contactInfo?.phoneNo}
+                    </li>
+                  )}
+                  noOptionsText={
+                    inputValue.length < 3
+                      ? "Type at least 3 characters to search"
+                      : "No businesses found"
+                  }
                 />
               </div>
 
 
-              <div className='mt-4'>
+              {/* <div className='mt-4'>
                 <Button onClick={getbusiness} className='' variant='contained'>
                   Ok
                 </Button>
-              </div>
+              </div> */}
             </div>
 
-
-            <div className='m-2 mr-4'>
-              <CustomTextField
-                className='m-2 w-96'
-                select
-                name='vouchertype'
-                label='Voucher Type'
-                id='controlled-select'
-                // onChange={onAddcoupon}
-                value={addcoupondata.vouchertype}
-                onChange={e => setaddcoupondata({ ...addcoupondata, vouchertype: e.target.value })}
-                error={!!formErrors.vouchertype}
-                helperText={formErrors.vouchertype}
-
-              // value={addcoupondata.vouchertype || ''}
-              >
-                {[...new Map(voucherTypes.map(item => [item.vouchertype, item])).values()].map(type => (
-                  <MenuItem key={type._id} value={type.vouchertype}>
+            <CustomTextField
+              className=' mx-4 w-96'
+              select
+              name='vouchertype'
+              label='Voucher Type'
+              id='controlled-select'
+              value={addcoupondata.vouchertype}
+              onChange={e => setaddcoupondata({ ...addcoupondata, vouchertype: e.target.value })}
+              error={!!formErrors.vouchertype}
+              helperText={formErrors.vouchertype}
+            >
+              {[...new Map(voucherTypes.map(item => [item.vouchertype, item])).values()]
+                .filter(type => type.status === 'ACTIVE')
+                .map(type => (
+                  <MenuItem key={type._id} value={type._id}>
                     {type.vouchertype}
                   </MenuItem>
                 ))}
-              </CustomTextField>
-            </div>
+            </CustomTextField>
+
+
 
             {/* utsav category */}
             <div className='m-2 mr-4'>
@@ -329,13 +371,16 @@ const AddcouponModal = () => {
                 error={!!formErrors.category}
                 helperText={formErrors.category}
               >
-                {[...new Map(categoryTypes.map(item => [item.categoryname, item])).values()].map(type => (
-                  <MenuItem key={type._id} value={type.categoryname}>
-                    {type.categoryname}
-                  </MenuItem>
-                ))}
+                {[...new Map(categoryTypes.map(item => [item.categoryname, item])).values()]
+                  .filter(type => type.status === 'ACTIVE')
+                  .map(type => (
+                    <MenuItem key={type._id} value={type._id}>
+                      {type.categoryname}
+                    </MenuItem>
+                  ))}
               </CustomTextField>
             </div>
+
 
 
             <div className='flex flex-col m-2'>
@@ -358,37 +403,35 @@ const AddcouponModal = () => {
 
           </div>
 
-          <div className='flex flex-row items-center'>
-            <p>Parent ID:</p>
-            <p className='mx-2'>{BusinessData?.vendorId}</p>
-          </div>
           {/* display */}
           <div className='p-6'>
             <h4 className='text-center mt-2'>Display Info</h4>
             <div className='border-2 rounded shadow border-gray-600 w-96 h-fit p-4'>
+              <div className='flex flex-row items-center'>
+                <p>Parent ID:</p>
+                <p className='mx-2'>{BusinessData?.vendorId}</p>
+              </div>
 
               <div className='flex flex-row items-center '>
                 <p>Business Name:</p>
-                <p className='mx-2'>{BusinessData?.companyInfo?.companyName}</p>
+                <p className='mx-2'>{BusinessData?.companyInfo?.companyName || 'N/A'}</p>
               </div>
               <div className='flex flex-row items-center '>
                 <p>Country:</p>
-                <p className='mx-2'>{BusinessData?.locationInfo?.country.name}</p>
+                <p className='mx-2'>{BusinessData?.locationInfo?.country?.name || 'N/A'}</p>
               </div>
               <div className='flex flex-row items-center '>
                 <p>State:</p>
-                <p className='mx-2'>{BusinessData?.locationInfo?.state.name}</p>
+                <p className='mx-2'>{BusinessData?.locationInfo?.state?.name || 'N/A'}</p>
               </div>
               <div className='flex flex-row items-center '>
                 <p>City:</p>
-                <p className='mx-2'>{BusinessData?.locationInfo?.city.name}</p>
+                <p className='mx-2'>{BusinessData?.locationInfo?.city?.name || 'N/A'}</p>
               </div>
-
               <div className='flex flex-row items-center '>
                 <p>Area:</p>
-                <p className='mx-2'>{BusinessData?.locationInfo?.area.name}</p>
+                <p className='mx-2'>{BusinessData?.locationInfo?.area?.name || 'N/A'}</p>
               </div>
-
             </div>
 
           </div>

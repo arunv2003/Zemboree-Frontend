@@ -1,6 +1,6 @@
 'use client'
 
-import { React, useEffect, useState } from 'react'
+import { React, use, useEffect, useState } from 'react'
 import Tab from '@mui/material/Tab'
 import TabList from '@mui/lab/TabList'
 import TabPanel from '@mui/lab/TabPanel'
@@ -157,11 +157,13 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
   // search voucher
   const [searchvoucher, setsearchvoucher] = useState();
 
+
+
   // voucher search onchange
   const voucherSearch = (e) => {
     setsearchvoucher({ ...searchvoucher, [e.target.name]: e.target.value });
-    console.log(searchvoucher);
-    GetSearchVoucher();
+    // console.log(searchvoucher);
+    // GetSearchVoucher();
   }
 
 
@@ -179,6 +181,10 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
 
 
   }
+
+  useEffect(() => {
+    GetSearchVoucher();
+  }, [searchvoucher]);
 
 
   // Tab2
@@ -258,8 +264,8 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
   // voucher search onchange
   const billSearch = (e) => {
     setsearchbill({ ...searchbill, [e.target.name]: e.target.value });
-    console.log(searchbill);
-    GetSearchbill();
+    // console.log(searchbill);
+    // GetSearchbill();
   }
 
 
@@ -279,6 +285,9 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
   }
 
 
+  useEffect(() => {
+    GetSearchbill();
+  }, [searchbill]);
 
 
 
@@ -661,8 +670,8 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
                 <Grid size={{ xs: 12, md: 2 }}>
                   <CustomTextField
                     id='form-props-search'
-                    onClick={voucherSearch}
-                    onChange={''}
+                    // onClick={voucherSearch}
+                    onChange={voucherSearch}
                     name='vouchervalue'
                     label='Search field'
                     type='search'
@@ -747,7 +756,6 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
                 <Grid size={{ xs: 12, md: 2 }}>
                   <CustomTextField
                     id='form-props-search'
-
                     onChange={billSearch}
                     name='billingvalue'
                     label='Search field'

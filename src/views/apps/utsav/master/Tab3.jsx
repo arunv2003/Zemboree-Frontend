@@ -10,89 +10,77 @@ import PaginationRounded from './pagination'
 import categoryRoute from '@/services/utsav/category'
 import Avatar from '@mui/material/Avatar'
 
-
-// const imageBaseUrl = 'http://localhost:8000/uploads';
-const imageBaseUrl = 'http://localhost:8000/uploads1';
-
-
-
 function Tab3({ categorydata, statusStyles, getcategorydata }) {
-
+  const [currentWebThumbnail, setCurrentWebThumbnail] = useState('');
+  const [currentMobThumbnail, setCurrentMobThumbnail] = useState('');
+  const [selectedWebFile, setSelectedWebFile] = useState(null);
+  const [selectedMobFile, setSelectedMobFile] = useState(null);
 
   const [formErrors, setFormErrors] = useState({})
   const validateFields = data => {
     let errors = {}
-
     if (!data.categoryname) errors.categoryname = 'Category name is required'
     if (!data.status) errors.status = 'Status is required'
-
     return errors
   }
 
-  console.log(categorydata, "kjjjjj")
-
   // pagination 
-
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 5; // or whatever number of rows per page you want
-
+  const itemsPerPage = 5;
   const paginatedData = [...categorydata]
     .reverse()
     .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
-
-
   const [Categoryupdate, setcategoryupdate] = useState({});
   const [Categoryupdateimage, setCategoryupdateimage] = useState({});
-
   const [Categoryopen, setCategoryOpen] = useState(false)
   const handleCategoryOpen = () => setCategoryOpen(true)
   const handleCategoryClose = () => setCategoryOpen(false)
-
 
   const OnchangeCategory = (e) => {
     setcategoryupdate({ ...Categoryupdate, [e.target.name]: e.target.value });
   };
 
   const onchangeimage = (e) => {
-    setCategoryupdateimage((prev) => ({ ...prev, [e.target.name]: e.target.files[0] }));
+    const file = e.target.files[0];
+    if (e.target.name === 'webthumbnail') {
+      setSelectedWebFile(file);
+      setCategoryupdateimage((prev) => ({ ...prev, [e.target.name]: file }));
+    } else if (e.target.name === 'mobthumbnail') {
+      setSelectedMobFile(file);
+      setCategoryupdateimage((prev) => ({ ...prev, [e.target.name]: file }));
+    }
   };
 
-  // click edit button and get id from edit button (edit form mein data show krne k liye)
   const updateCategory = async (id) => {
     try {
       const response = await categoryRoute.getdatabyid(id);
-      console.log(response.data);
       setcategoryupdate({
         categoryname: response.data.categoryname,
         status: response.data.status,
         id: response.data._id
       });
-
+      setCurrentWebThumbnail(response.data.webthumbnail);
+      setCurrentMobThumbnail(response.data.mobthumbnail);
+      setSelectedWebFile(null);
+      setSelectedMobFile(null);
     } catch (error) {
       console.log(error);
     }
-    // console.log(id);
-
   }
 
-  // 
   const updatereq = async id => {
-    // console.log(id,"uodatew")
     const { categoryname, status } = Categoryupdate;
-
     const formData = new FormData();
     formData.append("categoryname", categoryname);
     formData.append("status", status);
 
     if (Categoryupdateimage.webthumbnail) {
-      // console.log(image.webthumbnail);
       formData.append("webthumbnail", Categoryupdateimage.webthumbnail);
     }
     if (Categoryupdateimage.mobthumbnail) {
       formData.append("mobthumbnail", Categoryupdateimage.mobthumbnail);
     }
-
 
     const errors = validateFields(Categoryupdate)
     if (Object.keys(errors).length > 0) {
@@ -108,30 +96,18 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
     toast.success('Category Updated')
   };
 
-
-
-  // delete
-
   const deletecategory = async (id) => {
-    console.log(id)
     try {
       const deletecategory = await categoryRoute.deleteData(id);
-      // console.log(deletecategory);\
       getcategorydata();
       toast.success('Category Deleted');
-
-
     } catch (error) {
       console.log(error)
     }
-
   }
 
-
   return (
-
     <>
-
       {/* edit category modal */}
       <Dialog
         onClose={handleCategoryClose}
@@ -160,7 +136,7 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
                   fullWidth
                   value={Categoryupdate.categoryname || ''}
                   multiline
-                  rows={1} // Increase this for more height
+                  rows={1}
                   variant='outlined'
                   error={!!formErrors.categoryname}
                   helperText={formErrors.categoryname}
@@ -168,7 +144,7 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
               </div>
             </div>
 
-            {/* web thumbnail */}
+            {/* Web Thumbnail Section */}
             <div className='flex flex-col m-2'>
               <label htmlFor='webimage' className='mx-2'>
                 Web Thumbnail Image
@@ -176,12 +152,25 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
               <div className='m-2'>
                 <Button variant='outlined' component='label' fullWidth>
                   Upload File
-                  <input type='file' name='webthumbnail' hidden onChange={onchangeimage} id='webimage' />
+                  <input type='file' name='webthumbnail' hidden onChange={onchangeimage} id='webimage' accept='image/*' />
                 </Button>
+                {selectedWebFile ? (
+                  <Typography variant='body2' className='mt-1 text-green-600'>
+                    Selected file: {selectedWebFile.name}
+                  </Typography>
+                ) : currentWebThumbnail ? (
+                  <Typography variant='body2' className='mt-1 text-green-600'>
+                    Current file: {currentWebThumbnail}
+                  </Typography>
+                ) : (
+                  <Typography variant='body2' className='mt-1'>
+                    No file selected
+                  </Typography>
+                )}
               </div>
             </div>
 
-            {/*  */}
+            {/* Mobile Thumbnail Section */}
             <div className='flex flex-col m-2'>
               <label htmlFor='mobimage' className='mx-2'>
                 Mobile Thumbnail Image
@@ -189,8 +178,21 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
               <div className='m-2'>
                 <Button variant='outlined' component='label' fullWidth>
                   Upload File
-                  <input type='file' name='mobthumbnail' hidden onChange={onchangeimage} id='mobimage' />
+                  <input type='file' name='mobthumbnail' hidden onChange={onchangeimage} id='mobimage' accept='image/*' />
                 </Button>
+                {selectedMobFile ? (
+                  <Typography variant='body2' className='mt-1 text-green-600'>
+                    Selected file: {selectedMobFile.name}
+                  </Typography>
+                ) : currentMobThumbnail ? (
+                  <Typography variant='body2' className='mt-1 text-green-600'>
+                    Current file: {currentMobThumbnail}
+                  </Typography>
+                ) : (
+                  <Typography variant='body2' className='mt-1'>
+                    No file selected
+                  </Typography>
+                )}
               </div>
             </div>
 
@@ -227,10 +229,7 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
         </DialogActions>
       </Dialog>
 
-
-
       {/* table */}
-
       <TableContainer className='p-4' >
         <Table className={tableStyles.table}>
           <TableHead>
@@ -243,30 +242,41 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
             </TableRow>
           </TableHead>
           <TableBody>
-
             {paginatedData.map((item, index) =>
-
-
               <TableRow key={index} className='border-b'>
                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
                   <div className='font-medium'>{item.categoryname}</div>
                 </TableCell>
-
-
-
-                <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-
-                  <Avatar src={`${process.env.NEXT_PUBLIC_URL}/uploads/${item.webthumbnail}`} alt='' />
+                <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                  {item.webthumbnail ? (
+                    <Avatar
+                      src={`${process.env.NEXT_PUBLIC_URL}/uploads/${item.webthumbnail}`}
+                      alt='Web thumbnail'
+                      onError={(e) => {
+                        e.target.src = '/images/default-thumbnail.png'; // Fallback image
+                      }}
+                    />
+                  ) : (
+                    <Avatar src='/images/default-thumbnail.png' alt='No thumbnail' />
+                  )}
                 </TableCell>
 
-                <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                  <Avatar src={`${process.env.NEXT_PUBLIC_URL}/uploads/${item.mobthumbnail}`} alt='' />
+                <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                  {item.mobthumbnail ? (
+                    <Avatar
+                      src={`${process.env.NEXT_PUBLIC_URL}/uploads/${item.mobthumbnail}`}
+                      alt='Mobile thumbnail'
+                      onError={(e) => {
+                        e.target.src = '/images/default-thumbnail.png'; // Fallback image
+                      }}
+                    />
+                  ) : (
+                    <Avatar src='/images/default-thumbnail.png' alt='No thumbnail' />
+                  )}
                 </TableCell>
-
                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
                   <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
                 </TableCell>
-
                 <TableCell className='px-4 py-2 flex items-center gap-3'>
                   <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(() => { updateCategory(item._id), handleCategoryOpen() })} />
                   <Trash2 className='text-red-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(() => deletecategory(item._id))} />
@@ -277,16 +287,13 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
         </Table>
       </TableContainer>
 
-
       <div className='flex justify-end m-4'>
         <PaginationRounded
           count={Math.ceil(categorydata.length / itemsPerPage)}
           page={currentPage}
           onChange={(event, value) => setCurrentPage(value)}
         />
-
       </div>
-
     </>
   )
 }
