@@ -1,21 +1,9 @@
 'use client'
 
-import {
-    Card,
-    CardHeader,
-    CardContent,
-    Divider,
-    Typography,
-    Button,
-    Box,
-} from '@mui/material'
+import { Card, CardHeader, CardContent, Divider, Typography, Button, Box } from '@mui/material'
 
 import Grid from '@mui/material/Grid2'
-
-import { useState, useEffect } from 'react'
-
 import classnames from 'classnames'
-import { useDropzone } from 'react-dropzone'
 import { useEditor, EditorContent } from '@tiptap/react'
 import { StarterKit } from '@tiptap/starter-kit'
 import { Underline } from '@tiptap/extension-underline'
@@ -23,8 +11,6 @@ import { Placeholder } from '@tiptap/extension-placeholder'
 import { TextAlign } from '@tiptap/extension-text-align'
 
 import CustomIconButton from '@core/components/mui/IconButton'
-
-
 
 import '@/libs/styles/tiptapEditor.css'
 
@@ -88,10 +74,6 @@ const EditorToolbar = ({ editor }) => {
 }
 
 const NewTicket = () => {
-
-
-
-
     const editor = useEditor({
         extensions: [
             StarterKit,
@@ -99,28 +81,24 @@ const NewTicket = () => {
             Placeholder.configure({ placeholder: 'Write something here...' }),
             TextAlign.configure({ types: ['heading', 'paragraph'] })
         ],
-        content: '<p>Write here...</p>',
+
         autofocus: true
     })
 
-    useEffect(() => {
-        if (editor) {
-            editor.on('update', () => {
-                setEditorContent(editor.getHTML())
-            })
-        }
-    }, [editor])
-
+    const handelSubmit = e => {
+        e.target.value
+        console.log(e)
+    }
 
     return (
         <form className='w-full flex gap-4 '>
             <Card className='w-full h-full'>
                 <CardHeader title='Add New Predefined Reply' />
-                <CardContent >
+                <CardContent>
                     <Grid container spacing={6}>
                         {/* Content */}
                         <Grid size={{ xs: 12 }}>
-                            <Typography  >
+                            <Typography>
                                 <Button>PREDEFINED REPLY NAME</Button>
                             </Typography>
                             <Card className=' border shadow-none w-full'>
@@ -132,13 +110,11 @@ const NewTicket = () => {
                             </Card>
                         </Grid>
 
-
-
                         {/* Submit Buttons */}
                     </Grid>
                 </CardContent>
                 <Box className='flex justify-end mb-4 mr-5'>
-                    <Button type='submit' variant='contained' sx={{ color: 'white' }}>
+                    <Button onClick={handelSubmit} type='submit' variant='contained' sx={{ color: 'white' }}>
                         Save
                     </Button>
                 </Box>

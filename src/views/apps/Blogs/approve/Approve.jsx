@@ -118,8 +118,6 @@ const BlogApprove = () => {
     }
 
     const handleEdit = (id) => {
-
-
         router.push(`/en/apps/blogs/update-approvel/${id}`)
     }
 
@@ -161,7 +159,7 @@ const BlogApprove = () => {
                 })
             }
         }),
-        columnHelper.accessor('createdBy.fullName', {
+        columnHelper.accessor('createdBy.firstName', {
             header: 'Approved By',
             cell: info => info.getValue()
         }),

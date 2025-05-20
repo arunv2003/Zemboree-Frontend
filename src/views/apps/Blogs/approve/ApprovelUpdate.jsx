@@ -109,6 +109,8 @@ const UpdateApprovelBlog = () => {
     const handleSend = () => {
         router.push(`/en/apps/blogs/approve-blogs`)
     }
+    console.log(blogCategoryList, "blogCategoryList");
+
     const {
         control,
         handleSubmit,
@@ -144,22 +146,19 @@ const UpdateApprovelBlog = () => {
                 ])
 
                 const blog = blogRes.data
+                console.log(blog, tagRes, catRes, "catRes catRes catRes");
 
                 setBlogTagList(tagRes.data)
                 setBlogCategoryList(catRes.data)
-
                 setValue('title', blog.blogTitle)
                 setValue('author', blog.authorName)
                 setValue('metaTitle', blog.metaTitle)
                 setValue('metaDescription', blog.metaDescription)
-                setValue('category', blog.category?._id || '')
-                setValue('Tags', blog.tags?.map(tag => tag._id) || [])
-
+                setValue('category', blog.category || '')
+                setValue('Tags', blog.tags?.map(tag => tag) || [])
                 setValue('status', blog.status || '')
-
                 setFiles(blog.image)
                 setProductKeywords(blog.blogKeywords || [])
-
                 setSeoKeywords(blog.seoKeywords || [])
                 editor?.commands.setContent(blog.description || '')
             } catch (error) {
@@ -177,7 +176,6 @@ const UpdateApprovelBlog = () => {
             }
 
             const res = await blogService.updateStatus(id, datas)
-
             toast.success(res?.data?.message || 'Approve Blog updated ')
             handleSend()
         } catch (error) {
@@ -221,28 +219,19 @@ const UpdateApprovelBlog = () => {
                             <Controller
                                 name='category'
                                 control={control}
-                                rules={{ required: 'Category is required' }}
                                 render={({ field }) => (
-                                    <TextField
-                                        {...field}
-                                        select
-                                        fullWidth
-                                        label='Category'
-                                        size='small'
-                                        value={field.value || ''}
-                                        onChange={field.onChange}
-                                        error={!!errors.category}
-                                        helperText={errors.category?.message}
-                                    >
-                                        <MenuItem value='' disabled>
-                                            Select Category
-                                        </MenuItem>
-                                        {blogCategoryList.map(cat => (
-                                            <MenuItem key={cat._id} value={cat._id}>
-                                                {cat.name}
-                                            </MenuItem>
-                                        ))}
-                                    </TextField>
+                                    <Autocomplete
+                                        options={blogCategoryList}
+                                        getOptionLabel={(option) => option.name}
+                                        isOptionEqualToValue={(option, value) => option._id === value._id}
+                                        value={blogCategoryList.find(cat => cat._id === field.value) || null}
+                                        onChange={(event, newValue) => {
+                                            field.onChange(newValue ? newValue._id : '')
+                                        }}
+                                        renderInput={(params) => (
+                                            <TextField {...params} label='Category' placeholder='Select Category' size='small' />
+                                        )}
+                                    />
                                 )}
                             />
                         </Grid>
@@ -253,29 +242,22 @@ const UpdateApprovelBlog = () => {
                                 name='Tags'
                                 control={control}
                                 render={({ field }) => (
-                                    <TextField
-                                        {...field}
-                                        select
-                                        fullWidth
-                                        label='Tags'
-                                        size='small'
-                                        SelectProps={{
-                                            multiple: true,
-                                            value: field.value || [],
-                                            onChange: event => field.onChange(event.target.value)
+                                    <Autocomplete
+                                        multiple
+                                        options={blogTagList}
+                                        getOptionLabel={(option) => option.name}
+                                        isOptionEqualToValue={(option, value) => option._id === value._id}
+                                        value={blogTagList.filter(tag => field.value?.includes(tag._id))}
+                                        onChange={(event, newValue) => {
+                                            field.onChange(newValue.map(tag => tag._id))
                                         }}
-                                    >
-                                        <MenuItem value='' disabled>
-                                            Select Tags
-                                        </MenuItem>
-                                        {blogTagList.map(tag => (
-                                            <MenuItem key={tag._id} value={tag._id}>
-                                                {tag.name}
-                                            </MenuItem>
-                                        ))}
-                                    </TextField>
+                                        renderInput={(params) => (
+                                            <TextField {...params} label='Tags' placeholder='Select Tags' size='small' />
+                                        )}
+                                    />
                                 )}
                             />
+
                         </Grid>
 
                         {/* Image Upload */}

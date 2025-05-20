@@ -9,13 +9,11 @@ import {
     MenuItem,
     Button,
     Box,
-    FormGroup,
     FormControl,
     InputLabel,
     Select,
     Stack,
-    FormHelperText,
-    CardMedia
+    FormHelperText
 } from '@mui/material'
 import { useState, useEffect } from 'react'
 import { useForm, Controller } from 'react-hook-form'
@@ -29,7 +27,8 @@ import CustomIconButton from '@core/components/mui/IconButton'
 import CustomTextField from '@core/components/mui/TextField'
 import '@/libs/styles/tiptapEditor.css'
 
-//import newTicketsCreate from "@/services/"
+// Import router from Next.js App Router
+import { useRouter } from 'next/navigation'
 
 const EditorToolbar = ({ editor }) => {
     if (!editor) return null
@@ -74,7 +73,7 @@ const EditorToolbar = ({ editor }) => {
     ]
 
     return (
-        <div className='flex flex-wrap gap-x-3 gap-y-1 pbs-6 pbe-4 pli-6'>
+        <div className='flex flex-wrap gap-x-3 gap-y-1 pb-6 pe-4 ps-6'>
             {buttons.map((btn, idx) => (
                 <CustomIconButton
                     key={idx}
@@ -93,6 +92,9 @@ const EditorToolbar = ({ editor }) => {
 const NewTicket = () => {
     const [files, setFiles] = useState([])
     const [editorContent, setEditorContent] = useState('')
+
+    // Initialize router
+    const router = useRouter()
 
     const {
         control,
@@ -123,7 +125,7 @@ const NewTicket = () => {
             Placeholder.configure({ placeholder: 'Write something here...' }),
             TextAlign.configure({ types: ['heading', 'paragraph'] })
         ],
-        content: '<p>Write here...</p>',
+
         autofocus: true
     })
 
@@ -136,7 +138,6 @@ const NewTicket = () => {
     }, [editor])
 
     const onSubmit = async data => {
-        // Your submit logic here
         console.log({ ...data, description: editorContent, files })
     }
 
@@ -153,11 +154,11 @@ const NewTicket = () => {
 
     return (
         <form onSubmit={handleSubmit(onSubmit)} className='w-full flex flex-col gap-4'>
-            <Card className='w-full'>
+            <Card>
                 <CardHeader title='New Ticket' />
                 <div className='flex flex-col md:flex-row gap-6 p-6'>
                     {/* Left side: Ticket Form */}
-                    <div className='w-full md:w-1/2 space-y-6'>
+                    <div className='w-full md:w-2/3 space-y-6'>
                         <Controller
                             name='ticketCode'
                             control={control}
@@ -197,7 +198,6 @@ const NewTicket = () => {
                                     <Select
                                         {...field}
                                         labelId='assign-select-label'
-                                        label='Assign to *'
                                         value={field.value || ''}
                                         onChange={e => field.onChange(e.target.value)}
                                     >
@@ -209,6 +209,7 @@ const NewTicket = () => {
                                 </FormControl>
                             )}
                         />
+
                         <div className='flex flex-wrap gap-12'>
                             <Controller
                                 name='priority'
@@ -259,11 +260,17 @@ const NewTicket = () => {
                         </div>
 
                         <Box display='flex' justifyContent='flex-end' mb={2}>
-                            <Button variant='contained'>INSERT PREDEFINED REPLY</Button>
+                            <Button
+                                variant='contained'
+                                color='primary'
+                                onClick={() => router.push('/en/apps/custmore-tickets/pre-definend')}
+                            >
+                                Go to Predefined Replies
+                            </Button>
                         </Box>
 
                         <div>
-                            <Typography className=''>
+                            <Typography>
                                 Content / Description <span className='text-red-600'>*</span>
                             </Typography>
                             <Card className='p-0 border shadow-none'>
@@ -275,41 +282,42 @@ const NewTicket = () => {
                             </Card>
                         </div>
 
-                        <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 4 }}>
-                            <input
-                                type='file'
-                                id='file-upload'
-                                hidden
-                                onChange={e => {
-                                    if (e.target.files.length) {
-                                        setFiles([...e.target.files])
-                                    }
-                                }}
-                            />
+                        <Box
+                            sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', mt: 2 }}
+                        >
+                            {/* Select File Button & File Name - Left side */}
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                                <input
+                                    type='file'
+                                    id='file-upload'
+                                    hidden
+                                    onChange={e => {
+                                        if (e.target.files.length) {
+                                            setFiles([...e.target.files])
+                                        }
+                                    }}
+                                />
+                                <label htmlFor='file-upload'>
+                                    <Button variant='outlined' component='span'>
+                                        Select File
+                                    </Button>
+                                </label>
+                                {files.length > 0 && <Typography variant='body2'>Selected File: {files[0].name}</Typography>}
+                            </Box>
+                            {/* + Add More Button - Right side */}
                             <label htmlFor='file-upload'>
-                                <Button className='mr-48' variant='outlined' component='span'>
-                                    Select File
+                                <Button component='span' variant='text'>
+                                    + Add More
                                 </Button>
                             </label>
-
-                            <label htmlFor='file-upload'>
-                                <Button component='span'> +Add More</Button>
-                            </label>
-
-                            {files.length > 0 && <Typography variant='body2'>Selected File: {files[0].name}</Typography>}
                         </Box>
-
                         <Button className='flex justify-self-end' type='submit' variant='contained' sx={{ color: 'white' }}>
                             Save & Send
                         </Button>
                     </div>
-
                     {/* Right side: Info Card */}
-                    <Box className='w-full mt-4 '>
-                        <Card
-                            sx={{ maxWidth: 360, overflow: 'hidden' }}
-                            elevation={0}
-                        >
+                    <Box className='w-full md:w-1/3 mt-4'>
+                        <Card sx={{ maxWidth: 360, overflow: 'hidden' }} elevation={0}>
                             <CardContent>
                                 <Typography variant='h6' color='primary' gutterBottom>
                                     INFO
@@ -317,7 +325,7 @@ const NewTicket = () => {
                                 <Typography variant='body2' color='text.secondary' mb={3}>
                                     <strong>Name :</strong>
                                 </Typography>
-                                <Typography variant='body2' color='text.secondary ' mb={2}>
+                                <Typography variant='body2' color='text.secondary' mb={2}>
                                     <strong>Business name :</strong>
                                 </Typography>
                                 <Typography variant='body2' color='text.secondary' mb={2}>

@@ -5,11 +5,10 @@ import { useEffect, useMemo, useState } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
-import CardHeader from '@mui/material/CardHeader'
-// import TablePagination from '@mui/material/TablePagination'
 
+import TablePagination from '@mui/material/TablePagination'
+import Chip from '@mui/material/Chip'
 import { useRouter } from 'next/navigation'
-import IconButton from '@mui/material/IconButton'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -25,6 +24,7 @@ import {
 import { rankItem } from '@tanstack/match-sorter-utils'
 
 // Component Imports
+import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
 
 // Icon Imports
@@ -33,12 +33,7 @@ import ChevronRight from '@menu/svg/ChevronRight'
 // Style Imports
 import styles from '@core/styles/table.module.css'
 
-// Data Imports
-import { Box } from '@mui/system'
-import { DemoCard } from '@/views/apps/custmoer-care-ticket/all-tickets/MyTicketsCard'
-
-import { Button, Pagination, Typography } from '@mui/material'
-import { toast } from 'react-toastify'
+import { Button, Typography } from '@mui/material'
 
 // Column Definitions
 const columnHelper = createColumnHelper()
@@ -69,8 +64,9 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const productStatusObj = {
-  ACTIVE: { title: 'Open', color: 'success' },
-  INACTIVE: { title: 'Close', color: 'error' }
+  ACTIVE: { title: 'ACTIVE', color: 'success' },
+  INACTIVE: { title: 'INACTIVE', color: 'error' },
+  PENDING: { title: 'PENDING', color: 'warning' }
 }
 
 const TicketList = () => {
@@ -78,20 +74,6 @@ const TicketList = () => {
 
   const [globalFilter, setGlobalFilter] = useState('')
   const [data, setData] = useState([])
-  const [page, setPage] = useState(1)
-
-  const handlePageChange = (event, value) => {
-    setPage(value)
-  }
-
-  const handleEdit = id => {
-    toast.info(`Edit ticket ${id}`)
-  }
-
-  const handleToggleStatus = (id, currentStatus) => {
-    const newStatus = currentStatus === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE'
-    toast.success(`Ticket ${id} status changed to ${newStatus}`)
-  }
 
   const columns = useMemo(
     () => [
@@ -117,17 +99,46 @@ const TicketList = () => {
         cell: info => info.getValue(),
         header: 'Subject'
       }),
-      columnHelper.accessor('Custmore Name', {
+      columnHelper.accessor('Request Name', {
         cell: info => info.getValue(),
-        header: 'Custmore Name'
+        header: 'Request Name'
       }),
       columnHelper.accessor('Date Created', {
         header: 'Date Created',
+        cell: info => {
+          info.getValue()
+        }
+      }),
+
+      columnHelper.accessor('Last Reply', {
+        header: 'Last Reply',
+        cell: info => {
+          const date = new Date(info.getValue())
+          return date.toLocaleDateString('en-GB', {
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric'
+          })
+        }
+      }),
+
+      columnHelper.accessor('Priority', {
+        header: 'Priority',
         cell: info => info.getValue()
       }),
+
       columnHelper.accessor('status', {
         header: 'Status',
-        cell: () => 'Close'
+        cell: ({ row }) => {
+          const status = row.original.status
+          const statusData = productStatusObj[status]
+
+          return statusData ? (
+            <Chip label={statusData.title} variant='tonal' color={statusData.color} size='small' />
+          ) : (
+            <Chip label='Unknown' variant='outlined' color='default' size='small' />
+          )
+        }
       }),
       columnHelper.accessor('actions', {
         header: 'Actions',
@@ -140,20 +151,12 @@ const TicketList = () => {
             >
               <i className='tabler-edit' />
             </Button>
-
-            <IconButton
-              size='small'
-              color={row.original.status === 'ACTIVE' ? 'success' : 'default'}
-              onClick={() => handleToggleStatus(row.original._id, row.original.status)}
-            >
-              {row.original.status === 'ACTIVE' ? (
-                <i className='tabler-check-circle' />
-              ) : (
-                <i className='tabler-circle' />
-              )}
-            </IconButton>
+            <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
+              <i className='tabler-trash' />
+            </Button>
           </div>
         ),
+
         enableSorting: false
       })
     ],
@@ -177,28 +180,8 @@ const TicketList = () => {
   })
 
   return (
-    <Card
-      className='w-full'
-      sx={{
-        boxShadow: 'none',
-        border: 'none'
-      }}
-    >
-      <DemoCard />
-
-      <CardHeader
-        action={
-          <Box sx={{ display: 'flex', gap: 2 }}>
-            <DebouncedInput
-              value={globalFilter ?? ''}
-              onChange={value => setGlobalFilter(String(value))}
-              placeholder='Search All Columns'
-            />
-          </Box>
-        }
-      />
-
-      <div className='overflow-x-auto'>
+    <Card className='w-full'>
+      <div className='overflow-x-auto '>
         <table className={styles.table}>
           <thead>
             {table.getHeaderGroups().map(headerGroup => (
@@ -246,10 +229,15 @@ const TicketList = () => {
           )}
         </table>
       </div>
-
-      <Box display='flex' justifyContent='end' mt={4}>
-        <Pagination count={10} page={page} onChange={handlePageChange} color='primary' />
-      </Box>
+      <TablePagination
+        component={() => <TablePaginationComponent table={table} />}
+        count={table.getFilteredRowModel().rows.length}
+        rowsPerPage={table.getState().pagination.pageSize}
+        page={table.getState().pagination.pageIndex}
+        onPageChange={(_, page) => {
+          table.setPageIndex(page)
+        }}
+      />
     </Card>
   )
 }

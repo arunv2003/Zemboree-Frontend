@@ -26,7 +26,7 @@ const blogService = {
         Authorization: `Bearer ${token}`
       }
 
-      const response = await axios.get(`${BASE_URL}/blog/`, { headers })
+      const response = await axios.get(`${BASE_URL}/blog`, { headers })
       return response.data
     } catch (error) {
       throw error
@@ -60,13 +60,14 @@ const blogService = {
       throw error
     }
   },
+
   updateStatus: async (id, data) => {
     const token = sessionStorage.getItem('user_token')
     try {
       const headers = {
         Authorization: `Bearer ${token}`
       }
-      const response = await axios.put(`${BASE_URL}/blog/${id}`, data, { headers })
+      const response = await axios.put(`${BASE_URL}/blog/approve/${id}`, data, { headers })
       return response.data
     } catch (error) {
       throw error

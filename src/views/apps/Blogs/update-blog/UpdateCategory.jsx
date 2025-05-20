@@ -1,15 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import {
-
-    TextField,
-    Button,
-
-    Box,
-    MenuItem,
-    Grid2
-} from '@mui/material'
+import { TextField, Button, Box, MenuItem, Grid2 } from '@mui/material'
 
 import { Card, CardHeader, CardContent, Typography, Grid, List, ListItem, Avatar } from '@mui/material'
 
@@ -27,8 +19,6 @@ import blogCategoryService from '@/services/blog/blogCategoryservice'
 import { toast } from 'react-toastify'
 
 export default function UpdateCategory({ categoryId, onClose, onSuccess, categoryData }) {
-
-
     const [sortingNo, setSortingNo] = useState(categoryData.sortingNo)
     const [categoryName, setCategoryName] = useState(categoryData.name)
     const [errors, setErrors] = useState({
@@ -51,25 +41,18 @@ export default function UpdateCategory({ categoryId, onClose, onSuccess, categor
             Placeholder.configure({ placeholder: 'Write something here...' }),
             TextAlign.configure({ types: ['heading', 'paragraph'] })
         ],
-        content: '<p>Write here...</p>',
         autofocus: true
     })
-
-    const [name, setName] = useState('')
 
     const { getRootProps, getInputProps } = useDropzone({
         onDrop: acceptedFiles => {
             setFiles(acceptedFiles)
-
         }
     })
 
     const handleRemoveAllFiles = () => {
         setFiles([])
-
     }
-
-    const [getcategoty, setGetCategoty] = useState()
 
     const filteredTags = tags.filter(
         tag => tag.name.toLowerCase().includes(search.toLowerCase()) || tag.id.toString().includes(search)
@@ -83,7 +66,6 @@ export default function UpdateCategory({ categoryId, onClose, onSuccess, categor
         }
 
         setErrors(newErrors)
-
 
         const data = {
             sortingNo,
@@ -119,8 +101,6 @@ export default function UpdateCategory({ categoryId, onClose, onSuccess, categor
                                         if (/^\d*$/.test(value)) {
                                             setSortingNo(e.target.value)
                                         }
-
-
                                     }}
                                     error={!!errors.sortingNo}
                                     helperText={errors.sortingNo}
@@ -131,10 +111,10 @@ export default function UpdateCategory({ categoryId, onClose, onSuccess, categor
                                     fullWidth
                                     label='Name *'
                                     size='small'
+
                                     value={categoryName}
                                     onChange={e => {
                                         setCategoryName(e.target.value)
-
                                     }}
                                     error={!!errors.categoryName}
                                     helperText={errors.categoryName}
@@ -149,7 +129,6 @@ export default function UpdateCategory({ categoryId, onClose, onSuccess, categor
                                         value={status}
                                         onChange={e => {
                                             setStatus(e.target.value)
-
                                         }}
                                         error={!!errors.status}
                                         helperText={errors.status}

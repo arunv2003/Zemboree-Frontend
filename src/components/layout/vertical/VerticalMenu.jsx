@@ -110,10 +110,12 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/masters`}>
               {'Tag'}
             </MenuItem>
+
           </SubMenu>}
           {hasPermission("blog_all_blogs:view") && <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/blog-list`}>
             {'Blog List'}
           </MenuItem>}
+          <MenuItem href={`/${locale}/apps/blogs/approve-blogs`}>{"Approve"}</MenuItem>
 
         </SubMenu>}
 
@@ -150,7 +152,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
         {/* Custmore Care Tickets Start Here */}
 
-        <SubMenu label="Support System" icon={<i className='tabler-headset' />} >
+        {/* <SubMenu label="Support System" icon={<i className='tabler-headset' />} >
           <SubMenu label='Master'>
             <MenuItem href={`/${locale}/apps/custmore-tickets/predifiend-reply`}>
               {'Predefined Reply'}
@@ -173,7 +175,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           </MenuItem>
 
 
-        </SubMenu>
+        </SubMenu> */}
 
 
         {/* bug menu start */}

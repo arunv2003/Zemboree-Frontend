@@ -140,6 +140,8 @@ const UpdateBlog = () => {
   })
 
   useEffect(() => {
+    if (!editor) return
+
     const fetchData = async () => {
       try {
         const [blogRes, tagRes, catRes] = await Promise.all([
@@ -157,23 +159,22 @@ const UpdateBlog = () => {
         setValue('author', blog.authorName)
         setValue('metaTitle', blog.metaTitle)
         setValue('metaDescription', blog.metaDescription)
-        setValue('category', blog.category?._id || '')
-        setValue('Tags', blog.tags?.map(tag => tag._id) || [])
-
+        setValue('category', blog.category || '')
+        setValue('Tags', blog.tags?.map(tag => tag) || [])
         setValue('status', blog.status || '')
-
         setFiles(blog.image)
         setProductKeywords(blog.blogKeywords || [])
-
         setSeoKeywords(blog.seoKeywords || [])
-        editor?.commands.setContent(blog.description || '')
+        editor.commands.setContent(blog.description || '')
       } catch (error) {
+        console.error(error)
         toast.error('Failed to load blog details')
       }
     }
 
-    if (editor) fetchData()
+    fetchData()
   }, [editor])
+
 
   const onSubmit = async data => {
     try {
@@ -258,7 +259,7 @@ const UpdateBlog = () => {
                       Select Category
                     </MenuItem>
                     {blogCategoryList.map(cat => (
-                      <MenuItem key={cat._id} value={cat._id}>
+                      <MenuItem selected={cat._id === getValue("category")} key={cat._id} value={cat._id}>
                         {cat.name}
                       </MenuItem>
                     ))}
@@ -397,7 +398,7 @@ const UpdateBlog = () => {
             <Grid xs={12}>
               <Box display='flex' gap={2} justifyContent='end' mt={4}>
                 <Button type='submit' variant='contained' sx={{ color: 'white' }}>
-                  Save
+                  Update
                 </Button>
 
               </Box>

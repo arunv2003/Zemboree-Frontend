@@ -21,21 +21,24 @@ import {
     Select
 } from '@mui/material'
 import Pagination from '@mui/material/Pagination'
-
 import { Search } from 'lucide-react'
+import { useRouter } from 'next/navigation' // ✅ Use correct router for App Router
 
 export default function PredefinedReplyPage() {
+    const router = useRouter() // ✅ useRouter must be inside the component
+
     const [search, setSearch] = useState('')
     const [replies, setReplies] = useState([])
     const [page, setPage] = useState(1)
+    const [entries, setEntries] = useState(1)
 
     const fetchReplies = async () => {
         try {
-            const result = await fetch('/api/replies') // Update with actual API call
+            const result = await fetch('/api/replies')
             const data = await result.json()
             setReplies(data || [])
         } catch (error) {
-            // toast.error('Failed to fetch replies')
+            console.error('Failed to fetch replies')
         }
     }
 
@@ -47,34 +50,38 @@ export default function PredefinedReplyPage() {
         setPage(value)
     }
 
-    // const handleDelete = async id => {
-    //     try {
-    //         const res = await fetch(`/api/replies/${id}`, { method: 'DELETE' }) // Update with actual delete logic
-    //         const data = await res.json()
-    //         toast.success(data.message || 'Reply deleted successfully')
-    //         fetchReplies() // Reload data after deletion
-    //     } catch (error) {
-    //         toast.error('Failed to delete reply')
-    //     }
-    // }
-
-    // const handleEdit = reply => {
-    //     // your edit logic here
-    //     console.log('Edit reply:', reply)
-    // }
-
-    const filteredReplies = replies.filter(reply => (reply.name || '').toLowerCase().includes(search.toLowerCase()))
-
-    const [entries, setEntries] = useState(1)
+    const handleAdd = () => {
+        router.push('/en/apps/custmore-tickets/pre-definend') // ✅ Safe to use here
+    }
 
     const handleChange = event => {
         setEntries(event.target.value)
     }
 
+    const filteredReplies = replies.filter(reply =>
+        (reply.name || '').toLowerCase().includes(search.toLowerCase())
+    )
+
+    const handleDelete = async id => {
+        try {
+            const res = await fetch(`/api/replies/${id}`, { method: 'DELETE' })
+            const data = await res.json()
+            // toast.success(data.message || 'Reply deleted successfully')
+            fetchReplies()
+        } catch (error) {
+            // toast.error('Failed to delete reply')
+            console.error(error)
+        }
+    }
+
+    const handleEdit = reply => {
+        console.log('Edit reply:', reply)
+    }
+
     return (
-        <Card className=' shadow-none' elevation={0}>
+        <Card className='shadow-none' elevation={0}>
             <Card className='shadow-none'>
-                <CardHeader className='py-2' title='Priority' />
+                <CardHeader className='py-2' title='Predifined Reply' />
             </Card>
 
             <TableContainer component={Paper} elevation={0} sx={{ boxShadow: 'none' }}>
@@ -85,7 +92,7 @@ export default function PredefinedReplyPage() {
                     className='p-2'
                     sx={{ borderBottom: '1px solid #e0e0e0', my: 2 }}
                 >
-                    <Button variant='contained' className='ml-3'>
+                    <Button onClick={handleAdd} variant='contained' className='ml-3'>
                         NEW PREDEFINED REPLY
                     </Button>
                 </Box>

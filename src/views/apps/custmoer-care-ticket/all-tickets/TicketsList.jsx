@@ -8,7 +8,6 @@ import Card from '@mui/material/Card'
 import CardHeader from '@mui/material/CardHeader'
 import TablePagination from '@mui/material/TablePagination'
 import Chip from '@mui/material/Chip'
-import IconButton from '@mui/material/IconButton'
 import { useRouter } from 'next/navigation'
 
 // Third-party Imports
@@ -27,7 +26,6 @@ import { rankItem } from '@tanstack/match-sorter-utils'
 // Component Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
-import OptionMenu from '@core/components/option-menu'
 
 // Icon Imports
 import ChevronRight from '@menu/svg/ChevronRight'
@@ -36,14 +34,9 @@ import ChevronRight from '@menu/svg/ChevronRight'
 import styles from '@core/styles/table.module.css'
 
 // Data Imports
-import defaultData from '@/views/react-table/data'
 import { Box, color } from '@mui/system'
 
-
-
-
 import { Button, Typography } from '@mui/material'
-import { toast } from 'react-toastify'
 
 // Column Definitions
 const columnHelper = createColumnHelper()
@@ -76,36 +69,26 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 const productStatusObj = {
     ACTIVE: { title: 'ACTIVE', color: 'success' },
     INACTIVE: { title: 'INACTIVE', color: 'error' },
-    PENDING: { title: 'PENDING', color: 'warning' }
 }
 
 const TicketList = () => {
     const router = useRouter()
 
-    useEffect(() => {
-        blogList()
-    }, [])
+    // useEffect(() => {
+    //     blogList()
+    // }, [])
 
     const [globalFilter, setGlobalFilter] = useState('')
     const [data, setData] = useState([])
 
-    // Fetching blog list and sorting by createdAt
-    const blogList = async () => {
+    // // Fetching blog list and sorting by createdAt
+    // const blogList = async () => {
 
-        const sortedData = res.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-        setData(sortedData)
-    }
+    //     const sortedData = res.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    //     setData(sortedData)
+    // }
 
-
-
-
-
-    const NewTicket = () => {
-
-    }
-
-
-
+    const NewTicket = () => { }
 
     const columns = useMemo(
         () => [
@@ -139,7 +122,6 @@ const TicketList = () => {
                 header: 'Date Created',
                 cell: info => {
                     info.getValue()
-
                 }
             }),
 
@@ -158,7 +140,6 @@ const TicketList = () => {
             columnHelper.accessor('Assign To', {
                 header: 'Assign To',
                 cell: info => info.getValue()
-
             }),
             columnHelper.accessor('Priority', {
                 header: 'Priority',
@@ -220,7 +201,6 @@ const TicketList = () => {
     return (
         <Card className='w-full'>
             <CardHeader
-
                 action={
                     <Box sx={{ display: 'flex', gap: 2 }}>
                         <DebouncedInput

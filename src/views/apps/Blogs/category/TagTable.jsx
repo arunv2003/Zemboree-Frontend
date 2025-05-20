@@ -44,7 +44,9 @@ const BlogTagsPage = () => {
     categoryName: ''
   })
 
-  const [tagList, setTagList] = useState()
+  const [tagList, setTagList] = useState([]);
+  const [tagIdUpdate, setTagIdUpdate] = useState();
+  const [tagId, setTagId] = useState();
 
   // Fetch tags from the API
   const handelTag = async () => {

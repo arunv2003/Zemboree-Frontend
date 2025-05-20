@@ -50,8 +50,13 @@ export default function BlogCategoryPage() {
   const [files, setFiles] = useState([])
   const [search, setSearch] = useState('')
   const [updateOpen, setUpdateOpen] = useState(false)
-  const [openAddCategory, setopenAddCategoty] = useState(false)
+  // const [openAddCategory, setopenAddCategoty] = useState(false)
   const { hasPermission } = useAuth()
+
+  const [openAddCategory, setOpenAddCategory] = useState(false)
+  const [categoryData, setCategoryData] = useState(null)
+  const [categoryId, setCategoryId] = useState(null)
+  const [getCategory, setGetCategory] = useState([])
 
   const editor = useEditor({
     extensions: [
@@ -67,8 +72,6 @@ export default function BlogCategoryPage() {
   const { getRootProps, getInputProps } = useDropzone({
     onDrop: acceptedFiles => setFiles(acceptedFiles)
   })
-
-  const handleRemoveAllFiles = () => setFiles([])
 
   const getCategoryData = async () => {
     const result = await blogCategoryService.getBlogCategory()

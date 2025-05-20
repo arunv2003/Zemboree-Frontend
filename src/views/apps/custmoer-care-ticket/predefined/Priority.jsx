@@ -29,21 +29,21 @@ export default function PriorityPage() {
     const [entries, setEntries] = useState(1)
     const [page, setPage] = useState(1)
 
+    // Fetch replies example (commented out)
     // const fetchReplies = async () => {
     //   try {
     //     const result = await fetch('/api/replies')
     //     const data = await result.json()
     //     setReplies(data || [])
     //   } catch (error) {
-    //     // toast.error('Failed to fetch replies')
+    //     // handle error
     //   }
     // }
-
     // useEffect(() => {
     //   fetchReplies()
     // }, [])
 
-    const handleEntriesChange = (event) => {
+    const handleEntriesChange = event => {
         setEntries(event.target.value)
     }
 
@@ -51,24 +51,9 @@ export default function PriorityPage() {
         setPage(value)
     }
 
-    const filteredReplies = replies.filter(reply =>
-        (reply.name || '').toLowerCase().includes(search.toLowerCase())
-    )
-
-    // const handleEdit = reply => {
-    //   console.log('Edit reply:', reply)
-    // }
-
-    // const handleDelete = async id => {
-    //   try {
-    //     const res = await fetch(`/api/replies/${id}`, { method: 'DELETE' })
-    //     const data = await res.json()
-    //     toast.success(data.message || 'Reply deleted successfully')
-    //     fetchReplies()
-    //   } catch (error) {
-    //     toast.error('Failed to delete reply')
-    //   }
-    // }
+    const filteredReplies = replies
+        .filter(reply => (reply.name || '').toLowerCase().includes(search.toLowerCase()))
+        .slice(0, entries) // limit by entries
 
     return (
         <Card className='shadow-none' elevation={0}>
@@ -90,15 +75,18 @@ export default function PriorityPage() {
 
                     <Button
                         variant='outlined'
-                        // onClick={fetchReplies}
                         sx={{ marginLeft: 2 }}
                     >
                         Reload
                     </Button>
                 </Box>
 
-                <div className='flex gap-2 mt-2 mb-4 ml-4'>
-                    <Typography variant="body1">Show</Typography>
+                {/* Entries and Search section with bottom border */}
+                <div
+                    className='flex gap-2 mt-2 ml-2'
+                    style={{ borderBottom: '1px solid #ccc', paddingBottom: '10px' }}
+                >
+                    <Typography variant='body1'>Show</Typography>
                     <FormControl sx={{ marginLeft: 1, minWidth: 60 }}>
                         <Select
                             className='h-12'
@@ -112,10 +100,10 @@ export default function PriorityPage() {
                             <MenuItem value={3}>3</MenuItem>
                         </Select>
                     </FormControl>
-                    <Typography variant="body1">entries</Typography>
+                    <Typography variant='body1'>entries</Typography>
 
                     <TextField
-                        sx={{ marginLeft: 'auto', marginRight: '16px' }}
+                        sx={{ marginLeft: 'auto', marginRight: '14px' }}
                         size='small'
                         placeholder='Search'
                         value={search}
@@ -133,22 +121,34 @@ export default function PriorityPage() {
                 <Table>
                     <TableHead>
                         <TableRow>
-                            <TableCell>ID</TableCell>
-                            <TableCell>Ticket Priority Name</TableCell>
-                            <TableCell>Options</TableCell>
+                            <TableCell sx={{ width: '33.33%' }}>ID</TableCell>
+                            <TableCell sx={{ width: '33.33%' }}>Ticket Priority Name</TableCell>
+                            <TableCell sx={{ width: '33.33%' }}>Options</TableCell>
                         </TableRow>
                     </TableHead>
+
                     <TableBody>
                         {filteredReplies.map((reply, index) => (
                             <TableRow key={reply._id || index}>
-                                <TableCell>{index + 1}</TableCell>
-                                <TableCell>{reply.name}</TableCell>
-                                <TableCell>
-                                    <Button size='small' onClick={() => {/* handleEdit(reply) */ }}>
+                                <TableCell sx={{ width: '33.33%' }}>{index + 1}</TableCell>
+                                <TableCell sx={{ width: '33.33%' }}>{reply.name}</TableCell>
+                                <TableCell sx={{ width: '33.33%' }}>
+                                    <Button
+                                        size='small'
+                                        onClick={() => {
+                                            /* handleEdit(reply) */
+                                        }}
+                                    >
                                         <i className='tabler-edit' />
                                     </Button>
-                                    <Button size='small' color='error' onClick={() => {/* handleDelete(reply._id) */ }}>
-                                        <i className='tabler-trash' />
+                                    <Button
+                                        size='small'
+                                        color='error'
+                                        onClick={() => {
+                                            /* handleCancel(reply._id) */
+                                        }}
+                                    >
+                                        <i className='tabler-x' />
                                     </Button>
                                 </TableCell>
                             </TableRow>
