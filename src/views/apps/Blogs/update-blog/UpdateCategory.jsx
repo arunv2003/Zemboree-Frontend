@@ -22,10 +22,10 @@ import {
 import { useDropzone } from 'react-dropzone';
 
 import { useEditor, EditorContent } from '@tiptap/react';
-import StarterKit from '@tiptap/starter-kit';
-import Underline from '@tiptap/extension-underline';
-import Placeholder from '@tiptap/extension-placeholder';
-import TextAlign from '@tiptap/extension-text-align';
+import {StarterKit} from '@tiptap/starter-kit';
+import {Underline} from '@tiptap/extension-underline';
+import {Placeholder} from '@tiptap/extension-placeholder';
+import {TextAlign} from '@tiptap/extension-text-align';
 
 import '@/libs/styles/tiptapEditor.css';
 import CustomTextField from '@/@core/components/mui/TextField';

@@ -234,14 +234,14 @@ const CreateUserForm = () => {
       reader.readAsDataURL(file)
     }
   }
-  const Slot = props => {
-    return (
-      <div className={classnames(styles.slot, { [styles.slotActive]: props.isActive })}>
-        {props.char !== null && <div>{props.char}</div>}
-        {props.hasFakeCaret && <FakeCaret />}
-      </div>
-    )
-  }
+  // const Slot = props => {
+  //   return (
+  //     <div className={classnames(styles.slot, { [styles.slotActive]: props.isActive })}>
+  //       {props.char !== null && <div>{props.char}</div>}
+  //       {props.hasFakeCaret && <FakeCaret />}
+  //     </div>
+  //   )
+  // }
 
   const handleResetImage = () => {
     setFormData(prev => ({ ...prev, imgSrc: '/images/avatars/1.png', imageFile: null }))

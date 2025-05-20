@@ -6,6 +6,7 @@ import ListItem from '@mui/material/ListItem'
 import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 import { useDropzone } from 'react-dropzone'
+import Link from 'next/link'
 
 const FileUploaderMultiple = ({ onFileChange }) => {
     const [files, setFiles] = useState([])
@@ -54,9 +55,9 @@ const FileUploaderMultiple = ({ onFileChange }) => {
                     </Typography>
                     <Typography>
                         Drop files here or click{' '}
-                        <a href='/' onClick={e => e.preventDefault()} className='text-textPrimary no-underline'>
+                        <Link href='/' onClick={e => e.preventDefault()} className='text-textPrimary no-underline'>
                             browse
-                        </a>{' '}
+                        </Link>{' '}
                         through your machine
                     </Typography>
                 </div>
