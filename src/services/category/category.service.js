@@ -12,7 +12,7 @@ const categoryService = {
         // 'Content-Type': 'application/json'
       }
 
-      const response = await axios.post(`${BASE_URL}/category/add-category`, requestBody, { headers })
+      const response = await axios.post(`${BASE_URL}/business-category/category`, requestBody, { headers })
       return response.data
     } catch (error) {
       console.error('Error adding category:', error)
@@ -46,7 +46,7 @@ const categoryService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.get(`${BASE_URL}/category/get-categoryById/${id}`, { headers })
+      const response = await axios.get(`${BASE_URL}/business-category/categoryById/${id}`, { headers })
       return response.data
     } catch (error) {
       console.error('Error getting category:', error)
@@ -63,7 +63,7 @@ const categoryService = {
         // 'Content-Type': 'application/json'
       }
 
-      const response = await axios.put(`${BASE_URL}/category/update-category/${categoryId}`, requestBody, { headers })
+      const response = await axios.put(`${BASE_URL}/business-category/category/${categoryId}`, requestBody, { headers })
       return response.data
     } catch (error) {
       console.error('Error updating category:', error)
@@ -80,7 +80,7 @@ const categoryService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.delete(`${BASE_URL}/category/delete-category/${categoryId}`, { headers })
+      const response = await axios.delete(`${BASE_URL}/business-category/category/${categoryId}`, { headers })
       return response.data
     } catch (error) {
       console.error('Error dalete category:', error)

@@ -24,50 +24,55 @@ export default function SocialLinksForm({ nextHandle }) {
   } = useAddListingFormContext()
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    console.log(allData, "before");
+    e.preventDefault();
+    console.log(allData, "allData");
 
-    const isValid = validateSocialLinks()
-    if (!isValid) return
-
-    const formData = new FormData()
-
-    // Append nested objects as JSON strings
-    formData.append('companyFormData', JSON.stringify(allData.companyFormData))
-    formData.append('locationFormData', JSON.stringify(allData.locationFormData))
-    formData.append('urlFormData', JSON.stringify(allData.urlFormData))
-    formData.append('timingFormData', JSON.stringify(allData.timingFormData))
-    formData.append('socialFormData', JSON.stringify(allData.socialLinksData))
-    formData.append('keywords', JSON.stringify(allData.keywordsFormData))
-    formData.append('googleMapData', JSON.stringify(allData.googleMapData))
-    formData.append('businessImages', JSON.stringify(allData.imageData.businessImages)) // optional if needed
-    formData.append('logo', JSON.stringify(allData.imageData.logo)) // optional if needed
-    formData.append('coverImage', JSON.stringify(allData.imageData.coverImage)) // optional if needed
-
-    // Append images if present
-    if (allData.imageData.logo) formData.append('logo', allData.imageData.logo)
-    if (allData.imageData.coverImage) formData.append('coverImage', allData.imageData.coverImage)
-    if (allData.imageData.businessImages && allData.imageData.businessImages.length > 0) {
-      allData.imageData.businessImages.forEach((img, index) => {
-        formData.append('businessImages', img)
-      })
-    }
-    console.log(allData, "after");
-
+    const isValid = validateSocialLinks();
+    if (!isValid) return;
 
     try {
-      const res = await manageBusinessService.addBusiness(formData)
-      if (res.statusCode == 201) {
-        toast.success(res.message)
+      const formData = new FormData();
+
+      // Append all text fields as strings
+      formData.append("companyFormData", JSON.stringify(allData.companyFormData));
+      formData.append("contactFormData", JSON.stringify(allData.contactFormData));
+      formData.append("locationFormData", JSON.stringify(allData.locationFormData));
+      // formData.append("urlFormData", JSON.stringify(allData.urlFormData));
+      formData.append("url", allData.url || "wewewe.com");
+      formData.append("displayHours", JSON.stringify(allData.displayHours));
+      formData.append("businessHours", JSON.stringify(allData.businessHours));
+      formData.append("paymentOptions", JSON.stringify(allData.paymentOptions));
+      formData.append("bankerName", allData.bankerName);
+      formData.append("keywordsFormData", JSON.stringify(allData.keywordsFormData));
+      formData.append("googleMapData", JSON.stringify(allData.googleMapData));
+      formData.append("socialLinksData", JSON.stringify(allData.socialLinksData));
+      formData.append("password", JSON.stringify(allData.passwordData));
+
+      // Append files
+      if (allData.logo) formData.append("logo", allData.logo);
+      if (allData.coverImage) formData.append("coverImage", allData.coverImage);
+
+      if (allData.businessImages && allData.businessImages.length > 0) {
+        allData.businessImages.forEach((img) => {
+          formData.append("businessImages", img); // Note: field name must match multer's array()
+        });
+      }
+
+      const res = await manageBusinessService.addBusiness(formData);
+      console.log(res, "res res");
+
+      if (res.statusCode === 201) {
+        toast.success(res.message);
       } else {
-        toast.error("Something Went Wrong")
+        toast.error("Something Went Wrong");
       }
     } catch (error) {
       console.error('Error:', error);
       const errorMessage = error.response?.data?.message || error.message || "Something went wrong";
       toast.error(errorMessage);
     }
-  }
+  };
+
 
   return (
     <Box p={2} border='1px solid #ccc' borderRadius={2}>

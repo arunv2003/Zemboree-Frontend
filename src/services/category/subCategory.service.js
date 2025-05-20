@@ -12,7 +12,7 @@ const subCategoryService = {
         // 'Content-Type': 'application/json'
       }
 
-      const response = await axios.post(`${BASE_URL}/category/add-subcategory`, requestBody, { headers })
+      const response = await axios.post(`${BASE_URL}/business-category/subcategory`, requestBody, { headers })
       return response.data
     } catch (error) {
       console.error('Error adding sub category:', error)
@@ -29,7 +29,7 @@ const subCategoryService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.get(`${BASE_URL}/category/get-subcategories`, { headers })
+      const response = await axios.get(`${BASE_URL}/business-category/subcategories`, { headers })
       return response.data
     } catch (error) {
       console.error('Error getting sub category:', error)
@@ -38,8 +38,6 @@ const subCategoryService = {
   },
 
   getSubCategoryById: async id => {
-    
-    console.log(id,'fffffffffff')
     const token = sessionStorage.getItem('user_token')
 
     try {
@@ -48,7 +46,7 @@ const subCategoryService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.get(`${BASE_URL}/category/get-subcategoryById/${id}`, { headers })
+      const response = await axios.get(`${BASE_URL}/business-category/subcategoryById/${id}`, { headers })
       console.log(response)
       return response.data
 
@@ -84,7 +82,7 @@ const subCategoryService = {
         // 'Content-Type': 'application/json'
       }
 
-      const response = await axios.put(`${BASE_URL}/category/update-subcategory/${subCategoryId}`, requestBody, {
+      const response = await axios.put(`${BASE_URL}/business-category/subcategory/${subCategoryId}`, requestBody, {
         headers
       })
       return response.data
@@ -103,7 +101,7 @@ const subCategoryService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.delete(`${BASE_URL}/category/delete-subcategory/${subCategoryId}`, { headers })
+      const response = await axios.delete(`${BASE_URL}/business-category/subcategory/${subCategoryId}`, { headers })
       return response.data
     } catch (error) {
       console.error('Error dalete sub category:', error)

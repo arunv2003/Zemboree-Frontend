@@ -54,6 +54,23 @@ const areaService = {
     }
   },
 
+  getSingleArea: async areaId => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+
+      const response = await axios.get(`${BASE_URL}/location/single-area/${areaId}`, { headers })
+      return response.data
+    } catch (error) {
+      console.error('Error get single state:', error)
+      throw error
+    }
+  },
+
   deleteArea: async areaId => {
     const token = sessionStorage.getItem('user_token')
 

@@ -39,20 +39,54 @@ const initialData = {
 const statusOptions = ['ACTIVE', 'INACTIVE']
 
 const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
-  const [userData, setUserData] = useState(data || initialData)
+  const [userData, setUserData] = useState(initialData)
   const [countryList, setCountryList] = useState([])
   const [stateList, setStateList] = useState([])
   const [cityList, setCityList] = useState([])
   const [fileName, setFileName] = useState('')
   const [file, setFile] = useState(null)
+  const [isEditMode, setIsEditMode] = useState(false)
+  const [originalImage, setOriginalImage] = useState('')
 
   const fileInputRef = useRef(null)
+
+  useEffect(() => {
+    if (data && data._id) {
+      setIsEditMode(true)
+      setUserData({
+        country: data.country?._id || data.country || '',
+        state: data.state?._id || data.state || '',
+        city: data.city?._id || data.city || '',
+        name: data.name || '',
+        status: data.status || 'INACTIVE',
+        image: data.image || ''
+      })
+      setOriginalImage(data.image || '')
+      setFileName(data.image ? 'Current image' : '')
+
+      // Load dependent data
+      if (data.country?._id || data.country) {
+        getStates(data.country?._id || data.country).then(() => {
+          if (data.state?._id || data.state) {
+            getCities(data.state?._id || data.state)
+          }
+        })
+      }
+    } else {
+      setIsEditMode(false)
+      setUserData(initialData)
+      setFileName('')
+      setFile(null)
+      if (fileInputRef.current) fileInputRef.current.value = null
+    }
+  }, [data])
 
   const handleClose = () => {
     setOpen(false)
     setUserData(initialData)
     setFile(null)
     setFileName('')
+    setIsEditMode(false)
     if (fileInputRef.current) fileInputRef.current.value = null
   }
 
@@ -75,9 +109,11 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
   }
 
   const getStates = async countryId => {
+    if (!countryId) return
     try {
       const res = await stateService.getStateById(countryId)
       setStateList(res.data)
+      return res.data
     } catch (err) {
       console.error(err)
       toast.error('Failed to fetch states')
@@ -85,9 +121,11 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
   }
 
   const getCities = async stateId => {
+    if (!stateId) return
     try {
       const res = await cityService.getCityById(stateId)
       setCityList(res.data)
+      return res.data
     } catch (err) {
       console.error(err)
       toast.error('Failed to fetch cities')
@@ -113,15 +151,25 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
     formData.append('name', userData.name)
     formData.append('status', userData.status)
     if (file) formData.append('image', file)
+    // For edit mode, include the original image if no new file is selected
+    if (isEditMode && !file && originalImage) {
+      formData.append('originalImage', originalImage)
+    }
 
     try {
-      await areaService.addArea(formData)
-      toast.success('Area added successfully!')
+      if (isEditMode) {
+        await areaService.updateArea(data._id, formData)
+        toast.success('Area updated successfully!')
+      } else {
+        await areaService.addArea(formData)
+        toast.success('Area added successfully!')
+      }
+
       if (onSuccess) onSuccess()
       handleClose()
     } catch (err) {
       console.error(err)
-      toast.error('Failed to add area.')
+      toast.error(`Failed to ${isEditMode ? 'update' : 'add'} area.`)
     }
   }
 
@@ -138,7 +186,7 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
         <i className='tabler-x' />
       </DialogCloseButton>
       <DialogTitle variant='h4' className='flex flex-col gap-2 text-center sm:pbs-6 sm:pbe-6 sm:pli-16'>
-        Add Area Information
+        {isEditMode ? 'Update Area Information' : 'Add Area Information'}
       </DialogTitle>
       <form onSubmit={handleSubmit}>
         <DialogContent className='overflow-visible pbs-0 sm:pli-16'>
@@ -155,6 +203,7 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
                   getStates(countryId)
                   setCityList([])
                 }}
+                disabled={isEditMode} // Disable country selection in edit mode
               >
                 <MenuItem value='' disabled>
                   Select Country
@@ -177,6 +226,7 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
                   setUserData({ ...userData, state: stateId, city: '' })
                   getCities(stateId)
                 }}
+                disabled={isEditMode} // Disable state selection in edit mode
               >
                 <MenuItem value='' disabled>
                   Select State
@@ -195,6 +245,7 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
                 label='City'
                 value={userData.city}
                 onChange={e => setUserData({ ...userData, city: e.target.value })}
+                disabled={isEditMode} // Disable city selection in edit mode
               >
                 <MenuItem value='' disabled>
                   Select City
@@ -242,7 +293,15 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
                       readOnly: true,
                       endAdornment: fileName && (
                         <InputAdornment position='end'>
-                          <IconButton size='small' edge='end' onClick={() => setFileName('')}>
+                          <IconButton
+                            size='small'
+                            edge='end'
+                            onClick={() => {
+                              setFileName('')
+                              setFile(null)
+                              if (fileInputRef.current) fileInputRef.current.value = null
+                            }}
+                          >
                             <i className='tabler-x' />
                           </IconButton>
                         </InputAdornment>
@@ -255,12 +314,17 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
                   <input hidden type='file' onChange={handleFileUpload} ref={fileInputRef} />
                 </Button>
               </div>
+              {isEditMode && originalImage && !file && (
+                <div className='mt-2 text-sm text-textSecondary'>
+                  Current image will be retained if no new file is selected
+                </div>
+              )}
             </Grid>
           </Grid>
         </DialogContent>
         <DialogActions className='justify-center pbs-0 sm:pbe-16 sm:pli-16'>
           <Button variant='contained' type='submit'>
-            Submit
+            {isEditMode ? 'Update' : 'Submit'}
           </Button>
           <Button variant='tonal' color='secondary' onClick={handleClose}>
             Cancel

@@ -77,7 +77,7 @@ const KeywordService = {
                 Authorization: `Bearer ${token}`
             }
 
-            const response = await axios.put(`${BASE_URL}/keyword/${keywordId}`,formData,{headers})
+            const response = await axios.put(`${BASE_URL}/keyword/${keywordId}`, formData, { headers })
             return response.data
         } catch (error) {
             console.error('Error adding Keyword:', error)
