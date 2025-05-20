@@ -202,7 +202,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {/* end spritual menu */}
 
 
-{/* keyword Route */}
+        {/* keyword Route */}
         <SubMenu label={'Keywords'} icon={<i className='tabler-tags' />}>
           <MenuItem href={`/${locale}/apps/keywords/manage-keyword`}>{'Manage Keyword'}</MenuItem>
           <MenuItem href={`/${locale}/apps/keywords/import-keyword`}>{'Import Keyword'}</MenuItem>
