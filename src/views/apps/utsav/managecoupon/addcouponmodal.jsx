@@ -43,6 +43,7 @@ const AddcouponModal = () => {
   const [voucherTypes, setVoucherTypes] = useState([])
   const [categoryTypes, setcategoryTypes] = useState([])
   const [addcoupondata, setaddcoupondata] = useState({ BusinessId: BusinessData._id, vouchertype: '', category: '', status: "PENDING" })
+  const [addcoupondata, setaddcoupondata] = useState({ BusinessId: BusinessData._id, vouchertype: '', category: '', status: "PENDING" })
   const [fields, setFields] = useState([''])
 
   // handle
@@ -91,7 +92,15 @@ const AddcouponModal = () => {
       [name]: value
     }))
     // console.log(addcoupondata)
+    const { name, value } = e.target
+    setaddcoupondata(prev => ({
+      ...prev,
+      [name]: value
+    }))
+    // console.log(addcoupondata)
   }
+
+
 
 
 
@@ -150,9 +159,13 @@ const AddcouponModal = () => {
 
   const area = async (cityId) => {
     const result = await areaService.getAreaById(cityId)
+  const area = async (cityId) => {
+    const result = await areaService.getAreaById(cityId)
 
     setAllArea(result.data);
+    setAllArea(result.data);
 
+  }
   }
 
 
@@ -190,6 +203,7 @@ const AddcouponModal = () => {
     if (!data.country) errors.country = 'Country is required'
     if (!data.state) errors.state = 'State is required'
     if (!data.city) errors.city = 'City is required'
+    if (!data.area) errors.area = 'Area is required'
     if (!data.area) errors.area = 'Area is required'
     if (!data.terms) errors.terms = 'Terms & Conditions are required'
 
@@ -403,15 +417,16 @@ const AddcouponModal = () => {
 
           </div>
 
+
           {/* display */}
           <div className='p-6'>
             <h4 className='text-center mt-2'>Display Info</h4>
             <div className='border-2 rounded shadow border-gray-600 w-96 h-fit p-4'>
+
               <div className='flex flex-row items-center'>
                 <p>Parent ID:</p>
-                <p className='mx-2'>{BusinessData?.vendorId}</p>
+                <p className='mx-2'>{BusinessData?.vendorId || ''}</p>
               </div>
-
               <div className='flex flex-row items-center '>
                 <p>Business Name:</p>
                 <p className='mx-2'>{BusinessData?.companyInfo?.companyName || 'N/A'}</p>

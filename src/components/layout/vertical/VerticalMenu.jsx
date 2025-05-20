@@ -146,6 +146,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
         {/* Start Blog Page */}
         {(hasPermission("blog_master:view") || hasPermission("blog_all_blogs:view")) && <SubMenu label='Blog' icon={<i className='tabler-notes' />}>
+        {(hasPermission("blog_master:view") || hasPermission("blog_all_blogs:view")) && <SubMenu label='Blog' icon={<i className='tabler-notes' />}>
           {hasPermission("blog_master:view") && <SubMenu label='Master'>
             <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/category`}>
               {'Category'}
@@ -244,11 +245,49 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           <MenuItem icon={<i className='tabler-home' />}>
             Dashboard
           </MenuItem>
-          <SubMenu label={'Posts'} icon={<i className='tabler-social' />}>
-            <MenuItem href={`/${locale}/apps/posts/post-data`}>Posts</MenuItem>
-            <MenuItem href={`/${locale}/apps/posts/post-story`}>Story</MenuItem>
-            <MenuItem href={`/${locale}/apps/posts/polls-data`}>Polls</MenuItem>
-            <MenuItem href={`/${locale}/apps/posts/reaction`}>Manage Reactions</MenuItem>
+          <MenuItem href={`/${locale}/apps/utsav/approval`}>
+            Approval
+          </MenuItem>
+
+          {/* promotional banner */}
+          <SubMenu label='Banners' icon={<TbTicket size={20} />}        >
+            <MenuItem href={`/${locale}/apps/utsav/banner`}>Home Banner</MenuItem>
+            <MenuItem href={`/${locale}/apps/utsav/banner/promotional`}>Promotional Banner</MenuItem>
+          </SubMenu>
+
+
+        </SubMenu>
+        {/*  */}
+
+        {/* news paper subcription */}
+        <MenuItem
+          href={`/${locale}/apps/news`}
+          icon={<TbMail size={20} />} // newsletter/mail icon
+        >
+          Newsletter
+        </MenuItem>
+
+
+
+        {/* <SubMenu label={dictionary['navigation'].pages} icon={<i className='tabler-file' />}>
+            <MenuItem href={`/${locale}/pages/user-profile`}>{dictionary['navigation'].userProfile}</MenuItem>
+            <MenuItem href={`/${locale}/pages/account-settings`}>{dictionary['navigation'].accountSettings}</MenuItem>
+            <MenuItem href={`/${locale}/pages/faq`}>{dictionary['navigation'].faq}</MenuItem>
+            <MenuItem href={`/${locale}/pages/pricing`}>{dictionary['navigation'].pricing}</MenuItem>
+            <SubMenu label={dictionary['navigation'].miscellaneous}>
+              <MenuItem href={`/${locale}/pages/misc/coming-soon`} target='_blank'>
+                {dictionary['navigation'].comingSoon}
+              </MenuItem>
+              <MenuItem href={`/${locale}/pages/misc/under-maintenance`} target='_blank'>
+                {dictionary['navigation'].underMaintenance}
+              </MenuItem>
+              <MenuItem href={`/${locale}/pages/misc/404-not-found`} target='_blank'>
+                {dictionary['navigation'].pageNotFound404}
+              </MenuItem>
+              <MenuItem href={`/${locale}/pages/misc/401-not-authorized`} target='_blank'>
+                {dictionary['navigation'].notAuthorized401}
+              </MenuItem>
+            </SubMenu>
           </SubMenu>
           <SubMenu label={'Report'} icon={<i className='tabler-label-important' />}>
             <MenuItem href={`/${locale}/apps/posts/report-data`}>Reported Post</MenuItem>

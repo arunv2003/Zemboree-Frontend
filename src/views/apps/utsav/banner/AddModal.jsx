@@ -277,7 +277,7 @@ function AddModal({ open, getdata, handleClose }) {
     };
 
     useEffect(() => { handleSearch() }, [searchValue]);
-  
+
     const filter = createFilterOptions();
 
     return (
@@ -630,6 +630,7 @@ function AddModal({ open, getdata, handleClose }) {
                 </div>
             </DialogContent>
             <DialogActions>
+
                 <Button onClick={handleSubmit} variant='contained'>
                     Add Promotional Banner
                 </Button>

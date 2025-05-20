@@ -215,6 +215,8 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
               >
                 <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
                 <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
               </CustomTextField>
             </div>
           </Typography>

@@ -33,7 +33,7 @@ function Promotional() {
         <div>
             <h3>Promotional Banners</h3>
 
-            <EditModal Editopen={Editopen} handleEditClose={handleEditClose} handleEditOpen={handleClickOpen}  />
+            <EditModal Editopen={Editopen} handleEditClose={handleEditClose} handleEditOpen={handleClickOpen} />
             {/*  */}
             <AddModal getdata={getdata} open={open} handleClickOpen={handleClickOpen} handleClose={handleClose} />
             <PromotionalTable PromotionalData={PromotionalData} handleClickOpen={handleClickOpen} getdata={getdata} handleEditOpen={handleEditOpen} />
