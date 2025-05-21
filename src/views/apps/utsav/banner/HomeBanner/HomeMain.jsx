@@ -31,7 +31,7 @@ function HomeMain() {
 
     return (
         <div>
-            <h3>Home Banners</h3>
+          
 
             <EditModal Editopen={Editopen} handleEditClose={handleEditClose} handleEditOpen={handleClickOpen} />
             {/*  */}

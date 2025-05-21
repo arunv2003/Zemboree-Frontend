@@ -104,7 +104,7 @@ const Show = ({ handleShowClose, handleShowOpen, ShowOpen, ModalShowdata }) => {
               <CustomTextField
 
                 label='Branch'
-                value={ModalShowdata.branch}
+                value={ModalShowdata?.branch?.name}
                 disabled
                 fullWidth
                 multiline
@@ -115,7 +115,6 @@ const Show = ({ handleShowClose, handleShowOpen, ShowOpen, ModalShowdata }) => {
 
 
 
-
             <div className='flex'>
 
               {/* department */}
@@ -123,7 +122,7 @@ const Show = ({ handleShowClose, handleShowOpen, ShowOpen, ModalShowdata }) => {
                 <CustomTextField
 
                   label='Department'
-                  value={ModalShowdata.department}
+                  value={ModalShowdata?.department?.name}
                   disabled
                   fullWidth
                   multiline
@@ -138,7 +137,7 @@ const Show = ({ handleShowClose, handleShowOpen, ShowOpen, ModalShowdata }) => {
                 <CustomTextField
 
                   label='Designation'
-                  value={ModalShowdata.designation}
+                  value={ModalShowdata?.designation?.name}
                   disabled
                   fullWidth
                   multiline

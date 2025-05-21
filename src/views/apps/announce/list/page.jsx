@@ -25,6 +25,9 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { Chip, TextField, FormControl, InputLabel, Select } from '@mui/material'
 import Datatable from './Datatable'
 import AnnouncementTable from './Announcetable'
+import BranchService from '@/services/employee/Master/BranchService'
+import DepartmentService from '@/services/employee/Master/DepartmentService'
+import DesignationService from '@/services/employee/Master/DesignationService'
 
 
 const statusStyles = {
@@ -71,9 +74,13 @@ export default function () {
   const Onsearch = e => {
     setSearchdata({ ...Searchdata, [e.target.name]: e.target.value })
     // console.log(Searchdata)
-    GetSearch()
+    // GetSearch()
   }
 
+
+  useEffect(() => {
+    GetSearch()
+  }, [Searchdata]);
 
   // itemsperpage
   const [itemsPerPage, setItemsPerPage] = useState(10); // Or default 10
@@ -234,6 +241,35 @@ export default function () {
   }
 
 
+  const [branch, setBranch] = useState([]);
+  const [department, setDepartment] = useState([]);
+  const [designation, setDesignation] = useState([]);
+
+
+  const departmentFun = async () => {
+    const res = await DepartmentService.get();
+    setDepartment(res.data);
+  }
+  const designationFun = async () => {
+    const res = await DesignationService.get();
+    setDesignation(res.data);
+  }
+
+
+
+  const branchFun = async () => {
+    let res = await BranchService.get();
+    // console.log(res.data, "branch")
+    setBranch(res.data);
+
+  };
+
+  useEffect(() => {
+    branchFun();
+    departmentFun();
+    designationFun();
+  }, []);
+
 
 
 
@@ -342,57 +378,50 @@ export default function () {
               {/* branch */}
 
               <div className='m-4'>
+
                 <CustomTextField
                   className='my-2 w-52'
                   select
-                  fullWidth
                   name='branch'
                   label='Branch'
-                  value={Alldata.branch || ''}
                   id='controlled-select'
+                  value={Alldata.branch?._id || Alldata.branch || ''}
+                  onChange={e => setAlldata({ ...Alldata, branch: e.target.value })}
                   error={!!formErrors.branch}
                   helperText={formErrors.branch}
-                  slotProps={{
-                    select: {
-                      onChange: getinput
-                    }
-                  }}
                 >
-                  <MenuItem value=''>
-                    <em>None</em>
-                  </MenuItem>
-                  <MenuItem value={'Branch1'}>Branch1</MenuItem>
-                  <MenuItem value={'Branch2'}>Branch2</MenuItem>
-                  <MenuItem value={'Branch3'}>Branch3</MenuItem>
+                  {[...new Map(branch.map(item => [item.name, item])).values()]
+                    .filter(type => type.status === 'ACTIVE')
+                    .map(type => (
+                      <MenuItem key={type._id} value={type._id}>
+                        {type.name}
+                      </MenuItem>
+                    ))}
                 </CustomTextField>
+
               </div>
 
               {/* department */}
 
               <div className='m-4'>
                 <CustomTextField
-
-                  value={Alldata.department || ''}
-                  select
-                  fullWidth
                   className='my-2 w-52'
+                  select
                   name='department'
                   label='Department'
                   id='controlled-select'
+                  value={Alldata.department?._id || Alldata.department || ''}
+                  onChange={e => setAlldata({ ...Alldata, department: e.target.value })}
                   error={!!formErrors.department}
                   helperText={formErrors.department}
-                  slotProps={{
-                    select: {
-                      onChange: getinput
-                    }
-                  }}
                 >
-                  <MenuItem value=''>
-                    <em>None</em>
-                  </MenuItem>
-                  <MenuItem value={'Department1'}>Department1</MenuItem>
-                  <MenuItem value={'Department2'}>Department2</MenuItem>
-                  <MenuItem value={'Department3'}>Department3</MenuItem>
+                  {[...new Map(department.map(item => [item.name, item])).values()]
+                    .filter(type => type.status === 'ACTIVE')
+                    .map(type => (
+                      <MenuItem key={type._id} value={type._id}>
+                        {type.name}
+                      </MenuItem>
+                    ))}
                 </CustomTextField>
               </div>
             </div>
@@ -400,28 +429,23 @@ export default function () {
             {/* designation */}
             <div className='mx-4'>
               <CustomTextField
-                className='my-2'
-
-                select
                 fullWidth
-                // value={Alldata.designation}
+                select
                 name='designation'
                 label='Designation'
                 id='controlled-select'
+                value={Alldata.designation?._id || Alldata.designation || ''}
+                onChange={e => setAlldata({ ...Alldata, designation: e.target.value })}
                 error={!!formErrors.designation}
                 helperText={formErrors.designation}
-                slotProps={{
-                  select: {
-                    onChange: getinput
-                  }
-                }}
               >
-                <MenuItem value=''>
-                  <em>None</em>
-                </MenuItem>
-                <MenuItem value='Designation1'>Designation1</MenuItem>
-                <MenuItem value='Designation2'>Designation2</MenuItem>
-                <MenuItem value='Designation3'>Designation3</MenuItem>
+                {[...new Map(designation.map(item => [item.name, item])).values()]
+                  .filter(type => type.status === 'ACTIVE')
+                  .map(type => (
+                    <MenuItem key={type._id} value={type._id}>
+                      {type.name}
+                    </MenuItem>
+                  ))}
               </CustomTextField>
             </div>
 
@@ -523,21 +547,7 @@ export default function () {
               </div>
             </div>
 
-            {/* expiry time */}
-            {/* <div className='m-2'>
-              <label htmlFor='extime'>Expiry Date & Time</label>
-              <input
-                type='date'
-                id='extime'
-                onChange={getedit}
-                // value={EditData.expiryDatetime}
-                value={EditData.expiryDatetime ? EditData.expiryDatetime.split('T')[0] : ''}
 
-                name='expiryDatetime'
-                placeholder='Expiry Date & Time'
-                className='w-full border px-3 py-2 rounded'
-              />
-            </div> */}
 
             <div className='m-2 mx-4'>
               <Grid item xs={12} lg={6}>
@@ -561,103 +571,78 @@ export default function () {
               {/* branch */}
 
               <div className='m-4'>
+
                 <CustomTextField
                   className='my-2 w-52'
                   select
-                  fullWidth
                   name='branch'
-                  value={EditData.branch || ''}
                   label='Branch'
                   id='controlled-select'
+                  value={EditData.branch?._id || EditData.branch || ''}
+                  onChange={e => setEditData({ ...EditData, branch: e.target.value })}
                   error={!!formErrors.branch}
                   helperText={formErrors.branch}
-                  slotProps={{
-                    select: {
-                      onChange: getedit
-                    }
-                  }}
                 >
-                  <MenuItem value=''>
-                    <em>None</em>
-                  </MenuItem>
-                  <MenuItem value={'Branch1'}>Branch1</MenuItem>
-                  <MenuItem value={'Branch2'}>Branch2</MenuItem>
-                  <MenuItem value={'Branch3'}>Branch3</MenuItem>
+                  {[...new Map(branch.map(item => [item.name, item])).values()]
+                    .filter(type => type.status === 'ACTIVE')
+                    .map(type => (
+                      <MenuItem key={type._id} value={type._id}>
+                        {type.name}
+                      </MenuItem>
+                    ))}
                 </CustomTextField>
+
+
               </div>
 
               {/* department */}
 
               <div className='m-4'>
                 <CustomTextField
-                  select
-                  fullWidth
-                  value={EditData.department || ''}
                   className='my-2 w-52'
+                  select
                   name='department'
                   label='Department'
                   id='controlled-select'
+                  value={EditData.department?._id || EditData.department || ''}
+                  onChange={e => setEditData({ ...EditData, department: e.target.value })}
                   error={!!formErrors.department}
                   helperText={formErrors.department}
-                  slotProps={{
-                    select: {
-                      onChange: getedit
-                    }
-                  }}
                 >
-                  <MenuItem value=''>
-                    <em>None</em>
-                  </MenuItem>
-                  <MenuItem value={'Department1'}>Department1</MenuItem>
-                  <MenuItem value={'Department2'}>Department2</MenuItem>
-                  <MenuItem value={'Department3'}>Department3</MenuItem>
+                  {[...new Map(department.map(item => [item.name, item])).values()]
+                    .filter(type => type.status === 'ACTIVE')
+                    .map(type => (
+                      <MenuItem key={type._id} value={type._id}>
+                        {type.name}
+                      </MenuItem>
+                    ))}
                 </CustomTextField>
+
               </div>
             </div>
-
-            {/* branch */}
-            {/* <div className='m-2'>
-              <label htmlFor='branch'>Branch</label>
-              <select
-                value={EditData.branch}
-                onChange={getedit}
-                id='branch'
-                name='branch'
-                className='w-full border px-3 py-2 rounded'
-              >
-                <option value='option1'>option1</option>
-                <option value='option2'>option2</option>
-              </select>
-            </div> */}
 
             {/* designation */}
             <div className='mx-4'>
               <CustomTextField
-                className='my-2'
-                select
                 fullWidth
-                value={EditData.designation || ''}
+                select
                 name='designation'
                 label='Designation'
                 id='controlled-select'
+                value={EditData.designation?._id || EditData.designation || ''}
+                onChange={e => setEditData({ ...EditData, designation: e.target.value })}
                 error={!!formErrors.designation}
                 helperText={formErrors.designation}
-                slotProps={{
-                  select: {
-                    onChange: getedit
-                  }
-                }}
               >
-                <MenuItem value=''>
-                  <em>None</em>
-                </MenuItem>
-                <MenuItem value='Designation1'>Designation1</MenuItem>
-                <MenuItem value='Designation2'>Designation2</MenuItem>
-                <MenuItem value='Designation3'>Designation3</MenuItem>
+                {[...new Map(designation.map(item => [item.name, item])).values()]
+                  .filter(type => type.status === 'ACTIVE')
+                  .map(type => (
+                    <MenuItem key={type._id} value={type._id}>
+                      {type.name}
+                    </MenuItem>
+                  ))}
               </CustomTextField>
             </div>
-
-
 
 
             <div className='m-4'>
@@ -713,9 +698,6 @@ export default function () {
           <Grid size={{ xs: 12, md: 2 }}>
             <CustomTextField
               id='form-props-search'
-              onClick={() => {
-                GetSearch()
-              }}
               onChange={Onsearch}
               name='searchvalue'
               label='Search field'

@@ -429,7 +429,7 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
                             className='m-2 w-96'
                             select
                             name='category'
-                            label='Coupon Category'
+                            label='Utsav Category'
                             id='controlled-select'
                             value={EditData.category?._id || EditData.category || ''}
                             onChange={e => setEditData({ ...EditData, category: e.target.value })}
@@ -746,11 +746,12 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
                 </div>
             </DialogContent>
             <DialogActions>
-                <Button onClick={handleEditClose} variant='tonal' color='secondary'>
-                    Cancel
-                </Button>
                 <Button onClick={handleSubmit} variant='contained'>
                     Save Changes
+                </Button>
+                
+                <Button onClick={handleEditClose} variant='tonal' color='secondary'>
+                    Cancel
                 </Button>
             </DialogActions>
         </Dialog>

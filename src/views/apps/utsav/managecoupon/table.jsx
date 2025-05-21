@@ -96,7 +96,7 @@ function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
           <div className='flex justify-end m-5'>
             <Link href="/apps/utsav/managecoupon/addcoupon" passHref>
               <Button variant="contained">
-                Add Coupon
+                Add Utsav
               </Button>
             </Link>
           </div>

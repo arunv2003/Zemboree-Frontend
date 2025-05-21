@@ -304,7 +304,7 @@ function AddModal({ open, getdata, handleClose }) {
                             className=' w-96'
                             select
                             name='category'
-                            label='Coupon Category'
+                            label='Utsav Category'
                             id='controlled-select'
                             value={AddData.category}
                             onChange={e => setAddData({ ...AddData, category: e.target.value })}
@@ -631,11 +631,11 @@ function AddModal({ open, getdata, handleClose }) {
             </DialogContent>
             <DialogActions>
 
-                <Button onClick={handleSubmit} variant='contained'>
-                    Add Promotional Banner
-                </Button>
                 <Button onClick={handleClose} variant='tonal' color='secondary'>
                     Cancel
+                </Button>
+                <Button onClick={handleSubmit} variant='contained'>
+                    Add Promotional Banner
                 </Button>
             </DialogActions>
         </Dialog>

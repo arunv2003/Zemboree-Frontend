@@ -13,7 +13,7 @@ import DialogCloseButton from '@components/dialogs/DialogCloseButton'
 import { Autocomplete, Checkbox, createFilterOptions, FormControl, FormGroup, FormLabel, InputAdornment, MenuItem, TextField } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
-import Grid from '@mui/material/Grid2'
+import Grid from '@mui/material/Grid'
 import { IconButton, Box } from '@mui/material'
 import { Plus, Trash2 } from 'lucide-react'
 import voucherRoute from '@/services/utsav/voucher'
@@ -42,12 +42,23 @@ const AddcouponModal = () => {
   const [BusinessData, setBusinessData] = useState([]);
   const [voucherTypes, setVoucherTypes] = useState([])
   const [categoryTypes, setcategoryTypes] = useState([])
-  const [addcoupondata, setaddcoupondata] = useState({ BusinessId: BusinessData._id, vouchertype: '', category: '', status: "PENDING" })
-  const [addcoupondata, setaddcoupondata] = useState({ BusinessId: BusinessData._id, vouchertype: '', category: '', status: "PENDING" })
+  const [addcoupondata, setaddcoupondata] = useState({
+    BusinessId: '',
+    vouchertype: '',
+    category: '',
+    status: "PENDING",
+    discountType: '',
+    fixedvalue: '',
+    percentage: '',
+    how_to_redeem: [],
+    country: '',
+    state: '',
+    city: '',
+    area: ''
+  })
   const [fields, setFields] = useState([''])
 
-  // handle
-
+  // handle fields
   const handleAddField = () => {
     setFields([...fields, ''])
   }
@@ -69,20 +80,8 @@ const AddcouponModal = () => {
   }
 
   // discount
-
-  // const [discountType, setDiscountType] = useState('fixed').
-  const [discountType, setDiscountType] = useState(addcoupondata.discountType || '')
-  const [fixedValue, setFixedValue] = useState('')
-  const [percentage, setPercentage] = useState('')
-
-  const handleChangediscount = event => {
-    setDiscountType(event.target.value)
-  }
-  //
-
+  const [discountType, setDiscountType] = useState('')
   const [date, setDate] = useState(new Date())
-
-  // add coupon onchange and state
 
   // onchange
   const onAddcoupon = e => {
@@ -91,104 +90,93 @@ const AddcouponModal = () => {
       ...prev,
       [name]: value
     }))
-    // console.log(addcoupondata)
-    const { name, value } = e.target
-    setaddcoupondata(prev => ({
-      ...prev,
-      [name]: value
-    }))
-    // console.log(addcoupondata)
   }
-
-
-
-
-
 
   // fetch voucher
   const fetchData = async () => {
-    let response = await voucherRoute.getVoucher()
-    // console.log(response.data)
-    setVoucherTypes(response.data)
+    try {
+      let response = await voucherRoute.getVoucher()
+      setVoucherTypes(response.data || [])
+    } catch (error) {
+      console.error("Error fetching voucher types:", error)
+      setVoucherTypes([])
+    }
   }
-
-  useEffect(() => {
-    fetchData(), getcategorydata()
-  }, [])
 
   // fetch category
   const getcategorydata = async () => {
-    const response = await categoryRoute.getcategory()
-    console.log(response.data)
-    setcategoryTypes(response.data)
+    try {
+      const response = await categoryRoute.getcategory()
+      setcategoryTypes(response.data || [])
+    } catch (error) {
+      console.error("Error fetching categories:", error)
+      setcategoryTypes([])
+    }
   }
 
-
-
-  // country
-
-  const [country, setCountry] = useState()
-  const [state, setState] = useState()
-  const [allCitys, setcityes] = useState()
-  const [allArea, setAllArea] = useState()
+  // location data
+  const [country, setCountry] = useState([])
+  const [state, setState] = useState([])
+  const [allCitys, setcityes] = useState([])
+  const [allArea, setAllArea] = useState([])
 
   const countrys = async () => {
-    const result = await countryService.getCountries()
-    console.log(result.data, "bbbbbbbbbbb")
-    setCountry(result.data)
+    try {
+      const result = await countryService.getCountries()
+      setCountry(result.data || [])
+    } catch (error) {
+      console.error("Error fetching countries:", error)
+      setCountry([])
+    }
+  }
+
+  const states = async (CountryId) => {
+    try {
+      const result = await stateService.getStateById(CountryId)
+      setState(result.data || [])
+    } catch (error) {
+      console.error("Error fetching states:", error)
+      setState([])
+    }
+  }
+
+  const citys = async (stateId) => {
+    try {
+      const result = await CityService.getCityById(stateId)
+      setcityes(result.data || [])
+    } catch (error) {
+      console.error("Error fetching cities:", error)
+      setcityes([])
+    }
+  }
+
+  const area = async (cityId) => {
+    try {
+      const result = await areaService.getAreaById(cityId)
+      setAllArea(result.data || [])
+    } catch (error) {
+      console.error("Error fetching areas:", error)
+      setAllArea([])
+    }
   }
 
   useEffect(() => {
+    fetchData()
+    getcategorydata()
     countrys()
   }, [])
 
-
-
-  const states = async (CountryId) => {
-    const result = await stateService.getStateById(CountryId)
-
-    setState(result.data)
-  }
-
-
-  const citys = async (stateId) => {
-    const result = await CityService.getCityById(stateId)
-    setcityes(result.data)
-  }
-
-
-  const area = async (cityId) => {
-    const result = await areaService.getAreaById(cityId)
-  const area = async (cityId) => {
-    const result = await areaService.getAreaById(cityId)
-
-    setAllArea(result.data);
-    setAllArea(result.data);
-
-  }
-  }
-
-
-
-
-
-  // form
+  // form validation
   const [formErrors, setFormErrors] = useState({})
   const validateFields = data => {
     let errors = {}
 
-    // Validate discount fields conditionally
-    if (data.discountType === 'fixed') {
-      if (!data.fixedvalue) {
-        errors.fixedvalue = 'Fixed value is required'
-      }
-    } else if (data.discountType === 'percentage') {
-      if (!data.percentage) {
-        errors.percentage = 'Percentage is required'
-      }
+    if (data.discountType === 'fixed' && !data.fixedvalue) {
+      errors.fixedvalue = 'Fixed value is required'
+    } else if (data.discountType === 'percentage' && !data.percentage) {
+      errors.percentage = 'Percentage is required'
     }
 
-    // Validate remaining common fields
     if (!data.vouchertype) errors.vouchertype = 'Voucher Type is required'
     if (!data.status) errors.status = 'Status is required'
     if (!data.description) errors.description = 'Deal Description is required'
@@ -204,15 +192,10 @@ const AddcouponModal = () => {
     if (!data.state) errors.state = 'State is required'
     if (!data.city) errors.city = 'City is required'
     if (!data.area) errors.area = 'Area is required'
-    if (!data.area) errors.area = 'Area is required'
     if (!data.terms) errors.terms = 'Terms & Conditions are required'
 
     return errors
   }
-
-
-
-
 
   // add coupon
   const SubmitCoupon = async () => {
@@ -222,79 +205,71 @@ const AddcouponModal = () => {
       return
     }
 
-    console.log("first")
-    setFormErrors({})
-    // let response = await voucherRoute.putData(id, Editvoucher)
-    let response = await CouponRoute.PostCoupon(addcoupondata);
-    // console.log(response)
-    toast.success('Coupon Added');
-    redirect('/apps/utsav/managecoupon')
-    // setaddcoupondata({});
-    // redirect("/apps/utsav/managecoupon")
-    // console.log(response)
+    try {
+      let response = await CouponRoute.PostCoupon(addcoupondata)
+      toast.success('Coupon Added')
+      redirect('/apps/utsav/managecoupon')
+    } catch (error) {
+      toast.error('Error adding coupon')
+      console.error(error)
+    }
   }
-
 
   // search
-  const [SearchData, setSearchData] = useState([]);
-  const [searchValue, setSearchValue] = useState('');
-  const onSearch = (e) => {
-    setSearchValue({ ...searchValue, [e.target.name]: e.target.value });
-  }
+  const [SearchData, setSearchData] = useState([])
+  const [searchValue, setSearchValue] = useState('')
+  const [inputValue, setInputValue] = useState('')
 
   const handleSearch = async (searchValue) => {
-    if (searchValue?.length >= 3) { // Only search when at least 3 characters are entered
-      const response = await BannerRoute.getsearch({ search: searchValue });
-      if (response.success === true) {
-        setSearchData(response.data);
+    if (searchValue?.length >= 3) {
+      try {
+        const response = await BannerRoute.getsearch({ search: searchValue })
+        setSearchData(response.data || [])
+      } catch (error) {
+        setSearchData([])
       }
     } else {
-      setSearchData([]); // Clear results when search term is too short
+      setSearchData([])
     }
-  };
+  }
 
-  useEffect(() => { handleSearch() }, [searchValue]);
+  useEffect(() => {
+    if (inputValue.length >= 3) {
+      handleSearch(inputValue)
+    }
+  }, [inputValue])
 
-  const [inputValue, setInputValue] = useState('');
-
-  const filter = createFilterOptions();
-
+  const filter = createFilterOptions()
 
   return (
     <>
       {/* coupon details */}
       <div className='text-center'>
-        <h3>Add Coupon</h3>
+        <h3>Add Utsav</h3>
       </div>
 
       <div className='m-2 p-6 shadow'>
-
         <div className='flex flex-row justify-between'>
           <div>
-
-
             <div className='flex justify-center items-center'>
-
-
               <div className='m-4'>
                 <Autocomplete
                   className="w-96"
                   freeSolo
                   options={SearchData}
                   filterOptions={(options, state) => {
-                    const input = state.inputValue.toLowerCase();
+                    const input = state.inputValue.toLowerCase()
                     return options.filter((option) => {
-                      const companyName = option.companyInfo?.companyName?.toLowerCase() || '';
-                      const vendorId = option.vendorId?.toLowerCase() || '';
-                      const phoneNo = option.contactInfo?.phoneNo?.toLowerCase() || '';
+                      const companyName = option.companyInfo?.companyName?.toLowerCase() || ''
+                      const vendorId = option.vendorId?.toLowerCase() || ''
+                      const phoneNo = option.contactInfo?.phoneNo?.toLowerCase() || ''
                       return (
                         companyName.includes(input) ||
                         vendorId.includes(input) ||
                         phoneNo.includes(input)
-                      );
-                    });
+                      )
+                    })
                   }}
-
                   getOptionLabel={(option) =>
                     option.companyInfo?.companyName ||
                     option.vendorId ||
@@ -302,8 +277,7 @@ const AddcouponModal = () => {
                     ''
                   }
                   onInputChange={(event, newInputValue) => {
-                    setInputValue(newInputValue);
-                    handleSearch(newInputValue);
+                    setInputValue(newInputValue)
                   }}
                   onChange={(event, newValue) => {
                     if (newValue && newValue._id) {
@@ -311,22 +285,20 @@ const AddcouponModal = () => {
                         ...prev,
                         BusinessId: newValue._id,
                         BusinessName: newValue.companyInfo?.companyName,
-                      }));
-                      setBusinessData(newValue); // <- Add this
-                      setFormErrors(prev => ({ ...prev, BusinessId: '' }));
+                      }))
+                      setBusinessData(newValue)
+                      setFormErrors(prev => ({ ...prev, BusinessId: '' }))
                     }
                   }}
-
                   renderInput={(params) => (
                     <CustomTextField
                       {...params}
                       className='w-96'
-
                       label="Search Business"
                       variant="outlined"
                       placeholder="Type at least 3 characters"
-                    // error={!!formErrors.BusinessId}
-                    // helperText={formErrors.BusinessId}
+                      error={!!formErrors.BusinessId}
+                      helperText={formErrors.BusinessId}
                     />
                   )}
                   renderOption={(props, option) => (
@@ -341,27 +313,20 @@ const AddcouponModal = () => {
                   }
                 />
               </div>
-
-
-              {/* <div className='mt-4'>
-                <Button onClick={getbusiness} className='' variant='contained'>
-                  Ok
-                </Button>
-              </div> */}
             </div>
 
             <CustomTextField
-              className=' mx-4 w-96'
+              className='mx-4 w-96'
               select
               name='vouchertype'
               label='Voucher Type'
-              id='controlled-select'
-              value={addcoupondata.vouchertype}
+              value={addcoupondata.vouchertype || ''}
               onChange={e => setaddcoupondata({ ...addcoupondata, vouchertype: e.target.value })}
               error={!!formErrors.vouchertype}
               helperText={formErrors.vouchertype}
             >
-              {[...new Map(voucherTypes.map(item => [item.vouchertype, item])).values()]
+              <MenuItem value="" disabled>Select Voucher Type</MenuItem>
+              {voucherTypes
                 .filter(type => type.status === 'ACTIVE')
                 .map(type => (
                   <MenuItem key={type._id} value={type._id}>
@@ -370,22 +335,19 @@ const AddcouponModal = () => {
                 ))}
             </CustomTextField>
 
-
-
-            {/* utsav category */}
             <div className='m-2 mr-4'>
               <CustomTextField
                 className='m-2 w-96'
                 select
                 name='category'
-                label='Coupon Category'
-                id='controlled-select'
-                value={addcoupondata.category}
+                label='Utsav Category'
+                value={addcoupondata.category || ''}
                 onChange={e => setaddcoupondata({ ...addcoupondata, category: e.target.value })}
                 error={!!formErrors.category}
                 helperText={formErrors.category}
               >
-                {[...new Map(categoryTypes.map(item => [item.categoryname, item])).values()]
+                <MenuItem value="" disabled>Select Category</MenuItem>
+                {categoryTypes
                   .filter(type => type.status === 'ACTIVE')
                   .map(type => (
                     <MenuItem key={type._id} value={type._id}>
@@ -395,18 +357,15 @@ const AddcouponModal = () => {
               </CustomTextField>
             </div>
 
-
-
             <div className='flex flex-col m-2'>
               <div className='m-2'>
                 <CustomTextField
                   className='w-96'
                   name='title'
-                  label='Coupon Name'
+                  label='Utsav Name'
                   onChange={onAddcoupon}
-                  // fullWidth
                   multiline
-                  rows={1} // Increase this for more height
+                  rows={1}
                   variant='outlined'
                   value={addcoupondata.title || ''}
                   error={!!formErrors.title}
@@ -414,15 +373,12 @@ const AddcouponModal = () => {
                 />
               </div>
             </div>
-
           </div>
-
 
           {/* display */}
           <div className='p-6'>
             <h4 className='text-center mt-2'>Display Info</h4>
             <div className='border-2 rounded shadow border-gray-600 w-96 h-fit p-4'>
-
               <div className='flex flex-row items-center'>
                 <p>Parent ID:</p>
                 <p className='mx-2'>{BusinessData?.vendorId || ''}</p>
@@ -448,14 +404,8 @@ const AddcouponModal = () => {
                 <p className='mx-2'>{BusinessData?.locationInfo?.area?.name || 'N/A'}</p>
               </div>
             </div>
-
           </div>
-
-
         </div>
-
-
-
 
         <div className='flex flex-col m-2'>
           <div className='m-2'>
@@ -466,7 +416,7 @@ const AddcouponModal = () => {
               onChange={onAddcoupon}
               value={addcoupondata.description || ''}
               multiline
-              rows={5} // Increase this for more height
+              rows={5}
               variant='outlined'
               error={!!formErrors.description}
               helperText={formErrors.description}
@@ -480,17 +430,14 @@ const AddcouponModal = () => {
         <h2 className='m-4'>Validity</h2>
 
         <div className='flex flex-wrap'>
-
-          {/* expiry date */}
           <div className='m-4'>
-            <Grid size={{ xs: 12, md: 4 }}>
+            <Grid item xs={12} md={4}>
               <AppReactDatepicker
                 selected={date}
                 className='w-96'
                 id='basic-input'
                 name='expiryDate'
                 minDate={new Date(new Date().setHours(0, 0, 0, 0))}
-
                 onChange={date => {
                   setDate(date)
                   setaddcoupondata(prev => ({
@@ -498,7 +445,6 @@ const AddcouponModal = () => {
                     expiryDate: date
                   }))
                 }}
-
                 placeholderText='Click to select a date'
                 customInput={<CustomTextField label='Expiry Date' error={!!formErrors.expiryDate}
                   helperText={formErrors.expiryDate} fullWidth />}
@@ -506,7 +452,6 @@ const AddcouponModal = () => {
             </Grid>
           </div>
 
-          {/* redeem Days */}
           <div className='m-4'>
             <label htmlFor='redeemdays'>Redeem Days</label>
             <FormGroup row>
@@ -515,7 +460,6 @@ const AddcouponModal = () => {
                   key={day}
                   control={
                     <Checkbox
-
                       size='small'
                       checked={addcoupondata.redeemdays?.includes(day) || false}
                       onChange={e => {
@@ -525,14 +469,12 @@ const AddcouponModal = () => {
                       }}
                     />
                   }
-                  label={day.slice(0, 1).toUpperCase()} // Show S, M, T, etc.
+                  label={day.slice(0, 1).toUpperCase()}
                 />
               ))}
             </FormGroup>
           </div>
-
         </div>
-        {/* total no of user */}
 
         <div className='flex flex-row'>
           <div className='flex flex-col m-2'>
@@ -542,14 +484,12 @@ const AddcouponModal = () => {
                 value={addcoupondata.totaluserAvail || ''}
                 type='number'
                 className='w-96'
-                label='Total Issued Coupons'
+                label='Total Issued Utsav'
                 onChange={onAddcoupon}
                 inputProps={{ min: 0, inputMode: 'numeric', pattern: '[0-9]*' }}
                 error={!!formErrors.totaluserAvail}
                 helperText={formErrors.totaluserAvail}
-
                 onKeyDown={e => {
-                  // Prevent typing non-numeric characters
                   if (e.key === 'e' || e.key === 'E' || e.key === '+' || e.key === '-') {
                     e.preventDefault()
                   }
@@ -566,7 +506,7 @@ const AddcouponModal = () => {
                 value={addcoupondata.user_assigned || ''}
                 type='number'
                 className='w-96'
-                label='How Many Coupon Per User Assigned'
+                label='How Many Utsav Per User Assigned'
                 onChange={onAddcoupon}
                 inputProps={{ min: 0, inputMode: 'numeric', pattern: '[0-9]*' }}
                 error={!!formErrors.user_assigned}
@@ -583,8 +523,7 @@ const AddcouponModal = () => {
         </div>
       </div>
 
-      {/*Redeem  */}
-
+      {/* Redeem */}
       <div className='shadow p-6 m-2'>
         <div>
           <h2 className='m-4'>Redeem</h2>
@@ -596,18 +535,16 @@ const AddcouponModal = () => {
             select
             name='redeem_on_single_bill'
             label='Voucher can redeem on single bill'
-            id='controlled-select'
-            onChange={onAddcoupon}
             value={addcoupondata.redeem_on_single_bill || ''}
+            onChange={onAddcoupon}
             error={!!formErrors.redeem_on_single_bill}
             helperText={formErrors.redeem_on_single_bill}
           >
+            <MenuItem value="" disabled>Select Option</MenuItem>
             <MenuItem value='Yes'>Yes</MenuItem>
             <MenuItem value='No'>No</MenuItem>
           </CustomTextField>
         </div>
-
-        {/*  */}
 
         <div className='m-4 flex-col'>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -615,7 +552,6 @@ const AddcouponModal = () => {
               <Box key={index} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <TextField
                   fullWidth
-                  // className='w-96'
                   label={`How to Redeem ${index + 1}`}
                   value={value}
                   onChange={e => handleChange(index, e)}
@@ -638,8 +574,6 @@ const AddcouponModal = () => {
           </Box>
         </div>
 
-        {/* terms and condition */}
-
         <div className='flex flex-col m-2'>
           <div className='m-2'>
             <TextField
@@ -649,7 +583,7 @@ const AddcouponModal = () => {
               label='Terms and conditions of this Utsav Coupon'
               onChange={onAddcoupon}
               multiline
-              rows={5} // Increase this for more height
+              rows={5}
               variant='outlined'
               error={!!formErrors.terms}
               helperText={formErrors.terms}
@@ -659,7 +593,6 @@ const AddcouponModal = () => {
       </div>
 
       {/* Discount Information */}
-
       <div className='shadow p-6 m-2'>
         <div className='m-4'>
           <h2>Discount Information</h2>
@@ -705,7 +638,7 @@ const AddcouponModal = () => {
                 disabled={discountType !== 'fixed'}
                 onKeyDown={e => {
                   if (['e', 'E', '+', '-'].includes(e.key)) {
-                    e.preventDefault();
+                    e.preventDefault()
                   }
                 }}
                 inputProps={{ min: 0 }}
@@ -753,117 +686,96 @@ const AddcouponModal = () => {
       </div>
 
       {/* location */}
-
       <div className='shadow p-6 m-2'>
         <div>
           <h2 className='m-4'>Location</h2>
         </div>
 
-
-
-
         <div className='flex justify-between m-4'>
-
-
-
-          {/* Country */}
-          <Grid size={{ xs: 3 }}>
+          <Grid item xs={3}>
             <CustomTextField
               select
               className='w-96'
-              // fullWidth
               label="Country"
-              value={addcoupondata.country}
+              value={addcoupondata.country || ''}
               onChange={e => {
-                const selectedCountryId = e.target.value;
-                setaddcoupondata({ ...addcoupondata, country: selectedCountryId });
-                states(selectedCountryId); // call your function with the selected country ID
+                const selectedCountryId = e.target.value
+                setaddcoupondata({ ...addcoupondata, country: selectedCountryId, state: '', city: '', area: '' })
+                states(selectedCountryId)
               }}
               error={!!formErrors.country}
               helperText={formErrors.country}
             >
-              <MenuItem value='' disabled>Select Country</MenuItem>
-              {Array.isArray(country) &&
-                country.map((item) => (
-                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                ))}
-            </CustomTextField>
-
-          </Grid>
-
-          <Grid size={{ xs: 3 }}>
-            <CustomTextField
-              select
-              // fullWidth
-              className='w-96'
-              label="State"
-              value={addcoupondata.state}
-              onChange={e => {
-                const selectedStateId = e.target.value;
-                setaddcoupondata({ ...addcoupondata, state: selectedStateId });
-                citys(selectedStateId); // call your function with the selected state ID
-              }}
-              error={!!formErrors.state}
-              helperText={formErrors.state}
-            >
-              <MenuItem value='' disabled>Select State</MenuItem>
-              {Array.isArray(state) && state.map((item) => (
+              <MenuItem value="" disabled>Select Country</MenuItem>
+              {country.map((item) => (
                 <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
               ))}
             </CustomTextField>
-
           </Grid>
 
+          <Grid item xs={3}>
+            <CustomTextField
+              select
+              className='w-96'
+              label="State"
+              value={addcoupondata.state || ''}
+              onChange={e => {
+                const selectedStateId = e.target.value
+                setaddcoupondata({ ...addcoupondata, state: selectedStateId, city: '', area: '' })
+                citys(selectedStateId)
+              }}
+              error={!!formErrors.state}
+              helperText={formErrors.state}
+              disabled={!addcoupondata.country}
+            >
+              <MenuItem value="" disabled>Select State</MenuItem>
+              {state.map((item) => (
+                <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+              ))}
+            </CustomTextField>
+          </Grid>
         </div>
 
         <div className='flex justify-between m-4'>
-
-
-          <Grid size={{ xs: 3 }}>
+          <Grid item xs={3}>
             <CustomTextField
               select
-              // fullWidth
               className='w-96'
               label="City"
-              value={addcoupondata.city}
+              value={addcoupondata.city || ''}
               onChange={e => {
-                const selectedCityId = e.target.value;
-                setaddcoupondata({ ...addcoupondata, city: selectedCityId });
-                area(selectedCityId); // optionally pass selected city if needed
+                const selectedCityId = e.target.value
+                setaddcoupondata({ ...addcoupondata, city: selectedCityId, area: '' })
+                area(selectedCityId)
               }}
               error={!!formErrors.city}
               helperText={formErrors.city}
+              disabled={!addcoupondata.state}
             >
-              <MenuItem value='' disabled>Select City</MenuItem>
-              {Array.isArray(allCitys) &&
-                allCitys.map((city) => (
-                  <MenuItem key={city._id} value={city._id}>{city.name}</MenuItem>
-                ))}
+              <MenuItem value="" disabled>Select City</MenuItem>
+              {allCitys.map((city) => (
+                <MenuItem key={city._id} value={city._id}>{city.name}</MenuItem>
+              ))}
             </CustomTextField>
-
           </Grid>
 
-
-          <Grid size={{ xs: 3 }}>
+          <Grid item xs={3}>
             <CustomTextField
               select
-              // fullWidth
               className='w-96'
               label='Area'
-              value={addcoupondata.area}
+              value={addcoupondata.area || ''}
               onChange={e => setaddcoupondata({ ...addcoupondata, area: e.target.value })}
               error={!!formErrors.area}
               helperText={formErrors.area}
+              disabled={!addcoupondata.city}
             >
-              <MenuItem value='' disabled>Select Area</MenuItem>
-              {
-                Array.isArray(allArea) && allArea.map((area) => (
-                  <MenuItem key={area._id} value={area._id}>{area.name}</MenuItem>
-                ))
-              }
+              <MenuItem value="" disabled>Select Area</MenuItem>
+              {allArea.map((area) => (
+                <MenuItem key={area._id} value={area._id}>{area.name}</MenuItem>
+              ))}
             </CustomTextField>
           </Grid>
-
         </div>
 
         <div className='m-2 mr-4'>
@@ -872,27 +784,24 @@ const AddcouponModal = () => {
             select
             name='status'
             label='Status'
-            id='controlled-select'
+            value={addcoupondata.status || 'PENDING'}
             onChange={onAddcoupon}
-            value={addcoupondata.status || ''}
             error={!!formErrors.status}
             helperText={formErrors.status}
             disabled
-
           >
-
             <MenuItem value='PENDING'>Pending</MenuItem>
           </CustomTextField>
         </div>
       </div>
-      {/* button */}
 
+      {/* button */}
       <div className='flex justify-end'>
         <div>
           <Button onClick={SubmitCoupon} className='m-2' variant='contained'>
             Add Coupon
           </Button>
-          <Button onClick={''} className='m-2' variant='tonal' color='secondary'>
+          <Button onClick={() => redirect('/apps/utsav/managecoupon')} className='m-2' variant='tonal' color='secondary'>
             Cancel
           </Button>
         </div>

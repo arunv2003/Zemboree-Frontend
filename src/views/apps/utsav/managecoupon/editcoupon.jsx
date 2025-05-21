@@ -303,7 +303,7 @@ const AddcouponModal = () => {
     <>
       {/* coupon details */}
       <div className='text-center'>
-        <h3>Edit Coupon</h3>
+        <h3>Edit Utsav</h3>
       </div>
 
       <div className='m-2 p-6 shadow'>
@@ -355,7 +355,7 @@ const AddcouponModal = () => {
                 className='m-2 w-96'
                 select
                 name='category'
-                label='Coupon Category'
+                label='Utsav Category'
                 id='controlled-select'
                 value={addcoupondata.category?._id || addcoupondata.category || ''}
                 onChange={e => setaddcoupondata({ ...addcoupondata, category: e.target.value })}
@@ -543,7 +543,7 @@ const AddcouponModal = () => {
                 value={addcoupondata.user_assigned || ''}
                 type='number'
                 className='w-96'
-                label='How Many Coupon Per User Assigned'
+                label='How Many Utsav Per User Assigned'
                 onChange={onAddcoupon}
                 inputProps={{ min: 0, inputMode: 'numeric', pattern: '[0-9]*' }}
                 error={!!formErrors.user_assigned}

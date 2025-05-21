@@ -83,7 +83,9 @@ function PromotionalTable({ handleClickOpen, getdata, PromotionalData }) {
             <EditModal Editopen={editModalOpen} getdata={getdata} handleEditClose={handleEditClose} selectedId={selectedId} />
 
             <TableContainer className='shadow p-4 overflow-auto'>
-                <div className='flex justify-end m-2 mx-4'>
+                <div className='flex justify-between my-2'>
+                    <h3>Home Banners</h3>
+
                     <Button variant='contained' onClick={handleClickOpen}>Add Home Banner</Button>
                 </div>
                 <Table className={tableStyles.table}>

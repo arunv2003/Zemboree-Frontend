@@ -31,7 +31,7 @@ function Promotional() {
 
     return (
         <div>
-            <h3>Promotional Banners</h3>
+           
 
             <EditModal Editopen={Editopen} handleEditClose={handleEditClose} handleEditOpen={handleClickOpen} />
             {/*  */}

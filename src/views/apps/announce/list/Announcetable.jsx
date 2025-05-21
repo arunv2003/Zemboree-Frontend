@@ -1,168 +1,3 @@
-// import React, { useState, useEffect } from 'react';
-// import { MenuItem, Chip, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TableSortLabel } from '@mui/material';
-// import PaginationRounded from './pagination';
-// import tableStyles from '@core/styles/table.module.css'
-// import { Eye, Pencil, Trash2 } from 'lucide-react';
-
-
-// const AnnouncementTable = ({ currentItems, GetData, itemsPerPage, currentPage, setCurrentPage, handleShowOpen, handleEditOpen, editid, deleteAnnounce, statusStyles }) => {
-//   const [sortedData, setSortedData] = useState([]);
-//   const [sortOrder, setSortOrder] = useState('desc'); // Default sort order is descending
-
-//   const [sortBy, setSortBy] = useState('createdAt'); // Default sort by 'createdAt'
-// //   date in dd-MM-yyyy
-// const formatDate = (dateString) => {
-//     const date = new Date(dateString);
-//     const day = String(date.getDate()).padStart(2, '0');
-//     const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
-//     const year = date.getFullYear();
-
-//     return `${day}-${month}-${year}`;
-//   };
-
-
-
-
-//   // Sorting function
-//   const sortData = (data, sortBy, order) => {
-//     return data.sort((a, b) => {
-//       const dateA = new Date(a[sortBy]);
-//       const dateB = new Date(b[sortBy]);
-
-//       if (order === 'asc') {
-//         return dateA - dateB;
-//       } else {
-//         return dateB - dateA;
-//       }
-//     });
-//   };
-
-//   useEffect(() => {
-//     const sorted = sortData([...currentItems], sortBy, sortOrder);
-//     setSortedData(sorted);
-//   }, [currentItems, sortBy, sortOrder]);
-
-//   // Handle sorting click
-//   const handleSort = (column) => {
-//     const isAsc = sortBy === column && sortOrder === 'asc';
-//     setSortOrder(isAsc ? 'desc' : 'asc');
-//     setSortBy(column);
-//   };
-
-//   return (
-//     <div className='overflow-x-auto'>
-//       <TableContainer>
-//         <Table className={tableStyles.table}>
-//           <TableHead>
-//             <TableRow>
-//               <TableCell className='p-2'>
-//                 <TableSortLabel
-//                   active={sortBy === 'title'}
-//                   direction={sortBy === 'title' ? sortOrder : 'asc'}
-//                   onClick={() => handleSort('title')}
-//                 >
-//                   Title
-//                 </TableSortLabel>
-//               </TableCell>
-//               <TableCell className='p-2'>
-//                 <TableSortLabel
-//                   active={sortBy === 'createdAt'}
-//                   direction={sortBy === 'createdAt' ? sortOrder : 'asc'}
-//                   onClick={() => handleSort('createdAt')}
-//                 >
-//                   Publish Date & Time
-//                 </TableSortLabel>
-//               </TableCell>
-//               <TableCell className='p-2'>
-//                 <TableSortLabel
-//                   active={sortBy === 'expiryDatetime'}
-//                   direction={sortBy === 'expiryDatetime' ? sortOrder : 'asc'}
-//                   onClick={() => handleSort('expiryDatetime')}
-//                 >
-//                   Expiry Date & Time
-//                 </TableSortLabel>
-//               </TableCell>
-//               <TableCell className='p-2'>Message</TableCell>
-//               <TableCell className='p-2'>Announced By</TableCell>
-//               <TableCell className='p-2'>Status</TableCell>
-//               <TableCell className='p-2'>Actions</TableCell>
-//             </TableRow>
-//           </TableHead>
-//           <TableBody>
-//             {sortedData.map(item => (
-
-//               <TableRow key={item._id} className='border-b'>
-//                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-//                   <div className='font-medium'>{item.title}</div>
-//                 </TableCell>
-
-//                 <TableCell className='p-2'>
-//                   <div className='font-medium'>
-//                     {/* {item.createdAt ? item.createdAt.split('T')[0] : ''} */}
-//                     {item.createdAt ? formatDate(item.createdAt) : ''}
-//                   </div>
-//                 </TableCell>
-
-//                 <TableCell className='p-2'>
-//                   <div className='font-medium'>
-//                     {/* {item.expiryDatetime ? item.expiryDatetime.split('T')[0] : ''} */ }
-//                     {item.expiryDatetime ? formatDate(item.expiryDatetime) : ''}
-//                   </div>
-//                 </TableCell>
-
-//                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-//                   <div className='font-medium'>{item.message}</div>
-//                 </TableCell>
-
-//                 <TableCell className='p-2'>
-//                   <div className='font-medium'>{item.Announced_By}</div>
-//                 </TableCell>
-
-//                 <TableCell className='p-2'>
-//                   <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
-//                 </TableCell>
-
-//                 <TableCell className='px-4 py-2 flex items-center gap-3'>
-//                   <Eye
-//                     className='text-gray-600 cursor-pointer hover:scale-110 transition'
-//                     onClick={() => handleShowOpen(item._id)}
-//                   />
-//                   <Pencil
-//                     className='text-blue-500 cursor-pointer hover:scale-110 transition'
-//                     onClick={() => {
-//                       editid(item._id);
-//                       handleEditOpen();
-//                     }}
-//                   />
-//                   <Trash2
-//                     onClick={() => {
-//                       deleteAnnounce(item._id);
-//                     }}
-//                     className='text-red-500 cursor-pointer hover:scale-110 transition'
-//                   />
-//                 </TableCell>
-//               </TableRow>
-//             ))}
-//           </TableBody>
-//         </Table>
-//       </TableContainer>
-
-//       {/* Pagination */}
-//       <div className='my-4 flex justify-end'>
-//         <PaginationRounded
-//           count={Math.ceil(GetData.length / itemsPerPage)}
-//           page={currentPage}
-//           onChange={(event, value) => setCurrentPage(value)}
-//         />
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default AnnouncementTable;
-
-
-
 import React, { useState, useEffect } from 'react';
 import { MenuItem, Chip, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TableSortLabel, Select, FormControl, InputLabel } from '@mui/material';
 import PaginationRounded from './pagination';
@@ -174,7 +9,7 @@ const AnnouncementTable = ({ currentItems, GetData, itemsPerPage, setItemsPerPag
   const [sortOrder, setSortOrder] = useState('desc'); // Default sort order is descending
   const [sortBy, setSortBy] = useState('createdAt'); // Default sort by 'createdAt'
 
-  console.log(GetData, "hey")
+  // console.log(GetData, "hey")
   const formatDate = (dateString) => {
     const date = new Date(dateString);
     const day = String(date.getDate()).padStart(2, '0');
@@ -228,26 +63,29 @@ const AnnouncementTable = ({ currentItems, GetData, itemsPerPage, setItemsPerPag
                   Title
                 </TableSortLabel>
               </TableCell>
-              <TableCell className='p-2'>
-                <TableSortLabel
-                  active={sortBy === 'createdAt'}
-                  direction={sortBy === 'createdAt' ? sortOrder : 'asc'}
-                  onClick={() => handleSort('createdAt')}
-                >
-                  Publish Date & Time
-                </TableSortLabel>
-              </TableCell>
+
+              <TableCell className='p-2'>Message</TableCell>
               <TableCell className='p-2'>
                 <TableSortLabel
                   active={sortBy === 'expiryDatetime'}
                   direction={sortBy === 'expiryDatetime' ? sortOrder : 'asc'}
                   onClick={() => handleSort('expiryDatetime')}
                 >
-                  Expiry Date & Time
+                  Expiry Date
                 </TableSortLabel>
               </TableCell>
-              <TableCell className='p-2'>Message</TableCell>
               <TableCell className='p-2'>Announced By</TableCell>
+
+              <TableCell className='p-2'>
+                <TableSortLabel
+                  active={sortBy === 'createdAt'}
+                  direction={sortBy === 'createdAt' ? sortOrder : 'asc'}
+                  onClick={() => handleSort('createdAt')}
+                >
+                  Announce Date
+                </TableSortLabel>
+              </TableCell>
+
               <TableCell className='p-2'>Status</TableCell>
               <TableCell className='p-2'>Actions</TableCell>
             </TableRow>
@@ -258,17 +96,18 @@ const AnnouncementTable = ({ currentItems, GetData, itemsPerPage, setItemsPerPag
                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
                   <div className='font-medium'>{item.title}</div>
                 </TableCell>
-                <TableCell className='p-2'>
-                  <div className='font-medium'>{item.createdAt ? formatDate(item.createdAt) : ''}</div>
-                </TableCell>
-                <TableCell className='p-2'>
-                  <div className='font-medium'>{item.expiryDatetime ? formatDate(item.expiryDatetime) : ''}</div>
-                </TableCell>
+
                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
                   <div className='font-medium'>{item.message}</div>
                 </TableCell>
                 <TableCell className='p-2'>
+                  <div className='font-medium'>{item.expiryDatetime ? formatDate(item.expiryDatetime) : ''}</div>
+                </TableCell>
+                <TableCell className='p-2'>
                   <div className='font-medium'>{item.announceBy.fullName}</div>
+                </TableCell>
+                <TableCell className='p-2'>
+                  <div className='font-medium'>{item.createdAt ? formatDate(item.createdAt) : ''}</div>
                 </TableCell>
                 <TableCell className='p-2'>
                   <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />

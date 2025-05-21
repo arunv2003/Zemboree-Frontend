@@ -22,10 +22,7 @@ const statusStyles = {
     // EXPIRED: 'error',
     PENDING: 'warning',
     REJECTED: 'error'
-    ACTIVE: 'success',
-    // EXPIRED: 'error',
-    PENDING: 'warning',
-    REJECTED: 'error'
+
 }
 
 function Allcoupon() {
@@ -35,14 +32,7 @@ function Allcoupon() {
     const [Rejectedcoupondata, setRejectedcoupondata] = useState([]);
     const [value, setValue] = useState('1');
 
-    // Sorting states for each tab
-    const [sortConfig, setSortConfig] = useState({
-        active: { field: 'title', direction: 'asc' },
-        pending: { field: 'title', direction: 'asc' },
-        expired: { field: 'title', direction: 'asc' },
-        rejected: { field: 'title', direction: 'asc' }
-    });
-    const [value, setValue] = useState('1');
+
 
     // Sorting states for each tab
     const [sortConfig, setSortConfig] = useState({
@@ -64,7 +54,7 @@ function Allcoupon() {
     const [currentPage2, setCurrentPage2] = useState(1);
     const [currentPage3, setCurrentPage3] = useState(1);
     const itemsPerPage = 10;
-    const itemsPerPage = 10;
+
 
     const BusinessId = useParams();
 
@@ -112,62 +102,23 @@ function Allcoupon() {
     // Rejected tab data
     const rejectedData = getProcessedData(Rejectedcoupondata, 'rejected');
 
-    // Fetch data functions
 
-    // Sort function
-    const sortData = (data, field, direction) => {
-        return [...data].sort((a, b) => {
-            if (a[field] < b[field]) {
-                return direction === 'asc' ? -1 : 1;
-            }
-            if (a[field] > b[field]) {
-                return direction === 'asc' ? 1 : -1;
-            }
-            return 0;
-        });
-    };
 
-    // Handle sort request
-    const handleSort = (tab, field) => {
-        setSortConfig(prev => {
-            const current = prev[tab];
-            return {
-                ...prev,
-                [tab]: {
-                    field,
-                    direction: current.field === field && current.direction === 'asc' ? 'desc' : 'asc'
-                }
-            };
-        });
-    };
 
-    // Get sorted and paginated data for each tab
-    const getProcessedData = (data, tab) => {
-        const { field, direction } = sortConfig[tab];
-        const sorted = sortData(data, field, direction);
-        const startIndex = (currentPage - 1) * itemsPerPage;
-        return sorted.slice(startIndex, startIndex + itemsPerPage);
-    };
 
-    // Active tab data
-    const activeData = getProcessedData(Activecoupondata, 'active');
-    // Pending tab data
-    const pendingData = getProcessedData(Pendingcoupondata, 'pending');
-    // Expired tab data
-    const expiredData = getProcessedData(Expiredcoupondata, 'expired');
-    // Rejected tab data
-    const rejectedData = getProcessedData(Rejectedcoupondata, 'rejected');
+
+
 
     // Fetch data functions
     const getActive = async () => {
         const ActiveCoupons = await VendorWiseCouponRoute.getActiveCoupons(BusinessId.id);
-        const ActiveCoupons = await VendorWiseCouponRoute.getActiveCoupons(BusinessId.id);
+
         setActivecoupondata(ActiveCoupons.data);
     }
 
     const getPending = async () => {
         const pendingcoupon = await VendorWiseCouponRoute.getPendingCoupons(BusinessId.id);
-        const pendingcoupon = await VendorWiseCouponRoute.getPendingCoupons(BusinessId.id);
+
         setPendingcoupondata(pendingcoupon.data);
     }
 
@@ -221,20 +172,10 @@ function Allcoupon() {
                                                 direction={sortConfig.active.direction}
                                                 onClick={() => handleSort('active', 'title')}
                                             >
-                                            <TableSortLabel
-                                                active={sortConfig.active.field === 'title'}
-                                                direction={sortConfig.active.direction}
-                                                onClick={() => handleSort('active', 'title')}
-                                            >
                                                 Title
                                             </TableSortLabel>
                                         </TableCell>
                                         <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.active.field === 'category'}
-                                                direction={sortConfig.active.direction}
-                                                onClick={() => handleSort('active', 'category')}
-                                            >
                                             <TableSortLabel
                                                 active={sortConfig.active.field === 'category'}
                                                 direction={sortConfig.active.direction}
@@ -249,30 +190,7 @@ function Allcoupon() {
                                                 direction={sortConfig.active.direction}
                                                 onClick={() => handleSort('active', 'couponId')}
                                             >
-                                            <TableSortLabel
-                                                active={sortConfig.active.field === 'couponId'}
-                                                direction={sortConfig.active.direction}
-                                                onClick={() => handleSort('active', 'couponId')}
-                                            >
-                                                Coupon Id
-                                            </TableSortLabel>
-                                        </TableCell>
-                                        <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.active.field === 'totaluserAvail'}
-                                                direction={sortConfig.active.direction}
-                                                onClick={() => handleSort('active', 'totaluserAvail')}
-                                            >
-                                                Total Coupons
-                                            </TableSortLabel>
-                                        </TableCell>
-                                        <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.active.field === 'usedCoupon'}
-                                                direction={sortConfig.active.direction}
-                                                onClick={() => handleSort('active', 'usedCoupon')}
-                                            >
-                                                Total Redeem
+                                                Coupon ID
                                             </TableSortLabel>
                                         </TableCell>
                                         <TableCell className='p-2'>
@@ -295,19 +213,17 @@ function Allcoupon() {
                                         </TableCell>
                                         <TableCell className='p-2'>Status</TableCell>
                                         <TableCell className='p-2'>Redeem</TableCell>
-                                        <TableCell className='p-2'>Redeem</TableCell>
                                         <TableCell className='p-2'>History</TableCell>
                                     </TableRow>
                                 </TableHead>
                                 <TableBody>
-                                    {activeData.map((item, index) => (
                                     {activeData.map((item, index) => (
                                         <TableRow key={index} className='border-b'>
                                             <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
                                                 <div className='font-medium'>{item?.title}</div>
                                             </TableCell>
                                             <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                                <div className='font-medium'>{item.category?.categoryname}</div>
+                                                <div className='font-medium'>{item?.category?.categoryname}</div>
                                             </TableCell>
                                             <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
                                                 <div className='font-medium'>{item?.couponId}</div>
@@ -321,19 +237,17 @@ function Allcoupon() {
                                             <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
                                                 <Chip label={item.status} color={statusStyles[item?.status]} variant='tonal' />
                                             </TableCell>
-                                            <TableCell>
+                                            <TableCell className='p-2'>
                                                 <Link href={`/apps/utsav/managecoupon/redeemhistory/${item._id}`} passHref>
                                                     <Button size='small' variant='tonal'>Redeem</Button>
                                                 </Link>
                                             </TableCell>
-                                            <TableCell>
+                                            <TableCell className='p-2'>
                                                 <Link href={`/apps/utsav/managecoupon/couponhistory/${item._id}`} passHref>
-                                                    <Button variant='contained' size='small'>History</Button>
                                                     <Button variant='contained' size='small'>History</Button>
                                                 </Link>
                                             </TableCell>
                                         </TableRow>
-                                    ))}
                                     ))}
                                 </TableBody>
                             </Table>
@@ -349,10 +263,11 @@ function Allcoupon() {
                                 />
                             </div>
                         </TableContainer>
+
                     </Typography>
                 </TabPanel>
 
-                {/* Pending Tab */}
+
                 {/* Pending Tab */}
                 <TabPanel value='2'>
                     <Typography>
@@ -361,11 +276,6 @@ function Allcoupon() {
                                 <TableHead>
                                     <TableRow>
                                         <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.pending.field === 'title'}
-                                                direction={sortConfig.pending.direction}
-                                                onClick={() => handleSort('pending', 'title')}
-                                            >
                                             <TableSortLabel
                                                 active={sortConfig.pending.field === 'title'}
                                                 direction={sortConfig.pending.direction}
@@ -380,11 +290,6 @@ function Allcoupon() {
                                                 direction={sortConfig.pending.direction}
                                                 onClick={() => handleSort('pending', 'category')}
                                             >
-                                            <TableSortLabel
-                                                active={sortConfig.pending.field === 'category'}
-                                                direction={sortConfig.pending.direction}
-                                                onClick={() => handleSort('pending', 'category')}
-                                            >
                                                 Category
                                             </TableSortLabel>
                                         </TableCell>
@@ -394,30 +299,7 @@ function Allcoupon() {
                                                 direction={sortConfig.pending.direction}
                                                 onClick={() => handleSort('pending', 'couponId')}
                                             >
-                                            <TableSortLabel
-                                                active={sortConfig.pending.field === 'couponId'}
-                                                direction={sortConfig.pending.direction}
-                                                onClick={() => handleSort('pending', 'couponId')}
-                                            >
-                                                Coupon Id
-                                            </TableSortLabel>
-                                        </TableCell>
-                                        <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.pending.field === 'totaluserAvail'}
-                                                direction={sortConfig.pending.direction}
-                                                onClick={() => handleSort('pending', 'totaluserAvail')}
-                                            >
-                                                Total Coupons
-                                            </TableSortLabel>
-                                        </TableCell>
-                                        <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.pending.field === 'usedCoupon'}
-                                                direction={sortConfig.pending.direction}
-                                                onClick={() => handleSort('pending', 'usedCoupon')}
-                                            >
-                                                Total Redeem
+                                                Coupon ID
                                             </TableSortLabel>
                                         </TableCell>
                                         <TableCell className='p-2'>
@@ -441,8 +323,8 @@ function Allcoupon() {
                                         <TableCell className='p-2'>Status</TableCell>
                                     </TableRow>
                                 </TableHead>
+
                                 <TableBody>
-                                    {pendingData.map((item, index) => (
                                     {pendingData.map((item, index) => (
                                         <TableRow key={index} className='border-b'>
                                             <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
@@ -465,28 +347,26 @@ function Allcoupon() {
                                             </TableCell>
                                         </TableRow>
                                     ))}
-                                    ))}
                                 </TableBody>
                             </Table>
 
                             <div className='flex justify-between items-center m-4'>
                                 <div className='text-sm text-gray-600'>
-                                    Showing {(currentPage1 - 1) * itemsPerPage + 1}–{Math.min(currentPage1 * itemsPerPage, Pendingcoupondata.length)} of {Pendingcoupondata.length} entries
-                                    Showing {(currentPage1 - 1) * itemsPerPage + 1}–{Math.min(currentPage1 * itemsPerPage, Pendingcoupondata.length)} of {Pendingcoupondata.length} entries
+                                    Showing {(currentPage1 - 1) * itemsPerPage + 1}–
+                                    {Math.min(currentPage1 * itemsPerPage, pendingData.length)} of {pendingData.length} entries
                                 </div>
                                 <PaginationRounded
-                                    count={Math.ceil(Pendingcoupondata.length / itemsPerPage)}
-                                    page={currentPage1}
-                                    onChange={(event, value) => setCurrentPage1(value)}
+                                    count={Math.ceil(pendingData.length / itemsPerPage)}
                                     page={currentPage1}
                                     onChange={(event, value) => setCurrentPage1(value)}
                                 />
                             </div>
                         </TableContainer>
+
                     </Typography>
                 </TabPanel>
 
-                {/* Expired Tab */}
+
 
                 {/* Expired Tab */}
                 <TabPanel value='3'>
@@ -501,20 +381,10 @@ function Allcoupon() {
                                                 direction={sortConfig.expired.direction}
                                                 onClick={() => handleSort('expired', 'title')}
                                             >
-                                            <TableSortLabel
-                                                active={sortConfig.expired.field === 'title'}
-                                                direction={sortConfig.expired.direction}
-                                                onClick={() => handleSort('expired', 'title')}
-                                            >
                                                 Title
                                             </TableSortLabel>
                                         </TableCell>
                                         <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.expired.field === 'category'}
-                                                direction={sortConfig.expired.direction}
-                                                onClick={() => handleSort('expired', 'category')}
-                                            >
                                             <TableSortLabel
                                                 active={sortConfig.expired.field === 'category'}
                                                 direction={sortConfig.expired.direction}
@@ -529,33 +399,9 @@ function Allcoupon() {
                                                 direction={sortConfig.expired.direction}
                                                 onClick={() => handleSort('expired', 'couponId')}
                                             >
-                                            <TableSortLabel
-                                                active={sortConfig.expired.field === 'couponId'}
-                                                direction={sortConfig.expired.direction}
-                                                onClick={() => handleSort('expired', 'couponId')}
-                                            >
-                                                Coupon Id
+                                                Coupon ID
                                             </TableSortLabel>
                                         </TableCell>
-                                        <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.expired.field === 'totaluserAvail'}
-                                                direction={sortConfig.expired.direction}
-                                                onClick={() => handleSort('expired', 'totaluserAvail')}
-                                            >
-                                                Total Coupons
-                                            </TableSortLabel>
-                                        </TableCell>
-                                        <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.expired.field === 'usedCoupon'}
-                                                direction={sortConfig.expired.direction}
-                                                onClick={() => handleSort('expired', 'usedCoupon')}
-                                            >
-                                                Total Redeem
-                                            </TableSortLabel>
-                                        </TableCell>
-                                        <TableCell className='p-2'>History</TableCell>
                                         <TableCell className='p-2'>
                                             <TableSortLabel
                                                 active={sortConfig.expired.field === 'totaluserAvail'}
@@ -580,13 +426,12 @@ function Allcoupon() {
                                 </TableHead>
                                 <TableBody>
                                     {expiredData.map((item, index) => (
-                                    {expiredData.map((item, index) => (
                                         <TableRow key={index} className='border-b'>
                                             <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
                                                 <div className='font-medium'>{item?.title}</div>
                                             </TableCell>
                                             <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                                <div className='font-medium'>{item?.category}</div>
+                                                <div className='font-medium'>{item?.category.categoryname}</div>
                                             </TableCell>
                                             <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
                                                 <div className='font-medium'>{item?.couponId}</div>
@@ -597,7 +442,7 @@ function Allcoupon() {
                                             <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
                                                 <div className='font-medium'>{item?.usedCoupon}</div>
                                             </TableCell>
-                                            <TableCell>
+                                            <TableCell className='p-2'>
                                                 <Link href={`/apps/utsav/managecoupon/couponhistory/${item._id}`} passHref>
                                                     <Button variant='contained' size='small'>History</Button>
                                                 </Link>
@@ -607,28 +452,25 @@ function Allcoupon() {
                                             </TableCell>
                                         </TableRow>
                                     ))}
-                                    ))}
                                 </TableBody>
                             </Table>
 
                             <div className='flex justify-between items-center m-4'>
                                 <div className='text-sm text-gray-600'>
                                     Showing {(currentPage2 - 1) * itemsPerPage + 1}–{Math.min(currentPage2 * itemsPerPage, Expiredcoupondata.length)} of {Expiredcoupondata.length} entries
-                                    Showing {(currentPage2 - 1) * itemsPerPage + 1}–{Math.min(currentPage2 * itemsPerPage, Expiredcoupondata.length)} of {Expiredcoupondata.length} entries
                                 </div>
                                 <PaginationRounded
                                     count={Math.ceil(Expiredcoupondata.length / itemsPerPage)}
                                     page={currentPage2}
                                     onChange={(event, value) => setCurrentPage2(value)}
-                                    page={currentPage2}
-                                    onChange={(event, value) => setCurrentPage2(value)}
                                 />
                             </div>
                         </TableContainer>
+
                     </Typography>
                 </TabPanel>
 
-                {/* Rejected Tab */}
+
                 {/* Rejected Tab */}
                 <TabPanel value='4'>
                     <Typography>
@@ -642,20 +484,10 @@ function Allcoupon() {
                                                 direction={sortConfig.rejected.direction}
                                                 onClick={() => handleSort('rejected', 'title')}
                                             >
-                                            <TableSortLabel
-                                                active={sortConfig.rejected.field === 'title'}
-                                                direction={sortConfig.rejected.direction}
-                                                onClick={() => handleSort('rejected', 'title')}
-                                            >
                                                 Title
                                             </TableSortLabel>
                                         </TableCell>
                                         <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.rejected.field === 'category'}
-                                                direction={sortConfig.rejected.direction}
-                                                onClick={() => handleSort('rejected', 'category')}
-                                            >
                                             <TableSortLabel
                                                 active={sortConfig.rejected.field === 'category'}
                                                 direction={sortConfig.rejected.direction}
@@ -670,30 +502,7 @@ function Allcoupon() {
                                                 direction={sortConfig.rejected.direction}
                                                 onClick={() => handleSort('rejected', 'couponId')}
                                             >
-                                            <TableSortLabel
-                                                active={sortConfig.rejected.field === 'couponId'}
-                                                direction={sortConfig.rejected.direction}
-                                                onClick={() => handleSort('rejected', 'couponId')}
-                                            >
-                                                Coupon Id
-                                            </TableSortLabel>
-                                        </TableCell>
-                                        <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.rejected.field === 'totaluserAvail'}
-                                                direction={sortConfig.rejected.direction}
-                                                onClick={() => handleSort('rejected', 'totaluserAvail')}
-                                            >
-                                                Total Coupons
-                                            </TableSortLabel>
-                                        </TableCell>
-                                        <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.rejected.field === 'usedCoupon'}
-                                                direction={sortConfig.rejected.direction}
-                                                onClick={() => handleSort('rejected', 'usedCoupon')}
-                                            >
-                                                Total Redeem
+                                                Coupon ID
                                             </TableSortLabel>
                                         </TableCell>
                                         <TableCell className='p-2'>
@@ -718,7 +527,6 @@ function Allcoupon() {
                                     </TableRow>
                                 </TableHead>
                                 <TableBody>
-                                    {rejectedData.map((item, index) => (
                                     {rejectedData.map((item, index) => (
                                         <TableRow key={index} className='border-b'>
                                             <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
@@ -737,11 +545,9 @@ function Allcoupon() {
                                                 <div className='font-medium'>{item?.usedCoupon}</div>
                                             </TableCell>
                                             <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                            <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
                                                 <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
                                             </TableCell>
                                         </TableRow>
-                                    ))}
                                     ))}
                                 </TableBody>
                             </Table>
@@ -749,17 +555,15 @@ function Allcoupon() {
                             <div className='flex justify-between items-center m-4'>
                                 <div className='text-sm text-gray-600'>
                                     Showing {(currentPage3 - 1) * itemsPerPage + 1}–{Math.min(currentPage3 * itemsPerPage, Rejectedcoupondata.length)} of {Rejectedcoupondata.length} entries
-                                    Showing {(currentPage3 - 1) * itemsPerPage + 1}–{Math.min(currentPage3 * itemsPerPage, Rejectedcoupondata.length)} of {Rejectedcoupondata.length} entries
                                 </div>
                                 <PaginationRounded
                                     count={Math.ceil(Rejectedcoupondata.length / itemsPerPage)}
                                     page={currentPage3}
                                     onChange={(event, value) => setCurrentPage3(value)}
-                                    page={currentPage3}
-                                    onChange={(event, value) => setCurrentPage3(value)}
                                 />
                             </div>
                         </TableContainer>
+
                     </Typography>
                 </TabPanel>
             </TabContext>

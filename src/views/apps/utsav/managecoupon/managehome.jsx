@@ -44,7 +44,7 @@ function Managehome() {
       {/* add modal */}
 
       <div className=' mx-4 my-2'>
-        <h3>Manage Coupon</h3>
+        <h3>Manage Utsav</h3>
       </div>
 
 
