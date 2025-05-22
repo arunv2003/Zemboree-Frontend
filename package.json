@@ -2,6 +2,7 @@
   "name": "role",
   "version": "4.0.0",
   "license": "Commercial",
+  "type": "module",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
@@ -35,6 +36,7 @@
     "@fullcalendar/react": "6.1.15",
     "@fullcalendar/timegrid": "6.1.15",
     "@hookform/resolvers": "3.9.1",
+    "@mui/icons-material": "^6.0.0",
     "@mui/lab": "6.0.0-beta.19",
     "@mui/material": "6.2.1",
     "@mui/material-nextjs": "6.2.1",
@@ -111,7 +113,8 @@
     "stylis-plugin-rtl": "2.1.1",
     "tailwindcss": "3.4.17",
     "tailwindcss-logical": "3.0.1",
-    "tsx": "4.19.2"
+    "tsx": "4.19.2",
+    "vercel": "^41.7.8"
   },
   "resolutions": {
     "rimraf": "^5.0.7",

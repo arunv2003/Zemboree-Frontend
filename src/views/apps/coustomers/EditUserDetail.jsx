@@ -218,14 +218,14 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
       setimageLoader(false)
     }
   }
-  const Slot = props => {
-    return (
-      <div className={classnames(styles.slot, { [styles.slotActive]: props.isActive })}>
-        {props.char !== null && <div>{props.char}</div>}
-        {props.hasFakeCaret && <FakeCaret />}
-      </div>
-    )
-  }
+  // const Slot = props => {
+  //   return (
+  //     <div className={classnames(styles.slot, { [styles.slotActive]: props.isActive })}>
+  //       {props.char !== null && <div>{props.char}</div>}
+  //       {props.hasFakeCaret && <FakeCaret />}
+  //     </div>
+  //   )
+  // }
 
   const handleResetImage = () => {
     setFormData(prev => ({ ...prev, imgSrc: '/images/avatars/1.png', image: null }))
@@ -405,7 +405,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               <MenuItem value='' disabled>Select occupation</MenuItem>
               {
                 occupations && occupations?.map((item) => (
-                  <MenuItem value={item._id}>{item.name}</MenuItem>
+                  <MenuItem  key={item._id} value={item._id}>{item.name}</MenuItem>
                 ))
               }
 
@@ -437,7 +437,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               <MenuItem value='' disabled>Select Country</MenuItem>
               {
                 country?.map((item) => (
-                  <MenuItem value={item._id}>{item.name}</MenuItem>
+                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
                 ))
 
               }
@@ -456,7 +456,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               <MenuItem value='' disabled>Select State</MenuItem>
               {
                 states?.map((item) => (
-                  <MenuItem value={item._id}>{item.name}</MenuItem>
+                  <MenuItem  key={item._id} value={item._id}>{item.name}</MenuItem>
                 ))
               }
             </CustomTextField>
@@ -475,7 +475,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
 
               {
                 city?.map((item) => (
-                  <MenuItem value={item._id}>{item.name}</MenuItem>
+                  <MenuItem  key={item._id} value={item._id}>{item.name}</MenuItem>
                 ))
               }
 
@@ -496,7 +496,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
 
               {
                 area?.map((item) => (
-                  <MenuItem value={item._id}>{item.name}</MenuItem>
+                  <MenuItem  key={item._id} value={item._id}>{item.name}</MenuItem>
                 ))
               }
             </CustomTextField>
@@ -552,7 +552,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               {
                 genders.map((gen, index) =>
                 (
-                  <FormControlLabel key={index} value={gen._id} control={<Radio />} label={gen?.name} />
+                  <FormControlLabel  key={index} value={gen._id} control={<Radio />} label={gen?.name} />
                 )
                 )
               }
