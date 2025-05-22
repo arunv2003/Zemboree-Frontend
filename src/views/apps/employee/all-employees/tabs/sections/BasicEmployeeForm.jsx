@@ -67,7 +67,7 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
                             helperText={errors.lastName}
                         />
                     </Grid>
-                    <Grid item xs={12} sm={4}>
+                    {/* <Grid item xs={12} sm={4}>
                         <CustomTextField
                             fullWidth
                             required
@@ -76,7 +76,7 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
                             value={formData.employee_id}
                             disabled
                         />
-                    </Grid>
+                    </Grid> */}
                     <Grid item xs={12} sm={4}>
                         <CustomTextField
                             fullWidth

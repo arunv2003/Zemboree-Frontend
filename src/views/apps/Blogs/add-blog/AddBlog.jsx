@@ -265,7 +265,7 @@ const AddBlog = () => {
                   >
                     <MenuItem value='' disabled>Select Tag</MenuItem>
                     {blogTagList && blogTagList.map((item) => (
-                      <MenuItem value={item._id}>{item.name}</MenuItem>
+                      <MenuItem  key={item._id} value={item._id}>{item.name}</MenuItem>
                     ))}
 
 
