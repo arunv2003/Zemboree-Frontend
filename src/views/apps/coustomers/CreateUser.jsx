@@ -14,7 +14,7 @@ import InputAdornment from '@mui/material/InputAdornment'
 import IconButton from '@mui/material/IconButton'
 import TextField from '@mui/material/TextField'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
-import { DialogTitle } from '@mui/material'
+import { CircularProgress, DialogTitle } from '@mui/material'
 import { useParams } from 'next/navigation'
 import classnames from 'classnames'
 import styles from '@/libs/styles/inputOtp.module.css'
@@ -40,6 +40,7 @@ import { toast } from 'react-toastify'
 import CustomTextField from '@core/components/mui/TextField'
 import MobileOtp from '@/components/coustomer/sendOtp/MobileOtp'
 import EmailOtp from '@/components/coustomer/sendOtp/EmailOtp'
+import Image from '@/services/imageService'
 
 import SMS from '@/services/otp/SendOtp'
 import { email } from 'valibot'
@@ -74,12 +75,10 @@ const CreateUserForm = () => {
 
 
   const mobileVerified = (data) => {
-    console.log('data ddddddddd', data)
     setFormData(prev => ({ ...prev, phoneVerified: data }))
   }
 
   const emailVerified = (data) => {
-    console.log('data ddddddddd', data) 
     setFormData(prev => ({ ...prev, emailVerified: data }))
   }
 
@@ -93,15 +92,14 @@ const CreateUserForm = () => {
 
   const [otp, setOtp] = useState(null)
 
-  const handleEmailOpenOtpModal =async () => {
+  const handleEmailOpenOtpModal = async () => {
 
     const data = {
       email: formData.email,
       name: formData.firstName
     }
 
-    const response =await EmailOtpService.sendOtp(data)
-    console.log('response', response)
+    const response = await EmailOtpService.sendOtp(data)
     setEmailOtpModalOpen(true)
   }
 
@@ -110,7 +108,6 @@ const CreateUserForm = () => {
   }
 
   const handleMobileOpenOtpModal = async () => {
-    console.log('type', formData.phone)
     const result = await SMS.sendOtp(formData.phone)
     toast.success(result.message)
     setMobileOtpModalOpen(true)
@@ -145,6 +142,7 @@ const CreateUserForm = () => {
   const [interest, setInterest] = useState()
   const [occupation, setoccupation] = useState()
   const [getGender, setgetGender] = useState()
+  const [imageLoader, setimageLoader] = useState(false)
 
   const countrys = async () => {
     const result = await Country.getCountry()
@@ -224,15 +222,23 @@ const CreateUserForm = () => {
   const handleClickShowConfirmPassword = () =>
     setFormData(prev => ({ ...prev, isConfirmPasswordShown: !prev.isConfirmPasswordShown }))
 
-  const handleFileChange = e => {
-    const file = e.target.files?.[0]
-    if (file) {
-      const reader = new FileReader()
-      reader.onload = () => {
-        setFormData(prev => ({ ...prev, imgSrc: reader.result, image: file }))
-      }
-      reader.readAsDataURL(file)
+  const handleFileChange = async (e) => {
+
+
+    try {
+      setimageLoader(true)
+      const file = e.target.files?.[0]
+      const formData = new FormData()
+      formData.append('image', file);
+      const imageUrls = await Image.uploadImage(formData)
+      setFormData(prev => ({ ...prev, imgSrc: imageUrls?.data?.url, image: imageUrls?.data?.url }))
+    } catch (error) {
+      console.error('Error uploading image:', error)
+      toast.error('Error uploading image')
+    } finally {
+      setimageLoader(false)
     }
+    
   }
   const Slot = props => {
     return (
@@ -279,8 +285,7 @@ const CreateUserForm = () => {
         const result = await CreateUser.createUser(formData)
         toast.success(result.message)
       } catch (error) {
-        console.error('Error:', error);
-        // Extract error message
+      
         const errorMessage =
           error.response?.data?.message || // API-defined error message
           error.message ||                // Axios fallback
@@ -343,7 +348,7 @@ const CreateUserForm = () => {
               <FormControlLabel
                 control={
                   <Switch
-                  checked={formData.emailVerified === true} 
+                    checked={formData.emailVerified === true}
                   />
                 }
                 label={formData.emailVerified === true ? 'Verified' : 'Unverified'}
@@ -545,8 +550,25 @@ const CreateUserForm = () => {
           </Grid>
 
           <Grid size={{ xs: 6 }}>
-            <div className='flex max-sm:flex-col items-center gap-6'>
-              <img height={100} width={100} className='rounded' src={formData.imgSrc} alt='Profile' />
+            <div className='flex max-sm:flex-col items-center gap-6 relative'>
+
+              <div className="relative h-[100px] w-[100px]">
+                {imageLoader && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 z-10">
+                    <CircularProgress className="text-white" />
+                  </div>
+                )}
+                <img
+                  height={100}
+                  width={100}
+                  className="rounded object-cover"
+                  src={formData.imgSrc}
+                  alt="Profile"
+                  onLoad={() => setImageLoader(false)}
+                  onError={() => setImageLoader(false)}
+                />
+              </div>
+
 
               <div className='flex flex-grow flex-col gap-4'>
                 <div className='flex flex-col sm:flex-row gap-4'>
@@ -656,7 +678,7 @@ const CreateUserForm = () => {
         </Grid>
 
 
-        <Button variant='contained' sx={{ mt: 5 }} onClick={handleSubmit}>
+        <Button variant='contained' disabled={imageLoader} sx={{ mt: 5 }} onClick={handleSubmit}>
           Submit
         </Button>
       </CardContent>
@@ -677,7 +699,7 @@ const CreateUserForm = () => {
         </DialogCloseButton>
         <DialogTitle variant='h4' className='flex gap-2 flex-col text-center   sm:pli-16'>
 
-          <EmailOtp email={formData?.email} onSuccess={setEmailOtpModalOpen} emailOtp ={emailVerified }/>
+          <EmailOtp email={formData?.email} onSuccess={setEmailOtpModalOpen} emailOtp={emailVerified} />
 
         </DialogTitle>
 

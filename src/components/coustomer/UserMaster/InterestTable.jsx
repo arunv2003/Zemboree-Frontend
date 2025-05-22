@@ -40,6 +40,7 @@ const columnHelper = createColumnHelper()
 const ColumnVisibility = ({ getInterest = [], onSuccess }) => {
 
   const [data, setData] = useState([])
+  console.log('getInterest', getInterest)
   const {hasPermission} = useAuth()
 
 
@@ -80,8 +81,6 @@ const ColumnVisibility = ({ getInterest = [], onSuccess }) => {
     console.log(result)
     onSuccess()
     toast.success(result.message)
-
-    // setData(prev => prev.map(item => (item.id === editRow.id ? editRow : item)))
     setOpen(false)
   }
 
@@ -94,7 +93,7 @@ const ColumnVisibility = ({ getInterest = [], onSuccess }) => {
       header: 'Image',
       cell: info => (
         <img
-          src={`${process.env.NEXT_PUBLIC_URL}/${info.getValue()}`}
+          src={info.getValue()}
           alt='avatar'
           width={40}
           height={40}

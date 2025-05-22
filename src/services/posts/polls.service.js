@@ -1,0 +1,31 @@
+
+import axios from "axios";
+import { toast } from "react-toastify";
+
+const BASE_URL = process.env.NEXT_PUBLIC_URL
+
+
+const PollsService = {
+    addPolls: async (data) => {
+
+        console.log(data, 'data to submit');
+
+        const token = sessionStorage.getItem('user_token');
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+            };
+
+            const response=await axios.post(`${BASE_URL}/post-data/polls`,data, { headers })
+            console.log(response, 'response from polls');
+            return response.data;
+
+        } catch (error) {
+            console.error('Error adding post:', error);
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    }
+}
+
+export default PollsService;
