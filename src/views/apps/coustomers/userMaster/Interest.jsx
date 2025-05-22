@@ -8,7 +8,7 @@ import Link from 'next/link'
 
 // Service Imports
 import interest from '@/services/customers/interestService'
-
+import Image from '@/services/imageService'
 // MUI Imports
 import {
   Card,
@@ -39,9 +39,10 @@ import { useAuth } from '@/contexts/AuthContext'
 const InterestForm = () => {
   const [loading, setLoading] = useState(false)
   const [openInterestModal, setOpenInterestModal] = useState(false)
-  const {hasPermission} = useAuth()
-
-  const [getInterest,setgetInterest]=useState()
+  const [imageLoader, setimageLoader] = useState(false)
+ 
+  const { hasPermission } = useAuth()
+  const [getInterest, setgetInterest] = useState()
 
   const {
     control,
@@ -56,38 +57,52 @@ const InterestForm = () => {
     }
   })
 
-
   const getInterestdata = async () => {
     const result = await interest.getInterest()
-    // console.log(result)
     setgetInterest(result.data)
   }
 
   useEffect(() => {
     getInterestdata()
   }, [])
-  useEffect(() => {
-    getInterestdata()
-  }, [])
+
+  const uploadImage = async (file) => {
+    setimageLoader(false)
+    const formData = new FormData()
+    formData.append('image', file)
+    const imageUrls = await Image.uploadImage(formData)
+   if(imageUrls?.data?.url) {
+      setimageLoader(true)
+    }
+    return imageUrls?.data?.url
+  }
+
 
 
   const onSubmit = async (data) => {
     setLoading(true)
     try {
-      const formData = new FormData()
-      formData.append('name', data.name)
-      formData.append('status', data.status)
-      formData.append('image', data.image)
+      let imageUrl = ''
+      if (data.image) {
+        imageUrl = await uploadImage(data.image)
+      }
+      
+      
+
+      const formData = {
+        name: data.name,
+        status: data.status,
+        image: imageUrl
+      }
 
       const result = await interest.createInterest(formData)
-      // console.log('API result:', result)
+      console.log('result', result)
       toast.success(result.message)
       getInterestdata()
       reset()
       setOpenInterestModal(false)
     } catch (error) {
       console.error('Error:', error)
-      getInterestdata()
       const errorMessage =
         error.response?.data?.message ||
         error.message ||
@@ -97,8 +112,6 @@ const InterestForm = () => {
       setLoading(false)
     }
   }
-
-  
 
   return (
     <Card>
@@ -122,10 +135,7 @@ const InterestForm = () => {
         scroll='body'
         sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
       >
-        <DialogCloseButton onClick={() => setOpenInterestModal(false)} disableRipple>
-          <i className='tabler-x' />
-        </DialogCloseButton>
-
+        <DialogCloseButton onClick={() => setOpenInterestModal(false)} />
         <DialogTitle>Edit Interest</DialogTitle>
         <form onSubmit={handleSubmit(onSubmit)}>
           <DialogContent>
@@ -159,7 +169,10 @@ const InterestForm = () => {
                       fullWidth
                       type='file'
                       label='Image'
-                      onChange={e => onChange(e.target.files?.[0] || null)}
+                      onChange={e => {
+                        onChange(e.target.files?.[0] || null)
+                        uploadImage(e.target.files?.[0])
+                      }}
                       helperText={errors.image ? 'This field is required.' : 'Choose Image'}
                       error={!!errors.image}
                     />
@@ -192,14 +205,14 @@ const InterestForm = () => {
 
           <DialogActions>
             <Button onClick={() => setOpenInterestModal(false)}>Cancel</Button>
-            <Button type='submit' variant='contained'>
-              {loading ? 'Saving...' : 'Save'}
+            <Button type='submit' disabled={!imageLoader} variant='contained'>
+              Save
             </Button>
           </DialogActions>
         </form>
       </Dialog>
 
-      <ColumnVisibility  getInterest={getInterest} onSuccess={getInterestdata}/>
+      <ColumnVisibility getInterest={getInterest} onSuccess={getInterestdata} />
     </Card>
   )
 }

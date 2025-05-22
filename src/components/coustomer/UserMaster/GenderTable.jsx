@@ -87,7 +87,7 @@ const ColumnVisibility = ({ genderData = [], onSuccess }) => {
       header: 'Image',
       cell: info => (
         <img
-          src={`${process.env.NEXT_PUBLIC_URL}/${info.getValue()}`}
+          src={info.getValue()}
           alt='avatar'
           width={40}
           height={40}

@@ -42,7 +42,8 @@ import interest from '@/services/customers/interestService'
 import occupation from '@/services/customers/occupation'
 import updateUsers from '@/services/customers/createService'
 import Gender from '@/services/customers/gender'
-
+import Image from '@/services/imageService'
+import { CircularProgress } from '@mui/material'
 const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
 
   const userId = EditSelectedUser._id
@@ -64,7 +65,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
   const [interests, setinterest] = useState([])
   const [occupations, setoccupation] = useState([])
   const [genders, setgenders] = useState([])
-  // console.log('genders', genders)
+ 
 
 
   useEffect(() => {
@@ -117,7 +118,6 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
 
   const Genders = async () => {
     const response = await Gender.getGender()
-    // console.log(response.data)
     setgenders(response.data)
   }
 
@@ -147,13 +147,13 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
     interest: EditSelectedUser.interest?.map(item => item._id) || [],
     gender: EditSelectedUser?.gender?._id,
     dathOfBirt: EditSelectedUser?.dathOfBirth,
-    imgSrc: '/images/avatars/1.png',
+    imgSrc: EditSelectedUser?.image,
     image: null,
     status: EditSelectedUser?.status
   })
 
   const [isEmailOtpModalOpen, setEmailOtpModalOpen] = useState(false)
-
+  const [imageLoader, setimageLoader] = useState(false)
   const [MobileOtpModalOpen, setMobileOtpModalOpen] = useState(false)
   const [otpType, setOtpType] = useState('')
 
@@ -203,14 +203,19 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
   const handleClickShowConfirmPassword = () =>
     setFormData(prev => ({ ...prev, isConfirmPasswordShown: !prev.isConfirmPasswordShown }))
 
-  const handleFileChange = e => {
-    const file = e.target.files?.[0]
-    if (file) {
-      const reader = new FileReader()
-      reader.onload = () => {
-        setFormData(prev => ({ ...prev, imgSrc: reader.result, image: file }))
-      }
-      reader.readAsDataURL(file)
+  const handleFileChange = async (e) => {
+    try {
+      setimageLoader(true)
+      const file = e.target.files?.[0]
+      const formData = new FormData()
+      formData.append('image', file);
+      const imageUrls = await Image.uploadImage(formData)
+      setFormData(prev => ({ ...prev, imgSrc: imageUrls?.data?.url, image: imageUrls?.data?.url }))
+    } catch (error) {
+      console.error('Error uploading image:', error)
+      toast.error('Error uploading image')
+    } finally {
+      setimageLoader(false)
     }
   }
   // const Slot = props => {
@@ -250,15 +255,13 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
   }
 
   const handleSubmit = async () => {
+    
 
     if (validateForm()) {
       const response = await updateUsers.updateUser(formData, userId)
-      // console.log(response.data)
-      onSuccess()
+       onSuccess()
       setEditModalOpen(false)
       toast.success(response.message)
-
-
     } else {
       toast.error('Please fix the errors.')
     }
@@ -500,8 +503,23 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
           </Grid>
 
           <Grid size={{ xs: 6 }}>
-            <div className='flex max-sm:flex-col items-center gap-6'>
-              <img height={100} width={100} className='rounded' src={formData.imgSrc} alt='Profile' />
+            <div className='flex max-sm:flex-col items-center gap-6 relative'>
+              <div className="relative h-[100px] w-[100px]">
+                {imageLoader && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 z-10">
+                    <CircularProgress className="text-white" />
+                  </div>
+                )}
+                <img
+                  height={100}
+                  width={100}
+                  className="rounded object-cover"
+                  src={formData.imgSrc}
+                  alt="Profile"
+                  onLoad={() => setImageLoader(false)}
+                  onError={() => setImageLoader(false)}
+                />
+              </div>
 
               <div className='flex flex-grow flex-col gap-4'>
                 <div className='flex flex-col sm:flex-row gap-4'>
@@ -601,7 +619,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
 
         </Grid>
 
-        <Button variant='contained' sx={{ mt: 5 }} onClick={handleSubmit}>
+        <Button variant='contained' sx={{ mt: 5 }} disabled={imageLoader} onClick={handleSubmit}>
           Submit
         </Button>
       </CardContent>
