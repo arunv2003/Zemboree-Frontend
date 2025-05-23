@@ -978,8 +978,8 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     bankerName,
     allData,
     handleSecurityChange,
-    validate // Expose validation functions
-    // testData
+    validate, // Expose validation functions
+    onSuccess
   }
 
 

@@ -1,26 +1,69 @@
 'use client'
 
 // React Imports
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 // MUI Imports
-import { Card, Button, Typography, CardHeader, CardContent, MenuItem } from '@mui/material'
+import { Card, Button, Typography, CardHeader, CardContent, MenuItem, CircularProgress } from '@mui/material'
 import Grid from '@mui/material/Grid2'
+import { useUpdateListingFormContext } from '@/hooks/updateListingForm'
 
 // Custom Components
 import CustomTextField from '@core/components/mui/TextField'
 
 const LocationInfo = () => {
-  const [formData, setFormData] = useState({
-    address: '',
-    country: 'INDIA',
-    state: '',
-    city: '',
-    area: '',
-    pincode: ''
-  })
+
+  const {
+    locationFormData,
+    locationErrors,
+    handleLocationChange,
+    validateLocation,
+    countries,
+    states,
+    cities,
+    areas,
+    isStatesLoading,
+    isCitiesLoading,
+    isAreasLoading,
+    getStates,
+    getCities,
+    getAreas
+  } = useUpdateListingFormContext()
+  console.log(locationFormData, states, cities, areas, "locationFormData locationFormData");
 
   const [warning, setWarning] = useState(false)
+  const [initialLoad, setInitialLoad] = useState(true)
+
+  // Add this to your LocationInfo component
+  useEffect(() => {
+    if (initialLoad && locationFormData.country) {
+      const loadDependentData = async () => {
+        try {
+          // Load states if country is selected
+          if (locationFormData.country) {
+            await getStates(locationFormData.country)
+          }
+
+          // Load cities if state is selected
+          if (locationFormData.state) {
+            await getCities(locationFormData.state)
+          }
+
+          // Load areas if city is selected
+          if (locationFormData.city) {
+            await getAreas(locationFormData.city)
+          }
+        } catch (error) {
+          console.error('Error loading location data:', error)
+        } finally {
+          setInitialLoad(false)
+        }
+      }
+
+      loadDependentData()
+    }
+  }, [initialLoad, locationFormData.country, locationFormData.state, locationFormData.city])
+
 
   const handleSaveAndNext = () => {
     // Check if required fields are filled
@@ -43,13 +86,23 @@ const LocationInfo = () => {
               select
               label='Country'
               fullWidth
-              value={formData.state}
-              onChange={e => setFormData({ ...formData, state: e.target.value })}
-              required
+              name='country'
+              value={locationFormData.country}
+              onChange={e => {
+                handleLocationChange('country')(e)
+                handleLocationChange('state')({ target: { value: '' } })
+                handleLocationChange('city')({ target: { value: '' } })
+                handleLocationChange('area')({ target: { value: '' } })
+              }}
+              error={!!locationErrors.country}
+              helperText={locationErrors.country}
             >
-              <MenuItem value=''>Select</MenuItem>
-              <MenuItem value='India'>India</MenuItem>
-              <MenuItem value='Australis'>Australia</MenuItem>
+              <MenuItem value='' disabled>Select Country</MenuItem>
+              {countries.map(country => (
+                <MenuItem key={country._id} value={country._id}>
+                  {country.name}
+                </MenuItem>
+              ))}
             </CustomTextField>
           </Grid>
           <Grid size={{ xs: 12, sm: 6, md: 4 }}>
@@ -57,13 +110,25 @@ const LocationInfo = () => {
               select
               label='State'
               fullWidth
-              value={formData.state}
-              onChange={e => setFormData({ ...formData, state: e.target.value })}
-              required
+              name='state'
+              value={locationFormData.state}
+              onChange={e => {
+                handleLocationChange('state')(e)
+                handleLocationChange('city')({ target: { value: '' } })
+                handleLocationChange('area')({ target: { value: '' } })
+              }}
+              error={!!locationErrors.state}
+              helperText={locationErrors.state}
+              disabled={!locationFormData.country || isStatesLoading}
             >
-              <MenuItem value=''>Select</MenuItem>
-              <MenuItem value='Gujarat'>Gujarat</MenuItem>
-              <MenuItem value='Maharashtra'>Maharashtra</MenuItem>
+              <MenuItem value='' disabled>
+                {isStatesLoading ? <CircularProgress size={20} /> : 'Select State'}
+              </MenuItem>
+              {states.map(state => (
+                <MenuItem key={state._id} value={state._id}>
+                  {state.name}
+                </MenuItem>
+              ))}
             </CustomTextField>
           </Grid>
 
@@ -72,13 +137,21 @@ const LocationInfo = () => {
               select
               label='City'
               fullWidth
-              value={formData.city}
-              onChange={e => setFormData({ ...formData, city: e.target.value })}
-              required
+              name='city'
+              value={locationFormData.city}
+              onChange={handleLocationChange('city')}
+              error={!!locationErrors.city}
+              helperText={locationErrors.city}
+              disabled={!locationFormData.state || isCitiesLoading}
             >
-              <MenuItem value=''>Select</MenuItem>
-              <MenuItem value='Ahmedabad'>Ahmedabad</MenuItem>
-              <MenuItem value='Mumbai'>Mumbai</MenuItem>
+              <MenuItem value='' disabled>
+                {isCitiesLoading ? <CircularProgress size={20} /> : 'Select City'}
+              </MenuItem>
+              {cities.map(city => (
+                <MenuItem key={city._id} value={city._id}>
+                  {city.name}
+                </MenuItem>
+              ))}
             </CustomTextField>
           </Grid>
 
@@ -87,13 +160,21 @@ const LocationInfo = () => {
               select
               label='Area'
               fullWidth
-              value={formData.area}
-              onChange={e => setFormData({ ...formData, area: e.target.value })}
-              required
+              name='area'
+              value={locationFormData.area}
+              onChange={handleLocationChange('area')}
+              error={!!locationErrors.area}
+              helperText={locationErrors.area}
+              disabled={!locationFormData.city || isAreasLoading}
             >
-              <MenuItem value=''>Select</MenuItem>
-              <MenuItem value='Navrangpura'>Navrangpura</MenuItem>
-              <MenuItem value='Bandra'>Bandra</MenuItem>
+              <MenuItem value='' disabled>
+                {isAreasLoading ? <CircularProgress size={20} /> : 'Select Area'}
+              </MenuItem>
+              {areas.map(area => (
+                <MenuItem key={area._id} value={area._id}>
+                  {area.name}
+                </MenuItem>
+              ))}
             </CustomTextField>
           </Grid>
 
@@ -101,9 +182,10 @@ const LocationInfo = () => {
             <CustomTextField
               label='Pincode'
               fullWidth
-              value={formData.pincode}
-              onChange={e => setFormData({ ...formData, pincode: e.target.value })}
-              required
+              value={locationFormData.pincode}
+              onChange={handleLocationChange('pincode')}
+              error={!!locationErrors.pincode}
+              helperText={locationErrors.pincode}
             />
           </Grid>
           <Grid size={{ xs: 12 }}>
@@ -112,15 +194,16 @@ const LocationInfo = () => {
               fullWidth
               multiline
               rows={4}
-              value={formData.address}
-              onChange={e => setFormData({ ...formData, address: e.target.value })}
-              required
+              value={locationFormData.address}
+              onChange={handleLocationChange('address')}
+              error={!!locationErrors.address}
+              helperText={locationErrors.address}
             />
           </Grid>
           <Grid item xs={12}>
             <div className='flex items-center gap-4'>
               <Button variant='contained' color='primary' onClick={handleSaveAndNext}>
-                Save & Next
+                Update
               </Button>
               {warning && (
                 <Typography color='error'>When Click on Next Button without save, then show warning message</Typography>
