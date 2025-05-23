@@ -117,16 +117,14 @@ function Historytable({ id }) {
                             </TableRow>
                         </TableHead>
                         {paginatedData.map((item, index) =>
-                            <TableBody>
-
-
-                                <TableRow key={index} className='border-b'>
+                            <TableBody key={index}>
+                                <TableRow className='border-b'>
                                     <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
                                         <div className='font-medium'>{item.user_id}</div>
                                     </TableCell>
                                     <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                                        <div className='font-medium'>{item.customerId.firstName} {item.customerId.lastName}
-
+                                        <div className='font-medium'>
+                                            {item.customerId.firstName} {item.customerId.lastName}
                                         </div>
                                     </TableCell>
                                     <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
@@ -141,10 +139,10 @@ function Historytable({ id }) {
                                             </div>
                                         )}
                                     </TableCell>
-
                                 </TableRow>
                             </TableBody>
                         )}
+
                     </Table>
                 </TableContainer>
             </div>
