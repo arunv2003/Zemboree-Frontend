@@ -113,9 +113,9 @@ function Redeemhistory() {
             console.log(error, 'njdjndnj')
         }
 
-        // console.log(res)
+        
     };
-    // console.log(RedeemMsg, "sjddkkk")
+   
 
 
     const handleOpenConfirm = () => setOpenConfirm(true);
