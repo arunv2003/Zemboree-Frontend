@@ -335,8 +335,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
         </SubMenu>
 
-      </SubMenu>
-        }
+      {/* </SubMenu> */}
 
       {/* Newspaper Subscription */}
       <MenuItem
