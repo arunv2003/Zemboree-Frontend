@@ -1,32 +1,32 @@
 'use client'
 
-// MUI Imports
 import Card from '@mui/material/Card'
 import Typography from '@mui/material/Typography'
 import CardContent from '@mui/material/CardContent'
 import CardHeader from '@mui/material/CardHeader'
-import { Grid2 } from '@mui/material'
+import Box from '@mui/material/Box'
 
 import TicketLists from '@/views/apps/custmoer-care-ticket/all-tickets/TicketsList'
 
 const stats = [
-    { title: 'Total Tickets', value: '10', color: '#1976d2' },      // blue
-    { title: 'Closed Tickets', value: '1', color: '#4caf50' },      // green
-    { title: 'Open Tickets', value: '2', color: '#f44336' },        // red
-    { title: 'Pending Tickets', value: '7', color: '#ff9800' },     // orange
-    { title: 'Resolved Tickets', value: '0', color: '#9c27b0' }     // purple
+    { title: 'Total Tickets', value: '10', color: '#1976d2' },
+    { title: 'Closed Tickets', value: '1', color: '#4caf50' },
+    { title: 'Open Tickets', value: '2', color: '#f44336' },
+    { title: 'Pending Tickets', value: '7', color: '#ff9800' },
+    { title: 'Resolved Tickets', value: '0', color: '#9c27b0' }
 ]
 
 const TicketStatsCards = () => {
     return (
-        <div>
-            <Grid2 container spacing={4}>
+        <Box>
+            <Box display="flex" flexWrap="wrap" gap={2} justifyContent="space-between">
                 {stats.map((stat, index) => (
-                    <Grid2 key={index} xs={12} sm={6} md={4} lg={2.4}>
+                    <Box key={index} flex="1 1 19%" minWidth="200px">
                         <Card
                             sx={{
-                                borderBottom: `2px solid ${stat.color}`,
-                                boxShadow: 3
+                                borderBottom: `4px solid ${stat.color}`,
+                                boxShadow: 3,
+                                height: '100%'
                             }}
                         >
                             <CardHeader title={stat.title} />
@@ -36,12 +36,14 @@ const TicketStatsCards = () => {
                                 </Typography>
                             </CardContent>
                         </Card>
-                    </Grid2>
+                    </Box>
                 ))}
+            </Box>
 
+            <Box mt={4}>
                 <TicketLists />
-            </Grid2>
-        </div>
+            </Box>
+        </Box>
     )
 }
 

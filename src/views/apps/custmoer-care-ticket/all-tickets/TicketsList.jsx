@@ -8,6 +8,7 @@ import Card from '@mui/material/Card'
 import CardHeader from '@mui/material/CardHeader'
 import TablePagination from '@mui/material/TablePagination'
 import Chip from '@mui/material/Chip'
+import { Box, Button } from '@mui/material'
 import { useRouter } from 'next/navigation'
 
 // Third-party Imports
@@ -34,11 +35,9 @@ import ChevronRight from '@menu/svg/ChevronRight'
 import styles from '@core/styles/table.module.css'
 
 // Data Imports
-import { Box, color } from '@mui/system'
+import allTicketService from '@/services/custmore-care-ticket/allTicketService'
+import { toast } from 'react-toastify'
 
-import { Button, Typography } from '@mui/material'
-
-// Column Definitions
 const columnHelper = createColumnHelper()
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -47,7 +46,6 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 
-// Debounced input for global search
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
     const [value, setValue] = useState(initialValue)
 
@@ -69,63 +67,69 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 const productStatusObj = {
     ACTIVE: { title: 'ACTIVE', color: 'success' },
     INACTIVE: { title: 'INACTIVE', color: 'error' },
+    Open: { title: 'Open', color: 'info' },
+    Closed: { title: 'Closed', color: 'success' },
+    Pending: { title: 'Pending', color: 'warning' },
+    Resolved: { title: 'Resolved', color: 'primary' }
 }
 
 const TicketList = () => {
-    const router = useRouter()
-
-    // useEffect(() => {
-    //     blogList()
-    // }, [])
-
     const [globalFilter, setGlobalFilter] = useState('')
     const [data, setData] = useState([])
+    const router = useRouter()
 
-    // // Fetching blog list and sorting by createdAt
-    // const blogList = async () => {
+    useEffect(() => {
+        fetchTickets()
+    }, [])
 
-    //     const sortedData = res.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-    //     setData(sortedData)
-    // }
+    const fetchTickets = async () => {
+        try {
+            const res = await allTicketService.getAllTickets()
+            console.log(res)
+            setData(Array.isArray(res?.data) ? res.data : [])
+        } catch (error) {
+            console.error('Error fetching tickets:', error?.message || error)
+            setData([])
+        }
+    }
 
-    const NewTicket = () => { }
+    const handleEdit = id => {
+        router.push(`/customer-care-ticket/edit-ticket/${id}`)
+    }
+
+    const handleDelete = async id => {
+        try {
+            const res = await allTicketService.deleteTicket(id)
+            toast.success(res.message || 'Ticket deleted successfully')
+            fetchTickets()
+        } catch (error) {
+            toast.error('Failed to delete ticket')
+        }
+    }
 
     const columns = useMemo(
         () => [
-            columnHelper.display({
-                id: 'index',
-                header: 'Tickets Code',
-                cell: ({ table, row }) => {
-                    const pageIndex = table.getState().pagination.pageIndex
-                    const pageSize = table.getState().pagination.pageSize
-                    const rowsInPage = table.getRowModel().rows
-                    const currentRowIndex = rowsInPage.findIndex(r => r.id === row.id)
-                    const displayIndex = pageIndex * pageSize + currentRowIndex + 1
-                    return (
-                        <div className='flex items-center gap-3'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {displayIndex}
-                            </Typography>
-                        </div>
-                    )
-                }
+            columnHelper.accessor('ticketCode', {
+                header: 'Ticket Code',
+                cell: info => info.getValue()
             }),
-            columnHelper.accessor('Subject', {
-                cell: info => info.getValue(),
-                header: 'Subject'
+            columnHelper.accessor('subject', {
+                header: 'Subject',
+                cell: info => info.getValue()
             }),
-            columnHelper.accessor('Request Name', {
-                cell: info => info.getValue(),
-                header: 'Request Name'
+            columnHelper.accessor('requesterName', {
+                header: 'Requester Name',
+                cell: info => info.getValue()
             }),
-            columnHelper.accessor('Date Created', {
+            columnHelper.accessor('requesterType', {
+                header: 'Requester Type',
+                cell: info => info.getValue()
+            }),
+            columnHelper.accessor('createdAt', {
                 header: 'Date Created',
-                cell: info => {
-                    info.getValue()
-                }
+                cell: info => info.getValue()
             }),
-
-            columnHelper.accessor('Last Reply', {
+            columnHelper.accessor('lastReply', {
                 header: 'Last Reply',
                 cell: info => {
                     const date = new Date(info.getValue())
@@ -136,38 +140,33 @@ const TicketList = () => {
                     })
                 }
             }),
-
-            columnHelper.accessor('Assign To', {
+            columnHelper.accessor('assignTo', {
                 header: 'Assign To',
                 cell: info => info.getValue()
             }),
-            columnHelper.accessor('Priority', {
+            columnHelper.accessor('priority', {
                 header: 'Priority',
                 cell: info => info.getValue()
             }),
-
             columnHelper.accessor('status', {
                 header: 'Status',
                 cell: ({ row }) => {
                     const status = row.original.status
-                    const statusData = productStatusObj[status]
-
-                    return statusData ? (
+                    const statusData = productStatusObj[status] || {
+                        title: status || 'UNKNOWN',
+                        color: 'default'
+                    }
+                    return (
                         <Chip label={statusData.title} variant='tonal' color={statusData.color} size='small' />
-                    ) : (
-                        <Chip label='Unknown' variant='outlined' color='default' size='small' />
                     )
                 }
             }),
-            columnHelper.accessor('actions', {
+            columnHelper.display({
+                id: 'actions',
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex items-center w-full'>
-                        <Button
-                            size='small'
-                            onClick={row.original.status !== 'ACTIVE' ? () => handleEdit(row.original._id) : undefined}
-                            disabled={row.original.status === 'ACTIVE'}
-                        >
+                        <Button size='small' onClick={() => handleEdit(row.original._id)}>
                             <i className='tabler-edit' />
                         </Button>
                         <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
@@ -175,7 +174,6 @@ const TicketList = () => {
                         </Button>
                     </div>
                 ),
-
                 enableSorting: false
             })
         ],
@@ -200,22 +198,29 @@ const TicketList = () => {
 
     return (
         <Card className='w-full'>
+            <CardHeader title='All Tickets' />
             <CardHeader
                 action={
                     <Box sx={{ display: 'flex', gap: 2 }}>
                         <DebouncedInput
                             value={globalFilter ?? ''}
                             onChange={value => setGlobalFilter(String(value))}
-                            placeholder='Start typing to Search '
+                            placeholder='Start typing to search...'
                         />
-                        <Button type='button' variant='contained' sx={{ color: 'white' }} size='medium' onClick={NewTicket}>
+                        <Button
+                            type='button'
+                            variant='contained'
+                            sx={{ color: 'white' }}
+                            size='medium'
+                            onClick={() => router.push('/en/apps/custmore-tickets/new-ticket')}
+                        >
                             NEW TICKET
                         </Button>
                     </Box>
                 }
             />
 
-            <div className='overflow-x-auto '>
+            <div className='overflow-x-auto'>
                 <table className={styles.table}>
                     <thead>
                         {table.getHeaderGroups().map(headerGroup => (
@@ -263,6 +268,7 @@ const TicketList = () => {
                     )}
                 </table>
             </div>
+
             <TablePagination
                 component={() => <TablePaginationComponent table={table} />}
                 count={table.getFilteredRowModel().rows.length}

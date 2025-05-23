@@ -13,7 +13,8 @@ import {
     InputLabel,
     Select,
     Stack,
-    FormHelperText
+    FormHelperText,
+    TextField
 } from '@mui/material'
 import { useState, useEffect } from 'react'
 import { useForm, Controller } from 'react-hook-form'
@@ -26,10 +27,16 @@ import { TextAlign } from '@tiptap/extension-text-align'
 import CustomIconButton from '@core/components/mui/IconButton'
 import CustomTextField from '@core/components/mui/TextField'
 import '@/libs/styles/tiptapEditor.css'
-
-// Import router from Next.js App Router
 import { useRouter } from 'next/navigation'
+import allTicketService from '@/services/custmore-care-ticket/allTicketService'
+import { toast } from 'react-toastify'
+import { useWatch } from 'react-hook-form'
+import CustomAutocomplete from '@/@core/components/mui/Autocomplete'
+import postsService from '@/services/posts/post.service'
 
+
+
+import Image from '@/services/imageService'
 const EditorToolbar = ({ editor }) => {
     if (!editor) return null
 
@@ -91,14 +98,15 @@ const EditorToolbar = ({ editor }) => {
 
 const NewTicket = () => {
     const [files, setFiles] = useState([])
+    const [attachment, setAttachment] = useState([])
     const [editorContent, setEditorContent] = useState('')
-
-    // Initialize router
     const router = useRouter()
 
     const {
         control,
         handleSubmit,
+        reset,
+        setValue,
         formState: { errors }
     } = useForm({
         defaultValues: {
@@ -108,15 +116,14 @@ const NewTicket = () => {
             customerEmail: '',
             cc: '',
             assignTo: '',
-            priority: 'high',
-            status: 'Open',
-            toName: '',
-            businessName: '',
-            city: '',
-            pinCode: '',
-            parentId: ''
+            priority: 'High',
+            status: 'Open'
         }
     })
+
+    useEffect(() => {
+        setValue('ticketCode', 'TIC-')
+    }, [setValue])
 
     const editor = useEditor({
         extensions: [
@@ -125,91 +132,273 @@ const NewTicket = () => {
             Placeholder.configure({ placeholder: 'Write something here...' }),
             TextAlign.configure({ types: ['heading', 'paragraph'] })
         ],
-
         autofocus: true
     })
 
     useEffect(() => {
-        if (editor) {
-            editor.on('update', () => {
-                setEditorContent(editor.getHTML())
-            })
+        if (!editor) return
+        const updateContent = () => setEditorContent(editor.getHTML())
+        editor.on('update', updateContent)
+        return () => {
+            editor.off('update', updateContent)
+            editor.destroy()
         }
     }, [editor])
 
-    const onSubmit = async data => {
-        console.log({ ...data, description: editorContent, files })
+    const [imageUploaded, setImageUploaded] = useState(false)
+    const [attachmentUploaded, setAttachmentUploaded] = useState(false)
+
+    const uploadImage = async filesArray => {
+        setImageUploaded(true)
+        try {
+            const formData = new FormData()
+            formData.append('image', filesArray[0])
+            const res = await Image.uploadImage(formData)
+            setFiles(res.data.url)
+            setImageUploaded(false)
+        } catch (error) {
+            toast.error('Failed to upload image')
+            throw error
+        }
     }
 
-    const priorityOptions = [
-        { label: 'High', value: 'high' },
-        { label: 'Medium', value: 'medium' },
-        { label: 'Low', value: 'low' }
-    ]
+    const AttachFile = async filesArray => {
+        setAttachmentUploaded(true)
+        try {
+            const formData = new FormData()
+            formData.append('image', filesArray[0])
+            const res = await Image.uploadImage(formData)
+            setAttachment(res.data.url)
+            setAttachmentUploaded(false)
+        } catch (error) {
+            toast.error('Failed to upload image')
+            throw error
+        }
+    }
+    const handleSend = () => {
+        router.push(`/en/apps/custmore-tickets/tickets-card`)
+    }
 
-    const statusOptions = [
-        { label: 'Open', value: 'Open' },
-        { label: 'Close', value: 'Close' }
-    ]
+    const onSubmit = async data => {
+        try {
+            const payload = {
+                ticketCode: data.ticketCode,
+                subject: data.subject,
+                customerMobile: data.customerMobile,
+                customerEmail: data.customerEmail,
+                cc: data.cc,
+                assignTo: data.assignTo,
+                priority: data.priority,
+                status: data.status,
+                description: editorContent
+            }
+            if (files) {
+                payload.image = files
+            }
 
+
+            if (attachment) {
+                payload.attachment = attachment
+            }
+
+            const response = await allTicketService.newTicketsCreate(payload)
+            handleSend()
+            toast.success(response.message)
+        } catch (error) {
+            toast.error(error?.response?.data?.message || 'Something went wrong!')
+        }
+    }
+
+    const priorityOptions = ['High', 'Medium', 'Low']
+    const statusOptions = ['Open', 'Close']
+
+
+
+
+
+
+    const handelSubmit = () => {
+        // Api Calling
+    }
+
+    const top100Films = [
+        { title: 'The Shawshank Redemption', year: 1994 },
+        { title: 'The Godfather', year: 1972 },
+        { title: 'The Dark Knight', year: 2008 },
+        { title: '12 Angry Men', year: 1957 },
+        { title: "Schindler's List", year: 1993 }
+    ]
     return (
         <form onSubmit={handleSubmit(onSubmit)} className='w-full flex flex-col gap-4'>
             <Card>
                 <CardHeader title='New Ticket' />
                 <div className='flex flex-col md:flex-row gap-6 p-6'>
-                    {/* Left side: Ticket Form */}
-                    <div className='w-full md:w-2/3 space-y-6'>
+                    <div className='w-full md:w-2/3 space-y-3'>
+                        {/* ticketCode Start */}
                         <Controller
                             name='ticketCode'
                             control={control}
-                            render={({ field }) => <CustomTextField {...field} label='Ticket code*' fullWidth />}
+                            rules={{ required: 'Ticket code is required' }}
+                            render={({ field }) => (
+                                <CustomTextField
+                                    {...field}
+                                    label='Ticket code*'
+                                    fullWidth
+                                    error={!!errors.ticketCode}
+                                    helperText={errors.ticketCode?.message}
+                                    InputProps={{ readOnly: true }}
+                                />
+                            )}
                         />
+                        {/* subject Start */}
                         <Controller
                             name='subject'
                             control={control}
-                            render={({ field }) => <CustomTextField {...field} label='Subject*' fullWidth />}
+                            rules={{ required: 'Subject is required' }}
+                            render={({ field }) => (
+                                <CustomTextField
+                                    {...field}
+                                    label='Subject*'
+                                    fullWidth
+                                    error={!!errors.subject}
+                                    helperText={errors.subject?.message}
+                                />
+                            )}
                         />
+                        {/* subject Start */}
+
+                        <Controller
+                            name='requesterType'
+                            control={control}
+                            rules={{ required: 'Requestor type is required' }}
+                            render={({ field, fieldState: { error } }) => (
+                                <TextField
+                                    {...field}
+                                    select
+                                    label='Requestor type'
+                                    fullWidth
+                                    error={!!error}
+                                    helperText={error?.message}
+                                >
+                                    <MenuItem value='Vendor'>Vendor</MenuItem>
+                                    <MenuItem value='Customer'>Customer</MenuItem>
+                                    <MenuItem value='Employee'>Employee</MenuItem>
+                                    <MenuItem value='Other'>Other</MenuItem>
+                                </TextField>
+                            )}
+                        />
+
+                        {/* Watch for changes in requesterType */}
+                        {useWatch({ control, name: 'requesterType' }) === 'Other' && (
+                            <Controller
+                                name='customRequesterType'
+                                control={control}
+                                rules={{ required: 'Please specify the requester type' }}
+                                render={({ field, fieldState: { error } }) => (
+                                    <Box mt={2}>
+                                        <TextField
+                                            {...field}
+                                            label='Specify Requestor Type'
+                                            fullWidth
+                                            error={!!error}
+                                            helperText={error?.message}
+                                        />
+                                    </Box>
+                                )}
+                            />
+                        )}
+
+                        {/* customerMobile start */}
                         <Stack direction='row' spacing={2} alignItems='center'>
                             <Controller
                                 name='customerMobile'
                                 control={control}
-                                render={({ field }) => <CustomTextField {...field} label='Customer Mobile *' fullWidth />}
+                                rules={{
+                                    required: 'Mobile number is required',
+                                    pattern: {
+                                        value: /^\d{10,15}$/,
+                                        message: 'Enter a valid mobile number (10 digits)'
+                                    }
+                                }}
+                                render={({ field }) => (
+                                    <CustomTextField
+                                        {...field}
+                                        label='Customer Mobile *'
+                                        fullWidth
+                                        error={!!errors.customerMobile}
+                                        helperText={errors.customerMobile?.message}
+                                    />
+                                )}
                             />
-                            <Button className='mt-4' type='button' variant='contained' sx={{ color: 'white' }}>
+
+                            <Button onClick={handelSubmit} className='mt-4' type='button' variant='contained' sx={{ color: 'white' }}>
                                 OK
                             </Button>
                         </Stack>
+                        {/* customerEmail Start */}
                         <Controller
                             name='customerEmail'
                             control={control}
-                            render={({ field }) => <CustomTextField {...field} label='Customer Email *' fullWidth />}
+                            rules={{
+                                required: 'Email is required',
+                                pattern: {
+                                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                                    message: 'Enter a valid email address'
+                                }
+                            }}
+                            render={({ field }) => (
+                                <CustomTextField
+                                    {...field}
+                                    label='Customer Email *'
+                                    fullWidth
+                                    error={!!errors.customerEmail}
+                                    helperText={errors.customerEmail?.message}
+                                />
+                            )}
                         />
+                        {/* CC start */}
                         <Controller
                             name='cc'
                             control={control}
-                            render={({ field }) => <CustomTextField {...field} label='Cc *' fullWidth />}
+                            rules={{
+                                required: 'Cc email is required',
+                                pattern: {
+                                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                                    message: 'Enter a valid email address'
+                                }
+                            }}
+                            render={({ field }) => (
+                                <CustomTextField
+                                    {...field}
+                                    label='Cc *'
+                                    fullWidth
+                                    error={!!errors.cc}
+                                    helperText={errors.cc?.message}
+                                />
+                            )}
                         />
+                        {/* Assign to start */}
                         <Controller
                             name='assignTo'
                             control={control}
-                            render={({ field }) => (
-                                <FormControl fullWidth>
-                                    <label id='assign-select-label'>Assign to employee *</label>
-                                    <Select
-                                        {...field}
-                                        labelId='assign-select-label'
-                                        value={field.value || ''}
-                                        onChange={e => field.onChange(e.target.value)}
-                                    >
-                                        <MenuItem value=''>Select an option</MenuItem>
-                                        <MenuItem value='option1'>Option 1</MenuItem>
-                                        <MenuItem value='option2'>Option 2</MenuItem>
-                                        <MenuItem value='option3'>Option 3</MenuItem>
-                                    </Select>
-                                </FormControl>
-                            )}
-                        />
+                            defaultValue=''
+                            render={({ field }) => {
+                                const selectedOption = top100Films.find(option => option.title === field.value) || null
 
+                                return (
+                                    <CustomAutocomplete
+                                        fullWidth
+                                        options={top100Films}
+                                        getOptionLabel={option => option?.title || ''}
+                                        isOptionEqualToValue={(option, value) => option.title === value.title}
+                                        onChange={(_, value) => field.onChange(value ? value.title : '')} // store title only
+                                        value={selectedOption}
+                                        renderInput={params => <CustomTextField {...params} label='Assign To' placeholder='Placeholder' />}
+                                    />
+                                )
+                            }}
+                        />
+                        {/* Priority start */}
                         <div className='flex flex-wrap gap-12'>
                             <Controller
                                 name='priority'
@@ -218,15 +407,10 @@ const NewTicket = () => {
                                 render={({ field }) => (
                                     <FormControl className='w-[300px]' error={!!errors.priority}>
                                         <InputLabel>Priority</InputLabel>
-                                        <Select
-                                            {...field}
-                                            label='Priority'
-                                            onChange={e => field.onChange(e.target.value)}
-                                            value={field.value || ''}
-                                        >
+                                        <Select {...field} label='Priority'>
                                             {priorityOptions.map(option => (
-                                                <MenuItem key={option.value} value={option.value}>
-                                                    {option.label}
+                                                <MenuItem key={option} value={option}>
+                                                    {option}
                                                 </MenuItem>
                                             ))}
                                         </Select>
@@ -234,6 +418,7 @@ const NewTicket = () => {
                                     </FormControl>
                                 )}
                             />
+                            {/* Starts Start */}
                             <Controller
                                 name='status'
                                 control={control}
@@ -241,15 +426,10 @@ const NewTicket = () => {
                                 render={({ field }) => (
                                     <FormControl className='w-[300px]' error={!!errors.status}>
                                         <InputLabel>Status</InputLabel>
-                                        <Select
-                                            {...field}
-                                            label='Status'
-                                            onChange={e => field.onChange(e.target.value)}
-                                            value={field.value || ''}
-                                        >
+                                        <Select {...field} label='Status'>
                                             {statusOptions.map(option => (
-                                                <MenuItem key={option.value} value={option.value}>
-                                                    {option.label}
+                                                <MenuItem key={option} value={option}>
+                                                    {option}
                                                 </MenuItem>
                                             ))}
                                         </Select>
@@ -258,7 +438,7 @@ const NewTicket = () => {
                                 )}
                             />
                         </div>
-
+                        {/* Predefined reply start  */}
                         <Box display='flex' justifyContent='flex-end' mb={2}>
                             <Button
                                 variant='contained'
@@ -268,7 +448,7 @@ const NewTicket = () => {
                                 Go to Predefined Replies
                             </Button>
                         </Box>
-
+                        {/* content start  */}
                         <div>
                             <Typography>
                                 Content / Description <span className='text-red-600'>*</span>
@@ -281,22 +461,23 @@ const NewTicket = () => {
                                 </CardContent>
                             </Card>
                         </div>
-
+                        {/* Select file code  */}
                         <Box
                             sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', mt: 2 }}
                         >
-                            {/* Select File Button & File Name - Left side */}
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                                 <input
                                     type='file'
                                     id='file-upload'
                                     hidden
                                     onChange={e => {
-                                        if (e.target.files.length) {
-                                            setFiles([...e.target.files])
+                                        const filesArray = Array.from(e.target.files || [])
+                                        if (filesArray.length) {
+                                            uploadImage(filesArray)
                                         }
                                     }}
                                 />
+
                                 <label htmlFor='file-upload'>
                                     <Button variant='outlined' component='span'>
                                         Select File
@@ -304,18 +485,35 @@ const NewTicket = () => {
                                 </label>
                                 {files.length > 0 && <Typography variant='body2'>Selected File: {files[0].name}</Typography>}
                             </Box>
-                            {/* + Add More Button - Right side */}
-                            <label htmlFor='file-upload'>
+                            <label htmlFor='attachment-upload'>
+                                <input
+                                    type='file'
+                                    id='attachment-upload'
+                                    hidden
+                                    onChange={e => {
+                                        const filesArray = Array.from(e.target.files || [])
+                                        if (filesArray.length) {
+                                            AttachFile(filesArray)
+                                        }
+                                    }}
+                                />
                                 <Button component='span' variant='text'>
-                                    + Add More
+                                    + Attachment File
                                 </Button>
                             </label>
                         </Box>
-                        <Button className='flex justify-self-end' type='submit' variant='contained' sx={{ color: 'white' }}>
-                            Save & Send
-                        </Button>
+                        {/* Save BUtton */}
+                        <Box display='flex' justifyContent='flex-end' mb={2}>
+                            <Button
+                                type='submit'
+                                disabled={imageUploaded || attachmentUploaded}
+                                variant='contained'
+                                sx={{ color: 'white' }}
+                            >
+                                Save & Send
+                            </Button>
+                        </Box>
                     </div>
-                    {/* Right side: Info Card */}
                     <Box className='w-full md:w-1/3 mt-4'>
                         <Card sx={{ maxWidth: 360, overflow: 'hidden' }} elevation={0}>
                             <CardContent>
@@ -342,7 +540,7 @@ const NewTicket = () => {
                     </Box>
                 </div>
             </Card>
-        </form>
+        </form >
     )
 }
 
