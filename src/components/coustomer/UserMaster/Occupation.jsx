@@ -36,7 +36,7 @@ const columnHelper = createColumnHelper()
 
 const OccupationTable = ({ getAlloccupation }) => {
   const [data, setData] = useState(getAlloccupation?.data || [])
-  const {hasPermission} = useAuth();
+  const { hasPermission } = useAuth();
 
   const [columnVisibility, setColumnVisibility] = useState({})
   const [editRow, setEditRow] = useState({ _id: '', name: '', status: '' })

@@ -288,6 +288,7 @@ const ProductListTable = ({ productData }) => {
             </Button>
           </div>
         </div>
+        
         <div className='overflow-x-auto'>
           <table className={tableStyles.table}>
             <thead>

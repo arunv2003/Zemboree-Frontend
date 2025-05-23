@@ -85,7 +85,7 @@ const ProductListTable = () => {
   useEffect(() => {
     getusers()
   }, [])
-  const {hasPermission} = useAuth();
+  const { hasPermission } = useAuth();
 
   const getusers = async () => {
     const res = await getAllusers.allusers()
@@ -134,12 +134,12 @@ const ProductListTable = () => {
         )
       },
 
-    
+
       columnHelper.accessor('userId', {
         header: 'Id',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
-           {row.original?.userId}
+            {row.original?.userId}
           </Typography>
         )
       }),
@@ -220,7 +220,7 @@ const ProductListTable = () => {
               </Tooltip>
 
             </IconButton>
-             {hasPermission("user_all_users:edit") &&<IconButton
+            {hasPermission("user_all_users:edit") && <IconButton
               onClick={() => {
                 setEditModalMode('edit')
                 setEditSelectedUser(row.original)
@@ -232,7 +232,7 @@ const ProductListTable = () => {
               </Tooltip>
 
             </IconButton>}
-            {hasPermission("user_all_users:delete") &&<IconButton onClick={() => handleDelete(row.original._id)}>
+            {hasPermission("user_all_users:delete") && <IconButton onClick={() => handleDelete(row.original._id)}>
               <Tooltip title="Delete" placement="top-end">
                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
               </Tooltip>
@@ -318,8 +318,8 @@ const ProductListTable = () => {
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
           <Button
-            variant='tonal'
-            className='max-sm:is-full is-auto bg-[#7367F0] text-white'
+            variant='contained'
+            className='max-sm:is-full is-auto  text-white'
             startIcon={<i className='tabler-upload' />}
             onClick={exportSelectedRows}
           >
