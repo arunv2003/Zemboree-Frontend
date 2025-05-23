@@ -9,7 +9,7 @@ const blogTagService = {
       const headers = {
         Authorization: `Bearer ${token}`
       }
-      const response = await axios.post(`${BASE_URL}/blog-tag/create-tag`, requestBody, { headers })
+      const response = await axios.post(`${BASE_URL}/blog-tag/`, requestBody, { headers })
       return response.data
     } catch (error) {
       console.log(error, 'error')
@@ -22,7 +22,7 @@ const blogTagService = {
       const headers = {
         Authorization: `Bearer ${token}`
       }
-      const response = await axios.get(`${BASE_URL}/blog-tag/get-tag`, { headers })
+      const response = await axios.get(`${BASE_URL}/blog-tag/`, { headers })
       return response.data
     } catch (error) {
       console.log(error, 'error')
@@ -36,7 +36,7 @@ const blogTagService = {
       const headers = {
         Authorization: `Bearer ${token}`
       }
-      const response = await axios.put(`${BASE_URL}/blog-tag/sigleTag-update/${id}`, { headers })
+      const response = await axios.put(`${BASE_URL}/blog-tag/${id}`, { headers })
       return response.data
     } catch (error) {
       console.log(error, 'error')
@@ -52,7 +52,7 @@ const blogTagService = {
         Authorization: `Bearer ${token}`
       }
 
-      const response = await axios.delete(`${BASE_URL}/blog-tag/delete-tag/${id}`, { headers })
+      const response = await axios.delete(`${BASE_URL}/blog-tag/${id}`, { headers })
       return response.data
     } catch (error) {
       console.log(error, 'error')
@@ -61,8 +61,7 @@ const blogTagService = {
   },
 
   updateTag: async (tagId, categoryUpdateName) => {
-    console.log(tagId, 'ffffffffffffffff')
-    console.log(categoryUpdateName, 'dfffff')
+
 
     const data = {
       name: categoryUpdateName
@@ -74,7 +73,7 @@ const blogTagService = {
         Authorization: `Bearer ${token}`
       }
 
-      const response = await axios.put(`${BASE_URL}/blog-tag/update-Tag/${tagId}`, data, { headers })
+      const response = await axios.put(`${BASE_URL}/blog-tag/${tagId}`, data, { headers })
 
       return response.data
     } catch (error) {

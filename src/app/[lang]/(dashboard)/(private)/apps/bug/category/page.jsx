@@ -1,6 +1,9 @@
+'use client'
+
+import React from 'react'
+
 import { ProtectedRoute } from '@/utils/ProtectedRoute'
 import CategoryBug from '@/views/apps/bug/category'
-import React from 'react'
 
 const BugCategory = () => {
   return (

@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react'
 import {
-  Container,
   TextField,
   Button,
   Table,
@@ -12,23 +11,27 @@ import {
   TableHead,
   TableRow,
   Paper,
-  Switch,
   Box,
   MenuItem,
-  Grid2,
+  Grid as MuiGrid,
   Dialog,
-  DialogTitle
+  DialogTitle,
+  Avatar,
+  Card,
+  CardHeader,
+  CardContent,
+  Typography,
+  List,
+  ListItem,
+  DialogContent
 } from '@mui/material'
 
-import { Card, CardHeader, CardContent, Typography, Grid, List, ListItem, Avatar } from '@mui/material'
-
 import { useDropzone } from 'react-dropzone'
-
 import { useEditor, EditorContent } from '@tiptap/react'
-import StarterKit from '@tiptap/starter-kit'
-import Underline from '@tiptap/extension-underline'
-import Placeholder from '@tiptap/extension-placeholder'
-import TextAlign from '@tiptap/extension-text-align'
+import {StarterKit} from '@tiptap/starter-kit'
+import {Underline} from '@tiptap/extension-underline'
+import {Placeholder} from '@tiptap/extension-placeholder'
+import {TextAlign} from '@tiptap/extension-text-align'
 
 import '@/libs/styles/tiptapEditor.css'
 import CustomTextField from '@/@core/components/mui/TextField'
@@ -37,25 +40,23 @@ import { toast } from 'react-toastify'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import UpdateCategory from '../update-blog/UpdateCategory'
 import { useAuth } from '@/contexts/AuthContext'
+import { Grid } from '@mui/system'
 
 export default function BlogCategoryPage() {
   const [sortingNo, setSortingNo] = useState('')
   const [categoryName, setCategoryName] = useState('')
-  const [errors, setErrors] = useState({
-    sortingNo: '',
-    categoryName: '',
-    status: ''
-  })
-  const [status, setStatus] = useState('')
-  const [files, setFiles] = useState([]) // Store uploaded files here
-  const [tags, setTags] = useState([
-    { id: 1, name: 'Tag 1', status: true },
-    { id: 2, name: 'Tag 2', status: false }
-  ])
+  const [status, setStatus] = useState('INACTIVE')
+  const [errors, setErrors] = useState({ sortingNo: '', categoryName: '', status: '' })
+  const [files, setFiles] = useState([])
   const [search, setSearch] = useState('')
   const [updateOpen, setUpdateOpen] = useState(false)
-  const [openAddCategory, setopenAddCategoty] = useState(false)
-  const {hasPermission} = useAuth()
+  // const [openAddCategory, setopenAddCategoty] = useState(false)
+  const { hasPermission } = useAuth()
+
+  const [openAddCategory, setOpenAddCategory] = useState(false)
+  const [categoryData, setCategoryData] = useState(null)
+  const [categoryId, setCategoryId] = useState(null)
+  const [getCategory, setGetCategory] = useState([])
 
   const editor = useEditor({
     extensions: [
@@ -68,40 +69,19 @@ export default function BlogCategoryPage() {
     autofocus: true
   })
 
-  const [name, setName] = useState('')
-  const [categoryData, setcategoryData] = useState('')
-
-  // Dropzone hook to handle image upload
   const { getRootProps, getInputProps } = useDropzone({
-    onDrop: acceptedFiles => {
-      setFiles(acceptedFiles)
-      console.log('Files dropped:', acceptedFiles)
-    }
+    onDrop: acceptedFiles => setFiles(acceptedFiles)
   })
 
-  const handleRemoveAllFiles = () => {
-    setFiles([])
-    console.log('All files removed.')
-  }
-
-  const [getcategoty, setGetCategory] = useState()
-
-  const filteredTags = tags.filter(
-    tag => tag.name.toLowerCase().includes(search.toLowerCase()) || tag.id.toString().includes(search)
-  )
-
-  // Get Category Data API
   const getCategoryData = async () => {
     const result = await blogCategoryService.getBlogCategory()
-    console.log(result.data)
-    setGetCategory(result.data)
+    setGetCategory(result.data || [])
   }
 
   useEffect(() => {
     getCategoryData()
   }, [])
 
-  // Create Category
   const handleSubmit = async () => {
     const newErrors = {
       sortingNo: sortingNo ? '' : 'Sorting No is required',
@@ -111,30 +91,49 @@ export default function BlogCategoryPage() {
 
     setErrors(newErrors)
 
-    if (!newErrors.sortingNo && !newErrors.categoryName && !newErrors.status) {
-      console.log('Form submitted!')
-      console.log({
-        sortingNo,
-        categoryName,
-        status,
-        files,
-        editorContent: editor?.getHTML()
-      })
+    // Early return if required fields are missing
+    if (newErrors.sortingNo || newErrors.categoryName || newErrors.status) return
 
-      const data = {
-        sortingNo,
-        categoryName,
-        status,
-        image: files[0]
+    // Check for duplicates
+    const sortingNoExists = getCategory.some(
+      cat => String(cat.sortingNo) === sortingNo
+    )
+    const nameExists = getCategory.some(
+      cat => cat.name.toLowerCase() === categoryName.trim().toLowerCase()
+    )
+
+    if (sortingNoExists || nameExists) {
+      const duplicateErrors = {
+        ...newErrors,
+        ...(sortingNoExists && { sortingNo: 'Sorting No already exists' }),
+        ...(nameExists && { categoryName: 'Category name already exists' })
       }
+      setErrors(duplicateErrors)
+      return
+    }
+
+    const data = {
+      sortingNo,
+      categoryName,
+      status,
+      image: files[0],
+      content: editor?.getHTML() || ''
+    }
+
+    try {
       const result = await blogCategoryService.addBlogCategory(data)
-      console.log('result', result.data)
-      toast.success(result.message)
+      toast.success(result.message || 'Category added successfully')
       getCategoryData()
-    } else {
-      console.log('Validation failed:', newErrors)
+      setOpenAddCategory(false)
+      setSortingNo('')
+      setCategoryName('')
+      setStatus('')
+      setFiles([])
+    } catch (err) {
+      toast.error('Failed to add category')
     }
   }
+
 
   const handleDelete = async id => {
     try {
@@ -146,207 +145,187 @@ export default function BlogCategoryPage() {
     }
   }
 
-  // Update Api
-  const [categoryId, setCategoryId] = useState()
-
   const handleUpdate = category => {
-    setcategoryData(category);
-    const categoryId = category._id
-    setCategoryId(categoryId)
+    setCategoryData(category)
+    setCategoryId(category._id)
     setUpdateOpen(true)
 
-    // Show toast when the update dialog is opened
-    toast.info('Opening update form for category')
   }
 
+  // Filtered data based on search
+  const filteredCategories = getCategory.filter(
+    category => (category.name?.toLowerCase() || '').includes(search.toLowerCase())
+  );
+
   return (
-    <Card className='px- shadow-none' elevation={0}>
+    <Card className='px-6 shadow-none' elevation={0}>
       <Card className='shadow-none'>
         <CardHeader className='py-2' title='Category List' />
       </Card>
 
-      <TableContainer className=' w-full' component={Paper} elevation={0} sx={{ boxShadow: 'none' }}>
-        <Box display='flex' alignItems='center' className='mt-2 flex justify-between '>
-          {hasPermission("blog_master:add") && <Button variant='contained' className=' mr-2  ml-2 h-9 text-white' onClick={() => setopenAddCategoty(true)}>
+      <TableContainer component={Paper} elevation={0} sx={{ boxShadow: 'none' }}>
+        <Box
+          display='flex'
+          justifyContent='space-between'
+          alignItems='center'
+          className='p-2'
+          sx={{ borderBottom: '1px solid #e0e0e0' }}
+        >
+          <Button variant='contained' className='text-white' onClick={() => setOpenAddCategory(true)}>
             Add Category
-          </Button>}
-          <div className='flex gap-2 px-2 mr'>
-            <TextField
-              size='small'
-              placeholder='Name/Code'
-              value={search}
-              onChange={e => {
-                setSearch(e.target.value)
-
-                console.log('Search updated:', e.target.value)
-              }}
-            />
-            <Button variant='contained' className='py-1'>
-              Search
-            </Button>
-          </div>
+          </Button>
+          <Box display='flex' gap={2}>
+            <TextField size='small' placeholder='Search' value={search} onChange={e => setSearch(e.target.value)} />
+          </Box>
         </Box>
+
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>
-                <strong>Sorting No</strong>
-              </TableCell>
-              <TableCell>
-                <strong>Image</strong>
-              </TableCell>
-              <TableCell>
-                <strong>Blog Category Name</strong>
-              </TableCell>
-              <TableCell>
-                <strong>Status</strong>
-              </TableCell>
-              <TableCell>
-                <strong>Action</strong>
-              </TableCell>
+              <TableCell>Sorting No</TableCell>
+              <TableCell>Image</TableCell>
+              <TableCell>Blog Category Name</TableCell>
+              <TableCell>Status</TableCell>
+              <TableCell>Action</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            {Array.isArray(getcategoty) &&
-              getcategoty.map((category, index) => (
-                <TableRow key={index}>
-                  <TableCell>{category.sortingNo}</TableCell>
-                  <TableCell>
-                    <img
-                      src={`${process.env.NEXT_PUBLIC_URL}/${category.image}`}
-                      alt='Category'
-                      style={{ width: 38, height: 38, objectFit: 'cover', padding: 1 }}
-                      className='rounded-full bg-actionHover p-8'
-                    />
-                  </TableCell>
-                  <TableCell>{category.name}</TableCell>
-                  <TableCell>
-                    <p
-                      className={`py-2 rounded-md text-center w-fit  ${category.status === 'ACTIVE'
-                        ? 'bg-[#DCF6E8] font-bold text-[#52e786] px-7'
-                        : 'bg-[#FFF0E1] text-[#f2b06f] font-bold px-5 '
-                        }`}
-                    >
-                      {category.status}
-                    </p>
-                  </TableCell>
-                  <TableCell>
-                    {hasPermission("blog_master:edit") && <Button size='small' onClick={() => handleUpdate(category)}>
-                      <i className='tabler-edit' />
-                    </Button>}
-                    {hasPermission("blog_master:delete") && <Button size='small' color='error' onClick={() => handleDelete(category._id)}>
-                      <i className='tabler-trash' />
-                    </Button>}
-                  </TableCell>
-                </TableRow>
-              ))}
+            {filteredCategories.map((category, index) => (
+              <TableRow key={index}>
+                <TableCell>{category.sortingNo}</TableCell>
+                <TableCell>
+                  <img
+                    src={`${process.env.NEXT_PUBLIC_URL}/${category.image}`}
+                    alt='Category'
+                    style={{ width: 38, height: 38, objectFit: 'cover', borderRadius: '10%' }}
+                  />
+                </TableCell>
+                <TableCell>{category.name}</TableCell>
+                <TableCell>
+                  <Typography
+                    variant='body2'
+                    className={`px-2 py-1 rounded-md font-bold text-center w-min ${category.status === 'ACTIVE'
+                      ? 'bg-green-100 text-green-400 px-4'
+                      : 'bg-orange-100 text-orange-300'
+                      }`}
+                  >
+                    {category.status}
+                  </Typography>
+                </TableCell>
+                <TableCell>
+                  <Button size='small' onClick={() => handleUpdate(category)}>
+                    <i className='tabler-edit' />
+                  </Button>
+                  <Button size='small' color='error' onClick={() => handleDelete(category._id)}>
+                    <i className='tabler-trash' />
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
           </TableBody>
         </Table>
       </TableContainer>
 
-      {/* Update Dialog */}
+      {/* Add Category Dialog */}
+
       <Dialog
         fullWidth
         open={updateOpen}
-        maxWidth='lg'
+        maxWidth='md'
         scroll='body'
         sx={{ '& .MuiDialog-paper': { overflow: 'visible', boxShadow: 'none' } }}
       >
         <DialogCloseButton onClick={() => setUpdateOpen(false)} disableRipple>
           <i className='tabler-x' />
         </DialogCloseButton>
-        <DialogTitle variant='h4' className='flex gap-2 flex-col text-center sm:pbs-7 sm:pbe-6 sm:pli-16'>
-          <UpdateCategory categoryId={categoryId} categoryData={categoryData} onClose={setUpdateOpen} onSuccess={getCategoryData} />
+        <DialogTitle variant='h4' className=''>
+          <UpdateCategory
+            categoryId={categoryId}
+            categoryData={categoryData}
+            onClose={setUpdateOpen}
+            onSuccess={getCategoryData}
+          />
         </DialogTitle>
       </Dialog>
 
-      {/* Add Dialog */}
       <Dialog
         fullWidth
         open={openAddCategory}
-        maxWidth='lg'
+        maxWidth='md'
+
         scroll='body'
         sx={{ '& .MuiDialog-paper': { overflow: 'visible', boxShadow: 'none' } }}
       >
-        <DialogCloseButton onClick={() => setopenAddCategoty(false)} disableRipple>
+
+        <DialogCloseButton onClick={() => setOpenAddCategory(false)} disableRipple>
           <i className='tabler-x' />
         </DialogCloseButton>
-        <DialogTitle variant='h4' className='flex gap-2 flex-col text-center sm:pbs-7 sm:pbe-6 sm:pli-16'>
-          <div className='flex gap-4 w-full '>
-            <Card className='w-full shadow-none' elevation={0}>
-              <CardHeader title='Blog Category' />
+        <DialogTitle variant='h4' sx={{ paddingBottom: 0 }} className='ml-6'>Add Blog Category</DialogTitle>
+        <DialogContent>
+          <Box display='flex' flexDirection={{ xs: 'column', md: 'row' }} gap={4}>
+            {/* Left: Form Fields */}
+            <Card className='shadow-none' elevation={0} sx={{ flex: 1 }}>
               <CardContent>
                 <Grid container spacing={4}>
-                  <Grid item xs={12} md={6}>
+                  <Grid size={{ xs: 12 }}>
                     <TextField
                       fullWidth
                       label='Sorting No *'
                       value={sortingNo}
-                      type='text'
                       size='small'
                       onChange={e => {
                         const value = e.target.value
-                        if (/^\d*$/.test(value)) setSortingNo(e.target.value)
-                        setopenAddCategoty({ sortingNo: categoryId.sortingNo })
-
-                        console.log('Sorting No changed:', value)
+                        if (/^\d*$/.test(value)) setSortingNo(value)
                       }}
                       error={!!errors.sortingNo}
                       helperText={errors.sortingNo}
                     />
                   </Grid>
-                  <Grid item xs={12} md={6}>
+
+                  <Grid size={{ xs: 12 }}>
                     <TextField
                       fullWidth
                       label='Name *'
                       size='small'
                       value={categoryName}
-                      onChange={e => {
-                        setCategoryName(e.target.value)
-                        console.log('Category Name changed:', e.target.value)
-                      }}
+                      onChange={e => setCategoryName(e.target.value)}
                       error={!!errors.categoryName}
                       helperText={errors.categoryName}
                     />
                   </Grid>
 
-                  <Grid2 container direction='column'>
-                    <Grid2 item>
-                      <CustomTextField
-                        select
-                        label='Status'
-                        value={status}
-                        onChange={e => {
-                          setStatus(e.target.value)
-                          console.log('Status selected:', e.target.value)
-                        }}
-                        error={!!errors.status}
-                        helperText={errors.status}
-                        sx={{ width: 430, marginLeft: 5, marginTop: 3 }}
-                      >
-                        <MenuItem value='INACTIVE'>Inactive</MenuItem>
-                        <MenuItem value='ACTIVE'>Active</MenuItem>
-                      </CustomTextField>
-                    </Grid2>
-                    <Grid2 item mt={4}>
-                      <Box display='flex' gap={4} mb={3} ml={5}>
-                        <Button variant='contained' sx={{ color: 'white' }} onClick={handleSubmit}>
-                          Save
-                        </Button>
-                        <Button variant='outlined' onClick={() => setCategoryName('')}>
-                          Cancel
-                        </Button>
-                      </Box>
-                    </Grid2>
-                  </Grid2>
+                  <Grid size={{ xs: 12 }}>
+                    <CustomTextField
+                      select
+                      label='Status *'
+                      value={status}
+                      onChange={e => setStatus(e.target.value)}
+                      error={!!errors.status}
+                      helperText={errors.status}
+                      fullWidth
+                    >
+                      <MenuItem value='INACTIVE'>Inactive</MenuItem>
+                      <MenuItem value='ACTIVE'>Active</MenuItem>
+                    </CustomTextField>
+                  </Grid>
+
+                  <Grid size={{ xs: 12 }} className='mt-5'>
+                    <Box display='flex' gap={2}>
+                      <Button variant='contained' className='w-1/2' onClick={handleSubmit} sx={{ color: 'white' }}>
+                        Save
+                      </Button>
+                      <Button variant='outlined' className='w-1/2' onClick={() => setOpenAddCategory(false)}>
+                        Cancel
+                      </Button>
+                    </Box>
+                  </Grid>
                 </Grid>
               </CardContent>
             </Card>
 
-            {/* Image Upload Section */}
-            <Card className='shadow-none' elevation={0}>
+            {/* Right: Image Upload */}
+            <Card className='shadow-none' elevation={0} sx={{ flex: 1 }}>
               <CardHeader title='Upload Image' />
-
               <CardContent>
                 <div
                   {...getRootProps()}
@@ -364,6 +343,7 @@ export default function BlogCategoryPage() {
                     Browse File
                   </Button>
                 </div>
+
                 {files.length > 0 && (
                   <List className='mt-4'>
                     {files.map((file, i) => (
@@ -375,8 +355,8 @@ export default function BlogCategoryPage() {
                 )}
               </CardContent>
             </Card>
-          </div>
-        </DialogTitle>
+          </Box>
+        </DialogContent>
       </Dialog>
     </Card>
   )

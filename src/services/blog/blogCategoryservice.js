@@ -22,7 +22,7 @@ const blogCategoryService = {
         'Content-Type': 'multipart/form-data'
       }
 
-      const response = await axios.post(`${BASE_URL}/blog-category/createcategory`, formData, { headers })
+      const response = await axios.post(`${BASE_URL}/blog-category/`, formData, { headers })
       return response.data
     } catch (error) {
       console.log(error, 'error')
@@ -40,7 +40,7 @@ const blogCategoryService = {
         'Content-Type': 'multipart/form-data'
       }
 
-      const response = await axios.get(`${BASE_URL}/blog-category/get-blogCategory`, { headers })
+      const response = await axios.get(`${BASE_URL}/blog-category/`, { headers })
       return response.data
     } catch (error) {
       console.log(error, 'error')
@@ -56,7 +56,7 @@ const blogCategoryService = {
         Authorization: `Bearer ${token}`
       }
 
-      const response = await axios.delete(`${BASE_URL}/blog-category/category-delete/${id}`, { headers })
+      const response = await axios.delete(`${BASE_URL}/blog-category/${id}`, { headers })
       return response.data
     } catch (error) {
       console.log(error, 'error')
@@ -82,7 +82,7 @@ const blogCategoryService = {
 
       console.log(formData)
       console.log('data', data)
-      const response = await axios.put(`${BASE_URL}/blog-category/category-update/${categoryId}`, data, { headers })
+      const response = await axios.put(`${BASE_URL}/blog-category/${categoryId}`, data, { headers })
 
       return response.data
     } catch (error) {

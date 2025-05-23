@@ -6,6 +6,7 @@ import ListItem from '@mui/material/ListItem'
 import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 import { useDropzone } from 'react-dropzone'
+import Link from 'next/link'
 
 const FileUploaderMultiple = ({ onFileChange }) => {
     const [files, setFiles] = useState([])
@@ -49,14 +50,14 @@ const FileUploaderMultiple = ({ onFileChange }) => {
                     <Avatar variant='rounded' className='bs-12 is-12 mbe-9 mt-6'>
                         <i className='tabler-upload' />
                     </Avatar>
-                    <Typography variant='h4' className='mbe-2.5'>
+                    <Typography variant='h6' className='text-center mbe-2.5'>
                         Drop files here or click to upload.
                     </Typography>
-                    <Typography>
+                    <Typography className='text-center'>
                         Drop files here or click{' '}
-                        <a href='/' onClick={e => e.preventDefault()} className='text-textPrimary no-underline'>
+                        <Link href='/' onClick={e => e.preventDefault()} className='text-textPrimary no-underline'>
                             browse
-                        </a>{' '}
+                        </Link>{' '}
                         through your machine
                     </Typography>
                 </div>
@@ -84,12 +85,7 @@ const FileUploaderMultiple = ({ onFileChange }) => {
                             </ListItem>
                         ))}
                     </List>
-                    <div className='buttons'>
-                        <Button color='error' variant='outlined' onClick={handleRemoveAllFiles}>
-                            Remove All
-                        </Button>
-                        <Button variant='contained'>Upload Files</Button>
-                    </div>
+
                 </>
             ) : null}
         </>

@@ -21,7 +21,7 @@ import { useTempleContext } from '@/contexts/TempleFormContext'
 import ImageService from '@/services/imageService'
 
 const ImageUploadSection = ({ title, images, setImages, type, error_message }) => {
-  const { tempImageIds, setTempImageIds, setGalleryErrors } = useTempleContext()
+  const { tempImageIds, setTempImageIds, setGalleryErrors ,resetForm } = useTempleContext()
   const [loading, setLoading] = useState(false)
 
   const handleImageUpload = async (e) => {

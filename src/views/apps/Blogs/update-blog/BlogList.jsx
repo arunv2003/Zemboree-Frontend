@@ -43,7 +43,7 @@ import { color } from '@mui/system'
 
 import blogService from '@/services/blog/blogservice'
 import blogTagService from '@/services/blog/blogTagService'
-import blogCategoryService from '@/services/blog/blogCategory.service'
+// import blogCategoryService from '@/services/blog/blogCategory.service'
 
 import ImageFile from './image'
 import { Button } from '@mui/material'
@@ -79,6 +79,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 const productStatusObj = {
     ACTIVE: { title: 'ACTIVE', color: 'success' },
     INACTIVE: { title: 'INACTIVE', color: 'warning' }
+
 }
 
 const BlogList = () => {

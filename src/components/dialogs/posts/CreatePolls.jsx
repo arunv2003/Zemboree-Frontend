@@ -12,6 +12,7 @@ import { Divider, Paper, Box, TextField } from '@mui/material'
 
 // Vendor Imports
 import Vendors from '@/services/posts/post.service'
+import Polls from '@/services/posts/polls.service'
 
 // Third-party Imports
 import { toast } from 'react-toastify'
@@ -35,7 +36,7 @@ const CreatePolls = ({ onsuccess, getData }) => {
         chooseType: '',
         status: 'PENDING',
         chooseTypeId: '',
-        locution: '',
+        location: '',
         locutionkm: '',
         latCoordinage: '',
         langCoordinagee: ''
@@ -47,7 +48,7 @@ const CreatePolls = ({ onsuccess, getData }) => {
         question: '',
         status: '',
         chooseTypeId: '',
-        locution: '',
+        location: '',
         locutionkm: ''
     })
 
@@ -197,11 +198,11 @@ const CreatePolls = ({ onsuccess, getData }) => {
 
     const validateForm = () => {
         const newErrors = {}
-        const { chooseType, question, chooseTypeId, locution, locutionkm, status } = formData
+        const { chooseType, question, chooseTypeId, location, locutionkm, status } = formData
 
         if (!chooseType) newErrors.chooseType = 'User Type is required'
         if (!question) newErrors.question = 'questionis required'
-        if (!locution) newErrors.locution = 'Location is required'
+        if (!location) newErrors.locution = 'Location is required'
         if (!status) newErrors.status = 'Status is required'
         if (!locutionkm) newErrors.locutionkm = 'Visibility KM is required'
         if (options.length < 2) newErrors.options = 'At least two options are required'
@@ -215,22 +216,32 @@ const CreatePolls = ({ onsuccess, getData }) => {
         if (validateForm()) {
             try {
                 const payload = {
-                    ...formData,
-                    options: options
-                }
-                console.log(payload,'payload')
-                // const result = await Vendors.addData(payload)
-                // toast.success(result.message)
+                    question: formData.question,
+                    options: options.map(option => ({ option })),
+                    chooseType: formData.chooseType,
+                    chooseTypeId: formData.chooseTypeId,
+                    lngCoordinate: formData.langCoordinagee,
+                    latCoordinate: formData.latCoordinage,
+                    location: formData.location,
+                    locationKm: formData.locutionkm,
+                    status: formData.status
+                };
+
+                console.log("Payload:", payload);
+
+                const result = await Polls.addPolls(payload);
+                console.log("Result from polls:", result);
+                toast.success(result.message);
                 // onsuccess(false)
                 // getData()
             } catch (error) {
-                console.error('Error:', error)
-                getData()
-                const errorMessage = error.response?.data?.message || error.message || "Something went wrong"
-                toast.error(errorMessage)
+                console.error('Error:', error);
+                getData();
+                const errorMessage = error.response?.data?.message || error.message || "Something went wrong";
+                toast.error(errorMessage);
             }
         } else {
-            toast.error('Please fix the errors.')
+            toast.error('Please fix the errors.');
         }
     }
 
@@ -261,7 +272,7 @@ const CreatePolls = ({ onsuccess, getData }) => {
 
                 <Grid container spacing={6}>
                     {/* question Field */}
-                    <Grid size={{xs:12,md:12}}>
+                    <Grid size={{ xs: 12, md: 12 }}>
                         <CustomTextField
                             fullWidth
                             label="Poll Question"
@@ -275,7 +286,7 @@ const CreatePolls = ({ onsuccess, getData }) => {
                     </Grid>
 
                     {/* Poll Options */}
-                    <Grid size={{xs:12,md:9}}>
+                    <Grid size={{ xs: 12, md: 9 }}>
                         <CustomTextField
                             fullWidth
                             label="Poll Options"
@@ -287,7 +298,7 @@ const CreatePolls = ({ onsuccess, getData }) => {
                             helperText={errors.options}
                         />
                     </Grid>
-                    <Grid size={{xs:12,md:3}}>
+                    <Grid size={{ xs: 12, md: 3 }}>
                         <Button
                             variant='contained'
                             size='medium'
@@ -301,7 +312,7 @@ const CreatePolls = ({ onsuccess, getData }) => {
 
                     {/* Display added options */}
                     {options.length > 0 && (
-                        <Grid size={{xs:12,md:12}}>
+                        <Grid size={{ xs: 12, md: 12 }}>
                             <Paper elevation={1} sx={{ p: 2 }}>
                                 <Typography variant="subtitle1" gutterBottom>
                                     Current Options:
@@ -329,7 +340,7 @@ const CreatePolls = ({ onsuccess, getData }) => {
                     )}
 
                     {/* User Type Selection */}
-                    <Grid size={{xs:12,md:6}}>
+                    <Grid size={{ xs: 12, md: 6 }}>
                         <CustomTextField
                             select
                             fullWidth
@@ -348,7 +359,7 @@ const CreatePolls = ({ onsuccess, getData }) => {
                     </Grid>
 
                     {/* Status Selection */}
-                    <Grid size={{xs:12,md:6}}>
+                    <Grid size={{ xs: 12, md: 6 }}>
                         <CustomTextField
                             fullWidth
                             label="Status"
@@ -363,7 +374,7 @@ const CreatePolls = ({ onsuccess, getData }) => {
 
                     {/* Vendor/Mandir Search */}
                     {(formData.chooseType === "Business" || formData.chooseType === "Mandir") && (
-                        <Grid size={{xs:12,md:12}}>
+                        <Grid size={{ xs: 12, md: 12 }}>
                             <CustomTextField
                                 fullWidth
                                 label={`Search ${formData.chooseType} ID`}
@@ -422,28 +433,28 @@ const CreatePolls = ({ onsuccess, getData }) => {
 
                     {/* Vendor/Mandir Details Display */}
                     {vendorDetail && (formData.chooseType === "Business" || formData.chooseType === "Mandir") && (
-                        <Grid size={{xs:12,md:12}} className="mt-6">
+                        <Grid size={{ xs: 12, md: 12 }} className="mt-6">
                             <Paper elevation={0} variant="outlined" sx={{ p: 2 }}>
-                                <Grid size={{xs:12,md:12}} >
+                                <Grid size={{ xs: 12, md: 12 }} >
                                     <Typography variant="subtitle1" fontWeight={500}>
                                         {formData.chooseType} Information
                                     </Typography>
                                 </Grid>
                                 <Divider />
                                 <Grid container spacing={1}>
-                                    <Grid item container size={{xs:12,md:12}} justifyContent="space-between">
+                                    <Grid item container size={{ xs: 12, md: 12 }} justifyContent="space-between">
                                         <Typography>{formData.chooseType} ID:</Typography>
                                         <Typography>{vendorDetail.vendorId || 'N/A'}</Typography>
                                     </Grid>
-                                    <Grid item container size={{xs:12,md:12}} justifyContent="space-between">
+                                    <Grid item container size={{ xs: 12, md: 12 }} justifyContent="space-between">
                                         <Typography>Mobile:</Typography>
                                         <Typography>{vendorDetail.contactInfo?.phoneNo || 'N/A'}</Typography>
                                     </Grid>
-                                    <Grid item container size={{xs:12,md:12}} justifyContent="space-between">
+                                    <Grid item container size={{ xs: 12, md: 12 }} justifyContent="space-between">
                                         <Typography>Business Name:</Typography>
                                         <Typography>{vendorDetail.companyInfo?.companyName || 'N/A'}</Typography>
                                     </Grid>
-                                    <Grid item container size={{xs:12,md:12}} justifyContent="space-between">
+                                    <Grid item container size={{ xs: 12, md: 12 }} justifyContent="space-between">
                                         <Typography>Email:</Typography>
                                         <Typography>{vendorDetail.contactInfo?.email || 'N/A'}</Typography>
                                     </Grid>
@@ -454,18 +465,18 @@ const CreatePolls = ({ onsuccess, getData }) => {
 
                     {/* Location Fields */}
                     <Grid container spacing={4} className='mt-6 w-full' alignItems="center">
-                        <Grid size={{xs:12,md:6}}>
+                        <Grid size={{ xs: 12, md: 6 }}>
                             <CustomTextField
                                 fullWidth
                                 label='Post Visibility Location'
                                 placeholder="Enter location"
-                                value={formData.locution}
-                                onChange={e => setFormData({ ...formData, locution: e.target.value })}
-                                error={!!errors.locution}
-                                helperText={errors.locution}
+                                value={formData.location}
+                                onChange={e => setFormData({ ...formData, location: e.target.value })}
+                                error={!!errors.location}
+                                helperText={errors.location}
                             />
                         </Grid>
-                        <Grid size={{xs:12,md:6}}>
+                        <Grid size={{ xs: 12, md: 6 }}>
                             <CustomTextField
                                 fullWidth
                                 label="Visibility Radius (in KM)"
@@ -479,7 +490,7 @@ const CreatePolls = ({ onsuccess, getData }) => {
                     </Grid>
 
                     {/* Google Maps Section */}
-                    <Grid size={{xs:12,md:12}} className="mt-6">
+                    <Grid size={{ xs: 12, md: 12 }} className="mt-6">
                         <Script
                             src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&libraries=places`}
                             strategy='afterInteractive'
@@ -531,7 +542,7 @@ const CreatePolls = ({ onsuccess, getData }) => {
                     </Grid>
 
                     {/* Submit Button */}
-                    <Grid size={{xs:12,md:12}} sx={{ mt: 4 }}>
+                    <Grid size={{ xs: 12, md: 12 }} sx={{ mt: 4 }}>
                         <Button
                             variant='contained'
                             size='large'

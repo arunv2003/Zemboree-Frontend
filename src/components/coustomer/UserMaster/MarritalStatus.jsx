@@ -38,7 +38,7 @@ const columnHelper = createColumnHelper()
 const ColumnVisibility = ({ getedData }) => {
   const [data, setData] = useState(getedData || [])
 
-  const {hasPermission} = useAuth();
+  const { hasPermission } = useAuth();
 
   // console.log('data',data)
 
@@ -133,12 +133,12 @@ const ColumnVisibility = ({ getedData }) => {
       header: 'Action',
       cell: ({ row }) => (
         <div className='flex items-center gap-6'>
-          
+
           {hasPermission("user_user_master:edit") && <Tooltip title="Edit" placement="top-end">
-          <i
-            className='tabler-edit text-blue-600 text-2xl cursor-pointer'
-            onClick={() => handleEdit(row.original)}
-          />
+            <i
+              className='tabler-edit text-blue-600 text-2xl cursor-pointer'
+              onClick={() => handleEdit(row.original)}
+            />
           </Tooltip>}
           {hasPermission("user_user_master:delete") && <Tooltip title="Delete" placement="top-end">
             <i

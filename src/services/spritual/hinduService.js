@@ -8,7 +8,7 @@ const headers = {
 }
 axios.defaults.headers.common['Authorization'] = headers.Authorization
 
-const hinduService = {
+const HinduService = {
     createTemple: async (values) => {
         try {
             const response = await axios.post(`${BASE_URL}/temple`, values)
@@ -18,4 +18,33 @@ const hinduService = {
             throw error
         }
     },
+    updateTemple: async (id, values) => {
+        try {
+            const response = await axios.put(`${BASE_URL}/temple/${id}`, values)
+            return response.data
+        } catch (error) {
+            console.error('Error fetching data:', error)
+            throw error
+        }
+    },
+    getAllTemple: async () => {
+        try {
+            const response = await axios.get(`${BASE_URL}/temples`)
+            return response.data
+        } catch (error) {
+            console.error('Error fetching data:', error)
+            throw error
+        }
+    },
+    getTempleById: async (id) => {
+        try {
+            const response = await axios.get(`${BASE_URL}/temple/${id}`)
+            return response.data
+        } catch (error) {
+            console.error('Error fetching data:', error)
+            throw error
+        }
+    },
 }
+
+export default HinduService

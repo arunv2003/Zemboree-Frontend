@@ -46,7 +46,7 @@ const ManageKeyword = () => {
 
   const [loading, setLoading] = useState(false);
   const [openGenderModal, setOpenGenderModal] = useState(false);
-  
+
   const [errors, setErrors] = useState({
     category: '',
     subcategory: '',
@@ -118,8 +118,8 @@ const ManageKeyword = () => {
         <Grid container xs={12} className='flex items-center justify-between'>
           <CardHeader title='Keyword List' />
           <Button
-            variant='outlined'
-            className='bg-[#7367F0] text-white'
+            variant='contained'
+            className=' text-white'
             onClick={() => setOpenGenderModal(true)}
           >
             Add keyword
@@ -149,7 +149,7 @@ const ManageKeyword = () => {
                 fullWidth
                 label='Category'
                 value={formData.category}
-                onChange={e =>{ 
+                onChange={e => {
                   setFormData({ ...formData, category: e.target.value })
                   getSubCategory(e.target.value)
                 }}

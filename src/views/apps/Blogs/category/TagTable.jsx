@@ -1,6 +1,6 @@
-'use client'
+'use client';
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react';
 import {
   Container,
   TextField,
@@ -12,17 +12,14 @@ import {
   TableHead,
   TableRow,
   Paper,
-  Switch,
   Box,
   CardHeader,
   Card,
   CardContent,
-  Grid2,
+  Grid,
   Dialog,
   DialogTitle
-} from '@mui/material'
-
-import Grid from '@mui/material/Grid2'
+} from '@mui/material';
 
 import blogTagService from '@/services/blog/blogTagService'
 import { toast } from 'react-toastify'
@@ -38,7 +35,7 @@ const BlogTagsPage = () => {
   const [categoryUpdateName, setCategoryUpdateName] = useState({
     name: ''
   })
-  const {hasPermission} = useAuth()
+  const { hasPermission } = useAuth()
 
 
 
@@ -47,134 +44,151 @@ const BlogTagsPage = () => {
     categoryName: ''
   })
 
-  const [tagList, setTagList] = useState()
+  const [tagList, setTagList] = useState([]);
+  const [tagIdUpdate, setTagIdUpdate] = useState();
+  const [tagId, setTagId] = useState();
 
-  // Get tag APi
+  // Fetch tags from the API
   const handelTag = async () => {
-    const res = await blogTagService.getBlogTag()
-    console.log(res.data)
-    setTagList(res.data)
-  }
+    try {
+      const res = await blogTagService.getBlogTag();
+      setTagList(res.data); // Set full tag list
+    } catch (err) {
+      console.error(err);
+      toast.error('Failed to fetch tags');
+    }
+  };
 
   useEffect(() => {
-    handelTag()
-  }, [])
+    handelTag();
+  }, []);
+
+  // Handle search functionality
+  const handleSearch = () => {
+    if (!search.trim()) {
+      handelTag(); // If search is empty, reset to all tags
+    } else {
+      // Filter tags based on search query (name or id match)
+      const filteredTags = tagList.filter(
+        (tag) =>
+          tag.name.toLowerCase().includes(search.toLowerCase()) ||
+          tag._id.toLowerCase().includes(search.toLowerCase())
+      );
+      setTagList(filteredTags); // Set filtered tags to the tag list
+    }
+  };
 
   const handleSubmit = async () => {
     const newErrors = {
       categoryName: categoryName ? '' : 'Category Name is required'
-    }
+    };
 
-    setErrors(newErrors)
+    setErrors(newErrors);
 
     if (!newErrors.categoryName) {
-      console.log('Form submitted with data:', { categoryName })
-      // Submit logic here
-      const data = {
-        categoryName
-      }
 
-      setTagList()
+      const data = { categoryName };
+      setTagList();
     }
-  }
+  };
 
-  // Update Api
-
-  const [tagIdUpdate, setTagIdUpdate] = useState();
-  const [tagId, setTagId] = useState()
-
+  // Handle update
   const handleUpdate = async () => {
 
-    console.log(categoryUpdateName, 'fffffff')
-    setTagIdUpdate(false)
+    setTagIdUpdate(false);
+    const result = await blogTagService.updateTag(tagId, categoryUpdateName);
+    handelTag();
+    toast.success(result.message);
+  };
 
-    const result = await blogTagService.updateTag(tagId, categoryUpdateName)
-    console.log(result)
-    handelTag()
-    toast.success(result.message)
-
-  }
-
-
+  // Handle save
   const handleSave = async () => {
-    if (!categoryName.trim()) {
-      console.log('Name input is empty. Cannot save.')
-      setTagBlog(false)
-      return
+    const trimmedName = categoryName.trim();
+
+    if (!trimmedName) {
+      setErrors({ categoryName: 'Tag Name is required' });
+      return;
     }
 
-    const newTag = {
-      id: Date.now(),
-      name: categoryName.trim()
+    const isDuplicate = tagList.some(tag => tag.name.toLowerCase().trim() === trimmedName.toLowerCase());
+    if (isDuplicate) {
+      setErrors({ categoryName: 'This tag name already exists' });
+      return;
     }
 
-    // setTags([...tags, newTag]);
-    // console.log('New tag added:', newTag);
+    const newTag = { id: Date.now(), name: trimmedName };
 
-    const result = await blogTagService.addBlogTag(newTag)
-    console.log('result', result)
-    setTags(result.data)
-    handelTag()
+    try {
+      const result = await blogTagService.addBlogTag(newTag);
+      setTags(result.data);
+      handelTag();
+      toast.success(result.message);
+      setTagBlog(false);
+      setCategoryName('');
+      setErrors({ categoryName: '' });
+    } catch (err) {
+      console.error(err);
+      toast.error('Failed to save tag');
+    }
+  };
 
-    toast.success(result.message)
-  }
 
-  // working here
-
-
+  // Handle delete
   const handleDelete = async (id) => {
     try {
       const response = await blogTagService.deleteBlogTag(id);
-      console.log(response);
-
-      if (response?.message) {
-        toast.success(response.message); // Success message from API
-      } else {
-        toast.success('Tag deleted successfully');
-      }
-
-      handelTag(); // Refresh the tag list
+      toast.success(response?.message || 'Tag deleted successfully');
+      handelTag();
     } catch (error) {
       console.error('Delete failed:', error);
       toast.error('Failed to delete tag');
     }
   };
 
-
-  const handleTagBlok = () => {
-    setTagBlog(true)
-  }
+  const handleTagBlog = () => {
+    setTagBlog(true);
+  };
 
   return (
-    <Grid className='w-full flex flex-col '>
-      {/* Form Section */}
-
+    <Grid className='w-full flex flex-col'>
       {/* Table Section */}
       <TableContainer component={Paper}>
         <Grid size={{ xs: 12 }} className='flex items-center justify-start'>
+
+
+          {/*  list here */}
           <CardHeader title='Tag List' />
         </Grid>
-        <Box display='flex' alignItems='center' className=' flex justify-between ml-4  w-full'>
-
-          {hasPermission("blog_master:add") && <Button
+        <Box
+          display='flex'
+          alignItems='center'
+          className='flex justify-between w-full'
+          sx={{
+            pb: 4,
+            borderBottom: '1px solid #ccc',
+          }}
+        >
+          <Button
             variant='contained'
-            // sx={{ color: 'white', mt: 4 }}
-            onClick={handleTagBlok}
+            onClick={handleTagBlog}
+            className='ml-6'
           >
-            Tag Blog
-          </Button>}
+            Create Tag
+          </Button>
 
           <div className='flex gap-2'>
             <TextField
               size='small'
               placeholder='Name/Code'
               value={search}
-              onChange={e => {
-                setSearch(e.target.value)
-                console.log('Search updated:', e.target.value)
-              }}
+              onChange={e => setSearch(e.target.value)}
             />
-            <Button className='py-2.5 mr-4' variant='contained' size='small' onClick={handleSubmit}>
+            <Button
+              className='py-2.5 mr-4'
+              variant='contained'
+              size='small'
+              onClick={handleSearch}
+            >
               Search
             </Button>
           </div>
@@ -183,33 +197,29 @@ const BlogTagsPage = () => {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>
-                <strong>Code</strong>
-              </TableCell>
-              <TableCell>
-                <strong>Name</strong>
-              </TableCell>
-              <TableCell>
-                <strong>Action</strong>
-              </TableCell>
+
+              <TableCell>NAME</TableCell>
+              <TableCell>ACTION</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            {Array.isArray(tagList) &&
+            {Array.isArray(tagList) && tagList.length > 0 ? (
               tagList.map(tag => (
-                <TableRow key={tag._id} sx={{ '&:last-child td, &:last-child th': { border: 0 }, py: 1.5 }}>
-                  <TableCell sx={{ py: 2.5 }}>{tag._id}</TableCell>
+                <TableRow
+                  key={tag._id}
+                  sx={{ '&:last-child td, &:last-child th': { border: 0 }, py: 1.5 }}
+                >
+
                   <TableCell sx={{ py: 2.5 }}>{tag.name}</TableCell>
                   <TableCell sx={{ py: 2.5 }}>
                     <Box display='flex' gap={2.5}>
                       {hasPermission("blog_master:edit") && <Button
                         size='small'
                         sx={{ minWidth: '32px' }}
-
                         onClick={() => {
                           setTagId(tag._id);
                           setTagIdUpdate(true);
-                          setCategoryUpdateName({ name: tag.name }) //new work here
+                          setCategoryUpdateName({ name: tag.name });
                         }}
                       >
                         <i className='tabler-edit' />
@@ -219,15 +229,15 @@ const BlogTagsPage = () => {
                         size='small'
                         color='error'
                         sx={{ minWidth: '32px' }}
-                        onClick={() => handleDelete(tag._id)} //Working here
+                        onClick={() => handleDelete(tag._id)}
                       >
                         <i className='tabler-trash' />
                       </Button>}
                     </Box>
                   </TableCell>
                 </TableRow>
-              ))}
-            {Array.isArray(tagList) && tagList.length === 0 && (
+              ))
+            ) : (
               <TableRow>
                 <TableCell colSpan={3} align='center' sx={{ py: 3 }}>
                   No tags found
@@ -238,6 +248,7 @@ const BlogTagsPage = () => {
         </Table>
       </TableContainer>
 
+      {/* Dialog for adding tags */}
       <Dialog
         fullWidth
         open={openTagBlog}
@@ -250,6 +261,7 @@ const BlogTagsPage = () => {
         </DialogCloseButton>
         <DialogTitle variant='h4' className=''>
           <Card className='shadow-none '>
+            {/* Tag Blog */}
             <CardHeader title='Tag Blog' />
             <CardContent>
               <Grid container item xs={12} spacing={4}>
@@ -259,10 +271,7 @@ const BlogTagsPage = () => {
                     label='Name *'
                     size='small'
                     value={categoryName}
-                    onChange={e => {
-                      setCategoryName(e.target.value)
-                      console.log('Category Name changed:', e.target.value)
-                    }}
+                    onChange={e => setCategoryName(e.target.value)}
                     error={!!errors.categoryName}
                     helperText={errors.categoryName}
                   />
@@ -272,16 +281,10 @@ const BlogTagsPage = () => {
                     <Button
                       variant='contained'
                       sx={{ color: 'white' }}
-                      onClick={() => { handleSave }}
+                      onClick={handleSave}
                     >
                       Save
                     </Button>
-                    {/* <Button variant="outlined" onClick={() => {
-                      setCategoryName('');
-                      console.log('Cancel clicked, form reset.');
-                    }}>
-                      Cancel
-                    </Button> */}
                   </Box>
                 </Grid>
               </Grid>
@@ -290,6 +293,7 @@ const BlogTagsPage = () => {
         </DialogTitle>
       </Dialog>
 
+      {/* Dialog for updating tags */}
       <Dialog
         fullWidth
         open={tagIdUpdate}
@@ -311,9 +315,7 @@ const BlogTagsPage = () => {
                     label='Name *'
                     size='small'
                     value={categoryUpdateName.name}
-                    onChange={e => {
-                      setCategoryUpdateName(e.target.value)
-                    }}
+                    onChange={e => setCategoryUpdateName(e.target.value)}
                     error={!!errors.categoryName}
                     helperText={errors.categoryName}
                   />
@@ -323,19 +325,10 @@ const BlogTagsPage = () => {
                     <Button
                       variant='contained'
                       sx={{ color: 'white' }}
-                      onClick={() => {
-                        console.log('Save button clicked.')
-                        handleUpdate()
-                      }}
+                      onClick={handleUpdate}
                     >
                       Update
                     </Button>
-                    {/* <Button variant="outlined" onClick={() => {
-                      setCategoryName('');
-                      console.log('Cancel clicked, form reset.');
-                    }}>
-                      Cancel
-                    </Button> */}
                   </Box>
                 </Grid>
               </Grid>
@@ -344,7 +337,7 @@ const BlogTagsPage = () => {
         </DialogTitle>
       </Dialog>
     </Grid>
-  )
-}
+  );
+};
 
-export default BlogTagsPage
+export default BlogTagsPage;

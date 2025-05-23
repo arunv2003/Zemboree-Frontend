@@ -17,7 +17,7 @@ const EmailOtpService = {
                 Authorization: `Bearer ${token}`,
             };
 
-            const response = await axios.post(`${BASE_URL}/email/send-email-otp`, payload, { headers });
+            const response = await axios.post(`${BASE_URL}/email/send-otp`, payload, { headers });
             return response.data;
         } catch (error) {
             console.error('Error sending OTP:', error);
@@ -34,7 +34,7 @@ const EmailOtpService = {
                 Authorization: `Bearer ${token}`,
             };
 
-            const response = await axios.post(`${BASE_URL}/email/verify-email-otp`, data, { headers });
+            const response = await axios.post(`${BASE_URL}/email/verify-otp`, data, { headers });
             return response.data;
         } catch (error) {
             console.error('Error verifying OTP:', error);

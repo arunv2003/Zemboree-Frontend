@@ -38,6 +38,7 @@ import tableStyles from '@core/styles/table.module.css'
 import { Box, Grid } from '@mui/material'
 import { useTempleContext } from '@/contexts/TempleFormContext'
 import FileUploader from './sections/component/FileUploader'
+import ImageService from '@/services/imageService'
 
 // Vars
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -62,7 +63,7 @@ const DonationList = ({ nextHandle, handleCancel }) => {
   const fileInputRef = useRef(null);
 
 
-  const [loading, setLoading] = useState(false)
+  const [imageUploading, setImageUploading] = useState(false)
 
   const [globalFilter, setGlobalFilter] = useState('')
   const [editIndex, setEditIndex] = useState(null)
@@ -188,7 +189,7 @@ const DonationList = ({ nextHandle, handleCancel }) => {
     //   toast.error('Please add documents before proceeding.')
     //   return
     // }
-    
+
     nextHandle()
   }
 
@@ -227,16 +228,29 @@ const DonationList = ({ nextHandle, handleCancel }) => {
               }}
             >
               <FileUploader
-                onFileSelect={(file) => {
-                  // get url
-                    if (file) {
-                    const url = URL.createObjectURL(file)
-                    handleDonationDataChange('image', url)
-                    }
-                
-                }}
+
                 initialFile={donationData.image}
                 error_text={donationErrors.image}
+
+
+                onFileSelect={async (file) => {
+                  setImageUploading(true)
+                  if (file) {
+                    const url = URL.createObjectURL(file)
+                    const formData = new FormData()
+                    formData.append('image', file)
+                    const uploadedFile = await ImageService.uploadImage(formData)
+                    const imageUrl = uploadedFile.data.url
+                    const imageId = uploadedFile.data.public_id
+                    handleDonationDataChange('image', imageUrl)
+                    handleDonationDataChange('imageId', imageId)
+                    setImageUploading(false)
+                  }
+                  setImageUploading(false)
+                }}
+                imageId={donationData.imageId}
+                imageUploading={imageUploading}
+                setImageUploading={setImageUploading}
               />
             </Box>
             <CustomTextField

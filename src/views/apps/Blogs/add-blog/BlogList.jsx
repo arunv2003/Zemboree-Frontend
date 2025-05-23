@@ -39,11 +39,11 @@ import styles from '@core/styles/table.module.css'
 import defaultData from '@/views/react-table/data'
 import { Box, color } from '@mui/system'
 
-// Api Calls 
+// Api Calls
 import blogService from '@/services/blog/blogservice'
 
-import ImageFile from "./image"
-import { Button } from '@mui/material'
+import ImageFile from './image'
+import { Button, Typography } from '@mui/material'
 import { toast } from 'react-toastify'
 import { useAuth } from '@/contexts/AuthContext'
 
@@ -77,13 +77,13 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 
 const productStatusObj = {
   ACTIVE: { title: 'ACTIVE', color: 'success' },
-  INACTIVE: { title: 'INACTIVE', color: 'warning' }
+  INACTIVE: { title: 'INACTIVE', color: 'error' },
+  PENDING: { title: 'PENDING', color: 'warning' }
 }
 
 const BlogList = () => {
-
   const router = useRouter()
-  const {hasPermission} = useAuth()
+  const { hasPermission } = useAuth()
 
   useEffect(() => {
     blogList()
@@ -99,30 +99,44 @@ const BlogList = () => {
     setData(sortedData)
   }
 
-  const handleDelete = async (id) => {
+  const handleDelete = async id => {
     try {
-      const res = await blogService.deleteBlog(id);
-      toast.success(res.message || 'Blog deleted successfully');
-      blogList();
+      const res = await blogService.deleteBlog(id)
+      toast.success(res.message || 'Blog deleted successfully')
+      blogList()
     } catch (error) {
-      toast.error('Failed to delete blog');
+      toast.error('Failed to delete blog')
     }
-  };
+  }
 
-
-  const handleEdit = async (id) => {
+  const handleEdit = async id => {
     router.push(`/en/apps/blogs/update-blog/${id}`)
   }
 
   const handleAdd = () => {
-    router.push(`/en/apps/blogs/add-blog`);
+    router.push(`/en/apps/blogs/add-blog`)
   }
+
 
   const columns = useMemo(
     () => [
-      columnHelper.accessor('_id', {
-        cell: info => info.getValue(),
-        header: 'Blog ID'
+      columnHelper.display({
+        id: 'index',
+        header: 'Blog Id',
+        cell: ({ table, row }) => {
+          const pageIndex = table.getState().pagination.pageIndex
+          const pageSize = table.getState().pagination.pageSize
+          const rowsInPage = table.getRowModel().rows
+          const currentRowIndex = rowsInPage.findIndex(r => r.id === row.id)
+          const displayIndex = pageIndex * pageSize + currentRowIndex + 1
+          return (
+            <div className='flex items-center gap-3'>
+              <Typography className='font-medium' color='text.primary'>
+                {displayIndex}
+              </Typography>
+            </div>
+          )
+        }
       }),
       columnHelper.accessor('authorName', {
         cell: info => info.getValue(),
@@ -132,6 +146,27 @@ const BlogList = () => {
         cell: info => info.getValue(),
         header: 'Blog Title'
       }),
+      columnHelper.accessor('createdAt', {
+        header: 'Created Date',
+        cell: info => {
+          const date = new Date(info.getValue())
+          return date.toLocaleDateString('en-GB', {
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric'
+          })
+        }
+      }),
+
+      columnHelper.accessor('createdBy.fullName', {
+        header: 'Created By',
+        cell: info => info.getValue()
+
+      }),
+      columnHelper.accessor('hits', {
+        header: 'Hits',
+        cell: info => <Typography>333</Typography>
+      }),
 
       columnHelper.accessor('status', {
         header: 'Status',
@@ -140,19 +175,9 @@ const BlogList = () => {
           const statusData = productStatusObj[status]
 
           return statusData ? (
-            <Chip
-              label={statusData.title}
-              variant='tonal'
-              color={statusData.color}
-              size='small'
-            />
+            <Chip label={statusData.title} variant='tonal' color={statusData.color} size='small' />
           ) : (
-            <Chip
-              label='Unknown'
-              variant='outlined'
-              color='default'
-              size='small'
-            />
+            <Chip label='Unknown' variant='outlined' color='default' size='small' />
           )
         }
       }),
@@ -160,14 +185,19 @@ const BlogList = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            {hasPermission("blog_all_blogs:edit") && <Button size="small" onClick={() => handleEdit(row.original._id)}>
-              <i className="tabler-edit" />
-            </Button>}
-            {hasPermission("blog_all_blogs:delete") && <Button size="small" color="error" onClick={() => handleDelete(row.original._id)}>
-              <i className="tabler-trash" />
-            </Button>}
+            <Button
+              size='small'
+              onClick={row.original.status !== 'ACTIVE' ? () => handleEdit(row.original._id) : undefined}
+              disabled={row.original.status === 'ACTIVE'}
+            >
+              <i className='tabler-edit' />
+            </Button>
+            <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
+              <i className='tabler-trash' />
+            </Button>
           </div>
         ),
+
         enableSorting: false
       })
     ],
@@ -192,8 +222,6 @@ const BlogList = () => {
 
   return (
     <Card>
-
-
       <CardHeader
         title='Blog List'
         action={
@@ -232,10 +260,10 @@ const BlogList = () => {
                         onClick={header.column.getToggleSortingHandler()}
                       >
                         {flexRender(header.column.columnDef.header, header.getContext())}
-                        {({
+                        {{
                           asc: <ChevronRight fontSize='1.25rem' className='-rotate-90' />,
                           desc: <ChevronRight fontSize='1.25rem' className='rotate-90' />
-                        }[header.column.getIsSorted()] ?? null)}
+                        }[header.column.getIsSorted()] ?? null}
                       </div>
                     )}
                   </th>
@@ -256,9 +284,7 @@ const BlogList = () => {
               {table.getRowModel().rows.map(row => (
                 <tr key={row.id}>
                   {row.getVisibleCells().map(cell => (
-                    <td key={cell.id}>
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </td>
+                    <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                   ))}
                 </tr>
               ))}
