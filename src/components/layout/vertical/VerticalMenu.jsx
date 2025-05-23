@@ -291,6 +291,27 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         </MenuItem>
 
 
+        {/* Quiz */}
+
+
+        <SubMenu label='Quiz' icon={<TbTicket size={20} />}        >
+          <MenuItem href={`/${locale}/apps/quiz/quiztype`}>Quiz Type</MenuItem>
+
+          <SubMenu label='Quiz Zone' icon={<TbTicket size={20} />}        >
+
+            <MenuItem href={`/${locale}/apps/quiz/quizzone`}>Category</MenuItem>
+            <MenuItem href={`/${locale}/apps/quiz/quizzone/subCategory`}>Sub Category</MenuItem>
+
+
+          </SubMenu>
+
+
+        </SubMenu>
+
+
+
+
+
 
         {/* <SubMenu label={dictionary['navigation'].pages} icon={<i className='tabler-file' />}>
             <MenuItem href={`/${locale}/pages/user-profile`}>{dictionary['navigation'].userProfile}</MenuItem>

@@ -202,16 +202,22 @@ const AddcouponModal = () => {
     const errors = validateFields(addcoupondata)
     if (Object.keys(errors).length > 0) {
       setFormErrors(errors)
+      toast.error('Please fill all required fields correctly')
       return
     }
 
     try {
-      let response = await CouponRoute.PostCoupon(addcoupondata)
-      toast.success('Coupon Added')
-      redirect('/apps/utsav/managecoupon')
+      const response = await CouponRoute.PostCoupon(addcoupondata)
+      if (response.success) {
+        toast.success('Coupon Added Successfully')
+        // Use window.location or Next.js router for navigation
+        window.location.href = '/apps/utsav/managecoupon'
+      } else {
+        toast.error(response.message || 'Failed to add coupon')
+      }
     } catch (error) {
-      toast.error('Error adding coupon')
-      console.error(error)
+      console.error('Error adding coupon:', error)
+      toast.error(error.response?.data?.message || 'Error adding coupon')
     }
   }
 
@@ -223,7 +229,7 @@ const AddcouponModal = () => {
   const handleSearch = async (searchValue) => {
     if (searchValue?.length >= 3) {
       try {
-        const response = await BannerRoute.getsearch({ search: searchValue })
+        const response = await CouponRoute.getSearchBusiness({ search: searchValue })
         setSearchData(response.data || [])
       } catch (error) {
         setSearchData([])
@@ -593,6 +599,7 @@ const AddcouponModal = () => {
       </div>
 
       {/* Discount Information */}
+
       <div className='shadow p-6 m-2'>
         <div className='m-4'>
           <h2>Discount Information</h2>
@@ -618,10 +625,10 @@ const AddcouponModal = () => {
           </RadioGroup>
 
           <Grid container spacing={2} mt={1}>
-            <Grid item xs={6}>
+            <Grid item >
               <TextField
                 fullWidth
-                className='m-2'
+                className='m-2 w-52 '
                 type='number'
                 label='Enter Fixed Value'
                 variant='outlined'
@@ -638,7 +645,7 @@ const AddcouponModal = () => {
                 disabled={discountType !== 'fixed'}
                 onKeyDown={e => {
                   if (['e', 'E', '+', '-'].includes(e.key)) {
-                    e.preventDefault()
+                    e.preventDefault();
                   }
                 }}
                 inputProps={{ min: 0 }}
@@ -655,7 +662,7 @@ const AddcouponModal = () => {
             <Grid item xs={6}>
               <TextField
                 fullWidth
-                className='m-2'
+                className='m-2 w-52'
                 type='number'
                 label='Enter Percentage'
                 variant='outlined'

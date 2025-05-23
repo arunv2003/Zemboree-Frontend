@@ -178,6 +178,20 @@ const CouponRoute = {
             console.error(error);
         }
     },
+    getSearchBusiness: async (search) => {
+        const token = sessionStorage.getItem("user_token");
+        const headers = {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        };
+
+        try {
+            const response = await axios.post(`${BASE_URL}/coupon/businessSearch`, search, { headers });
+            return response.data;
+        } catch (error) {
+            console.error(error);
+        }
+    },
 
 
 
