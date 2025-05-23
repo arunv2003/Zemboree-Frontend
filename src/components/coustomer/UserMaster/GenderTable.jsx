@@ -40,7 +40,7 @@ const columnHelper = createColumnHelper()
 
 const ColumnVisibility = ({ genderData = [], onSuccess }) => {
   const [data, setData] = useState([])
-  const {hasPermission} = useAuth();
+  const { hasPermission } = useAuth();
 
   useEffect(() => {
     setData(genderData)
