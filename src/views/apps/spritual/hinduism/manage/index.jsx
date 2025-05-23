@@ -39,6 +39,9 @@ import EmployeeService from '@/services/employee/EmployeeService'
 import EmployeeDataModal from '@/components/dialogs/employee-data'
 import { useEmployeeFormContext } from '@/contexts/EmployeeFormContext'
 import { useTempleContext } from '@/contexts/TempleFormContext'
+import HinduService from '@/services/spritual/hinduService'
+import { useRouter } from 'next/navigation'
+import TempleDataModal from '@/components/dialogs/temple-data'
 
 // Vars
 const colors = {
@@ -88,12 +91,15 @@ const HinduismManage = ({handleAddEmployee}) => {
   const [editValue, setEditValue] = useState({})
   const [data, setData] = useState(null)
   const {handleLoadData , deleteEmployee, resetForm} = useTempleContext()
+  const router = useRouter();
 
 
   const fetchData = async () => {
     try {
       setLoading(true)
-      const response = await EmployeeService.getAll()
+      const response = await HinduService.getAllTemple()
+      console.log('temple data' + response.data);
+      
       console.log(response)
       setData(response.data)
     } catch (error) {
@@ -114,32 +120,40 @@ const HinduismManage = ({handleAddEmployee}) => {
     () => [
       columnHelper.accessor('employee_id', {
         header: 'Temple ID',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.employee_id}</Typography>
+        cell: ({ row }) => <Typography color='text.primary'>{row.original._id}</Typography>
       }),
       columnHelper.accessor('name', {
         header: 'Temple Name',
         cell: ({ row }) => <Typography color='text.primary'>{row.original.name}</Typography>
       }),
 
-      columnHelper.accessor('email', {
+      columnHelper.accessor('state', {
         header: 'State',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.email}</Typography>
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.location.state.name.toString()}</Typography>
       }),
       columnHelper.accessor('city', {
         header: 'City',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.email}</Typography>
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.location.city.name.toString()}</Typography>
       }),
       columnHelper.accessor('createdAt', {
         header: 'Added Date',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.email}</Typography>
+        cell: ({ row }) => (
+          <Typography color='text.primary'>
+            {row.original.createdAt ? new Date(row.original.createdAt).toLocaleDateString() : ''}
+          </Typography>
+        )
       }),
       columnHelper.accessor('updatedAt', {
         header: 'Updated Date',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.email}</Typography>
+        cell: ({ row }) => (
+          <Typography color='text.primary'>
+            {row.original.updatedAt ? new Date(row.original.updatedAt).toLocaleDateString() : ''}
+          </Typography>
+        )
       }),
       columnHelper.accessor('updatedBy', {
         header: 'Updated By',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.email}</Typography>
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.updatedBy}</Typography>
       }),
       columnHelper.accessor('action', {
         header: 'Actions',
@@ -155,8 +169,9 @@ const HinduismManage = ({handleAddEmployee}) => {
             <button
               onClick={() => {
                 resetForm()
-                handleLoadData(row.original)
-                handleAddEmployee()
+                // handleLoadData(row.original)
+                router.push(`/en/apps/spritual/hinduism/manage/${row.original._id}`)
+                // handleAddEmployee()
               }}
               className='text-blue-600  tabler-edit text-xl cursor-pointer'
             ></button>
@@ -304,7 +319,7 @@ const HinduismManage = ({handleAddEmployee}) => {
             />
           </Card>
         )}
-        <EmployeeDataModal data={editValue} open={open} setOpen={setOpen} />
+        <TempleDataModal templeDetails={editValue} open={open} setOpen={setOpen} />
       </Grid>
     </Grid>
   )
