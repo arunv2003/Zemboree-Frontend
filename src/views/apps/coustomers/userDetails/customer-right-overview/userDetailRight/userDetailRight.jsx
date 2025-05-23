@@ -139,7 +139,7 @@ const CustomerDetails = ({ customerData, selectedUser }) => {
               </Typography>
               <Typography className="flex flex-wrap items-center gap-2 ">
                 {selectedUser?.interest?.map((item, index) => (
-                  <span key={index} className="bg-gray-100 text-sm px-2 py-1  rounded">
+                  <span key={index} className=" text-sm px-2 py-1  rounded">
                     {item.name}
                   </span>
                 ))}

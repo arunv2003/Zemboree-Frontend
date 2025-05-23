@@ -118,9 +118,9 @@ const CategoryInformation = () => {
       const res = await categoryService.addCategory(userData)
       toast.success('Category Added Successfully ')
       router.push('/en/apps/listing/masters/view-category')
-    } catch (err) {
-      console.error(err)
-      toast.error('Something Went Wrong')
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Something Went Wrong")
+      console.error(error)
     }
   }
 

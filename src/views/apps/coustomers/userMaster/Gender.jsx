@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
-import Grid from '@mui/material/Grid2'
+import Grid from '@mui/material/Grid'
 import Button from '@mui/material/Button'
 import CardHeader from '@mui/material/CardHeader'
 import CardContent from '@mui/material/CardContent'
@@ -21,7 +21,7 @@ import { toast } from 'react-toastify'
 
 // Service
 import GenderUser from '@/services/customers/gender'
-
+import Image from '@/services/imageService'
 // Components
 import CustomTextField from '@core/components/mui/TextField'
 import ColumnVisibility from '@/components/coustomer/UserMaster/GenderTable'
@@ -29,8 +29,10 @@ import { useAuth } from '@/contexts/AuthContext'
 
 const GenderForm = () => {
   const [loading, setLoading] = useState(false)
-  const [openGendertModal, setOpenGendertModal] = useState(false)
-  const {hasPermission} = useAuth();
+  const [openGenderModal, setOpenGenderModal] = useState(false)
+  const [imageLoader, setImageLoader] = useState(false)
+  console.log('imageLoader', imageLoader)
+  const { hasPermission } = useAuth()
 
   // Local form state
   const [userData, setUserData] = useState({
@@ -39,7 +41,7 @@ const GenderForm = () => {
     status: 'INACTIVE'
   })
 
-  const [getuserData, setGetUserData] = useState()
+  const [getUserData, setGetUserData] = useState()
 
   // Handle change
   const handleChange = (field, value) => {
@@ -53,69 +55,83 @@ const GenderForm = () => {
     const result = await GenderUser.getGender()
     setGetUserData(result.data)
   }
+
   useEffect(() => {
     getGender()
-
   }, [])
 
-
-
   // Save handler
-  const handleSave = async () => {
-    setLoading(true);
-    setGetUserData(false);
-
-    try {
-      const formData = new FormData();
-      formData.append("name", userData.name);
-      formData.append("status", userData.status);
-      formData.append("image", userData.image);
-
-      const result = await GenderUser.createGender(formData);
-      // console.log('API result:', result);
-
-      setOpenGendertModal(false);
-      getGender();
-      toast.success('Form Submitted');
-    } catch (error) {
-      console.error('Error:', error);
-      getGender()
-      // Extract error message
-      const errorMessage =
-        error.response?.data?.message || // API-defined error message
-        error.message ||                // Axios fallback
-        "Something went wrong";         // Last fallback
-
-      toast.error(errorMessage);
-    } finally {
-      setLoading(false);
+  const uploadImage = async (file) => {
+    setImageLoader(false)
+    const formData = new FormData()
+    formData.append('image', file)
+    const imageUrls = await Image.uploadImage(formData)
+    if (imageUrls?.data?.url) {
+      setImageLoader(true)
     }
-  };
+    return imageUrls?.data?.url
+  }
 
+  const handleSave = async (data) => {
+    setLoading(true)
+    try {
+      let imageUrl = ''
+      if (data.image) {
+        imageUrl = await uploadImage(data.image)
+      }
+
+      const formData = {
+        name: data.name,
+        status: data.status,
+        image: imageUrl
+      }
+
+      const result = await GenderUser.createGender(formData)
+      toast.success(result.message)
+      getGender()
+      setUserData({
+        name: '',
+        image: null,
+        status: 'INACTIVE'
+      })
+      setOpenGenderModal(false)
+    } catch (error) {
+      console.error('Error:', error)
+      const errorMessage =
+        error.response?.data?.message ||
+        error.message ||
+        'Something went wrong'
+      toast.error(errorMessage)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
     <Card>
       <CardContent>
-        <Grid xs={12} className='flex items-center justify-between'>
+        <Grid container xs={12} className='flex items-center justify-between'>
           <CardHeader title='Gender List' />
-          {hasPermission("user_user_master:add") && <Button
-            variant='outlined'
-            className='bg-[#7367F0] text-white'
-            onClick={() => setOpenGendertModal(true)}
-          >
-            Add Gender
-          </Button>}
+          {hasPermission('user_user_master:add') && (
+            <Button
+              variant='outlined'
+              className='bg-[#7367F0] text-white'
+              onClick={() => setOpenGenderModal(true)}
+            >
+              Add Gender
+            </Button>
+          )}
         </Grid>
       </CardContent>
 
       {/* Modal */}
       <Dialog
-        open={openGendertModal}
+        open={openGenderModal}
         maxWidth='md'
         scroll='body'
         sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
       >
-        <DialogCloseButton onClick={() => setOpenGendertModal(false)} disableRipple>
+        <DialogCloseButton onClick={() => setOpenGenderModal(false)} disableRipple>
           <i className='tabler-x' />
         </DialogCloseButton>
 
@@ -125,7 +141,7 @@ const GenderForm = () => {
 
         <DialogContent>
           <Grid container spacing={6}>
-            <Grid size={{ xs: 12 }}>
+            <Grid item xs={12}>
               <CustomTextField
                 fullWidth
                 label='Gender'
@@ -135,17 +151,20 @@ const GenderForm = () => {
               />
             </Grid>
 
-            <Grid size={{ xs: 12 }}>
+            <Grid item xs={12}>
               <CustomTextField
                 fullWidth
                 type='file'
                 label='Image'
-                onChange={e => handleChange('image', e.target.files?.[0] || null)}
+                onChange={e => {
+                  handleChange('image', e.target.files?.[0] || null)
+                  uploadImage(e.target.files?.[0])
+                }}
                 helperText='Choose Image'
               />
             </Grid>
 
-            <Grid size={{ xs: 12 }}>
+            <Grid item xs={12}>
               <CustomTextField
                 fullWidth
                 select
@@ -161,13 +180,13 @@ const GenderForm = () => {
         </DialogContent>
 
         <DialogActions>
-          <Button onClick={() => setOpenGendertModal(false)}>Cancel</Button>
-          <Button variant='contained' onClick={handleSave}>
-            {loading ? 'Saving...' : 'Save'}
+          <Button onClick={() => setOpenGenderModal(false)}>Cancel</Button>
+          <Button variant='contained' disabled={!imageLoader} onClick={() => handleSave(userData)}>
+            Save
           </Button>
         </DialogActions>
       </Dialog>
-      <ColumnVisibility genderData={getuserData} onSuccess={getGender} />
+      <ColumnVisibility genderData={getUserData} onSuccess={getGender} />
     </Card>
   )
 }

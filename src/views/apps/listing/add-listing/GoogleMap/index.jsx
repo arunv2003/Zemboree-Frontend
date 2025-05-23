@@ -86,7 +86,7 @@ const GoogleMapLocation = ({ nextHandle }) => {
         strategy='afterInteractive'
         onLoad={() => setIsMapLoaded(true)}
       />
-      <Paper elevation={3} sx={{ p: 3, mt: 2 }}>
+      <Paper elevation={3} sx={{ p: 3, mt: 2 }} component="form" onSubmit={handleSubmit}>
         <Typography variant='h6' gutterBottom>
           Google Map
         </Typography>
@@ -120,6 +120,7 @@ const GoogleMapLocation = ({ nextHandle }) => {
 
         <Box mt={3} display='flex' justifyContent='flex-end' gap={1}>
           <Button variant='outlined'>Cancel</Button>
+          {/* <Button variant='contained' color='primary' onClick={handleSubmit}> */}
           <Button variant='contained' color='primary' onClick={handleSubmit}>
             Save & Next
           </Button>

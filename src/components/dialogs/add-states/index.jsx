@@ -27,7 +27,8 @@ import CustomTextField from '@core/components/mui/TextField'
 import countryService from '@/services/location/country.services'
 import stateService from '@/services/location/state.services'
 
-const initialData = { name: '', country: 'Select Country', status: 'INACTIVE', image: '' }
+const initialData = { name: '', country: '', status: 'INACTIVE', image: '' }
+
 const statusOptions = ['ACTIVE', 'INACTIVE']
 
 const AddStatesInfo = ({ open, setOpen, data, onSuccess }) => {
@@ -37,33 +38,82 @@ const AddStatesInfo = ({ open, setOpen, data, onSuccess }) => {
   const fileInputRef = useRef(null)
   const [countryList, setCountryList] = useState([])
 
+  useEffect(() => {
+    if (!open) return;
+
+    if (data?._id) {
+      const newUserData = {
+        name: data.name || '',
+        country: data.country?._id || data.country || '',
+        image: data.image || '',
+        status: data.status || 'INACTIVE'
+      }
+      setUserData(newUserData)
+      setFileName(data.image ? (typeof data.image === 'string' ? 'Existing file' : data.image.name) : '')
+    } else {
+      setUserData(initialData)
+      setFileName('')
+      setFile(null)
+      if (fileInputRef.current) fileInputRef.current.value = null
+    }
+  }, [open, data])
+
   const handleClose = () => {
     setOpen(false)
-    setFileName('')
+    setUserData(initialData)
     setFile(null)
+    setFileName('')
+    if (fileInputRef.current) fileInputRef.current.value = null
   }
+
+  // const handleFileUpload = e => {
+  //   const selectedFile = e.target.files?.[0]
+  //   if (selectedFile) {
+  //     setFile(selectedFile)
+  //     setFileName(selectedFile.name)
+  //     console.log(selectedFile, file, "ffffffffffffffffff");
+
+  //   } else {
+  //     setFile(null)
+  //     setFileName('')
+  //   }
+  // }
+
+  // const handleRemoveFile = () => {
+  //   setFile(null)
+  //   setFileName('')
+  //   if (fileInputRef.current) fileInputRef.current.value = null
+  // }
 
   const handleFileUpload = e => {
     const selectedFile = e.target.files?.[0]
     if (selectedFile) {
       setFile(selectedFile)
       setFileName(selectedFile.name)
+      // Also update the image in userData if needed
+      setUserData(prev => ({ ...prev, image: selectedFile }))
     } else {
       setFile(null)
       setFileName('')
+      setUserData(prev => ({ ...prev, image: '' }))
     }
   }
 
   const handleRemoveFile = () => {
     setFile(null)
     setFileName('')
+    setUserData(prev => ({ ...prev, image: '' }))
     if (fileInputRef.current) fileInputRef.current.value = null
   }
 
   useEffect(() => {
     const getCountry = async () => {
-      const res = await countryService.getCountries()
-      setCountryList(res.data)
+      try {
+        const res = await countryService.getCountries()
+        setCountryList(res.data)
+      } catch (error) {
+        console.error('Error fetching countries:', error)
+      }
     }
 
     getCountry()
@@ -76,22 +126,34 @@ const AddStatesInfo = ({ open, setOpen, data, onSuccess }) => {
     formData.append('name', userData.name)
     formData.append('country', userData.country)
     formData.append('status', userData.status)
+
+    // Handle image file
     if (file) {
       formData.append('image', file)
+    } else if (data?._id && userData.image && typeof userData.image === 'string') {
+      // If updating and image is a string (existing URL), don't append it again
+      // Or if your backend expects it, append as is
+      formData.append('image', userData.image)
     }
 
-    console.log([...formData.entries()]) // Debug
-
     try {
-      const res = await stateService.addState(formData)
-      console.log(res, 'res res')
-      toast.success('State added successfully!')
-      setUserData(initialData)
-      if (onSuccess) onSuccess()
-      handleClose()
+      let res;
+      if (data?._id) {
+        res = await stateService.updateState(data._id, formData)
+      } else {
+        res = await stateService.addState(formData)
+      }
+
+      if (res) {
+        toast.success(`State ${data?._id ? 'updated' : 'created'} successfully.`)
+        onSuccess?.()
+        handleClose()
+      } else {
+        throw new Error('Unexpected response')
+      }
     } catch (err) {
-      console.error(err)
-      toast.error('Failed to add State.')
+      console.error('Error:', err)
+      toast.error(`Failed to ${data?._id ? 'update' : 'create'} state. ${err.message}`)
     }
   }
 
@@ -105,11 +167,11 @@ const AddStatesInfo = ({ open, setOpen, data, onSuccess }) => {
       closeAfterTransition={false}
       sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
     >
-      <DialogCloseButton onClick={() => setOpen(false)} disableRipple>
+      <DialogCloseButton onClick={handleClose} disableRipple>
         <i className='tabler-x' />
       </DialogCloseButton>
       <DialogTitle variant='h4' className='flex gap-2 flex-col text-center sm:pbs-6 sm:pbe-6 sm:pli-16'>
-        Add States Information
+        {data?._id ? 'Update' : 'Add'} States Information
       </DialogTitle>
       <form onSubmit={handleSubmit}>
         <DialogContent className='overflow-visible pbs-0 sm:pli-16'>
@@ -119,18 +181,18 @@ const AddStatesInfo = ({ open, setOpen, data, onSuccess }) => {
                 select
                 fullWidth
                 label='Country'
-                value={userData.country}
+                value={userData.country || ''}
                 onChange={e => setUserData({ ...userData, country: e.target.value })}
+                required
               >
                 <MenuItem value='' disabled>
                   Select Country
                 </MenuItem>
-                {countryList &&
-                  countryList.map(item => (
-                    <MenuItem key={item._id} value={item._id}>
-                      {item.name}
-                    </MenuItem>
-                  ))}
+                {countryList.map(item => (
+                  <MenuItem key={item._id} value={item._id}>
+                    {item.name}
+                  </MenuItem>
+                ))}
               </CustomTextField>
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
@@ -138,8 +200,9 @@ const AddStatesInfo = ({ open, setOpen, data, onSuccess }) => {
                 fullWidth
                 label='State Name'
                 placeholder='Enter State Name'
-                value={userData?.name}
+                value={userData.name || ''}
                 onChange={e => setUserData({ ...userData, name: e.target.value })}
+                required
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
@@ -147,12 +210,10 @@ const AddStatesInfo = ({ open, setOpen, data, onSuccess }) => {
                 select
                 fullWidth
                 label='Status*'
-                value={userData.status}
+                value={userData.status || 'INACTIVE'}
                 onChange={e => setUserData({ ...userData, status: e.target.value })}
+                required
               >
-                <MenuItem value='' disabled>
-                  Select Status
-                </MenuItem>
                 {statusOptions.map(status => (
                   <MenuItem key={status} value={status}>
                     {status}
@@ -163,37 +224,41 @@ const AddStatesInfo = ({ open, setOpen, data, onSuccess }) => {
             <Grid size={{ xs: 12, sm: 6 }}>
               <div className='flex items-end gap-4'>
                 <CustomTextField
-                  label='Country Image*'
-                  type={file}
+                  label='State Image'
+                  type='text'
                   placeholder='No file chosen'
                   value={fileName}
                   className='flex-auto'
-                  slotProps={{
-                    input: {
-                      readOnly: true,
-                      endAdornment: fileName && (
-                        <InputAdornment position='end'>
-                          <IconButton size='small' edge='end' onClick={handleRemoveFile}>
-                            <i className='tabler-x' />
-                          </IconButton>
-                        </InputAdornment>
-                      )
-                    }
+                  InputProps={{
+                    readOnly: true,
+                    endAdornment: fileName && (
+                      <InputAdornment position='end'>
+                        <IconButton size='small' edge='end' onClick={handleRemoveFile}>
+                          <i className='tabler-x' />
+                        </IconButton>
+                      </InputAdornment>
+                    )
                   }}
                 />
                 <Button component='label' variant='tonal'>
                   Choose
-                  <input hidden type='file' onChange={handleFileUpload} ref={fileInputRef} />
+                  <input
+                    hidden
+                    type='file'
+                    onChange={handleFileUpload}
+                    ref={fileInputRef}
+                    accept='image/*'
+                  />
                 </Button>
               </div>
             </Grid>
           </Grid>
         </DialogContent>
         <DialogActions className='justify-center pbs-0 sm:pbe-16 sm:pli-16'>
-          <Button variant='contained' onClick={handleClose} type='submit'>
+          <Button variant='contained' type='submit'>
             Submit
           </Button>
-          <Button variant='tonal' color='secondary' type='reset' onClick={handleClose}>
+          <Button variant='tonal' color='secondary' onClick={handleClose}>
             Cancel
           </Button>
         </DialogActions>

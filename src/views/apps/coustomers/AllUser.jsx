@@ -318,8 +318,8 @@ const ProductListTable = () => {
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
           <Button
-            variant='tonal'
-            className='max-sm:is-full is-auto bg-[#7367F0] text-white'
+            variant='contained'
+            className='max-sm:is-full is-auto  text-white'
             startIcon={<i className='tabler-upload' />}
             onClick={exportSelectedRows}
           >

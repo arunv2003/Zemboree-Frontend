@@ -1,4 +1,4 @@
-import UserDetails from '@/views/apps/coustomers/UserDetail'
+import UserDetails from '@/views/apps/coustomers/userDetails/index'
 
 const userDetail = () => {
   return <UserDetails />

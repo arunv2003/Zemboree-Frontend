@@ -37,6 +37,24 @@ const areaService = {
     }
   },
 
+  // get area by city id
+  getAreaById: async id => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+
+      const response = await axios.get(`${BASE_URL}/location/area/${id}`, { headers })
+      return response.data
+    } catch (error) {
+      console.error('Error dalete state:', error)
+      throw error
+    }
+  },
+
   updateArea: async (areaId, requestBody) => {
     const token = sessionStorage.getItem('user_token')
 
@@ -50,6 +68,23 @@ const areaService = {
       return response.data
     } catch (error) {
       console.error('Error updating area:', error)
+      throw error
+    }
+  },
+
+  getSingleArea: async areaId => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+
+      const response = await axios.get(`${BASE_URL}/location/single-area/${areaId}`, { headers })
+      return response.data
+    } catch (error) {
+      console.error('Error get single state:', error)
       throw error
     }
   },

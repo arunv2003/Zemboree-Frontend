@@ -12,7 +12,7 @@ const businessNatureService = {
         // 'Content-Type': 'application/json'
       }
 
-      const response = await axios.post(`${BASE_URL}/business-nature/add-nature`, requestBody, { headers })
+      const response = await axios.post(`${BASE_URL}/business-nature/`, requestBody, { headers })
       return response.data
     } catch (error) {
       console.error('Error adding business nature:', error)
@@ -29,7 +29,7 @@ const businessNatureService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.get(`${BASE_URL}/business-nature/get-nature`, { headers })
+      const response = await axios.get(`${BASE_URL}/business-nature/`, { headers })
       return response.data
     } catch (error) {
       console.error('Error getting business nature:', error)
@@ -46,7 +46,7 @@ const businessNatureService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.get(`${BASE_URL}/business-nature/get-natureById/${id}`, { headers })
+      const response = await axios.get(`${BASE_URL}/business-nature/${id}`, { headers })
       return response.data
     } catch (error) {
       console.error('Error getting business nature:', error)
@@ -63,7 +63,7 @@ const businessNatureService = {
         // 'Content-Type': 'application/json'
       }
 
-      const response = await axios.put(`${BASE_URL}/business-nature/update-nature/${natureId}`, requestBody, {
+      const response = await axios.put(`${BASE_URL}/business-nature/${natureId}`, requestBody, {
         headers
       })
       return response.data
@@ -82,7 +82,7 @@ const businessNatureService = {
         'Content-Type': 'application/json'
       }
 
-      const response = await axios.delete(`${BASE_URL}/business-nature/delete-nature/${natureId}`, { headers })
+      const response = await axios.delete(`${BASE_URL}/business-nature/${natureId}`, { headers })
       return response.data
     } catch (error) {
       console.error('Error delete business nature:', error)

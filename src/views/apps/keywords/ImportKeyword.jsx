@@ -95,20 +95,20 @@ export default function ImportKeyword() {
     <Card className="min-h-screen p-8">
       <Grid container spacing={4}>
         <Grid size={{xs:12}}>
-          <Typography variant="h5" className="font-semibold text-gray-800">
+          <Typography variant="h5" className="font-semibold ">
             Import CSV Keyword File
           </Typography>
         </Grid>
 
-        <Grid size={{xs:3}}>
+        <Grid size={{xs:3}} variant="contained">
           <CustomTextField
             fullWidth
             type="file"
             label="Choose CSV File"
             inputProps={{ accept: '.csv,.txt' }}
             onChange={(e) => setFile(e.target.files?.[0] || null)}
-            variant="outlined"
-            className="bg-white rounded"
+            variant="contained"
+            className=" rounded"
           />
         </Grid>
 
@@ -161,7 +161,7 @@ export default function ImportKeyword() {
             <Button
               variant="contained"
               fullWidth
-              className="bg-[#7367F0]"
+              
               onClick={handleFileUpload}
             >
               Upload File
@@ -181,22 +181,19 @@ export default function ImportKeyword() {
           </Box>
         </Grid>
 
-        <Grid xs={12}>
+        <Grid xs={12} >
           <Typography variant="h6" className="text-pink-600 font-bold mb-3">
             How to convert CSV into Unicode (for non-English)
           </Typography>
-          <ol className="list-decimal ml-6 text-sm text-gray-700 space-y-1">
+          <ol className="list-decimal ml-6 text-sm  space-y-1">
             <li>Fill the data in Excel using our format.</li>
             <li>Save as <strong>Unicode Text (*.txt)</strong>.</li>
-            <li>Open the .txt file in Notepad.</li>
             <li>Replace tab characters (<code>\t</code>) with commas (,).</li>
             <li>Save the file as UTF-8 encoded text with .txt extension.</li>
             <li>Rename the file extension from .txt to .csv.</li>
             <li>You can now import the file above.</li>
           </ol>
-          <Typography className="text-blue-600 mt-4 underline text-sm cursor-pointer">
-            For more info
-          </Typography>
+          
         </Grid>
       </Grid>
     </Card>

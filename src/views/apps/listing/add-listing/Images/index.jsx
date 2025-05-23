@@ -42,7 +42,7 @@ function BusinessImagesUpload({ nextHandle }) {
   }
 
   return (
-    <Box p={2}>
+    <Box p={2} component="form" onSubmit={handleSubmit}>
       <Typography variant='h6' mb={2}>
         Upload Images
       </Typography>
@@ -144,6 +144,7 @@ function BusinessImagesUpload({ nextHandle }) {
       </Grid>
 
       <Box mt={4}>
+        {/* <Button variant='contained' color='primary' onClick={handleSubmit}> */}
         <Button variant='contained' color='primary' onClick={handleSubmit}>
           Save & Next
         </Button>

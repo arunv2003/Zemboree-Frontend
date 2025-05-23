@@ -9,6 +9,7 @@ import DesignationService from '@/services/employee/Master/DesignationService';
 import BranchService from '@/services/employee/Master/BranchService';
 import DepartmentService from '@/services/employee/Master/DepartmentService';
 import EmployeeService from '@/services/employee/EmployeeService';
+import RoleService from '@/services/role/roleService';
 
 // --- Initial State Definitions ---
 const initialFormData = {
@@ -89,6 +90,7 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
     const [designationList, setDesignationList] = useState([])
     const [departmentList, setDepartmentList] = useState([])
     const [branchList, setBranchList] = useState([])
+    
     const [roleList, setRoleList] = useState([{
         _id: '1',
         name: 'Admin'
@@ -112,12 +114,18 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
         getDesignation()
         getDepartment()
         getBranch()
-        // getRoles()
+        getRoles()
     }, [])
 
     const getCountry = async () => {
         const result = await countryService.getCountries()
         setCountryList(result.data)
+    }
+
+    const getRoles = async () => {
+        const result = await RoleService.get()
+        console.log('Roles:', result.data);
+        setRoleList(result.data)
     }
 
     // const getRoles = async () => {

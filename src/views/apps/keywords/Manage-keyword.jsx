@@ -118,8 +118,8 @@ const ManageKeyword = () => {
         <Grid container xs={12} className='flex items-center justify-between'>
           <CardHeader title='Keyword List' />
           <Button
-            variant='outlined'
-            className='bg-[#7367F0] text-white'
+            variant='contained'
+            className=' text-white'
             onClick={() => setOpenGenderModal(true)}
           >
             Add keyword

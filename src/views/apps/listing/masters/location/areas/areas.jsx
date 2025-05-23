@@ -2,8 +2,6 @@
 
 // React Imports
 import { useEffect, useMemo, useState } from 'react'
-
-// Next Imports
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 
@@ -40,7 +38,7 @@ import {
 // Component Imports
 import AddAreas from '@components/dialogs/add-areas'
 
-import TableFilters from '../TableFilters'
+// import TableFilters from '../TableFilters'
 import CustomAvatar from '@core/components/mui/Avatar'
 import CustomTextField from '@core/components/mui/TextField'
 import OptionMenu from '@core/components/option-menu'
@@ -52,12 +50,14 @@ import stateService from '@/services/location/state.services'
 import CityService from '@/services/location/city.service'
 import areaService from '@/services/location/area.services'
 
+
 // Util Imports
 import { getLocalizedUrl } from '@/utils/i18n'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import OpenDialogOnElementClick from '@components/dialogs/OpenDialogOnElementClick'
+import AddAreaInfo from '@/components/dialogs/add-areas/index'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -126,7 +126,16 @@ const AreasListTable = () => {
     toast.success('Area Deleted Successfully')
     handleGet()
   }
+
+  const handleEditArea = async (id) => {
+    const stateData = await areaService.getSingleArea(id)
+    setEditData(stateData.data)
+    setOpen(true)
+  }
+
   // States
+  const [open, setOpen] = useState(false)
+  const [editData, setEditData] = useState(null)
   const [rowSelection, setRowSelection] = useState({})
   const [data, setData] = useState([])
   const [filteredData, setFilteredData] = useState(data)
@@ -141,7 +150,7 @@ const AreasListTable = () => {
         header: 'Image',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' />
+            <img src={`${process.env.NEXT_PUBLIC_URL}/${row.original.image}`} width={38} height={38} className='rounded bg-actionHover' />
           </div>
         )
       }),
@@ -164,10 +173,10 @@ const AreasListTable = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <IconButton onClick={() => handleEditCategory(row)}>
+            {/* <IconButton onClick={() => handleEditCategory(row)}>
               <i className='tabler-eye' />
-            </IconButton>
-            <IconButton onClick={() => handleEditCategory(row)}>
+            </IconButton> */}
+            <IconButton onClick={() => handleEditArea(row.original._id)}>
               <i className='tabler-edit' />
             </IconButton>
             <IconButton onClick={() => handleDelete(row.original._id)}>
@@ -321,6 +330,7 @@ const AreasListTable = () => {
           }}
         />
       </Card>
+      <AddAreaInfo open={open} setOpen={setOpen} data={editData} onSuccess={handleGet} />
     </>
   )
 }
