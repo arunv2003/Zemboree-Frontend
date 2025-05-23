@@ -14,6 +14,7 @@ import CustomChip from '@core/components/mui/Chip'
 // import { GenerateVerticalMenu } from '@components/GenerateMenu'
 // Hook Imports
 import useVerticalNav from '@menu/hooks/useVerticalNav'
+import { TbAd, TbMail, TbSpeakerphone, TbTicket } from 'react-icons/tb';
 
 // Styled Component Imports
 import StyledVerticalNavExpandIcon from '@menu/styles/vertical/StyledVerticalNavExpandIcon'
@@ -22,6 +23,11 @@ import StyledVerticalNavExpandIcon from '@menu/styles/vertical/StyledVerticalNav
 import menuItemStyles from '@core/styles/vertical/menuItemStyles'
 import menuSectionStyles from '@core/styles/vertical/menuSectionStyles'
 import { useAuth } from '@/contexts/AuthContext'
+
+import Accordion from '@mui/material/Accordion'
+import Typography from '@mui/material/Typography'
+import AccordionSummary from '@mui/material/AccordionSummary'
+import AccordionDetails from '@mui/material/AccordionDetails'
 
 const RenderExpandIcon = ({ open, transitionDuration }) => (
   <StyledVerticalNavExpandIcon open={open} transitionDuration={transitionDuration}>
@@ -140,109 +146,192 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
         {/* Start Blog Page */}
         {(hasPermission("blog_master:view") || hasPermission("blog_all_blogs:view")) && <SubMenu label='Blog' icon={<i className='tabler-notes' />}>
-          {hasPermission("blog_master:view") && <SubMenu label='Master'>
-            <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/category`}>
-              {'Category'}
-            </MenuItem>
-            <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/masters`}>
-              {'Tag'}
-            </MenuItem>
+          {(hasPermission("blog_master:view") || hasPermission("blog_all_blogs:view")) && <SubMenu label='Blog' icon={<i className='tabler-notes' />}>
+            {hasPermission("blog_master:view") && <SubMenu label='Master'>
+              <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/category`}>
+                {'Category'}
+              </MenuItem>
+              <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/masters`}>
+                {'Tag'}
+              </MenuItem>
+            </SubMenu>}
+            {hasPermission("blog_all_blogs:view") && <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/blog-list`}>
+              {'Blog List'}
+            </MenuItem>}
+
           </SubMenu>}
-          {hasPermission("blog_all_blogs:view") && <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/blog-list`}>
-            {'Blog List'}
+          {/* End Blog Page */}
+
+
+          {/* bug menu start */}
+          {(hasPermission("bug_all_bugs:view") || hasPermission("bug_category:view")) && <SubMenu label={'Bug'} icon={<i className='tabler-bug' />}>
+            {hasPermission("bug_all_bugs:view") && <MenuItem href={`/${locale}/apps/bug/list`}>Bug List</MenuItem>}
+            {hasPermission("bug_category:view") && <MenuItem href={`/${locale}/apps/bug/category`}>Bug Category</MenuItem>}
+          </SubMenu>}
+          {/* bug menu end */}
+          {/* follow up start */}
+          <SubMenu label={'Follow Up'} icon={<i className='tabler-user-check' />}>
+            <MenuItem href={`/${locale}/apps/followup/master`}>Master</MenuItem>
+            <MenuItem href={`/${locale}/apps/followup/all-meetings`}>All Meeting</MenuItem>
+            <MenuItem href={`/${locale}/apps/followup/all-calls`}>All Calls</MenuItem>
+            <MenuItem href={`/${locale}/apps/followup/scheduled-meetings`}>Scheduled Meeting</MenuItem>
+            <MenuItem href={`/${locale}/apps/followup/scheduled-calls`}>Scheduled Calls</MenuItem>
+            <MenuItem href={`/${locale}/apps/followup/meeting-report`}>Meeting Report</MenuItem>
+            <MenuItem href={`/${locale}/apps/followup/call-report`}>Call Report</MenuItem>
+          </SubMenu >
+          {/* follow up end */}
+
+          {/* employee start */}
+          {(hasPermission("employees_master:view") || hasPermission('employees_all_employees:view')) && <SubMenu label={'Employee'} icon={<i className='tabler-user-check' />}>
+            {hasPermission("employees_master:view") && <MenuItem href={`/${locale}/apps/employee/master`}>Master</MenuItem>}
+            {hasPermission('employees_all_employees:view') && <MenuItem href={`/${locale}/apps/employee/all-employees`}>All Employees</MenuItem>}
+          </SubMenu>}
+          {/* employee end */}
+          {hasPermission("todos_all_todo:view") && <MenuItem
+            href={`/${locale}/apps/todo`}
+            icon={<i className='tabler-checklist' />}
+            exactMatch={false}
+            activeUrl='/apps/todo'
+          >
+            {'Todo'}
+          </MenuItem>}
+          {hasPermission('role:view') && <MenuItem
+            href={`/${locale}/apps/role`}
+            icon={<i className='tabler-checklist' />}
+            exactMatch={false}
+            activeUrl='/apps/role'
+          >
+            {'Role and Permission'}
           </MenuItem>}
 
-        </SubMenu>}
-        {/* End Blog Page */}
 
-
-        {/* bug menu start */}
-        {(hasPermission("bug_all_bugs:view") || hasPermission("bug_category:view")) && <SubMenu label={'Bug'} icon={<i className='tabler-bug' />}>
-          {hasPermission("bug_all_bugs:view") && <MenuItem href={`/${locale}/apps/bug/list`}>Bug List</MenuItem>}
-          {hasPermission("bug_category:view") && <MenuItem href={`/${locale}/apps/bug/category`}>Bug Category</MenuItem>}
-        </SubMenu>}
-        {/* bug menu end */}
-        {/* follow up start */}
-        <SubMenu label={'Follow Up'} icon={<i className='tabler-user-check' />}>
-          <MenuItem href={`/${locale}/apps/followup/master`}>Master</MenuItem>
-          <MenuItem href={`/${locale}/apps/followup/all-meetings`}>All Meeting</MenuItem>
-          <MenuItem href={`/${locale}/apps/followup/all-calls`}>All Calls</MenuItem>
-          <MenuItem href={`/${locale}/apps/followup/scheduled-meetings`}>Scheduled Meeting</MenuItem>
-          <MenuItem href={`/${locale}/apps/followup/scheduled-calls`}>Scheduled Calls</MenuItem>
-          <MenuItem href={`/${locale}/apps/followup/meeting-report`}>Meeting Report</MenuItem>
-          <MenuItem href={`/${locale}/apps/followup/call-report`}>Call Report</MenuItem>
-        </SubMenu >
-        {/* follow up end */}
-
-        {/* employee start */}
-        {(hasPermission("employees_master:view") || hasPermission('employees_all_employees:view')) && <SubMenu label={'Employee'} icon={<i className='tabler-user-check' />}>
-          {hasPermission("employees_master:view") && <MenuItem href={`/${locale}/apps/employee/master`}>Master</MenuItem>}
-          {hasPermission('employees_all_employees:view') && <MenuItem href={`/${locale}/apps/employee/all-employees`}>All Employees</MenuItem>}
-        </SubMenu>}
-        {/* employee end */}
-        {hasPermission("todos_all_todo:view") && <MenuItem
-          href={`/${locale}/apps/todo`}
-          icon={<i className='tabler-checklist' />}
-          exactMatch={false}
-          activeUrl='/apps/todo'
-        >
-          {'Todo'}
-        </MenuItem>}
-        {hasPermission('role:view') && <MenuItem
-          href={`/${locale}/apps/role`}
-          icon={<i className='tabler-checklist' />}
-          exactMatch={false}
-          activeUrl='/apps/role'
-        >
-          {'Role and Permission'}
-        </MenuItem>}
-
-
-        {(hasPermission("user_create_user:add") || hasPermission("user_all_users:view") || hasPermission("user_user_master:view")) && <SubMenu label={'User'} icon={<i className='tabler-users' />}>
-          {hasPermission("user_create_user:add") && <MenuItem href={`/${locale}/apps/coustomers/createUser`}>{'Create User'}</MenuItem>}
-          {hasPermission("user_all_users:view") && <MenuItem href={`/${locale}/apps/coustomers/alluser`}>{'All User'}</MenuItem>}
-          {hasPermission("user_user_master:view") && <SubMenu label={'Masters'}>
-            <MenuItem href={`/${locale}/apps/coustomers/Master/userInterests`}>{'Interest'}</MenuItem>
-            <MenuItem href={`/${locale}/apps/coustomers/Master/userGender`}>{'Gender'}</MenuItem>
-            <MenuItem href={`/${locale}/apps/coustomers/Master/occupation`}>{'Occupation'}</MenuItem>
-            <MenuItem href={`/${locale}/apps/coustomers/Master/marritalStatus`}>{'Marrital Status'}</MenuItem>
+          {(hasPermission("user_create_user:add") || hasPermission("user_all_users:view") || hasPermission("user_user_master:view")) && <SubMenu label={'User'} icon={<i className='tabler-users' />}>
+            {hasPermission("user_create_user:add") && <MenuItem href={`/${locale}/apps/coustomers/createUser`}>{'Create User'}</MenuItem>}
+            {hasPermission("user_all_users:view") && <MenuItem href={`/${locale}/apps/coustomers/alluser`}>{'All User'}</MenuItem>}
+            {hasPermission("user_user_master:view") && <SubMenu label={'Masters'}>
+              <MenuItem href={`/${locale}/apps/coustomers/Master/userInterests`}>{'Interest'}</MenuItem>
+              <MenuItem href={`/${locale}/apps/coustomers/Master/userGender`}>{'Gender'}</MenuItem>
+              <MenuItem href={`/${locale}/apps/coustomers/Master/occupation`}>{'Occupation'}</MenuItem>
+              <MenuItem href={`/${locale}/apps/coustomers/Master/marritalStatus`}>{'Marrital Status'}</MenuItem>
+            </SubMenu>}
           </SubMenu>}
-        </SubMenu>}
 
 
-        {/* start spritual menu */}
-        <SubMenu label={'Spritual'} icon={<i className='tabler-users' />}>
-          <SubMenu label={'Hinduism'} >
-            <MenuItem href={`/${locale}/apps/spritual/hinduism/manage`}>{'Manage Temple'}</MenuItem>
-            <MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Manage Content'}</MenuItem>
-            <MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Festivals'}</MenuItem>
-            <MenuItem href={`/${locale}/apps/spritual/hinduism/live`}>{'Live Darshan'}</MenuItem>
-            <MenuItem href={`/${locale}/apps/spritual/hinduism/setting`}>{'Setting'}</MenuItem>
+          {/* start spritual menu */}
+          <SubMenu label={'Spritual'} icon={<i className='tabler-users' />}>
+            <SubMenu label={'Hinduism'} >
+              <MenuItem href={`/${locale}/apps/spritual/hinduism/manage`}>{'Manage Temple'}</MenuItem>
+              <MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Manage Content'}</MenuItem>
+              <MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Festivals'}</MenuItem>
+              <MenuItem href={`/${locale}/apps/spritual/hinduism/live`}>{'Live Darshan'}</MenuItem>
+              <MenuItem href={`/${locale}/apps/spritual/hinduism/setting`}>{'Setting'}</MenuItem>
+            </SubMenu>
+            <SubMenu label={'Ismlam'} href={`/${locale}/apps/spritual/masters`}></SubMenu>
+            <SubMenu label={'Sikh'} href={`/${locale}/apps/spritual/masters`}></SubMenu>
           </SubMenu>
-          <SubMenu label={'Ismlam'} href={`/${locale}/apps/spritual/masters`}></SubMenu>
-          <SubMenu label={'Sikh'} href={`/${locale}/apps/spritual/masters`}></SubMenu>
-        </SubMenu>
-        {/* end spritual menu */}
+          {/* end spritual menu */}
 
-        {/* keyword Route */}
-        <SubMenu label={'Keywords'} icon={<i className='tabler-tags' />}>
-          <MenuItem href={`/${locale}/apps/keywords/manage-keyword`}>{'Manage Keyword'}</MenuItem>
-          <MenuItem href={`/${locale}/apps/keywords/import-keyword`}>{'Import Keyword'}</MenuItem>
-          <MenuItem href={`/${locale}/apps/keywords/keyword-report`}>{'Report'}</MenuItem>
-          <Menu href={`/${locale}/apps/keywords/import-singleKeyword`}></Menu>
-        </SubMenu>
+          {/* keyword Route */}
+          <SubMenu label={'Keywords'} icon={<i className='tabler-tags' />}>
+            <MenuItem href={`/${locale}/apps/keywords/manage-keyword`}>{'Manage Keyword'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/keywords/import-keyword`}>{'Import Keyword'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/keywords/keyword-report`}>{'Report'}</MenuItem>
+            <Menu href={`/${locale}/apps/keywords/import-singleKeyword`}></Menu>
+          </SubMenu>
 
-        {/* Dasbord */}
+          {/* Dasbord */}
 
-        {/* <SubMenu label={'Happening'} icon={<i className='tabler-social' />}>
+          {/* <SubMenu label={'Happening'} icon={<i className='tabler-social' />}>
           <MenuItem icon={<i className='tabler-home' />}>
             Dashboard
           </MenuItem>
-          <SubMenu label={'Posts'} icon={<i className='tabler-social' />}>
-            <MenuItem href={`/${locale}/apps/posts/post-data`}>Posts</MenuItem>
-            <MenuItem href={`/${locale}/apps/posts/post-story`}>Story</MenuItem>
-            <MenuItem href={`/${locale}/apps/posts/polls-data`}>Polls</MenuItem>
-            <MenuItem href={`/${locale}/apps/posts/reaction`}>Manage Reactions</MenuItem>
+          <MenuItem href={`/${locale}/apps/utsav/approval`}>
+            Approval
+          </MenuItem>
+
+ {/* announcement */}
+          <MenuItem
+            href={`/${locale}/apps/announce`}
+            icon={<TbSpeakerphone size={20} />}
+          >
+            Announcement
+          </MenuItem>
+
+
+
+          {/* utsav */}
+          <SubMenu label='Utsav' icon={<TbTicket size={20} />}        >
+            <MenuItem href={`/${locale}/apps/utsav/master`}>Master</MenuItem>
+            <MenuItem href={`/${locale}/apps/utsav/managecoupon`}>Manage Utsav</MenuItem>
+            <MenuItem href={`/${locale}/apps/utsav/vendorwisecoupon`}>
+              Vendor Wise Utsav
+            </MenuItem>
+            <MenuItem href={`/${locale}/apps/utsav/approval`}>
+              Approval
+            </MenuItem>
+
+            {/* promotional banner */}
+            <SubMenu label='Banners' icon={<TbAd size={20} />}>
+              <MenuItem href={`/${locale}/apps/utsav/banner`}>Home Banner</MenuItem>
+              <MenuItem href={`/${locale}/apps/utsav/banner/promotional`}>Promotional Banner</MenuItem>
+            </SubMenu>
+
+          </SubMenu>
+
+        </SubMenu>
+        }
+
+        {/* Newspaper Subscription */}
+        <MenuItem
+          // Ensure correct component if using MUI + Next.js
+          href={`/${locale}/apps/news`}
+          icon={<TbMail size={20} />} // Newsletter/Mail icon
+        >
+          Newsletter
+        </MenuItem>
+
+
+        {/* Quiz */}
+
+
+        <SubMenu label='Quiz' icon={<TbTicket size={20} />}        >
+          <MenuItem href={`/${locale}/apps/quiz/quiztype`}>Quiz Type</MenuItem>
+
+          <SubMenu label='Quiz Zone' icon={<TbTicket size={20} />}        >
+
+            <MenuItem href={`/${locale}/apps/quiz/quizzone`}>Category</MenuItem>
+            <MenuItem href={`/${locale}/apps/quiz/quizzone/subCategory`}>Sub Category</MenuItem>
+
+
+          </SubMenu>
+
+
+        </SubMenu>
+
+
+
+
+
+
+        {/* <SubMenu label={dictionary['navigation'].pages} icon={<i className='tabler-file' />}>
+            <MenuItem href={`/${locale}/pages/user-profile`}>{dictionary['navigation'].userProfile}</MenuItem>
+            <MenuItem href={`/${locale}/pages/account-settings`}>{dictionary['navigation'].accountSettings}</MenuItem>
+            <MenuItem href={`/${locale}/pages/faq`}>{dictionary['navigation'].faq}</MenuItem>
+            <MenuItem href={`/${locale}/pages/pricing`}>{dictionary['navigation'].pricing}</MenuItem>
+            <SubMenu label={dictionary['navigation'].miscellaneous}>
+              <MenuItem href={`/${locale}/pages/misc/coming-soon`} target='_blank'>
+                {dictionary['navigation'].comingSoon}
+              </MenuItem>
+              <MenuItem href={`/${locale}/pages/misc/under-maintenance`} target='_blank'>
+                {dictionary['navigation'].underMaintenance}
+              </MenuItem>
+              <MenuItem href={`/${locale}/pages/misc/404-not-found`} target='_blank'>
+                {dictionary['navigation'].pageNotFound404}
+              </MenuItem>
+              <MenuItem href={`/${locale}/pages/misc/401-not-authorized`} target='_blank'>
+                {dictionary['navigation'].notAuthorized401}
+              </MenuItem>
+            </SubMenu>
           </SubMenu>
           <SubMenu label={'Report'} icon={<i className='tabler-label-important' />}>
             <MenuItem href={`/${locale}/apps/posts/report-data`}>Reported Post</MenuItem>
