@@ -12,7 +12,7 @@ const postsService = {
                 Authorization: `Bearer ${token}`
             }
 
-            const response = await axios.get(`${BASE_URL}/business/`, { headers })
+            const response = await axios.get(`${BASE_URL}/admin-business/`, { headers })
             return response.data
         } catch (error) {
             console.error('Error adding Keyword:', error)
@@ -27,7 +27,7 @@ const postsService = {
                 Authorization: `Bearer ${token}`
             }
 
-            const response = await axios.get(`${BASE_URL}/business/get-vendor-detail/${id}`, { headers })
+            const response = await axios.get(`${BASE_URL}/admin-business/get-vendor-detail/${id}`, { headers })
             return response.data
         } catch (error) {
             console.error('Error adding Keyword:', error)
