@@ -15,7 +15,6 @@ import { useTempleContext } from '@/contexts/TempleFormContext'
 import GoogleMapLocation from './sections/component/GoogleMapLocation'
 import FileUploader from './sections/component/FileUploader'
 import ImageService from '@/services/imageService'
-import { set } from 'react-hook-form'
 
 const TempleOverview = ({ nextHandle, handleCancel }) => {
     const { formData,
@@ -27,7 +26,7 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
         getStatesbyId,
         getCityByStateId,
         validate,
-        imageId, setImageId
+        imageId, setImageId,resetForm 
     } = useTempleContext()
 
     const handleNextButtonClick = (e) => {
@@ -40,7 +39,7 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
         nextHandle()
 
     }
-    const [sections, setSections] = useState([{ title: '', content: '' }])
+    const [sections, setSections] = useState(formData.about_temple || [{ title: '', content: '' }])
     const handleSectionChange = (index, field, value) => {
         const newSections = [...sections]
         newSections[index][field] = value

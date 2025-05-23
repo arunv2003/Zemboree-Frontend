@@ -25,10 +25,17 @@ const GoogleMapLocation = ({ nextHandle }) => {
   const [isMapLoaded, setIsMapLoaded] = useState(false)
 
   useEffect(() => {
+    if (window.google) {
+      setIsMapLoaded(true)
+    }
+  }, [])
+
+
+  useEffect(() => {
     if (!isMapLoaded || typeof window.google === 'undefined') return
 
     const center = {
-      lat: parseFloat(googleMapData.lattitute) || 40.7128,
+      lat: parseFloat(googleMapData.latitude) || 40.7128,
       lng: parseFloat(googleMapData.longitude) || -74.006
     }
 
@@ -36,6 +43,8 @@ const GoogleMapLocation = ({ nextHandle }) => {
       zoom: 12,
       center
     })
+    console.log("map center", googleMapData);
+
 
     const marker = new window.google.maps.Marker({
       position: center,
@@ -45,17 +54,18 @@ const GoogleMapLocation = ({ nextHandle }) => {
 
     marker.addListener('dragend', () => {
       const pos = marker.getPosition()
-      const lattitute = pos.lat().toFixed(6)
+      const latitude = pos.lat().toFixed(6)
       const longitude = pos.lng().toFixed(6)
 
-      handleGoogleMapChange('lattitute')({ target: { value: lattitute } })
+      handleGoogleMapChange('latitude')({ target: { value: latitude } })
       handleGoogleMapChange('longitude')({ target: { value: longitude } })
-      const googleMapsUrl = generateGoogleMapsUrl(lattitute, longitude);
+      const googleMapsUrl = generateGoogleMapsUrl(latitude, longitude);
       handleChange('google_map_url')({ target: { value: googleMapsUrl } })
     })
 
     markerRef.current = marker
-  }, [isMapLoaded])
+  }, [isMapLoaded, googleMapData.latitude,
+    googleMapData.longitude,])
   function generateGoogleMapsUrl(lat, lng) {
     return `https://www.google.com/maps?q=${lat},${lng}`;
   }
@@ -63,15 +73,15 @@ const GoogleMapLocation = ({ nextHandle }) => {
 
   const handleUseCurrentLocation = () => {
     navigator.geolocation.getCurrentPosition(position => {
-      const lattitute = position.coords.latitude.toFixed(6)
+      const latitude = position.coords.latitude.toFixed(6)
       const longitude = position.coords.longitude.toFixed(6)
 
-      handleGoogleMapChange('lattitute')({ target: { value: lattitute } })
+      handleGoogleMapChange('latitude')({ target: { value: latitude } })
       handleGoogleMapChange('longitude')({ target: { value: longitude } })
-      const googleMapsUrl = generateGoogleMapsUrl(lattitute, longitude);
+      const googleMapsUrl = generateGoogleMapsUrl(latitude, longitude);
       handleChange('google_map_url')({ target: { value: googleMapsUrl } })
 
-      const newPosition = new window.google.maps.LatLng(lattitute, longitude)
+      const newPosition = new window.google.maps.LatLng(latitude, longitude)
       if (markerRef.current) {
         markerRef.current.setPosition(newPosition)
         markerRef.current.getMap().panTo(newPosition)
@@ -105,10 +115,10 @@ const GoogleMapLocation = ({ nextHandle }) => {
             <TextField
               label='Latitude'
               disabled
-              value={googleMapData.lattitute}
-              onChange={handleGoogleMapChange('lattitute')}
-              error={!!googleMapErrors.lattitute}
-              helperText={googleMapErrors.lattitute}
+              value={googleMapData.latitude}
+              onChange={handleGoogleMapChange('latitude')}
+              error={!!googleMapErrors.latitude}
+              helperText={googleMapErrors.latitude}
               fullWidth
             />
             <TextField

@@ -8,11 +8,12 @@ import { AddCircleOutline, RemoveCircleOutline } from '@mui/icons-material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { useTempleContext } from '@/contexts/TempleFormContext'
 
-const TimingSection = ({ title, timings, setTimings }) => {
+const TimingSection = ({ title, timings, setTimings , error_message , setTimingErrors}) => {
   const handleChange = (index, field, value) => {
     const updated = [...timings]
     updated[index][field] = value
     setTimings(updated)
+    setTimingErrors("")
   }
 
   const handleAdd = () => {
@@ -43,6 +44,8 @@ const TimingSection = ({ title, timings, setTimings }) => {
                 value={timing.title}
                 onChange={e => handleChange(index, 'title', e.target.value)}
                 placeholder="Title"
+                error={!!error_message}
+                helperText={error_message}
               />
             </Grid>
             <Grid item xs={3}>
@@ -51,6 +54,8 @@ const TimingSection = ({ title, timings, setTimings }) => {
                 type="time"
                 value={timing.start}
                 onChange={e => handleChange(index, 'start', e.target.value)}
+                error={!!error_message}
+                helperText={error_message}
               />
             </Grid>
             <Grid item xs={3}>
@@ -59,6 +64,8 @@ const TimingSection = ({ title, timings, setTimings }) => {
                 type="time"
                 value={timing.end}
                 onChange={e => handleChange(index, 'end', e.target.value)}
+                error={!!error_message}
+                helperText={error_message}
               />
             </Grid>
             <Grid item xs={3}>
@@ -79,11 +86,11 @@ const TimingSection = ({ title, timings, setTimings }) => {
 }
 
 const Timing = ({ nextHandle, handleCancel }) => {
-  const { timingFormData , setTimingFormData } = useTempleContext()
-  const [darshan, setDarshan] = useState( timingFormData.darshan || [
+  const { timingFormData, setTimingFormData,timingErrors , validateTiming, setTimingErrors} = useTempleContext()
+  const [darshan, setDarshan] = useState(timingFormData.darshan || [
     { title: '', start: '', end: '' }
   ])
-  const [aarti, setAarti] = useState( timingFormData.aarti|| [
+  const [aarti, setAarti] = useState(timingFormData.aarti || [
     { title: '', start: '', end: '' }
   ])
 
@@ -97,10 +104,11 @@ const Timing = ({ nextHandle, handleCancel }) => {
       darshan,
       aarti
     }))
-    
+    const isValid = validateTiming()
 
-    if (nextHandle) {
-      nextHandle({ darshan, aarti })
+
+    if (isValid) {
+      nextHandle()
     }
   }
 
@@ -115,16 +123,20 @@ const Timing = ({ nextHandle, handleCancel }) => {
           title="Darshan Timings"
           timings={darshan}
           setTimings={setDarshan}
+          error_message={timingErrors.darshan}
+          setTimingErrors={setTimingErrors}
         />
         <TimingSection
           title="Aarti Timings"
           timings={aarti}
           setTimings={setAarti}
+          error_message={timingErrors.aarti}
+          setTimingErrors={setTimingErrors}
         />
 
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5 }}>
           <Button
-            onClick={() => { handleCancel(); resetForm() }}
+            onClick={() => { handleCancel(); resetForm()  }}
             variant="outlined"
             color="primary"
             className="mr-2"

@@ -2,7 +2,7 @@ import axios from "axios";
 import { toast } from "react-toastify";
 const BASE_URL = process.env.NEXT_PUBLIC_URL
 
-const OtpService = {
+const EmailOtpService = {
     sendOtp: async (data) => {
         console.log('data', data);
 
@@ -43,4 +43,4 @@ const OtpService = {
         }
     }
 }
-export default OtpService;
+export default EmailOtpService;
