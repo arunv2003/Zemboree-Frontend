@@ -15,6 +15,7 @@ import themeConfig from '@configs/themeConfig'
 // Hook Imports
 import useVerticalNav from '@menu/hooks/useVerticalNav'
 import { useSettings } from '@core/hooks/useSettings'
+import logoImage from '../../../../public/images/MyLogo/SmallLogoHappening.png'
 
 const LogoText = styled.span`
   color: ${({ color }) => color ?? 'var(--mui-palette-text-primary)'};
@@ -59,7 +60,14 @@ const Logo = ({ color }) => {
 
   return (
     <div className='flex items-center'>
-      <VuexyLogo className='text-2xl text-primary' />
+      {/* <VuexyLogo className='text-2xl text-primary' /> */}
+      <img
+        src={logoImage.src}
+        alt='Vuexy Logo'
+        width={34}
+        height={38}
+        className='text-2xl text-primary'
+      />
       <LogoText
         color={color}
         ref={logoTextRef}
