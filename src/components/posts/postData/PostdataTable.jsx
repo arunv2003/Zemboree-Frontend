@@ -179,9 +179,9 @@ const ProductListTable = () => {
                     return (
                         <Typography
                             className={
-                                status === 'ACTIVE'
+                                status === 'APPROVED'
                                     ? 'bg-[#d1fae5] text-center text-[#10b981] px-2 py-1 rounded'
-                                    : status === 'INACTIVE'
+                                    : status === 'REJECTED'
                                         ? 'bg-[#fee2e2] text-[#ef4444] px-2 py-1 text-center rounded'
                                         : status === 'PENDING'
                                             ? 'bg-[#FFF0E1] text-[#FF9F5C] px-2 py-1 text-center rounded'
@@ -214,15 +214,16 @@ const ProductListTable = () => {
             columnHelper.accessor('actions', {
                 header: 'Actions',
                 cell: ({ row }) => (
-                    <div className='flex items-center gap-2'>
+                    <div className='flex items-center gap-2' >
                         <IconButton
                             onClick={() => {
                                 setEditModalMode('edit')
                                 setEditSelectedPost(row.original)
                                 setEditModalOpen(true)
                             }}
+                            disabled={row.original.status === 'APPROVED'}
                         >
-                            <Tooltip title="Edit" placement="top-end">
+                            <Tooltip title="Edit" placement="top-end" >
                                 <i className='tabler-edit text-blue-600 text-2xl cursor-pointer' />
                             </Tooltip>
 
@@ -410,7 +411,7 @@ const ProductListTable = () => {
                 <DialogCloseButton onClick={() => setEditModalOpen(false)} disableRipple>
                     <i className='tabler-x' />
                 </DialogCloseButton>
-                <DialogTitle variant='h4' className='flex gap-2 flex-col text-center sm:pbs-16 sm:pbe-6 sm:pli-16'>
+                <DialogTitle variant='h4' className='flex gap-2 flex-col text-center  sm:pbe-6 sm:pli-16'>
                     <EditUser EditSelectedPost={EditSelectedPost} onsuccess={setEditModalOpen} getData={getusers} />
                 </DialogTitle>
             </Dialog>
