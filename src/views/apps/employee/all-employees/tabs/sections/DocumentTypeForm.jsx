@@ -240,11 +240,24 @@ const DocumentTypeForm = ({ nextHandle, handleCancel }) => {
             <CustomTextField
               select
               fullWidth
+              required
               label="Document Type"
               value={documentFormData.documentType}
               onChange={e => handleDocumentChange('documentType', e.target.value)}
               error={!!documentErrors.documentType}
               helperText={documentErrors.documentType}
+              slotProps={{
+                select: {
+                  displayEmpty: true,
+                  renderValue: selected => {
+                    if (selected === '') {
+                      return <p>Select Document Type</p>
+                    }
+                    const selectedItem = documentTypeList.find(item => item._id === selected)
+                    return selectedItem ? selectedItem.name : ''
+                  }
+                }
+              }}
             >
               <MenuItem value="">Select Document Type</MenuItem>
               {documentTypeList.map(item => (
@@ -258,6 +271,7 @@ const DocumentTypeForm = ({ nextHandle, handleCancel }) => {
               fullWidth
               label="File URL"
               type="file"
+              required
               inputRef={fileInputRef}
               // value={documentFormData.fileURL}
               onChange={e => handleImageUpload(e)}
