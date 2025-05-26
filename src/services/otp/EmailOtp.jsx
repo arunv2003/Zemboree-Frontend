@@ -2,7 +2,7 @@ import axios from "axios";
 import { toast } from "react-toastify";
 const BASE_URL = process.env.NEXT_PUBLIC_URL
 
-const OtpService = {
+const EmailOtpService = {
     sendOtp: async (data) => {
         console.log('data', data);
 
@@ -38,9 +38,9 @@ const OtpService = {
             return response.data;
         } catch (error) {
             console.error('Error verifying OTP:', error);
-            toast.error(error.response.data.message);
+            toast.error(error.response?.data?.message);
             throw error;
         }
     }
 }
-export default OtpService;
+export default EmailOtpService;

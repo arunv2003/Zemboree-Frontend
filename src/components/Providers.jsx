@@ -1,5 +1,5 @@
 // Context Imports
-import { NextAuthProvider } from '@/contexts/nextAuthProvider'
+// import { NextAuthProvider } from '@/contexts/nextAuthProvider'
 import { VerticalNavProvider } from '@menu/contexts/verticalNavContext'
 import { SettingsProvider } from '@core/contexts/settingsContext'
 import ThemeProvider from '@components/theme'
@@ -22,8 +22,6 @@ const Providers = async props => {
   const systemMode = await getSystemMode()
 
   return (
-    <NextAuthProvider basePath={process.env.NEXTAUTH_BASEPATH}>
-      {/* <ToastContainer position='top-right' autoClose={3000} /> */}
       <VerticalNavProvider>
         <SettingsProvider settingsCookie={settingsCookie} mode={mode}>
           <ThemeProvider direction={direction} systemMode={systemMode}>
@@ -32,7 +30,6 @@ const Providers = async props => {
           </ThemeProvider>
         </SettingsProvider>
       </VerticalNavProvider>
-    </NextAuthProvider>
   )
 }
 

@@ -85,7 +85,7 @@ const ProductListTable = () => {
   useEffect(() => {
     getusers()
   }, [])
-  const {hasPermission} = useAuth();
+  const { hasPermission } = useAuth();
 
   const getusers = async () => {
     const res = await getAllusers.allusers()
@@ -134,12 +134,12 @@ const ProductListTable = () => {
         )
       },
 
-    
+
       columnHelper.accessor('userId', {
         header: 'Id',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
-           {row.original?.userId}
+            {row.original?.userId}
           </Typography>
         )
       }),
@@ -220,7 +220,7 @@ const ProductListTable = () => {
               </Tooltip>
 
             </IconButton>
-             {hasPermission("user_all_users:edit") &&<IconButton
+            {hasPermission("user_all_users:edit") && <IconButton
               onClick={() => {
                 setEditModalMode('edit')
                 setEditSelectedUser(row.original)
@@ -232,7 +232,7 @@ const ProductListTable = () => {
               </Tooltip>
 
             </IconButton>}
-            {hasPermission("user_all_users:delete") &&<IconButton onClick={() => handleDelete(row.original._id)}>
+            {hasPermission("user_all_users:delete") && <IconButton onClick={() => handleDelete(row.original._id)}>
               <Tooltip title="Delete" placement="top-end">
                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
               </Tooltip>

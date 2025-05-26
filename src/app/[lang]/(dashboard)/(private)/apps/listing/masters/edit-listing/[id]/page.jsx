@@ -1,8 +1,8 @@
 'use client'
 import dynamic from 'next/dynamic'
 import { useParams } from 'next/navigation'
-import { useState, useEffect } from 'react'
-import { AddListingProvider } from '@/hooks/useAddListingForm'
+import React, { useState, useEffect } from 'react'
+import { UpdateListingProvider } from '@/hooks/updateListingForm'
 import manageBusinessService from '@/services/business/manageBusiness.service'
 import EditListing from '@/views/apps/listing/edit-listing/index'
 // import AddListing from '@views/apps/listing/add-listing'
@@ -40,18 +40,18 @@ const tabContentList = {
 }
 
 const EditListingPage = ({ params }) => {
-    const { id } = params
+    const { id } = React.use(params); // ✅ correct way
+
     const [initialData, setInitialData] = useState(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
-    console.log(initialData, "transformedData transformedData");
+
     useEffect(() => {
         const fetchListingData = async () => {
             try {
                 setLoading(true)
                 const response = await manageBusinessService.getBusinessById(id)
                 const data = response.data
-                console.log(response, "response response");
 
                 // Transform the API response to match your form structure
                 const transformedData = {
@@ -59,13 +59,13 @@ const EditListingPage = ({ params }) => {
                         companyName: data.companyInfo.companyName,
                         establishYear: data.companyInfo.establishYear,
                         companyCeo: data.companyInfo.companyCeo,
-                        businessNature: data.companyInfo.businessNature,
+                        businessNature: data.companyInfo.businessNature._id,
                         businessCategory: data.companyInfo.businessCategory._id,
                         businessSubCategory: data.companyInfo.businessSubCategory._id,
                         employeeNumber: data.companyInfo.employeeNumber._id,
-                        businessLegal: data.companyInfo.businessLegal,
+                        businessLegal: data.companyInfo.businessLegal._id,
                         companyWebsite: data.companyInfo.companyWebsite,
-                        aboutUs: data.companyInfo.about,
+                        aboutUs: data.companyInfo.aboutUs,
                     },
                     contactFormData: {
                         homeLandline: data.contactInfo.homeLandline,
@@ -75,9 +75,7 @@ const EditListingPage = ({ params }) => {
                         phoneNo: data.contactInfo.phoneNo,
                         alternateNo: data.contactInfo.alternateNo
                     },
-                    urlFormData: {
-                        url: data.url
-                    },
+                    urlFormData: data,
                     locationFormData: {
                         country: data.locationInfo.country._id,
                         state: data.locationInfo.state._id,
@@ -108,6 +106,7 @@ const EditListingPage = ({ params }) => {
                         url: data.coverImage.url
                     }
                 }
+                console.log(transformedData, "transformed data");
                 setInitialData(transformedData)
             } catch (err) {
                 console.error('Failed to fetch listing:', err)
@@ -147,9 +146,9 @@ const EditListingPage = ({ params }) => {
     }
 
     return (
-        <AddListingProvider initialData={initialData}>
+        <UpdateListingProvider initialData={initialData}>
             <EditListing tabContentList={tabContentList} />
-        </AddListingProvider>
+        </UpdateListingProvider>
     )
 }
 

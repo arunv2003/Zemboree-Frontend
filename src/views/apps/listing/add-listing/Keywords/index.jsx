@@ -261,16 +261,16 @@ const KeywordManager = ({ nextHandle }) => {
 
         {/* Action Buttons */}
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, mt: 4 }}>
-          <Button variant="outlined" color="secondary">
+          {/* <Button variant="outlined" color="secondary">
             Cancel
-          </Button>
+          </Button> */}
           <Button
             type="submit"
             variant="contained"
             color="primary"
             disabled={isLoading}
           >
-            Save & Next
+            Save
           </Button>
         </Box>
       </CardContent>

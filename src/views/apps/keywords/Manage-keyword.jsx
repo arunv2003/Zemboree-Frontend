@@ -46,7 +46,7 @@ const ManageKeyword = () => {
 
   const [loading, setLoading] = useState(false);
   const [openGenderModal, setOpenGenderModal] = useState(false);
-  
+
   const [errors, setErrors] = useState({
     category: '',
     subcategory: '',
@@ -149,7 +149,7 @@ const ManageKeyword = () => {
                 fullWidth
                 label='Category'
                 value={formData.category}
-                onChange={e =>{ 
+                onChange={e => {
                   setFormData({ ...formData, category: e.target.value })
                   getSubCategory(e.target.value)
                 }}

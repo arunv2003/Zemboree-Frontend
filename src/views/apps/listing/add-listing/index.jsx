@@ -26,25 +26,8 @@ const AddListing = ({ tabContentList }) => {
     'images',
     'googleMap',
     'socialLinks',
-    'security'
+    // 'security'
   ]
-
-  const handleNext = () => {
-    const currentIndex = tabOrder.indexOf(activeTab)
-    if (currentIndex < tabOrder.length - 1) {
-      setActiveTab(tabOrder[currentIndex + 1])
-    }
-  }
-
-  const handlePrev = () => {
-    const currentIndex = tabOrder.indexOf(activeTab)
-    if (currentIndex > 0) {
-      setActiveTab(tabOrder[currentIndex - 1])
-    }
-  }
-
-  const isFirstTab = activeTab === tabOrder[0]
-  const isLastTab = activeTab === tabOrder[tabOrder.length - 1]
 
   const handleChange = (event, value) => {
     setActiveTab(value)
@@ -83,7 +66,7 @@ const AddListing = ({ tabContentList }) => {
             <Tab label='Images' icon={<i className='tabler-photo' />} iconPosition='start' value='images' />
             <Tab label='Google Map' icon={<i className='tabler-gps' />} iconPosition='start' value='googleMap' />
             <Tab label='Social Links' icon={<i className='tabler-share' />} iconPosition='start' value='socialLinks' />
-            <Tab label='Security' icon={<i className='tabler-info-circle' />} iconPosition='start' value='security' />
+            {/* <Tab label='Security' icon={<i className='tabler-info-circle' />} iconPosition='start' value='security' /> */}
           </CustomTabList>
         </Grid>
         <Grid size={{ xs: 12 }}>

@@ -14,6 +14,7 @@ import CustomChip from '@core/components/mui/Chip'
 // import { GenerateVerticalMenu } from '@components/GenerateMenu'
 // Hook Imports
 import useVerticalNav from '@menu/hooks/useVerticalNav'
+import { TbAd, TbMail, TbSpeakerphone, TbTicket } from 'react-icons/tb';
 
 // Styled Component Imports
 import StyledVerticalNavExpandIcon from '@menu/styles/vertical/StyledVerticalNavExpandIcon'
@@ -22,6 +23,11 @@ import StyledVerticalNavExpandIcon from '@menu/styles/vertical/StyledVerticalNav
 import menuItemStyles from '@core/styles/vertical/menuItemStyles'
 import menuSectionStyles from '@core/styles/vertical/menuSectionStyles'
 import { useAuth } from '@/contexts/AuthContext'
+
+import Accordion from '@mui/material/Accordion'
+import Typography from '@mui/material/Typography'
+import AccordionSummary from '@mui/material/AccordionSummary'
+import AccordionDetails from '@mui/material/AccordionDetails'
 
 const RenderExpandIcon = ({ open, transitionDuration }) => (
   <StyledVerticalNavExpandIcon open={open} transitionDuration={transitionDuration}>
@@ -147,13 +153,71 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/masters`}>
               {'Tag'}
             </MenuItem>
+
           </SubMenu>}
           {hasPermission("blog_all_blogs:view") && <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/blog-list`}>
             {'Blog List'}
           </MenuItem>}
+          <MenuItem href={`/${locale}/apps/blogs/approve-blogs`}>{"Approve"}</MenuItem>
 
         </SubMenu>}
         {/* End Blog Page */}
+
+        {/* Custmore Care Tickets Start Here */}
+
+        <SubMenu label="Support System" icon={<i className='tabler-headset' />} >
+          <SubMenu label='Master'>
+            <MenuItem href={`/${locale}/apps/custmore-tickets/predifiend-reply`}>
+              {'Predefined Reply'}
+            </MenuItem>
+            <MenuItem href={`/${locale}/apps/custmore-tickets/priority`}>
+              {'Priority'}
+            </MenuItem>
+          </SubMenu>
+          <MenuItem href={`/${locale}/apps/custmore-tickets/tickets-card`}>
+            {"All Ticket"}
+          </MenuItem>
+          <MenuItem href={`/${locale}/apps/custmore-tickets/new-ticket`}>
+            {"New Tickets"}
+          </MenuItem>
+          <MenuItem href={`/${locale}/apps/custmore-tickets/my-ticket`}>
+            {"My Tickets"}
+          </MenuItem>
+          <MenuItem href={`/${locale}/apps/custmore-tickets/pre-definend`}>
+            {"Pre Defined"}
+          </MenuItem>
+
+
+        </SubMenu>
+
+
+
+        {/* Custmore Care Tickets Start Here */}
+
+        {/* <SubMenu label="Support System" icon={<i className='tabler-headset' />} >
+          <SubMenu label='Master'>
+            <MenuItem href={`/${locale}/apps/custmore-tickets/predifiend-reply`}>
+              {'Predefined Reply'}
+            </MenuItem>
+            <MenuItem href={`/${locale}/apps/custmore-tickets/priority`}>
+              {'Priority'}
+            </MenuItem>
+          </SubMenu>
+          <MenuItem href={`/${locale}/apps/custmore-tickets/tickets-card`}>
+            {"All Ticket"}
+          </MenuItem>
+          <MenuItem href={`/${locale}/apps/custmore-tickets/new-ticket`}>
+            {"New Tickets"}
+          </MenuItem>
+          <MenuItem href={`/${locale}/apps/custmore-tickets/my-ticket`}>
+            {"My Tickets"}
+          </MenuItem>
+          <MenuItem href={`/${locale}/apps/custmore-tickets/pre-definend`}>
+            {"Pre Defined"}
+          </MenuItem>
+
+
+        </SubMenu> */}
 
 
         {/* bug menu start */}
@@ -211,17 +275,17 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
 
         {/* start spritual menu */}
-        <SubMenu label={'Spritual'} icon={<i className='tabler-users' />}>
-          <SubMenu label={'Hinduism'} >
-            <MenuItem href={`/${locale}/apps/spritual/hinduism/manage`}>{'Manage Temple'}</MenuItem>
-            <MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Manage Content'}</MenuItem>
-            <MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Festivals'}</MenuItem>
-            <MenuItem href={`/${locale}/apps/spritual/hinduism/live`}>{'Live Darshan'}</MenuItem>
-            <MenuItem href={`/${locale}/apps/spritual/hinduism/setting`}>{'Setting'}</MenuItem>
-          </SubMenu>
+        { (hasPermission("hinduism:view")) && <SubMenu label={'Spritual'} icon={<i className='tabler-users' />}>
+          {hasPermission("hinduism:view") && <SubMenu label={'Hinduism'} >
+            {hasPermission("manage_temple:view") &&<MenuItem href={`/${locale}/apps/spritual/hinduism/manage`}>{'Manage Temple'}</MenuItem>}
+            {hasPermission("manage_content:view") &&<MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Manage Content'}</MenuItem>}
+            {hasPermission("hinduism_festival:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Festivals'}</MenuItem>}
+            {hasPermission("hinduism_live_darshan:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/live`}>{'Live Darshan'}</MenuItem>}
+            {hasPermission("hinduism_setting:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/setting`}>{'Setting'}</MenuItem>}
+          </SubMenu>}
           <SubMenu label={'Ismlam'} href={`/${locale}/apps/spritual/masters`}></SubMenu>
           <SubMenu label={'Sikh'} href={`/${locale}/apps/spritual/masters`}></SubMenu>
-        </SubMenu>
+        </SubMenu>}
         {/* end spritual menu */}
 
         {/* keyword Route */}
@@ -238,63 +302,146 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           <MenuItem icon={<i className='tabler-home' />}>
             Dashboard
           </MenuItem>
-          <SubMenu label={'Posts'} icon={<i className='tabler-social' />}>
-            <MenuItem href={`/${locale}/apps/posts/post-data`}>Posts</MenuItem>
-            <MenuItem href={`/${locale}/apps/posts/post-story`}>Story</MenuItem>
-            <MenuItem href={`/${locale}/apps/posts/polls-data`}>Polls</MenuItem>
-            <MenuItem href={`/${locale}/apps/posts/reaction`}>Manage Reactions</MenuItem>
-          </SubMenu>
-          <SubMenu label={'Report'} icon={<i className='tabler-label-important' />}>
-            <MenuItem href={`/${locale}/apps/posts/report-data`}>Reported Post</MenuItem>
-            <MenuItem href={`/${locale}/apps/posts/report-story`}>Reported Story</MenuItem>
-            <MenuItem>Reported Comment</MenuItem>
-            <MenuItem>Reported Poll</MenuItem>
-          </SubMenu>
-          <SubMenu label={'Approval'} icon={<i className='tabler-location-check' />}>
-            <MenuItem>Post Approval</MenuItem>
-            <MenuItem>Story Approval</MenuItem>
-            <MenuItem>Poll Approval</MenuItem>
-          </SubMenu>
-
-        </SubMenu> */}
-        {/* Posts */}
-
-        {/* Repost  ti-label-important */}
-        {/* Approval  -location-check */}
-        {/* Dasbord */}
-
-
-        <SubMenu label={'Happening'} icon={<i className='tabler-social' />}>
-          <MenuItem icon={<i className='tabler-home' />}>
-            Dashboard
+          <MenuItem href={`/${locale}/apps/utsav/approval`}>
+            Approval
           </MenuItem>
-          <SubMenu label={'Posts'} icon={<i className='tabler-social' />}>
-            <MenuItem href={`/${locale}/apps/posts/post-data`}>Posts</MenuItem>
-            <MenuItem href={`/${locale}/apps/posts/post-story`}>Story</MenuItem>
-            <MenuItem href={`/${locale}/apps/posts/polls-data`}>Polls</MenuItem>
-            <MenuItem href={`/${locale}/apps/posts/reaction`}>Manage Reactions</MenuItem>
-          </SubMenu>
-          <SubMenu label={'Report'} icon={<i className='tabler-label-important' />}>
-            <MenuItem href={`/${locale}/apps/posts/report-data`}>Reported Post</MenuItem>
-            <MenuItem href={`/${locale}/apps/posts/report-story`}>Reported Story</MenuItem>
-            <MenuItem>Reported Comment</MenuItem>
-            <MenuItem>Reported Poll</MenuItem>
-          </SubMenu>
-          <SubMenu label={'Approval'} icon={<i className='tabler-location-check' />}>
-            <MenuItem href={`/${locale}/apps/posts/approvel/postapprovel`}>Post Approval</MenuItem>
-            <MenuItem href={`/${locale}/apps/posts/approvel/storyapprovel`}>Story Approval</MenuItem>
-            <MenuItem href={`/${locale}/apps/posts/approvel/pollsapprovel`} >Poll Approval</MenuItem>
+
+ {/* announcement */}
+        <MenuItem
+          href={`/${locale}/apps/announce`}
+          icon={<TbSpeakerphone size={20} />}
+        >
+          Announcement
+        </MenuItem>
+
+
+
+        {/* utsav */}
+        <SubMenu label='Utsav' icon={<TbTicket size={20} />}        >
+          <MenuItem href={`/${locale}/apps/utsav/master`}>Master</MenuItem>
+          <MenuItem href={`/${locale}/apps/utsav/managecoupon`}>Manage Utsav</MenuItem>
+          <MenuItem href={`/${locale}/apps/utsav/vendorwisecoupon`}>
+            Vendor Wise Utsav
+          </MenuItem>
+          <MenuItem href={`/${locale}/apps/utsav/approval`}>
+            Approval
+          </MenuItem>
+
+          {/* promotional banner */}
+          <SubMenu label='Banners' icon={<TbAd size={20} />}>
+            <MenuItem href={`/${locale}/apps/utsav/banner`}>Home Banner</MenuItem>
+            <MenuItem href={`/${locale}/apps/utsav/banner/promotional`}>Promotional Banner</MenuItem>
           </SubMenu>
 
         </SubMenu>
 
-        {/* Posts */}
-        {/* Repost  ti-label-important */}
-        {/* Approval  -location-check */}
-        {/* Dasbord */}
+      {/* </SubMenu> */}
+
+      {/* Newspaper Subscription */}
+      <MenuItem
+        // Ensure correct component if using MUI + Next.js
+        href={`/${locale}/apps/news`}
+        icon={<TbMail size={20} />} // Newsletter/Mail icon
+      >
+        Newsletter
+      </MenuItem>
 
 
-        {/* <SubMenu label={'Happening'} icon={<i className='tabler-social' />}>
+      {/* Quiz */}
+
+
+      <SubMenu label='Quiz' icon={<TbTicket size={20} />}        >
+        <MenuItem href={`/${locale}/apps/quiz/quiztype`}>Quiz Type</MenuItem>
+
+        <SubMenu label='Quiz Zone' icon={<TbTicket size={20} />}        >
+
+          <MenuItem href={`/${locale}/apps/quiz/quizzone`}>Category</MenuItem>
+          <MenuItem href={`/${locale}/apps/quiz/quizzone/subCategory`}>Sub Category</MenuItem>
+
+
+        </SubMenu>
+
+
+      </SubMenu>
+
+
+
+
+
+
+      {/* <SubMenu label={dictionary['navigation'].pages} icon={<i className='tabler-file' />}>
+            <MenuItem href={`/${locale}/pages/user-profile`}>{dictionary['navigation'].userProfile}</MenuItem>
+            <MenuItem href={`/${locale}/pages/account-settings`}>{dictionary['navigation'].accountSettings}</MenuItem>
+            <MenuItem href={`/${locale}/pages/faq`}>{dictionary['navigation'].faq}</MenuItem>
+            <MenuItem href={`/${locale}/pages/pricing`}>{dictionary['navigation'].pricing}</MenuItem>
+            <SubMenu label={dictionary['navigation'].miscellaneous}>
+              <MenuItem href={`/${locale}/pages/misc/coming-soon`} target='_blank'>
+                {dictionary['navigation'].comingSoon}
+              </MenuItem>
+              <MenuItem href={`/${locale}/pages/misc/under-maintenance`} target='_blank'>
+                {dictionary['navigation'].underMaintenance}
+              </MenuItem>
+              <MenuItem href={`/${locale}/pages/misc/404-not-found`} target='_blank'>
+                {dictionary['navigation'].pageNotFound404}
+              </MenuItem>
+              <MenuItem href={`/${locale}/pages/misc/401-not-authorized`} target='_blank'>
+                {dictionary['navigation'].notAuthorized401}
+              </MenuItem>
+            </SubMenu>
+          </SubMenu>
+          <SubMenu label={'Report'} icon={<i className='tabler-label-important' />}>
+            <MenuItem href={`/${locale}/apps/posts/report-data`}>Reported Post</MenuItem>
+            <MenuItem href={`/${locale}/apps/posts/report-story`}>Reported Story</MenuItem>
+            <MenuItem>Reported Comment</MenuItem>
+            <MenuItem>Reported Poll</MenuItem>
+          </SubMenu>
+          <SubMenu label={'Approval'} icon={<i className='tabler-location-check' />}>
+
+            <MenuItem href={`/${locale}/apps/posts/approvel/postapprovel`}>Post Approval</MenuItem>
+            <MenuItem href={`/${locale}/apps/posts/approvel/storyapprovel`}>Story Approval</MenuItem>
+            <MenuItem href={`/${locale}/apps/posts/approvel/pollsapprovel`} >Poll Approval</MenuItem>
+
+          </SubMenu>
+
+        </SubMenu> */}
+      {/* Posts */}
+
+      {/* Repost  ti-label-important */}
+      {/* Approval  -location-check */}
+      {/* Dasbord */}
+
+
+      <SubMenu label={'Happening'} icon={<i className='tabler-social' />}>
+        <MenuItem icon={<i className='tabler-home' />}>
+          Dashboard
+        </MenuItem>
+        <SubMenu label={'Posts'} icon={<i className='tabler-social' />}>
+          <MenuItem href={`/${locale}/apps/posts/post-data`}>Posts</MenuItem>
+          <MenuItem href={`/${locale}/apps/posts/post-story`}>Story</MenuItem>
+          <MenuItem href={`/${locale}/apps/posts/polls-data`}>Polls</MenuItem>
+          <MenuItem href={`/${locale}/apps/posts/reaction`}>Manage Reactions</MenuItem>
+        </SubMenu>
+        <SubMenu label={'Report'} icon={<i className='tabler-label-important' />}>
+          <MenuItem href={`/${locale}/apps/posts/report-data`}>Reported Post</MenuItem>
+          <MenuItem href={`/${locale}/apps/posts/report-story`}>Reported Story</MenuItem>
+          <MenuItem>Reported Comment</MenuItem>
+          <MenuItem>Reported Poll</MenuItem>
+        </SubMenu>
+        <SubMenu label={'Approval'} icon={<i className='tabler-location-check' />}>
+          <MenuItem href={`/${locale}/apps/posts/approvel/postapprovel`}>Post Approval</MenuItem>
+          <MenuItem>Story Approval</MenuItem>
+          <MenuItem>Poll Approval</MenuItem>
+        </SubMenu>
+
+      </SubMenu>
+
+      {/* Posts */}
+      {/* Repost  ti-label-important */}
+      {/* Approval  -location-check */}
+      {/* Dasbord */}
+
+
+      {/* <SubMenu label={'Happening'} icon={<i className='tabler-social' />}>
           <MenuItem icon={<i className='tabler-home' />}>
             Dashboard
           </MenuItem>
@@ -318,14 +465,14 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
         </SubMenu> */}
 
-        {/* Posts */}
-        {/* Repost  ti-label-important */}
+      {/* Posts */}
+      {/* Repost  ti-label-important */}
 
-        {/* Approval  -location-check */}
-        {/* Repost  ti-label-important */}
-        {/* Approval  -location-check */}
-      </Menu>
-      {/* </Menu> */}
+      {/* Approval  -location-check */}
+      {/* Repost  ti-label-important */}
+      {/* Approval  -location-check */}
+    </Menu>
+      {/* </Menu> */ }
     </ScrollWrapper >
   )
 }
