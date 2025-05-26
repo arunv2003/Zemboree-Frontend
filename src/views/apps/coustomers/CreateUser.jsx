@@ -100,6 +100,7 @@ const CreateUserForm = () => {
     }
 
     const response = await EmailOtpService.sendOtp(data)
+    toast.success(response.message)
     setEmailOtpModalOpen(true)
   }
 
@@ -710,7 +711,7 @@ const CreateUserForm = () => {
         </DialogCloseButton>
         <DialogTitle variant='h4' className='flex gap-2 flex-col text-center   sm:pli-16'>
 
-          <EmailOtp email={formData?.email} onSuccess={setEmailOtpModalOpen} emailOtp={emailVerified} />
+          <EmailOtp email={formData?.email} onSuccess={setEmailOtpModalOpen} emailOtp={emailVerified} handleEmailOpenOtpModal={handleEmailOpenOtpModal} />
 
         </DialogTitle>
 
@@ -730,7 +731,7 @@ const CreateUserForm = () => {
         </DialogCloseButton>
         <DialogTitle variant='h4' className='flex gap-2 flex-col text-center sm:pli-16'>
 
-          <MobileOtp Number={formData?.phone} onSuccess={setMobileOtpModalOpen} MobileOtp={mobileVerified} />
+          <MobileOtp Number={formData?.phone} onSuccess={setMobileOtpModalOpen} MobileOtp={mobileVerified} handleMobileOpenOtpModal={handleMobileOpenOtpModal} />
 
         </DialogTitle>
 
