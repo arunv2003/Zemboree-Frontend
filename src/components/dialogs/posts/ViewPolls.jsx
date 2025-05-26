@@ -13,21 +13,27 @@ import {
     Card
 } from '@mui/material';
 
-const PollDetail = () => {
+const PollDetail = ({ singlePolls }) => {
+    console.log(singlePolls, 'singlePolls');
+
+    // Assuming singlePolls is an array with at least one element
+    const singlePoll = singlePolls[0];
+
     const pollData = {
-        title: "World cup",
-        question: "Poll start time to end time",
+        title: singlePoll.question,
+        question: singlePoll.question,
         endTime: "22/03/2024 11:59 PM",
-        creator: "Poll Admin",
-        options: [
-            { id: 1, title: "India", voteCount: 68 },
-            { id: 2, title: "Australia", voteCount: 11 },
-            { id: 3, title: "New Zealand", voteCount: 15 },
-            { id: 4, title: "England", voteCount: 16 },
-            { id: 5, title: "yarrak", voteCount: 15 },
-        ],
-        totalVotes: 125 // Sum of all votes
+        creator: singlePoll.createdBy.fullName,
+        options: singlePoll.options.map((option, index) => ({
+            id: index + 1,
+            title: option.option,
+            voteCount: option.votes
+        })),
+        totalVotes: singlePoll.options.reduce((sum, option) => sum + (option.votes || 0), 0) // Summing all votes
+
     };
+
+    console.log(pollData);
 
     return (
         <Card container justifyContent="center" className='shadow-none'>
@@ -104,7 +110,10 @@ const PollDetail = () => {
                                         <TableCell>{option.title}</TableCell>
                                         <TableCell align="right">{option.voteCount}</TableCell>
                                         <TableCell align="right">
-                                            {Math.round((option.voteCount / pollData.totalVotes) * 100)}%
+                                            {pollData.totalVotes > 0
+                                                ? `${Math.round((option.voteCount / pollData.totalVotes) * 100)}%`
+                                                : '0%'
+                                            }
                                         </TableCell>
                                     </TableRow>
                                 ))}
