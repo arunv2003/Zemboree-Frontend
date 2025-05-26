@@ -24,6 +24,7 @@ import Pagination from '@mui/material/Pagination'
 import { Search } from 'lucide-react'
 import { useRouter } from 'next/navigation' // ✅ Use correct router for App Router
 
+
 export default function PredefinedReplyPage() {
     const router = useRouter() // ✅ useRouter must be inside the component
 
@@ -34,7 +35,7 @@ export default function PredefinedReplyPage() {
 
     const fetchReplies = async () => {
         try {
-            const result = await fetch('/api/replies')
+            const result = await fetch('')
             const data = await result.json()
             setReplies(data || [])
         } catch (error) {

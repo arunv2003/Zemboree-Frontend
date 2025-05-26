@@ -1,0 +1,58 @@
+import axios from "axios";
+
+const BASE_URL = process.env.NEXT_PUBLIC_URL
+
+
+const predefinedReply = {
+    createReply: async (data) => {
+        try {
+            const token = sessionStorage.getItem('user_token');
+
+            const response = await axios.post(`${BASE_URL}/ticket/reply`, data, {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            });
+
+            return response.data;
+        } catch (error) {
+            console.error('Error creating new ticket:', error);
+            throw error;
+        }
+    },
+
+    // getReplies: async (params = {}) => {
+    //     try {
+    //         const token = sessionStorage.getItem("user_token");
+
+    //         if (!token) {
+    //             throw new Error("No authentication token found");
+    //         }
+
+    //         const response = await axios.get(`${BASE_URL}/ticket/reply`, {
+    //             headers: {
+    //                 Authorization: `Bearer ${token}`,
+    //             },
+    //             params,
+    //         });
+
+    //         console.log("Response from backend:", response.data);
+    //         return response.data;
+    //     } catch (error) {
+    //         if (error.response?.status === 401) {
+    //             throw new Error("Session expired. Please log in again.");
+    //         }
+
+    //         console.error("Error fetching replies:", error);
+
+    //         throw new Error(
+    //             error.response?.data?.message || "Failed to fetch replies."
+    //         );
+    //     }
+    // }
+
+
+}
+
+
+export default predefinedReply

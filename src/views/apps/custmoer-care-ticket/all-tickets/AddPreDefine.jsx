@@ -1,7 +1,6 @@
 'use client'
 
 import { Card, CardHeader, CardContent, Divider, Typography, Button, Box } from '@mui/material'
-
 import Grid from '@mui/material/Grid2'
 import classnames from 'classnames'
 import { useEditor, EditorContent } from '@tiptap/react'
@@ -11,8 +10,10 @@ import { Placeholder } from '@tiptap/extension-placeholder'
 import { TextAlign } from '@tiptap/extension-text-align'
 
 import CustomIconButton from '@core/components/mui/IconButton'
+import predefinedReply from "@/services/custmore-care-ticket/predefinedService"
 
 import '@/libs/styles/tiptapEditor.css'
+import { toast } from 'react-toastify'
 
 const EditorToolbar = ({ editor }) => {
     if (!editor) return null
@@ -81,17 +82,26 @@ const NewTicket = () => {
             Placeholder.configure({ placeholder: 'Write something here...' }),
             TextAlign.configure({ types: ['heading', 'paragraph'] })
         ],
-
         autofocus: true
     })
 
-    const handelSubmit = e => {
-        e.target.value
-        console.log(e)
+    const handleSubmit = async (e) => {
+        e.preventDefault()
+        const textContent = editor?.getText()
+
+        const data = {
+            message: textContent
+        }
+        console.log('Text Content:', data)
+
+        const result = await predefinedReply.createReply(data)
+        editor?.commands.clearContent()
+        toast.success(result.message)
+        console.log(result)
     }
 
     return (
-        <form className='w-full flex gap-4 '>
+        <form className='w-full flex gap-4' onSubmit={handleSubmit}>
             <Card className='w-full h-full'>
                 <CardHeader title='Add New Predefined Reply' />
                 <CardContent>
@@ -114,7 +124,7 @@ const NewTicket = () => {
                     </Grid>
                 </CardContent>
                 <Box className='flex justify-end mb-4 mr-5'>
-                    <Button onClick={handelSubmit} type='submit' variant='contained' sx={{ color: 'white' }}>
+                    <Button type='submit' variant='contained' sx={{ color: 'white' }}>
                         Save
                     </Button>
                 </Box>
