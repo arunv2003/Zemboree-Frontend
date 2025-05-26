@@ -238,7 +238,7 @@ const CreateUserForm = () => {
     } finally {
       setimageLoader(false)
     }
-    
+
   }
   // const Slot = props => {
   //   return (
@@ -285,7 +285,7 @@ const CreateUserForm = () => {
         const result = await CreateUser.createUser(formData)
         toast.success(result.message)
       } catch (error) {
-      
+
         const errorMessage =
           error.response?.data?.message || // API-defined error message
           error.message ||                // Axios fallback
@@ -306,7 +306,7 @@ const CreateUserForm = () => {
           Create User
         </Typography>
         <Grid container spacing={8}>
-          <Grid size={{ xs: 6 }}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <CustomTextField
               fullWidth
               label='First Name'
@@ -317,7 +317,7 @@ const CreateUserForm = () => {
               helperText={errors.firstName}
             />
           </Grid>
-          <Grid size={{ xs: 6 }}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <CustomTextField
               fullWidth
               label='Last Name'
@@ -328,7 +328,7 @@ const CreateUserForm = () => {
               helperText={errors.lastName}
             />
           </Grid>
-          <Grid size={{ xs: 6 }} className='flex  item-center justify-center gap-4'>
+          <Grid size={{ xs: 12, md: 3 }} className='flex  item-center justify-center gap-4'>
             <CustomTextField
               fullWidth
               type='email'
@@ -340,22 +340,27 @@ const CreateUserForm = () => {
               helperText={errors.email}
               disabled={formData.emailVerified === true}
             />
+
+          </Grid>
+          <Grid size={{ xs: 12, md: 3 }} className='h-10  flex gap-10 item-center '>
             <Button className='bg-[#7367E9] text-white w-60 h-10 mt-4' disabled={formData.emailVerified === true} onClick={() => handleEmailOpenOtpModal()}>
               Send OTP
             </Button>
+            <FormControlLabel
+              className="mt-5"
+              control={
+                <Switch checked={formData.emailVerified === true} />
+              }
+              label={
+                <div className="hidden md:block">
+                  {formData.emailVerified ? 'Verified' : 'Unverified'}
+                </div>
+              }
+            />
 
-            <Grid size={{ xs: 6 }} className='h-10 mt-4'>
-              <FormControlLabel
-                control={
-                  <Switch
-                    checked={formData.emailVerified === true}
-                  />
-                }
-                label={formData.emailVerified === true ? 'Verified' : 'Unverified'}
-              />
-            </Grid>
+
           </Grid>
-          <Grid size={{ xs: 6 }} className='flex  item-center justify-center gap-4'>
+          <Grid size={{ xs: 12, md: 3 }} className='flex  item-center justify-center gap-4'>
             <CustomTextField
               fullWidth
               type='number'
@@ -377,21 +382,27 @@ const CreateUserForm = () => {
               error={!!errors.phone}
               helperText={errors.phone}
             />
-            <Button className='bg-[#7367E9] text-white w-60 h-10 mt-4' disabled={formData.phoneVerified === true} onClick={() => handleMobileOpenOtpModal()}>Send OTP</Button>
-            <Grid size={{ xs: 6 }} className='h-10 mt-4' >
-              <FormControlLabel
-                control={
-                  <Switch
-                    checked={formData.phoneVerified === true} // ✅ Correct key
-                  />
-                }
-                label={formData.phoneVerified === true ? 'Verified' : 'Unverified'}
-              />
-
-            </Grid>
           </Grid>
 
-          <Grid size={{ xs: 6 }}>
+          <Grid size={{ xs: 12, md: 3 }} className='h-10  flex gap-10 item-center '> 
+            <Button className='bg-[#7367E9] text-white w-60 h-10 mt-4' disabled={formData.phoneVerified === true} onClick={() => handleMobileOpenOtpModal()}>Send OTP</Button>
+            <FormControlLabel
+             className="mt-5"
+              control={
+                <Switch
+                  checked={formData.phoneVerified === true} // ✅ Correct key
+                />
+              }
+              label={
+                <div className="hidden md:block">
+                  {formData.phoneVerified === true ? 'Verified' : 'Unverified'}
+                </div>
+              }
+            />
+
+          </Grid>
+
+          <Grid size={{ xs: 12, md: 6 }}>
             <CustomTextField
               select
               fullWidth
@@ -412,7 +423,7 @@ const CreateUserForm = () => {
             </CustomTextField>
           </Grid>
 
-          <Grid size={{ xs: 6 }}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <CustomTextField
               select
               fullWidth
@@ -433,7 +444,7 @@ const CreateUserForm = () => {
             </CustomTextField>
           </Grid>
 
-          <Grid size={{ xs: 6 }}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <CustomTextField
               select
               fullWidth
@@ -453,7 +464,7 @@ const CreateUserForm = () => {
 
             </CustomTextField>
           </Grid>
-          <Grid size={{ xs: 6 }}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <CustomTextField
               type='date'
               fullWidth
@@ -465,7 +476,7 @@ const CreateUserForm = () => {
               helperText={errors.dathOfBirth}
             />
           </Grid>
-          <Grid size={{ xs: 3 }}>
+          <Grid size={{ xs: 12, md: 3 }}>
             <CustomTextField
               select
               fullWidth
@@ -487,7 +498,7 @@ const CreateUserForm = () => {
             </CustomTextField>
 
           </Grid>
-          <Grid size={{ xs: 3 }}>
+          <Grid size={{ xs: 12, md: 3 }}>
             <CustomTextField
               select
               fullWidth
@@ -508,7 +519,7 @@ const CreateUserForm = () => {
             </CustomTextField>
 
           </Grid>
-          <Grid size={{ xs: 3 }}>
+          <Grid size={{ xs: 12, md: 3 }}>
             <CustomTextField
               select
               fullWidth
@@ -530,7 +541,7 @@ const CreateUserForm = () => {
             </CustomTextField>
 
           </Grid>
-          <Grid size={{ xs: 3 }}>
+          <Grid size={{ xs: 12, md: 3 }}>
             <CustomTextField
               select
               fullWidth
@@ -549,7 +560,7 @@ const CreateUserForm = () => {
             </CustomTextField>
           </Grid>
 
-          <Grid size={{ xs: 6 }}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <div className='flex max-sm:flex-col items-center gap-6 relative'>
 
               <div className="relative h-[100px] w-[100px]">
@@ -595,7 +606,7 @@ const CreateUserForm = () => {
             </div>
           </Grid>
 
-          <Grid size={{ xs: 3 }}>
+          <Grid size={{ xs: 12, md: 3 }}>
             <Typography color='text.primary'>Gender</Typography>
             <RadioGroup row aria-label='controlled' name='controlled' value={formData._id} onChange={e => setFormData({ ...formData, gender: e.target.value })}>
               {/* <MenuItem value='' disabled>Select Gender</MenuItem> */}
@@ -609,7 +620,7 @@ const CreateUserForm = () => {
           </Grid>
 
 
-          <Grid size={{ xs: 3 }}>
+          <Grid size={{ xs: 12, md: 3 }}>
             <CustomTextField
               select
               fullWidth
@@ -625,7 +636,7 @@ const CreateUserForm = () => {
             </CustomTextField>
           </Grid>
 
-          <Grid size={{ xs: 6 }}>
+          <Grid size={{ xs: 12, md: 3 }}>
             <CustomTextField
               fullWidth
               label='Password'
@@ -646,7 +657,7 @@ const CreateUserForm = () => {
             />
           </Grid>
 
-          <Grid size={{ xs: 6 }}>
+          <Grid size={{ xs: 12, md: 3 }}>
             <CustomTextField
               fullWidth
               label='Confirm Password'
@@ -666,7 +677,7 @@ const CreateUserForm = () => {
               helperText={errors.confirmPassword}
             />
           </Grid>
-          <Grid size={{ xs: 4 }}>
+          <Grid size={{ xs: 12, md: 4 }}>
             <CustomTextField
               fullWidth
               label='Referral Code'

@@ -65,7 +65,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
   const [interests, setinterest] = useState([])
   const [occupations, setoccupation] = useState([])
   const [genders, setgenders] = useState([])
- 
+
 
 
   useEffect(() => {
@@ -255,11 +255,11 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
   }
 
   const handleSubmit = async () => {
-    
+
 
     if (validateForm()) {
       const response = await updateUsers.updateUser(formData, userId)
-       onSuccess()
+      onSuccess()
       setEditModalOpen(false)
       toast.success(response.message)
     } else {
@@ -274,7 +274,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
           Edit User
         </Typography>
         <Grid container spacing={8}>
-          <Grid size={{ xs: 6 }}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <CustomTextField
               fullWidth
               label='First Name'
@@ -285,7 +285,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               helperText={errors.firstName}
             />
           </Grid>
-          <Grid size={{ xs: 6 }}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <CustomTextField
               fullWidth
               label='Last Name'
@@ -296,7 +296,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               helperText={errors.lastName}
             />
           </Grid>
-          <Grid size={{ xs: 6 }} className='flex  item-center justify-center gap-4'>
+          <Grid size={{ xs: 12, md: 3 }} className='flex  item-center justify-center gap-4'>
             <CustomTextField
               fullWidth
               type='email'
@@ -307,23 +307,27 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               error={!!errors.email}
               helperText={errors.email}
             />
-            <Button className='text-white bg-[#7367F0] w-60 h-10 mt-4' onClick={() => handleEmailOpenOtpModal()}>
+          </Grid>
+          <Grid size={{ xs: 12, md: 3 }} className='h-10  flex gap-10 item-center '>
+            <Button className='bg-[#7367E9] text-white w-60 h-10 mt-4' onClick={() => handleEmailOpenOtpModal()}>
               Send OTP
             </Button>
-
-            <Grid size={{ xs: 6 }} className='h-10 mt-4'>
-              <FormControlLabel
-                control={
-                  <Switch
-                    // checked={formData.emailVarified}
-                    onChange={e => setFormData({ ...formData, emailVarified: e.target.checked })}
-                  />
-                }
-                label={formData.emailVarified === true ? 'Varified' : 'Invarified'}
-              />
-            </Grid>
+            <FormControlLabel
+              className="mt-5"
+              control={
+                <Switch
+                  // checked={formData.emailVarified}
+                  onChange={e => setFormData({ ...formData, emailVarified: e.target.checked })}
+                />
+              }
+              label={
+                <div className="hidden md:block">
+                  {formData.emailVarified === true ? 'Varified' : 'Invarified'}
+                </div>
+              }
+            />
           </Grid>
-          <Grid size={{ xs: 6 }} className='flex  item-center justify-center gap-4'>
+          <Grid size={{ xs: 12, md: 3 }} className='flex  item-center justify-center gap-4'>
             <CustomTextField
               fullWidth
               type='number'
@@ -334,21 +338,26 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               error={!!errors.phone}
               helperText={errors.phone}
             />
-            <Button className='text-white bg-[#7367F0] w-60 h-10 mt-4' onClick={() => handleMobileOpenOtpModal()}>Send OTP</Button>
-            <Grid size={{ xs: 6 }} className='h-10 mt-4' >
-              <FormControlLabel
-                control={
-                  <Switch
-                    // checked={formData.numberVarified}
-                    onChange={e => setFormData({ ...formData, numberVarified: e.target.checked })}
-                  />
-                }
-                label={formData.numberVarified === true ? 'Varified' : 'Invarified'}
-              />
-            </Grid>
+          </Grid>
+          <Grid size={{ xs: 12, md: 3 }} className='h-10  flex gap-10 item-center ' >
+            <Button className='bg-[#7367E9] text-white w-60 h-10 mt-4' onClick={() => handleMobileOpenOtpModal()}>Send OTP</Button>
+            <FormControlLabel
+              className="mt-5"
+              control={
+                <Switch
+                  // checked={formData.numberVarified}
+                  onChange={e => setFormData({ ...formData, numberVarified: e.target.checked })}
+                />
+              }
+              label={
+                <div className="hidden md:block">
+                  {formData.numberVarified === true ? 'Varified' : 'Invarified'}
+                </div>
+              }
+            />
           </Grid>
 
-          <Grid size={{ xs: 6 }}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <CustomTextField
               select
               fullWidth
@@ -369,7 +378,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
 
           </Grid>
 
-          <Grid size={{ xs: 6 }}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <CustomTextField
               select
               fullWidth
@@ -391,7 +400,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
           </Grid>
 
 
-          <Grid size={{ xs: 6 }}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <CustomTextField
               select
               fullWidth
@@ -405,14 +414,14 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               <MenuItem value='' disabled>Select occupation</MenuItem>
               {
                 occupations && occupations?.map((item) => (
-                  <MenuItem  key={item._id} value={item._id}>{item.name}</MenuItem>
+                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
                 ))
               }
 
 
             </CustomTextField>
           </Grid>
-          <Grid size={{ xs: 6 }}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <CustomTextField
               type='date'
               fullWidth
@@ -424,7 +433,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               helperText={errors.dathOfBirt}
             />
           </Grid>
-          <Grid size={{ xs: 3 }}>
+          <Grid size={{ xs: 12, md: 3 }}>
             <CustomTextField
               select
               fullWidth
@@ -443,7 +452,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               }
             </CustomTextField>
           </Grid>
-          <Grid size={{ xs: 3 }}>
+          <Grid size={{ xs: 12, md: 3 }}>
             <CustomTextField
               select
               fullWidth
@@ -456,12 +465,12 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               <MenuItem value='' disabled>Select State</MenuItem>
               {
                 states?.map((item) => (
-                  <MenuItem  key={item._id} value={item._id}>{item.name}</MenuItem>
+                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
                 ))
               }
             </CustomTextField>
           </Grid>
-          <Grid size={{ xs: 3 }}>
+          <Grid size={{ xs: 12, md: 3 }}>
             <CustomTextField
               select
               fullWidth
@@ -475,14 +484,14 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
 
               {
                 city?.map((item) => (
-                  <MenuItem  key={item._id} value={item._id}>{item.name}</MenuItem>
+                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
                 ))
               }
 
 
             </CustomTextField>
           </Grid>
-          <Grid size={{ xs: 3 }}>
+          <Grid size={{ xs: 12, md: 3 }}>
             <CustomTextField
               select
               fullWidth
@@ -496,13 +505,13 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
 
               {
                 area?.map((item) => (
-                  <MenuItem  key={item._id} value={item._id}>{item.name}</MenuItem>
+                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
                 ))
               }
             </CustomTextField>
           </Grid>
 
-          <Grid size={{ xs: 6 }}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <div className='flex max-sm:flex-col items-center gap-6 relative'>
               <div className="relative h-[100px] w-[100px]">
                 {imageLoader && (
@@ -546,20 +555,20 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
             </div>
           </Grid>
 
-          <Grid size={{ xs: 4 }} className='flex'>
+          <Grid size={{ xs: 12, md: 4 }}className='flex'>
             <Typography color='text.primary flex item-start'>Gender</Typography>
             <RadioGroup row aria-label='controlled' name='controlled' value={formData.gender} onChange={e => setFormData({ ...formData, gender: e.target.value })}>
               {
                 genders.map((gen, index) =>
                 (
-                  <FormControlLabel  key={index} value={gen._id} control={<Radio />} label={gen?.name} />
+                  <FormControlLabel key={index} value={gen._id} control={<Radio />} label={gen?.name} />
                 )
                 )
               }
             </RadioGroup>
             {errors.gender && <Typography color='red'>{errors.gender}</Typography>}
           </Grid>
-          <Grid item xs={2}>
+          <Grid size={{ xs: 12, md: 2 }}>
             <CustomTextField
               select
               fullWidth
@@ -574,7 +583,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
             </CustomTextField>
           </Grid>
 
-          <Grid size={{ xs: 6 }}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <CustomTextField
               fullWidth
               label='Password'
@@ -595,7 +604,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
             />
           </Grid>
 
-          <Grid size={{ xs: 6 }}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <CustomTextField
               fullWidth
               label='Confirm Password'
