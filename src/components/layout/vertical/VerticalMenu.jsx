@@ -282,8 +282,8 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           </SubMenu>
           <SubMenu label={'Approval'} icon={<i className='tabler-location-check' />}>
             <MenuItem href={`/${locale}/apps/posts/approvel/postapprovel`}>Post Approval</MenuItem>
-            <MenuItem>Story Approval</MenuItem>
-            <MenuItem>Poll Approval</MenuItem>
+            <MenuItem href={`/${locale}/apps/posts/approvel/storyapprovel`}>Story Approval</MenuItem>
+            <MenuItem href={`/${locale}/apps/posts/approvel/pollsapprovel`} >Poll Approval</MenuItem>
           </SubMenu>
 
         </SubMenu>
