@@ -21,35 +21,56 @@ const predefinedReply = {
         }
     },
 
-    // getReplies: async (params = {}) => {
-    //     try {
-    //         const token = sessionStorage.getItem("user_token");
+    getReplies: async (params = {}) => {
+        try {
+            const token = sessionStorage.getItem("user_token");
 
-    //         if (!token) {
-    //             throw new Error("No authentication token found");
-    //         }
+            if (!token) {
+                throw new Error("No authentication token found");
+            }
 
-    //         const response = await axios.get(`${BASE_URL}/ticket/reply`, {
-    //             headers: {
-    //                 Authorization: `Bearer ${token}`,
-    //             },
-    //             params,
-    //         });
+            const response = await axios.get(`${BASE_URL}/ticket/reply`, {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+                params: params, // explicitly passing params
+            });
 
-    //         console.log("Response from backend:", response.data);
-    //         return response.data;
-    //     } catch (error) {
-    //         if (error.response?.status === 401) {
-    //             throw new Error("Session expired. Please log in again.");
-    //         }
+            console.log("Response from backend:", response.data);
+            return response.data;
+        } catch (error) {
+            if (error.response?.status === 401) {
+                throw new Error("Session expired. Please log in again.");
+            }
 
-    //         console.error("Error fetching replies:", error);
+            console.error("Error fetching replies:", error);
 
-    //         throw new Error(
-    //             error.response?.data?.message || "Failed to fetch replies."
-    //         );
-    //     }
-    // }
+            throw new Error(
+                error.response?.data?.message || error.message || "Failed to fetch replies."
+            );
+        }
+    },
+
+    deleteReply: async (id) => {
+        const token = sessionStorage.getItem('user_token')
+
+        if (!token) {
+            throw new Error('No authentication token found')
+        }
+
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+            }
+
+            const response = await axios.delete(`${BASE_URL}/ticket/reply/${id}`, { headers })
+            return response.data
+        } catch (error) {
+            throw error
+        }
+    }
+
+
 
 
 }

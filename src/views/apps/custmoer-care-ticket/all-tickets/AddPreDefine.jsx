@@ -1,5 +1,6 @@
-'use client'
+'use client'  // <<< MUST be at top for client-side hooks
 
+import { useRouter } from 'next/navigation'  // <-- import useRouter
 import { Card, CardHeader, CardContent, Divider, Typography, Button, Box } from '@mui/material'
 import Grid from '@mui/material/Grid2'
 import classnames from 'classnames'
@@ -75,6 +76,8 @@ const EditorToolbar = ({ editor }) => {
 }
 
 const NewTicket = () => {
+    const router = useRouter()  // <-- initialize router here
+
     const editor = useEditor({
         extensions: [
             StarterKit,
@@ -92,12 +95,16 @@ const NewTicket = () => {
         const data = {
             message: textContent
         }
-        console.log('Text Content:', data)
 
-        const result = await predefinedReply.createReply(data)
-        editor?.commands.clearContent()
-        toast.success(result.message)
-        console.log(result)
+        try {
+            const result = await predefinedReply.createReply(data)
+            editor?.commands.clearContent()
+            toast.success(result.message)
+
+            router.push('/en/apps/custmore-tickets/predifiend-reply')  // <== Works now
+        } catch (error) {
+            toast.error('Failed to save reply')
+        }
     }
 
     return (
