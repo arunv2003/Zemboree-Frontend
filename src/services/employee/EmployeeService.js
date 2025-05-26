@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { toast } from 'react-toastify'
 
 const BASE_URL = `${process.env.NEXT_PUBLIC_URL}/employee`
 const token = sessionStorage.getItem('user_token')
@@ -13,6 +14,7 @@ const EmployeeService = {
   createEmployee: async values => {
     try {
       const response = await axios.post(`${BASE_URL}/employee`, values)
+      toast.success(response.data.message)
       return response.data
     } catch (error) {
       console.error('Error fetching data:', error)
@@ -32,6 +34,7 @@ const EmployeeService = {
   updateEmployee: async (id, values) => {
     try {
       const response = await axios.put(`${BASE_URL}/employee/${id}`, values)
+      toast.success(response.data.message)
       return response.data
     } catch (error) {
       console.error('Error fetching data:', error)
@@ -41,6 +44,7 @@ const EmployeeService = {
   deleteEmployee: async id => {
     try {
       const response = await axios.delete(`${BASE_URL}/employee/${id}`)
+      toast.success(response.data.message)
       return response.data
     } catch (error) {
       console.error('Error fetching data:', error)
