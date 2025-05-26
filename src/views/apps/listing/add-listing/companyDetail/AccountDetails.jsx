@@ -44,7 +44,12 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
     console.log(companyFormData, contactFormData, "account");
 
     if (!isValid) return
-    // nextHandle()
+
+    if (typeof nextHandle === 'function') {
+      nextHandle()
+    } else {
+      console.warn('nextHandle not available:', nextHandle)
+    }
   }
 
   // Load subcategories when businessCategory changes
@@ -254,7 +259,12 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 label='Home Landline'
                 placeholder='Enter Home Landline '
                 value={contactFormData.homeLandline}
-                onChange={handleContactChange('homeLandline')}
+                onChange={(e) => {
+                  const value = e.target.value.replace(/\D/g, ''); // remove non-digits
+                  if (value.length <= 10) {
+                    handleContactChange('homeLandline')({ target: { value } });
+                  }
+                }}
                 error={!!contactErrors.homeLandline}
                 helperText={contactErrors.homeLandline}
               />
@@ -265,7 +275,12 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 label='Office Landline'
                 placeholder='Enter Office Landline '
                 value={contactFormData.officeLandline}
-                onChange={handleContactChange('officeLandline')}
+                onChange={(e) => {
+                  const value = e.target.value.replace(/\D/g, ''); // remove non-digits
+                  if (value.length <= 10) {
+                    handleContactChange('officeLandline')({ target: { value } });
+                  }
+                }}
                 error={!!contactErrors.officeLandline}
                 helperText={contactErrors.officeLandline}
               />
@@ -276,7 +291,12 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 label='Toll Free Number'
                 placeholder='Enter Toll Free Number '
                 value={contactFormData.tollFreeNumber}
-                onChange={handleContactChange('tollFreeNumber')}
+                onChange={(e) => {
+                  const value = e.target.value.replace(/\D/g, ''); // remove non-digits
+                  if (value.length <= 10) {
+                    handleContactChange('tollFreeNumber')({ target: { value } });
+                  }
+                }}
                 error={!!contactErrors.tollFreeNumber}
                 helperText={contactErrors.tollFreeNumber}
               />
@@ -300,7 +320,13 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 name='phoneNo'
                 type='mobile'
                 value={contactFormData.phoneNo}
-                onChange={handleContactChange('phoneNo')}
+                onChange={(e) => {
+                  const value = e.target.value.replace(/\D/g, ''); // remove non-digits
+                  if (value.length <= 10) {
+                    handleContactChange('phoneNo')({ target: { value } });
+                  }
+                }}
+
                 error={!!contactErrors.phoneNo}
                 helperText={contactErrors.phoneNo}
               />
@@ -312,7 +338,12 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 name='alternateNo'
                 type='mobile'
                 value={contactFormData.alternateNo}
-                onChange={handleContactChange('alternateNo')}
+                onChange={(e) => {
+                  const value = e.target.value.replace(/\D/g, ''); // remove non-digits
+                  if (value.length <= 10) {
+                    handleContactChange('alternateNo')({ target: { value } });
+                  }
+                }}
                 error={!!contactErrors.alternateNo}
                 helperText={contactErrors.alternateNo}
               />
@@ -322,16 +353,16 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
         <Divider />
         <CardActions>
           <Button type='submit' variant='contained' className='mie-2'>
-            Submit
+            Save
           </Button>
-          <Button
+          {/* <Button
             type='reset'
             variant='tonal'
             color='secondary'
             onClick={handleReset}
           >
             Reset
-          </Button>
+          </Button> */}
         </CardActions>
       </form>
     </Card>

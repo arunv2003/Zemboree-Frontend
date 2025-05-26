@@ -26,6 +26,7 @@ import CustomTextField from '@core/components/mui/TextField'
 // import services
 import countryService from '@/services/location/country.services'
 import stateService from '@/services/location/state.services'
+import Image from '@/services/imageService'
 
 const initialData = { name: '', country: '', status: 'INACTIVE', image: '' }
 
@@ -37,6 +38,7 @@ const AddStatesInfo = ({ open, setOpen, data, onSuccess }) => {
   const [file, setFile] = useState(null)
   const fileInputRef = useRef(null)
   const [countryList, setCountryList] = useState([])
+  const [imageLoader, setimageLoader] = useState(false)
 
   useEffect(() => {
     if (!open) return;
@@ -71,31 +73,49 @@ const AddStatesInfo = ({ open, setOpen, data, onSuccess }) => {
   //   if (selectedFile) {
   //     setFile(selectedFile)
   //     setFileName(selectedFile.name)
-  //     console.log(selectedFile, file, "ffffffffffffffffff");
-
+  //     // Also update the image in userData if needed
+  //     setUserData(prev => ({ ...prev, image: selectedFile }))
   //   } else {
   //     setFile(null)
   //     setFileName('')
+  //     setUserData(prev => ({ ...prev, image: '' }))
   //   }
   // }
 
-  // const handleRemoveFile = () => {
-  //   setFile(null)
-  //   setFileName('')
-  //   if (fileInputRef.current) fileInputRef.current.value = null
-  // }
+  const handleFileUpload = async (e) => {
+    try {
+      setimageLoader(true)
 
-  const handleFileUpload = e => {
-    const selectedFile = e.target.files?.[0]
-    if (selectedFile) {
-      setFile(selectedFile)
-      setFileName(selectedFile.name)
-      // Also update the image in userData if needed
-      setUserData(prev => ({ ...prev, image: selectedFile }))
-    } else {
+      const selectedFile = e.target.files?.[0]
+      if (!selectedFile) {
+        setFile(null)
+        setFileName('')
+        return
+      }
+
+      const formData = new FormData()
+      formData.append('image', selectedFile)
+
+      const imageUrls = await Image.uploadImage(formData)
+      console.log(imageUrls, "imageUrls imageUrls");
+
+      if (imageUrls?.data?.url) {
+        setFileName(selectedFile.name)
+        setFile(imageUrls?.data?.url)
+        setUserData(prev => ({
+          ...prev,
+          image: imageUrls.data.url
+        }))
+      } else {
+        throw new Error('Image URL not received')
+      }
+    } catch (error) {
+      console.error('Error uploading image:', error)
+      toast.error('Error uploading image')
       setFile(null)
       setFileName('')
-      setUserData(prev => ({ ...prev, image: '' }))
+    } finally {
+      setimageLoader(false)
     }
   }
 
@@ -122,27 +142,17 @@ const AddStatesInfo = ({ open, setOpen, data, onSuccess }) => {
   const handleSubmit = async e => {
     e.preventDefault()
 
-    const formData = new FormData()
-    formData.append('name', userData.name)
-    formData.append('country', userData.country)
-    formData.append('status', userData.status)
-
-    // Handle image file
-    if (file) {
-      formData.append('image', file)
-    } else if (data?._id && userData.image && typeof userData.image === 'string') {
-      // If updating and image is a string (existing URL), don't append it again
-      // Or if your backend expects it, append as is
-      formData.append('image', userData.image)
+    const payload = {
+      name: userData.name,
+      country: userData.country,
+      status: userData.status,
+      image: userData.image || ''
     }
 
     try {
-      let res;
-      if (data?._id) {
-        res = await stateService.updateState(data._id, formData)
-      } else {
-        res = await stateService.addState(formData)
-      }
+      const res = data?._id
+        ? await stateService.updateState(data._id, payload)
+        : await stateService.addState(payload)
 
       if (res) {
         toast.success(`State ${data?._id ? 'updated' : 'created'} successfully.`)
@@ -156,6 +166,7 @@ const AddStatesInfo = ({ open, setOpen, data, onSuccess }) => {
       toast.error(`Failed to ${data?._id ? 'update' : 'create'} state. ${err.message}`)
     }
   }
+
 
   return (
     <Dialog
@@ -255,9 +266,11 @@ const AddStatesInfo = ({ open, setOpen, data, onSuccess }) => {
           </Grid>
         </DialogContent>
         <DialogActions className='justify-center pbs-0 sm:pbe-16 sm:pli-16'>
-          <Button variant='contained' type='submit'>
-            Submit
-          </Button>
+          {!imageLoader && (
+            <Button variant='contained' type='submit'>
+              Submit
+            </Button>
+          )}
           <Button variant='tonal' color='secondary' onClick={handleClose}>
             Cancel
           </Button>

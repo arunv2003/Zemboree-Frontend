@@ -38,7 +38,7 @@ const EmailOtpService = {
             return response.data;
         } catch (error) {
             console.error('Error verifying OTP:', error);
-            toast.error(error.response.data.message);
+            toast.error(error.response?.data?.message);
             throw error;
         }
     }

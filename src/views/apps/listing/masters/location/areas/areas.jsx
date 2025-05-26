@@ -150,7 +150,7 @@ const AreasListTable = () => {
         header: 'Image',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            <img src={`${process.env.NEXT_PUBLIC_URL}/${row.original.image}`} width={38} height={38} className='rounded bg-actionHover' />
+            <img src={`${row.original.image}`} width={38} height={38} className='rounded bg-actionHover' />
           </div>
         )
       }),

@@ -209,11 +209,11 @@ const TimingPayment = ({ nextHandle }) => {
 
           {/* Action Buttons */}
           <Grid size={{ xs: 12 }} sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
-            <Button variant="outlined" color="secondary">
+            {/* <Button variant="outlined" color="secondary">
               Cancel
-            </Button>
+            </Button> */}
             <Button type="submit" variant="contained" color="primary">
-              Save & Next
+              Save
             </Button>
           </Grid>
         </Grid>
