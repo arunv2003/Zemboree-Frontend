@@ -54,7 +54,7 @@ import getAllPosts from '@/services/posts/post.service'
 
 import dayjs from 'dayjs'
 import { toast } from 'react-toastify'
-import Approve from './Approve'
+import Approve from './PostApprove'
 
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -180,9 +180,9 @@ const PostApprovel = () => {
                     return (
                         <Typography
                             className={
-                                status === 'ACTIVE'
+                                status === 'APPROVED'
                                     ? 'bg-[#d1fae5] text-center text-[#10b981] px-2 py-1 rounded'
-                                    : status === 'INACTIVE'
+                                    : status === 'REJECTED'
                                         ? 'bg-[#fee2e2] text-[#ef4444] px-2 py-1 text-center rounded'
                                         : status === 'PENDING'
                                             ? 'bg-[#FFF0E1] text-[#FF9F5C] px-2 py-1 text-center rounded'
@@ -228,12 +228,12 @@ const PostApprovel = () => {
                             </Tooltip>
 
                         </IconButton>
-                        <IconButton onClick={() => handleDelete(row.original._id)}>
+                        {/* <IconButton onClick={() => handleDelete(row.original._id)}>
                             <Tooltip title="Delete" placement="top-end">
                                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
                             </Tooltip>
 
-                        </IconButton>
+                        </IconButton> */}
                     </div>
                 ),
                 enableSorting: false
