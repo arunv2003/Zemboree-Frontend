@@ -119,10 +119,10 @@ const GoogleMapLocation = ({ nextHandle }) => {
         </Box>
 
         <Box mt={3} display='flex' justifyContent='flex-end' gap={1}>
-          <Button variant='outlined'>Cancel</Button>
+          {/* <Button variant='outlined'>Cancel</Button> */}
           {/* <Button variant='contained' color='primary' onClick={handleSubmit}> */}
           <Button variant='contained' color='primary' onClick={handleSubmit}>
-            Save & Next
+            Save
           </Button>
         </Box>
       </Paper>

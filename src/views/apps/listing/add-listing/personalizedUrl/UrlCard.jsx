@@ -3,6 +3,8 @@
 import { useState } from 'react'
 import { Box, Button, Card, CardContent, FormHelperText, TextField, Typography, Alert } from '@mui/material'
 import { useAddListingFormContext } from '@/hooks/useAddListingForm'
+import manageBusinessService from '@/services/business/manageBusiness.service'
+import { toast } from 'react-toastify'
 
 const PersonalizedUrlForm = ({ nextHandle }) => {
 
@@ -26,14 +28,30 @@ const PersonalizedUrlForm = ({ nextHandle }) => {
   const [urlSaved, setUrlSaved] = useState(false)
   const [showWarning, setShowWarning] = useState(false)
 
-  const handleCheckAvailability = () => {
-    if (url.trim() !== '') {
-      // Mock check - replace with actual API call
-      setUrlAvailable(true)
-      setUrlSaved(false)
-      setShowWarning(false)
+  const handleCheckAvailability = async () => {
+    const urlToCheck = urlFormData.url?.trim()
+    if (urlToCheck) {
+      try {
+        const response = await manageBusinessService.checkUrlAvailability(urlToCheck)
+        console.log(response, "response response");
+
+        if (response.available) {
+          setUrl(urlToCheck)
+          setUrlAvailable(true)
+          setUrlSaved(false)
+          setShowWarning(false)
+        } else {
+          setUrlAvailable(false)
+          setUrlSaved(false)
+          setShowWarning(response?.message)
+          toast.error("URL Is Already Taken")
+        }
+      } catch (err) {
+        console.error('Error checking URL availability:', err)
+      }
     }
   }
+
 
   const handleNext = () => {
     if (!urlSaved) {
@@ -84,20 +102,16 @@ const PersonalizedUrlForm = ({ nextHandle }) => {
 
         {showWarning && (
           <Alert severity='warning' sx={{ mb: 3 }}>
-            ⚠️ Please save the personalized URL before proceeding to the next step.
+            ⚠️ This URL is Already Taken, Please Check With Another Url .
           </Alert>
         )}
 
         <Box display='flex' gap={2}>
-          <Button variant='outlined' color='secondary'>
-            Skip
-          </Button>
-          <Button variant='contained' color='primary' onClick={handleNext}>
+          {/* <Button variant='contained' color='primary' onClick={handleNext}>
             Save & Next
-          </Button>
+          </Button> */}
           {/* {urlAvailable && !urlSaved && ( */}
-          {/* <Button variant='contained' color='success' onClick={handleSubmit}> */}
-          <Button variant='contained' color='success' onClick={handleSubmit}>
+          <Button variant='contained' color='primary' onClick={handleSubmit}>
             Save
           </Button>
           {/* )} */}

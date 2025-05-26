@@ -150,7 +150,7 @@ const SubCategoryTable = () => {
         cell: ({ row }) => (
           <Typography>
             <img
-              src={`${process.env.NEXT_PUBLIC_URL}/${row.original.iconImage}`}
+              src={`${row.original.iconImage}`}
               width={38}
               height={38}
               className='rounded bg-actionHover'
@@ -163,7 +163,7 @@ const SubCategoryTable = () => {
         cell: ({ row }) => (
           <Typography>
             <img
-              src={`${process.env.NEXT_PUBLIC_URL}/${row.original.thumbImage}`}
+              src={`${row.original.thumbImage}`}
               width={38}
               height={38}
               className='rounded bg-actionHover'
@@ -176,7 +176,7 @@ const SubCategoryTable = () => {
         cell: ({ row }) => (
           <Typography>
             <img
-              src={`${process.env.NEXT_PUBLIC_URL}/${row.original.bannerImageApp}`}
+              src={`${row.original.bannerImageApp}`}
               width={38}
               height={38}
               className='rounded bg-actionHover'
@@ -189,7 +189,7 @@ const SubCategoryTable = () => {
         cell: ({ row }) => (
           <Typography>
             <img
-              src={`${process.env.NEXT_PUBLIC_URL}/${row.original.bannerImageWeb}`}
+              src={`${row.original.bannerImageWeb}`}
               width={38}
               height={38}
               className='rounded bg-actionHover'

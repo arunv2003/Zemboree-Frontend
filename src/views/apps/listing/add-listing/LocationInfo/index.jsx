@@ -155,7 +155,7 @@ const LocationInfo = ({ nextHandle }) => {
             <div className='flex items-center gap-4'>
               {/* <Button variant='contained' color='primary' onClick={handleSubmit}> */}
               <Button variant='contained' color='primary' onClick={handleSubmit}>
-                Next
+                Save
               </Button>
               {/* {warning && (
                 <Typography color='error'>When Click on Next Button without save, then show warning message</Typography>

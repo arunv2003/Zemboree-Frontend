@@ -2,6 +2,9 @@ import React, { useState } from 'react'
 import { Button, Typography } from '@mui/material'
 import Grid from '@mui/material/Grid2'
 import CustomTextField from '@core/components/mui/TextField'
+import EmailOtpService from "@/services/otp/EmailOtp"
+import PhoneOtpService from '@/services/otp/SendOtp'
+import { toast } from 'react-toastify'
 
 const OtpVerification = ({ label, placeholder, value, onChange, type = '', error, helperText }) => {
   const [otpSent, setOtpSent] = useState(false)
@@ -9,7 +12,7 @@ const OtpVerification = ({ label, placeholder, value, onChange, type = '', error
   const [verified, setVerified] = useState(false)
   const [errormsg, setErrormsg] = useState('')
 
-  const handleSendOtp = () => {
+  const handleSendOtp = async () => {
     if (type === 'mobile' && !/^\d{10}$/.test(value)) {
       setErrormsg('Enter a valid 10-digit mobile number')
       return
@@ -19,19 +22,43 @@ const OtpVerification = ({ label, placeholder, value, onChange, type = '', error
       return
     }
 
-    setOtpSent(true)
-    setErrormsg('')
-    console.log(`Sending OTP to ${type}:`, value)
-  }
-
-  const handleVerifyOtp = () => {
-    if (otp === '123456') {
-      setVerified(true)
-      setErrormsg('')
-    } else {
-      setErrormsg('Invalid OTP')
+    try {
+      let data;
+      if (type === 'email') {
+        data = await EmailOtpService.sendOtp({ email: value, name: 'User' });
+      } else {
+        data = await PhoneOtpService.sendOtp(value);
+      }
+      setOtpSent(true);
+      toast.success(data.message || "Otp Sent sucessfully..")
+      setErrormsg('');
+    } catch (error) {
+      console.log(error || "Error in Otp send at servive");
     }
   }
+
+  const handleVerifyOtp = async () => {
+    if (!otp) {
+      setErrormsg('OTP is required');
+      return;
+    }
+
+    try {
+      let data;
+      if (type === 'email') {
+        data = await EmailOtpService.verifyOtp({ email: value, otp });
+      } else {
+        data = await PhoneOtpService.verifyOtp(value, otp);
+      }
+      setVerified(true);
+      toast.success(data.message || "Otp verified sucessfully..")
+      setErrormsg('');
+    } catch (error) {
+      // error toast is already handled
+      setErrormsg('OTP verification failed');
+    }
+  };
+
 
   return (
     <Grid container spacing={4} alignItems='center'>

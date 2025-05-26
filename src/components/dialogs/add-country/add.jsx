@@ -16,6 +16,7 @@ import { toast } from 'react-toastify'
 
 // IMPORT APIS
 import countryService from '@/services/location/country.services'
+import Image from '@/services/imageService'
 
 // Component Imports
 import DialogCloseButton from '../DialogCloseButton'
@@ -35,6 +36,8 @@ const AddCountryInfo = ({ open, setOpen, data, onSuccess }) => {
   const [fileName, setFileName] = useState('')
   const [file, setFile] = useState(null)
   const fileInputRef = useRef(null)
+  const [imageLoader, setimageLoader] = useState(false)
+
 
   useEffect(() => {
     if (data) {
@@ -51,16 +54,53 @@ const AddCountryInfo = ({ open, setOpen, data, onSuccess }) => {
     setFile(null)
   }
 
-  const handleFileUpload = e => {
-    const selectedFile = e.target.files?.[0]
-    if (selectedFile) {
-      setFile(selectedFile)
-      setFileName(selectedFile.name)
-    } else {
+  // const handleFileUpload = e => {
+  //   const selectedFile = e.target.files?.[0]
+  //   if (selectedFile) {
+  //     setFile(selectedFile)
+  //     setFileName(selectedFile.name)
+  //   } else {
+  //     setFile(null)
+  //     setFileName('')
+  //   }
+  // }
+
+  const handleFileUpload = async (e) => {
+    try {
+      setimageLoader(true)
+
+      const selectedFile = e.target.files?.[0]
+      if (!selectedFile) {
+        setFile(null)
+        setFileName('')
+        return
+      }
+
+      const formData = new FormData()
+      formData.append('image', selectedFile)
+
+      const imageUrls = await Image.uploadImage(formData)
+
+      if (imageUrls?.data?.url) {
+        setFileName(selectedFile.name)
+        setFile(selectedFile)
+        setUserData(prev => ({
+          ...prev,
+          image: imageUrls.data.url
+        }))
+      } else {
+        throw new Error('Image URL not received')
+      }
+    } catch (error) {
+      console.error('Error uploading image:', error)
+      toast.error('Error uploading image')
       setFile(null)
       setFileName('')
+    } finally {
+      setimageLoader(false)
     }
   }
+
 
   const handleRemoveFile = () => {
     setFile(null)
@@ -77,23 +117,19 @@ const AddCountryInfo = ({ open, setOpen, data, onSuccess }) => {
       return
     }
 
-    const formData = new FormData()
-    formData.append('countryCode', userData.countryCode)
-    formData.append('name', userData.name)
-    formData.append('status', userData.status.toUpperCase())
-
-    if (file) {
-      formData.append('image', file)
-    } else if (userData.image && data?._id) {
-      formData.append('image', userData.image) // Send existing image path
+    const payload = {
+      name: userData.name,
+      countryCode: userData.countryCode,
+      status: userData.status,
+      image: userData.image || ''
     }
 
     try {
       let res
       if (data?._id) {
-        res = await countryService.updateCountry(data._id, formData)
+        res = await countryService.updateCountry(data._id, payload)
       } else {
-        res = await countryService.addCountry(formData)
+        res = await countryService.addCountry(payload)
       }
 
       if (res) {
@@ -193,9 +229,11 @@ const AddCountryInfo = ({ open, setOpen, data, onSuccess }) => {
           </Grid>
         </DialogContent>
         <DialogActions className='justify-center'>
-          <Button variant='contained' type='submit'>
-            Submit
-          </Button>
+          {!imageLoader && (
+            <Button variant='contained' type='submit'>
+              Submit
+            </Button>
+          )}
           <Button variant='tonal' color='secondary' onClick={handleClose}>
             Cancel
           </Button>

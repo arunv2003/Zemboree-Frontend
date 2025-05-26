@@ -23,6 +23,7 @@ import countryService from '@/services/location/country.services'
 import stateService from '@/services/location/state.services'
 import cityService from '@/services/location/city.service'
 import areaService from '@/services/location/area.services'
+import Image from '@/services/imageService'
 
 // Toast (assumed)
 import { toast } from 'react-toastify'
@@ -47,6 +48,7 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
   const [file, setFile] = useState(null)
   const [isEditMode, setIsEditMode] = useState(false)
   const [originalImage, setOriginalImage] = useState('')
+  const [imageLoader, setimageLoader] = useState(false)
 
   const fileInputRef = useRef(null)
 
@@ -90,11 +92,47 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
     if (fileInputRef.current) fileInputRef.current.value = null
   }
 
-  const handleFileUpload = event => {
-    const selectedFile = event.target.files?.[0]
-    if (selectedFile) {
-      setFileName(selectedFile.name)
-      setFile(selectedFile)
+  // const handleFileUpload = event => {
+  //   const selectedFile = event.target.files?.[0]
+  //   if (selectedFile) {
+  //     setFileName(selectedFile.name)
+  //     setFile(selectedFile)
+  //   }
+  // }
+
+  const handleFileUpload = async (e) => {
+    try {
+      setimageLoader(true)
+
+      const selectedFile = e.target.files?.[0]
+      if (!selectedFile) {
+        setFile(null)
+        setFileName('')
+        return
+      }
+
+      const formData = new FormData()
+      formData.append('image', selectedFile)
+
+      const imageUrls = await Image.uploadImage(formData)
+
+      if (imageUrls?.data?.url) {
+        setFileName(selectedFile.name)
+        setFile(selectedFile)
+        setUserData(prev => ({
+          ...prev,
+          image: imageUrls.data.url
+        }))
+      } else {
+        throw new Error('Image URL not received')
+      }
+    } catch (error) {
+      console.error('Error uploading image:', error)
+      toast.error('Error uploading image')
+      setFile(null)
+      setFileName('')
+    } finally {
+      setimageLoader(false)
     }
   }
 
@@ -144,24 +182,21 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
       return
     }
 
-    const formData = new FormData()
-    formData.append('country', userData.country)
-    formData.append('state', userData.state)
-    formData.append('city', userData.city)
-    formData.append('name', userData.name)
-    formData.append('status', userData.status)
-    if (file) formData.append('image', file)
-    // For edit mode, include the original image if no new file is selected
-    if (isEditMode && !file && originalImage) {
-      formData.append('originalImage', originalImage)
+    const payload = {
+      country: userData.country,
+      state: userData.state,
+      city: userData.city,
+      name: userData.name,
+      status: userData.status,
+      image: userData.image || ''
     }
 
     try {
       if (isEditMode) {
-        await areaService.updateArea(data._id, formData)
+        await areaService.updateArea(data._id, payload)
         toast.success('Area updated successfully!')
       } else {
-        await areaService.addArea(formData)
+        await areaService.addArea(payload)
         toast.success('Area added successfully!')
       }
 
@@ -323,9 +358,11 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
           </Grid>
         </DialogContent>
         <DialogActions className='justify-center pbs-0 sm:pbe-16 sm:pli-16'>
-          <Button variant='contained' type='submit'>
-            {isEditMode ? 'Update' : 'Submit'}
-          </Button>
+          {!imageLoader && (
+            <Button variant='contained' type='submit'>
+              Submit
+            </Button>
+          )}
           <Button variant='tonal' color='secondary' onClick={handleClose}>
             Cancel
           </Button>

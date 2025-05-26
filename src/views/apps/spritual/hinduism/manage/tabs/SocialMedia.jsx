@@ -94,8 +94,8 @@ const SocialMedia = ({ nextHandle, handleCancel }) => {
                             label="LinkedIn"
                             name="linkedin"
                             placeholder="Enter LinkedIn URL"
-                            value={socialMediaData.linkedin || ''}
-                            onChange={handleSocialMediaChange('linkedin')}
+                            value={socialMediaData.linkedIn || ''}
+                            onChange={handleSocialMediaChange('linkedIn')}
                             InputProps={{
                                 startAdornment: (
                                     <InputAdornment position="start">
@@ -103,8 +103,8 @@ const SocialMedia = ({ nextHandle, handleCancel }) => {
                                     </InputAdornment>
                                 )
                             }}
-                            error={!!socialMediaErrors.linkedin}
-                            helperText={socialMediaErrors.linkedin}
+                            error={!!socialMediaErrors.linkedIn}
+                            helperText={socialMediaErrors.linkedIn}
                         />
                     </Grid>
                 </Grid>

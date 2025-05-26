@@ -282,7 +282,7 @@ export const useEmployeeForm = (onSuccess) => {
     const handleSubmit = (e) => {
         e.preventDefault()
         console.log('Form Data:', formData);
-        
+
         const validPersonal = validate()
         const validSecurity = validateSecurity()
         if (!validPersonal || !validSecurity) return

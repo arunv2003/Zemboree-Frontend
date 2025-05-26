@@ -100,11 +100,11 @@ const Notifications = () => {
             </Grid>
             <Grid size={{ xs: 12 }} className='flex gap-4 flex-wrap'>
               <Button variant='contained' type='submit'>
-                Save Changes
+                Save
               </Button>
-              <Button variant='tonal' color='secondary' type='reset'>
+              {/* <Button variant='tonal' color='secondary' type='reset'>
                 Discard
-              </Button>
+              </Button> */}
             </Grid>
           </Grid>
         </CardContent>

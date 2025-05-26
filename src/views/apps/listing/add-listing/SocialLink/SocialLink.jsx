@@ -63,6 +63,7 @@ export default function SocialLinksForm({ nextHandle }) {
 
       if (res.statusCode === 201) {
         toast.success(res.message);
+        formData.onSuccess
       } else {
         toast.error("Something Went Wrong");
       }
@@ -123,7 +124,7 @@ export default function SocialLinksForm({ nextHandle }) {
 
       <Box mt={5}>
         <Button variant='contained' color='primary' onClick={handleSubmit}>
-          Create Listing
+          Save Business
         </Button>
       </Box>
     </Box>

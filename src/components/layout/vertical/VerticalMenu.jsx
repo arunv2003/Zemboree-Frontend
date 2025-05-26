@@ -275,17 +275,17 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
 
         {/* start spritual menu */}
-        <SubMenu label={'Spritual'} icon={<i className='tabler-users' />}>
-          <SubMenu label={'Hinduism'} >
-            <MenuItem href={`/${locale}/apps/spritual/hinduism/manage`}>{'Manage Temple'}</MenuItem>
-            <MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Manage Content'}</MenuItem>
-            <MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Festivals'}</MenuItem>
-            <MenuItem href={`/${locale}/apps/spritual/hinduism/live`}>{'Live Darshan'}</MenuItem>
-            <MenuItem href={`/${locale}/apps/spritual/hinduism/setting`}>{'Setting'}</MenuItem>
-          </SubMenu>
+        {(hasPermission("hinduism:view")) && <SubMenu label={'Spritual'} icon={<i className='tabler-users' />}>
+          {hasPermission("hinduism:view") && <SubMenu label={'Hinduism'} >
+            {hasPermission("manage_temple:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/manage`}>{'Manage Temple'}</MenuItem>}
+            {hasPermission("manage_content:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Manage Content'}</MenuItem>}
+            {hasPermission("hinduism_festival:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Festivals'}</MenuItem>}
+            {hasPermission("hinduism_live_darshan:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/live`}>{'Live Darshan'}</MenuItem>}
+            {hasPermission("hinduism_setting:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/setting`}>{'Setting'}</MenuItem>}
+          </SubMenu>}
           <SubMenu label={'Ismlam'} href={`/${locale}/apps/spritual/masters`}></SubMenu>
           <SubMenu label={'Sikh'} href={`/${locale}/apps/spritual/masters`}></SubMenu>
-        </SubMenu>
+        </SubMenu>}
         {/* end spritual menu */}
 
         {/* keyword Route */}
@@ -336,7 +336,6 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         </SubMenu>
 
         {/* </SubMenu> */}
-        {/* } */}
 
         {/* Newspaper Subscription */}
         <MenuItem
