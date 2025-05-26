@@ -10,6 +10,7 @@ import stateService from '@/services/location/state.services'
 import CityService from '@/services/location/city.service'
 import areaService from '@/services/location/area.services'
 import bankService from '@/services/business/bank.service'
+import Image from '@/services/imageService'
 
 // Add these constants at the top of your useAddListingForm.js file
 const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
@@ -140,8 +141,8 @@ const initKeywordsFormData = {
 
 const initImageData = {
   businessImages: [],
-  logo: null,
-  coverImage: null
+  logo: '',
+  coverImage: ''
 }
 
 const initGoogleMapData = {
@@ -616,32 +617,89 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     return valid
   }
 
-  const handleBusinessImagesChange = e => {
-    if (e.target.files) {
-      setImageData(prev => ({
-        ...prev,
-        businessImages: [...prev.businessImages, ...Array.from(e.target.files)]
-      }))
+  const handleBusinessImagesChange = async (e) => {
+    const files = Array.from(e.target.files || [])
+    const uploadedUrls = []
+
+    for (const file of files) {
+      const formData = new FormData()
+      formData.append('image', file)
+      try {
+        const res = await Image.uploadImage(formData)
+        if (res?.data?.url) uploadedUrls.push(res.data.url)
+      } catch (err) {
+        console.error('Business image upload failed', err)
+      }
+    }
+
+    setImageData(prev => ({
+      ...prev,
+      businessImages: [...prev.businessImages, ...uploadedUrls]
+    }))
+  }
+
+  // ✅ Upload and set Logo (URL)
+  const handleLogoChange = async (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    const formData = new FormData()
+    formData.append('image', file)
+
+    try {
+      const res = await Image.uploadImage(formData)
+      if (res?.data?.url) {
+        setImageData(prev => ({ ...prev, logo: res.data.url }))
+      }
+    } catch (err) {
+      console.error('Logo upload failed', err)
     }
   }
 
-  const handleLogoChange = e => {
-    if (e.target.files && e.target.files[0]) {
-      setImageData(prev => ({
-        ...prev,
-        logo: e.target.files[0]
-      }))
+  // ✅ Upload and set Cover Image (URL)
+  const handleCoverImageChange = async (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    const formData = new FormData()
+    formData.append('image', file)
+
+    try {
+      const res = await Image.uploadImage(formData)
+      if (res?.data?.url) {
+        setImageData(prev => ({ ...prev, coverImage: res.data.url }))
+      }
+    } catch (err) {
+      console.error('Cover image upload failed', err)
     }
   }
 
-  const handleCoverImageChange = e => {
-    if (e.target.files && e.target.files[0]) {
-      setImageData(prev => ({
-        ...prev,
-        coverImage: e.target.files[0]
-      }))
-    }
-  }
+  // const handleBusinessImagesChange = e => {
+  //   if (e.target.files) {
+  //     setImageData(prev => ({
+  //       ...prev,
+  //       businessImages: [...prev.businessImages, ...Array.from(e.target.files)]
+  //     }))
+  //   }
+  // }
+
+  // const handleLogoChange = e => {
+  //   if (e.target.files && e.target.files[0]) {
+  //     setImageData(prev => ({
+  //       ...prev,
+  //       logo: e.target.files[0]
+  //     }))
+  //   }
+  // }
+
+  // const handleCoverImageChange = e => {
+  //   if (e.target.files && e.target.files[0]) {
+  //     setImageData(prev => ({
+  //       ...prev,
+  //       coverImage: e.target.files[0]
+  //     }))
+  //   }
+  // }
 
   const validatePassword = () => {
     const newErrors = { ...initPasswordData }

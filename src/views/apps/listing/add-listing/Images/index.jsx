@@ -64,15 +64,10 @@ function BusinessImagesUpload({ nextHandle }) {
                   <CardMedia
                     component='img'
                     height='60'
-                    image={URL.createObjectURL(file)}
+                    image={url}
                     alt={`Image ${index + 1}`}
                     sx={{ objectFit: 'contain' }}
                   />
-                  <CardContent sx={{ p: 1, pt: 0 }}>
-                    <Typography variant='caption' color='textSecondary'>
-                      {file.name} — {formatSize(file.size)}
-                    </Typography>
-                  </CardContent>
                   <CardActions sx={{ justifyContent: 'flex-end', py: 0 }}>
                     <IconButton onClick={() => removeBusinessImage(index)}>
                       <span role='img' aria-label='delete'>
@@ -101,14 +96,9 @@ function BusinessImagesUpload({ nextHandle }) {
                 <CardMedia
                   component='img'
                   height='60'
-                  image={URL.createObjectURL(logo)}
+                  image={url}
                   sx={{ objectFit: 'contain' }}
                 />
-                <CardContent sx={{ p: 1, pt: 0 }}>
-                  <Typography variant='caption' color='textSecondary'>
-                    {logo.name} — {formatSize(logo.size)}
-                  </Typography>
-                </CardContent>
               </Card>
             )}
           </Paper>
@@ -129,14 +119,9 @@ function BusinessImagesUpload({ nextHandle }) {
                 <CardMedia
                   component='img'
                   height='60'
-                  image={URL.createObjectURL(coverImage)}
+                  image={url}
                   sx={{ objectFit: 'contain' }}
                 />
-                <CardContent sx={{ p: 1, pt: 0 }}>
-                  <Typography variant='caption' color='textSecondary'>
-                    {coverImage.name} — {formatSize(coverImage.size)}
-                  </Typography>
-                </CardContent>
               </Card>
             )}
           </Paper>

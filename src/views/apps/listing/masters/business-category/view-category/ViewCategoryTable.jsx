@@ -86,12 +86,10 @@ const ViewCategoryTable = () => {
 
   const handleGet = async () => {
     const res = await categoryService.getCategories()
-    console.log(res.data, 'response res')
     setData(res.data)
   }
 
   const handleDelete = async id => {
-    console.log(id, 'id id id')
     const res = await categoryService.deleteCategory(id)
     toast.success('Category Deleted Successfully')
     handleGet()
@@ -110,8 +108,6 @@ const ViewCategoryTable = () => {
     INACTIVE: { title: 'INACTIVE', color: 'warning' },
     ACTIVE: { title: 'ACTIVE', color: 'success' }
   }
-
-  const { lang: locale } = useParams()
 
   const columns = useMemo(
     () => [
@@ -138,7 +134,6 @@ const ViewCategoryTable = () => {
         header: 'Category Name',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
-            {/* <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' /> */}
             <div className='flex flex-col items-start'>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.name}
@@ -152,7 +147,7 @@ const ViewCategoryTable = () => {
         cell: ({ row }) => (
           <Typography>
             <img
-              src={`${process.env.NEXT_PUBLIC_URL}/${row.original.iconImage}`}
+              src={`${row.original.iconImage}`}
               width={38}
               height={38}
               className='rounded bg-actionHover'
@@ -165,7 +160,7 @@ const ViewCategoryTable = () => {
         cell: ({ row }) => (
           <Typography>
             <img
-              src={`${process.env.NEXT_PUBLIC_URL}/${row.original.thumbImage}`}
+              src={`${row.original.thumbImage}`}
               width={38}
               height={38}
               className='rounded bg-actionHover'
@@ -178,7 +173,7 @@ const ViewCategoryTable = () => {
         cell: ({ row }) => (
           <Typography>
             <img
-              src={`${process.env.NEXT_PUBLIC_URL}/${row.original.bannerImageApp}`}
+              src={`${row.original.bannerImageApp}`}
               width={38}
               height={38}
               className='rounded bg-actionHover'
@@ -191,7 +186,7 @@ const ViewCategoryTable = () => {
         cell: ({ row }) => (
           <Typography>
             <img
-              src={`${process.env.NEXT_PUBLIC_URL}/${row.original.bannerImageWeb}`}
+              src={`${row.original.bannerImageWeb}`}
               width={38}
               height={38}
               className='rounded bg-actionHover'

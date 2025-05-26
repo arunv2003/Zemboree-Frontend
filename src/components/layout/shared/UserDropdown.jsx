@@ -51,7 +51,7 @@ const UserDropdown = () => {
   // Hooks
   const router = useRouter()
   // const { data: session } = useSession()
-  const {user} = useAuth()
+  const { user } = useAuth()
   const { settings } = useSettings()
   const { lang: locale } = useParams()
 
@@ -88,7 +88,7 @@ const UserDropdown = () => {
 
   const session = {
     user: {
-      name: user.fullName ||'Rohit Sharma',
+      name: 'Rohit Sharma',
       email: '',
       image: 'https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250'
     }

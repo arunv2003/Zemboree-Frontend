@@ -27,6 +27,7 @@ import CustomTextField from '@core/components/mui/TextField'
 // Import Services
 import categoryService from '@/services/category/category.service'
 import subCategoryService from '@/services/category/subCategory.service'
+import Image from '@/services/imageService'
 
 // Style Imports
 import '@/libs/styles/tiptapEditor.css'
@@ -124,16 +125,17 @@ const EditorToolbar = ({ editor }) => {
 const AddSubCategory = () => {
   const router = useRouter()
   const [categoryList, setCategoryList] = useState([])
+  const [imageLoader, setImageLoader] = useState(false)
 
   const [formData, setFormData] = useState({
     category: '',
     name: '',
     description: '',
     status: 'INACTIVE',
-    iconImage: null,
-    thumbImage: null,
-    bannerImageWeb: null,
-    bannerImageApp: null
+    iconImage: '',
+    thumbImage: '',
+    bannerImageWeb: '',
+    bannerImageApp: ''
   })
 
   useEffect(() => {
@@ -146,34 +148,62 @@ const AddSubCategory = () => {
   }
 
   const handleChange = e => {
-    const { name, value, files } = e.target
-    if (files) {
-      setFormData(prev => ({ ...prev, [name]: files[0] }))
-    } else {
-      setFormData(prev => ({ ...prev, [name]: value }))
+    const { name, value } = e.target
+    setFormData(prev => ({ ...prev, [name]: value }))
+  }
+
+  const handleFileUpload = async (e) => {
+    const { name, files } = e.target
+
+    if (!files?.[0]) return
+
+    try {
+      setImageLoader(true)
+      const file = files[0]
+
+      const data = new FormData()
+      data.append('image', file)
+
+      const response = await Image.uploadImage(data)
+
+      if (response?.data?.url) {
+        setFormData(prev => ({
+          ...prev,
+          [name]: response.data.url
+        }))
+      } else {
+        throw new Error('Image URL not received')
+      }
+    } catch (error) {
+      console.error('Upload failed:', error)
+      toast.error('Error uploading image')
+    } finally {
+      setImageLoader(false)
     }
   }
 
   const handleSubmit = async () => {
     try {
-      const userData = new FormData()
-      userData.append('name', formData.name)
-      userData.append('category', formData.category)
-      userData.append('description', formData.description)
-      userData.append('status', formData.status)
-      if (formData.iconImage) userData.append('iconImage', formData.iconImage)
-      if (formData.thumbImage) userData.append('thumbImage', formData.thumbImage)
-      if (formData.bannerImageWeb) userData.append('bannerImageWeb', formData.bannerImageWeb)
-      if (formData.bannerImageApp) userData.append('bannerImageApp', formData.bannerImageApp)
-      console.log(userData, 'user data')
-      const res = await subCategoryService.addSubCategory(userData)
-      toast.success('Sub Category Added Successfully ')
+      const payload = {
+        name: formData.name,
+        category: formData.category,
+        description: formData.description,
+        status: formData.status,
+        iconImage: formData.iconImage,
+        thumbImage: formData.thumbImage,
+        bannerImageWeb: formData.bannerImageWeb,
+        bannerImageApp: formData.bannerImageApp
+      }
+
+      const res = await subCategoryService.addSubCategory(payload)
+      toast.success('Sub Category Added Successfully')
       router.push('/en/apps/listing/masters/view-subcategory')
     } catch (err) {
       console.error(err)
       toast.error('Something Went Wrong')
     }
   }
+
 
   const editor = useEditor({
     extensions: [
@@ -247,7 +277,7 @@ const AddSubCategory = () => {
               type='file'
               name='iconImage'
               label='Icon Image'
-              onChange={handleChange}
+              onChange={handleFileUpload}
               InputLabelProps={{ shrink: true }}
               inputProps={{ accept: 'image/*' }}
             />
@@ -258,7 +288,7 @@ const AddSubCategory = () => {
               type='file'
               name='thumbImage'
               label='Thumbnail Image'
-              onChange={handleChange}
+              onChange={handleFileUpload}
               InputLabelProps={{ shrink: true }}
               inputProps={{ accept: 'image/*' }}
             />
@@ -269,7 +299,7 @@ const AddSubCategory = () => {
               type='file'
               name='bannerImageWeb'
               label='Banner Image For Web'
-              onChange={handleChange}
+              onChange={handleFileUpload}
               InputLabelProps={{ shrink: true }}
               inputProps={{ accept: 'image/*' }}
             />
@@ -282,7 +312,7 @@ const AddSubCategory = () => {
               type='file'
               name='bannerImageApp'
               label='Banner Image For Application'
-              onChange={handleChange}
+              onChange={handleFileUpload}
               InputLabelProps={{ shrink: true }}
               inputProps={{ accept: 'image/*' }}
             />
