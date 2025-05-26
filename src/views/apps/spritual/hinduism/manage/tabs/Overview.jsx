@@ -26,7 +26,7 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
         getStatesbyId,
         getCityByStateId,
         validate,
-        imageId, setImageId,resetForm 
+        imageId, setImageId, resetForm
     } = useTempleContext()
 
     const handleNextButtonClick = (e) => {
@@ -58,7 +58,7 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
     }
 
     //image upload state
-    const[imageUploading, setImageUploading] = useState(false)
+    const [imageUploading, setImageUploading] = useState(false)
 
 
     return (
@@ -70,14 +70,14 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
             <Grid container spacing={4}>
                 {/* Temple Name */}
                 <Grid item xs={12} sm={6}>
-                    <CustomTextField fullWidth label="Temple Name" name="templeName" value={formData.temple_name} onChange={handleChange("temple_name")} error={!!errors.temple_name}
+                    <CustomTextField fullWidth required label="Temple Name" name="templeName" value={formData.temple_name} onChange={handleChange("temple_name")} error={!!errors.temple_name}
                         helperText={errors.temple_name} />
                 </Grid>
 
                 {/* Main Image Upload */}
                 <Grid item xs={12} sm={6}>
                     <Typography variant="subtitle1" sx={{ mb: 1 }}>
-                        Temple Main Image
+                        Temple Main Image*
                     </Typography>
                     <Box
                         sx={{
@@ -122,6 +122,7 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
                     <CustomTextField
                         fullWidth
                         multiline
+                        required
                         minRows={4}
                         label="About Us"
                         name="aboutUs"
@@ -151,6 +152,7 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
                         <Grid item xs={12} sm={6}>
                             <CustomTextField
                                 fullWidth
+                                 required 
                                 label={`Title`}
                                 value={section.title}
                                 onChange={(e) => handleSectionChange(index, 'title', e.target.value)}
@@ -162,6 +164,7 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
                             <CustomTextField
                                 fullWidth
                                 multiline
+                                 required 
                                 minRows={3}
                                 label={`Content`}
                                 value={section.content}
@@ -197,6 +200,7 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
                     <CustomTextField
                         fullWidth
                         label="Area"
+                         required 
                         name="area"
                         placeholder="Enter Address"
                         value={formData.area}
@@ -210,6 +214,7 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
                         select
                         fullWidth
                         label="Country"
+                         required 
                         value={formData.country}
                         onChange={e => { handleChange('country')(e); getStatesbyId(e.target.value); }}
                         error={!!errors.country}
@@ -239,6 +244,7 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
                         fullWidth
                         label="State"
                         value={formData.state}
+                         required 
                         onChange={e => { handleChange('state')(e); getCityByStateId(e.target.value); }}
                         error={!!errors.state}
                         helperText={errors.state}
@@ -266,6 +272,7 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
                         select
                         fullWidth
                         label="City"
+                         required 
                         value={formData.city}
                         onChange={e => handleChange('city')(e)}
                         error={!!errors.city}
@@ -298,6 +305,7 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
                     <CustomTextField
                         fullWidth
                         placeholder="Paste map embed link or coordinates"
+                         required 
                         name="mapLocation"
                         value={formData.google_map_url}
                         onChange={handleChange('google_map_url')}
@@ -316,7 +324,12 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
                         label="Contact Number"
                         placeholder="Enter Contact Number"
                         name="contactNumber"
-                        inputProps={{ inputMode: 'numeric', pattern: '[0-9]*' }}
+                        required 
+                        type="number"
+                        inputProps={{  inputMode: 'numeric',
+                            pattern: '[0-9]{10,12}',
+                            maxLength: 12,
+                            minLength: 10 }}
                         value={formData.contact_number}
                         onChange={handleChange('contact_number')}
                         error={!!errors.contact_number}
