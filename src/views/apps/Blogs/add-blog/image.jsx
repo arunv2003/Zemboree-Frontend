@@ -7,32 +7,40 @@ import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 import { useDropzone } from 'react-dropzone'
 import Link from 'next/link'
+import Image from "@/services/imageService"
 
 const FileUploaderMultiple = ({ onFileChange }) => {
     const [files, setFiles] = useState([])
+    // console.log(files[0]?.url, 'files')
 
     const { getRootProps, getInputProps } = useDropzone({
-        onDrop: acceptedFiles => {
-            const mappedFiles = acceptedFiles.map(file => Object.assign(file))
-            setFiles(mappedFiles)
-            onFileChange?.(mappedFiles) // Notify parent
+        onDrop: async (acceptedFiles) => {
+            const uploadedFiles = await Promise.all(
+                acceptedFiles.map(async file => {
+                    const result = await Image.uploadImage({ image: file })
+                    return {
+                        preview: URL.createObjectURL(file),
+                        name: file.name,
+                        size: file.size,
+                        url: result.data.url
+                    }
+                })
+            )
+            const updatedFiles = [...files, ...uploadedFiles]
+            setFiles(updatedFiles)
+            onFileChange?.(updatedFiles)
         }
     })
 
     useEffect(() => {
-        onFileChange?.(files)
-    }, [files, onFileChange])
-
-    const renderFilePreview = file => {
-        if (file.type.startsWith('image')) {
-            return <img width={38} height={38} alt={file.name} src={URL.createObjectURL(file)} />
-        } else {
-            return <i className='tabler-file-description' />
+        return () => {
+            // Clean up file previews on unmount
+            files.forEach(file => URL.revokeObjectURL(file.preview))
         }
-    }
+    }, [files])
 
-    const handleRemoveFile = file => {
-        const filtered = files.filter(i => i.name !== file.name)
+    const handleRemoveFile = (name) => {
+        const filtered = files.filter(file => file.name !== name)
         setFiles(filtered)
         onFileChange?.(filtered)
     }
@@ -63,31 +71,41 @@ const FileUploaderMultiple = ({ onFileChange }) => {
                 </div>
             </div>
 
-            {files.length ? (
+            {files.length > 0 && (
                 <>
                     <List>
                         {files.map(file => (
-                            <ListItem key={file.name}>
-                                <div className='file-details'>
-                                    <div className='file-preview'>{renderFilePreview(file)}</div>
+                            <ListItem key={file.name} className='flex justify-between items-center'>
+                                <div className='file-details flex gap-4 items-center'>
+                                    <img
+                                        width={38}
+                                        height={38}
+                                        alt={file.name}
+                                        src={file.preview}
+                                        style={{ borderRadius: '4px', objectFit: 'cover' }}
+                                    />
                                     <div>
                                         <Typography className='file-name'>{file.name}</Typography>
                                         <Typography className='file-size' variant='body2'>
-                                            {Math.round(file.size / 100) / 10 > 1000
-                                                ? `${(Math.round(file.size / 100) / 10000).toFixed(1)} mb`
-                                                : `${(Math.round(file.size / 100) / 10).toFixed(1)} kb`}
+                                            {Math.round(file.size / 102.4) / 10 > 1000
+                                                ? `${(Math.round(file.size / 102.4) / 100).toFixed(1)} MB`
+                                                : `${(Math.round(file.size / 102.4) / 10).toFixed(1)} KB`}
                                         </Typography>
                                     </div>
                                 </div>
-                                <IconButton onClick={() => handleRemoveFile(file)}>
+                                <IconButton onClick={() => handleRemoveFile(file.name)}>
                                     <i className='tabler-x text-xl' />
                                 </IconButton>
                             </ListItem>
                         ))}
                     </List>
-
+                    <div className='text-end'>
+                        <Button variant='outlined' color='error' onClick={handleRemoveAllFiles}>
+                            Remove All
+                        </Button>
+                    </div>
                 </>
-            ) : null}
+            )}
         </>
     )
 }
