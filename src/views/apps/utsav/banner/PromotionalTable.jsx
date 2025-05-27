@@ -198,15 +198,16 @@ function PromotionalTable({ handleClickOpen, getdata, PromotionalData }) {
                     </TableHead>
                     <TableBody>
                         {paginatedData.map((item, index) => (
+
                             <TableRow key={index} className='border-b'>
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
                                     <div className='font-medium'>{item.bannerId}</div>
                                 </TableCell>
                                 <TableCell className='p-2'>
-                                    <Avatar src={`${process.env.NEXT_PUBLIC_URL}/uploads/${item.mobBanner}`} alt='' />
+                                    <Avatar src={item.mobBanner} alt='' />
                                 </TableCell>
                                 <TableCell className='p-2'>
-                                    <Avatar src={`${process.env.NEXT_PUBLIC_URL}/uploads/${item.webBanner}`} alt='' />
+                                    <Avatar src={item.webBanner} alt='' />
                                 </TableCell>
                                 <TableCell className='p-2'><div className='font-medium'>{item?.category?.categoryname}</div></TableCell>
                                 <TableCell className='p-2'><div className='font-medium'>{item.state?.name}</div></TableCell>

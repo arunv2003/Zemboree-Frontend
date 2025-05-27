@@ -120,7 +120,7 @@ function Historytable({ id }) {
                             <TableBody key={index}>
                                 <TableRow className='border-b'>
                                     <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                                        <div className='font-medium'>{item.user_id}</div>
+                                        <div className='font-medium'>{item.customerId.userId}</div>
                                     </TableCell>
                                     <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
                                         <div className='font-medium'>
