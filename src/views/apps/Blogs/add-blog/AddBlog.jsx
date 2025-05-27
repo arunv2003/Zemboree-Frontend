@@ -163,7 +163,8 @@ const AddBlog = () => {
 
 
       if (files.length) {
-        formData.append('image', files[0])
+        // console.log(files[0]?.url, 'ffffffffffffffffffffff')
+        formData.append('image', files[0]?.url)
       }
 
 
@@ -273,7 +274,7 @@ const AddBlog = () => {
                   >
                     <MenuItem value='' disabled>Select Tag</MenuItem>
                     {blogTagList && blogTagList.map((item) => (
-                      <MenuItem  key={item._id} value={item._id}>{item.name}</MenuItem>
+                      <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
                     ))}
 
 
