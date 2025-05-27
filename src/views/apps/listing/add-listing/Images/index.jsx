@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useMemo, useEffect } from 'react'
 import {
   Box,
   Button,
@@ -9,7 +9,6 @@ import {
   Card,
   CardMedia,
   CardActions,
-  CardContent,
   Paper
 } from '@mui/material'
 import Grid from '@mui/material/Grid2'
@@ -28,22 +27,48 @@ function BusinessImagesUpload({ nextHandle }) {
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    const isVAlid = validateImages()
-    if (!isVAlid) return
-    // console.log('image Data:', imageData)
+    const isValid = validateImages()
+    if (!isValid) return
     nextHandle()
   }
 
-
-  const formatSize = size => {
+  const formatSize = (size) => {
     if (size < 1024) return `${size} B`
     if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`
     return `${(size / (1024 * 1024)).toFixed(1)} MB`
   }
 
+  // Generate previews
+  const businessImagePreviews = useMemo(() => {
+    return businessImages.map((file) =>
+      typeof file === 'string' ? file : URL.createObjectURL(file)
+    )
+  }, [businessImages])
+
+  const logoPreview = useMemo(() => {
+    return !logo || typeof logo === 'string' ? logo : URL.createObjectURL(logo)
+  }, [logo])
+
+  const coverImagePreview = useMemo(() => {
+    return !coverImage || typeof coverImage === 'string'
+      ? coverImage
+      : URL.createObjectURL(coverImage)
+  }, [coverImage])
+
+  // Clean up blobs
+  useEffect(() => {
+    return () => {
+      businessImagePreviews.forEach((url) => {
+        if (url && url.startsWith('blob:')) URL.revokeObjectURL(url)
+      })
+      if (logoPreview && logoPreview.startsWith('blob:')) URL.revokeObjectURL(logoPreview)
+      if (coverImagePreview && coverImagePreview.startsWith('blob:')) URL.revokeObjectURL(coverImagePreview)
+    }
+  }, [businessImagePreviews, logoPreview, coverImagePreview])
+
   return (
     <Box p={2} component="form" onSubmit={handleSubmit}>
-      <Typography variant='h6' mb={2}>
+      <Typography variant="h6" mb={2}>
         Upload Images
       </Typography>
 
@@ -54,23 +79,23 @@ function BusinessImagesUpload({ nextHandle }) {
             <Typography fontWeight={600} mb={1}>
               Business Images
             </Typography>
-            <Button component='label' variant='outlined' fullWidth startIcon={<span>📁</span>}>
+            <Button component="label" variant="outlined" fullWidth startIcon={<span>📁</span>}>
               Choose Files
-              <input hidden multiple accept='image/*' type='file' onChange={handleBusinessImagesChange} />
+              <input hidden multiple accept="image/*" type="file" onChange={handleBusinessImagesChange} />
             </Button>
             <Box mt={2}>
-              {businessImages.map((file, index) => (
+              {businessImagePreviews.map((url, index) => (
                 <Card key={index} sx={{ mb: 1 }}>
                   <CardMedia
-                    component='img'
-                    height='60'
+                    component="img"
+                    height="60"
                     image={url}
                     alt={`Image ${index + 1}`}
                     sx={{ objectFit: 'contain' }}
                   />
                   <CardActions sx={{ justifyContent: 'flex-end', py: 0 }}>
                     <IconButton onClick={() => removeBusinessImage(index)}>
-                      <span role='img' aria-label='delete'>
+                      <span role="img" aria-label="delete">
                         ❌
                       </span>
                     </IconButton>
@@ -87,18 +112,13 @@ function BusinessImagesUpload({ nextHandle }) {
             <Typography fontWeight={600} mb={1}>
               Logo
             </Typography>
-            <Button component='label' variant='outlined' fullWidth startIcon={<span>📁</span>}>
+            <Button component="label" variant="outlined" fullWidth startIcon={<span>📁</span>}>
               Choose File
-              <input hidden accept='image/*' type='file' onChange={handleLogoChange} />
+              <input hidden accept="image/*" type="file" onChange={handleLogoChange} />
             </Button>
-            {logo && (
+            {logoPreview && (
               <Card sx={{ mt: 2 }}>
-                <CardMedia
-                  component='img'
-                  height='60'
-                  image={url}
-                  sx={{ objectFit: 'contain' }}
-                />
+                <CardMedia component="img" height="60" image={logoPreview} sx={{ objectFit: 'contain' }} />
               </Card>
             )}
           </Paper>
@@ -110,18 +130,13 @@ function BusinessImagesUpload({ nextHandle }) {
             <Typography fontWeight={600} mb={1}>
               Cover Image
             </Typography>
-            <Button component='label' variant='outlined' fullWidth startIcon={<span>📁</span>}>
+            <Button component="label" variant="outlined" fullWidth startIcon={<span>📁</span>}>
               Choose File
-              <input hidden accept='image/*' type='file' onChange={handleCoverImageChange} />
+              <input hidden accept="image/*" type="file" onChange={handleCoverImageChange} />
             </Button>
-            {coverImage && (
+            {coverImagePreview && (
               <Card sx={{ mt: 2 }}>
-                <CardMedia
-                  component='img'
-                  height='60'
-                  image={url}
-                  sx={{ objectFit: 'contain' }}
-                />
+                <CardMedia component="img" height="60" image={coverImagePreview} sx={{ objectFit: 'contain' }} />
               </Card>
             )}
           </Paper>
@@ -129,8 +144,7 @@ function BusinessImagesUpload({ nextHandle }) {
       </Grid>
 
       <Box mt={4}>
-        {/* <Button variant='contained' color='primary' onClick={handleSubmit}> */}
-        <Button variant='contained' color='primary' onClick={handleSubmit}>
+        <Button variant="contained" color="primary" type="submit">
           Save
         </Button>
       </Box>
