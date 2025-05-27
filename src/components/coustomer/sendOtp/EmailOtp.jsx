@@ -46,8 +46,9 @@ const FakeCaret = () => {
     )
 }
 
-const EmailOtp = ({ email, onSuccess, emailOtp }) => {
+const EmailOtp = ({ email, onSuccess, emailOtp, handleEmailOpenOtpModal }) => {
     // States
+    console.log('email', email)
     const [otp, setOtp] = useState()
 
     const HandleEmailOtp = async () => {
@@ -70,7 +71,10 @@ const EmailOtp = ({ email, onSuccess, emailOtp }) => {
             toast.error('Failed to verify OTP')
         }
     }
-
+    const handleReasendEmailOtp = async (e) => {
+        e.preventDefault()
+        handleEmailOpenOtpModal()
+    }
     // Hooks
     const { lang: locale } = useParams()
 
@@ -86,7 +90,7 @@ const EmailOtp = ({ email, onSuccess, emailOtp }) => {
                         We sent a verification code to your mobile. Enter the code from the mobile in the field below.
                     </Typography>
                     <Typography className='font-medium' color='text.primary'>
-                        ****gmail.com
+                       {email}
                     </Typography>
                 </div>
                 <form noValidate autoComplete='off' onSubmit={e => e.preventDefault()} className='flex flex-col gap-6'>
@@ -111,7 +115,7 @@ const EmailOtp = ({ email, onSuccess, emailOtp }) => {
                     </Button>
                     <div className='flex justify-center items-center flex-wrap gap-2'>
                         <Typography>Didn&#39;t get the code?</Typography>
-                        <Typography color='primary.main' component={Link} href='/' onClick={e => e.preventDefault()}>
+                        <Typography color='primary.main' component={Link} href='/' onClick={e => handleReasendEmailOtp(e)}>
                             Resend
                         </Typography>
                     </div>

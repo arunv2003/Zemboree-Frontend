@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { toast } from 'react-toastify'
 
 const BASE_URL = `${process.env.NEXT_PUBLIC_URL}/spritual/hindu`
 const token = sessionStorage.getItem('user_token')
@@ -12,6 +13,7 @@ const HinduService = {
     createTemple: async (values) => {
         try {
             const response = await axios.post(`${BASE_URL}/temple`, values)
+            toast.success(response.data.message)
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)
@@ -21,6 +23,7 @@ const HinduService = {
     updateTemple: async (id, values) => {
         try {
             const response = await axios.put(`${BASE_URL}/temple/${id}`, values)
+            toast.success(response.data.message)
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)

@@ -230,6 +230,13 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
             newErrors.contact_number = 'Contact number is required.'
         }
 
+        //contact number validation
+        const phoneRegex = /^[0-9]{10}$/; // Adjust regex as per your requirement
+        if (!phoneRegex.test(formData.contact_number)) {
+            newErrors.contact_number = 'Contact number must be 10 digits.'
+        }
+    
+
 
 
         setErrors(newErrors)

@@ -46,5 +46,5 @@ export const MODULES = [
     { name: "hinduism_festival", permissions: ['view', 'add', 'edit', 'delete'] }, 
     { name: "hinduism_live_darshan", permissions: ['view', 'add', 'edit', 'delete'] }, 
     { name: "hinduism_setting", permissions: ['view', 'add', 'edit', 'delete'] }
-  ]},
+  ]},  
 ]

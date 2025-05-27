@@ -35,7 +35,7 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
 
     return (
         <Card sx={{ p: 4 }}>
-            <Box component="form" onSubmit={handleNextButtonClick} noValidate>
+            <Box component="form" onSubmit={handleNextButtonClick} >
                 <Typography variant="h5" sx={{ mb: 4 }}>
                     {isEditMode ? "Edit Employee Data" : "Add New Employee"}
                 </Typography>
@@ -123,6 +123,7 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
                         <CustomTextField
                             select
                             fullWidth
+                            required
                             label="Country"
                             value={formData.country}
                             onChange={e => { handleChange('country')(e); getStatesbyId(e.target.value); }}
@@ -151,6 +152,7 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
                         <CustomTextField
                             select
                             fullWidth
+                            required
                             label="State"
                             value={formData.state}
                             onChange={e => { handleChange('state')(e); getCityByStateId(e.target.value); }}
@@ -179,6 +181,7 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
                         <CustomTextField
                             select
                             fullWidth
+                            required
                             label="City"
                             value={formData.city}
                             onChange={e => handleChange('city')(e)}
@@ -206,6 +209,7 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
                     <Grid item xs={12} sm={4}>
                         <CustomTextField
                             fullWidth
+                            required
                             label="Pin Code"
                             name="pinCode"
                             type="number"
@@ -220,6 +224,7 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
                     <Grid item xs={12} sm={4}>
                         <CustomTextField
                             fullWidth
+                            required
                             label="Date of Birth"
                             name="dob"
                             type="date"
@@ -233,6 +238,7 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
                     <Grid item xs={12} sm={4}>
                         <CustomTextField
                             select
+                            required
                             fullWidth
                             label="Gender"
                             value={formData.gender}
@@ -261,6 +267,7 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
                     <Grid item xs={12} sm={4}>
                         <CustomTextField
                             select
+                            required
                             fullWidth
                             label="Marital Status"
                             value={formData.maritalStatus}
@@ -290,6 +297,7 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
                     <Grid item xs={12} sm={4}>
                         <CustomTextField
                             select
+                            required
                             fullWidth
                             label="Branch"
                             value={formData.branch}
@@ -318,6 +326,7 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
                     <Grid item xs={12} sm={4}>
                         <CustomTextField
                             select
+                            required
                             fullWidth
                             label="Designation"
                             value={formData.designation}
@@ -346,6 +355,7 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
                     <Grid item xs={12} sm={4}>
                         <CustomTextField
                             select
+                            required
                             fullWidth
                             label="Department"
                             value={formData.department}
@@ -374,6 +384,7 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
                     <Grid item xs={12} sm={4}>
                         <CustomTextField
                             select
+                            required
                             fullWidth
                             label="Role"
                             value={formData.role}
@@ -402,6 +413,7 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
                     <Grid item xs={12} sm={4}>
                         <CustomTextField
                             fullWidth
+                            required
                             label="Date of Joining"
                             name="joiningDate"
                             type="date"
