@@ -44,6 +44,7 @@ import blogService from '@/services/blog/blogservice'
 
 // Toast
 import { toast } from 'react-toastify'
+import { useAuth } from '@/contexts/AuthContext';
 
 // Column Definitions
 const columnHelper = createColumnHelper()
@@ -85,6 +86,8 @@ const BlogApprove = () => {
     const [globalFilter, setGlobalFilter] = useState('')
     const [data, setData] = useState([])
     const [originalData, setOriginalData] = useState([])
+
+    const { hasPermission } = useAuth()
 
     const blogList = async () => {
         try {
@@ -182,9 +185,9 @@ const BlogApprove = () => {
             cell: ({ row }) => (
                 <div className='flex items-center'>
 
-                    <Button size='small' onClick={() => handleEdit(row.original._id)}>
+                    {hasPermission("blog_all_approve:edit") && <Button size='small' onClick={() => handleEdit(row.original._id)}>
                         <i className='tabler-edit' />
-                    </Button>
+                    </Button>}
 
                 </div>
             )
@@ -219,9 +222,9 @@ const BlogApprove = () => {
                             placeholder='Search blogs...'
                             size='small'
                         />
-                        <Button variant='contained' sx={{ color: 'white' }}>
+                        {hasPermission("blog_all_approve:search") && <Button variant='contained' sx={{ color: 'white' }}>
                             Search
-                        </Button>
+                        </Button>}
                     </Box>
                 }
             />

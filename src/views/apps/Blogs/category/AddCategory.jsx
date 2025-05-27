@@ -237,9 +237,9 @@ export default function BlogCategoryPage() {
                   </Typography>
                 </TableCell>
                 <TableCell>
-                  <Button size='small' onClick={() => handleUpdate(category)}>
+                  {hasPermission("blog_master:edit") && <Button size='small' onClick={() => handleUpdate(category)}>
                     <i className='tabler-edit' />
-                  </Button>
+                  </Button>}
                   <Button size='small' color='error' onClick={() => handleDelete(category._id)}>
                     <i className='tabler-trash' />
                   </Button>

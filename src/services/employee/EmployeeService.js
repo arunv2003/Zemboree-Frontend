@@ -50,7 +50,23 @@ const EmployeeService = {
       console.error('Error fetching data:', error)
       throw error
     }
-  }
+  },
+  // Swati sinha work here 
+  getEmployeeDetailsByMobile: async (phone) => {
+    try {
+      const response = await axios.get(`${BASE_URL}/employee/employee`, {
+        params: { phone }, // sends ?phone=1234567890
+        headers: {
+          Authorization: `Bearer YOUR_JWT_TOKEN_HERE`, // replace or inject token dynamically
+        },
+      });
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching employee by mobile:', error);
+      throw error;
+    }
+  },
+
 }
 
 export default EmployeeService

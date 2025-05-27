@@ -37,14 +37,22 @@ export const MODULES = [
     ]
   },
   { name: 'location_master', permissions: ['view', 'add', 'edit', 'delete'] },
-  { name: 'blog', submodules: [{ name: 'master', permissions: ['view', 'add', 'edit', 'delete'] }, { name: 'all_blogs', permissions: ['view', 'add', 'edit', 'delete', 'global_view'] }] },
+  {
+    name: 'blog', submodules: [
+      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'all_blogs', permissions: ['view', 'add', 'edit', 'delete', 'global_view'] },
+      { name: "approve", permissions: ['view', 'add', 'edit', 'delete'] }
+    ]
+  },
 
   // spritual mmodule
-  { name: 'hinduism', submodules: [
-    { name: "manage_temple", permissions: ['view', 'add', 'edit', 'delete'] }, 
-    { name: "manage_content", permissions: ['view', 'add', 'edit', 'delete'] }, 
-    { name: "hinduism_festival", permissions: ['view', 'add', 'edit', 'delete'] }, 
-    { name: "hinduism_live_darshan", permissions: ['view', 'add', 'edit', 'delete'] }, 
-    { name: "hinduism_setting", permissions: ['view', 'add', 'edit', 'delete'] }
-  ]},  
+  {
+    name: 'hinduism', submodules: [
+      { name: "manage_temple", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "manage_content", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "hinduism_festival", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "hinduism_live_darshan", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "hinduism_setting", permissions: ['view', 'add', 'edit', 'delete'] }
+    ]
+  },
 ]
