@@ -46,11 +46,11 @@ const FakeCaret = () => {
   )
 }
 
-const MobileOtp = ({ Number, onSuccess, MobileOtp }) => {
+const MobileOtp = ({ Number, onSuccess, MobileOtp, handleMobileOpenOtpModal }) => {
 
   const mobileString = Number.toString();
   const masked = '*'.repeat(mobileString.length - 4) + mobileString.slice(-4);
- 
+
   // States
   const [otp, setOtp] = useState(null)
   const HandleVerifyOtp = async () => {
@@ -62,6 +62,10 @@ const MobileOtp = ({ Number, onSuccess, MobileOtp }) => {
     toast.success(result.message)
   }
 
+  const handleResendMobileOtp = async (e) => {
+    e.preventDefault()
+    handleMobileOpenOtpModal()
+  }
   // Hooks
   const { lang: locale } = useParams()
 
@@ -77,7 +81,7 @@ const MobileOtp = ({ Number, onSuccess, MobileOtp }) => {
             We sent a verification code to your mobile. Enter the code from the mobile in the field below.
           </Typography>
           <Typography className='font-medium' color='text.primary'>
-           {masked}
+            {masked}
           </Typography>
         </div>
         <form noValidate autoComplete='off' onSubmit={e => e.preventDefault()} className='flex flex-col gap-6'>
@@ -102,7 +106,7 @@ const MobileOtp = ({ Number, onSuccess, MobileOtp }) => {
           </Button>
           <div className='flex justify-center items-center flex-wrap gap-2'>
             <Typography>Didn&#39;t get the code?</Typography>
-            <Typography color='primary.main' component={Link} href='/' onClick={e => e.preventDefault()}>
+            <Typography color='primary.main' component={Link} href='/' onClick={e => handleResendMobileOtp(e)}>
               Resend
             </Typography>
           </div>

@@ -344,7 +344,7 @@ const EditStory = ({ EditSelectedStory, onsuccess, getData }) => {
         <Card className='shadow-none'>
             <CardContent>
                 <Typography variant='h4' sx={{ mb: 4 }}>
-                    Edit Post
+                    Edit Story
                 </Typography>
 
                 <Grid container spacing={6}>
@@ -651,7 +651,7 @@ const EditStory = ({ EditSelectedStory, onsuccess, getData }) => {
                     {/* Submit Button */}
                     <Grid size={{ xs: 12, md: 12 }}>
                         <Button variant='contained' size='large' fullWidth onClick={handleSubmit}>
-                            Update Post
+                            Update Story
                         </Button>
                     </Grid>
                 </Grid>

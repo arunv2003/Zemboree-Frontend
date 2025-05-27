@@ -40,8 +40,7 @@ const columnHelper = createColumnHelper()
 const ColumnVisibility = ({ getInterest = [], onSuccess }) => {
 
   const [data, setData] = useState([])
-  console.log('getInterest', getInterest)
-  const {hasPermission} = useAuth()
+  const { hasPermission } = useAuth()
 
 
   useEffect(() => {

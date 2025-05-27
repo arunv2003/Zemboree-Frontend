@@ -45,12 +45,12 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import TablePagination from '@mui/material/TablePagination'
 import { getLocalizedUrl } from '@/utils/i18n'
 import tableStyles from '@core/styles/table.module.css'
-import EditUser from '@/components/dialogs/posts/EditPostDigog'
+import EditPolls from '@/components/dialogs/posts/EditPolls'
 
 import UserDetails from '@/views/apps/coustomers/userDetails'
 import AddPolls from '@/components/dialogs/posts/CreatePolls'
 import Viewpolls from '@/components/dialogs/posts/ViewPolls'
-import getAllPosts from '@/services/posts/post.service'
+import getAllPolls from '@/services/posts/polls.service'
 
 import dayjs from 'dayjs'
 import { toast } from 'react-toastify'
@@ -84,23 +84,29 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 
 const PollsListTable = () => {
     useEffect(() => {
-        getusers()
+        getPolls()
     }, [])
 
-    const getusers = async () => {
-        const res = await getAllPosts.getAllPostedData()
+
+    const [singlePolls, setSinglePolls] = useState(null)
+    const getPolls = async () => {
+        const res = await getAllPolls.getPolls()
+        console.log(res, 'polls data')
         console.log(res.data)
         setData(res.data)
     }
 
-    const handleView=()=>{
+    const handleView = async (id) => {
+        const result = await getAllPolls.getPollsById(id)
+        setSinglePolls(result.data)
+        console.log(id, 'id')
         setModalviewOpen(true)
     }
 
     const handleDelete = async (id) => {
-        const result = await getAllPosts.deletePost(id)
+        const result = await getAllPolls.deletePolls(id)
         toast.success(result.message)
-        getusers()
+        getPolls()
     }
 
     const handleUpdate = async (id) => {
@@ -126,11 +132,11 @@ const PollsListTable = () => {
 
         return [
 
-            columnHelper.accessor('postId', {
+            columnHelper.accessor('question', {
                 header: 'Question',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original?.postId}
+                        {row.original?.question}
 
                     </Typography>
                 )
@@ -206,7 +212,6 @@ const PollsListTable = () => {
                 header: 'Created By',
                 cell: ({ row }) => <Typography color='text.primary'>
                     {row.original.createdBy.fullName}
-                    {"ssssss"}
                 </Typography>
             }),
 
@@ -350,9 +355,9 @@ const PollsListTable = () => {
                 <table className={tableStyles.table}>
                     <thead>
                         {table.getHeaderGroups().map(headerGroup => (
-                            <tr key={headerGroup.id}>
+                            <tr key={headerGroup._id}>
                                 {headerGroup.headers.map(header => (
-                                    <th key={header.id}>
+                                    <th key={header._id}>
                                         {header.isPlaceholder ? null : (
                                             <div
                                                 className={classnames({
@@ -379,9 +384,9 @@ const PollsListTable = () => {
                     <tbody>
                         {table.getRowModel().rows.length > 0 ? (
                             table.getRowModel().rows.map(row => (
-                                <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                                <tr key={row._id} className={classnames({ selected: row.getIsSelected() })}>
                                     {row.getVisibleCells().map(cell => (
-                                        <td key={cell.id}>
+                                        <td key={cell._id}>
                                             {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                         </td>
                                     ))}
@@ -414,7 +419,7 @@ const PollsListTable = () => {
                     <i className='tabler-x' />
                 </DialogCloseButton>
                 <DialogTitle variant='h4' className='flex gap-2 flex-col text-center '>
-                    <Viewpolls />
+                    <Viewpolls singlePolls={singlePolls} />
                 </DialogTitle>
             </Dialog>
 
@@ -423,7 +428,7 @@ const PollsListTable = () => {
                     <i className='tabler-x' />
                 </DialogCloseButton>
                 <DialogTitle variant='h4' className='flex gap-2 flex-col text-center '>
-                    <AddPolls onsuccess={setModalOpen} getData={getusers} />
+                    <AddPolls onsuccess={setModalOpen} getData={getPolls} />
                 </DialogTitle>
             </Dialog>
 
@@ -433,7 +438,7 @@ const PollsListTable = () => {
                     <i className='tabler-x' />
                 </DialogCloseButton>
                 <DialogTitle variant='h4' className='flex gap-2 flex-col text-center sm:pbs-16 sm:pbe-6 sm:pli-16'>
-                    <EditUser EditSelectedPost={EditSelectedPost} onsuccess={setEditModalOpen} getData={getusers} />
+                    <EditPolls EditSelectedPost={EditSelectedPost} onsuccess={setEditModalOpen} getData={getPolls} />
                 </DialogTitle>
             </Dialog>
         </Card>

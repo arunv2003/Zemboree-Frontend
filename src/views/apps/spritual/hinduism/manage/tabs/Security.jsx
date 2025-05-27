@@ -15,24 +15,26 @@ import {
 import CustomTextField from '@/@core/components/mui/TextField'
 import { useTempleContext } from '@/contexts/TempleFormContext'
 import OtpVerificationModal from './sections/component/OTP'
-import verificationService from '@/services/spritual/verificationService'
-import { set } from 'react-hook-form'
+import EmailOtpService from '@/services/otp/EmailOtp'
+import OtpService from '@/services/otp/SendOtp'
 
 const Security = ({ nextHandle, handleCancel }) => {
   const {
     handleSecurityChange,
     securityFormData,
     securityErrors,
-    validateSecurity,
-    formData,
     mobileVerified, setMobileVerified,
     emailVerified, setEmailVerified,
+    handleSubmit,isEditMode, resetForm  
+  
   } = useTempleContext()
 
   const [passwordVisible, setPasswordVisible] = useState({
     showPassword: false,
     showConfirmPassword: false,
   })
+  console.log("securityFormData", isEditMode);
+  
   const [otpErrorMessage, setOtpErrorMessage] = useState('')
 
 
@@ -43,29 +45,27 @@ const Security = ({ nextHandle, handleCancel }) => {
 
   const handleSendOTP = async (type) => {
     if (type === 'email') {
-      await verificationService.sendEmail({ email: securityFormData.email, name:"Gahram User" })
+      await EmailOtpService.sendOtp({ email: securityFormData.email, name:"Gahram User" })
     } else {
-      await verificationService.sendSMS({ mobile: securityFormData.mobile })
+      await OtpService.sendOtp(securityFormData.phoneNumber)
     }
     setOtpModal({ open: true, type })
   }
 
-  const handleSubmit = (e) => {
+  const handleFinalSubmit = (e) => {
     e.preventDefault()
+    handleSubmit()
     // const validSecurity = validateSecurity()
     // if (!validSecurity) return
     // nextHandle()
   }
 
-  const resetForm = () => {
-    // Reset your form here if needed
-  }
 
   const verifyOTP = async (otp, type) => {
     // Call your verification service here
     console.log(`Verifying OTP for ${type}: ${otp}`)
     if (type === 'email') {
-      const res = await verificationService.verifyEmail({ otp, email: securityFormData.email })
+      const res = await EmailOtpService.verifyOtp({ otp, email: securityFormData.email })
       console.log("email otp verification response", res);
       if (res.statusCode === 200) {
         setEmailVerified(true)
@@ -75,7 +75,7 @@ const Security = ({ nextHandle, handleCancel }) => {
       setOtpErrorMessage(res.message)
       setEmailVerified(res.statusCode === 200)
     } else {
-      const res = await verificationService.verifySMS({ otp, mobile: securityFormData.mobile })
+      const res = await OtpService.verifyOtp( securityFormData.phoneNumber, otp )
       console.log("mobile otp verification response", res);
       if (res.statusCode === 200) {
         setMobileVerified(true)
@@ -89,7 +89,7 @@ const Security = ({ nextHandle, handleCancel }) => {
 
   return (
     <Card sx={{ p: 4 }}>
-      <Box component='form' onSubmit={handleSubmit} noValidate>
+      <Box component='form' onSubmit={handleFinalSubmit} noValidate>
         <Typography variant='h5' sx={{ mb: 4 }}>
           Security Details
         </Typography>
@@ -148,10 +148,10 @@ const Security = ({ nextHandle, handleCancel }) => {
                 label='Registered Mobile'
                 name='mobile'
                 placeholder='Enter mobile number'
-                value={securityFormData.mobile}
-                onChange={handleSecurityChange('mobile')}
-                error={!!securityErrors.mobile}
-                helperText={securityErrors.mobile}
+                value={securityFormData.phoneNumber}
+                onChange={handleSecurityChange('phoneNumber')}
+                error={!!securityErrors.phoneNumber}
+                helperText={securityErrors.phoneNumber}
                 disabled={mobileVerified}
                 type='number'
               />
@@ -270,12 +270,12 @@ const Security = ({ nextHandle, handleCancel }) => {
 
           {/* Status */}
           <Grid item xs={12} sm={6} md={4}>
-            <CustomTextField select fullWidth label='Status' defaultValue='pending'>
-              <MenuItem value='pending'>Pending</MenuItem>
-              <MenuItem value='active' disabled>
+            <CustomTextField select fullWidth label='Status' defaultValue={securityFormData.status}>
+              <MenuItem value='PENDING'>Pending</MenuItem>
+              <MenuItem value='ACTIVE' disabled={!isEditMode}>
                 Active
               </MenuItem>
-              <MenuItem value='inactive' disabled>
+              <MenuItem value='INACTIVE' disabled={!isEditMode}>
                 Inactive
               </MenuItem>
             </CustomTextField>
@@ -293,7 +293,7 @@ const Security = ({ nextHandle, handleCancel }) => {
           onResend={() => handleSendOTP(otpModal.type)}
           type={otpModal.type}
           maskedValue={
-            otpModal.type === 'email' ? securityFormData.email : securityFormData.mobile
+            otpModal.type === 'email' ? securityFormData.email : securityFormData.phoneNumber
           }
           errorMessage={otpErrorMessage}
         />
@@ -311,10 +311,14 @@ const Security = ({ nextHandle, handleCancel }) => {
             Cancel
           </Button>
           <Button type='submit' variant='contained' color='primary'>
-            Next
+            Submit
           </Button>
         </Box>
       </Box>
+      {/* add a submit button */}
+      {/* <Button onClick={handleSubmit} variant='contained' color='primary'>
+        Submit
+      </Button> */}
     </Card>
   )
 }

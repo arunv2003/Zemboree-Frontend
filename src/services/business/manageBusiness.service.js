@@ -75,6 +75,23 @@ const manageBusinessService = {
         }
     },
 
+    checkUrlAvailability: async url => {
+        const token = sessionStorage.getItem('user_token')
+
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+                // 'Content-Type': 'application/json'
+            }
+
+            const response = await axios.post(`${BASE_URL}/admin-business/check-url/`, { url }, { headers })
+            return response.data
+        } catch (error) {
+            console.error('Error checking url:', error)
+            throw error
+        }
+    },
+
 }
 
 export default manageBusinessService

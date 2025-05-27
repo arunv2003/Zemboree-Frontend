@@ -85,7 +85,7 @@ const ProductListTable = () => {
   useEffect(() => {
     getusers()
   }, [])
-  const {hasPermission} = useAuth();
+  const { hasPermission } = useAuth();
 
   const getusers = async () => {
     const res = await getAllusers.allusers()
@@ -134,12 +134,12 @@ const ProductListTable = () => {
         )
       },
 
-    
+
       columnHelper.accessor('userId', {
         header: 'Id',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
-           {row.original?.userId}
+            {row.original?.userId}
           </Typography>
         )
       }),
@@ -220,7 +220,7 @@ const ProductListTable = () => {
               </Tooltip>
 
             </IconButton>
-             {hasPermission("user_all_users:edit") &&<IconButton
+            {hasPermission("user_all_users:edit") && <IconButton
               onClick={() => {
                 setEditModalMode('edit')
                 setEditSelectedUser(row.original)
@@ -232,7 +232,7 @@ const ProductListTable = () => {
               </Tooltip>
 
             </IconButton>}
-            {hasPermission("user_all_users:delete") &&<IconButton onClick={() => handleDelete(row.original._id)}>
+            {hasPermission("user_all_users:delete") && <IconButton onClick={() => handleDelete(row.original._id)}>
               <Tooltip title="Delete" placement="top-end">
                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
               </Tooltip>
@@ -372,16 +372,17 @@ const ProductListTable = () => {
           </tbody>
         </table>
 
-        <TablePagination
-          component={() => <TablePaginationComponent table={table} />}
-          count={table.getFilteredRowModel().rows.length}
-          rowsPerPage={table.getState().pagination.pageSize}
-          page={table.getState().pagination.pageIndex}
-          onPageChange={(_, page) => {
-            table.setPageIndex(page)
-          }}
-        />
+
       </div>
+      <TablePagination
+        component={() => <TablePaginationComponent table={table} />}
+        count={table.getFilteredRowModel().rows.length}
+        rowsPerPage={table.getState().pagination.pageSize}
+        page={table.getState().pagination.pageIndex}
+        onPageChange={(_, page) => {
+          table.setPageIndex(page)
+        }}
+      />
 
       <Dialog fullWidth open={modalOpen} maxWidth='lg' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
         <DialogCloseButton onClick={() => setModalOpen(false)} disableRipple>

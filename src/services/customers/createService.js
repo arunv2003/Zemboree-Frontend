@@ -41,6 +41,21 @@ const userRegister = {
       throw error;
     }
   },
+  getuserByNumber:async (phone) => {
+    const token = sessionStorage.getItem("user_token");
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "multipart/form-data",
+      };
+      const response = await axios.get(`${BASE_URL}/create-new-user/get-user-number`,phone, { headers })
+      return response.data
+    } catch (error) {
+      console.error("API Error:", error.response?.data || error.message);
+      throw error
+    }
+
+  },
 
   deleteuser: async (id) => {
     const token = sessionStorage.getItem("user_token");

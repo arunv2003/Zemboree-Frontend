@@ -9,11 +9,8 @@ import {
   TextField,
   MenuItem,
   Autocomplete,
-  Avatar,
   Button,
-  List,
-  ListItem,
-  IconButton,
+
   Box,
   Grid2
 } from '@mui/material'
@@ -42,6 +39,7 @@ import ImageFile from "./image"
 import '@/libs/styles/tiptapEditor.css'
 import { toast } from 'react-toastify'
 import blogCategoryService from '@/services/blog/blogCategoryservice'
+import { useRouter } from 'next/navigation'
 
 const EditorToolbar = ({ editor }) => {
   if (!editor) return null
@@ -76,6 +74,8 @@ const EditorToolbar = ({ editor }) => {
 
 const AddBlog = () => {
 
+  const router = useRouter()
+
   useEffect(() => {
     handleBlogTagGet()
     handleBlogCategoryGet()
@@ -98,6 +98,8 @@ const AddBlog = () => {
   const [blogTagList, setBlogTagList] = useState([]);
   const [blogCategoryList, setBlogCategoryTagList] = useState([]);
 
+
+  //Work here
   const {
     control,
     handleSubmit,
@@ -110,7 +112,9 @@ const AddBlog = () => {
       metaTitle: '',
       metaDescription: '',
       Tags: [],
-      category: ''
+      category: '',
+      status: 'PENDING',
+
     }
   })
 
@@ -132,14 +136,16 @@ const AddBlog = () => {
       })
     }
   }, [editor])
+  const handleSend = () => {
+    router.push(`/en/apps/blogs/blog-list`)
+  }
 
-  console.log(files, "file file")
+
 
   const onSubmit = async data => {
     try {
 
-      console.log(data, "data data")
-      console.log(files, "file file")
+
 
       const formData = new FormData()
       formData.append('blogTitle', data.title)
@@ -149,7 +155,6 @@ const AddBlog = () => {
       formData.append('description', editorContent)
 
       formData.append('category', data.category || '')
-
       formData.append('tags', JSON.stringify(data.Tags))
       formData.append('blogKeywords', JSON.stringify(productKeywords))
       formData.append('seoKeywords', JSON.stringify(seoKeywords))
@@ -158,17 +163,21 @@ const AddBlog = () => {
 
 
       if (files.length) {
-        formData.append('image', files[0]) // just the first file
+        // console.log(files[0]?.url, 'ffffffffffffffffffffff')
+        formData.append('image', files[0]?.url)
       }
-      console.log(files, "files")
+
+
+
       const response = await blogService.addBlog(formData)
-      toast.success(response?.data)
+      handleSend()
+      toast.success(response.message)
       reset()
       setFiles([])
       setProductKeywords([])
       setSeoKeywords([])
     } catch (error) {
-      // console.error('Error submitting form:', error)
+
       toast.error(error.message)
     }
   }
@@ -191,8 +200,8 @@ const AddBlog = () => {
 
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className='flex gap-4'>
-      <Card className='w-[86%]'>
+    <form onSubmit={handleSubmit(onSubmit)} className='flex gap-4 flex-wrap'>
+      <Card className='w-full sm:w-[48%]'>
         <CardHeader title='Add Blog' />
         <CardContent>
           <Grid container spacing={6}>
@@ -216,7 +225,7 @@ const AddBlog = () => {
 
 
             <Controller
-              name='category' // ✅ lowercase
+              name='category'
               control={control}
               rules={{ required: 'Category is required' }}
               render={({ field }) => (
@@ -265,7 +274,7 @@ const AddBlog = () => {
                   >
                     <MenuItem value='' disabled>Select Tag</MenuItem>
                     {blogTagList && blogTagList.map((item) => (
-                      <MenuItem  key={item._id} value={item._id}>{item.name}</MenuItem>
+                      <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
                     ))}
 
 
@@ -359,18 +368,15 @@ const AddBlog = () => {
                 render={({ field }) => (
                   <TextField
                     {...field}
-                    select
+                    // select
+                    disabled
                     fullWidth
                     label='Status'
                     size='small'
-                    value={field.value || ''}
-                    onChange={field.onChange}
-                    error={!!errors.status}
-                    helperText={errors.status?.message}
+                    value={field.value}
+
                   >
-                    <MenuItem value='' disabled>Select Status</MenuItem>
-                    <MenuItem value='ACTIVE'>Active</MenuItem>
-                    <MenuItem value='INACTIVE'>Inactive</MenuItem>
+
                   </TextField>
                 )}
               />
@@ -379,7 +385,7 @@ const AddBlog = () => {
 
             {/* Submit Buttons */}
             <Grid2 size={{ xs: 12, ml: 6, mt: 6 }}>
-              <Box display="flex" gap={2} mb={3} mt={12} ml={180}>
+              <Box className='flex gap-5 justify-end' >
                 <Button type="submit" variant="contained" sx={{ color: 'white' }}>
                   Save
                 </Button>
@@ -393,7 +399,7 @@ const AddBlog = () => {
       </Card>
 
       {/* SEO Panel */}
-      <Card className='w-[44%]'>
+      <Card className='w-full sm:w-[48%]'>
         <CardHeader title='SEO Setting' />
         <CardContent>
           <Grid container spacing={6}>
@@ -415,7 +421,7 @@ const AddBlog = () => {
               />
             </Grid>
 
-            <Grid2 size={{ xs: 12, ml: 6, mt: 6 }} width={500}>
+            <Grid2 size={{ xs: 12, ml: 6, mt: 6 }} >
               <Autocomplete
                 multiple
                 freeSolo
@@ -447,7 +453,7 @@ const AddBlog = () => {
 
 
             {/* Grid2 xs={6} ml={6} mt={6} */}
-            <Grid2 size={{ xs: 12, ml: 6, mt: 6 }} width={500}>
+            <Grid2 size={{ xs: 12, ml: 6, mt: 6 }} >
               <Controller
                 name='metaDescription'
                 control={control}

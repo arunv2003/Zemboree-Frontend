@@ -25,65 +25,27 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Styles
 import '@/libs/styles/tiptapEditor.css'
-import { getLocalizedUrl } from '@/utils/i18n'
 
 // Services
 import categoryService from '@/services/category/category.service'
+import Image from '@/services/imageService'
+
 import { toast } from 'react-toastify'
 import { useParams, useRouter } from 'next/navigation'
-
-const EditorToolbar = ({ editor }) => {
-  if (!editor) return null
-
-  return (
-    <div className='flex flex-wrap gap-x-3 gap-y-1 pbs-6 pbe-4 pli-6'>
-      {[
-        { icon: 'bold', command: () => editor.chain().focus().toggleBold().run() },
-        { icon: 'underline', command: () => editor.chain().focus().toggleUnderline().run() },
-        { icon: 'italic', command: () => editor.chain().focus().toggleItalic().run() },
-        { icon: 'strikethrough', command: () => editor.chain().focus().toggleStrike().run() }
-      ].map(({ icon, command }) => (
-        <CustomIconButton
-          key={icon}
-          {...(editor.isActive(icon) && { color: 'primary' })}
-          variant='tonal'
-          size='small'
-          onClick={command}
-        >
-          <i className={classnames(`tabler-${icon}`, { 'text-textSecondary': !editor.isActive(icon) })} />
-        </CustomIconButton>
-      ))}
-      {['left', 'center', 'right', 'justify'].map(align => (
-        <CustomIconButton
-          key={align}
-          {...(editor.isActive({ textAlign: align }) && { color: 'primary' })}
-          variant='tonal'
-          size='small'
-          onClick={() => editor.chain().focus().setTextAlign(align).run()}
-        >
-          <i
-            className={classnames(`tabler-align-${align === 'justify' ? 'justified' : align}`, {
-              'text-textSecondary': !editor.isActive({ textAlign: align })
-            })}
-          />
-        </CustomIconButton>
-      ))}
-    </div>
-  )
-}
 
 const CategoryInformation = () => {
   const router = useRouter()
   const { id } = useParams()
 
+  const [imageLoader, setImageLoader] = useState(false)
   const [formData, setFormData] = useState({
     name: '',
     description: '',
     status: 'INACTIVE',
-    iconImage: null,
-    thumbImage: null,
-    bannerImageWeb: null,
-    bannerImageApp: null
+    iconImage: '',
+    thumbImage: '',
+    bannerImageWeb: '',
+    bannerImageApp: ''
   })
 
   const editor = useEditor({
@@ -124,26 +86,54 @@ const CategoryInformation = () => {
   }, [id, editor])
 
   const handleChange = e => {
-    const { name, value, files } = e.target
-    if (files) {
-      setFormData(prev => ({ ...prev, [name]: files[0] }))
-    } else {
-      setFormData(prev => ({ ...prev, [name]: value }))
+    const { name, value } = e.target
+    setFormData(prev => ({ ...prev, [name]: value }))
+  }
+
+  const handleFileUpload = async (e) => {
+    const { name, files } = e.target
+
+    if (!files?.[0]) return
+
+    try {
+      setImageLoader(true)
+      const file = files[0]
+
+      const data = new FormData()
+      data.append('image', file)
+
+      const response = await Image.uploadImage(data)
+
+      if (response?.data?.url) {
+        setFormData(prev => ({
+          ...prev,
+          [name]: response.data.url
+        }))
+      } else {
+        throw new Error('Image URL not received')
+      }
+    } catch (error) {
+      console.error('Upload failed:', error)
+      toast.error('Error uploading image')
+    } finally {
+      setImageLoader(false)
     }
   }
 
   const handleSubmit = async () => {
     try {
-      const userData = new FormData()
-      userData.append('name', formData.name)
-      userData.append('description', editor?.getHTML() || '')
-      userData.append('status', formData.status)
-      if (formData.iconImage) userData.append('iconImage', formData.iconImage)
-      if (formData.thumbImage) userData.append('thumbImage', formData.thumbImage)
-      if (formData.bannerImageWeb) userData.append('bannerImageWeb', formData.bannerImageWeb)
-      if (formData.bannerImageApp) userData.append('bannerImageApp', formData.bannerImageApp)
+      const payload = {
+        name: formData.name,
+        description: editor?.getHTML() || '',
+        status: formData.status,
+        iconImage: formData.iconImage,           // image URL
+        thumbImage: formData.thumbImage,         // image URL
+        bannerImageWeb: formData.bannerImageWeb, // image URL
+        bannerImageApp: formData.bannerImageApp  // image URL
+      }
 
-      await categoryService.updateCategory(id, userData)
+      await categoryService.updateCategory(id, payload)
+
       toast.success('Category Updated Successfully')
       router.push('/en/apps/listing/masters/view-category')
     } catch (err) {
@@ -151,6 +141,7 @@ const CategoryInformation = () => {
       toast.error('Something Went Wrong')
     }
   }
+
 
   return (
     <Card>
@@ -198,7 +189,7 @@ const CategoryInformation = () => {
               type='file'
               name='iconImage'
               label='Icon Image'
-              onChange={handleChange}
+              onChange={handleFileUpload}
               InputLabelProps={{ shrink: true }}
               inputProps={{ accept: 'image/*' }}
             />
@@ -209,7 +200,7 @@ const CategoryInformation = () => {
               type='file'
               name='thumbImage'
               label='Thumbnail Image'
-              onChange={handleChange}
+              onChange={handleFileUpload}
               InputLabelProps={{ shrink: true }}
               inputProps={{ accept: 'image/*' }}
             />
@@ -220,7 +211,7 @@ const CategoryInformation = () => {
               type='file'
               name='bannerImageWeb'
               label='Banner Image Web'
-              onChange={handleChange}
+              onChange={handleFileUpload}
               InputLabelProps={{ shrink: true }}
               inputProps={{ accept: 'image/*' }}
             />
@@ -233,7 +224,7 @@ const CategoryInformation = () => {
               type='file'
               name='bannerImageApp'
               label='Banner Image Application'
-              onChange={handleChange}
+              onChange={handleFileUpload}
               InputLabelProps={{ shrink: true }}
               inputProps={{ accept: 'image/*' }}
             />

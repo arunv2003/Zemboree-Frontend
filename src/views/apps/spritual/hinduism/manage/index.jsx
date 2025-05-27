@@ -39,6 +39,10 @@ import EmployeeService from '@/services/employee/EmployeeService'
 import EmployeeDataModal from '@/components/dialogs/employee-data'
 import { useEmployeeFormContext } from '@/contexts/EmployeeFormContext'
 import { useTempleContext } from '@/contexts/TempleFormContext'
+import HinduService from '@/services/spritual/hinduService'
+import { useRouter } from 'next/navigation'
+import TempleDataModal from '@/components/dialogs/temple-data'
+import { useAuth } from '@/contexts/AuthContext'
 
 // Vars
 const colors = {
@@ -80,20 +84,24 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 // Column Definitions
 const columnHelper = createColumnHelper()
 
-const HinduismManage = ({handleAddEmployee}) => {
+const HinduismManage = ({ handleAddEmployee }) => {
   // States
   const [loading, setLoading] = useState(true)
   const [open, setOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
   const [editValue, setEditValue] = useState({})
   const [data, setData] = useState(null)
-  const {handleLoadData , deleteEmployee, resetForm} = useTempleContext()
+  const { handleLoadData, deleteEmployee, resetForm } = useTempleContext()
+  const router = useRouter();
+  const { hasPermission } = useAuth()
 
 
   const fetchData = async () => {
     try {
       setLoading(true)
-      const response = await EmployeeService.getAll()
+      const response = await HinduService.getAllTemple()
+      console.log('temple data' + response.data);
+
       console.log(response)
       setData(response.data)
     } catch (error) {
@@ -106,7 +114,7 @@ const HinduismManage = ({handleAddEmployee}) => {
   useEffect(() => {
     fetchData()
   }, [])
-  
+
 
   const [globalFilter, setGlobalFilter] = useState('')
 
@@ -114,32 +122,40 @@ const HinduismManage = ({handleAddEmployee}) => {
     () => [
       columnHelper.accessor('employee_id', {
         header: 'Temple ID',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.employee_id}</Typography>
+        cell: ({ row }) => <Typography color='text.primary'>{row.original._id}</Typography>
       }),
       columnHelper.accessor('name', {
         header: 'Temple Name',
         cell: ({ row }) => <Typography color='text.primary'>{row.original.name}</Typography>
       }),
 
-      columnHelper.accessor('email', {
+      columnHelper.accessor('state', {
         header: 'State',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.email}</Typography>
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.location.state.name.toString()}</Typography>
       }),
       columnHelper.accessor('city', {
         header: 'City',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.email}</Typography>
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.location.city.name.toString()}</Typography>
       }),
       columnHelper.accessor('createdAt', {
         header: 'Added Date',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.email}</Typography>
+        cell: ({ row }) => (
+          <Typography color='text.primary'>
+            {row.original.createdAt ? new Date(row.original.createdAt).toLocaleDateString() : ''}
+          </Typography>
+        )
       }),
       columnHelper.accessor('updatedAt', {
         header: 'Updated Date',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.email}</Typography>
+        cell: ({ row }) => (
+          <Typography color='text.primary'>
+            {row.original.updatedAt ? new Date(row.original.updatedAt).toLocaleDateString() : ''}
+          </Typography>
+        )
       }),
       columnHelper.accessor('updatedBy', {
         header: 'Updated By',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.email}</Typography>
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.updatedBy}</Typography>
       }),
       columnHelper.accessor('action', {
         header: 'Actions',
@@ -152,18 +168,19 @@ const HinduismManage = ({handleAddEmployee}) => {
               }}
               className='text-blue-600 tabler-eye text-xl cursor-pointer'
             ></button>
-            <button
+            {hasPermission('hinduism_manage_temple:edit') && <button
               onClick={() => {
                 resetForm()
-                handleLoadData(row.original)
-                handleAddEmployee()
+                // handleLoadData(row.original)
+                router.push(`/en/apps/spritual/hinduism/manage/${row.original._id}`)
+                // handleAddEmployee()
               }}
               className='text-blue-600  tabler-edit text-xl cursor-pointer'
-            ></button>
-            <button
-              onClick={() => {deleteEmployee(row.original._id); fetchData()}}
+            ></button>}
+            {hasPermission('hinduism_manage_temple:delete') && <button
+              onClick={() => { deleteEmployee(row.original._id); fetchData() }}
               className='text-red-500 tabler-trash text-xl cursor-pointer'
-            ></button>
+            ></button>}
           </div>
         ),
         enableSorting: false
@@ -237,9 +254,9 @@ const HinduismManage = ({handleAddEmployee}) => {
                   placeholder='Search Temple...'
                   className='max-sm:is-full'
                 />
-                <Button variant='contained' onClick={handleAddEmployee}>
+                {hasPermission('hinduism_manage_temple:add') && <Button variant='contained' onClick={handleAddEmployee}>
                   Add Temple
-                </Button>
+                </Button>}
               </div>
             </CardContent>
             <div className='overflow-x-auto'>
@@ -304,7 +321,7 @@ const HinduismManage = ({handleAddEmployee}) => {
             />
           </Card>
         )}
-        <EmployeeDataModal data={editValue} open={open} setOpen={setOpen} />
+        <TempleDataModal templeDetails={editValue} open={open} setOpen={setOpen} />
       </Grid>
     </Grid>
   )

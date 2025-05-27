@@ -22,6 +22,14 @@ import DonationList from './tabs/DonationList'
 import Security from './tabs/Security'
 // import BasicEmployeeForm from './BasicEmployeeForm'
 
+// MUI Icons
+import InfoIcon from '@mui/icons-material/Info'
+import AccessTimeIcon from '@mui/icons-material/AccessTime'
+import ShareIcon from '@mui/icons-material/Share'
+import PhotoLibraryIcon from '@mui/icons-material/PhotoLibrary'
+import VolunteerActivismIcon from '@mui/icons-material/VolunteerActivism'
+import SecurityIcon from '@mui/icons-material/Security'
+
 const AddTemple = ({ handleAddView }) => {
     // States
     const [value, setValue] = useState('1')
@@ -45,39 +53,39 @@ const AddTemple = ({ handleAddView }) => {
     const isBelowLg = useMediaQuery(theme.breakpoints.down('lg'))
 
     return (
-            <TabContext value={value}>
-                <TabList
-                    variant='scrollable'
-                    scrollButtons='auto'
-                    onChange={handleChange}
-                    aria-label='customized tabs example'
-                >
-                    <Tab value='1' label='Overview' sx={tabSx} />
-                    <Tab value='2' label='Timings' sx={tabSx} />
-                    <Tab value='3' label='Social Media' sx={tabSx} />
-                    <Tab value='4' label='Gallery' sx={tabSx} />
-                    <Tab value='5' label='Donation' sx={tabSx} />
-                    <Tab value='6' label='Security' sx={tabSx} />
-                </TabList>
-                <TabPanel value='1' sx={{ width: '100%' }}>
-                    <Overview handleCancel={handleAddView} nextHandle={() => setValue('2')} />
-                </TabPanel>
-                <TabPanel value='2' sx={{ width: '100%' }}>
-                    <Timing handleCancel={handleAddView} nextHandle={() => setValue('3')} />
-                </TabPanel>
-                <TabPanel value='3' sx={{ width: '100%' }}>
-                    <SocialMedia handleCancel={handleAddView} nextHandle={() => setValue('4')} />
-                </TabPanel>
-                <TabPanel value='4' sx={{ width: '100%' }}>
-                    <Gallery handleCancel={handleAddView} nextHandle={() => setValue('5')} />
-                </TabPanel>
-                <TabPanel value='5' sx={{ width: '100%' }}>
-                    <DonationList handleCancel={handleAddView} nextHandle={() => setValue('6')} />
-                </TabPanel>
-                <TabPanel value='6' sx={{ width: '100%' }}>
-                    <Security handleCancel={handleAddView} nextHandle={() => setValue('7')} />
-                </TabPanel>
-            </TabContext>
+        <TabContext value={value}>
+            <TabList
+                variant='scrollable'
+                scrollButtons='auto'
+                onChange={handleChange}
+                aria-label='customized tabs example'
+            >
+                <Tab icon={<InfoIcon />} label='Overview' value='1' sx={tabSx} iconPosition='start' />
+                <Tab icon={<AccessTimeIcon />} label='Timings' value='2' sx={tabSx} iconPosition='start'/>
+                <Tab icon={<ShareIcon />} label='Social Media' value='3' sx={tabSx} iconPosition='start'/>
+                <Tab icon={<PhotoLibraryIcon />} label='Gallery' value='4' sx={tabSx} iconPosition='start' />
+                <Tab icon={<VolunteerActivismIcon />} label='Donation' value='5' sx={tabSx} iconPosition='start' />
+                <Tab icon={<SecurityIcon />} label='Security' value='6' sx={tabSx} iconPosition='start' />
+            </TabList>
+            <TabPanel value='1' sx={{ width: '100%' }}>
+                <Overview handleCancel={handleAddView} nextHandle={() => setValue('2')} />
+            </TabPanel>
+            <TabPanel value='2' sx={{ width: '100%' }}>
+                <Timing handleCancel={handleAddView} nextHandle={() => setValue('3')} />
+            </TabPanel>
+            <TabPanel value='3' sx={{ width: '100%' }}>
+                <SocialMedia handleCancel={handleAddView} nextHandle={() => setValue('4')} />
+            </TabPanel>
+            <TabPanel value='4' sx={{ width: '100%' }}>
+                <Gallery handleCancel={handleAddView} nextHandle={() => setValue('5')} />
+            </TabPanel>
+            <TabPanel value='5' sx={{ width: '100%' }}>
+                <DonationList handleCancel={handleAddView} nextHandle={() => setValue('6')} />
+            </TabPanel>
+            <TabPanel value='6' sx={{ width: '100%' }}>
+                <Security handleCancel={handleAddView} nextHandle={() => setValue('7')} />
+            </TabPanel>
+        </TabContext>
 
     )
 }

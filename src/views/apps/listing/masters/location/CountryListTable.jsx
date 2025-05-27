@@ -118,17 +118,23 @@ const CountryListTable = () => {
     () => [
       columnHelper.accessor('image', {
         header: 'Image',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            <img
-              src={`${process.env.NEXT_PUBLIC_URL}/${row.original.image.replace(/\\/g, '/')}`}
-              width={38}
-              height={38}
-              className='rounded bg-actionHover'
-            />
-          </div>
-        )
+        cell: ({ row }) => {
+          const imageUrl = row.original.image
+
+          return (
+            <div className='flex items-center gap-4'>
+              <img
+                src={imageUrl}
+                width={38}
+                height={38}
+                className='rounded bg-actionHover'
+                alt='State Image'
+              />
+            </div>
+          )
+        }
       }),
+
       columnHelper.accessor('countryCode', {
         header: 'Country Code',
         cell: ({ row }) => (

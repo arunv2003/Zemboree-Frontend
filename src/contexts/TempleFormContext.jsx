@@ -3,6 +3,9 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import countryService from '@/services/location/country.services';
 import stateService from '@/services/location/state.services';
 import CityService from '@/services/location/city.service';
+import HinduService from '@/services/spritual/hinduService';
+import { get, set } from 'react-hook-form';
+import { useRouter } from 'next/navigation';
 
 
 // --- Initial State Definitions ---
@@ -10,7 +13,10 @@ const initialFormData = {
     temple_name: '',
     main_image: '',
     about_us: '',
-    about_temple: [],
+    about_temple: [{
+        title: '',
+        content: ''
+    }],
     area: '',
     city: '',
     state: '',
@@ -41,7 +47,7 @@ const inittimingFormData = {
 }
 
 const initGoogleMapData = {
-    lattitute: '',
+    latitude: '',
     longitude: ''
 }
 
@@ -50,12 +56,14 @@ const initDonationData = {
     description: '',
     button_text: '',
     button_link: '',
+    imageId: ''
 }
 
 const initSecurityData = {
     email: '',
     password: '',
     phoneNumber: '',
+    status: "PENDING"
 }
 
 
@@ -73,8 +81,12 @@ const TempleFormContext = createContext();
 
 // --- Create Provider Component ---
 export const TempleFormProvider = ({ children, onSuccess }) => {
+    const router = useRouter()
     const [formData, setFormData] = useState(initialFormData)
     const [errors, setErrors] = useState(getInitialErrors(initialFormData))
+
+    const [isEditMode, setIsEditMode] = useState(false);
+    const [editTempleId, seteditTempleId] = useState('')
 
     const [socialMediaData, setSocialMediaData] = useState(initSocialMediaData)
     const [socialMediaErrors, setSocialMediaErrors] = useState(getInitialErrors(initSocialMediaData))
@@ -113,7 +125,6 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
 
 
 
-
     useEffect(() => {
         getCountry()
         // getRoles()
@@ -127,12 +138,7 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
         setCountryList(result.data)
     }
 
-    // const getRoles = async () => {
-    //     const result = await roleService.getRoles()
-    //     console.log('Roles:', result.data);
 
-    //     setRoleList(result.data)
-    // }
 
     const getStatesbyId = async (CountryId) => {
         const result = await stateService.getStateById(CountryId)
@@ -224,6 +230,13 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
             newErrors.contact_number = 'Contact number is required.'
         }
 
+        //contact number validation
+        const phoneRegex = /^[0-9]{10}$/; // Adjust regex as per your requirement
+        if (!phoneRegex.test(formData.contact_number)) {
+            newErrors.contact_number = 'Contact number must be 10 digits.'
+        }
+    
+
 
 
         setErrors(newErrors)
@@ -290,19 +303,29 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
             newErrors.youtube = 'YouTube URL is required'
             valid = false
         }
+        if (!socialMediaData.linkedIn.trim()) {
+            newErrors.linkedIn = 'LinkedIn URL is required'
+            valid = false
+        }
 
         setSocialMediaErrors(newErrors)
 
         return valid
     }
 
+    useEffect(() => {
+        console.log("handlle about temple", formData.about_temple);
+
+    }, [formData])
+
+
 
     const validateGoogleMap = () => {
         const newErrors = getInitialErrors(initGoogleMapData)
         let valid = true
 
-        if (!googleMapData.lattitute.trim()) {
-            newErrors.lattitute = 'Lattitute is required'
+        if (!googleMapData.latitude.trim()) {
+            newErrors.latitude = 'Latitude is required'
             valid = false
         }
 
@@ -341,12 +364,12 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
         const newErrors = getInitialErrors(inittimingFormData)
         let valid = true
 
-        if (timingFormData.darshan.length <= 0) {
+        if (timingFormData.darshan.length <= 0 || timingFormData.darshan[0].title.length <= 0 || timingFormData.darshan[0].start.length <= 0 || timingFormData.darshan[0].end.length <= 0) {
             newErrors.darshan = 'Morning Darshan is required'
             valid = false
         }
 
-        if (timingFormData.aarti.length <= 0) {
+        if (timingFormData.aarti.length <= 0 || timingFormData.aarti[0].title.length <= 0 || timingFormData.aarti[0].start.length <= 0 || timingFormData.aarti[0].end.length <= 0) {
             newErrors.aarti = 'Evening Darshan is required'
             valid = false
         }
@@ -375,7 +398,57 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
     }
 
 
+    const handleLoadData = async (data) => {
+        console.log("data", data);
 
+        setFormData({
+            temple_name: data.name,
+            main_image: data.image,
+            about_us: data.about,
+            area: data.location.area,
+            city: data.location.city._id,
+            state: data.location.state._id,
+            country: data.location.country._id,
+            contact_number: data.contact_number,
+            about_temple: data.additional_info,
+            google_map_url: data.location.google_map_url
+        }
+        )
+
+        setEmailVerified(data.user_id.emailVerified)
+        setMobileVerified(data.user_id.phoneVerified)
+
+
+        seteditTempleId(data._id)
+
+        if (data.location?.country) {
+            await getStatesbyId(data.location?.country._id); // await to ensure state list is populated
+        }
+        if (data.location) {
+            await getCityByStateId(data.location?.state._id); // await to ensure city list is populated
+        }
+
+        setIsEditMode(true)
+        setGoogleMapData(
+            {
+                latitude: data.location.latitude,
+                longitude: data.location.longitude
+            })
+        setSocialMediaData(data.social_links)
+        setSecurityFormData({
+            email: data.user_id.email,
+            phoneNumber: data.user_id.phone,
+            status: data.user_id.status,
+        })
+
+        setTimingFormData({
+            darshan: data.timings.darshan,
+            aarti: data.timings.aarti
+        })
+        setBannerImages(data.gallery_images.gallery)
+        setGalleryImages(data.gallery_images.gallery)
+        setDonationList(data.donation)
+    }
 
     // --- Form Reset Function ---
     const resetForm = () => {
@@ -388,15 +461,38 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
         setCityList([]);
     };
 
-    const handleSubmit = async (e) => {
-        e.preventDefault()
-        console.log('Form Data:', formData);
+    const handleSubmit = async () => {
 
-        // if (!validPersonal || !validBank || (!isEditMode && !validSecurity)) return
+        //remove image id from donation data
+        const updatedDonationList = donationList.map(item => {
+            const { imageId, ...rest } = item;
+            return rest;
+        });
+        setDonationList(updatedDonationList)
 
+        const body = {
+            ...formData,
+            ...socialMediaData,
+            ...googleMapData,
+            donationData: updatedDonationList,
+            ...securityFormData,
+            aarti: timingFormData.aarti,
+            darshan: timingFormData.darshan,
+            banner_images: bannerImages,
+            gallery_images: galleryImages,
 
-        // onSuccess()
-        // resetForm() // Reset the form after submission
+        }
+        console.log('Final Body:', body);
+        // Perform the API call or any other action with the form data
+        if (isEditMode) {
+            const ress = await HinduService.updateTemple(editTempleId, body);
+            console.log('Response:', ress);
+        } else {
+            const ress = await HinduService.createTemple(body);
+            console.log('Response:', ress);
+        }
+        resetForm() // Reset the form after submission
+        router.push("/en/apps/spritual/hinduism/manage")
     }
 
 
@@ -447,11 +543,15 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
         timingFormData,
         setTimingFormData,
         tempImageIds, setTempImageIds,
+        validateTiming,
+        timingErrors, setTimingErrors,
 
         mobileVerified, setMobileVerified,
         emailVerified, setEmailVerified,
 
-        imageId, setImageId
+        imageId, setImageId,
+
+        handleLoadData, isEditMode
 
     };
 
