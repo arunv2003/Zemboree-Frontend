@@ -357,6 +357,8 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
             <MenuItem href={`/${locale}/apps/quiz/quizzone`}>Category</MenuItem>
             <MenuItem href={`/${locale}/apps/quiz/quizzone/subCategory`}>Sub Category</MenuItem>
+            <MenuItem href={`/${locale}/apps/quiz/quizzone/managelevel`}>Manage Level</MenuItem>
+            <MenuItem href={`/${locale}/apps/quiz/quizzone/question`}>Question</MenuItem>
 
 
           </SubMenu>
