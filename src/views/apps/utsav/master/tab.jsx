@@ -655,10 +655,14 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
           </Typography>
         </DialogContent>
         <DialogActions>
-          {(image.webthumbnail || image.mobthumbnail) && (
+
+          {(image.webthumbnail || image.mobthumbnail) ?
             <Button onClick={addcategory} variant='contained'>
               Add Category
-            </Button>)
+            </Button> :
+            <Button onClick={''} variant='contained' disabled>
+              Add Category
+            </Button>
           }
 
           <Button onClick={handleCategoryClose} variant='tonal' color='secondary'>

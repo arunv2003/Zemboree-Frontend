@@ -307,58 +307,77 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           </MenuItem>
 
  {/* announcement */}
-        <MenuItem
-          href={`/${locale}/apps/announce`}
-          icon={<TbSpeakerphone size={20} />}
-        >
-          Announcement
-        </MenuItem>
+
+        {hasPermission("announce:view") &&
+          <MenuItem
+            href={`/${locale}/apps/announce`}
+            icon={<TbSpeakerphone size={20} />}
+          >
+            Announcement
+          </MenuItem>
+        }
 
 
 
         {/* utsav */}
-        <SubMenu label='Utsav' icon={<TbTicket size={20} />}        >
-          <MenuItem href={`/${locale}/apps/utsav/master`}>Master</MenuItem>
-          <MenuItem href={`/${locale}/apps/utsav/managecoupon`}>Manage Utsav</MenuItem>
+
+        <SubMenu label='Utsav' icon={<TbTicket size={20} />}>
+          {hasPermission("utsav_master:view") && <MenuItem href={`/${locale}/apps/utsav/master`}>Master</MenuItem>}
+          {hasPermission("utsav_manage_utsav:view") && <MenuItem href={`/${locale}/apps/utsav/managecoupon`}>Manage Utsav</MenuItem>}
+          {hasPermission("utsav_vendor_wise_utsav:view") && <MenuItem href={`/${locale}/apps/utsav/vendorwisecoupon`}>Vendor Wise Utsav</MenuItem>}
+
+          {/* <MenuItem href={`/${locale}/apps/utsav/managecoupon`}>Manage Utsav</MenuItem>
           <MenuItem href={`/${locale}/apps/utsav/vendorwisecoupon`}>
             Vendor Wise Utsav
-          </MenuItem>
-          <MenuItem href={`/${locale}/apps/utsav/approval`}>
+          </MenuItem> */}
+
+          {hasPermission("utsav_approval:view") && <MenuItem href={`/${locale}/apps/utsav/approval`}>Approval</MenuItem>}
+          {/* <MenuItem href={`/${locale}/apps/utsav/approval`}>
             Approval
-          </MenuItem>
+          </MenuItem> */}
 
           {/* promotional banner */}
           <SubMenu label='Banners' icon={<TbAd size={20} />}>
-            <MenuItem href={`/${locale}/apps/utsav/banner`}>Home Banner</MenuItem>
-            <MenuItem href={`/${locale}/apps/utsav/banner/promotional`}>Promotional Banner</MenuItem>
+            {hasPermission("utsav_banner:view") && <MenuItem href={`/${locale}/apps/utsav/banner`}>Home Banner</MenuItem>}
+            {hasPermission("utsav_promotional_banner:view") &&
+              <MenuItem href={`/${locale}/apps/utsav/banner/promotional`}>Promotional Banner</MenuItem>
+            }
+
+
           </SubMenu>
 
         </SubMenu>
 
         {/* </SubMenu> */}
 
-        {/* Newspaper Subscription */}
-        <MenuItem
-          // Ensure correct component if using MUI + Next.js
+        {/* Newsletter Subscription */}
+
+        {hasPermission("newsletter:view") && <MenuItem
           href={`/${locale}/apps/news`}
-          icon={<TbMail size={20} />} // Newsletter/Mail icon
+          icon={<TbMail size={20} />}
         >
           Newsletter
         </MenuItem>
+        }
+
 
 
         {/* Quiz */}
 
 
-        <SubMenu label='Quiz' icon={<TbTicket size={20} />}        >
-          <MenuItem href={`/${locale}/apps/quiz/quiztype`}>Quiz Type</MenuItem>
+        <SubMenu label='Quiz' icon={<TbTicket size={20} />}>
+          {hasPermission("quiz_quiz_type:view") && <MenuItem href={`/${locale}/apps/quiz/quiztype`}>Quiz Type</MenuItem>}
+
 
           <SubMenu label='Quiz Zone' icon={<TbTicket size={20} />}        >
+            {hasPermission("quiz_category:view") && <MenuItem href={`/${locale}/apps/quiz/quizzone`}>Category</MenuItem>}
+            {hasPermission("quiz_sub_category:view") && <MenuItem href={`/${locale}/apps/quiz/quizzone/subCategory`}>Sub Category</MenuItem>}
+            {hasPermission("quiz_manage_level:view") && <MenuItem href={`/${locale}/apps/quiz/quizzone/managelevel`}>Manage Level</MenuItem>}
+            {hasPermission("quiz_question:view") && <MenuItem href={`/${locale}/apps/quiz/quizzone/question`}>Question</MenuItem>}
+            {hasPermission("quiz_question_report:view") &&
+              <MenuItem href={`/${locale}/apps/quiz/quizzone/question/report`}>Question Report</MenuItem>
+            }
 
-            <MenuItem href={`/${locale}/apps/quiz/quizzone`}>Category</MenuItem>
-            <MenuItem href={`/${locale}/apps/quiz/quizzone/subCategory`}>Sub Category</MenuItem>
-            <MenuItem href={`/${locale}/apps/quiz/quizzone/managelevel`}>Manage Level</MenuItem>
-            <MenuItem href={`/${locale}/apps/quiz/quizzone/question`}>Question</MenuItem>
 
 
           </SubMenu>

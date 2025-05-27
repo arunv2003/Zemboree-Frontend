@@ -232,9 +232,11 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
           </Typography>
         </DialogContent>
         <DialogActions>
-          {Categoryupdateimage.webthumbnail && (<Button onClick={(() => updatereq(Categoryupdate.id))} variant='contained'>
+          {Categoryupdateimage.webthumbnail ? <Button onClick={(() => updatereq(Categoryupdate.id))} variant='contained'>
             Update Category
-          </Button>)}
+          </Button> : <Button onClick={''} variant='contained' disabled>
+            Update Category
+          </Button>}
 
           <Button onClick={handleCategoryClose} variant='tonal' color='secondary'>
             Close

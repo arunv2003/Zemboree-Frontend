@@ -358,8 +358,8 @@ function AddModal({ open, getdata, handleClose }) {
                                 <input type='file' hidden name='webBanner' onChange={onchangeimage} />
                             </Button>
                             {image.webBanner && (
-                                <Typography variant='body2' className='mt-2 text-green-700'>
-                                    Selected: {image.webBanner.name}
+                                <Typography variant='body2' className='mt-2 text-green-700 truncate inline-block w-96 align-bottom '>
+                                    Selected: {image.webBanner}
                                 </Typography>
                             )}
                             {formErrors.webBanner && (
@@ -384,9 +384,10 @@ function AddModal({ open, getdata, handleClose }) {
                                 Upload File
                                 <input type='file' hidden name='mobBanner' onChange={onchangeimage} />
                             </Button>
+
                             {image.mobBanner && (
-                                <Typography variant='body2' className='mt-2 text-green-700'>
-                                    Selected: {image.mobBanner.name}
+                                <Typography variant='body2' className='mt-2 text-green-700 truncate inline-block w-52 align-bottom'>
+                                    Selected: {image.mobBanner}
                                 </Typography>
                             )}
                             {formErrors.mobBanner && (
