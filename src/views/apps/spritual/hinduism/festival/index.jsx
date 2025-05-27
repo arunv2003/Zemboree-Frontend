@@ -35,15 +35,12 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import tableStyles from '@core/styles/table.module.css'
 import { Grid } from '@mui/system'
 
-import { useTempleContext } from '@/contexts/TempleFormContext'
-import HinduService from '@/services/spritual/hinduService'
+
 import { useRouter } from 'next/navigation'
-import TempleDataModal from '@/components/dialogs/temple-data'
 import { useAuth } from '@/contexts/AuthContext'
 import HinduFestivalService from '@/services/spritual/hinduFestival'
-import EmployeeMasterModal from '@/components/dialogs/employee-master'
 import HinduFestivalModal from '@/components/dialogs/hindu-festival'
-import { set } from 'date-fns'
+import { Chip } from '@mui/material'
 
 // Vars
 const colors = {
@@ -90,7 +87,7 @@ const HinduismFestival = ({ handleAddEmployee }) => {
   const [loading, setLoading] = useState(true)
   const [open, setOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
-  const [editValue, setEditValue] = useState({})
+  const [editValue, setEditValue] = useState(null)
   const [data, setData] = useState(null)
   const router = useRouter();
   const { hasPermission } = useAuth()
@@ -110,9 +107,31 @@ const HinduismFestival = ({ handleAddEmployee }) => {
     }
   }
 
-  const handleAdd = async (values) => {}
-  const handleUpdate = async (values) => {}
-    const handleClose = () => {}
+  const handleAdd = async (values) => {
+    try {
+      setLoading(true)
+      await HinduFestivalService.create(values)
+      fetchData()
+      setOpen(false)
+    } catch (error) {
+      console.error('Error adding festival:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+  const handleUpdate = async (values) => {
+    try {
+      setLoading(true)
+      await HinduFestivalService.update(editValue._id, values)
+      fetchData()
+      setOpen(false)
+    } catch (error) {
+      console.error('Error updating festival:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
 
   useEffect(() => {
     fetchData()
@@ -123,23 +142,15 @@ const HinduismFestival = ({ handleAddEmployee }) => {
 
   const columns = useMemo(
     () => [
-      columnHelper.accessor('employee_id', {
-        header: 'Temple ID',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original._id}</Typography>
-      }),
       columnHelper.accessor('name', {
-        header: 'Temple Name',
+        header: 'Name',
         cell: ({ row }) => <Typography color='text.primary'>{row.original.name}</Typography>
       }),
+      columnHelper.accessor('image', {
+        header: 'Image',
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.image}</Typography>
+      }),
 
-      columnHelper.accessor('state', {
-        header: 'State',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.location.state.name.toString()}</Typography>
-      }),
-      columnHelper.accessor('city', {
-        header: 'City',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.location.city.name.toString()}</Typography>
-      }),
       columnHelper.accessor('createdAt', {
         header: 'Added Date',
         cell: ({ row }) => (
@@ -158,25 +169,44 @@ const HinduismFestival = ({ handleAddEmployee }) => {
       }),
       columnHelper.accessor('updatedBy', {
         header: 'Updated By',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.updatedBy}</Typography>
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.updatedBy.email}</Typography>
+      }),
+      columnHelper.accessor('createdBy', {
+        header: 'Added By',
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.createdBy.email}</Typography>
+      }),
+      columnHelper.accessor('Status', {
+        header: 'Status',
+        cell: ({ row }) => (
+          <Chip
+            variant='tonal'
+            label={row.original.status}
+            color={colors[row.original.status] || 'default'}
+            size='small'
+            className='capitalize'
+          />
+        )
       }),
       columnHelper.accessor('action', {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex gap-2'>
-            <button
+            {/* <button
               onClick={() => {
                 setEditValue(row.original)
                 setOpen(true)
               }}
               className='text-blue-600 tabler-eye text-xl cursor-pointer'
-            ></button>
-            {hasPermission('hinduism_festival:edit') && <button
-              
+            ></button> */}
+            {hasPermission('hinduism_festival:edit') && <button onClick={() => {
+              setEditValue(row.original)
+              setOpen(true)
+            }}
+
               className='text-blue-600  tabler-edit text-xl cursor-pointer'
             ></button>}
             {hasPermission('hinduism_festival:delete') && <button
-             
+
               className='text-red-500 tabler-trash text-xl cursor-pointer'
             ></button>}
           </div>
@@ -325,7 +355,7 @@ const HinduismFestival = ({ handleAddEmployee }) => {
           data={editValue}
           handleUpdate={handleUpdate}
           handleAdd={handleAdd}
-          handleClose={handleClose}
+          handleClose={() => setOpen(false)}
           title='Festival Name'
         />
       </Grid>

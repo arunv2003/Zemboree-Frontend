@@ -10,10 +10,15 @@ import CustomTextField from '@core/components/mui/TextField'
 import DialogCloseButton from '../DialogCloseButton'
 import { useState } from 'react'
 import { MenuItem } from '@mui/material'
+import FileUploader from './FileUploader'
+import ImageService from '@/services/imageService'
 
 const AddContent = ({ handleClose, handleAdd, title }) => {
-  const [data, setData] = useState({ name: '' ,status:'ACTIVE' })
-  const [errors, setErrors] = useState({})
+  const [data, setData] = useState({ name: '', date: '', image: '', status: 'ACTIVE' })
+  const [errors, setErrors] = useState({ name: '', date: '', image: '' })
+  //image upload state
+  const [imageUploading, setImageUploading] = useState(false)
+  const [imageId, setImageId] = useState('')
 
   const handleChange = (name, value) => {
     setData({ ...data, [name]: value })
@@ -23,12 +28,16 @@ const AddContent = ({ handleClose, handleAdd, title }) => {
   const validate = () => {
     const newErrors = {}
     if (!data.name.trim()) newErrors.name = `${title} is required'`
+    if (!data.date) newErrors.date = 'Date is required'
+    if (!data.image) newErrors.image = 'Image is required'
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
 
   const handleSubmit = () => {
     if (validate()) {
+      console.log('Submitting data:', data);
+
       handleAdd(data)
     }
   }
@@ -59,6 +68,40 @@ const AddContent = ({ handleClose, handleAdd, title }) => {
           error={!!errors.date}
           helperText={errors.date}
         />
+        {/* <CustomTextField
+          fullWidth
+          label={'Festival Image'}
+          variant='outlined'
+          value={data.image}
+          onChange={e => handleChange('image', e.target.value)}
+          placeholder={`Select Image`}
+          className='mb-4'
+          type='file'
+          error={!!errors.image}
+          helperText={errors.image}
+        /> */}
+        <FileUploader
+          onFileSelect={async (file) => {
+            setImageUploading(true)
+            if (file) {
+              const url = URL.createObjectURL(file)
+              const formData = new FormData()
+              formData.append('image', file)
+              const uploadedFile = await ImageService.uploadImage(formData)
+              const imageUrl = uploadedFile.data.url
+              setImageId(uploadedFile.data.public_id)
+              handleChange('image', imageUrl)
+              setImageUploading(false)
+            }
+            setImageUploading(false)
+          }}
+          imageUploading={imageUploading}
+          error_text={errors.main_image}
+          initialFile={data.image}
+          imageId={imageId}
+          setImageUploading={setImageUploading}
+        />
+
         <CustomTextField
           fullWidth
           select
@@ -85,7 +128,8 @@ const AddContent = ({ handleClose, handleAdd, title }) => {
 
 const EditContent = ({ handleClose, data, handleUpdate, title }) => {
   const [editData, setEditData] = useState(data)
-  const [errors, setErrors] = useState({})
+  const [errors, setErrors] = useState({ name: '', date: '', image: '' })
+  const [imageId, setImageId] = useState('')
 
   const handleChange = (name, value) => {
     setEditData({ ...editData, [name]: value })
@@ -94,14 +138,18 @@ const EditContent = ({ handleClose, data, handleUpdate, title }) => {
 
   const validate = () => {
     const newErrors = {}
-    if (!editData.name.trim()) newErrors.name = `${title} is required`
+    if (!data.name.trim()) newErrors.name = `${title} is required'`
+    if (!data.date) newErrors.date = 'Date is required'
+    if (!data.image) newErrors.image = 'Image is required'
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
 
   const handleSubmit = () => {
     if (validate()) {
+      console.log('Updating data:', editData);
       handleUpdate(editData)
+
     }
   }
 
@@ -169,11 +217,11 @@ const EditContent = ({ handleClose, data, handleUpdate, title }) => {
 }
 
 const HinduFestivalModal = ({ open, data, handleUpdate, handleAdd, handleClose, title }) => {
-    // console.log('HinduFestivalModal data:', data, 'title:', title);
-    if(data) {
-        console.log('HinduFestivalModal data: ', data);
-    }
-    
+  // console.log('HinduFestivalModal data:', data, 'title:', title);
+  if (data) {
+    console.log('HinduFestivalModal data: ', data);
+  }
+
   return (
     <Dialog
       open={open}
