@@ -1,6 +1,6 @@
 'use client'
 import React, { useState } from 'react'
-import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Avatar } from '@mui/material'
+import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Avatar, Chip } from '@mui/material'
 import tableStyles from '@core/styles/table.module.css'
 import PaginationRounded from '../../../announce/list/pagination'
 import { Pencil, Trash2 } from 'lucide-react'
@@ -12,10 +12,13 @@ import QuizCategoryRoute from '@/services/quiz/quizCategoryServices'
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
+
+const statusStyles = {
+    ACTIVE: "success",
+    INACTIVE: "error",
+}
 function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
-    // const quizType = [{
-    //     categoryName: "hiii"
-    // }]
+
 
     const [EditData, setEditData] = useState({
         sort_id: '',
@@ -164,19 +167,16 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
             formData.append("coins", EditData.coins || '0') // default to '0' if empty
         }
 
-        try {
 
-            const response = await QuizCategoryRoute.putData(EditData._id, formData)
-            if (response.success === true || response.success === "true") {
-                toast.success("Quiz Category Updated Successfully")
-                GetCategoryFun();
-                handleEditClose()
-            }
 
-        } catch (error) {
-            toast.error("Failed to Edit category")
-            console.error(error)
-        }
+        const response = await QuizCategoryRoute.putData(EditData._id, formData)
+
+        toast.success("Quiz Category Updated Successfully")
+        GetCategoryFun();
+        handleEditClose()
+
+
+
     }
 
 
@@ -212,7 +212,7 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                 name='sort_id'
                                 label='Sorting Id'
                                 onChange={handleInputChange}
-                                value={EditData.sort_id || ''}
+                                value={EditData?.sort_id || ''}
                                 multiline
                                 rows={1}
                                 variant='outlined'
@@ -226,7 +226,7 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                 name='categoryName'
                                 label='Category Name'
                                 onChange={handleInputChange}
-                                value={EditData.categoryName || ""}
+                                value={EditData?.categoryName || ""}
                                 multiline
                                 rows={1}
                                 variant='outlined'
@@ -240,7 +240,7 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                 name='slug'
                                 label='Slug'
                                 onChange={handleInputChange}
-                                value={EditData.slug}
+                                value={EditData?.slug}
                                 multiline
                                 rows={1}
                                 variant='outlined'
@@ -285,7 +285,7 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                         <div className='m-2'>
                             <PremiumEntry
                                 isPremium={EditData.isPremium}
-                                coins={EditData.coins}
+                                coins={EditData?.coins}
                                 handleChange={handleInputChange}
                                 handlePremiumToggle={handlePremiumToggle}
                             />
@@ -297,7 +297,7 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                 className='w-96'
                                 name='status'
                                 label='Status'
-                                value={EditData.status}
+                                value={EditData?.status}
                                 onChange={handleInputChange}
                                 error={!!formErrors.status}
                                 helperText={formErrors.status}
@@ -406,6 +406,15 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                 </TableSortLabel>
                             </TableCell>
 
+                            <TableCell className='p-2'>
+                                <TableSortLabel
+                                    active={orderBy === 'status'}
+                                    direction={orderBy === 'status' ? order : 'asc'}
+                                    onClick={() => handleRequestSort('status')}
+                                >
+                                    Status
+                                </TableSortLabel>
+                            </TableCell>
                             <TableCell className='p-2'>Action</TableCell>
                         </TableRow>
                     </TableHead>
@@ -420,6 +429,9 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                 <TableCell className='p-2'>{row.isPremium ? 'Yes' : 'No'}</TableCell>
                                 <TableCell className='p-2'>{row.coins}</TableCell>
                                 <TableCell className='p-2'>{row.totalQuestion}</TableCell>
+                                <TableCell className='p-2'>
+                                    <Chip label={row.status} color={statusStyles[row?.status]} variant='tonal' />
+                                </TableCell>
                                 <TableCell className='p-2'>
 
                                     <Pencil

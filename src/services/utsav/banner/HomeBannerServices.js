@@ -103,7 +103,6 @@ const HomeBannerRoute = {
         } catch (error) {
             console.error(error);
         }
-
     }
 
 

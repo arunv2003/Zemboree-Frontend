@@ -28,14 +28,18 @@ import {
 
 import { useDropzone } from 'react-dropzone'
 import { useEditor, EditorContent } from '@tiptap/react'
-import {StarterKit} from '@tiptap/starter-kit'
-import {Underline} from '@tiptap/extension-underline'
-import {Placeholder} from '@tiptap/extension-placeholder'
-import {TextAlign} from '@tiptap/extension-text-align'
+import { StarterKit } from '@tiptap/starter-kit'
+import { Underline } from '@tiptap/extension-underline'
+import { Placeholder } from '@tiptap/extension-placeholder'
+import { TextAlign } from '@tiptap/extension-text-align'
 
 import '@/libs/styles/tiptapEditor.css'
 import CustomTextField from '@/@core/components/mui/TextField'
+
+// Services
 import blogCategoryService from '@/services/blog/blogCategoryservice'
+import Image from '@/services/imageService.js'
+
 import { toast } from 'react-toastify'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import UpdateCategory from '../update-blog/UpdateCategory'
@@ -69,9 +73,29 @@ export default function BlogCategoryPage() {
     autofocus: true
   })
 
+  const [uploadedImageUrl, setUploadedImageUrl] = useState('')
+
   const { getRootProps, getInputProps } = useDropzone({
-    onDrop: acceptedFiles => setFiles(acceptedFiles)
+    onDrop: async acceptedFiles => {
+      if (acceptedFiles.length > 0) {
+        const formData = new FormData()
+        formData.append('image', acceptedFiles[0])
+        try {
+          const res = await Image.uploadImage(formData)
+          console.log(res, "uploaded image url")
+          setUploadedImageUrl(res.data.url); // save the uploaded URL
+          setFiles(acceptedFiles)
+          // keep accepted files array for display
+          toast.success('Image uploaded successfully!')
+        } catch (error) {
+          toast.error('Image upload failed')
+          console.error(error)
+        }
+      }
+    }
   })
+
+
 
   const getCategoryData = async () => {
     const result = await blogCategoryService.getBlogCategory()
@@ -116,7 +140,7 @@ export default function BlogCategoryPage() {
       sortingNo,
       categoryName,
       status,
-      image: files[0],
+      image: uploadedImageUrl, // send uploaded URL here
       content: editor?.getHTML() || ''
     }
 
@@ -195,7 +219,7 @@ export default function BlogCategoryPage() {
                 <TableCell>{category.sortingNo}</TableCell>
                 <TableCell>
                   <img
-                    src={`${process.env.NEXT_PUBLIC_URL}/${category.image}`}
+                    src={`${category.image}`}
                     alt='Category'
                     style={{ width: 38, height: 38, objectFit: 'cover', borderRadius: '10%' }}
                   />
@@ -326,6 +350,7 @@ export default function BlogCategoryPage() {
             {/* Right: Image Upload */}
             <Card className='shadow-none' elevation={0} sx={{ flex: 1 }}>
               <CardHeader title='Upload Image' />
+
               <CardContent>
                 <div
                   {...getRootProps()}
@@ -353,6 +378,7 @@ export default function BlogCategoryPage() {
                     ))}
                   </List>
                 )}
+
               </CardContent>
             </Card>
           </Box>
