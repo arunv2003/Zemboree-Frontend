@@ -33,6 +33,7 @@ import stateService from '@/services/location/state.services'
 import CityService from '@/services/location/city.service'
 import countryService from '@/services/location/country.services'
 import areaService from '@/services/location/area.services'
+import { useAuth } from '@/contexts/AuthContext'
 
 const ApprovalEdit = () => {
     const [voucherTypes, setVoucherTypes] = useState([])
@@ -327,7 +328,7 @@ const ApprovalEdit = () => {
 
 
 
-
+    const { hasPermission } = useAuth();
 
 
     return (
@@ -901,9 +902,11 @@ const ApprovalEdit = () => {
 
             <div className='flex justify-end'>
                 <div>
-                    <Button onClick={SubmitCoupon} className='m-2' variant='contained'>
-                        Update Coupon
-                    </Button>
+                    {hasPermission('utsav_approval:edit') &&
+                        <Button onClick={SubmitCoupon} className='m-2' variant='contained'>
+                            Update Coupon
+                        </Button>
+                    }
                     <Button onClick={''} className='m-2' variant='tonal' color='secondary'>
                         Cancel
                     </Button>

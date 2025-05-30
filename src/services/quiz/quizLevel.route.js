@@ -47,16 +47,15 @@ const QuizLevelRoute = {
 
     putData: async (id, EditData) => {
         const token = sessionStorage.getItem("user_token");
-        // console.log(id, "iiddddddd");
-        // console.log(EditData);
+
         try {
 
             const headers = {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
             };
-            const response = await axios.put(`${BASE_URL}/quiz-category/${id}`, EditData, { headers });
-            console.log(response.data);
+            const response = await axios.put(`${BASE_URL}/quiz-level/${id}`, EditData, { headers });
+            return response.data;
         } catch (error) {
             console.error(error);
         }
@@ -71,28 +70,15 @@ const QuizLevelRoute = {
                 //   'Content-Type': 'application/json',
             };
 
-            const response = await axios.delete(`${BASE_URL}/quiz-category/${id}`, { headers });
+            const response = await axios.delete(`${BASE_URL}/quiz-level/${id}`, { headers });
             // console.log(response.data);
-        } catch (error) {
-            console.error(error);
-        }
-    },
-
-    getdatabyid: async (id) => {
-        const token = sessionStorage.getItem("user_token");
-        console.log(id, "iiddddddd");
-        try {
-
-            const headers = {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json',
-            };
-            const response = await axios.get(`${BASE_URL}/quiz-category/${id}/`, { headers });
             return response.data;
         } catch (error) {
             console.error(error);
         }
     },
+
+
 
 
 }

@@ -27,6 +27,7 @@ import areaService from '@/services/location/area.services'
 import BannerRoute from '@/services/utsav/banner/bannerServices'
 import { toast } from 'react-toastify'
 import Image from "@/services/imageService"
+import { useAuth } from '@/contexts/AuthContext'
 
 
 function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getdata }) {
@@ -66,6 +67,8 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
     const [dataLoaded, setDataLoaded] = useState(false);
     const [SearchData, setSearchData] = useState([]);
     const [searchValue, setSearchValue] = useState('');
+
+    const hasPermission = useAuth();
 
     // Reset form when modal is closed
     useEffect(() => {
@@ -785,11 +788,17 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
             </DialogContent>
             <DialogActions>
 
-                {image.webBanner && image.mobBanner ? <Button onClick={handleSubmit} variant='contained'>
-                    Save Changes
-                </Button> : <Button onClick={handleSubmit} variant='contained' disabled>
-                    Save Changes
-                </Button>}
+                {hasPermission("utsav_promotional_banner:edit") && (
+                    <Button
+                        onClick={handleSubmit}
+                        variant="contained"
+                        disabled={!(image.webBanner && image.mobBanner)}
+                    >
+                        Save Changes
+                    </Button>
+                )}
+
+
 
 
                 <Button onClick={handleEditClose} variant='tonal' color='secondary'>

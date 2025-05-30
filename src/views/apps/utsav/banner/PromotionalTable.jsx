@@ -18,6 +18,7 @@ import BannerRoute from '@/services/utsav/banner/bannerServices'
 import { toast } from 'react-toastify'
 import { get } from 'react-hook-form'
 import PaginationRounded from '../master/pagination'
+import { useAuth } from '@/contexts/AuthContext'
 
 
 
@@ -44,6 +45,7 @@ function PromotionalTable({ handleClickOpen, getdata, PromotionalData }) {
     const [order, setOrder] = useState('asc')
     const [orderBy, setOrderBy] = useState('bannerId')
 
+    const hasPermission = useAuth();
     const itemsPerPage = 10
 
     // Sorting function
@@ -106,7 +108,9 @@ function PromotionalTable({ handleClickOpen, getdata, PromotionalData }) {
                     </div>
                     <div>
 
-                        <Button variant='contained' onClick={handleClickOpen}>Add Promotional Banner</Button>
+                        {hasPermission("utsav_promotional_banner:add") && (<Button variant='contained' onClick={handleClickOpen}>Add Promotional Banner</Button>)
+                        }
+
                     </div>
                 </div>
                 <Table className={tableStyles.table}>
@@ -219,14 +223,19 @@ function PromotionalTable({ handleClickOpen, getdata, PromotionalData }) {
                                     <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
                                 </TableCell>
                                 <TableCell className='p-2'>
-                                    <Pencil
-                                        onClick={() => handleEditOpen(item._id)}
-                                        className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
-                                    />
-                                    <Trash2
+                                    {hasPermission("utsav_promotional_banner:edit") && (
+                                        <Pencil
+                                            onClick={() => handleEditOpen(item._id)}
+                                            className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                                        />)
+                                    }
+
+
+                                    {hasPermission("utsav_promotional_banner:delete") && (<Trash2
                                         className='text-red-600 size-5 cursor-pointer hover:scale-110 transition'
                                         onClick={() => deleteData(item._id)}
-                                    />
+                                    />)}
+
                                 </TableCell>
                             </TableRow>
                         ))}

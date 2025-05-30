@@ -13,10 +13,12 @@ import DialogCloseButton from '@components/dialogs/DialogCloseButton'
 import { BoxIcon } from 'lucide-react'
 import { Box, MenuItem, TextField } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
-import { useState } from 'react'
+import { use, useState } from 'react'
+import { useAuth } from '@/contexts/AuthContext'
 
 const AddvoucherModal = ({ open, SubmitVoucher, handleClose, OnchangeVoucher, voucher, formErrors }) => {
 
+  const {hasPermission} = useAuth();
 
   return (
 
@@ -89,9 +91,11 @@ const AddvoucherModal = ({ open, SubmitVoucher, handleClose, OnchangeVoucher, vo
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={SubmitVoucher} variant='contained'>
-            Add Coupon Type
-          </Button>
+          {hasPermission("utsav_master:add") &&
+            <Button onClick={SubmitVoucher} variant='contained'>
+              Add Coupon Type
+            </Button>
+          }
           <Button onClick={handleClose} variant='tonal' color='secondary'>
             Close
           </Button>

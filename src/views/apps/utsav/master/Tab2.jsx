@@ -7,10 +7,12 @@ import CustomTextField from '@/@core/components/mui/TextField'
 import billRoute from '@/services/utsav/billing'
 import { toast } from 'react-toastify'
 import PaginationRounded from './pagination'
+import { useAuth } from '@/contexts/AuthContext'
 
 function Tab2({ getbill, statusStyles, fetchbill }) {
 
 
+  const { hasPermission } = useAuth();
 
 
   const [billEditdata, setBillEditdata] = useState({});
@@ -166,11 +168,12 @@ function Tab2({ getbill, statusStyles, fetchbill }) {
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={(() => {
+          {hasPermission('utsav_master:edit') && <Button onClick={(() => {
             EditBill(billEditdata.id)
           })} variant='contained'>
             Update
-          </Button>
+          </Button>}
+
           <Button onClick={handleBillEditClose} variant='tonal' color='secondary'>
             Close
           </Button>

@@ -10,6 +10,7 @@ import PaginationRounded from './pagination'
 import categoryRoute from '@/services/utsav/category'
 import Avatar from '@mui/material/Avatar'
 import Image from '@/services/imageService'
+import { useAuth } from '@/contexts/AuthContext'
 
 function Tab3({ categorydata, statusStyles, getcategorydata }) {
   const [currentWebThumbnail, setCurrentWebThumbnail] = useState('');
@@ -17,6 +18,7 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
   const [selectedWebFile, setSelectedWebFile] = useState(null);
   const [selectedMobFile, setSelectedMobFile] = useState(null);
 
+  const { hasPermission } = useAuth();
   const [formErrors, setFormErrors] = useState({})
   const validateFields = data => {
     let errors = {}
@@ -232,11 +234,13 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
           </Typography>
         </DialogContent>
         <DialogActions>
-          {Categoryupdateimage.webthumbnail ? <Button onClick={(() => updatereq(Categoryupdate.id))} variant='contained'>
+          {hasPermission('utsav_master:edit') &&
+            Categoryupdateimage.webthumbnail ? <Button onClick={(() => updatereq(Categoryupdate.id))} variant='contained'>
             Update Category
           </Button> : <Button onClick={''} variant='contained' disabled>
             Update Category
-          </Button>}
+          </Button>
+          }
 
           <Button onClick={handleCategoryClose} variant='tonal' color='secondary'>
             Close
@@ -293,8 +297,13 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
                   <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
                 </TableCell>
                 <TableCell className='px-4 py-2 flex items-center gap-3'>
-                  <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(() => { updateCategory(item._id), handleCategoryOpen() })} />
-                  <Trash2 className='text-red-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(() => deletecategory(item._id))} />
+                  {hasPermission('utsav_master:edit') &&
+                    <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(() => { updateCategory(item._id), handleCategoryOpen() })} />
+                  }
+
+                  {hasPermission('utsav_master:delete') &&
+                    <Trash2 className='text-red-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(() => deletecategory(item._id))} />
+                  }
                 </TableCell>
               </TableRow>
             )}

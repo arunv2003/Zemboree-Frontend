@@ -30,6 +30,7 @@ import BannerRoute from '@/services/utsav/banner/bannerServices'
 import { set } from 'date-fns'
 import { toast } from 'react-toastify'
 import manageBusinessService from '@/services/business/manageBusiness.service'
+import { useAuth } from '@/contexts/AuthContext'
 
 function AddModal({ open, getdata, handleClose }) {
     const [AddData, setAddData] = useState({
@@ -60,6 +61,8 @@ function AddModal({ open, getdata, handleClose }) {
     });
     const [inputValue, setInputValue] = useState('');
     const [BusinessData, setBusinessData] = useState([]);
+
+    const hasPermission = useAuth();
 
     // Validation function
     const validateFields = (data) => {
@@ -642,13 +645,16 @@ function AddModal({ open, getdata, handleClose }) {
                     Cancel
                 </Button>
 
-                {image.webBanner && image.mobBanner ? <Button onClick={handleSubmit} variant='contained'>
-                    Add Promotional Banner
-                </Button> :
-                    <Button onClick={handleSubmit} variant='contained' disabled>
+                {hasPermission("utsav_promotional_banner:add") &&
+                    <Button onClick={handleSubmit} variant='contained'>
                         Add Promotional Banner
                     </Button>
                 }
+                {/* {image.webBanner && image.mobBanner ?:
+                    <Button onClick={handleSubmit} variant='contained' disabled>
+                        Add Promotional Banner
+                    </Button>
+                } */}
 
             </DialogActions>
         </Dialog>

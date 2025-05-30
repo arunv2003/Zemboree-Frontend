@@ -14,6 +14,7 @@ import Grid from '@mui/material/Grid2'
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
+import { useAuth } from '@/contexts/AuthContext'
 
 function AllTableAprovaldata({ statusStyles }) {
     const [coupondata, setcoupondata] = useState([]);
@@ -97,6 +98,8 @@ function AllTableAprovaldata({ statusStyles }) {
     useEffect(() => {
         Searchfun()
     }, [Search]);
+
+    const { hasPermission } = useAuth();
 
     return (
         <>

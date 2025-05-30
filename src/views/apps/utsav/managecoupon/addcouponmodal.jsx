@@ -36,8 +36,10 @@ import CityService from '@/services/location/city.service'
 import { redirect } from 'next/navigation'
 import areaService from '@/services/location/area.services'
 import BannerRoute from '@/services/utsav/banner/bannerServices'
+import { useAuth } from '@/contexts/AuthContext'
 
 const AddcouponModal = () => {
+  const {hasPermission} = useAuth();
   const [number, setnumber] = useState({});
   const [BusinessData, setBusinessData] = useState([]);
   const [voucherTypes, setVoucherTypes] = useState([])
@@ -805,9 +807,11 @@ const AddcouponModal = () => {
       {/* button */}
       <div className='flex justify-end'>
         <div>
-          <Button onClick={SubmitCoupon} className='m-2' variant='contained'>
-            Add Coupon
-          </Button>
+          {hasPermission("utsav_manage_utsav:add") &&
+            <Button onClick={SubmitCoupon} className='m-2' variant='contained'>
+              Add Coupon
+            </Button>
+          }
           <Button onClick={() => redirect('/apps/utsav/managecoupon')} className='m-2' variant='tonal' color='secondary'>
             Cancel
           </Button>

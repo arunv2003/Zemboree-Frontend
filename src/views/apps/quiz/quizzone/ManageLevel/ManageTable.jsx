@@ -27,12 +27,16 @@ import {
 } from '@mui/material'
 import tableStyles from '@core/styles/table.module.css'
 import PaginationRounded from '../../../announce/list/pagination'
-import { Pencil } from 'lucide-react'
+import { Eye, Pencil, Trash2 } from 'lucide-react'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { toast } from 'react-toastify'
 import Image from '@/services/imageService'
 import QuizQuestionRoute from '@/services/quiz/quizQuestionService'
+import { useAuth } from '@/contexts/AuthContext'
+import Link from '@/components/Link'
+import EditModal from './EditModal'
+import QuizLevelRoute from '@/services/quiz/quizLevel.route'
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
@@ -46,6 +50,11 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
     const [options, setOptions] = useState({ A: '', B: '', C: '', D: '', answer: '', question: '' })
     const [formErrors, setFormErrors] = useState({})
     const [image, setImage] = useState({ icon: null })
+
+
+    // Edit Question modal
+
+
 
     const renderOptions = () => {
         const fields = [
@@ -79,19 +88,39 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
         ))
     }
 
+
     const [currentPage, setCurrentPage] = useState(1)
     const [rowsPerPage, setRowsPerPage] = useState(10)
-    const [Editopen, setEditOpen] = useState(false)
+    const [QuesOpen, setQuesOpen] = useState(false)
 
-    const handleEditOpen = (id) => {
-        setEditOpen(true)
+    const handleQuesOpen = (id) => {
+        setQuesOpen(true)
         setOptions({ A: '', B: '', C: '', D: '', answer: '', question: '', level: id })
     }
 
-    const handleEditClose = () => {
-        setEditOpen(false)
+    const handleQuesClose = () => {
+        setQuesOpen(false)
         setFormErrors({})
         setImage({ icon: null })
+    }
+
+
+    const [selectedLevel, setSelectedLevel] = useState(null)
+
+
+    //level edit modal 
+    const [levelEditOpen, setLevelEditOpen] = useState(false)
+
+    const handlelevelEditOpen = (row) => {
+        setSelectedLevel(row)
+        setLevelEditOpen(true)
+        // setOptions({ A: '', B: '', C: '', D: '', answer: '', question: '', level: id })
+    }
+
+    const handlelevelEditClose = () => {
+        setLevelEditOpen(false)
+        setFormErrors({})
+        // setImage({ icon: null })
     }
 
     const [orderBy, setOrderBy] = useState('id')
@@ -174,19 +203,41 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
             }
             toast.success(response.message)
             GetLevelFun()
-            handleEditClose()
+            handleQuesClose()
         } catch (error) {
             toast.error('Failed to add question')
             console.error(error)
         }
     }
 
+
+    // delete level
+    const deleteid = async (id) => {
+        const response = await QuizLevelRoute.deleteData(id);
+        if (response.success === true) {
+            toast.success("Quiz Level Deleted Successfully");
+            GetLevelFun();
+            return;
+        }
+        toast.error("Unable to Delete");
+    }
+
+
+    const { hasPermission } = useAuth();
+
+
+
+
     return (
+
+        // 
+
+
         <div>
-            <Dialog open={Editopen} onClose={handleEditClose} PaperProps={{ sx: { overflow: 'visible' } }}>
+            <Dialog open={QuesOpen} onClose={handleQuesClose} PaperProps={{ sx: { overflow: 'visible' } }}>
                 <DialogTitle>
                     <Typography variant='h5'>Add Questions</Typography>
-                    <DialogCloseButton onClick={handleEditClose}><i className='tabler-x' /></DialogCloseButton>
+                    <DialogCloseButton onClick={handleQuesClose}><i className='tabler-x' /></DialogCloseButton>
                 </DialogTitle>
                 <DialogContent>
                     <CustomTextField
@@ -246,10 +297,16 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
                     </Box>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={handleEditClose} variant='tonal' color='secondary'>Close</Button>
-                    <Button onClick={handleSubmit} variant='contained' disabled={!options.icon}>Save changes</Button>
+
+                    {hasPermission('quiz_manage_level:add') &&
+                        <Button onClick={handleSubmit} variant='contained' disabled={!options.icon}>Add Question</Button>
+                    }
+                    <Button onClick={handleQuesClose} variant='tonal' color='secondary'>Close</Button>
                 </DialogActions>
             </Dialog>
+
+            {/* edit modal */}
+            <EditModal levelEditOpen={levelEditOpen} handlelevelEditClose={handlelevelEditClose} GetLevelFun={GetLevelFun} selectedLevel={selectedLevel} />
 
             <TableContainer className='shadow p-6'>
                 <div className='flex justify-between items-center mb-4'>
@@ -285,6 +342,8 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
                                 </TableCell>
                             ))}
                             <TableCell className='p-2'>Status</TableCell>
+                            <TableCell className='p-2'>View</TableCell>
+                            <TableCell className='p-2'>Add Questions</TableCell>
                             <TableCell className='p-2'>Action</TableCell>
                         </TableRow>
                     </TableHead>
@@ -302,7 +361,36 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
                                     <Chip label={row.status} color={statusStyles[row?.status]} variant='tonal' />
                                 </TableCell>
                                 <TableCell className='p-2'>
-                                    <Button variant='tonal' size='small' onClick={() => handleEditOpen(row._id)}>Add Ques</Button>
+                                    <Link href={`/apps/quiz/quizzone/question/${row._id}`}>
+                                        <Eye className='text-blue-500 size-5 mx-2 cursor-pointer hover:scale-110 transition' />
+                                    </Link>
+                                </TableCell>
+                                <TableCell className='p-2'>
+                                    {hasPermission('quiz_manage_level:add') && (
+                                        <Button variant='tonal' size='small' onClick={() => handleQuesOpen(row._id)}>Add Ques</Button>
+
+                                    )}
+
+                                </TableCell>
+                                <TableCell className='p-2 flex items-center'>
+
+
+
+
+                                    {(row.questionCount <= 0) &&
+                                        <Pencil
+                                            className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition mx-2'
+                                            onClick={() => handlelevelEditOpen(row)}
+                                        />
+                                    }
+
+                                    {(row.questionCount <= 0) &&
+                                        <Trash2
+                                            className='text-red-600 size-5 cursor-pointer hover:scale-110 transition'
+                                            onClick={() => deleteid(row._id)}
+                                        />
+                                    }
+
                                 </TableCell>
                             </TableRow>
                         ))}

@@ -13,7 +13,10 @@ const rowsPerPageOptions = [5, 10, 25, 50]
 
 function ReportTable({ handleClickOpen }) {
     const quizType = [{
-        categoryName: "hiii"
+        Name: "hiii",
+        ques: "hii",
+        message: "hii",
+        id: "1",
     }]
 
     const [EditData, setEditData] = useState({
@@ -146,7 +149,7 @@ function ReportTable({ handleClickOpen }) {
             >
                 <DialogTitle id='customized-dialog-title'>
                     <Typography variant='h5' component='span'>
-                        Edit Category
+                        Edit Question Report
                     </Typography>
                     <DialogCloseButton onClick={handleEditClose} disableRipple>
                         <i className='tabler-x' />
@@ -264,7 +267,7 @@ function ReportTable({ handleClickOpen }) {
             {/* table */}
             <TableContainer className='shadow p-6'>
                 <div className='flex justify-between items-center mb-4'>
-                    <h3 className='mb-4'>Quiz Zone</h3>
+                    <h3 className='mb-4'>Question Report</h3>
                     <div className='flex items-center gap-2 mx-4'>
                         <Typography variant='body2'>Rows per page:</Typography>
                         <FormControl size='small' variant='standard'>
@@ -281,7 +284,7 @@ function ReportTable({ handleClickOpen }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Button variant='contained' onClick={handleClickOpen}>Add Category</Button>
+
                     </div>
                 </div>
                 <Table className={tableStyles.table}>
@@ -299,68 +302,60 @@ function ReportTable({ handleClickOpen }) {
 
                             <TableCell className='p-2'>
                                 <TableSortLabel
-                                    active={orderBy === 'categoryName'}
-                                    direction={orderBy === 'categoryName' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('categoryName')}
+                                    active={orderBy === 'Name'}
+                                    direction={orderBy === 'Name' ? order : 'asc'}
+                                    onClick={() => handleRequestSort('Name')}
                                 >
-                                    Category Name
+                                    Name
                                 </TableSortLabel>
                             </TableCell>
 
                             <TableCell className='p-2'>
                                 <TableSortLabel
-                                    active={orderBy === 'image'}
-                                    direction={orderBy === 'image' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('image')}
+                                    active={orderBy === 'question'}
+                                    direction={orderBy === 'question' ? order : 'asc'}
+                                    onClick={() => handleRequestSort('question')}
                                 >
-                                    Image
+                                    Question
                                 </TableSortLabel>
                             </TableCell>
 
                             <TableCell className='p-2'>
                                 <TableSortLabel
-                                    active={orderBy === 'isPremium'}
-                                    direction={orderBy === 'isPremium' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('isPremium')}
+                                    active={orderBy === 'message'}
+                                    direction={orderBy === 'message' ? order : 'asc'}
+                                    onClick={() => handleRequestSort('message')}
                                 >
-                                    Is Premium
+                                    Message
                                 </TableSortLabel>
                             </TableCell>
 
                             <TableCell className='p-2'>
                                 <TableSortLabel
-                                    active={orderBy === 'coins'}
-                                    direction={orderBy === 'coins' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('coins')}
+                                    active={orderBy === 'date'}
+                                    direction={orderBy === 'date' ? order : 'asc'}
+                                    onClick={() => handleRequestSort('date')}
                                 >
-                                    Coins
+                                    Date
                                 </TableSortLabel>
                             </TableCell>
 
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'totalQuestion'}
-                                    direction={orderBy === 'totalQuestion' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('totalQuestion')}
-                                >
-                                    Total Question
-                                </TableSortLabel>
-                            </TableCell>
+
 
                             <TableCell className='p-2'>Action</TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
                         {paginatedData.map((row) => (
-                            <TableRow key={row.id} className='border-b'>
+                            <TableRow key={row._id} className='border-b'>
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                    <div className='font-medium'>{row.id}</div>
+                                    <div className='font-medium'>{row._id}</div>
                                 </TableCell>
-                                <TableCell className='p-2'>{row.categoryName}</TableCell>
-                                <TableCell className='p-2'>{row.image}</TableCell>
-                                <TableCell className='p-2'>{row.isPremium ? 'Yes' : 'No'}</TableCell>
+                                <TableCell className='p-2'>{row.Name}</TableCell>
+                                <TableCell className='p-2'>{row.ques}</TableCell>
+                                <TableCell className='p-2'>{''}</TableCell>
                                 <TableCell className='p-2'>{row.coins}</TableCell>
-                                <TableCell className='p-2'>{row.totalQuestion}</TableCell>
+
                                 <TableCell className='p-2'>
                                     <Pencil
                                         onClick={() => handleEditOpen()}

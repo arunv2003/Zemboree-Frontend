@@ -18,6 +18,7 @@ import QuizSubCategoryRoute from '@/services/quiz/quizSubCategoryService'
 import Subcategory from '@/views/apps/subcategory'
 import QuizLevelRoute from '@/services/quiz/quizLevel.route'
 import { toast } from 'react-toastify'
+import { useAuth } from '@/contexts/AuthContext'
 
 // import Quiztype from '../quiztype/quiztype'
 
@@ -57,7 +58,9 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
     }
 
 
-    console.log(Adddata)
+    // console.log(Adddata)
+
+    const { hasPermission } = useAuth();
 
 
 
@@ -279,9 +282,10 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
                     </Typography>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={handleSubmit} variant='contained'>
-                        Add Level
-                    </Button>
+                    {hasPermission('quiz_manage_level:add') &&
+                        <Button onClick={handleSubmit} variant='contained'>
+                            Add Level
+                        </Button>}
                     <Button onClick={handleClose} variant='tonal' color='secondary'>
                         Close
                     </Button>

@@ -9,7 +9,7 @@ import quizRoute from '@/services/quiz/quiztypeServices'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { toast } from 'react-toastify'
-
+import Image from "@/services/imageService"
 const statusStyles = {
     PENDING: 'warning',
     ACTIVE: 'success',
@@ -81,22 +81,22 @@ function QuizTable({ handleClickOpen, quizType, getdata }) {
         if (!data.type) errors.type = 'Quiz Type is required'
         if (!data.description) errors.description = 'Short Description is required'
         if (!data.status) errors.status = 'Status is required'
-        if (!image.icon && !existingImageUrl) errors.icon = 'Icon is required'
+        if (!data.icon && !existingImageUrl) errors.icon = 'Icon is required'
         return errors
     }
 
-    const onchangeimage = (e) => {
+    const onchangeimage = async (e) => {
         const { name, files } = e.target
-        if (files && files.length > 0) {
-            const file = files[0]
-            setImage(prev => ({
+        const result = await Image.uploadImage({ image: files[0] })
+
+        if (result.data.url) {
+            setEditData(prev => ({
                 ...prev,
-                [name]: file,
+                [name]: result.data.url
             }))
             if (formErrors[name]) {
                 setFormErrors(prev => ({ ...prev, [name]: '' }))
             }
-            setExistingImageUrl('')
         }
     }
 
@@ -107,16 +107,9 @@ function QuizTable({ handleClickOpen, quizType, getdata }) {
             return
         }
 
-        const formData = new FormData()
-        formData.append("type", EditData.type)
-        formData.append("description", EditData.description)
-        if (image.icon) {
-            formData.append("icon", image.icon)
-        }
-        formData.append("status", EditData.status)
 
         try {
-            const response = await quizRoute.putData(EditData._id, formData)
+            const response = await quizRoute.putData(EditData._id, EditData)
             toast.success("Quiz Type Updated Successfully")
             getdata()
             handleEditClose()
@@ -170,7 +163,7 @@ function QuizTable({ handleClickOpen, quizType, getdata }) {
                         </label>
                         <div className='flex flex-col gap-2 mt-1'>
                             <Button variant='outlined' component='label' className='w-96'>
-                                {image.icon ? 'Change File' : 'Upload File'}
+                                {EditData.icon ? 'Change File' : 'Upload File'}
                                 <input
                                     type='file'
                                     hidden
@@ -180,24 +173,19 @@ function QuizTable({ handleClickOpen, quizType, getdata }) {
                                 />
                             </Button>
 
-                            {image.icon ? (
+                            {EditData.icon &&
+                                <Typography variant='body2' className='text-green-700 my-1 truncate w-96 align-bottom'>
+                                    Selected:   {EditData.icon} <Avatar src={EditData.icon} />
+
+                                </Typography>}
+                            {/* {EditData.icon ? (
                                 <div className='flex items-center gap-3'>
-                                    {/* <Avatar
-                                        src={URL.createObjectURL(image.icon)}
-                                        alt='New Icon'
-                                        sx={{ width: 56, height: 56 }}
-                                    /> */}
-                                    <Typography variant='body2' className='text-green-700'>
-                                        Selected: {image.icon.name}
+                                    <Typography variant='body2' className='text-green-700 truncate w-96 align-bottom'>
+                                        Selected: {image.icon}
                                     </Typography>
                                 </div>
                             ) : existingImageUrl ? (
                                 <div className='flex items-center gap-3'>
-                                    {/* <Avatar
-                                        src={`${process.env.NEXT_PUBLIC_URL}/uploads/${existingImageUrl}`}
-                                        alt='Current Icon'
-                                        sx={{ width: 56, height: 56 }}
-                                    /> */}
                                     <Typography variant='body2' className='text-blue-500'>
                                         Current: {existingImageUrl.split('/').pop()}
                                     </Typography>
@@ -206,7 +194,7 @@ function QuizTable({ handleClickOpen, quizType, getdata }) {
                                 <Typography variant='body2' className='text-gray-500'>
                                     No icon selected
                                 </Typography>
-                            )}
+                            )} */}
 
                             {formErrors.icon && (
                                 <Typography variant='body2' color='error'>
@@ -253,11 +241,11 @@ function QuizTable({ handleClickOpen, quizType, getdata }) {
                     </div>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={handleEditClose} variant='tonal' color='secondary'>
-                        Cancel
-                    </Button>
                     <Button onClick={handleSubmit} variant='contained'>
                         Edit Quiz Type
+                    </Button>
+                    <Button onClick={handleEditClose} variant='tonal' color='secondary'>
+                        Cancel
                     </Button>
                 </DialogActions>
             </Dialog>
@@ -334,7 +322,7 @@ function QuizTable({ handleClickOpen, quizType, getdata }) {
                                 </TableCell>
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
                                     <Avatar
-                                        src={`${process.env.NEXT_PUBLIC_URL}/uploads/${item.icon}`}
+                                        src={item.icon}
                                         alt='icon'
                                         onError={(e) => {
                                             e.target.src = '/images/default-icon.png'

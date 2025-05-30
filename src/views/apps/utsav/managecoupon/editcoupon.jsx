@@ -33,8 +33,10 @@ import stateService from '@/services/location/state.services'
 import CityService from '@/services/location/city.service'
 import countryService from '@/services/location/country.services'
 import areaService from '@/services/location/area.services'
+import { useAuth } from '@/contexts/AuthContext'
 
 const AddcouponModal = () => {
+  const {hasPermission }= useAuth();
   const [voucherTypes, setVoucherTypes] = useState([])
   const [categoryTypes, setcategoryTypes] = useState([])
   const [addcoupondata, setaddcoupondata] = useState({ vouchertype: '', category: '' })
@@ -875,9 +877,10 @@ const AddcouponModal = () => {
 
       < div className='flex justify-end' >
         <div>
-          <Button onClick={SubmitCoupon} className='m-2' variant='contained'>
+          {hasPermission("utsav_manage_utsav:edit") && (<Button onClick={SubmitCoupon} className='m-2' variant='contained'>
             Update Coupon
-          </Button>
+          </Button>)}
+
           <Button onClick={''} className='m-2' variant='tonal' color='secondary'>
             Cancel
           </Button>

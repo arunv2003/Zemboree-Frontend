@@ -43,11 +43,50 @@ export const MODULES = [
   { name: 'blog', submodules: [{ name: 'master', permissions: ['view', 'add', 'edit', 'delete'] }, { name: 'all_blogs', permissions: ['view', 'add', 'edit', 'delete', 'global_view'] }] },
 
   // spritual mmodule
-  { name: 'hinduism', submodules: [
-    { name: "manage_temple", permissions: ['view', 'add', 'edit', 'delete'] }, 
-    { name: "manage_content", permissions: ['view', 'add', 'edit', 'delete'] }, 
-    { name: "festival", permissions: ['view', 'add', 'edit', 'delete'] }, 
-    { name: "live_darshan", permissions: ['view', 'add', 'edit', 'delete'] }, 
-    { name: "setting", permissions: ['view', 'add', 'edit', 'delete'] }
-  ]},  
+  {
+    name: 'hinduism', submodules: [
+      { name: "manage_temple", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "manage_content", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "festival", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "live_darshan", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "setting", permissions: ['view', 'add', 'edit', 'delete'] }
+    ]
+  },
+
+
+  // utsav module
+  {
+    name: 'utsav', submodules: [
+      { name: 'banner', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'promotional_banner', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'manage_utsav', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'vendor_wise_utsav', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'approval', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] }
+    ]
+  },
+
+  // announce module
+  { name: 'announce', permissions: ['view', 'add', 'edit', 'delete'] },
+
+  // newsletter module  
+  { name: 'newsletter', permissions: ['view', 'add', 'edit', 'delete'] },
+
+  // quiz module
+  {
+    name: 'quiz', submodules: [
+      { name: 'quiz_type', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'category', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'sub_category', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'manage_level', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'question', permissions: ['view', 'edit', 'delete'] },
+      { name: 'question_report', permissions: ['view'] },
+      { name: 'daily_quiz', permissions: ['view', 'add', 'edit', 'delete'] },
+
+    ]
+  },
+
 ]
+
+
+

@@ -37,6 +37,7 @@ import billRoute from '@/services/utsav/billing'
 import Tab3 from './Tab3'
 import categoryRoute from '@/services/utsav/category'
 import Image from '@/services/imageService'
+import { useAuth } from '@/contexts/AuthContext'
 // import Button from '@mui/material'
 
 
@@ -47,6 +48,8 @@ const statusStyles = {
 }
 
 function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdata }) {
+
+  const {hasPermission} = useAuth();
 
   const [value, setValue] = useState('1')
 
@@ -533,9 +536,10 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={SubmitBill} variant='contained'>
+          {hasPermission("utsav_master:add") && (<Button onClick={SubmitBill} variant='contained'>
             Add Billing Type
-          </Button>
+          </Button>)}
+
           <Button onClick={handleBillClose} variant='tonal' color='secondary'>
             Close
           </Button>
@@ -656,13 +660,15 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
         </DialogContent>
         <DialogActions>
 
-          {(image.webthumbnail || image.mobthumbnail) ?
+          {hasPermission("utsav_master:add") &&
+            (image.webthumbnail || image.mobthumbnail) ?
             <Button onClick={addcategory} variant='contained'>
               Add Category
             </Button> :
             <Button onClick={''} variant='contained' disabled>
               Add Category
             </Button>
+
           }
 
           <Button onClick={handleCategoryClose} variant='tonal' color='secondary'>
@@ -699,14 +705,16 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
 
               <div className='flex justify-end m-4 '>
                 <div className='mx-2'>
-                  <Button
-                    variant='contained'
-                    className='max-sm:is-full is-auto'
-                    onClick={handleClickOpen}
-                    startIcon={<i className='tabler-plus' />}
-                  >
-                    Add Coupon Type
-                  </Button>
+                  {hasPermission("utsav_master:add") &&
+                    <Button
+                      variant='contained'
+                      className='max-sm:is-full is-auto'
+                      onClick={handleClickOpen}
+                      startIcon={<i className='tabler-plus' />}
+                    >
+                      Add Coupon Type
+                    </Button>
+                  }
                 </div>
               </div>
             </div>
@@ -784,14 +792,16 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
 
               <div className='flex justify-end m-4 '>
                 <div className='mx-2'>
-                  <Button
-                    variant='contained'
-                    className='max-sm:is-full is-auto'
-                    onClick={handleBillOpen}
-                    startIcon={<i className='tabler-plus' />}
-                  >
-                    Add Billing Type
-                  </Button>
+                  {hasPermission("utsav_master:add") &&
+                    <Button
+                      variant='contained'
+                      className='max-sm:is-full is-auto'
+                      onClick={handleBillOpen}
+                      startIcon={<i className='tabler-plus' />}
+                    >
+                      Add Billing Type
+                    </Button>
+                  }
                 </div>
               </div>
             </div>
@@ -809,14 +819,16 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
 
               <div className='flex justify-end m-2 '>
                 <div>
-                  <Button
-                    variant='contained'
-                    className='max-sm:is-full is-auto'
-                    onClick={handleCategoryOpen}
-                    startIcon={<i className='tabler-plus' />}
-                  >
-                    Add Coupon Category
-                  </Button>
+                  {hasPermission("utsav_master:add") &&
+                    <Button
+                      variant='contained'
+                      className='max-sm:is-full is-auto'
+                      onClick={handleCategoryOpen}
+                      startIcon={<i className='tabler-plus' />}
+                    >
+                      Add Coupon Category
+                    </Button>
+                  }
                 </div>
               </div>
             </div>

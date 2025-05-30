@@ -80,14 +80,14 @@ const QuizQuestionRoute = {
 
     getdatabyid: async (id) => {
         const token = sessionStorage.getItem("user_token");
-        console.log(id, "iiddddddd");
+
         try {
 
             const headers = {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
             };
-            const response = await axios.get(`${BASE_URL}/quiz-category/${id}/`, { headers });
+            const response = await axios.get(`${BASE_URL}/quiz-question/${id}/`, { headers });
             return response.data;
         } catch (error) {
             console.error(error);
