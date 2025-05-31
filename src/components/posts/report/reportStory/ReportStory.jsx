@@ -19,7 +19,8 @@ import {
     DialogContent,
     DialogActions,
     Tooltip,
-    CardHeader
+    CardHeader,
+    Chip
 } from '@mui/material'
 
 import {
@@ -62,6 +63,11 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
     addMeta({ itemRank })
 
     return itemRank.passed
+}
+const productStatusObj = {
+    PENDING: { title: 'Pending', color: 'warning' },
+    APPROVED: { title: 'Active', color: 'success' },
+    REJECTED: { title: 'Inactive', color: 'error' },
 }
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
@@ -119,6 +125,7 @@ const ReportedStory = () => {
     const columns = useMemo(() => {
         const columnHelper = createColumnHelper()
 
+
         return [
 
             columnHelper.accessor('postId', {
@@ -171,25 +178,21 @@ const ReportedStory = () => {
                 cell: ({ row }) => <Typography>{'108'}</Typography>
             }),
 
-            columnHelper.accessor('status', {
+           columnHelper.accessor('status', {
                 header: 'Status',
                 cell: ({ row }) => {
-                    const status = row.original.status
-                    return (
-                        <Typography
-                            className={
-                                status === 'ACTIVE'
-                                    ? 'bg-[#d1fae5] text-center text-[#10b981] px-2 py-1 rounded'
-                                    : status === 'INACTIVE'
-                                        ? 'bg-[#fee2e2] text-[#ef4444] px-2 py-1 text-center rounded'
-                                        : status === 'PENDING'
-                                            ? 'bg-[#FFF0E1] text-[#FF9F5C] px-2 py-1 text-center rounded'
-                                            : 'px-2 py-1 text-center rounded' // default/fallback style
-                            }
-                        >
-                            {status}
-                        </Typography>
+                    const statusValue = row.original.status;
+                    const status = statusValue ? productStatusObj[statusValue] : null;
 
+                    if (!status) return null; // or return some default component
+
+                    return (
+                        <Chip
+                            label={status.title}
+                            variant='tonal'
+                            color={status.color}
+                            size='small'
+                        />
                     )
                 }
             }),

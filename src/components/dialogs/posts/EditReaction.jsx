@@ -12,7 +12,7 @@ const EditReaction = ({ getData, onsuccess, EditSelectedReaction}) => {
   const [formData, setFormData] = useState({
     name: EditSelectedReaction?.name,
     icons: EditSelectedReaction?.icons,
-    status: "Pending",
+    status: "APPROVED",
   })
 
   const [errors, setErrors] = useState({

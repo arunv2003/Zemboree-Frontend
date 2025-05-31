@@ -15,14 +15,14 @@ import Vendors from '@/services/posts/post.service'
 
 // Third-party Imports
 import { toast } from 'react-toastify'
-import Image from 'next/image'
+import Image from '@/services/imageService'
 import Script from 'next/script'
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 import DialogCloseButton from '../DialogCloseButton'
 
-const CreatePost = ({onsuccess,getData}) => {
+const CreatePost = ({ onsuccess, getData }) => {
   // State for vendor data and search
   const [vendorData, setVendorData] = useState([])
   const [query, setQuery] = useState('')
@@ -62,6 +62,8 @@ const CreatePost = ({onsuccess,getData}) => {
   const [lat, setLat] = useState('')
   const [lng, setLng] = useState('')
   const [isMapLoaded, setIsMapLoaded] = useState(false)
+  const [imageLoader, setimageLoader] = useState(false)
+  const [cloud, setCloud] = useState()
   const [googleMapData, setGoogleMapData] = useState({
     lattitute: '',
     longitude: ''
@@ -197,7 +199,8 @@ const CreatePost = ({onsuccess,getData}) => {
   }
 
   // Handle file upload
-  const handleFileChange = (event) => {
+  const handleFileChange = async (event) => {
+
     const files = event.target.files
     const updatedFiles = Array.from(files)
     const newImageSrcList = []
@@ -223,15 +226,19 @@ const CreatePost = ({onsuccess,getData}) => {
       }
     })
 
-    if (!isValid) {
-      toast.error(errorMessages.join("\n"))
-    } else {
+    setimageLoader(true)
+
+    const ImageURL = await Image.uploadMultipleImage(updatedFiles)
+
+    setCloud(ImageURL.data)
+    ImageURL.data.map((url) => {
       setFormData(prev => ({
         ...prev,
-        imgSrcList: [...prev.imgSrcList, ...newImageSrcList],
-        images: [...prev.images, ...updatedFiles],
+        imgSrcList: [...prev.imgSrcList, url?.url],
+        images: [...prev.images, url?.url],
       }))
-    }
+    })
+    setimageLoader(false)
   }
 
   // Handle image reset
@@ -240,12 +247,18 @@ const CreatePost = ({onsuccess,getData}) => {
   }
 
   // Handle single image delete
-  const handleSingleDelete = (idx) => {
+  const handleSingleDelete =async (item) => {
+    console.log(cloud, 'ffff')
+    console.log(item,'uuuuuu')
+
+    const deleteURL=await Image.deleteImage(item?.public_id) 
+    console.log(deleteURL,'deeeeee')
     setFormData(prev => ({
       ...prev,
-      imgSrcList: prev.imgSrcList.filter((_, index) => index !== idx),
-      images: prev.images.filter((_, index) => index !== idx)
+      imgSrcList: prev.imgSrcList.filter(url => url !== item.url),
+      images: prev.images.filter(url => url !== item.url)
     }))
+    
   }
 
   // Validate form
@@ -268,6 +281,7 @@ const CreatePost = ({onsuccess,getData}) => {
   const handleSubmit = async () => {
     if (validateForm()) {
       try {
+        console.log(formData, 'formDataformDataformData')
         const result = await Vendors.addData(formData)
         toast.success(result.message)
         onsuccess(false)
@@ -318,9 +332,13 @@ const CreatePost = ({onsuccess,getData}) => {
           {/* Media Preview Section */}
           <Grid size={{ xs: 12 }}>
             <div className='flex flex-wrap gap-4'>
-              {formData.imgSrcList.map((src, idx) => {
-                const file = formData.images[idx]
-                const fileType = file?.type
+              {formData.imgSrcList.map((item, idx) => {
+                const url = typeof item === 'string' ? item : item.url;
+                const type = typeof item === 'string'
+                  ? url.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? 'image'
+                    : url.match(/\.(mp4|webm|ogg)$/i) ? 'video'
+                      : 'unknown'
+                  : item.type;
 
                 return (
                   <div
@@ -335,44 +353,39 @@ const CreatePost = ({onsuccess,getData}) => {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
+                      backgroundColor: item.loading ? '#f5f5f5' : 'transparent'
                     }}
                   >
-                    <DialogCloseButton
-                      className="absolute right-10 top-10 z-40"
-                      onClick={() => handleSingleDelete(idx)}
-                      disableRipple
-                    >
-                      <i className='tabler-x' />
-                    </DialogCloseButton>
+                    {cloud.map((itemc) =>
+                      <DialogCloseButton
+                        className="absolute right-10 top-10 z-40"
+                        onClick={() => handleSingleDelete(itemc)}
+                        disableRipple
+                      >
+                        <i className='tabler-x' />
+                      </DialogCloseButton>
+                    )}
 
-                    <div
-                      style={{
-                        position: 'absolute',
-                        top: '4px',
-                        left: '4px',
-                        backgroundColor: 'rgba(0, 0, 0, 0.5)',
-                        padding: '4px',
-                        borderRadius: '4px',
-                        color: '#fff',
-                        zIndex: 2,
-                      }}
-                    />
-
-                    {fileType?.startsWith('image') ? (
+                    {type === 'image' ? (
                       <img
-                        src={src}
-                        alt={`File ${idx + 1}`}
+                        src={url}
+                        alt={`Upload ${idx + 1}`}
                         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                       />
-                    ) : fileType?.startsWith('video') ? (
+                    ) : type === 'video' ? (
                       <video
-                        src={src}
+                        src={url}
                         controls
                         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                       />
-                    ) : null}
+                    ) : (
+                      <div style={{ padding: '8px', textAlign: 'center' }}>
+                        <i className='tabler-file' style={{ fontSize: '24px' }} />
+                        <div style={{ fontSize: '12px', marginTop: '4px' }}>Unsupported file</div>
+                      </div>
+                    )}
                   </div>
-                )
+                );
               })}
             </div>
           </Grid>
@@ -602,6 +615,7 @@ const CreatePost = ({onsuccess,getData}) => {
               size='large'
               fullWidth
               onClick={handleSubmit}
+              disabled={imageLoader}
             >
               Create Post
             </Button>

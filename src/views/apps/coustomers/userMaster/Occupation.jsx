@@ -57,7 +57,7 @@ const InterestForm = () => {
     // Capitalize the values before sending
     const formattedData = {
       ...data,
-      name: data.name.toUpperCase(),
+      name: data.name,
       status: data.status.toUpperCase()
     };
 
@@ -162,7 +162,7 @@ const InterestForm = () => {
             <DialogActions>
               <Button onClick={() => setOpenInterestModal(false)}>Cancel</Button>
               <Button type='submit' variant='contained'>
-                {loading ? 'Saving...' : 'Save'}
+                Save
               </Button>
             </DialogActions>
           </form>

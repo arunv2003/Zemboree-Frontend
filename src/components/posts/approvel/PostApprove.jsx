@@ -33,29 +33,10 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
 
     // Form data state
     const [formData, setFormData] = useState({
-        images: [],
-        imgSrcList: [],
-        description: '',
-        chooseType: '',
         status: 'PENDING',
-        chooseTypeId: '',
-        locution: '',
-        Visibility: '',
-        locutionkm: '',
-        latCoordinage: '',
-        langCoordinagee: ''
     })
 
     // Error state
-    const [errors, setErrors] = useState({
-        chooseType: '',
-        description: '',
-        status: '',
-        chooseTypeId: '',
-        locution: '',
-        Visibility: '',
-        locutionkm: ''
-    })
 
     // Google Maps state
     const mapRef = useRef(null)
@@ -251,29 +232,13 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
         }
     }
 
-
-    // Validate form
-    const validateForm = () => {
-        const newErrors = {}
-        const { chooseType, description, chooseTypeId, locution, locutionkm, status } = formData
-
-        if (!chooseType) newErrors.chooseType = 'User Type is required'
-        if (!description) newErrors.description = 'Description is required'
-        if (!locution) newErrors.locution = 'Location is required'
-        if (!status) newErrors.status = 'Status is required'
-        if (!locutionkm) newErrors.locutionkm = 'Visibility KM is required'
-
-        setErrors(newErrors)
-        return Object.keys(newErrors).length === 0
-    }
-
     // Handle form submission
     const handleSubmit = async () => {
-        if (validateForm()) {
             try {
-                console.log('formData', formData)
-                const result = await Vendors.updatePost(EditSelectedPost._id, formData)
-                
+
+                const result = await Vendors.approveBy(EditSelectedPost._id, formData)
+                console.log(result)
+
                 onsuccess(false)
                 getData()
                 toast.success(result.message)
@@ -284,9 +249,7 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
                     error.response?.data?.message || error.message || 'Something went wrong'
                 toast.error(errorMessage)
             }
-        } else {
-            toast.error('Please fix the errors.')
-        }
+        
     }
 
     return (
@@ -297,7 +260,7 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
                 </Typography>
 
                 <Grid container spacing={6}>
-                 
+
                     {/* Media Preview Section */}
                     <Grid size={{ xs: 12 }}>
                         <div className='flex flex-wrap gap-4'>
@@ -327,12 +290,12 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
                                             justifyContent: 'center'
                                         }}
                                     >
-                                      
+
                                         {fileType === 'image' ? (
                                             <img
                                                 src={isExistingImage ? src : URL.createObjectURL(file)}
                                                 alt={`File ${idx + 1}`}
-                                               className="w-full h-full object-cover hover:scale-150 transition-transform duration-1000 "
+                                                className="w-full h-full object-cover hover:scale-150 transition-transform duration-1000 "
 
                                             />
                                         ) : (
@@ -359,8 +322,8 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
                             multiline
                             rows={4}
                             onChange={e => setFormData({ ...formData, description: e.target.value })}
-                            error={!!errors.description}
-                            helperText={errors.description}
+                           
+                     
                         />
                     </Grid>
 
@@ -374,8 +337,8 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
                             className='text-start'
                             value={formData.chooseType}
                             onChange={e => setFormData({ ...formData, chooseType: e.target.value })}
-                            error={!!errors.chooseType}
-                            helperText={errors.chooseType}
+                         
+                    
                         >
                             <MenuItem value='' disabled>
                                 -- Created For --
@@ -395,8 +358,7 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
                             select
                             value={formData.status}
                             onChange={e => setFormData({ ...formData, status: e.target.value })}
-                            error={!!errors.status}
-                            helperText={errors.status}
+                       
                         >
                             <MenuItem value='' disabled>
                                 -- Status --
@@ -509,8 +471,7 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
                                 placeholder='Enter location'
                                 value={formData.locution}
                                 onChange={e => setFormData({ ...formData, locution: e.target.value })}
-                                error={!!errors.locution}
-                                helperText={errors.locution}
+                       
                             />
                         </Grid>
                         <Grid size={{ xs: 12, md: 6 }}>
@@ -521,8 +482,7 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
                                 placeholder='Enter radius in KM'
                                 value={formData.locutionkm}
                                 onChange={e => setFormData({ ...formData, locutionkm: e.target.value })}
-                                error={!!errors.locutionkm}
-                                helperText={errors.locutionkm}
+                               
                             />
                         </Grid>
                     </Grid>
@@ -564,8 +524,6 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
                                     label='Latitude'
                                     value={googleMapData.lattitute}
                                     onChange={handleGoogleMapChange('lattitute')}
-                                    error={!!googleMapErrors.lattitute}
-                                    helperText={googleMapErrors.lattitute}
                                     fullWidth
                                 />
                                 <TextField
@@ -573,8 +531,6 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
                                     label='Longitude'
                                     value={googleMapData.longitude}
                                     onChange={handleGoogleMapChange('longitude')}
-                                    error={!!googleMapErrors.longitude}
-                                    helperText={googleMapErrors.longitude}
                                     fullWidth
                                 />
                             </Box>

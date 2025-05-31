@@ -9,6 +9,7 @@ import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
 import { Divider, Paper, Box, TextField } from '@mui/material'
+import Story from '@/services/posts/story.service'
 
 // Vendor Imports
 import Vendors from '@/services/posts/post.service'
@@ -70,10 +71,6 @@ const StoryApprove = ({ EditSelectedStory, onsuccess, getData }) => {
         lattitute: '',
         longitude: ''
     })
-
-
-    console.log('EditSelectedStory.chooseType ', EditSelectedStory)
-
 
     useEffect(() => {
         if (EditSelectedStory) {
@@ -306,15 +303,17 @@ const StoryApprove = ({ EditSelectedStory, onsuccess, getData }) => {
 
     // Handle form submission
     const handleSubmit = async () => {
+        const payload={
+            status:formData.status
+        }
         if (validateForm()) {
             try {
-                console.log('formData', formData)
-                const result = await Vendors.updatePost(EditSelectedStory._id, formData)
-                console.log(onsuccess)
+               
+                const id = EditSelectedStory._id
+                const StoryUpdate = await Story.approveStoryBy(id, payload)
                 onsuccess(false)
                 getData()
-                toast.success(result.message)
-
+                toast.success(StoryUpdate.message)
             } catch (error) {
                 console.error('Error:', error)
                 const errorMessage =

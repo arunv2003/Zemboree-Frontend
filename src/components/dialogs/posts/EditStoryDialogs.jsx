@@ -15,8 +15,9 @@ import Vendors from '@/services/posts/post.service'
 
 // Third-party Imports
 import { toast } from 'react-toastify'
-import Image from 'next/image'
+import Image from '@/services/imageService'
 import Script from 'next/script'
+import Story from '@/services/posts/story.service'
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
@@ -62,6 +63,7 @@ const EditStory = ({ EditSelectedStory, onsuccess, getData }) => {
     const [lat, setLat] = useState('')
     const [lng, setLng] = useState('')
     const [isMapLoaded, setIsMapLoaded] = useState(false)
+    const [imageLoader, setimageLoader] = useState(false)
     const [googleMapData, setGoogleMapData] = useState({
         lattitute: '',
         longitude: ''
@@ -70,10 +72,6 @@ const EditStory = ({ EditSelectedStory, onsuccess, getData }) => {
         lattitute: '',
         longitude: ''
     })
-
-
-    console.log('EditSelectedStory.chooseType ', EditSelectedStory)
-
 
     useEffect(() => {
         if (EditSelectedStory) {
@@ -252,7 +250,7 @@ const EditStory = ({ EditSelectedStory, onsuccess, getData }) => {
     }
 
     // Handle file upload
-    const handleFileChange = (event) => {
+    const handleFileChange = async (event) => {
         const files = event.target.files
         const updatedFiles = Array.from(files)
         const newImageSrcList = []
@@ -278,15 +276,21 @@ const EditStory = ({ EditSelectedStory, onsuccess, getData }) => {
             }
         })
 
-        if (!isValid) {
-            toast.error(errorMessages.join('\n'))
-        } else {
+        setimageLoader(true)
+
+        const ImageURL = await Image.uploadMultipleImage(updatedFiles)
+
+        console.log(ImageURL.data)
+        ImageURL.data.map((url) => {
+            console.log(url?.url, 'rrrrrrrrrrrrrrrrr')
+
             setFormData(prev => ({
                 ...prev,
-                imgSrcList: [...prev.imgSrcList, ...newImageSrcList],
-                images: [...prev.images, ...updatedFiles]
+                imgSrcList: [...prev.imgSrcList, url?.url],
+                images: [...prev.images, url?.url],
             }))
-        }
+        })
+        setimageLoader(false)
     }
 
     // Handle image reset
@@ -322,15 +326,15 @@ const EditStory = ({ EditSelectedStory, onsuccess, getData }) => {
     const handleSubmit = async () => {
         if (validateForm()) {
             try {
-                console.log('formData', formData)
-                const result = await Vendors.updatePost(EditSelectedStory._id, formData)
-                console.log(onsuccess)
+
+                const id = EditSelectedStory._id
+                const result = await Story.updateStory(id, formData)
                 onsuccess(false)
                 getData()
                 toast.success(result.message)
 
             } catch (error) {
-                console.error('Error:', error)
+
                 const errorMessage =
                     error.response?.data?.message || error.message || 'Something went wrong'
                 toast.error(errorMessage)
@@ -376,16 +380,13 @@ const EditStory = ({ EditSelectedStory, onsuccess, getData }) => {
                     {/* Media Preview Section */}
                     <Grid size={{ xs: 12 }}>
                         <div className='flex flex-wrap gap-4'>
-                            {formData.imgSrcList?.map((src, idx) => {
-                                const file = formData.images[idx]
-                                const isExistingImage = typeof file === 'string' || (file && file.url)
-                                const fileType = isExistingImage
-                                    ? src?.match(/\.(mp4|webm|ogg)$/)
-                                        ? 'video'
-                                        : 'image'
-                                    : file?.type?.startsWith('video')
-                                        ? 'video'
-                                        : 'image'
+                            {formData.imgSrcList.map((item, idx) => {
+                                const url = typeof item === 'string' ? item : item.url;
+                                const type = typeof item === 'string'
+                                    ? url.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? 'image'
+                                        : url.match(/\.(mp4|webm|ogg)$/i) ? 'video'
+                                            : 'unknown'
+                                    : item.type;
 
                                 return (
                                     <div
@@ -399,32 +400,38 @@ const EditStory = ({ EditSelectedStory, onsuccess, getData }) => {
                                             position: 'relative',
                                             display: 'flex',
                                             alignItems: 'center',
-                                            justifyContent: 'center'
+                                            justifyContent: 'center',
+                                            backgroundColor: item.loading ? '#f5f5f5' : 'transparent'
                                         }}
                                     >
                                         <DialogCloseButton
-                                            className='absolute right-10 top-10 z-40'
+                                            className="absolute right-10 top-10 z-40"
                                             onClick={() => handleSingleDelete(idx)}
                                             disableRipple
                                         >
                                             <i className='tabler-x' />
                                         </DialogCloseButton>
 
-                                        {fileType === 'image' ? (
+                                        {type === 'image' ? (
                                             <img
-                                                src={isExistingImage ? src : URL.createObjectURL(file)}
-                                                alt={`File ${idx + 1}`}
+                                                src={url}
+                                                alt={`Upload ${idx + 1}`}
                                                 style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                                             />
-                                        ) : (
+                                        ) : type === 'video' ? (
                                             <video
-                                                src={isExistingImage ? src : URL.createObjectURL(file)}
+                                                src={url}
                                                 controls
                                                 style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                                             />
+                                        ) : (
+                                            <div style={{ padding: '8px', textAlign: 'center' }}>
+                                                <i className='tabler-file' style={{ fontSize: '24px' }} />
+                                                <div style={{ fontSize: '12px', marginTop: '4px' }}>Unsupported file</div>
+                                            </div>
                                         )}
                                     </div>
-                                )
+                                );
                             })}
                         </div>
                     </Grid>
@@ -650,7 +657,7 @@ const EditStory = ({ EditSelectedStory, onsuccess, getData }) => {
 
                     {/* Submit Button */}
                     <Grid size={{ xs: 12, md: 12 }}>
-                        <Button variant='contained' size='large' fullWidth onClick={handleSubmit}>
+                        <Button variant='contained' disabled={imageLoader} size='large' fullWidth onClick={handleSubmit}>
                             Update Story
                         </Button>
                     </Grid>

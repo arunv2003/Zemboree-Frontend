@@ -15,15 +15,15 @@ import Vendors from '@/services/posts/post.service'
 
 // Third-party Imports
 import { toast } from 'react-toastify'
-import Image from 'next/image'
+// import Image from 'next/image'
 import Script from 'next/script'
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 import DialogCloseButton from '../DialogCloseButton'
-
+import Image from '@/services/imageService'
 const EditPosts = ({ EditSelectedPost, onsuccess, getData }) => {
-  
+
   // State for vendor data and search
   const [vendorData, setVendorData] = useState([])
   const [query, setQuery] = useState('')
@@ -62,6 +62,7 @@ const EditPosts = ({ EditSelectedPost, onsuccess, getData }) => {
   const [lat, setLat] = useState('')
   const [lng, setLng] = useState('')
   const [isMapLoaded, setIsMapLoaded] = useState(false)
+  const [imageLoader, setimageLoader] = useState(false)
   const [googleMapData, setGoogleMapData] = useState({
     lattitute: '',
     longitude: ''
@@ -72,7 +73,7 @@ const EditPosts = ({ EditSelectedPost, onsuccess, getData }) => {
   })
 
 
-console.log('EditSelectedPost.chooseType ',EditSelectedPost.chooseType )
+  console.log('EditSelectedPost.chooseType ', EditSelectedPost.chooseType)
 
   // Initialize form data when EditSelectedPost changes
   useEffect(() => {
@@ -252,7 +253,7 @@ console.log('EditSelectedPost.chooseType ',EditSelectedPost.chooseType )
   }
 
   // Handle file upload
-  const handleFileChange = (event) => {
+  const handleFileChange = async (event) => {
     const files = event.target.files
     const updatedFiles = Array.from(files)
     const newImageSrcList = []
@@ -278,15 +279,21 @@ console.log('EditSelectedPost.chooseType ',EditSelectedPost.chooseType )
       }
     })
 
-    if (!isValid) {
-      toast.error(errorMessages.join('\n'))
-    } else {
+    setimageLoader(true)
+
+    const ImageURL = await Image.uploadMultipleImage(updatedFiles)
+
+    console.log(ImageURL.data)
+    ImageURL.data.map((url) => {
+      console.log(url?.url, 'rrrrrrrrrrrrrrrrr')
+
       setFormData(prev => ({
         ...prev,
-        imgSrcList: [...prev.imgSrcList, ...newImageSrcList],
-        images: [...prev.images, ...updatedFiles]
+        imgSrcList: [...prev.imgSrcList, url?.url],
+        images: [...prev.images, url?.url],
       }))
-    }
+    })
+    setimageLoader(false)
   }
 
   // Handle image reset
@@ -322,13 +329,13 @@ console.log('EditSelectedPost.chooseType ',EditSelectedPost.chooseType )
   const handleSubmit = async () => {
     if (validateForm()) {
       try {
-        console.log('formData',formData)
+        console.log('formData', formData)
         const result = await Vendors.updatePost(EditSelectedPost._id, formData)
         console.log(onsuccess)
         onsuccess(false)
         getData()
         toast.success(result.message)
-       
+
       } catch (error) {
         console.error('Error:', error)
         const errorMessage =
@@ -349,7 +356,7 @@ console.log('EditSelectedPost.chooseType ',EditSelectedPost.chooseType )
 
         <Grid container spacing={6}>
           {/* File Upload Section */}
-          <Grid size={{xs:12}}>
+          <Grid size={{ xs: 12 }}>
             <div className='flex flex-grow flex-col gap-4 text-start'>
               <div className='flex flex-col sm:flex-row gap-4'>
                 <Button component='label' variant='contained'>
@@ -374,18 +381,15 @@ console.log('EditSelectedPost.chooseType ',EditSelectedPost.chooseType )
           </Grid>
 
           {/* Media Preview Section */}
-          <Grid size={{xs:12}}>
+          <Grid size={{ xs: 12 }}>
             <div className='flex flex-wrap gap-4'>
-              {formData.imgSrcList?.map((src, idx) => {
-                const file = formData.images[idx]
-                const isExistingImage = typeof file === 'string' || (file && file.url)
-                const fileType = isExistingImage
-                  ? src?.match(/\.(mp4|webm|ogg)$/)
-                    ? 'video'
-                    : 'image'
-                  : file?.type?.startsWith('video')
-                    ? 'video'
-                    : 'image'
+              {formData.imgSrcList.map((item, idx) => {
+                const url = typeof item === 'string' ? item : item.url;
+                const type = typeof item === 'string'
+                  ? url.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? 'image'
+                    : url.match(/\.(mp4|webm|ogg)$/i) ? 'video'
+                      : 'unknown'
+                  : item.type;
 
                 return (
                   <div
@@ -399,38 +403,44 @@ console.log('EditSelectedPost.chooseType ',EditSelectedPost.chooseType )
                       position: 'relative',
                       display: 'flex',
                       alignItems: 'center',
-                      justifyContent: 'center'
+                      justifyContent: 'center',
+                      backgroundColor: item.loading ? '#f5f5f5' : 'transparent'
                     }}
                   >
                     <DialogCloseButton
-                      className='absolute right-10 top-10 z-40'
+                      className="absolute right-10 top-10 z-40"
                       onClick={() => handleSingleDelete(idx)}
                       disableRipple
                     >
                       <i className='tabler-x' />
                     </DialogCloseButton>
 
-                    {fileType === 'image' ? (
+                    {type === 'image' ? (
                       <img
-                        src={isExistingImage ? src : URL.createObjectURL(file)}
-                        alt={`File ${idx + 1}`}
+                        src={url}
+                        alt={`Upload ${idx + 1}`}
                         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                       />
-                    ) : (
+                    ) : type === 'video' ? (
                       <video
-                        src={isExistingImage ? src : URL.createObjectURL(file)}
+                        src={url}
                         controls
                         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                       />
+                    ) : (
+                      <div style={{ padding: '8px', textAlign: 'center' }}>
+                        <i className='tabler-file' style={{ fontSize: '24px' }} />
+                        <div style={{ fontSize: '12px', marginTop: '4px' }}>Unsupported file</div>
+                      </div>
                     )}
                   </div>
-                )
+                );
               })}
             </div>
           </Grid>
 
           {/* Description Field */}
-          <Grid size={{xs:12}}>
+          <Grid size={{ xs: 12 }}>
             <CustomTextField
               fullWidth
               label='Description'
@@ -445,7 +455,7 @@ console.log('EditSelectedPost.chooseType ',EditSelectedPost.chooseType )
           </Grid>
 
           {/* User Type Selection */}
-          <Grid size={{xs:12, md:6}}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <CustomTextField
               select
               fullWidth
@@ -466,7 +476,7 @@ console.log('EditSelectedPost.chooseType ',EditSelectedPost.chooseType )
           </Grid>
 
           {/* Status Selection */}
-          <Grid size={{xs:12, md:6}}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <CustomTextField
               fullWidth
               label='Status'
@@ -481,7 +491,7 @@ console.log('EditSelectedPost.chooseType ',EditSelectedPost.chooseType )
 
           {/* Vendor/Mandir Search */}
           {(formData.chooseType === 'Business' || formData.chooseType === 'Mandir') && (
-            <Grid size={{xs:12, md:12}}>
+            <Grid size={{ xs: 12, md: 12 }}>
               <CustomTextField
                 fullWidth
                 label={`Search ${formData.chooseType} ID`}
@@ -540,7 +550,7 @@ console.log('EditSelectedPost.chooseType ',EditSelectedPost.chooseType )
 
           {/* Vendor/Mandir Details Display */}
           {vendorDetail && (formData.chooseType === 'Business' || formData.chooseType === 'Mandir') && (
-            <Grid size={{xs:12, md:12}} className='mt-6'>
+            <Grid size={{ xs: 12, md: 12 }} className='mt-6'>
               <Paper elevation={0} variant='outlined' sx={{ p: 2 }}>
                 <Grid item xs={12}>
                   <Typography variant='subtitle1' fontWeight={500}>
@@ -572,7 +582,7 @@ console.log('EditSelectedPost.chooseType ',EditSelectedPost.chooseType )
 
           {/* Location Fields */}
           <Grid container spacing={4} className='mt-6 w-full' alignItems='between'>
-            <Grid size={{xs:12, md:6}}>
+            <Grid size={{ xs: 12, md: 6 }}>
               <CustomTextField
                 fullWidth
                 label='Post Visibility Location'
@@ -583,7 +593,7 @@ console.log('EditSelectedPost.chooseType ',EditSelectedPost.chooseType )
                 helperText={errors.locution}
               />
             </Grid>
-            <Grid size={{xs:12, md:6}}>
+            <Grid size={{ xs: 12, md: 6 }}>
               <CustomTextField
                 fullWidth
                 label='Visibility Radius (in KM)'
@@ -597,7 +607,7 @@ console.log('EditSelectedPost.chooseType ',EditSelectedPost.chooseType )
           </Grid>
 
           {/* Google Maps Section */}
-          <Grid size={{xs:12, md:12}} className='mt-6'>
+          <Grid size={{ xs: 12, md: 12 }} className='mt-6'>
             <Script
               src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&libraries=places`}
               strategy='afterInteractive'
@@ -649,8 +659,8 @@ console.log('EditSelectedPost.chooseType ',EditSelectedPost.chooseType )
           </Grid>
 
           {/* Submit Button */}
-          <Grid size={{xs:12, md:12}}>
-            <Button variant='contained' size='large' fullWidth onClick={handleSubmit}>
+          <Grid size={{ xs: 12, md: 12 }}>
+            <Button variant='contained' size='large' disabled={imageLoader} fullWidth onClick={handleSubmit}>
               Update Post
             </Button>
           </Grid>

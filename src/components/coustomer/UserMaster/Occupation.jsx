@@ -16,7 +16,8 @@ import {
   InputLabel,
   Select,
   MenuItem,
-  Tooltip
+  Tooltip,
+  Chip,
 } from '@mui/material'
 
 // Table Imports
@@ -41,6 +42,12 @@ const OccupationTable = ({ getAlloccupation }) => {
   const [columnVisibility, setColumnVisibility] = useState({})
   const [editRow, setEditRow] = useState({ _id: '', name: '', status: '' })
   const [open, setOpen] = useState(false)
+
+  const productStatusObj = {
+    // PENDING: { title: 'Pending', color: 'warning' },
+    ACTIVE: { title: 'Active', color: 'success' },
+    INACTIVE: { title: 'Inactive', color: 'error' },
+  }
 
   useEffect(() => {
     if (getAlloccupation?.data) {
@@ -93,28 +100,23 @@ const OccupationTable = ({ getAlloccupation }) => {
       cell: info => info.getValue()
     }),
     columnHelper.accessor('status', {
-      header: 'Status',
-      cell: info => {
-        const status = info.getValue()
-        return (
-          <span
-            style={{
-              color: status === 'ACTIVE' ? '#10b981' : '#ef4444',
-              fontWeight: 500,
-              backgroundColor: status === 'ACTIVE' ? '#d1fae5' : '#fee2e2',
-              padding: '4px 0',
-              borderRadius: '4px',
-              width: '80px',
-              textAlign: 'center',
-              display: 'inline-block',
-              cursor: 'default'
-            }}
-          >
-            {status}
-          </span>
-        )
-      }
-    }),
+        header: 'Status',
+        cell: ({ row }) => {
+          const statusValue = row.original.status;
+          const status = statusValue ? productStatusObj[statusValue] : null;
+
+          if (!status) return null; // or return some default component
+
+          return (
+            <Chip
+              label={status.title}
+              variant='tonal'
+              color={status.color}
+              size='small'
+            />
+          )
+        }
+      }),
     columnHelper.display({
       id: 'action',
       header: 'Action',
