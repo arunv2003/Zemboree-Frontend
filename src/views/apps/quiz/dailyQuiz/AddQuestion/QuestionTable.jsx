@@ -10,13 +10,14 @@ import CustomTextField from '@/@core/components/mui/TextField'
 import { toast } from 'react-toastify'
 import Image from "@/services/imageService"
 import DailyQuizQuesRoute from '@/services/quiz/dailyquizQuesService'
+import { useAuth } from '@/contexts/AuthContext'
 const rowsPerPageOptions = [5, 10, 25, 50]
 
 function QuestionTable({ handleClickOpen, GetQuesFun, GetData }) {
     // const GetData = [{
     //     categoryName: "hiii"
     // }]
-
+    const { hasPermission } = useAuth();
 
     const [questionType, setQuestionType] = useState('option')
 
@@ -319,9 +320,11 @@ function QuestionTable({ handleClickOpen, GetQuesFun, GetData }) {
                     </Typography>
                 </DialogContent>
                 <DialogActions>
+                {hasPermission('quiz_dailyquiz:edit') &&
                     <Button onClick={handleSubmit} variant='contained'>
-                        Update Question
-                    </Button>
+                            Update Question
+                        </Button>
+                    }
                     <Button onClick={handleEditClose} variant='tonal' color='secondary'>
                         Close
                     </Button>
@@ -407,17 +410,20 @@ function QuestionTable({ handleClickOpen, GetQuesFun, GetData }) {
                                     <span className="font-medium">Option {row?.answer}</span>
                                 </TableCell>
                                 <TableCell className="p-2">
-
+                                {hasPermission('quiz_dailyquiz:edit') &&
                                     <Pencil
                                         onClick={() => handleEditOpen(row)}
                                         className="text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition"
                                     />
+                                }
 
 
-                                    <Trash2
-                                        className='text-red-600 size-5 cursor-pointer hover:scale-110 transition'
-                                        onClick={() => deleteid(row._id)}
-                                    />
+                                    {hasPermission('quiz_dailyquiz:delete') &&
+                                            <Trash2
+                                            className='text-red-600 size-5 cursor-pointer hover:scale-110 transition'
+                                            onClick={() => deleteid(row._id)}
+                                        />
+                                    }
 
                                 </TableCell>
                             </TableRow>

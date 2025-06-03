@@ -86,6 +86,19 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
         fetchsubcategory()
     }, []);
 
+    useEffect(() => {
+        if (open) {
+            setAdddata({
+                status: "INACTIVE",
+
+                // Add other default fields if needed
+            });
+            setFormErrors({});
+
+        }
+    }, [open]);
+
+
     // console.log(Adddata, "hii")
 
     // handle submit
@@ -282,7 +295,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
                     </Typography>
                 </DialogContent>
                 <DialogActions>
-                    {hasPermission('quiz_manage_level:add') &&
+                    {hasPermission('quiz_quiz_zone:add') &&
                         <Button onClick={handleSubmit} variant='contained'>
                             Add Level
                         </Button>}

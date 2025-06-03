@@ -62,7 +62,7 @@ function AddModal({ open, getdata, handleClose }) {
     const [inputValue, setInputValue] = useState('');
     const [BusinessData, setBusinessData] = useState([]);
 
-    const hasPermission = useAuth();
+    const {hasPermission} = useAuth();
 
     // Validation function
     const validateFields = (data) => {

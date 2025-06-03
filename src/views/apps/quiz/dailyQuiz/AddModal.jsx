@@ -18,13 +18,14 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { add } from 'date-fns'
 import DailyQuizRoute from '@/services/quiz/dailyQuizServices'
 import { toast } from 'react-toastify'
-
+import { useAuth } from '@/contexts/AuthContext'
 
 // import Quiztype from '../quiztype/quiztype'
 
 const AddModal = ({ open, handleClose, handleClickOpen, GetDailyQuizFun }) => {
     const [date, setDate] = useState(new Date())
 
+    const { hasPermission } = useAuth();
     const [Adddata, setAdddata] = useState({
         status: "INACTIVE"
     });
@@ -91,7 +92,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetDailyQuizFun }) => {
             >
                 <DialogTitle id='customized-dialog-title'>
                     <Typography variant='h5' component='span'>
-                        Add Category
+                        Add Daily Quiz
                     </Typography>
                     <DialogCloseButton onClick={handleClose} disableRipple>
                         <i className='tabler-x' />
@@ -182,9 +183,11 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetDailyQuizFun }) => {
                     </Typography>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={handleSubmit} variant='contained'>
-                        Add Category
-                    </Button>
+                    {hasPermission('quiz_dailyquiz:add') &&
+                        <Button onClick={handleSubmit} variant='contained'>
+                            Add Daily Quiz
+                        </Button>
+                    }
                     <Button onClick={handleClose} variant='tonal' color='secondary'>
                         Close
                     </Button>

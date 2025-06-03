@@ -297,7 +297,7 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
                     </Typography>
                 </DialogContent>
                 <DialogActions>
-                    {hasPermission('quiz_manage_level:add') &&
+                    {hasPermission('quiz_quiz_zone:edit') &&
                         <Button onClick={handleSubmit} variant='contained'>
                             Edit Level
                         </Button>}

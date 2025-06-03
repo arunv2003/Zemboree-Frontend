@@ -68,7 +68,7 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
     const [SearchData, setSearchData] = useState([]);
     const [searchValue, setSearchValue] = useState('');
 
-    const hasPermission = useAuth();
+    const { hasPermission } = useAuth();
 
     // Reset form when modal is closed
     useEffect(() => {
@@ -792,7 +792,7 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
                     <Button
                         onClick={handleSubmit}
                         variant="contained"
-                        disabled={!(image.webBanner && image.mobBanner)}
+                    // disabled={!(image.webBanner && image.mobBanner)}
                     >
                         Save Changes
                     </Button>

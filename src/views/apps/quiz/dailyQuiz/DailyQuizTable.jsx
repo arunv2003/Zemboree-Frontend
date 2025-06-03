@@ -12,6 +12,7 @@ import CustomTextField from '@/@core/components/mui/TextField'
 import { toast } from 'react-toastify'
 import DailyQuizRoute from '@/services/quiz/dailyQuizServices'
 import Link from '@/components/Link'
+import { useAuth } from '@/contexts/AuthContext'
 const rowsPerPageOptions = [5, 10, 25, 50]
 
 
@@ -20,6 +21,8 @@ const statusStyles = {
     INACTIVE: 'error',
 }
 function DailyQuizTable({ handleClickOpen, GetDailyQuizFun, setDailyQuizData, DailyQuizData }) {
+
+    const { hasPermission } = useAuth();
 
 
     const [EditData, setEditData] = useState({
@@ -244,10 +247,12 @@ function DailyQuizTable({ handleClickOpen, GetDailyQuizFun, setDailyQuizData, Da
 
                     </Typography>
                 </DialogContent>
-                <DialogActions>
-                    <Button onClick={handleSubmit} variant='contained'>
-                        Update Daily Quiz
-                    </Button>
+                    <DialogActions>
+                    {hasPermission('quiz_dailyquiz:edit') &&
+                        <Button onClick={handleSubmit} variant='contained'>
+                            Update Daily Quiz
+                        </Button>
+                    }
                     <Button onClick={handleEditClose} variant='tonal' color='secondary'>
                         Close
                     </Button>

@@ -370,17 +370,59 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
 
           <SubMenu label='Quiz Zone' icon={<TbTicket size={20} />}        >
-            {hasPermission("quiz_category:view") && <MenuItem href={`/${locale}/apps/quiz/quizzone`}>Category</MenuItem>}
-            {hasPermission("quiz_sub_category:view") && <MenuItem href={`/${locale}/apps/quiz/quizzone/subCategory`}>Sub Category</MenuItem>}
-            {hasPermission("quiz_manage_level:view") && <MenuItem href={`/${locale}/apps/quiz/quizzone/managelevel`}>Manage Level</MenuItem>}
+            {hasPermission("quiz_zone:view") && <MenuItem href={`/${locale}/apps/quiz/quizzone`}>Category</MenuItem>}
+            {hasPermission("quiz_zone:view") && <MenuItem href={`/${locale}/apps/quiz/quizzone/subCategory`}>Sub Category</MenuItem>}
+            {hasPermission("quiz_zone:view") && <MenuItem href={`/${locale}/apps/quiz/quizzone/managelevel`}>Manage Level</MenuItem>}
 
-            {hasPermission("quiz_question_report:view") &&
+            {hasPermission("quiz_zone:view") &&
               <MenuItem href={`/${locale}/apps/quiz/quizzone/question/report`}>Question Report</MenuItem>
             }
 
 
+
           </SubMenu>
-          {hasPermission("quiz_daily_quiz:view") && <MenuItem href={`/${locale}/apps/quiz/dailyquiz`}>Daily Quiz</MenuItem>}
+          {hasPermission("quiz_dailyquiz:view") &&
+            <MenuItem href={`/${locale}/apps/quiz/dailyquiz`}>Daily Quiz</MenuItem>
+          }
+
+          <SubMenu label='Contest' icon={<TbTicket size={20} />}        >
+            {hasPermission("quiz_contest:view") && <MenuItem href={`/${locale}/apps/quiz/contest`}>Manage Contest</MenuItem>}
+
+          </SubMenu>
+
+
+
+          <SubMenu label='Fun And Learn' icon={<TbTicket size={20} />}        >
+            {hasPermission("quiz_funAndLearn:view") && <MenuItem href={`/${locale}/apps/quiz/funAndLearn`}>Category</MenuItem>}
+            {hasPermission("quiz_funAndLearn:view") && <MenuItem href={`/${locale}/apps/quiz/funAndLearn/SubCategory`}>Sub Category</MenuItem>}
+            {hasPermission("quiz_funAndLearn:view") && <MenuItem href={`/${locale}/apps/quiz/funAndLearn/managelevel`}>Manage Level</MenuItem>}
+
+          </SubMenu>
+          <SubMenu label='Guess The Word' icon={<TbTicket size={20} />}        >
+            {hasPermission("quiz_guesstheword:view") && <MenuItem href={`/${locale}/apps/quiz/guesetheword`}>Category</MenuItem>}
+            {hasPermission("quiz_guesstheword:view") && <MenuItem href={`/${locale}/apps/quiz/guesetheword/subCategory`}>Sub Category</MenuItem>}
+            {hasPermission("quiz_guesstheword:view") && <MenuItem href={`/${locale}/apps/quiz/guesetheword/managelevel`}>Manage Level</MenuItem>}
+
+          </SubMenu>
+          <SubMenu label='True And False' icon={<TbTicket size={20} />}        >
+            {hasPermission("quiz_trueAndFalse:view") && <MenuItem href={`/${locale}/apps/quiz/trueAndFalse`}>Category</MenuItem>}
+            {hasPermission("quiz_trueAndFalse:view") && <MenuItem href={`/${locale}/apps/quiz/trueAndFalse/subCategory`}>Sub Category</MenuItem>}
+            {hasPermission("quiz_trueAndFalse:view") && <MenuItem href={`/${locale}/apps/quiz/trueAndFalse/managelevel`}>Manage Level</MenuItem>}
+
+          </SubMenu>
+
+
+          <SubMenu label='Leaderboard' icon={<TbTicket size={20} />}        >
+            {hasPermission("quiz_leaderboard:view") && <MenuItem href={`/${locale}/apps/quiz/leaderboard`}>Leaderboard All</MenuItem>}
+            {hasPermission("quiz_leaderboard:view") && <MenuItem href={`/${locale}/apps/quiz/leaderboard/daily`}>Leaderboard Daily</MenuItem>}
+            {hasPermission("quiz_leaderboard:view") && <MenuItem href={`/${locale}/apps/quiz/leaderboard/monthly`}>Leaderboard Monthly</MenuItem>}
+
+          </SubMenu>
+
+          {hasPermission("quiz_coin_plan:view") && <MenuItem href={`/${locale}/apps/quiz/coinplan`}>Coin Plan</MenuItem>}
+
+
+
 
 
         </SubMenu>

@@ -16,10 +16,12 @@ import { Box, FormControl, FormControlLabel, InputLabel, MenuItem, Radio, RadioG
 import Image from "@/services/imageService"
 import DailyQuizQuesRoute from '@/services/quiz/dailyquizQuesService'
 import { toast } from 'react-toastify'
+import { useAuth } from '@/contexts/AuthContext'
 // import Quiztype from '../quiztype/quiztype'
 
 const AddModal = ({ open, handleClose, GetQuesFun, GetData, id }) => {
 
+    const { hasPermission } = useAuth();
     const [Adddata, setAdddata] = useState({
         Quizid: id
     });
@@ -210,9 +212,11 @@ const AddModal = ({ open, handleClose, GetQuesFun, GetData, id }) => {
                     </Typography>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={handleSubmit} variant='contained'>
-                        Add Question
-                    </Button>
+                    {hasPermission('quiz_dailyquiz:add') &&
+                        <Button onClick={handleSubmit} variant='contained'>
+                            Add Question
+                        </Button>
+                    }
                     <Button onClick={handleClose} variant='tonal' color='secondary'>
                         Close
                     </Button>

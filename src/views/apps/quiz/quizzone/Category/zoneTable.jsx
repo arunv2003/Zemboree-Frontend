@@ -368,7 +368,7 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                     </Typography>
                 </DialogContent>
                 <DialogActions>
-                    {hasPermission('quiz_category:edit') &&
+                        {hasPermission('quiz_quiz_zone:edit') &&
                         <Button onClick={handleSubmit} variant='contained'>
                             Save changes
                         </Button>}
@@ -409,6 +409,15 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                             <Table className={tableStyles.table}>
                                 <TableHead>
                                     <TableRow>
+                                        <TableCell className='p-2'>
+                                            <TableSortLabel
+                                                active={orderBy === ''}
+                                                direction={orderBy === '' ? order : 'asc'}
+                                                onClick={() => handleRequestSort('')}
+                                            >
+
+                                            </TableSortLabel>
+                                        </TableCell>
                                         <TableCell className='p-2'>
                                             <TableSortLabel
                                                 active={orderBy === 'id'}
@@ -494,6 +503,9 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                                     {...provided.dragHandleProps}
                                                     className={`border-b ${snapshot.isDragging ? 'bg-gray-100' : ''}`}
                                                 >
+                                                    <TableCell className='p-2 cursor-grab' {...provided.dragHandleProps}>
+                                                        <i className='tabler-grip-vertical text-gray-400 text-xl' />
+                                                    </TableCell>
                                                     <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
                                                         <div className='font-medium'>{row.sort_id}</div>
                                                     </TableCell>
@@ -506,11 +518,13 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                                         <Chip label={row.status} color={statusStyles[row?.status]} variant='tonal' />
                                                     </TableCell>
                                                     <TableCell className='p-2'>
-                                                        <Pencil
-                                                            onClick={() => Editid(row._id)}
-                                                            className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
-                                                        />
-                                                        {hasPermission('quiz_category:delete') &&
+                                                        {hasPermission('quiz_quiz_zone:edit') &&
+                                                            <Pencil
+                                                                onClick={() => Editid(row._id)}
+                                                                className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                                                            />
+                                                        }
+                                                        {hasPermission('quiz_quiz_zone:delete') &&
                                                             <Trash2
                                                                 className='text-red-600 size-5 cursor-pointer hover:scale-110 transition'
                                                                 onClick={() => deleteid(row._id)}

@@ -5,7 +5,7 @@ import React from 'react'
 function page() {
     return (
         <div>
-            <ProtectedRoute permission={"quiz_daily_quiz:view"}>
+            <ProtectedRoute permission={"quiz_dailyquiz:view"}>
                 <Entry />
             </ProtectedRoute>
         </div>

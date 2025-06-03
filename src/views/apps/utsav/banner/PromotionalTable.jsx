@@ -45,7 +45,7 @@ function PromotionalTable({ handleClickOpen, getdata, PromotionalData }) {
     const [order, setOrder] = useState('asc')
     const [orderBy, setOrderBy] = useState('bannerId')
 
-    const hasPermission = useAuth();
+    const {hasPermission} = useAuth();
     const itemsPerPage = 10
 
     // Sorting function

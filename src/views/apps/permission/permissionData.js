@@ -76,17 +76,23 @@ export const MODULES = [
   {
     name: 'quiz', submodules: [
       { name: 'quiz_type', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: 'category', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: 'sub_category', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: 'manage_level', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: 'question', permissions: ['view', 'edit', 'delete'] },
-      { name: 'question_report', permissions: ['view'] },
-      { name: 'daily_quiz', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'quiz_zone', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'dailyquiz', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "contest", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "funAndLearn", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "guesstheword", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "trueAndFalse", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "leaderboard", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "coin_plan", permissions: ['view', 'add', 'edit', 'delete'] },
+
+
 
     ]
   },
 
 ]
+
+
 
 
 

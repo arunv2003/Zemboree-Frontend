@@ -155,17 +155,17 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
             return
         }
 
-        const formData = new FormData()
-        formData.append("sort_id", EditData.sort_id)
-        formData.append("categoryName", EditData.categoryName)
-        formData.append("icon", EditData.icon)
-        formData.append("slug", EditData.slug)
-        formData.append("status", EditData.status)
+        // const formData = new FormData()
+        // formData.append("sort_id", EditData.sort_id)
+        // formData.append("categoryName", EditData.categoryName)
+        // formData.append("icon", EditData.icon)
+        // formData.append("slug", EditData.slug)
+        // formData.append("status", EditData.status)
 
 
 
 
-        const response = await QuizSubCategoryRoute.putData(EditData._id, formData);
+        const response = await QuizSubCategoryRoute.putData(EditData._id, EditData);
 
         // if (!response.success) {
         //     return toast.error("Failed to Updated");
@@ -307,7 +307,7 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                     </Typography>
                 </DialogContent>
                 <DialogActions>
-                    {hasPermission('quiz_sub_category:edit') &&
+                    {hasPermission('quiz_quiz_zone:edit') &&
                         <Button onClick={handleSubmit} variant='contained'>
                             Update SubCategory
                         </Button>
@@ -414,13 +414,13 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                     <Chip label={row.status} color={statusStyles[row?.status]} variant='tonal' />
                                 </TableCell>
                                 <TableCell className='p-2'>
-                                    {hasPermission('quiz_sub_category:edit') &&
+                                    {hasPermission('quiz_quiz_zone:edit') &&
                                         <Pencil
                                             onClick={() => Editid(row._id)}
                                             className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
                                         />}
 
-                                    {hasPermission('quiz_sub_category:delete') &&
+                                    {hasPermission('quiz_quiz_zone:delete') &&
                                         <Trash2
                                             className='text-red-600 size-5 cursor-pointer hover:scale-110 transition'
                                             onClick={() => deleteid(row._id)}
@@ -445,6 +445,6 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
             </TableContainer>
         </div>
     )
-}
+}           
 
 export default ZoneTable

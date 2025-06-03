@@ -4,7 +4,10 @@ import React from 'react'
 function page() {
     return (
         <div>
+            <ProtectedRoute permission={"quiz_quiz_zone:view"}>
             <Main />
+
+            </ProtectedRoute>
         </div>
     )
 }

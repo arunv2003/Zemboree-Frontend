@@ -55,7 +55,7 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
     const [SearchData, setSearchData] = useState([]);
     const [searchValue, setSearchValue] = useState('');
     const [selectedBusiness, setSelectedBusiness] = useState(null);
-    const hasPermission = useAuth();
+    const {hasPermission} = useAuth();
     // Simplified validation function
     const validateFields = (data) => {
         let errors = {};

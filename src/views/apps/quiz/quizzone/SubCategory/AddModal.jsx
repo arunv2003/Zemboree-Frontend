@@ -1,6 +1,6 @@
 'use client'
 // React Imports
-import { use, useState } from 'react'
+import { use, useEffect, useState } from 'react'
 
 // MUI Imports
 import Button from '@mui/material/Button'
@@ -71,6 +71,17 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
             setFormErrors(prev => ({ ...prev, [name]: '' }))
         }
     };
+    useEffect(() => {
+        if (open) {
+            setAdddata({
+                status: "INACTIVE",
+                isPremium: false,
+                // Add other default fields if needed
+            });
+            setFormErrors({});
+
+        }
+    }, [open]);
 
 
     // console.log(Adddata)
@@ -252,7 +263,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
                     </Typography>
                 </DialogContent>
                 <DialogActions>
-                    {hasPermission('quiz_sub_category:add') &&
+                    {hasPermission('quiz_quiz_zone:add') &&
                         <Button onClick={handleSubmit} variant='contained'>
                             Add SubCategory
                         </Button>

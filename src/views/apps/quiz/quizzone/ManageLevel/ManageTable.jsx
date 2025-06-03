@@ -298,7 +298,7 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
                 </DialogContent>
                 <DialogActions>
 
-                    {hasPermission('quiz_manage_level:add') &&
+                    {hasPermission('quiz_quiz_zone:add') &&
                         <Button onClick={handleSubmit} variant='contained' disabled={!options.icon}>Add Question</Button>
                     }
                     <Button onClick={handleQuesClose} variant='tonal' color='secondary'>Close</Button>
@@ -366,7 +366,7 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
                                     </Link>
                                 </TableCell>
                                 <TableCell className='p-2'>
-                                    {hasPermission('quiz_manage_level:add') && (
+                                    {hasPermission('quiz_quiz_zone:add') && (
                                         <Button variant='tonal' size='small' onClick={() => handleQuesOpen(row._id)}>Add Ques</Button>
 
                                     )}
@@ -376,19 +376,21 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
 
 
 
+                                    {hasPermission('quiz_quiz_zone:edit') &&
 
-                                    {(row.questionCount <= 0) &&
                                         <Pencil
                                             className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition mx-2'
-                                            onClick={() => handlelevelEditOpen(row)}
+                                            onClick={() => handlelevelEditOpen(row)} disabled={row.questionCount <= 0}
                                         />
                                     }
 
-                                    {(row.questionCount <= 0) &&
+                                    {hasPermission('quiz_quiz_zone:delete') &&
+
                                         <Trash2
                                             className='text-red-600 size-5 cursor-pointer hover:scale-110 transition'
-                                            onClick={() => deleteid(row._id)}
+                                            onClick={() => deleteid(row._id)} disabled={row.questionCount <= 0}
                                         />
+
                                     }
 
                                 </TableCell>

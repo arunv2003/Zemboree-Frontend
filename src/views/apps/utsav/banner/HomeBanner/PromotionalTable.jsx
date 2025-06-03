@@ -28,7 +28,7 @@ const statusStyles = {
 function PromotionalTable({ handleClickOpen, getdata, PromotionalData }) {
     const [editModalOpen, setEditModalOpen] = useState(false);
     const [selectedId, setSelectedId] = useState(null);
-    const hasPermission = useAuth();
+    const { hasPermission } = useAuth();
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
 

@@ -16,7 +16,7 @@ import Grid from '@mui/material/Grid2'
 
 // Services
 import categoryRoute from '@/services/utsav/category'
-import countryService from '@/services/location/country.services'
+import countryService from '@/services/location/country.services'   
 import stateService from '@/services/location/state.services'
 import CityService from '@/services/location/city.service'
 import areaService from '@/services/location/area.services'
@@ -35,7 +35,7 @@ function AddModal({ open, getdata, handleClose }) {
         status: 'PENDING',
     })
 
-    const hasPermission = useAuth();
+    const {hasPermission} = useAuth();
 
     const [formErrors, setFormErrors] = useState({});
     const [categoryTypes, setcategoryTypes] = useState([])

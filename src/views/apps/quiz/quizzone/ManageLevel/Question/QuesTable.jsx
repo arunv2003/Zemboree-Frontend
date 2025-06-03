@@ -83,6 +83,8 @@ function QuesTable({ handleClickOpen }) {
         fetchData()
     }, [])
 
+    
+
     // Modal handlers
     const handleEditOpen = (question = null) => {
         if (question) {
@@ -449,7 +451,7 @@ function QuesTable({ handleClickOpen }) {
                     <Button onClick={handleEditClose} variant="outlined" color="secondary">
                         Cancel
                     </Button>
-                    {hasPermission("quiz_question:edit") &&
+                    {hasPermission("quiz_quizzone:edit") &&
                         (editData.icon) ? <Button onClick={handleSubmit} variant="contained">
                         {editData.id ? 'Update Question' : 'Add Question'}
                     </Button> : <Button onClick={handleSubmit} variant="contained" disabled>
@@ -536,14 +538,14 @@ function QuesTable({ handleClickOpen }) {
                                     <span className="font-medium">Option {row?.answer}</span>
                                 </TableCell>
                                 <TableCell className="p-2">
-                                    {hasPermission("quiz_question:edit") &&
+                                    {hasPermission("quiz_quizzone:edit") &&
                                         <Pencil
                                             onClick={() => handleEditOpen(row)}
                                             className="text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition"
                                         />
                                     }
 
-                                    {hasPermission("quiz_question:delete") &&
+                                    {hasPermission("quiz_quizzone:delete") &&
                                         <Trash2
                                             className='text-red-600 size-5 cursor-pointer hover:scale-110 transition'
                                             onClick={() => deleteid(row._id)}
