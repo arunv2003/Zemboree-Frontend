@@ -43,8 +43,8 @@ export const MODULES = [
   { name: 'hinduism', submodules: [
     { name: "manage_temple", permissions: ['view', 'add', 'edit', 'delete'] }, 
     { name: "manage_content", permissions: ['view', 'add', 'edit', 'delete'] }, 
-    { name: "hinduism_festival", permissions: ['view', 'add', 'edit', 'delete'] }, 
-    { name: "hinduism_live_darshan", permissions: ['view', 'add', 'edit', 'delete'] }, 
-    { name: "hinduism_setting", permissions: ['view', 'add', 'edit', 'delete'] }
+    { name: "festival", permissions: ['view', 'add', 'edit', 'delete'] }, 
+    { name: "live_darshan", permissions: ['view', 'add', 'edit', 'delete'] }, 
+    { name: "setting", permissions: ['view', 'add', 'edit', 'delete'] }
   ]},  
 ]

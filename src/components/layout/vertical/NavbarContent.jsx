@@ -12,6 +12,7 @@ import UserDropdown from '@components/layout/shared/UserDropdown'
 
 // Util Imports
 import { verticalLayoutClasses } from '@layouts/utils/layoutClasses'
+import Todo from '../shared/search/Todo'
 
 // Vars
 const shortcuts = [
@@ -110,7 +111,8 @@ const NavbarContent = () => {
       </div>
       <div className='flex items-center'>
         {/* <LanguageDropdown /> */}
-        {/* <ModeDropdown /> */}
+        <ModeDropdown />
+        <Todo />
         {/* <ShortcutsDropdown shortcuts={shortcuts} /> */}
         {/* <NotificationsDropdown notifications={notifications} /> */}
         <UserDropdown />

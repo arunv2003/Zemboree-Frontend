@@ -26,7 +26,8 @@ import CityService from '@/services/location/city.service'
 import areaService from '@/services/location/area.services'
 import BannerRoute from '@/services/utsav/banner/bannerServices'
 import { toast } from 'react-toastify'
-import manageBusinessService from '@/services/business/manageBusiness.service'
+import Image from "@/services/imageService"
+
 
 function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getdata }) {
     // Initialize EditData with empty state
@@ -323,15 +324,22 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
     }
 
     // Image upload handler
-    const onchangeimage = (e) => {
+    const onchangeimage = async (e) => {
         const { name, files } = e.target;
-
-        if (files && files.length > 0) {
-            const file = files[0];
+        const image = {
+            image: e.target.files[0]
+        }
+        const result = await Image.uploadImage(image)
+        // console.log(result)
+        if (result.data.url) {
             setImage(prev => ({
                 ...prev,
-                [name]: file,
+                [name]: result.data.url,
             }));
+            // Clear error when file is selected
+            if (formErrors[name]) {
+                setFormErrors(prev => ({ ...prev, [name]: '' }))
+            }
         }
     };
 
@@ -460,7 +468,7 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
                     />
                 </div>
 
-                <div className='flex justify-between'>
+                <div className='flex justify-between gap-4 flex-wrap'>
                     {/* Web thumbnail section */}
                     <div>
                         <label htmlFor='webBanner' className='text-sm'>
@@ -470,56 +478,86 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
                             <Button
                                 variant='outlined'
                                 component='label'
-                                className='w-96'
+                                className='w-96 truncate'
                             >
                                 {image.webBanner ? 'Change File' : 'Upload File'}
-                                <input type='file' hidden name='webBanner' onChange={onchangeimage} />
+                                <input
+                                    type='file'
+                                    hidden
+                                    name='webBanner'
+                                    onChange={onchangeimage}
+                                />
                             </Button>
                             {image.webBanner ? (
-                                <Typography variant='body2' className='mt-2 text-green-700'>
+                                <Typography
+                                    variant='body2'
+                                    className='mt-2 text-green-700 w-96 truncate'
+                                >
                                     Selected: {image.webBanner.name}
                                 </Typography>
                             ) : initialBanners.webBanner ? (
-                                <Typography variant='body2' className='mt-2 text-blue-500'>
+                                <Typography
+                                    variant='body2'
+                                    className='mt-2 text-blue-500 w-96 truncate'
+                                >
                                     Current: {initialBanners.webBanner}
                                 </Typography>
                             ) : (
-                                <Typography variant='body2' className='mt-2 text-gray-500'>
+                                <Typography
+                                    variant='body2'
+                                    className='mt-2 text-gray-500 w-96 truncate'
+                                >
                                     No banner selected
                                 </Typography>
                             )}
                         </div>
                     </div>
 
+                    {/* Mobile banner section */}
                     <div>
-                        <label htmlFor='mobbanner' className='text-sm'>
+                        <label htmlFor='mobBanner' className='text-sm'>
                             Mob Banner Image
                         </label>
                         <div>
                             <Button
                                 variant='outlined'
                                 component='label'
-                                className='w-96'
+                                className='w-96 truncate'
                             >
                                 {image.mobBanner ? 'Change File' : 'Upload File'}
-                                <input type='file' hidden name='mobBanner' onChange={onchangeimage} />
+                                <input
+                                    type='file'
+                                    hidden
+                                    name='mobBanner'
+                                    onChange={onchangeimage}
+                                />
                             </Button>
                             {image.mobBanner ? (
-                                <Typography variant='body2' className='mt-2 text-green-700'>
+                                <Typography
+                                    variant='body2'
+                                    className='mt-2 text-green-700 w-96 truncate'
+                                >
                                     Selected: {image.mobBanner.name}
                                 </Typography>
                             ) : initialBanners.mobBanner ? (
-                                <Typography variant='body2' className='mt-2 text-blue-500'>
+                                <Typography
+                                    variant='body2'
+                                    className='mt-2 text-blue-500 w-96 truncate'
+                                >
                                     Current: {initialBanners.mobBanner}
                                 </Typography>
                             ) : (
-                                <Typography variant='body2' className='mt-2 text-gray-500'>
+                                <Typography
+                                    variant='body2'
+                                    className='mt-2 text-gray-500 w-96 truncate'
+                                >
                                     No banner selected
                                 </Typography>
                             )}
                         </div>
                     </div>
                 </div>
+
 
                 <div className='flex justify-between my-2'>
                     <Autocomplete
@@ -746,10 +784,14 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
                 </div>
             </DialogContent>
             <DialogActions>
-                <Button onClick={handleSubmit} variant='contained'>
+
+                {image.webBanner && image.mobBanner ? <Button onClick={handleSubmit} variant='contained'>
                     Save Changes
-                </Button>
-                
+                </Button> : <Button onClick={handleSubmit} variant='contained' disabled>
+                    Save Changes
+                </Button>}
+
+
                 <Button onClick={handleEditClose} variant='tonal' color='secondary'>
                     Cancel
                 </Button>

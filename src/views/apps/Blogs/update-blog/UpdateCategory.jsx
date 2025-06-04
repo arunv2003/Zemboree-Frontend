@@ -17,6 +17,7 @@ import '@/libs/styles/tiptapEditor.css'
 import CustomTextField from '@/@core/components/mui/TextField'
 import blogCategoryService from '@/services/blog/blogCategoryservice'
 import { toast } from 'react-toastify'
+import Image from '@/services/imageService.js'
 
 export default function UpdateCategory({ categoryId, onClose, onSuccess, categoryData }) {
     const [sortingNo, setSortingNo] = useState(categoryData.sortingNo)
@@ -44,21 +45,38 @@ export default function UpdateCategory({ categoryId, onClose, onSuccess, categor
         autofocus: true
     })
 
+    // Add a new state to store uploaded image URL
+    const [uploadedImageUrl, setUploadedImageUrl] = useState('')
+
     const { getRootProps, getInputProps } = useDropzone({
-        onDrop: acceptedFiles => {
-            setFiles(acceptedFiles)
+        onDrop: async acceptedFiles => {
+            if (acceptedFiles.length > 0) {
+                const formData = new FormData()
+                formData.append('image', acceptedFiles[0])
+                try {
+                    const res = await Image.uploadImage(formData)
+                    console.log(res, "uploaded image url")
+                    setUploadedImageUrl(res.data.url); // save the uploaded URL
+                    setFiles(acceptedFiles)
+                    // keep accepted files array for display
+                    toast.success('Image uploaded successfully!')
+                } catch (error) {
+                    toast.error('Image upload failed')
+                    console.error(error)
+                }
+            }
         }
     })
 
-    const handleRemoveAllFiles = () => {
-        setFiles([])
-    }
 
     const filteredTags = tags.filter(
         tag => tag.name.toLowerCase().includes(search.toLowerCase()) || tag.id.toString().includes(search)
     )
+    console.log(uploadedImageUrl, "uploadedImageUrl uploadedImageUrl");
 
     const handleSubmit = async () => {
+        console.log("submitting");
+
         const newErrors = {
             sortingNo: sortingNo ? '' : 'Sorting No is required',
             categoryName: categoryName ? '' : 'Category Name is required',
@@ -71,7 +89,7 @@ export default function UpdateCategory({ categoryId, onClose, onSuccess, categor
             sortingNo,
             categoryName,
             status,
-            image: files[0]
+            image: uploadedImageUrl,
         }
         const result = await blogCategoryService.updateCategory(categoryId, data)
 

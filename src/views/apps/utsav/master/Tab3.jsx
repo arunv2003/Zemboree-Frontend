@@ -9,6 +9,7 @@ import { toast } from 'react-toastify'
 import PaginationRounded from './pagination'
 import categoryRoute from '@/services/utsav/category'
 import Avatar from '@mui/material/Avatar'
+import Image from '@/services/imageService'
 
 function Tab3({ categorydata, statusStyles, getcategorydata }) {
   const [currentWebThumbnail, setCurrentWebThumbnail] = useState('');
@@ -41,16 +42,25 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
     setcategoryupdate({ ...Categoryupdate, [e.target.name]: e.target.value });
   };
 
-  const onchangeimage = (e) => {
-    const file = e.target.files[0];
-    if (e.target.name === 'webthumbnail') {
-      setSelectedWebFile(file);
-      setCategoryupdateimage((prev) => ({ ...prev, [e.target.name]: file }));
-    } else if (e.target.name === 'mobthumbnail') {
-      setSelectedMobFile(file);
-      setCategoryupdateimage((prev) => ({ ...prev, [e.target.name]: file }));
+  const onchangeimage = async (e) => {
+    const { name, files } = e.target;
+    const image = {
+      image: e.target.files[0]
+    }
+    const result = await Image.uploadImage(image)
+    console.log(result)
+    if (result.data.url) {
+      setCategoryupdateimage(prev => ({
+        ...prev,
+        [name]: result.data.url,
+      }));
+      // Clear error when file is selected
+      if (formErrors[name]) {
+        setFormErrors(prev => ({ ...prev, [name]: '' }))
+      }
     }
   };
+
 
   const updateCategory = async (id) => {
     try {
@@ -155,11 +165,11 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
                   <input type='file' name='webthumbnail' hidden onChange={onchangeimage} id='webimage' accept='image/*' />
                 </Button>
                 {selectedWebFile ? (
-                  <Typography variant='body2' className='mt-1 text-green-600'>
+                  <Typography variant='body2' className='mt-1 text-green-600 truncate inline-block w-96 align-bottom'>
                     Selected file: {selectedWebFile.name}
                   </Typography>
                 ) : currentWebThumbnail ? (
-                  <Typography variant='body2' className='mt-1 text-green-600'>
+                  <Typography variant='body2' className='mt-1 text-green-600 truncate inline-block w-96 align-bottom'>
                     Current file: {currentWebThumbnail}
                   </Typography>
                 ) : (
@@ -181,11 +191,11 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
                   <input type='file' name='mobthumbnail' hidden onChange={onchangeimage} id='mobimage' accept='image/*' />
                 </Button>
                 {selectedMobFile ? (
-                  <Typography variant='body2' className='mt-1 text-green-600'>
+                  <Typography variant='body2' className='mt-1 text-green-600 truncate inline-block w-96 align-bottom' >
                     Selected file: {selectedMobFile.name}
                   </Typography>
                 ) : currentMobThumbnail ? (
-                  <Typography variant='body2' className='mt-1 text-green-600'>
+                  <Typography variant='body2' className='mt-1 text-green-600 truncate inline-block w-96 align-bottom'>
                     Current file: {currentMobThumbnail}
                   </Typography>
                 ) : (
@@ -222,9 +232,10 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={(() => updatereq(Categoryupdate.id))} variant='contained'>
+          {Categoryupdateimage.webthumbnail && (<Button onClick={(() => updatereq(Categoryupdate.id))} variant='contained'>
             Update Category
-          </Button>
+          </Button>)}
+
           <Button onClick={handleCategoryClose} variant='tonal' color='secondary'>
             Close
           </Button>
@@ -252,7 +263,7 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
                   {item.webthumbnail ? (
                     <Avatar
-                      src={`${process.env.NEXT_PUBLIC_URL}/uploads/${item.webthumbnail}`}
+                      src={item.webthumbnail}
                       alt='Web thumbnail'
                       onError={(e) => {
                         e.target.src = '/images/default-thumbnail.png'; // Fallback image
@@ -266,7 +277,7 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
                   {item.mobthumbnail ? (
                     <Avatar
-                      src={`${process.env.NEXT_PUBLIC_URL}/uploads/${item.mobthumbnail}`}
+                      src={item.mobthumbnail}
                       alt='Mobile thumbnail'
                       onError={(e) => {
                         e.target.src = '/images/default-thumbnail.png'; // Fallback image

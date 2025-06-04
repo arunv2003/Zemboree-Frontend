@@ -9,7 +9,9 @@ const headers = {
 axios.defaults.headers.common['Authorization'] = headers.Authorization
 
 const ImageService = {
+
     uploadImage: async (formData) => {
+        console.log(formData, 'ssssssss')
         try {
             const response = await axios.post(`${BASE_URL}/buffer`, formData, {
                 headers: {
@@ -22,6 +24,7 @@ const ImageService = {
             throw error
         }
     },
+
     deleteImage: async (imageId) => {
         console.log(imageId)
         try {
@@ -32,6 +35,7 @@ const ImageService = {
             throw error
         }
     },
+
     markUsed: async (imageId) => {
         try {
             const response = await axios.delete(`${BASE_URL}/mark/${imageId}`)
