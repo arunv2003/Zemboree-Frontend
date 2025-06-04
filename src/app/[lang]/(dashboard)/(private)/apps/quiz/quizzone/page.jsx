@@ -1,3 +1,4 @@
+import { ProtectedRoute } from '@/utils/ProtectedRoute'
 import Main from '@/views/apps/quiz/quizzone/Category/main'
 import React from 'react'
 

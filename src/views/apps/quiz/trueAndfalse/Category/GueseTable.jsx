@@ -227,7 +227,7 @@ function GuesTheWordTable({ handleClickOpen, quizType, GetCategoryFun }) {
         // Call backend API to persist new order
         try {
             // Replace with your actual API call
-            await GuesTheWordCategoryRoute.updateOrder(updatedOrder)
+            await TrueAndFalseCategoryRoute.updateOrder(updatedOrder)
             toast.success('Order updated!')
             GetCategoryFun()
         } catch (err) {

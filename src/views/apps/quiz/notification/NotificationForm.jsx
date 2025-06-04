@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import { Email, Sms, Notifications } from "@mui/icons-material";
 import { Paper, Typography, Grid, TextField, Box, Button, MenuItem, ToggleButton, ToggleButtonGroup } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField';
+import OptionMenu from '@/@core/components/option-menu';
 
 function NotificationForm() {
     const [formData, setFormData] = useState({
@@ -54,7 +55,10 @@ function NotificationForm() {
 
     return (
         <div>
-            <Paper elevation={3} sx={{ p: 4 }}>
+            <Paper elevation={3} sx={{ p: 4, position: 'relative' }}>
+                <Box sx={{ position: 'absolute', top: 16, right: 16 }}>
+                    <OptionMenu options={[{ text: 'Edit', icon: 'tabler-edit' }, { text: 'Delete', icon: 'tabler-trash' }]} />
+                </Box>
                 <Typography variant="h6" gutterBottom>
                     Notification to Verified Users
                 </Typography>

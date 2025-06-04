@@ -85,6 +85,9 @@ export const MODULES = [
       { name: "leaderboard", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "coin_plan", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "notification", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "user_details", permissions: ['view'] },
+      { name: "in_app_purchase", permissions: ['view'] },
+      { name: "activity_tracker", permissions: ['view'] },
 
 
 

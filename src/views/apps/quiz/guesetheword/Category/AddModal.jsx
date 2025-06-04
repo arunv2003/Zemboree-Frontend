@@ -29,7 +29,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
         status: "INACTIVE",
         isPremium: false,
         coins: '',
-        sort_id: '',
+    
         categoryName: '',
         slug: '',
         icon: '',
@@ -39,7 +39,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
 
     const validateFields = (data) => {
         let errors = {}
-        if (!data.sort_id) errors.sort_id = 'Sorting id is required'
+        // if (!data.sort_id) errors.sort_id = 'Sorting id is required'
         if (!data.categoryName) errors.categoryName = 'Category Name is required'
         if (!data.slug) errors.slug = 'Status is required'
         if (!data.icon) errors.icon = 'Icon is required'
@@ -158,20 +158,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
                 </DialogTitle>
                 <DialogContent>
                     <Typography>
-                        <div className='m-2'>
-                            <CustomTextField
-                                className='w-96'
-                                name='sort_id'
-                                label='Sorting Id'
-                                onChange={handleChange}
-                                value={Adddata.sort_id || ''}
-                                multiline
-                                rows={1}
-                                variant='outlined'
-                                error={!!formErrors.sort_id}
-                                helperText={formErrors.sort_id}
-                            />
-                        </div>
+                     
                         <div className='m-2'>
                             <CustomTextField
                                 className='w-96'
