@@ -354,8 +354,9 @@ const CreateStory = ({ onsuccess, getData }) => {
                       backgroundColor: item.loading ? '#f5f5f5' : 'transparent'
                     }}
                   >
-                    {cloud.map((itemc) =>
+                    {cloud.map((itemc, index) =>
                       <DialogCloseButton
+                        key={index}
                         className="absolute right-10 top-10 z-40"
                         onClick={() => handleSingleDelete(itemc)}
                         disableRipple

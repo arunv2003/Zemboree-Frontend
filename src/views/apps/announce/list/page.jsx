@@ -73,13 +73,13 @@ export default function () {
   const Onsearch = e => {
     setSearchdata({ ...Searchdata, [e.target.name]: e.target.value })
     // console.log(Searchdata)
-    // GetSearch()
+    GetSearch(e.target.value)
   }
 
 
-  useEffect(() => {
-    GetSearch()
-  }, [Searchdata]);
+  // useEffect(() => {
+  //   GetSearch()
+  // }, [Searchdata]);
 
   // itemsperpage
   const [itemsPerPage, setItemsPerPage] = useState(10); // Or default 10
@@ -182,20 +182,6 @@ export default function () {
     // console.log(result)
   }
 
-  // const updatereq = async id => {
-
-  //   const { title, expiryDatetime, message, status, designation, branch, department } = EditData
-  //   if (!title || !expiryDatetime || !message || !status ) {
-  //     return alert('Please fill all fields')
-  //   } else {
-  //     console.log(id)
-  //     let response = await AnnounceService.putData(id, EditData)
-  //     console.log(response)
-  //     fetchData()
-
-  //   }
-  // }
-
   // updatereq
   const updatereq = async id => {
     const errors = validateFields(EditData)
@@ -225,16 +211,14 @@ export default function () {
     fetchData()
   }, [])
 
-  // const editSubmit=async(id)=>{
-  //   console.log(id)
+ 
 
-  //   // console.log(result);
-  //   handleEditClose();
-  // }
-
-  const GetSearch = async () => {
+  const GetSearch = async (value) => {
     // SetGetData([]);
-    let res = await AnnounceService.getsearch(Searchdata)
+
+
+    
+    let res = await AnnounceService.getsearch({searchvalue:value})
     // console.log(res.data)
     SetGetData(res.data)
   }
@@ -697,7 +681,7 @@ export default function () {
           <Grid size={{ xs: 12, md: 2 }}>
             <CustomTextField
               id='form-props-search'
-              onChange={Onsearch}
+              onChange={e => GetSearch(e.target.value)}
               name='searchvalue'
               label='Search field'
               type='search'
