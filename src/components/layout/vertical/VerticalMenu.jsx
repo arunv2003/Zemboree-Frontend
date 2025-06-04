@@ -420,6 +420,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           </SubMenu>
 
           {hasPermission("quiz_coin_plan:view") && <MenuItem href={`/${locale}/apps/quiz/coinplan`}>Coin Plan</MenuItem>}
+          {hasPermission("quiz_notification:view") && <MenuItem href={`/${locale}/apps/quiz/notification`}>Send Notification</MenuItem>}
 
 
 

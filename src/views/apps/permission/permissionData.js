@@ -84,6 +84,7 @@ export const MODULES = [
       { name: "trueAndFalse", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "leaderboard", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "coin_plan", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "notification", permissions: ['view', 'add', 'edit', 'delete'] },
 
 
 
