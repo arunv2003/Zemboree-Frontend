@@ -48,7 +48,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import TablePagination from '@mui/material/TablePagination'
 import { getLocalizedUrl } from '@/utils/i18n'
 import tableStyles from '@core/styles/table.module.css'
-import EditUser from '@/components/dialogs/posts/EditPostDigog'
+// import EditUser from '@/components/dialogs/posts/EditPostDigog'
 
 import UserDetails from '@/views/apps/coustomers/userDetails'
 

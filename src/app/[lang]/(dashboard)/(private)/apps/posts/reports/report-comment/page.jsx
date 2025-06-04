@@ -1,4 +1,4 @@
-import CommentReport from "@/components/posts/report/commentReport/CommentReportRable"
+import CommentReport from "@/components/posts/report/commentReport/CommentReportTable"
 
 
 const ReportedComment = () => {

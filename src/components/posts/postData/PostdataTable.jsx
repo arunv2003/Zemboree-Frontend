@@ -41,14 +41,13 @@ import {
 import { rankItem } from '@tanstack/match-sorter-utils'
 import Grid from '@mui/material/Grid2'
 import classnames from 'classnames'
-import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 import TablePagination from '@mui/material/TablePagination'
 import { getLocalizedUrl } from '@/utils/i18n'
 import tableStyles from '@core/styles/table.module.css'
-import EditUser from '@/components/dialogs/posts/EditPostDigog'
+import EditUser from '@/components/dialogs/posts/edit/EditPostDigog'
 
 import UserDetails from '@/views/apps/coustomers/userDetails'
 import AddPost from '@/components/dialogs/posts/createpost'
@@ -57,6 +56,7 @@ import getAllPosts from '@/services/posts/post.service'
 
 import dayjs from 'dayjs'
 import { toast } from 'react-toastify'
+import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {

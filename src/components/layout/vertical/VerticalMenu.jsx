@@ -414,9 +414,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
 
         <SubMenu label={'Happening'} icon={<i className='tabler-social' />}>
-          <MenuItem icon={<i className='tabler-home' />}>
+          {/* <MenuItem icon={<i className='tabler-home' />}>
             Dashboard
-          </MenuItem>
+          </MenuItem> */}
           <SubMenu label={'Posts'} icon={<i className='tabler-social' />}>
             <MenuItem href={`/${locale}/apps/posts/post-data`}>Posts</MenuItem>
             <MenuItem href={`/${locale}/apps/posts/post-story`}>Story</MenuItem>
@@ -429,9 +429,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             <MenuItem href={`/${locale}/apps/posts/approvel/pollsapprovel`}>Poll Approval</MenuItem>
           </SubMenu>
           <SubMenu label={'Report'} icon={<i className='tabler-label-important' />}>
-            <MenuItem href={`/${locale}/apps/posts/report-data`}>Reported Post</MenuItem>
-            <MenuItem href={`/${locale}/apps/posts/report-comment`}>Reported Comment</MenuItem>
-            <MenuItem>Reported Poll</MenuItem>
+            <MenuItem href={`/${locale}/apps/posts/reports/report-data`}>Reported Post</MenuItem>
+            <MenuItem href={`/${locale}/apps/posts/reports/report-comment`}>Reported Comment</MenuItem>
+            <MenuItem href={`/${locale}/apps/posts/reports/report-polls`}>Reported Polls</MenuItem>
           </SubMenu>
 
 

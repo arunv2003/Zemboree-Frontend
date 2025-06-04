@@ -239,7 +239,7 @@ const ApprovePolles = ({ EditSelectedPost, onsuccess, getData }) => {
 
 
                 const pollsId = EditSelectedPost._id
-                const result = await Polls.updatepolls(payload, pollsId)
+                const result = await Polls.approvePolls(payload, pollsId)
                 toast.success(result.message);
                 onsuccess(false);
                 getData();

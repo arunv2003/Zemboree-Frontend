@@ -5,9 +5,6 @@ const BASE_URL = process.env.NEXT_PUBLIC_URL
 
 const reactionService = {
     addReaction: async (data) => {
-        console.log('Adding reaction with data:', data)
-
-
         const token = sessionStorage.getItem('user_token')
 
         try {
@@ -40,15 +37,30 @@ const reactionService = {
             throw error
         }
     },
-    updatedReaction: async (reactionId,formData) => {
+    updatedReaction: async (reactionId, formData) => {
         const token = sessionStorage.getItem('user_token')
         try {
             const headers = {
                 Authorization: `Bearer ${token}`
             }
 
-            const response =await axios.put(`${BASE_URL}/post-data/reaction/${reactionId}`,formData,{headers})
+            const response = await axios.put(`${BASE_URL}/post-data/reaction/${reactionId}`, formData, { headers })
 
+            return response.data
+        } catch (error) {
+            console.error('Error fetching reactions:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch reactions')
+            throw error
+        }
+    },
+    deletereaction: async (id) => {
+        const token = sessionStorage.getItem('user_token')
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+            }
+
+            const response=await axios.delete(`${BASE_URL}/post-data/reaction/${id}`,{headers})
             return response.data
         } catch (error) {
             console.error('Error fetching reactions:', error)

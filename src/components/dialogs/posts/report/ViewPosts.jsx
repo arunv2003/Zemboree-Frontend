@@ -13,23 +13,28 @@ import {
     TableCell,
     Box,
     Modal,
+    Tooltip,
 
 } from '@mui/material';
 import { Grid } from '@mui/system';
 import Image from 'next/image';
 import ViewReport from '@/services/posts/post.service'
+import ViewAllPostReport from '@/services/posts/report.service'
 import { useEffect, useState } from 'react';
-import { toLowerCase } from 'valibot';
+import PostReport from '@/services/posts/report.service'
+import { toast } from 'react-toastify';
 
 
 const ViewPost = ({ EditSelectedPost }) => {
     const [data, setData] = useState()
+    const [rightData, setRightData] = useState()
     const [selectedMedia, setSelectedMedia] = useState();
     const id = EditSelectedPost?.postId?._id
 
+    console.log(rightData, 'rrrrrrrrrrrrrrr')
     const viewReportData = async () => {
-
-        const result = await ViewReport.getPostById(id)
+        const result = await ViewAllPostReport.getSingleReportByPostId(id)
+        setRightData(result?.data[0]?.postId)
         setData(result.data)
     }
     useEffect(() => {
@@ -46,6 +51,19 @@ const ViewPost = ({ EditSelectedPost }) => {
         setSelectedMedia([mediaUrl]);
     };
 
+    const handleDelete = async (id) => {
+        const result = await PostReport.deletePostReport(id)
+        viewReportData()
+        toast.success(result.message)
+
+    }
+
+    const handleReject = async (postId) => {
+       const result=await ViewReport.postInActive(postId)
+       console.log(result)
+       toast(result.message)
+    }
+
 
     return (
         <div className="p-4">
@@ -60,11 +78,13 @@ const ViewPost = ({ EditSelectedPost }) => {
                         <CardHeader
                             title={
                                 <div className="flex gap-2">
-                                    <Button variant="contained" color="error" size="small">
-                                        Reject Reported Request
-                                    </Button>
-                                    <Button variant="contained" color="warning" size="small">
-                                        Inactive Post
+                                    <Button
+                                        variant="contained"
+                                        color="warning"
+                                        size="small"
+                                        onClick={() => handleReject(rightData?._id)}
+                                    >
+                                        Reject Post
                                     </Button>
                                 </div>
                             }
@@ -80,7 +100,7 @@ const ViewPost = ({ EditSelectedPost }) => {
                                     gap: { xs: 1, sm: 0 }
                                 }}>
                                 <Typography fontWeight={500} color="text.secondary">Created For</Typography>
-                                <Typography>{data?.chooseType}</Typography>
+                                <Typography>{rightData?.chooseType}</Typography>
                             </Grid>
 
                             <Grid container
@@ -93,9 +113,36 @@ const ViewPost = ({ EditSelectedPost }) => {
                                     gap: { xs: 1, sm: 0 }
                                 }}>
                                 <Typography fontWeight={500} color="text.secondary">Status</Typography>
-                                <Typography>{data?.status}</Typography>
+                                <Typography>{rightData?.status}</Typography>
                             </Grid>
 
+
+
+                            <Grid container
+                                sx={{
+                                    width: { xs: '100%' },
+                                    display: "flex",
+                                    flexWrap: "wrap",
+                                    justifyContent: "space-between",
+                                    flexDirection: { xs: 'column', sm: 'row' },
+                                    gap: { xs: 1, sm: 0 }
+                                }}>
+                                <Typography fontWeight={500} color="text.secondary">Status update by</Typography>
+                                <Typography>{rightData?.approveBy?.email}</Typography>
+                            </Grid>
+
+                            <Grid container
+                                sx={{
+                                    width: { xs: '100%' },
+                                    display: "flex",
+                                    flexWrap: "wrap",
+                                    justifyContent: "space-between",
+                                    flexDirection: { xs: 'column', sm: 'row' },
+                                    gap: { xs: 1, sm: 0 }
+                                }}>
+                                <Typography fontWeight={500} color="text.secondary">Total comment</Typography>
+                                <Typography>0</Typography>
+                            </Grid>
                             <Grid container
                                 sx={{
                                     width: { xs: '100%' },
@@ -121,33 +168,6 @@ const ViewPost = ({ EditSelectedPost }) => {
                                 <Typography fontWeight={500} color="text.secondary">Total Like</Typography>
                                 <Typography>2</Typography>
                             </Grid>
-
-                            <Grid container
-                                sx={{
-                                    width: { xs: '100%' },
-                                    display: "flex",
-                                    flexWrap: "wrap",
-                                    justifyContent: "space-between",
-                                    flexDirection: { xs: 'column', sm: 'row' },
-                                    gap: { xs: 1, sm: 0 }
-                                }}>
-                                <Typography fontWeight={500} color="text.secondary">Status update by</Typography>
-                                <Typography>{data?.approveBy?.email}</Typography>
-                            </Grid>
-
-                            <Grid container
-                                sx={{
-                                    width: { xs: '100%' },
-                                    display: "flex",
-                                    flexWrap: "wrap",
-                                    justifyContent: "space-between",
-                                    flexDirection: { xs: 'column', sm: 'row' },
-                                    gap: { xs: 1, sm: 0 }
-                                }}>
-                                <Typography fontWeight={500} color="text.secondary">Total comment</Typography>
-                                <Typography>0</Typography>
-                            </Grid>
-
                             <Grid container
                                 sx={{
                                     width: { xs: '100%' },
@@ -158,7 +178,19 @@ const ViewPost = ({ EditSelectedPost }) => {
                                     gap: { xs: 1, sm: 0 }
                                 }}>
                                 <Typography fontWeight={500} color="text.secondary">POST ID</Typography>
-                                <Typography>{data?.postId}</Typography>
+                                <Typography>{rightData?.postId}</Typography>
+                            </Grid>
+                            <Grid container
+                                sx={{
+                                    width: { xs: '100%' },
+                                    display: "flex",
+                                    flexWrap: "wrap",
+                                    justifyContent: "space-between",
+                                    flexDirection: { xs: 'column', sm: 'row' },
+                                    gap: { xs: 1, sm: 0 }
+                                }}>
+                                <Typography fontWeight={500} color="text.secondary">Post Created At Locution</Typography>
+                                <Typography>{rightData?.locution}</Typography>
                             </Grid>
 
                             <Grid container
@@ -172,8 +204,8 @@ const ViewPost = ({ EditSelectedPost }) => {
                                 }}>
                                 <Typography fontWeight={500} color="text.secondary">Created At</Typography>
                                 <Typography>
-                                    {data?.createdAt
-                                        ? new Date(data.createdAt).toLocaleString('en-GB', {
+                                    {rightData?.createdAt
+                                        ? new Date(rightData.createdAt).toLocaleString('en-GB', {
                                             day: '2-digit',
                                             month: '2-digit',
                                             year: 'numeric',
@@ -195,8 +227,8 @@ const ViewPost = ({ EditSelectedPost }) => {
                                 }}>
                                 <Typography fontWeight={500} color="text.secondary">Updated At</Typography>
                                 <Typography>
-                                    {data?.updatedAt
-                                        ? new Date(data.updatedAt).toLocaleString('en-GB', {
+                                    {rightData?.updatedAt
+                                        ? new Date(rightData.updatedAt).toLocaleString('en-GB', {
                                             day: '2-digit',
                                             month: '2-digit',
                                             year: 'numeric',
@@ -210,7 +242,7 @@ const ViewPost = ({ EditSelectedPost }) => {
 
                             <Typography fontWeight={500} mt={2}>Posted Video & Image</Typography>
                             <div className="flex flex-wrap gap-4">
-                                {data?.images?.map((item, idx) => (
+                                {rightData?.images?.map((item, idx) => (
                                     <div
                                         key={item.id || idx} // Better to use item.id if available
                                         className="relative group"
@@ -329,33 +361,60 @@ const ViewPost = ({ EditSelectedPost }) => {
                                             <TableCell>Reported At</TableCell>
                                             <TableCell>Reason</TableCell>
                                             <TableCell>Status</TableCell>
+                                            <TableCell>City</TableCell>
+                                            <TableCell>Area</TableCell>
                                             <TableCell>Resolved By EMP</TableCell>
+                                            <TableCell>Action</TableCell>
+
                                         </TableRow>
                                     </TableHead>
-                                    <TableBody>
-                                        <TableRow>
-                                            {/* Removed <TableCell>1</TableCell> */}
-                                            <TableCell>
-                                                {`${EditSelectedPost?.reportedBy?.firstName} ${EditSelectedPost?.reportedBy?.lastName}`}
-                                            </TableCell>
-                                            <TableCell>
-                                                {EditSelectedPost?.createdAt
-                                                    ? new Date(EditSelectedPost.createdAt).toLocaleString('en-GB', {
-                                                        day: '2-digit',
-                                                        month: '2-digit',
-                                                        year: 'numeric',
-                                                        hour: 'numeric',
-                                                        minute: '2-digit',
-                                                        hour12: true,
-                                                    })
-                                                    : ''}
-                                            </TableCell>
-                                            <TableCell>{EditSelectedPost?.message}</TableCell>
-                                            <TableCell>{EditSelectedPost?.status}</TableCell>
-                                            <TableCell>-</TableCell>
-                                        </TableRow>
-                                        {/* More rows can go here */}
-                                    </TableBody>
+                                    {
+                                        <TableBody>
+                                            {data?.map((reportedBy, index) => (
+                                                <TableRow key={index}>
+                                                    <TableCell style={{ maxWidth: 300, overflowX: 'auto', whiteSpace: 'nowrap' }}>
+                                                        {`${reportedBy?.reportedBy?.firstName ?? ''} ${reportedBy?.reportedBy?.lastName ?? ''}`}
+                                                    </TableCell>
+                                                    <TableCell style={{ maxWidth: 300, overflowX: 'auto', whiteSpace: 'nowrap' }}>
+                                                        {reportedBy?.reportedBy?.createdAt
+                                                            ? new Date(reportedBy?.reportedBy?.createdAt).toLocaleString('en-GB', {
+                                                                day: '2-digit',
+                                                                month: '2-digit',
+                                                                year: 'numeric',
+                                                                hour: 'numeric',
+                                                                minute: '2-digit',
+                                                                hour12: true,
+                                                            })
+                                                            : ''}
+                                                    </TableCell>
+                                                    <TableCell style={{ maxWidth: 300, overflowX: 'auto', whiteSpace: 'nowrap' }}>
+                                                        {reportedBy?.message}
+                                                    </TableCell>
+                                                    <TableCell style={{ maxWidth: 300, overflowX: 'auto', whiteSpace: 'nowrap' }}>
+                                                        {reportedBy?.status}
+                                                    </TableCell>
+                                                    <TableCell style={{ maxWidth: 300, overflowX: 'auto', whiteSpace: 'nowrap' }}>
+                                                        {reportedBy?.reportedBy?.city?.name}
+                                                    </TableCell>
+                                                    <TableCell style={{ maxWidth: 300, overflowX: 'auto', whiteSpace: 'nowrap' }}>
+                                                        {reportedBy?.reportedBy?.area?.name}
+                                                    </TableCell>
+                                                    <TableCell style={{ maxWidth: 300, overflowX: 'auto', whiteSpace: 'nowrap' }}>
+                                                        -
+                                                    </TableCell>
+                                                    <TableCell className={''}>
+                                                        <Tooltip title="Delete">
+                                                            <i
+                                                                className="tabler-trash text-red-600 text-2xl cursor-pointer"
+                                                                onClick={() => handleDelete(reportedBy?._id)}
+                                                            />
+                                                        </Tooltip>
+                                                    </TableCell>
+                                                </TableRow>
+                                            ))}
+                                        </TableBody>
+
+                                    }
                                 </Table>
                             </Grid>
                         </CardContent>

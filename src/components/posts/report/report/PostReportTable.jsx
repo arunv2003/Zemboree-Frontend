@@ -29,7 +29,7 @@ import TablePagination from '@mui/material/TablePagination'
 
 import getAllReport from '@/services/posts/report.service'
 import { toast } from 'react-toastify'
-import ViewPost from '@/components/dialogs/posts/ViewPosts'
+import ViewPost from '@/components/dialogs/posts/report/ViewPosts'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value)
@@ -62,7 +62,6 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 
 const ReportedListTable = () => {
     const [data, setData] = useState([])
-    const [statusFilter, setStatusFilter] = useState('ALL')
     const [rowSelection, setRowSelection] = useState({})
     const [globalFilter, setGlobalFilter] = useState('')
     // const { lang: locale } = useParams()
@@ -79,15 +78,6 @@ const ReportedListTable = () => {
         setData(res.data)
     }
 
-    const statusOptions = ['ALL', 'PENDING', 'DONE'];
-
-    // Filter data based on status
-    const filteredData = useMemo(() => {
-        if (statusFilter === 'ALL') return data
-        if (statusFilter === 'PENDING') return data.filter(item => item.status === 'PENDING')
-        if (statusFilter === 'DONE') return data.filter(item => item.status === 'APPROVED' || item.status === 'REJECTED')
-        return data
-    }, [data, statusFilter])
 
     const columns = useMemo(() => {
         const columnHelper = createColumnHelper()
@@ -191,7 +181,7 @@ const ReportedListTable = () => {
     }, [])
 
     const table = useReactTable({
-        data: filteredData,
+        data,
         columns,
         state: { rowSelection, globalFilter },
         enableRowSelection: true,
@@ -232,19 +222,6 @@ const ReportedListTable = () => {
                     </CustomTextField>
                 </div>
             </div>
-
-            <Tabs
-                value={statusFilter}
-                onChange={(event, newValue) => setStatusFilter(newValue)}
-                className="px-6 mb-4"
-                textColor="primary"
-                indicatorColor="primary"
-            >
-                <Tab label="All" value="ALL" />
-                <Tab label="Pending" value="PENDING" />
-                <Tab label="Done" value="DONE" />
-            </Tabs>
-
             <div className='overflow-x-auto'>
                 <table className={tableStyles.table}>
                     <thead>

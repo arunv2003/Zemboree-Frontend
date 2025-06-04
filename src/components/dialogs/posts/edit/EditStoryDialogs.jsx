@@ -21,7 +21,7 @@ import Story from '@/services/posts/story.service'
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
-import DialogCloseButton from '../DialogCloseButton'
+import DialogCloseButton from '../../DialogCloseButton'
 
 const EditStory = ({ EditSelectedStory, onsuccess, getData }) => {
 

@@ -1,7 +1,5 @@
 // React Imports
 import { useEffect, useState, useRef } from 'react'
-
-// MUI Imports
 import Card from '@mui/material/Card'
 import Grid from '@mui/material/Grid2'
 import CardContent from '@mui/material/CardContent'
@@ -10,28 +8,17 @@ import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
 import { Divider, Paper, Box, TextField } from '@mui/material'
 import Story from '@/services/posts/story.service'
-
-// Vendor Imports
 import Vendors from '@/services/posts/post.service'
-
-// Third-party Imports
 import { toast } from 'react-toastify'
-import Image from 'next/image'
 import Script from 'next/script'
-
-// Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 
 const StoryApprove = ({ EditSelectedStory, onsuccess, getData }) => {
-
-    // State for vendor data and search
     const [vendorData, setVendorData] = useState([])
     const [query, setQuery] = useState('')
     const [results, setResults] = useState([])
     const [vendorDetail, setVendorDetail] = useState(null)
-
-    // Form data state
     const [formData, setFormData] = useState({
         images: [],
         imgSrcList: [],
@@ -45,8 +32,6 @@ const StoryApprove = ({ EditSelectedStory, onsuccess, getData }) => {
         latCoordinate: '',
         langCoordinate: ''
     })
-
-    // Error state
     const [errors, setErrors] = useState({
         chooseType: '',
         description: '',

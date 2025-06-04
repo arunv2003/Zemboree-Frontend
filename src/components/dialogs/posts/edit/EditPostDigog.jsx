@@ -20,8 +20,8 @@ import Script from 'next/script'
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
-import DialogCloseButton from '../DialogCloseButton'
 import Image from '@/services/imageService'
+import DialogCloseButton from '../../DialogCloseButton'
 const EditPosts = ({ EditSelectedPost, onsuccess, getData }) => {
 
   // State for vendor data and search

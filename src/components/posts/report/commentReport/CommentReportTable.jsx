@@ -26,10 +26,10 @@ import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import TablePagination from '@mui/material/TablePagination'
-
+import AllCOmment from '@/services/posts/comment.service'
 import getAllReport from '@/services/posts/report.service'
 import { toast } from 'react-toastify'
-import ViewPost from '@/components/dialogs/posts/ViewPosts'
+import ViewCommentReport from '@/components/dialogs/posts/report/ViewCommentReport'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value)
@@ -68,87 +68,38 @@ const CommentReport = () => {
     // const { lang: locale } = useParams()
 
     const [EditModalOpen, setEditModalOpen] = useState(false)
-    const [EditSelectedPost, setEditSelectedPost] = useState(null)
+    const [ViewSelectedReport, setViewSelectedReport] = useState(null)
+
+
+
+    
 
     useEffect(() => {
         getusers()
     }, [])
 
     const getusers = async () => {
-        const res = await getAllReport.getPostReport()
+        const res = await getAllReport.getPostCommentReport()
         setData(res.data)
     }
 
-    const statusOptions = ['ALL', 'PENDING', 'DONE'];
-
-    // Filter data based on status
-    const filteredData = useMemo(() => {
-        if (statusFilter === 'ALL') return data
-        if (statusFilter === 'PENDING') return data.filter(item => item.status === 'PENDING')
-        if (statusFilter === 'DONE') return data.filter(item => item.status === 'APPROVED' || item.status === 'REJECTED')
-        return data
-    }, [data, statusFilter])
 
     const columns = useMemo(() => {
         const columnHelper = createColumnHelper()
 
         return [
             columnHelper.accessor('message', {
-                header: 'Report',
+                header: 'Report Comment',
                 cell: ({ row }) => <Typography>{row.original.message}</Typography>
             }),
-            columnHelper.accessor('reportedBy', {
+            columnHelper.accessor('userId', {
                 header: 'Reported By',
                 cell: ({ row }) => {
-                    const { firstName, lastName } = row.original.reportedBy || {}
-                    const fullName = [firstName, lastName].filter(Boolean).join(' ')
-                    return <Typography>{fullName || 'ADMIN'}</Typography>
+                    return <Typography>{row?.original?.userId?.userId || 'ADMIN'}</Typography>
                 }
             }),
 
-            // columnHelper.accessor('mobile', {
-            //     header: 'View',
-            //     cell: ({ row }) => <Typography>
-            //         {/* {row.original.phone} */}
-            //         {"118"}
-            //     </Typography>
-            // }),
-
-            columnHelper.accessor('likes', {
-                header: 'Like',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
-            }),
-            // columnHelper.accessor('love', {
-            //     header: 'Love',
-            //     cell: ({ row }) => <Typography>{'108'}</Typography>
-            // }),
-            // columnHelper.accessor('haa', {
-            //     header: 'Haa',
-            //     cell: ({ row }) => <Typography>{'108'}</Typography>
-            // }),
-            // columnHelper.accessor('surprise', {
-            //     header: 'surprise',
-            //     cell: ({ row }) => <Typography>{'108'}</Typography>
-            // }),
-            // columnHelper.accessor('sad', {
-            //     header: 'sad',
-            //     cell: ({ row }) => <Typography>{'108'}</Typography>
-            // }),
-            // columnHelper.accessor('angry', {
-            //     header: 'angry',
-            //     cell: ({ row }) => <Typography>{'108'}</Typography>
-            // }),
-
-            // columnHelper.accessor('shares', {
-            //     header: 'Share',
-            //     cell: ({ row }) => <Typography>{'108'}</Typography>
-            // }),
-            // columnHelper.accessor('comments', {
-            //     header: 'Comment',
-            //     cell: ({ row }) => <Typography>{'108'}</Typography>
-            // }),
-
-
+            
             columnHelper.accessor('status', {
                 header: 'Report Status',
                 cell: ({ row }) => {
@@ -164,7 +115,7 @@ const CommentReport = () => {
                 }
             }),
             columnHelper.accessor('createdAt', {
-                header: 'Report Created At',
+                header: 'Report Date',
                 cell: ({ row }) => (
                     <Typography>{dayjs(row.original.createdAt).format('DD MMM YYYY, hh:mm A')}</Typography>
                 )
@@ -175,7 +126,7 @@ const CommentReport = () => {
                     <div className='flex items-center gap-2'>
                         <IconButton
                             onClick={() => {
-                                setEditSelectedPost(row.original)
+                                setViewSelectedReport(row.original)
                                 setEditModalOpen(true)
                             }}
                         >
@@ -191,7 +142,7 @@ const CommentReport = () => {
     }, [])
 
     const table = useReactTable({
-        data: filteredData,
+        data,
         columns,
         state: { rowSelection, globalFilter },
         enableRowSelection: true,
@@ -233,7 +184,7 @@ const CommentReport = () => {
                 </div>
             </div>
 
-            <Tabs
+            {/* <Tabs
                 value={statusFilter}
                 onChange={(event, newValue) => setStatusFilter(newValue)}
                 className="px-6 mb-4"
@@ -243,7 +194,7 @@ const CommentReport = () => {
                 <Tab label="All" value="ALL" />
                 <Tab label="Pending" value="PENDING" />
                 <Tab label="Done" value="DONE" />
-            </Tabs>
+            </Tabs> */}
 
             <div className='overflow-x-auto'>
                 <table className={tableStyles.table}>
@@ -307,7 +258,7 @@ const CommentReport = () => {
                     <i className='tabler-x' />
                 </DialogCloseButton>
                 <DialogTitle variant='h4' className='flex gap-2 flex-col text-center'>
-                  <ViewPost EditSelectedPost={EditSelectedPost}/>
+                  <ViewCommentReport ViewSelectedReport={ViewSelectedReport}/>
                 </DialogTitle>
             </Dialog>
         </Card>

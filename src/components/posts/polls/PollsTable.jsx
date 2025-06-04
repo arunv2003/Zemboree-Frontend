@@ -48,7 +48,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import TablePagination from '@mui/material/TablePagination'
 import { getLocalizedUrl } from '@/utils/i18n'
 import tableStyles from '@core/styles/table.module.css'
-import EditPolls from '@/components/dialogs/posts/EditPolls'
+import EditPolls from '@/components/dialogs/posts/edit/EditPolls'
 
 import UserDetails from '@/views/apps/coustomers/userDetails'
 import AddPolls from '@/components/dialogs/posts/CreatePolls'

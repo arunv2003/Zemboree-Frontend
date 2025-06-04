@@ -48,7 +48,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import TablePagination from '@mui/material/TablePagination'
 import { getLocalizedUrl } from '@/utils/i18n'
 import tableStyles from '@core/styles/table.module.css'
-import EditStory from '@/components/dialogs/posts/EditStoryDialogs'
+
 
 import UserDetails from '@/views/apps/coustomers/userDetails'
 import AddStory from '@/components/dialogs/posts/createstory'
@@ -57,6 +57,7 @@ import AllStory from '@/services/posts/story.service'
 
 import dayjs from 'dayjs'
 import { toast } from 'react-toastify'
+import EditStory from '@/components/dialogs/posts/edit/EditStoryDialogs'
 
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -95,7 +96,6 @@ const PostStoryListTable = () => {
 
     const getusers = async () => {
         const res = await AllStory.getStory()
-        // console.log(res, 'resnnnnnnnnnnnnnnnnnnnnnnnnn')
         setData(res.data)
     }
 
@@ -230,8 +230,8 @@ const PostStoryListTable = () => {
             columnHelper.accessor('createdBy', {
                 header: 'Created By',
                 cell: ({ row }) => <Typography color='text.primary'>
-                    {row.original.createdBy.fullName}
-                    {"ssssss"}
+                    {`${row.original.createdBy.firstName+" "} ${row.original.createdBy.lastName}`}
+                    {/* {"ssssss"} */}
                 </Typography>
             }),
 
