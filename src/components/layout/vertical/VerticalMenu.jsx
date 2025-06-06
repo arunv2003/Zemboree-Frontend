@@ -145,7 +145,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {/*  End Ecommerce side bar */}
 
         {/* Start Blog Page */}
-        {(hasPermission("blog_master:view") || hasPermission("blog_all_blogs:view")) && <SubMenu label='Blog' icon={<i className='tabler-notes' />}>
+        {(hasPermission("blog_master:view") || hasPermission("blog_all_blogs:view") || hasPermission("blog_approve:view")) && <SubMenu label='Blog' icon={<i className='tabler-notes' />}>
           {hasPermission("blog_master:view") && <SubMenu label='Master'>
             <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/category`}>
               {'Category'}
@@ -158,66 +158,31 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           {hasPermission("blog_all_blogs:view") && <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/blog-list`}>
             {'Blog List'}
           </MenuItem>}
-          <MenuItem href={`/${locale}/apps/blogs/approve-blogs`}>{"Approve"}</MenuItem>
+          {hasPermission("blog_approve:view") && <MenuItem href={`/${locale}/apps/blogs/approve-blogs`}>{"Approve"}</MenuItem>}
 
         </SubMenu>}
         {/* End Blog Page */}
 
         {/* Custmore Care Tickets Start Here */}
 
-        <SubMenu label="Support System" icon={<i className='tabler-headset' />} >
-          <SubMenu label='Master'>
-            <MenuItem href={`/${locale}/apps/custmore-tickets/predifiend-reply`}>
-              {'Predefined Reply'}
-            </MenuItem>
-            <MenuItem href={`/${locale}/apps/custmore-tickets/priority`}>
-              {'Priority'}
-            </MenuItem>
-          </SubMenu>
-          <MenuItem href={`/${locale}/apps/custmore-tickets/tickets-card`}>
+        {(hasPermission("support_system_master:view") || hasPermission("support_system_all_tickets:view") || hasPermission("support_system_new_tickets:view") || hasPermission("support_system_my_tickets:view") || hasPermission("support_system_predefined_reply:view")) && <SubMenu label="Support System" icon={<i className='tabler-headset' />} >
+
+          {hasPermission("support_system_master:view") &&
+            <SubMenu label='Master'>
+              <MenuItem href={`/${locale}/apps/custmore-tickets/predifiend-reply`}>
+                {'Predefined Reply'}
+              </MenuItem>
+            </SubMenu>}
+          {hasPermission("support_system_all_tickets:view") && <MenuItem href={`/${locale}/apps/custmore-tickets/tickets-card`}>
             {"All Ticket"}
-          </MenuItem>
-          <MenuItem href={`/${locale}/apps/custmore-tickets/new-ticket`}>
+          </MenuItem>}
+          {hasPermission("support_system_new_tickets:view") && <MenuItem href={`/${locale}/apps/custmore-tickets/new-ticket`}>
             {"New Tickets"}
-          </MenuItem>
-          <MenuItem href={`/${locale}/apps/custmore-tickets/my-ticket`}>
-            {"My Tickets"}
-          </MenuItem>
-          <MenuItem href={`/${locale}/apps/custmore-tickets/pre-definend`}>
-            {"Pre Defined"}
-          </MenuItem>
+          </MenuItem>}
+        </SubMenu>}
+        {/* Custmore Care Tickets End Here */}
 
 
-        </SubMenu>
-
-
-
-        {/* Custmore Care Tickets Start Here */}
-
-        {/* <SubMenu label="Support System" icon={<i className='tabler-headset' />} >
-          <SubMenu label='Master'>
-            <MenuItem href={`/${locale}/apps/custmore-tickets/predifiend-reply`}>
-              {'Predefined Reply'}
-            </MenuItem>
-            <MenuItem href={`/${locale}/apps/custmore-tickets/priority`}>
-              {'Priority'}
-            </MenuItem>
-          </SubMenu>
-          <MenuItem href={`/${locale}/apps/custmore-tickets/tickets-card`}>
-            {"All Ticket"}
-          </MenuItem>
-          <MenuItem href={`/${locale}/apps/custmore-tickets/new-ticket`}>
-            {"New Tickets"}
-          </MenuItem>
-          <MenuItem href={`/${locale}/apps/custmore-tickets/my-ticket`}>
-            {"My Tickets"}
-          </MenuItem>
-          <MenuItem href={`/${locale}/apps/custmore-tickets/pre-definend`}>
-            {"Pre Defined"}
-          </MenuItem>
-
-
-        </SubMenu> */}
 
 
         {/* bug menu start */}

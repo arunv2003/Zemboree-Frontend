@@ -278,6 +278,8 @@ function AddModal({ open, getdata, handleClose }) {
                     </div>
                 </div>
 
+
+                {/* search code */}
                 <div className='flex justify-between my-2'>
                     <Autocomplete
                         className="w-96"
@@ -343,7 +345,7 @@ function AddModal({ open, getdata, handleClose }) {
 
 
 
-
+                    {/*  */}
 
 
                     <Grid item xs={6}>

@@ -50,7 +50,23 @@ const EmployeeService = {
       console.error('Error fetching data:', error)
       throw error
     }
-  }
+  },
+  // Swati sinha work here 
+  getEmployeeDetailsByMobile: async (data) => {
+    try {
+      const response = await axios.get(`${BASE_URL}/search?data=${data}`, {
+        headers: {
+          Authorization: `Bearer ${token}`, // replace or inject token dynamically
+        },
+      });
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching employee by mobile:', error);
+      toast.error(error.response?.data.message || 'Failed to fetch employee details');
+      throw error;
+    }
+  },
+
 }
 
 export default EmployeeService
