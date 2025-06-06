@@ -201,6 +201,21 @@ const reportService = {
             toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
+    },
+
+    InActivePollsAndDeleteAllCommentReport: async (pollsId) => {
+        const token = sessionStorage.getItem('user_token');
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+            };
+            const response = await axios.delete(`${BASE_URL}/post-data/reject-polls/${pollsId}`, { headers })
+            return response.data
+        } catch (error) {
+            console.error('Error adding post:', error);
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
     }
 
 
