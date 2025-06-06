@@ -25,13 +25,11 @@ import PostReport from '@/services/posts/report.service'
 import { toast } from 'react-toastify';
 
 
-const ViewPost = ({ EditSelectedPost }) => {
+const ViewPost = ({ EditSelectedPost, setEditModalOpen, onSuccess }) => {
     const [data, setData] = useState()
     const [rightData, setRightData] = useState()
     const [selectedMedia, setSelectedMedia] = useState();
     const id = EditSelectedPost?.postId?._id
-
-    console.log(rightData, 'rrrrrrrrrrrrrrr')
     const viewReportData = async () => {
         const result = await ViewAllPostReport.getSingleReportByPostId(id)
         setRightData(result?.data[0]?.postId)
@@ -59,9 +57,10 @@ const ViewPost = ({ EditSelectedPost }) => {
     }
 
     const handleReject = async (postId) => {
-       const result=await ViewReport.postInActive(postId)
-       console.log(result)
-       toast(result.message)
+        const result = await ViewReport.postInActive(postId)
+        setEditModalOpen(false)
+        onSuccess()
+        toast.success(result.message)
     }
 
 
@@ -363,7 +362,6 @@ const ViewPost = ({ EditSelectedPost }) => {
                                             <TableCell>Status</TableCell>
                                             <TableCell>City</TableCell>
                                             <TableCell>Area</TableCell>
-                                            <TableCell>Resolved By EMP</TableCell>
                                             <TableCell>Action</TableCell>
 
                                         </TableRow>
@@ -398,9 +396,6 @@ const ViewPost = ({ EditSelectedPost }) => {
                                                     </TableCell>
                                                     <TableCell style={{ maxWidth: 300, overflowX: 'auto', whiteSpace: 'nowrap' }}>
                                                         {reportedBy?.reportedBy?.area?.name}
-                                                    </TableCell>
-                                                    <TableCell style={{ maxWidth: 300, overflowX: 'auto', whiteSpace: 'nowrap' }}>
-                                                        -
                                                     </TableCell>
                                                     <TableCell className={''}>
                                                         <Tooltip title="Delete">

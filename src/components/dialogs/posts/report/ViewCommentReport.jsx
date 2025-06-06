@@ -19,19 +19,16 @@ import {
 import { Grid } from '@mui/system';
 import Image from 'next/image';
 import ViewComment from '@/services/posts/report.service'
+import Comment from '@/services/posts/comment.service'
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 
 
 
-const ViewCommentReport = ({ ViewSelectedReport }) => {
+const ViewCommentReport = ({ ViewSelectedReport, setEditModalOpen, onSuccess }) => {
     const id = ViewSelectedReport?.commentId
     const [rightData, setRightData] = useState(null)
     const [data, setData] = useState()
-    const [selectedMedia, setSelectedMedia] = useState();
-
-
-
     const viewReportData = async () => {
 
         const result = await ViewComment.getSinglePostCommentReport(id)
@@ -44,15 +41,19 @@ const ViewCommentReport = ({ ViewSelectedReport }) => {
         }
     }, [id])
 
-
-    const handleClose = () => {
-        setSelectedMedia(null);
-    };
-    const  handleDelete= async(reportId) => {
-        const result=await ViewComment.deleteCommentReport(reportId)
+    const handleDelete = async (reportId) => {
+        const result = await ViewComment.deleteCommentReport(reportId)
         viewReportData()
         toast.success(result.message)
     };
+
+    const handleDeleteComment = async (data) => {
+        const commentId = data?.commentId._id
+        const result = await Comment.deleteCommentAndReport(commentId)
+        onSuccess()
+        setEditModalOpen(false)
+        toast.success(result.message)
+    }
 
 
 
@@ -69,7 +70,7 @@ const ViewCommentReport = ({ ViewSelectedReport }) => {
                         <CardHeader
                             title={
                                 <div className="flex gap-2">
-                                    <Button variant="contained" color="warning" size="small">
+                                    <Button variant="contained" color="warning" size="small" onClick={() => handleDeleteComment(rightData)}>
                                         Delete Comment
                                     </Button>
                                 </div>
@@ -81,7 +82,7 @@ const ViewCommentReport = ({ ViewSelectedReport }) => {
                         <CardContent className="space-y-2">
                             <Grid
                                 sx={{
-                                    width: { xs: '100%' },
+                                    width: { xs: '110%' },
                                     display: "flex",
                                     flexWrap: "wrap",
                                     justifyContent: "space-between",
@@ -101,8 +102,17 @@ const ViewCommentReport = ({ ViewSelectedReport }) => {
                                     flexDirection: { xs: 'column', sm: 'row' },
                                     gap: { xs: 1, sm: 0 }
                                 }}>
-                                <Typography fontWeight={500} color="text.secondary">Comment By</Typography>
-                                <Typography> {`${rightData?.userId?.firstName} ${rightData?.userId?.lastName}`}</Typography>
+                                {rightData?.commentId?.postId?._id ?
+                                    (<>
+                                        <Typography fontWeight={500} color="text.secondary">Comment By</Typography>
+                                        <Typography> {`${rightData?.userId?.firstName} ${rightData?.userId?.lastName}`}</Typography>
+                                    </>) : (
+                                        <>
+                                            <Typography fontWeight={500} color="text.secondary">Comment By</Typography>
+                                            <Typography> {`${rightData?.commentId?.userId?.firstName} ${rightData?.commentId?.userId?.lastName}`}</Typography>
+                                        </>
+                                    )
+                                }
 
                             </Grid>
 
@@ -141,8 +151,8 @@ const ViewCommentReport = ({ ViewSelectedReport }) => {
                                     flexDirection: { xs: 'column', sm: 'row' },
                                     gap: { xs: 1, sm: 0 }
                                 }}>
-                                <Typography fontWeight={500} color="text.secondary">Phone Number</Typography>
-                                <Typography>{rightData?.commentId?.userId?.phone}</Typography>
+                                {rightData?.commentId?.postId?._id && <><Typography fontWeight={500} color="text.secondary">Phone Number</Typography>
+                                    <Typography>{rightData?.commentId?.userId?.phone}</Typography></>}
                             </Grid>
 
                             <Grid container
@@ -154,8 +164,11 @@ const ViewCommentReport = ({ ViewSelectedReport }) => {
                                     flexDirection: { xs: 'column', sm: 'row' },
                                     gap: { xs: 1, sm: 0 }
                                 }}>
-                                <Typography fontWeight={500} color="text.secondary">Status update by</Typography>
-                                <Typography>{rightData?.commentId?.userId?.email}</Typography>
+                                {
+                                    rightData?.commentId?.postId?._id && (<><Typography fontWeight={500} color="text.secondary">Status update by</Typography>
+                                        <Typography>{rightData?.commentId?.userId?.email}</Typography></>)
+                                }
+
                             </Grid>
 
 
@@ -169,8 +182,20 @@ const ViewCommentReport = ({ ViewSelectedReport }) => {
                                     flexDirection: { xs: 'column', sm: 'row' },
                                     gap: { xs: 1, sm: 0 }
                                 }}>
-                                <Typography fontWeight={500} color="text.secondary">POST ID</Typography>
-                                <Typography>{rightData?.commentId?.postId?.postId}</Typography>
+
+                                {rightData?.commentId?.postId?._id ? (
+                                    <>
+                                        <Typography fontWeight={500} color="text.secondary">POST ID</Typography>
+                                        <Typography>{rightData?.commentId?.postId?.postId}</Typography>
+                                    </>
+                                ) : (
+                                    <>
+                                        <Typography fontWeight={500} color="text.secondary">POLLS ID</Typography>
+                                        <Typography>{rightData?.commentId?.pollsId?._id}</Typography>
+                                    </>
+                                )}
+
+
                             </Grid>
 
                             <Grid container
@@ -182,10 +207,24 @@ const ViewCommentReport = ({ ViewSelectedReport }) => {
                                     flexDirection: { xs: 'column', sm: 'row' },
                                     gap: { xs: 1, sm: 0 }
                                 }}>
-                                <Typography fontWeight={500} color="text.secondary">Post Created By</Typography>
-                                <Typography>
-                                    {(rightData?.commentId?.postId?.createdBy?.firstName || '') + ' ' + (rightData?.commentId?.postId?.createdBy?.lastName || '')}
-                                </Typography>
+                                {
+                                    rightData?.commentId?.postId?._id ? (
+                                        <>
+                                            <Typography fontWeight={500} color="text.secondary">Post Created By</Typography>
+                                            <Typography>
+                                                {(rightData?.commentId?.postId?.createdBy?.firstName || '') + ' ' + (rightData?.commentId?.postId?.createdBy?.lastName || '')}
+                                            </Typography>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Typography fontWeight={500} color="text.secondary">Poll Created By</Typography>
+                                            <Typography>
+                                                {(rightData?.commentId?.pollsId?.createdBy?.firstName || '') + ' ' + (rightData?.commentId?.pollsId?.createdBy?.lastName || '')}
+                                            </Typography>
+                                        </>
+                                    )
+                                }
+
                             </Grid>
 
                             <Grid container
@@ -197,10 +236,22 @@ const ViewCommentReport = ({ ViewSelectedReport }) => {
                                     flexDirection: { xs: 'column', sm: 'row' },
                                     gap: { xs: 1, sm: 0 }
                                 }}>
-                                <Typography fontWeight={500} color="text.secondary">Post Creater Type</Typography>
-                                <Typography>
-                                    {rightData?.commentId?.postId?.createdBy?.userType}
-                                </Typography>
+                                {
+                                    rightData?.commentId?.postId?._id ? (
+                                        <>
+                                            <Typography fontWeight={500} color="text.secondary">Post Creater Type</Typography>
+                                            <Typography>
+                                                {rightData?.commentId?.postId?.createdBy?.userType}
+                                            </Typography>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Typography fontWeight={500} color="text.secondary">POLLS Creater Type</Typography>
+                                            <Typography>{rightData?.commentId?.pollsId?.chooseType}</Typography>
+                                        </>
+                                    )
+                                }
+
                             </Grid>
                             <Grid container
                                 sx={{
@@ -211,13 +262,24 @@ const ViewCommentReport = ({ ViewSelectedReport }) => {
                                     flexDirection: { xs: 'column', sm: 'row' },
                                     gap: { xs: 1, sm: 0 }
                                 }}>
-                                <Typography fontWeight={500} color="text.secondary">Post Creater Email</Typography>
-                                <Typography>
-                                    {rightData?.commentId?.postId?.createdBy?.email}
-                                </Typography>
+                                {
+                                    rightData?.commentId?.postId?._id ? (
+                                        <>
+                                            <Typography fontWeight={500} color="text.secondary">Post Creater Email</Typography>
+                                            <Typography>
+                                                {rightData?.commentId?.postId?.createdBy?.email}
+                                            </Typography>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Typography fontWeight={500} color="text.secondary">POLLS Creater Email</Typography>
+                                            <Typography>{rightData?.commentId?.pollsId?.createdBy?.email}</Typography>
+                                        </>
+                                    )
+                                }
+
                             </Grid>
                         </CardContent>
-
                     </Card>
                 </Grid>
 
@@ -238,7 +300,6 @@ const ViewCommentReport = ({ ViewSelectedReport }) => {
                                             <TableCell>Status</TableCell>
                                             <TableCell>Phone Number</TableCell>
                                             <TableCell>Email</TableCell>
-                                            <TableCell>Resolved By EMP</TableCell>
                                             <TableCell>Action</TableCell>
                                         </TableRow>
                                     </TableHead>
@@ -267,14 +328,21 @@ const ViewCommentReport = ({ ViewSelectedReport }) => {
                                                             })
                                                             : ''}
                                                     </TableCell>
-                                                    <TableCell style={{ maxWidth: 300, overflowX: 'auto', whiteSpace: 'nowrap' }} >
+                                                    <TableCell
+                                                        style={{
+                                                            maxWidth: 300,
+                                                            overflow: 'hidden',
+                                                            whiteSpace: 'nowrap',
+                                                            textOverflow: 'ellipsis',
+                                                        }}
+                                                    >
                                                         {commentedBy?.message}
                                                     </TableCell>
+
 
                                                     <TableCell style={{ maxWidth: 300, overflowX: 'auto', whiteSpace: 'nowrap' }}>{commentedBy?.status}</TableCell>
                                                     <TableCell style={{ maxWidth: 300, overflowX: 'auto', whiteSpace: 'nowrap' }}>{commentedBy?.userId?.phone}</TableCell>
                                                     <TableCell style={{ maxWidth: 300, overflowX: 'auto', whiteSpace: 'nowrap' }}>{commentedBy?.userId?.email}</TableCell>
-                                                    <TableCell style={{ maxWidth: 300, overflowX: 'auto', whiteSpace: 'nowrap' }}>-</TableCell>
                                                     <TableCell className={''}>
                                                         <Tooltip title="Delete">
                                                             <i
@@ -286,11 +354,6 @@ const ViewCommentReport = ({ ViewSelectedReport }) => {
                                                 </TableRow>
                                             )
                                         })}
-
-
-
-
-                                        {/* More rows can go here */}
                                     </TableBody>
                                 </Table>
                             </Grid>
@@ -299,7 +362,7 @@ const ViewCommentReport = ({ ViewSelectedReport }) => {
                     </Card>
                 </Grid>
             </Grid>
-        </div>
+        </div >
     );
 };
 

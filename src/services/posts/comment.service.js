@@ -26,7 +26,59 @@ const CommentService = {
             const headers = {
                 Authorization: `Bearer ${token}`,
             };
-             const response = await axios.get(`${BASE_URL}/post-data/comment`, { headers })
+            const response = await axios.get(`${BASE_URL}/post-data/comment`, { headers })
+            return response.data
+        } catch (error) {
+            console.error('Error adding post:', error);
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
+    updateComment: async (commentId, data) => {
+        const token = sessionStorage.getItem('user_token');
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+            };
+
+            const response = await axios.put(`${BASE_URL}/post-data/comment/${commentId}`, data, { headers })
+            return response.data
+        } catch (error) {
+            console.error('Error adding post:', error);
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+
+    },
+    deleteComment: async (commentId) => {
+        const token = sessionStorage.getItem('user_token');
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+            };
+            const response = await axios.delete(`${BASE_URL}/post-data/comment/${commentId}`, { headers })
+            return response.data
+        } catch (error) {
+            console.error('Error adding post:', error);
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw erro
+        }
+    },
+
+
+
+
+
+
+
+
+    deleteCommentAndReport: async (commentId) => {
+        const token = sessionStorage.getItem('user_token');
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+            };
+            const response = await axios.delete(`${BASE_URL}/post-data/del-comment-report/${commentId}`, { headers })
             return response.data
         } catch (error) {
             console.error('Error adding post:', error);
