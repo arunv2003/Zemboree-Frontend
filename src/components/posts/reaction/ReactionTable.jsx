@@ -40,11 +40,11 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import TablePagination from '@mui/material/TablePagination'
 import { getLocalizedUrl } from '@/utils/i18n'
 import tableStyles from '@core/styles/table.module.css'
-import EditUser from '@/components/dialogs/posts/EditPostDigog'
+import EditReaction from '@/components/dialogs/posts/edit/EditReaction'
 import UserDetails from '@/views/apps/coustomers/userDetails'
-import AddPolls from '@/components/dialogs/posts/CreatePolls'
+import AddReaction from '@/components/dialogs/posts/AddReaction'
 import Viewpolls from '@/components/dialogs/posts/ViewPolls'
-import getAllPosts from '@/services/posts/post.service'
+import getAllreaction from '@/services/posts/reaction.service'
 import dayjs from 'dayjs'
 import { toast } from 'react-toastify'
 
@@ -56,12 +56,12 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
 
 const productStatusObj = {
     PENDING: { title: 'Pending', color: 'warning' },
-    ACTIVE: { title: 'Active', color: 'success' },
-    INACTIVE: { title: 'Inactive', color: 'error' },
-  }
+    APPROVED: { title: 'Active', color: 'success' },
+    REJECTED: { title: 'Inactive', color: 'error' },
+}
 
- 
-  
+
+
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
     const [value, setValue] = useState(initialValue)
 
@@ -81,12 +81,11 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 
 const PollsListTable = () => {
     useEffect(() => {
-        getusers()
+        getReaction()
     }, [])
 
-    const getusers = async () => {
-        const res = await getAllPosts.getAllPostedData()
-        console.log(res.data)
+    const getReaction = async () => {
+        const res = await getAllreaction.getReactions()
         setData(res.data)
     }
 
@@ -95,9 +94,9 @@ const PollsListTable = () => {
     }
 
     const handleDelete = async (id) => {
-        const result = await getAllPosts.deletePost(id)
+        const result = await getAllreaction.deletereaction(id)
         toast.success(result.message)
-        getusers()
+        getReaction()
     }
 
     const handleUpdate = async (id) => {
@@ -114,50 +113,46 @@ const PollsListTable = () => {
 
     const [EditModalOpen, setEditModalOpen] = useState(false)
     const [EditModalMode, setEditModalMode] = useState('edit')
-    const [EditSelectedPost, setEditSelectedPost] = useState(null)
+    const [EditSelectedReaction, setEditSelectedPost] = useState(null)
+
+
 
     const columns = useMemo(() => {
         const columnHelper = createColumnHelper()
 
         return [
-            // columnHelper.accessor('postId', {
-            //     header: 'Id',
-            //     cell: ({ row }) => (
-            //         <Typography className='font-medium' color='text.primary'>
-            //             {row.original?.postId}
-            //         </Typography>
-            //     )
-            // }),
-            columnHelper.accessor('chooseType', {
+            columnHelper.accessor('name', {
                 header: 'Name',
                 cell: ({ row }) => <Typography>
-                    {row.original.chooseType}
+                    {row.original.name}
                 </Typography>
             }),
-            columnHelper.accessor('chooseTypeId', {
+            columnHelper.accessor('icons', {
                 header: 'icons',
                 cell: ({ row }) => (
                     <Typography>
-                        {row.original.chooseTypeId?.vendorId || 'ADMIN'}
+                        {row.original.icons}
                     </Typography>
                 )
             }),
             columnHelper.accessor('status', {
                 header: 'Status',
                 cell: ({ row }) => {
-                  const status = productStatusObj[row.original.status] ;
-                  console.log(status,'ddddd')
-                  console.log('dd',row.original.status)
-                  return (
-                    <Chip
-                      label={status.title}
-                      variant='tonal'
-                      color={status.color}
-                      size='small'
-                    />
-                  )
+                    const statusValue = row.original.status;
+                    const status = statusValue ? productStatusObj[statusValue] : null;
+
+                    if (!status) return null; // or return some default component
+
+                    return (
+                        <Chip
+                            label={status.title}
+                            variant='tonal'
+                            color={status.color}
+                            size='small'
+                        />
+                    )
                 }
-              }),
+            }),
             columnHelper.accessor('actions', {
                 header: 'Actions',
                 cell: ({ row }) => (
@@ -175,7 +170,7 @@ const PollsListTable = () => {
                         </IconButton>
                         <IconButton onClick={() => handleDelete(row.original._id)}>
                             <Tooltip title="Disable" placement="top-end">
-                                <i className='tabler-mobiledata-off text-red-500 text-2xl cursor-pointer' />
+                                <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
                             </Tooltip>
                         </IconButton>
                     </div>
@@ -204,10 +199,10 @@ const PollsListTable = () => {
         getFacetedMinMaxValues: getFacetedMinMaxValues()
     })
 
-   
 
-        
- 
+
+
+
     return (
         <Card className='shadow-none '>
             <div className='flex flex-wrap justify-between gap-4 p-6'>
@@ -303,21 +298,21 @@ const PollsListTable = () => {
                 }}
             />
 
-            <Dialog fullWidth open={modalOpen} maxWidth='md' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
+            <Dialog fullWidth open={modalOpen} maxWidth='sm' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
                 <DialogCloseButton onClick={() => setModalOpen(false)} disableRipple>
                     <i className='tabler-x' />
                 </DialogCloseButton>
                 <DialogTitle variant='h4' className='flex gap-2 flex-col text-center '>
-                    <AddPolls onsuccess={setModalOpen} getData={getusers} />
+                    <AddReaction onsuccess={setModalOpen} getData={getReaction} />
                 </DialogTitle>
             </Dialog>
 
-            <Dialog fullWidth open={EditModalOpen} maxWidth='md' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
+            <Dialog fullWidth open={EditModalOpen} maxWidth='sm' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
                 <DialogCloseButton onClick={() => setEditModalOpen(false)} disableRipple>
                     <i className='tabler-x' />
                 </DialogCloseButton>
-                <DialogTitle variant='h4' className='flex gap-2 flex-col text-center sm:pbs-16 sm:pbe-6 sm:pli-16'>
-                    <EditUser EditSelectedPost={EditSelectedPost} onsuccess={setEditModalOpen} getData={getusers} />
+                <DialogTitle variant='h4' className='flex gap-2 flex-col text-center  sm:pbe-6 sm:pli-16'>
+                    <EditReaction EditSelectedReaction={EditSelectedReaction} onsuccess={setEditModalOpen} getData={getReaction} />
                 </DialogTitle>
             </Dialog>
         </Card>

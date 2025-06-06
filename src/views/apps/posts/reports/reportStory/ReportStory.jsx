@@ -1,4 +1,4 @@
-import ReportedStory from "@/components/posts/report/reportStory/ReportStory"
+import ReportedStory from "@/components/posts/report/pollsReport/pollsReport"
 
 
 const ReportStorys = () => {

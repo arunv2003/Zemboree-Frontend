@@ -22,23 +22,30 @@ import {
 } from '@mui/material'
 import Pagination from '@mui/material/Pagination'
 import { Search } from 'lucide-react'
-import { useRouter } from 'next/navigation' // ✅ Use correct router for App Router
+import { useRouter } from 'next/navigation'
+import predefinedService from "@/services/custmore-care-ticket/predefinedService"
+import { toast } from 'react-toastify'
 
 export default function PredefinedReplyPage() {
-    const router = useRouter() // ✅ useRouter must be inside the component
+    const router = useRouter()
 
     const [search, setSearch] = useState('')
     const [replies, setReplies] = useState([])
     const [page, setPage] = useState(1)
-    const [entries, setEntries] = useState(1)
+    const [entries, setEntries] = useState(5) // default entries per page
 
+    // Fetch replies from service
     const fetchReplies = async () => {
         try {
-            const result = await fetch('/api/replies')
-            const data = await result.json()
-            setReplies(data || [])
+            const data = await predefinedService.getReplies()
+            const normalized = Array.isArray(data)
+                ? data
+                : Array.isArray(data?.data)
+                    ? data.data
+                    : []
+            setReplies(normalized)
         } catch (error) {
-            console.error('Failed to fetch replies')
+            console.error('Failed to fetch replies:', error.message)
         }
     }
 
@@ -51,38 +58,78 @@ export default function PredefinedReplyPage() {
     }
 
     const handleAdd = () => {
-        router.push('/en/apps/custmore-tickets/pre-definend') // ✅ Safe to use here
+        router.push('/en/apps/custmore-tickets/pre-definend')
     }
 
-    const handleChange = event => {
+    const handleEntriesChange = (event) => {
         setEntries(event.target.value)
+        setPage(1)
     }
 
-    const filteredReplies = replies.filter(reply =>
-        (reply.name || '').toLowerCase().includes(search.toLowerCase())
-    )
+    const handleDelete = async (id) => {
+        if (!id) {
+            toast.error('Invalid ID for deletion')
+            return
+        }
 
-    const handleDelete = async id => {
         try {
-            const res = await fetch(`/api/replies/${id}`, { method: 'DELETE' })
-            const data = await res.json()
-            // toast.success(data.message || 'Reply deleted successfully')
-            fetchReplies()
+            const res = await predefinedService.deleteReply(id)
+            toast.success(res.message || 'Reply deleted successfully')
+
+            // Refetch the list after deletion
+            await fetchReplies()
+
+            // Optional: reset page to 1 if current page is beyond total pages
+            const filteredRepliesCount = search
+                ? replies.filter(reply =>
+                    (reply.name || '').toLowerCase().includes(search.toLowerCase())
+                ).length
+                : replies.length
+
+            const newPageCount = Math.ceil(filteredRepliesCount / entries)
+            if (page > newPageCount && newPageCount > 0) {
+                setPage(newPageCount)
+            } else if (newPageCount === 0) {
+                setPage(1)
+            }
+
         } catch (error) {
-            // toast.error('Failed to delete reply')
-            console.error(error)
+            console.error('Delete error:', error)
+
+            const errorMsg =
+                error.response?.data?.message ||
+                error.message ||
+                'Failed to delete reply'
+
+            toast.error(errorMsg)
         }
     }
 
-    const handleEdit = reply => {
+    const handleEdit = (reply) => {
         console.log('Edit reply:', reply)
+        // router.push(`/edit-page/${reply._id}`) if needed
     }
+
+    // Filtering based on search input
+    const filteredReplies = Array.isArray(replies)
+        ? search.trim()
+            ? replies.filter(reply =>
+                (reply.name || '').toLowerCase().includes(search.toLowerCase())
+            )
+            : replies
+        : []
+
+    // Pagination
+    const paginatedReplies = filteredReplies.slice(
+        (page - 1) * entries,
+        page * entries
+    )
+
+    const pageCount = Math.ceil(filteredReplies.length / entries) || 1
 
     return (
         <Card className='shadow-none' elevation={0}>
-            <Card className='shadow-none'>
-                <CardHeader className='py-2' title='Predifined Reply' />
-            </Card>
+            <CardHeader className='py-2' title='Predefined Reply' />
 
             <TableContainer component={Paper} elevation={0} sx={{ boxShadow: 'none' }}>
                 <Box
@@ -92,7 +139,7 @@ export default function PredefinedReplyPage() {
                     className='p-2'
                     sx={{ borderBottom: '1px solid #e0e0e0', my: 2 }}
                 >
-                    <Button onClick={handleAdd} variant='contained' className='ml-3'>
+                    <Button onClick={handleAdd} variant='contained'>
                         NEW PREDEFINED REPLY
                     </Button>
                 </Box>
@@ -103,23 +150,26 @@ export default function PredefinedReplyPage() {
                         <Select
                             className='h-12'
                             value={entries}
-                            onChange={handleChange}
+                            onChange={handleEntriesChange}
                             displayEmpty
                             inputProps={{ 'aria-label': 'Entries per page' }}
                         >
-                            <MenuItem value={1}>1</MenuItem>
-                            <MenuItem value={2}>2</MenuItem>
-                            <MenuItem value={3}>3</MenuItem>
+                            <MenuItem value={5}>5</MenuItem>
+                            <MenuItem value={10}>10</MenuItem>
+                            <MenuItem value={20}>20</MenuItem>
                         </Select>
                     </FormControl>
                     <Typography variant='body1'>entries</Typography>
 
                     <TextField
-                        sx={{ marginLeft: 230 }}
+                        sx={{ marginLeft: 'auto', marginRight: '20px' }}
                         size='small'
                         placeholder='Search'
                         value={search}
-                        onChange={e => setSearch(e.target.value)}
+                        onChange={e => {
+                            setSearch(e.target.value)
+                            setPage(1) // reset page on search
+                        }}
                         InputProps={{
                             startAdornment: (
                                 <InputAdornment position='start'>
@@ -132,30 +182,48 @@ export default function PredefinedReplyPage() {
 
                 <Table>
                     <TableHead>
-                        <TableRow className='border-t '>
+                        <TableRow>
                             <TableCell>Predefined Reply Name</TableCell>
-                            <TableCell>Options</TableCell>
+                            <TableCell>Actions</TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {filteredReplies.map(reply => (
-                            <TableRow key={reply._id}>
-                                <TableCell>{reply.name}</TableCell>
-                                <TableCell>
-                                    <Button size='small' onClick={() => handleEdit(reply)}>
-                                        <i className='tabler-edit' />
-                                    </Button>
-                                    <Button size='small' color='error' onClick={() => handleDelete(reply._id)}>
-                                        <i className='tabler-trash' />
-                                    </Button>
+                        {paginatedReplies.length > 0 ? (
+                            paginatedReplies.map(reply => (
+                                <TableRow key={reply._id}>
+                                    <TableCell>{reply.name}</TableCell>
+                                    <TableCell>
+                                        <Button size='small' onClick={() => handleEdit(reply)}>
+                                            <i className='tabler-edit' />
+                                        </Button>
+                                        <Button
+                                            size='small'
+                                            color='error'
+                                            onClick={() => handleDelete(reply._id)}
+                                        >
+                                            <i className='tabler-trash' />
+                                        </Button>
+                                    </TableCell>
+                                </TableRow>
+                            ))
+                        ) : (
+                            <TableRow>
+                                <TableCell colSpan={2} align="center">
+                                    No replies found.
                                 </TableCell>
                             </TableRow>
-                        ))}
+                        )}
                     </TableBody>
                 </Table>
             </TableContainer>
+
             <Box display='flex' justifyContent='end' mt={4}>
-                <Pagination count={10} page={page} onChange={handlePageChange} color='primary' />
+                <Pagination
+                    count={pageCount}
+                    page={page}
+                    onChange={handlePageChange}
+                    color='primary'
+                />
             </Box>
         </Card>
     )

@@ -19,7 +19,10 @@ import {
     DialogContent,
     DialogActions,
     Tooltip,
-    CardHeader
+    CardHeader,
+    Chip,
+    Tabs,
+    Tab
 } from '@mui/material'
 
 import {
@@ -45,7 +48,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import TablePagination from '@mui/material/TablePagination'
 import { getLocalizedUrl } from '@/utils/i18n'
 import tableStyles from '@core/styles/table.module.css'
-import EditUser from '@/components/dialogs/posts/EditPostDigog'
+// import EditUser from '@/components/dialogs/posts/EditPostDigog'
 
 import UserDetails from '@/views/apps/coustomers/userDetails'
 
@@ -54,7 +57,7 @@ import getAllPosts from '@/services/posts/post.service'
 
 import dayjs from 'dayjs'
 import { toast } from 'react-toastify'
-import Approve from './Approve'
+import Approve from './PostApprove'
 
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -64,7 +67,11 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
 
     return itemRank.passed
 }
-
+const productStatusObj = {
+    PENDING: { title: 'Pending', color: 'warning' },
+    APPROVED: { title: 'Active', color: 'success' },
+    REJECTED: { title: 'Inactive', color: 'error' },
+}
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
     const [value, setValue] = useState(initialValue)
 
@@ -112,10 +119,18 @@ const PostApprovel = () => {
     const [modalOpen, setModalOpen] = useState(false)
     const [modalMode, setModalMode] = useState('view')
     const [selectedUser, setSelectedUser] = useState(null)
-
+    const [statusFilter, setStatusFilter] = useState('ALL')
     const [EditModalOpen, setEditModalOpen] = useState(false)
     const [EditModalMode, setEditModalMode] = useState('edit')
     const [EditSelectedPost, setEditSelectedPost] = useState(null)
+    
+    const filteredData = useMemo(() => {
+        if (statusFilter === 'ALL') return data
+        if (statusFilter === 'PENDING') return data.filter(item => item.status === 'PENDING')
+        if (statusFilter === 'ACTIVE') return data.filter(item => item.status === 'APPROVED')
+        if (statusFilter === 'REJECTED') return data.filter(item => item.status === 'REJECTED')
+        return data
+    }, [data, statusFilter])
 
     const columns = useMemo(() => {
         const columnHelper = createColumnHelper()
@@ -176,22 +191,18 @@ const PostApprovel = () => {
             columnHelper.accessor('status', {
                 header: 'Status',
                 cell: ({ row }) => {
-                    const status = row.original.status
-                    return (
-                        <Typography
-                            className={
-                                status === 'ACTIVE'
-                                    ? 'bg-[#d1fae5] text-center text-[#10b981] px-2 py-1 rounded'
-                                    : status === 'INACTIVE'
-                                        ? 'bg-[#fee2e2] text-[#ef4444] px-2 py-1 text-center rounded'
-                                        : status === 'PENDING'
-                                            ? 'bg-[#FFF0E1] text-[#FF9F5C] px-2 py-1 text-center rounded'
-                                            : 'px-2 py-1 text-center rounded' // default/fallback style
-                            }
-                        >
-                            {status}
-                        </Typography>
+                    const statusValue = row.original.status;
+                    const status = statusValue ? productStatusObj[statusValue] : null;
 
+                    if (!status) return null; // or return some default component
+
+                    return (
+                        <Chip
+                            label={status.title}
+                            variant='tonal'
+                            color={status.color}
+                            size='small'
+                        />
                     )
                 }
             }),
@@ -228,12 +239,12 @@ const PostApprovel = () => {
                             </Tooltip>
 
                         </IconButton>
-                        <IconButton onClick={() => handleDelete(row.original._id)}>
+                        {/* <IconButton onClick={() => handleDelete(row.original._id)}>
                             <Tooltip title="Delete" placement="top-end">
                                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
                             </Tooltip>
 
-                        </IconButton>
+                        </IconButton> */}
                     </div>
                 ),
                 enableSorting: false
@@ -242,7 +253,7 @@ const PostApprovel = () => {
     }, [])
 
     const table = useReactTable({
-        data,
+        data: filteredData,
         columns,
         filterFns: { fuzzy: fuzzyFilter },
         state: { rowSelection, globalFilter },
@@ -320,10 +331,23 @@ const PostApprovel = () => {
                         <MenuItem value='25'>25</MenuItem>
                         <MenuItem value='50'>50</MenuItem>
                     </CustomTextField>
-                   
+
 
                 </div>
             </div>
+
+            <Tabs
+                value={statusFilter}
+                onChange={(event, newValue) => setStatusFilter(newValue)}
+                className="px-6 mb-4"
+                textColor="primary"
+                indicatorColor="primary"
+            >
+                <Tab label="All" value="ALL" />
+                <Tab label="Pending" value="PENDING" />
+                <Tab label="Active" value="ACTIVE" />
+                <Tab label="Rejected" value="REJECTED" />
+            </Tabs>
 
             <div className='overflow-x-auto'>
                 <table className={tableStyles.table}>

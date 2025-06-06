@@ -1,25 +1,21 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-
-import Link from 'next/link'
 import { useParams } from 'next/navigation'
 
-import Checkbox from '@mui/material/Checkbox'
 
 import {
     Card,
-    Divider,
-    Button,
     MenuItem,
     IconButton,
     Typography,
     Dialog,
     DialogTitle,
-    DialogContent,
-    DialogActions,
     Tooltip,
-    CardHeader
+    CardHeader,
+    Tabs,
+    Tab,
+    Chip
 } from '@mui/material'
 
 import {
@@ -36,24 +32,18 @@ import {
 } from '@tanstack/react-table'
 
 import { rankItem } from '@tanstack/match-sorter-utils'
-import Grid from '@mui/material/Grid2'
 import classnames from 'classnames'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 import TablePagination from '@mui/material/TablePagination'
-import { getLocalizedUrl } from '@/utils/i18n'
 import tableStyles from '@core/styles/table.module.css'
-import EditUser from '@/components/dialogs/posts/EditPostDigog'
-
-import UserDetails from '@/views/apps/coustomers/userDetails'
-import AddPost from '@/components/dialogs/posts/createpost'
-
-import getAllPosts from '@/services/posts/post.service'
+import getAllPolls from '@/services/posts/polls.service'
 
 import dayjs from 'dayjs'
 import { toast } from 'react-toastify'
+import ApprovePolles from './PollsApprove'
 
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -62,6 +52,12 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
     addMeta({ itemRank })
 
     return itemRank.passed
+}
+
+const productStatusObj = {
+    PENDING: { title: 'Pending', color: 'warning' },
+    APPROVED: { title: 'Active', color: 'success' },
+    REJECTED: { title: 'Inactive', color: 'error' },
 }
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
@@ -82,50 +78,62 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
     return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-const ReportedListTable = () => {
+const PollsApprovelTable = () => {
     useEffect(() => {
-        getusers()
+        getPolls()
     }, [])
 
-    const getusers = async () => {
-        const res = await getAllPosts.getAllPostedData()
+
+    const [singlePolls, setSinglePolls] = useState(null)
+    const getPolls = async () => {
+        const res = await getAllPolls.getPolls()
+        console.log(res, 'polls data')
         console.log(res.data)
         setData(res.data)
     }
 
-    const handleDelete = async (id) => {
-        const result = await getAllPosts.deletePost(id)
-        toast.success(result.message)
-        getusers()
+    const handleView = async (id) => {
+        const result = await getAllPolls.getPollsById(id)
+        setSinglePolls(result.data)
+        console.log(id, 'id')
+        setModalviewOpen(true)
     }
 
-    const handleUpdate=async(id)=>{
-        
+    const handleDelete = async (id) => {
+        const result = await getAllPolls.deletePolls(id)
+        toast.success(result.message)
+        getPolls()
+    }
+
+    const handleUpdate = async (id) => {
+
     }
 
     const [rowSelection, setRowSelection] = useState({})
     const [data, setData] = useState([])
     const [globalFilter, setGlobalFilter] = useState('')
-    const { lang: locale } = useParams()
-
-    const [modalOpen, setModalOpen] = useState(false)
-    const [modalMode, setModalMode] = useState('view')
-    const [selectedUser, setSelectedUser] = useState(null)
-
     const [EditModalOpen, setEditModalOpen] = useState(false)
     const [EditModalMode, setEditModalMode] = useState('edit')
     const [EditSelectedPost, setEditSelectedPost] = useState(null)
+    const [statusFilter, setStatusFilter] = useState('ALL')
+    const filteredData = useMemo(() => {
+        if (statusFilter === 'ALL') return data
+        if (statusFilter === 'PENDING') return data.filter(item => item.status === 'PENDING')
+        if (statusFilter === 'ACTIVE') return data.filter(item => item.status === 'APPROVED')
+        if (statusFilter === 'REJECTED') return data.filter(item => item.status === 'REJECTED')
+        return data
+    }, [data, statusFilter])
 
     const columns = useMemo(() => {
         const columnHelper = createColumnHelper()
 
         return [
 
-            columnHelper.accessor('postId', {
-                header: 'Post Id',
+            columnHelper.accessor('question', {
+                header: 'Question',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original?.postId}
+                        {row.original?.question}
 
                     </Typography>
                 )
@@ -134,22 +142,22 @@ const ReportedListTable = () => {
 
 
             columnHelper.accessor('chooseType', {
-                header: 'Name',
+                header: 'Created For',
                 cell: ({ row }) => <Typography>
                     {row.original.chooseType}
                 </Typography>
             }),
 
             columnHelper.accessor('chooseTypeId', {
-                header: 'Reported By',
+                header: 'Unique Id',
                 cell: ({ row }) => (
                     <Typography>
                         {row.original.chooseTypeId?.vendorId || 'ADMIN'}
                     </Typography>
                 )
             }),
-              
-            
+
+
             columnHelper.accessor('mobile', {
                 header: 'View',
                 cell: ({ row }) => <Typography>
@@ -170,26 +178,26 @@ const ReportedListTable = () => {
                 header: 'Comment',
                 cell: ({ row }) => <Typography>{'108'}</Typography>
             }),
+            columnHelper.accessor('source', {
+                header: 'Vote',
+                cell: ({ row }) => <Typography>{'108'}</Typography>
+            }),
 
-            columnHelper.accessor('status', {
+             columnHelper.accessor('status', {
                 header: 'Status',
                 cell: ({ row }) => {
-                    const status = row.original.status
-                    return (
-                        <Typography
-                            className={
-                                status === 'ACTIVE'
-                                    ? 'bg-[#d1fae5] text-center text-[#10b981] px-2 py-1 rounded'
-                                    : status === 'INACTIVE'
-                                        ? 'bg-[#fee2e2] text-[#ef4444] px-2 py-1 text-center rounded'
-                                        : status === 'PENDING'
-                                            ? 'bg-[#FFF0E1] text-[#FF9F5C] px-2 py-1 text-center rounded'
-                                            : 'px-2 py-1 text-center rounded' // default/fallback style
-                            }
-                        >
-                            {status}
-                        </Typography>
+                    const statusValue = row.original.status;
+                    const status = statusValue ? productStatusObj[statusValue] : null;
 
+                    if (!status) return null; // or return some default component
+
+                    return (
+                        <Chip
+                            label={status.title}
+                            variant='tonal'
+                            color={status.color}
+                            size='small'
+                        />
                     )
                 }
             }),
@@ -197,7 +205,6 @@ const ReportedListTable = () => {
                 header: 'Created By',
                 cell: ({ row }) => <Typography color='text.primary'>
                     {row.original.createdBy.fullName}
-                    {"ssssss"}
                 </Typography>
             }),
 
@@ -221,17 +228,12 @@ const ReportedListTable = () => {
                                 setEditModalOpen(true)
                             }}
                         >
-                            <Tooltip title="View" placement="top-end">
-                                <i className='tabler-eye text-blue-600 text-2xl cursor-pointer' />
+                            <Tooltip title="Edit" placement="top-end">
+                                <i className='tabler-edit text-blue-600 text-2xl cursor-pointer' />
                             </Tooltip>
 
                         </IconButton>
-                        {/* <IconButton onClick={() => handleDelete(row.original._id)}>
-                            <Tooltip title="Delete" placement="top-end">
-                                <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
-                            </Tooltip>
 
-                        </IconButton> */}
                     </div>
                 ),
                 enableSorting: false
@@ -240,7 +242,7 @@ const ReportedListTable = () => {
     }, [])
 
     const table = useReactTable({
-        data,
+        data: filteredData,
         columns,
         filterFns: { fuzzy: fuzzyFilter },
         state: { rowSelection, globalFilter },
@@ -295,9 +297,7 @@ const ReportedListTable = () => {
         <Card className='shadow-none '>
             <div className='flex flex-wrap justify-between gap-4 p-6'>
                 <div className='flex flex-wrap items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
-                    <CardHeader title='Reported Post Table' />
-
-
+                    <CardHeader title='Polls Table' />
                 </div>
                 <div className='flex flex-wrap items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
                     <DebouncedInput
@@ -318,27 +318,30 @@ const ReportedListTable = () => {
                         <MenuItem value='25'>25</MenuItem>
                         <MenuItem value='50'>50</MenuItem>
                     </CustomTextField>
-                    {/* <Grid container xs={8} className='flex items-center justify-between px-5'>
-
-                        <Button
-                            variant='outlined'
-                            className='bg-[#7367F0] text-white px-10'
-                            onClick={() => setModalOpen(true)}
-                        >
-                            Add Posts
-                        </Button>
-                    </Grid> */}
 
                 </div>
             </div>
+
+            <Tabs
+                value={statusFilter}
+                onChange={(event, newValue) => setStatusFilter(newValue)}
+                className="px-6 mb-4"
+                textColor="primary"
+                indicatorColor="primary"
+            >
+                <Tab label="All" value="ALL" />
+                <Tab label="Pending" value="PENDING" />
+                <Tab label="Active" value="ACTIVE" />
+                <Tab label="Rejected" value="REJECTED" />
+            </Tabs>
 
             <div className='overflow-x-auto'>
                 <table className={tableStyles.table}>
                     <thead>
                         {table.getHeaderGroups().map(headerGroup => (
-                            <tr key={headerGroup.id}>
+                            <tr key={headerGroup._id}>
                                 {headerGroup.headers.map(header => (
-                                    <th key={header.id}>
+                                    <th key={header._id}>
                                         {header.isPlaceholder ? null : (
                                             <div
                                                 className={classnames({
@@ -365,9 +368,9 @@ const ReportedListTable = () => {
                     <tbody>
                         {table.getRowModel().rows.length > 0 ? (
                             table.getRowModel().rows.map(row => (
-                                <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                                <tr key={row._id} className={classnames({ selected: row.getIsSelected() })}>
                                     {row.getVisibleCells().map(cell => (
-                                        <td key={cell.id}>
+                                        <td key={cell._id}>
                                             {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                         </td>
                                     ))}
@@ -395,26 +398,17 @@ const ReportedListTable = () => {
                 }}
             />
 
-            {/* <Dialog fullWidth open={modalOpen} maxWidth='md' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
-                <DialogCloseButton onClick={() => setModalOpen(false)} disableRipple>
-                    <i className='tabler-x' />
-                </DialogCloseButton>
-                <DialogTitle variant='h4' className='flex gap-2 flex-col text-center '>
-                    <AddPost onsuccess={setModalOpen} getData={getusers} />
-                </DialogTitle>
-            </Dialog> */}
-
 
             <Dialog fullWidth open={EditModalOpen} maxWidth='md' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
                 <DialogCloseButton onClick={() => setEditModalOpen(false)} disableRipple>
                     <i className='tabler-x' />
                 </DialogCloseButton>
-                <DialogTitle variant='h4' className='flex gap-2 flex-col text-center sm:pbs-16 sm:pbe-6 sm:pli-16'>
-                    {/* <EditUser EditSelectedPost={EditSelectedPost} onsuccess={setEditModalOpen}  getData={getusers}/> */}
+                <DialogTitle variant='h4' className='flex gap-2 flex-col text-center  sm:pbe-6 sm:pli-16'>
+                    <ApprovePolles EditSelectedPost={EditSelectedPost} onsuccess={setEditModalOpen} getData={getPolls} />
                 </DialogTitle>
             </Dialog>
         </Card>
     )
 }
 
-export default ReportedListTable
+export default PollsApprovelTable 

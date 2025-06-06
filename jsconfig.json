@@ -51,7 +51,7 @@
     "**/*.js",
     "**/*.jsx",
     "src/views/apps/listing/add-listing/personalizedUrl"
-, "src/app/[lang]/(dashboard)/(private)/apps/posts/report-story"  ],
+, "src/app/[lang]/(dashboard)/(private)/apps/posts/reports/report-comment"  ],
   "exclude": [
     "node_modules"
   ]

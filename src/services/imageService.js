@@ -9,7 +9,9 @@ const headers = {
 axios.defaults.headers.common['Authorization'] = headers.Authorization
 
 const ImageService = {
+
     uploadImage: async (formData) => {
+        console.log(formData, 'ssssssss')
         try {
             const response = await axios.post(`${BASE_URL}/buffer`, formData, {
                 headers: {
@@ -36,6 +38,7 @@ const ImageService = {
         }
     },
     deleteImage: async (imageId) => {
+        console.log(imageId)
         try {
             const response = await axios.delete(`${BASE_URL}/delete/${imageId}`)
             return response.data
@@ -44,6 +47,7 @@ const ImageService = {
             throw error
         }
     },
+
     markUsed: async (imageId) => {
         try {
             const response = await axios.delete(`${BASE_URL}/mark/${imageId}`)
@@ -51,6 +55,26 @@ const ImageService = {
         } catch (error) {
             console.error('Error marking image:', error)
             throw error
+        }
+    },
+    uploadMultipleImage: async (files) => {
+        const formData = new FormData();
+
+        // Append each file to the FormData object
+        files.forEach((file, index) => {
+            formData.append('files', file); // 'files' must match the field name in multer
+        });
+
+        try {
+            const response = await axios.post(`${BASE_URL}/buffer-multiple`, formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data', // If using JWT
+                }
+            });
+            return response.data;
+        } catch (error) {
+            console.error('Error uploading images:', error);
+            throw error;
         }
     }
 }

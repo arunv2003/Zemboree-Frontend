@@ -17,6 +17,12 @@ import DocumentTypeForm from './sections/DocumentTypeForm'
 import { useEmployeeFormContext } from '@/contexts/EmployeeFormContext'
 import BankFormData from './sections/BankFormData'
 
+// MUI Icons
+import AssignmentIndIcon from '@mui/icons-material/AssignmentInd'
+import SecurityIcon from '@mui/icons-material/Security'
+import DescriptionIcon from '@mui/icons-material/Description'
+import AccountBalanceIcon from '@mui/icons-material/AccountBalance'
+
 const GeneralTab = ({ handleAddView }) => {
     // States
     const [value, setValue] = useState('1')
@@ -24,9 +30,9 @@ const GeneralTab = ({ handleAddView }) => {
     const handleChange = (event, newValue) => {
         setValue(newValue)
     }
-    const { handleSubmit, isEditMode} = useEmployeeFormContext();
+    const { handleSubmit, isEditMode } = useEmployeeFormContext();
 
-    
+
 
     // Common styles for tabs
     const tabSx = {
@@ -56,10 +62,10 @@ const GeneralTab = ({ handleAddView }) => {
                         aria-label='customized tabs example'
                         sx={{ borderBottom: isBelowLg ? 1 : 0, borderRight: isBelowLg ? 0 : 1, borderColor: 'divider' }}
                     >
-                        <Tab value='1' label='Basic' sx={tabSx} />
-                        <Tab value='2' label='Security Details' sx={tabSx} />
-                        <Tab value='3' label='Document' sx={tabSx} />
-                        <Tab value='4' label='Bank Account' sx={tabSx} />
+                        <Tab icon={<AssignmentIndIcon />} label='Basic' value='1' sx={tabSx}  iconPosition='start' />
+                        <Tab icon={<SecurityIcon />} label='Security' value='2' sx={tabSx} iconPosition='start' />
+                        <Tab icon={<DescriptionIcon />} label='Document' value='3' sx={tabSx}  iconPosition='start' />
+                        <Tab icon={<AccountBalanceIcon />} label='Bank Account' value='4' sx={tabSx}  iconPosition='start'/>
                     </CustomTabList>
                     <TabPanel value='1' sx={{ width: '100%' }}>
                         <BasicEmployeeForm handleCancel={handleAddView} nextHandle={() => setValue('2')} />
@@ -74,7 +80,7 @@ const GeneralTab = ({ handleAddView }) => {
                         <BankFormData handleCancel={handleAddView} nextHandle={() => setValue('5')} />
                     </TabPanel>
                 </div>
-                {value == '4' &&<Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5 }}>
+                {value == '4' && <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5 }}>
                     <Button className='flex justify-end' variant="contained" color="primary" onClick={handleSubmit} sx={{ mt: 5 }} >{isEditMode ? 'Update Employee' : 'Create Employee'}</Button>
                 </Box>}
             </TabContext>

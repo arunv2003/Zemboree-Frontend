@@ -103,15 +103,15 @@ function Couponhistory() {
 
                             <TableRow key={index} className='border-b'>
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                                    <div className='font-medium'>{item.customerId._id}</div>
+                                    <div className='font-medium'>{item.customerId?.userId}</div>
                                 </TableCell>
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                                    <div className='font-medium'>{item.customerId.firstName} <span>{item.customerId.lastName}</span>
+                                    <div className='font-medium'>{item.customerId?.firstName} <span>{item.customerId?.lastName}</span>
                                     </div>
                                 </TableCell>
 
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                                    <div className='font-medium'>{item.couponcode}</div>
+                                    <div className='font-medium'>{item?.couponcode}</div>
                                 </TableCell>
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
                                     {Array.isArray(item.redeemAt) && item.redeemAt.length > 2 ? (

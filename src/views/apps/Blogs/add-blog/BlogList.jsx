@@ -42,7 +42,7 @@ import { Box, color } from '@mui/system'
 // Api Calls
 import blogService from '@/services/blog/blogservice'
 
-import ImageFile from './image'
+
 import { Button, Typography } from '@mui/material'
 import { toast } from 'react-toastify'
 import { useAuth } from '@/contexts/AuthContext'
@@ -95,6 +95,7 @@ const BlogList = () => {
   // Fetching blog list and sorting by createdAt
   const blogList = async () => {
     const res = await blogService.getBlog()
+    console.log(res.data)
     const sortedData = res.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
     setData(sortedData)
   }

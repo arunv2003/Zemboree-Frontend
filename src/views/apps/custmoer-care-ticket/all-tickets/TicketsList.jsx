@@ -198,10 +198,11 @@ const TicketList = () => {
 
     return (
         <Card className='w-full'>
-            <CardHeader title='All Tickets' />
             <CardHeader
+
+                title='All Tickets'
                 action={
-                    <Box sx={{ display: 'flex', gap: 2 }}>
+                    <Box sx={{ display: 'flex', gap: 2, marginTop: 2 }}>
                         <DebouncedInput
                             value={globalFilter ?? ''}
                             onChange={value => setGlobalFilter(String(value))}

@@ -42,6 +42,7 @@ import { useTempleContext } from '@/contexts/TempleFormContext'
 import HinduService from '@/services/spritual/hinduService'
 import { useRouter } from 'next/navigation'
 import TempleDataModal from '@/components/dialogs/temple-data'
+import { useAuth } from '@/contexts/AuthContext'
 
 // Vars
 const colors = {
@@ -83,15 +84,16 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 // Column Definitions
 const columnHelper = createColumnHelper()
 
-const HinduismManage = ({handleAddEmployee}) => {
+const HinduismManage = ({ handleAddEmployee }) => {
   // States
   const [loading, setLoading] = useState(true)
   const [open, setOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
   const [editValue, setEditValue] = useState({})
   const [data, setData] = useState(null)
-  const {handleLoadData , deleteEmployee, resetForm} = useTempleContext()
+  const { handleLoadData, deleteEmployee, resetForm } = useTempleContext()
   const router = useRouter();
+  const { hasPermission } = useAuth()
 
 
   const fetchData = async () => {
@@ -99,7 +101,7 @@ const HinduismManage = ({handleAddEmployee}) => {
       setLoading(true)
       const response = await HinduService.getAllTemple()
       console.log('temple data' + response.data);
-      
+
       console.log(response)
       setData(response.data)
     } catch (error) {
@@ -112,7 +114,7 @@ const HinduismManage = ({handleAddEmployee}) => {
   useEffect(() => {
     fetchData()
   }, [])
-  
+
 
   const [globalFilter, setGlobalFilter] = useState('')
 
@@ -166,7 +168,7 @@ const HinduismManage = ({handleAddEmployee}) => {
               }}
               className='text-blue-600 tabler-eye text-xl cursor-pointer'
             ></button>
-            <button
+            {hasPermission('hinduism_manage_temple:edit') && <button
               onClick={() => {
                 resetForm()
                 // handleLoadData(row.original)
@@ -174,11 +176,11 @@ const HinduismManage = ({handleAddEmployee}) => {
                 // handleAddEmployee()
               }}
               className='text-blue-600  tabler-edit text-xl cursor-pointer'
-            ></button>
-            <button
-              onClick={() => {deleteEmployee(row.original._id); fetchData()}}
+            ></button>}
+            {hasPermission('hinduism_manage_temple:delete') && <button
+              onClick={() => { deleteEmployee(row.original._id); fetchData() }}
               className='text-red-500 tabler-trash text-xl cursor-pointer'
-            ></button>
+            ></button>}
           </div>
         ),
         enableSorting: false
@@ -252,9 +254,9 @@ const HinduismManage = ({handleAddEmployee}) => {
                   placeholder='Search Temple...'
                   className='max-sm:is-full'
                 />
-                <Button variant='contained' onClick={handleAddEmployee}>
+                {hasPermission('hinduism_manage_temple:add') && <Button variant='contained' onClick={handleAddEmployee}>
                   Add Temple
-                </Button>
+                </Button>}
               </div>
             </CardContent>
             <div className='overflow-x-auto'>

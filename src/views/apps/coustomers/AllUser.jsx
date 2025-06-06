@@ -18,7 +18,10 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  Tooltip
+  Tooltip,
+  Chip,
+  Tabs,
+  Tab
 } from '@mui/material'
 
 import {
@@ -61,6 +64,12 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
   addMeta({ itemRank })
 
   return itemRank.passed
+}
+
+const productStatusObj = {
+  // PENDING: { title: 'Pending', color: 'warning' },
+  ACTIVE: { title: 'Active', color: 'success' },
+  INACTIVE: { title: 'Inactive', color: 'error' },
 }
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
@@ -110,6 +119,14 @@ const ProductListTable = () => {
   const [EditModalOpen, setEditModalOpen] = useState(false)
   const [EditModalMode, setEditModalMode] = useState('edit')
   const [EditSelectedUser, setEditSelectedUser] = useState(null)
+  const [statusFilter, setStatusFilter] = useState('ALL')
+
+  const filteredData = useMemo(() => {
+    if (statusFilter === 'ALL') return data
+    if (statusFilter === 'INACTIVE') return data.filter(item => item.status === 'INACTIVE')
+    if (statusFilter === 'ACTIVE') return data.filter(item => item.status === 'ACTIVE')
+    return data
+  }, [data, statusFilter])
 
   const columns = useMemo(() => {
     const columnHelper = createColumnHelper()
@@ -189,17 +206,18 @@ const ProductListTable = () => {
       columnHelper.accessor('status', {
         header: 'Status',
         cell: ({ row }) => {
-          const status = row.original.status
+          const statusValue = row.original.status;
+          const status = statusValue ? productStatusObj[statusValue] : null;
+
+          if (!status) return null; // or return some default component
+
           return (
-            <Typography
-              className={
-                status === 'ACTIVE'
-                  ? 'bg-[#d1fae5] text-center text-[#10b981] px-2 py-1 rounded'
-                  : 'bg-[#fee2e2] text-[#ef4444] px-2 py-1 text-center rounded'
-              }
-            >
-              {status}
-            </Typography>
+            <Chip
+              label={status.title}
+              variant='tonal'
+              color={status.color}
+              size='small'
+            />
           )
         }
       }),
@@ -245,7 +263,7 @@ const ProductListTable = () => {
   }, [])
 
   const table = useReactTable({
-    data,
+    data: filteredData,
     columns,
     filterFns: { fuzzy: fuzzyFilter },
     state: { rowSelection, globalFilter },
@@ -327,6 +345,17 @@ const ProductListTable = () => {
           </Button>
         </div>
       </div>
+      <Tabs
+        value={statusFilter}
+        onChange={(event, newValue) => setStatusFilter(newValue)}
+        className="px-6 mb-4"
+        textColor="primary"
+        indicatorColor="primary"
+      >
+        <Tab label="All" value="ALL" />
+        <Tab label="Active" value="ACTIVE" />
+        <Tab label="Inactive" value="INACTIVE" />
+      </Tabs>
 
       <div className='overflow-x-auto'>
         <table className={tableStyles.table}>
@@ -372,16 +401,17 @@ const ProductListTable = () => {
           </tbody>
         </table>
 
-        <TablePagination
-          component={() => <TablePaginationComponent table={table} />}
-          count={table.getFilteredRowModel().rows.length}
-          rowsPerPage={table.getState().pagination.pageSize}
-          page={table.getState().pagination.pageIndex}
-          onPageChange={(_, page) => {
-            table.setPageIndex(page)
-          }}
-        />
+
       </div>
+      <TablePagination
+        component={() => <TablePaginationComponent table={table} />}
+        count={table.getFilteredRowModel().rows.length}
+        rowsPerPage={table.getState().pagination.pageSize}
+        page={table.getState().pagination.pageIndex}
+        onPageChange={(_, page) => {
+          table.setPageIndex(page)
+        }}
+      />
 
       <Dialog fullWidth open={modalOpen} maxWidth='lg' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
         <DialogCloseButton onClick={() => setModalOpen(false)} disableRipple>

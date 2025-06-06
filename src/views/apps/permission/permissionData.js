@@ -40,11 +40,38 @@ export const MODULES = [
   { name: 'blog', submodules: [{ name: 'master', permissions: ['view', 'add', 'edit', 'delete'] }, { name: 'all_blogs', permissions: ['view', 'add', 'edit', 'delete', 'global_view'] }] },
 
   // spritual mmodule
-  { name: 'hinduism', submodules: [
-    { name: "manage_temple", permissions: ['view', 'add', 'edit', 'delete'] }, 
-    { name: "manage_content", permissions: ['view', 'add', 'edit', 'delete'] }, 
-    { name: "hinduism_festival", permissions: ['view', 'add', 'edit', 'delete'] }, 
-    { name: "hinduism_live_darshan", permissions: ['view', 'add', 'edit', 'delete'] }, 
-    { name: "hinduism_setting", permissions: ['view', 'add', 'edit', 'delete'] }
-  ]},
+  {
+    name: 'hinduism', submodules: [
+      { name: "manage_temple", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "manage_content", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "festival", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "live_darshan", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "setting", permissions: ['view', 'add', 'edit', 'delete'] }
+    ]
+  },
+
+
+  //keywords
+
+  {
+    name: 'keywords', submodules: [
+      { name: "manage", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "import", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "report", permissions: ['view', 'add', 'edit', 'delete'] },
+    ]
+  },
+  {
+    name: 'happening', submodules: [
+      { name: "post", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "story", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "polls", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "manage", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "post_approve", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "story_approve", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "polls_approve", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "post_report", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "comment_report", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "polls_report", permissions: ['view', 'add', 'edit', 'delete'] },
+    ]
+  }
 ]

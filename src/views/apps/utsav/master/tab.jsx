@@ -36,6 +36,7 @@ import PaginationRounded from './pagination'
 import billRoute from '@/services/utsav/billing'
 import Tab3 from './Tab3'
 import categoryRoute from '@/services/utsav/category'
+import Image from '@/services/imageService'
 // import Button from '@mui/material'
 
 
@@ -305,21 +306,31 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
     mobthumbnail: null,
   });
 
+
+
   const OnchangeCategory = (e) => {
     setCategory({ ...Category, [e.target.name]: e.target.value });
   };
 
-  const onchangeimage = (e) => {
+
+  // onchange image
+  // image upload handler
+  const onchangeimage = async (e) => {
     const { name, files } = e.target;
-
-    if (files && files.length > 0) {
-      const file = files[0];
-      console.log(`Selected ${name}:`, file); // ✅ Debug
-
+    const image = {
+      image: e.target.files[0]
+    }
+    const result = await Image.uploadImage(image)
+    console.log(result)
+    if (result.data.url) {
       setImage(prev => ({
         ...prev,
-        [name]: file,  // ✅ Save the File object
+        [name]: result.data.url,
       }));
+      // Clear error when file is selected
+      if (formErrors[name]) {
+        setFormErrors(prev => ({ ...prev, [name]: '' }))
+      }
     }
   };
 
@@ -644,9 +655,12 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={addcategory} variant='contained'>
-            Add Category
-          </Button>
+          {(image.webthumbnail || image.mobthumbnail) && (
+            <Button onClick={addcategory} variant='contained'>
+              Add Category
+            </Button>)
+          }
+
           <Button onClick={handleCategoryClose} variant='tonal' color='secondary'>
             Close
           </Button>
@@ -790,7 +804,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
               <div></div>
 
               <div className='flex justify-end m-2 '>
-                <div className=''>
+                <div>
                   <Button
                     variant='contained'
                     className='max-sm:is-full is-auto'

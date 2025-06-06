@@ -172,7 +172,7 @@ const TempleDataModal = ({ setOpen, open, templeDetails }) => {
                                     image={image}
                                     alt={`Image of ${name}`}
                                     sx={{
-                                        width: { xs: '100%', md: 300, lg: 400 },
+                                        width: { xs: '100%', md: 300, lg: 200 },
                                         height: { xs: 200, sm: 250, md: 'auto' }, // Auto height on larger screens to maintain aspect ratio
                                         objectFit: 'cover',
                                         aspectRatio: { md: '3/4' } // Maintain aspect ratio for a consistent look
@@ -292,12 +292,12 @@ const TempleDataModal = ({ setOpen, open, templeDetails }) => {
                             {gallery_images?.banner?.length > 0 && (
                                 <Box mb={3}>
                                     <Typography variant="subtitle1" gutterBottom sx={{ fontWeight: 'medium' }}>Banner Images</Typography>
-                                    <ImageList variant="quilted" cols={isMobile ? 1 : (gallery_images.banner.length > 1 ? 2 : 1) } gap={8} rowHeight={isMobile ? 200 : 250}>
+                                    <ImageList variant="quilted" cols={isMobile ? 2 : (isTablet ? 3 : 4)} gap={8} rowHeight={isMobile ? 200 : 250}>
                                         {gallery_images.banner.map((imgUrl, index) => (
                                             <ImageListItem key={`banner-${imgUrl}-${index}`} sx={{ borderRadius: 2, overflow: 'hidden' }}>
                                                 <img
-                                                    srcSet={`${imgUrl}?w=250&h=250&fit=crop&auto=format&dpr=2 2x`}
-                                                    src={`${imgUrl}?w=250&h=250&fit=crop&auto=format`}
+                                                    srcSet={`${imgUrl}?w=180&h=180&fit=crop&auto=format&dpr=2 2x`}
+                                                    src={`${imgUrl}?w=180&h=180&fit=crop&auto=format`}
                                                     alt={`Banner ${index + 1} for ${name}`}
                                                     loading="lazy"
                                                     style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover' }}
