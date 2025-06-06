@@ -366,7 +366,7 @@ const PollsListReport = () => {
                     <i className='tabler-x' />
                 </DialogCloseButton>
                 <DialogTitle variant='h4' className='flex gap-2 flex-col text-center '>
-                    <ViewpollsReport pollsId={pollsId} />
+                    <ViewpollsReport pollsId={pollsId} getReport={getReport} onSuccess={setModalviewOpen} />
                 </DialogTitle>
             </Dialog>
         </Card>

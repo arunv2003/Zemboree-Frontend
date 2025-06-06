@@ -25,7 +25,7 @@ import { toLowerCase } from 'valibot';
 import { toast } from 'react-toastify';
 
 
-const ViewPollsReport = ({ pollsId }) => {
+const ViewPollsReport = ({ pollsId,getReport ,onSuccess}) => {
     const [data, setData] = useState()
     const [rightData, setRightData] = useState()
     const viewReportData = async () => {
@@ -46,6 +46,13 @@ const ViewPollsReport = ({ pollsId }) => {
         viewReportData()
         toast.success(result.message)
     }
+    const handleInActivePolls = async (rightData) => {
+        const pollsId = rightData?.pollsId?._id
+        const result = await ViewAllPostReport.InActivePollsAndDeleteAllCommentReport(pollsId)
+        getReport()
+        onSuccess()
+        toast.success(result.message)
+    }
 
 
     return (
@@ -61,7 +68,7 @@ const ViewPollsReport = ({ pollsId }) => {
                         <CardHeader
                             title={
                                 <div className="flex gap-2">
-                                    <Button variant="contained" color="warning" size="small">
+                                    <Button variant="contained" color="warning" size="small" onClick={() => handleInActivePolls(rightData)}>
                                         Inactive Polls
                                     </Button>
                                 </div>
