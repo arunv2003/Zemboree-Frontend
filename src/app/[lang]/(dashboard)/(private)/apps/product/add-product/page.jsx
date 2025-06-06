@@ -6,14 +6,14 @@ import ProductSetting from '@views/apps/product/add-product'
 
 const ProductGroupTab = dynamic(() => import('@views/apps/product/add-product/product-group'))
 const AddProductTab = dynamic(() => import('@views/apps/product/add-product/add-product'))
-const ManageProductTab = dynamic(() => import('@views/apps/product/add-product/manage-product'))
+// const ManageProductTab = dynamic(() => import('@views/apps/product/add-product/manage-product'))
 const RejectedProductTab = dynamic(() => import('@views/apps/product/add-product/rejected-product'))
 
 // Vars
 const tabContentList = () => ({
     productGroup: <ProductGroupTab />,
     addProduct: <AddProductTab />,
-    manageProduct: <ManageProductTab />,
+    // manageProduct: <ManageProductTab />,
     rejectedProduct: <RejectedProductTab />
 })
 
