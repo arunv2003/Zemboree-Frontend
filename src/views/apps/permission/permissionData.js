@@ -55,4 +55,16 @@ export const MODULES = [
       { name: "hinduism_setting", permissions: ['view', 'add', 'edit', 'delete'] }
     ]
   },
+  //Support System
+  {
+    name: 'support_system',
+    submodules: [
+      { name: "all_tickets", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "new_tickets", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "predefined_reply", permissions: ['view', 'add', 'edit', 'delete'] },
+
+    ]
+  }
+
 ]

@@ -68,7 +68,45 @@ const predefinedReply = {
         } catch (error) {
             throw error
         }
-    }
+    },
+
+
+    searchPredefinedReply: async (searchTerm) => {
+        try {
+            const response = await axios.get(`${BASE_URL}/ticket/search?search=${searchTerm}`);
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching predefined reply:', error);
+            return null;
+        }
+    },
+
+
+    updateReply: async (id, data) => {
+        console.log('Updating reply with ID:', id);
+        console.log('Data to update:', data);
+        const updatedData = {
+            name: data,
+        }
+
+        console.log('Updated data:', updatedData);
+
+        const token = sessionStorage.getItem('user_token');
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+
+            };
+
+            const response = await axios.put(`${BASE_URL}/ticket/reply/${id}`, updatedData, { headers });
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+
+    },
+
 
 
 
