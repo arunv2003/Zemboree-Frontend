@@ -4,15 +4,14 @@ import Grid from "@mui/material/Grid2" // ✅ Use Grid2 from unstable package
 import { useState } from "react"
 import { toast } from "react-toastify"
 import ReactionService from "@/services/posts/reaction.service"
+import EmojiPicker from "emoji-picker-react"
+import Box from "@mui/material/Box"
 
-
-
-const EditReaction = ({ getData, onsuccess, EditSelectedReaction}) => {
-  console.log(EditSelectedReaction, "EditSelectedReaction")
+const EditReaction = ({ getData, onsuccess, EditSelectedReaction }) => {
   const [formData, setFormData] = useState({
-    name: EditSelectedReaction?.name,
-    icons: EditSelectedReaction?.icons,
-    status: "Pending",
+    name: EditSelectedReaction?.name || "",
+    icons: EditSelectedReaction?.icons || "",
+    status: "APPROVED",
   })
 
   const [errors, setErrors] = useState({
@@ -34,15 +33,14 @@ const EditReaction = ({ getData, onsuccess, EditSelectedReaction}) => {
   const handleSubmit = async () => {
     if (validateForm()) {
       try {
-        const reactionId=EditSelectedReaction?._id
-        const response = await ReactionService.updatedReaction(reactionId,formData)
-        console.log(response)
+        const reactionId = EditSelectedReaction?._id
+        const response = await ReactionService.updatedReaction(reactionId, formData)
         onsuccess(false)
         getData()
         toast.success(response.message)
-        // Handle submission logic
       } catch (error) {
-        console.error("Error creating reaction:", error)
+        console.error("Error updating reaction:", error)
+        toast.error("An error occurred while updating.")
       }
     } else {
       toast.error("Please fix the errors.")
@@ -58,7 +56,7 @@ const EditReaction = ({ getData, onsuccess, EditSelectedReaction}) => {
 
         <Grid container spacing={6}>
           {/* Name Field */}
-          <Grid size={{ xs: 12, md: 6 }} >
+          <Grid size={{xs:12 ,md:6}}>
             <CustomTextField
               fullWidth
               label="Reaction Name"
@@ -69,22 +67,8 @@ const EditReaction = ({ getData, onsuccess, EditSelectedReaction}) => {
               helperText={errors.name}
             />
           </Grid>
-
-          {/* Icon Field */}
-          <Grid size={{ xs: 12, md: 6 }} >
-            <CustomTextField
-              fullWidth
-              label="Reaction Icons"
-              placeholder="Enter Reaction Icons"
-              value={formData.icons}
-              onChange={(e) => setFormData({ ...formData, icons: e.target.value })}
-              error={!!errors.icons}
-              helperText={errors.icons}
-            />
-          </Grid>
-
           {/* Status Field */}
-          <Grid size={{ xs: 12, md: 6 }} >
+          <Grid size={{xs:12 ,md:6}}>
             <CustomTextField
               fullWidth
               label="Status"
@@ -92,9 +76,36 @@ const EditReaction = ({ getData, onsuccess, EditSelectedReaction}) => {
               disabled
             />
           </Grid>
+          {/* Icon Field */}
+          <Grid size={{xs:12 ,md:12}}>
+            <CustomTextField
+              fullWidth
+              label="Reaction Icons"
+              placeholder="Enter Reaction Icons"
+              value={formData.icons}
+              onChange={(e) =>
+                setFormData({ ...formData, icons: e.target.value })
+              }
+              error={!!errors.icons}
+              helperText={errors.icons}
+            />
+            <Box mt={2}>
+              <EmojiPicker
+                width={"100%"}
+                onEmojiClick={(emojiData) =>
+                  setFormData({
+                    ...formData,
+                    icons: formData.icons + emojiData.emoji,
+                  })
+                }
+              />
+            </Box>
+          </Grid>
+
+
 
           {/* Submit Button */}
-          <Grid size={{ xs: 12, md: 6 }} sx={{ mt: 4 }}>
+          <Grid size={{xs:12 ,md:12}} sx={{ mt: 4 }}>
             <Button
               variant="contained"
               size="medium"

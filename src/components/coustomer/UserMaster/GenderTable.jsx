@@ -16,7 +16,8 @@ import {
   MenuItem,
   FormControl,
   InputLabel,
-  Select
+  Select,
+  Chip
 } from '@mui/material'
 
 // Table Imports
@@ -45,6 +46,13 @@ const ColumnVisibility = ({ genderData = [], onSuccess }) => {
   useEffect(() => {
     setData(genderData)
   }, [genderData])
+
+
+ const productStatusObj = {
+    // PENDING: { title: 'Pending', color: 'warning' },
+    ACTIVE: { title: 'Active', color: 'success' },
+    INACTIVE: { title: 'Inactive', color: 'error' },
+}
 
   const [columnVisibility, setColumnVisibility] = useState({})
   const [editRow, setEditRow] = useState({
@@ -100,25 +108,23 @@ const ColumnVisibility = ({ genderData = [], onSuccess }) => {
       cell: info => info.getValue()
     }),
     columnHelper.accessor('status', {
-      header: 'Status',
-      cell: info => (
-        <span
-          style={{
-            color: info.getValue() === 'ACTIVE' ? '#10b981' : '#ef4444',
-            fontWeight: 500,
-            backgroundColor: info.getValue() === 'ACTIVE' ? '#d1fae5' : '#fee2e2',
-            padding: '4px 0',
-            borderRadius: '4px',
-            width: '80px',
-            textAlign: 'center',
-            display: 'inline-block',
-            cursor: 'default'
-          }}
-        >
-          {info.getValue()}
-        </span>
-      )
-    }),
+        header: 'Status',
+        cell: ({ row }) => {
+          const statusValue = row.original.status;
+          const status = statusValue ? productStatusObj[statusValue] : null;
+
+          if (!status) return null; // or return some default component
+
+          return (
+            <Chip
+              label={status.title}
+              variant='tonal'
+              color={status.color}
+              size='small'
+            />
+          )
+        }
+      }),
     columnHelper.display({
       id: 'action',
       header: 'Action',

@@ -385,10 +385,10 @@ const CreateUserForm = () => {
             />
           </Grid>
 
-          <Grid size={{ xs: 12, md: 3 }} className='h-10  flex gap-10 item-center '> 
+          <Grid size={{ xs: 12, md: 3 }} className='h-10  flex gap-10 item-center '>
             <Button className='bg-[#7367E9] text-white w-60 h-10 mt-4' disabled={formData.phoneVerified === true} onClick={() => handleMobileOpenOtpModal()}>Send OTP</Button>
             <FormControlLabel
-             className="mt-5"
+              className="mt-5"
               control={
                 <Switch
                   checked={formData.phoneVerified === true} // ✅ Correct key
@@ -408,11 +408,23 @@ const CreateUserForm = () => {
               select
               fullWidth
               label='Marital Status'
-              placeholder="Enter Marital Status"
+              // placeholder="Enter Marital Status"
               value={formData.maritalStatus}
               onChange={e => setFormData({ ...formData, maritalStatus: e.target.value })}
               error={!!errors?.maritalStatus}
               helperText={errors?.maritalStatus}
+              slotProps={{
+                select: {
+                  displayEmpty: true,
+                  renderValue: selected => {
+                    if (selected === '') {
+                      return <p>Select Marital Status</p>
+                    }
+                    const selectedItem = maritalStatus.find(item => item._id === selected)
+                    return selectedItem ? selectedItem.name : ''
+                  }
+                }
+              }}
             >
               <MenuItem value='' disabled>Select Marital Status</MenuItem>
               {
