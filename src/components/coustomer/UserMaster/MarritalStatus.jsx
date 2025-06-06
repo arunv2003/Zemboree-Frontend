@@ -17,7 +17,8 @@ import {
   InputLabel,
   Select,
   MenuItem,
-  Tooltip
+  Tooltip,
+  Chip
 } from '@mui/material'
 
 // Table Imports
@@ -37,20 +38,18 @@ const columnHelper = createColumnHelper()
 
 const ColumnVisibility = ({ getedData }) => {
   const [data, setData] = useState(getedData || [])
-
   const { hasPermission } = useAuth();
-
-  // console.log('data',data)
-
   const [columnVisibility, setColumnVisibility] = useState({})
-
   const [editRow, setEditRow] = useState({
     name: "",
     status: ''
   })
   const [open, setOpen] = useState(false)
-
-  // If parent passes new data, update state
+  const productStatusObj = {
+    // PENDING: { title: 'Pending', color: 'warning' },
+    ACTIVE: { title: 'Active', color: 'success' },
+    INACTIVE: { title: 'Inactive', color: 'error' },
+  }
   useEffect(() => {
     setData(getedData || [])
   }, [getedData])
@@ -106,25 +105,19 @@ const ColumnVisibility = ({ getedData }) => {
     }),
     columnHelper.accessor('status', {
       header: 'Status',
-      cell: info => {
-        const value = info.getValue()
-        const isActive = value === 'ACTIVE'
+      cell: ({ row }) => {
+        const statusValue = row.original.status;
+        const status = statusValue ? productStatusObj[statusValue] : null;
+
+        if (!status) return null; // or return some default component
+
         return (
-          <span
-            style={{
-              color: isActive ? '#10b981' : '#ef4444',
-              fontWeight: 500,
-              backgroundColor: isActive ? '#d1fae5' : '#fee2e2',
-              padding: '4px 0',
-              borderRadius: '4px',
-              width: '80px',
-              textAlign: 'center',
-              display: 'inline-block',
-              cursor: 'default'
-            }}
-          >
-            {value}
-          </span>
+          <Chip
+            label={status.title}
+            variant='tonal'
+            color={status.color}
+            size='small'
+          />
         )
       }
     }),

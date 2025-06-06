@@ -1,4 +1,4 @@
-import ReportListTable from "@/components/posts/report/reportPost/ReportData"
+import ReportListTable from "@/components/posts/report/report/PostReportTable"
 
 const ReportData = () => {
   return (

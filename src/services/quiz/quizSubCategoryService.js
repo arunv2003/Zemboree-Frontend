@@ -46,8 +46,7 @@ const QuizSubCategoryRoute = {
 
     putData: async (id, EditData) => {
         const token = sessionStorage.getItem("user_token");
-        // console.log(id, "iiddddddd");
-        // console.log(EditData);
+
         try {
 
             const headers = {

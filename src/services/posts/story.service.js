@@ -5,7 +5,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_URL
 
 const postsStoryService = {
     createStory: async (data) => {
-        console.log(data, 'data to submit');
+
         const formData = new FormData();
         formData.append('description', data?.description || '');
         formData.append('chooseType', data?.chooseType || '');
@@ -13,16 +13,13 @@ const postsStoryService = {
         formData.append('locution', data?.locution || '');
         formData.append('locutionkm', data?.locutionkm || '');
         formData.append('status', data?.status || '');
-        formData.append('latCoordinate', data?.latCoordinage|| '');
-        formData.append('langCoordinate', data?.langCoordinagee|| '');
-
-
-        console.log(data, 'data to submit');
+        formData.append('latCoordinate', data?.latCoordinage || '');
+        formData.append('langCoordinate', data?.langCoordinagee || '');
 
         // Append image(s)
         if (Array.isArray(data?.images)) {
             data.images.forEach((image, index) => {
-                formData.append('files', image); // use `'images[]'` if backend expects array
+                formData.append('files', image);
             });
         } else if (data?.images) {
             formData.append('files', data.images);
@@ -63,7 +60,7 @@ const postsStoryService = {
         }
     },
     deleteStory: async (id) => {
-        console.log(id, 'id to delete');
+
         const token = sessionStorage.getItem('user_token');
         try {
             const headers = {
@@ -77,6 +74,79 @@ const postsStoryService = {
             throw error
         }
     },
+    updateStory: async (id, data) => {
+
+        console.log(data, 'data')
+        const formData = new FormData();
+
+        // Append all text fields
+        formData.append('description', data?.description || '');
+        formData.append('chooseType', data?.chooseType || '');
+        formData.append('locution', data?.locution || '');
+        formData.append('locutionkm', data?.locutionkm || '');
+        formData.append('status', data?.status || '');
+        formData.append('latCoordinate', data?.latCoordinate || '');
+        formData.append('langCoordinate', data?.langCoordinate || '');
+
+        // // Conditionally append business/mandir type
+        // if (['Business', 'Mandir'].includes(data?.chooseType)) {
+        formData.append('chooseTypeId', data?.chooseTypeId || '');
+        // }
+
+        if (Array.isArray(data?.images)) {
+            data.images.forEach((image) => {
+                if (image instanceof File) {
+                    formData.append('files', image); // New files
+                } else {
+                    // Existing image paths (as string)
+                    formData.append('existingImages', typeof image === 'string' ? image : image.url);
+                }
+            });
+        } else if (data?.images) {
+            if (data.images instanceof File) {
+                formData.append('files', data.images);
+            } else {
+                formData.append('existingImages', typeof data.images === 'string' ? data.images : data.images.url);
+            }
+        }
+
+        const token = sessionStorage.getItem('user_token');
+
+        try {
+            const response = await axios.put(
+                `${BASE_URL}/post-data/story/${id}`, // ✅ Remove "story" prefix
+                formData,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        // Let browser set Content-Type including boundary
+                    }
+                }
+            );
+            return response.data;
+        } catch (error) {
+            console.error('Error updating post:', error);
+            toast.error(error?.response?.data?.message || 'Failed to update post');
+            throw error;
+        }
+    },
+    approveStoryBy: async (id, data) => {
+        console.log(data,'data')
+        const token = sessionStorage.getItem('user_token');
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+            };
+            const response = await axios.put(`${BASE_URL}/post-data/story-approve/${id}`,data, { headers });
+            return response.data;
+
+        } catch (error) {
+            console.error('Error deleting story:', error)
+            toast.error(error?.response?.data?.message)
+            throw error
+        }
+    }
+
 }
 
 export default postsStoryService

@@ -11,6 +11,7 @@ import DialogCloseButton from '@components/dialogs/DialogCloseButton'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { Autocomplete, createFilterOptions, IconButton, InputAdornment, MenuItem, TextField } from '@mui/material'
 import Grid from '@mui/material/Grid2'
+import Image from "@/services/imageService"
 
 // Map Imports
 import dynamic from 'next/dynamic'
@@ -198,14 +199,17 @@ function AddModal({ open, getdata, handleClose }) {
     }
 
     // image upload handler
-    const onchangeimage = (e) => {
+    const onchangeimage = async (e) => {
         const { name, files } = e.target;
-
-        if (files && files.length > 0) {
-            const file = files[0];
+        const image = {
+            image: e.target.files[0]
+        }
+        const result = await Image.uploadImage(image)
+        console.log(result)
+        if (result.data.url) {
             setImage(prev => ({
                 ...prev,
-                [name]: file,
+                [name]: result.data.url,
             }));
             // Clear error when file is selected
             if (formErrors[name]) {
@@ -221,6 +225,7 @@ function AddModal({ open, getdata, handleClose }) {
             setFormErrors(errors);
             return;
         }
+
 
         const formData = new FormData();
         formData.append("category", AddData.category);
@@ -238,6 +243,7 @@ function AddModal({ open, getdata, handleClose }) {
 
         try {
             const response = await BannerRoute.PostBanner(formData);
+            console.log(response)
             if (response.success === true) {
                 toast.success(response.message)
                 getdata();
@@ -634,9 +640,15 @@ function AddModal({ open, getdata, handleClose }) {
                 <Button onClick={handleClose} variant='tonal' color='secondary'>
                     Cancel
                 </Button>
-                <Button onClick={handleSubmit} variant='contained'>
+
+                {image.webBanner && image.mobBanner ? <Button onClick={handleSubmit} variant='contained'>
                     Add Promotional Banner
-                </Button>
+                </Button> :
+                    <Button onClick={handleSubmit} variant='contained' disabled>
+                        Add Promotional Banner
+                    </Button>
+                }
+
             </DialogActions>
         </Dialog>
     )
