@@ -57,9 +57,12 @@ export default function BlogCategoryPage() {
   // const [openAddCategory, setopenAddCategoty] = useState(false)
   const { hasPermission } = useAuth()
 
+
+
+  // State for Add Category Dialog
   const [openAddCategory, setOpenAddCategory] = useState(false)
   const [categoryData, setCategoryData] = useState(null)
-  const [categoryId, setCategoryId] = useState(null)
+  const [categoryId, setCategoryId] = useState(null) // For update category
   const [getCategory, setGetCategory] = useState([])
 
   const editor = useEditor({
@@ -237,9 +240,9 @@ export default function BlogCategoryPage() {
                   </Typography>
                 </TableCell>
                 <TableCell>
-                  <Button size='small' onClick={() => handleUpdate(category)}>
+                  {hasPermission("blog_master:edit") && <Button size='small' onClick={() => handleUpdate(category)}>
                     <i className='tabler-edit' />
-                  </Button>
+                  </Button>}
                   <Button size='small' color='error' onClick={() => handleDelete(category._id)}>
                     <i className='tabler-trash' />
                   </Button>
@@ -264,7 +267,7 @@ export default function BlogCategoryPage() {
         </DialogCloseButton>
         <DialogTitle variant='h4' className=''>
           <UpdateCategory
-            categoryId={categoryId}
+            categoryId={categoryId} // Pass the category ID for update
             categoryData={categoryData}
             onClose={setUpdateOpen}
             onSuccess={getCategoryData}
@@ -275,6 +278,7 @@ export default function BlogCategoryPage() {
       <Dialog
         fullWidth
         open={openAddCategory}
+
         maxWidth='md'
 
         scroll='body'

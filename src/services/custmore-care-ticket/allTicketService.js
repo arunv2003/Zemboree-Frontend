@@ -4,6 +4,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_URL
 
 const allTicketService = {
     newTicketsCreate: async (requestBody) => {
+        console.log('Creating new ticket with request body:', requestBody);
         try {
             const token = sessionStorage.getItem('user_token');
 
@@ -72,7 +73,9 @@ const allTicketService = {
 
         try {
             const headers = {
-                Authorization: `Bearer ${token}`
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+
             };
 
             const response = await axios.put(`${BASE_URL}/ticket/${ticketId}`, formData, { headers });
