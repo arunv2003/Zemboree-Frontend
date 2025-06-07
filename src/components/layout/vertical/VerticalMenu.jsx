@@ -113,6 +113,14 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         </SubMenu >
         {/* End Product Sidebar */}
 
+        {/* START BUSINESS ENQUIRY SIDEBAR */}
+        <SubMenu label={'Business Enquiry'} icon={<i className='tabler-businessplan' />}>
+          <MenuItem href={`/${locale}/apps/enquiry`}>All Enquiries</MenuItem>
+          <MenuItem href={`#`}>Enquiry Distribution</MenuItem>
+          <MenuItem href={`#`}>Distribution Config</MenuItem>
+        </SubMenu >
+        {/* END BUSINESS ENQUIRY SIDEBAR */}
+
         {/*  Start Ecommerce side bar */}
         {/* <SubMenu label={dictionary['navigation'].eCommerce} icon={<i className='tabler-shopping-cart' />}>
        
