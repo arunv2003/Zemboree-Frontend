@@ -81,7 +81,7 @@ const ActivityService = {
 
     getdatabyid: async (id) => {
         const token = sessionStorage.getItem("user_token");
-        console.log(id, "iiddddddd");
+     
         try {
 
             const headers = {

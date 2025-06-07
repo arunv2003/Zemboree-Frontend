@@ -54,15 +54,31 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
 
 
     // // Handle form field changes
+    // Handle form field changes with number validation
     const handleChange = (e) => {
-        const { name, value } = e.target
-        setAdddata(prev => ({ ...prev, [name]: value }))
-        // Clear error when user starts typing
-        if (formErrors[name]) {
-            setFormErrors(prev => ({ ...prev, [name]: '' }))
-        }
-    }
+        const { name, value } = e.target;
 
+        // For numeric fields (maxQues, winning, level)
+        if (['maxQues', 'winning', 'level'].includes(name)) {
+            // Only allow numbers or empty string
+            if (value === '' || /^[0-9\b]+$/.test(value)) {
+                setAdddata(prev => ({ ...prev, [name]: value }));
+
+                // Clear error when user starts typing
+                if (formErrors[name]) {
+                    setFormErrors(prev => ({ ...prev, [name]: '' }));
+                }
+            }
+        } else {
+            // For non-numeric fields
+            setAdddata(prev => ({ ...prev, [name]: value }));
+
+            // Clear error when user starts typing
+            if (formErrors[name]) {
+                setFormErrors(prev => ({ ...prev, [name]: '' }));
+            }
+        }
+    };
 
     // console.log(Adddata)
 
@@ -77,7 +93,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
 
 
     useEffect(() => {
-        fetchcategory() 
+        fetchcategory()
     }, []);
 
     // fetch Sub Category 
@@ -119,19 +135,21 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
 
         try {
             const response = await TrueAndFalseLevelRoute.Post(Adddata)
-            // console.log(, "hiiii")
+            // console.log(response, "hiiii")
+
+
             if (response.success === true) {
                 toast.success(response?.message)
                 GetLevelFun()
                 handleClose()
             }
-            else {
-                toast.error(response?.message)
-
+            if (response.response?.data?.success === false) {
+                toast.error(response.response?.data?.message)
             }
+
         } catch (error) {
             toast.error("Failed to Add Level");
-            console.error(error)
+
         }
     }
 
@@ -154,7 +172,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
                     </DialogCloseButton>
                 </DialogTitle>
                 <DialogContent>
-                    <Typography>
+                    {/* <Typography> */}
                         <div >
                             <CustomTextField
                                 className='m-2 w-96'
@@ -218,49 +236,76 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
                                 helperText={formErrors.title}
                             />
                         </div>
-
+                        {/* For maxQues field */}
                         <div className='m-2'>
                             <CustomTextField
                                 className='w-96'
                                 name='maxQues'
                                 label='Maximum Questions'
+                                type='number'
                                 onChange={handleChange}
                                 value={Adddata.maxQues || ''}
-                                multiline
-                                rows={1}
                                 variant='outlined'
                                 error={!!formErrors.maxQues}
                                 helperText={formErrors.maxQues}
+                                inputProps={{
+                                    min: 0,
+                                    onKeyDown: (e) => {
+                                        // Prevent negative numbers from being entered
+                                        if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+                                            e.preventDefault();
+                                        }
+                                    }
+                                }}
                             />
                         </div>
 
+                        {/* For winning field */}
                         <div className='m-2'>
                             <CustomTextField
                                 className='w-96'
                                 name='winning'
                                 label='Winning Percentage'
+                                type='number'
                                 onChange={handleChange}
                                 value={Adddata.winning || ''}
-                                multiline
-                                rows={1}
                                 variant='outlined'
                                 error={!!formErrors.winning}
                                 helperText={formErrors.winning}
+                                inputProps={{
+                                    min: 0,
+                                    max: 100,
+                                    onKeyDown: (e) => {
+                                        // Prevent negative numbers and scientific notation
+                                        if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+                                            e.preventDefault();
+                                        }
+                                    }
+                                }}
                             />
                         </div>
 
+                        {/* For level field */}
                         <div className='m-2'>
                             <CustomTextField
                                 className='w-96'
                                 name='level'
                                 label='Level'
+                                type='number'
                                 onChange={handleChange}
                                 value={Adddata.level || ''}
-                                multiline
-                                rows={1}
                                 variant='outlined'
-                                error={!!formErrors.title}
-                                helperText={formErrors.title}
+                                error={!!formErrors.level}
+                                helperText={formErrors.level}
+                                inputProps={{
+                                    min: 1,
+                                    onKeyDown: (e) => {
+                                        // Prevent negative numbers and scientific notation
+                                        if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+                                            e.preventDefault();
+                                        }
+                                    }
+                                }}
                             />
                         </div>
 
@@ -298,7 +343,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
                         </div>
 
 
-                    </Typography>
+                    {/* </Typography> */}
                 </DialogContent>
                 <DialogActions>
                     {hasPermission('quiz_trueAndFalse:add') &&

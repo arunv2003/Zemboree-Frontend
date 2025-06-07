@@ -55,7 +55,7 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
     const [rows, setRows] = useState(quizType)
     // Update rows when quizType changes
     useEffect(() => {
-        setRows(quizType)
+        setRows(quizType || [])
     }, [quizType])
 
     // Replace sortedData and paginatedData to use rows
@@ -69,9 +69,9 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
         return 0
     })
 
-    const paginatedData = sortedData
-        .slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage)
-
+    const paginatedData = sortedData.length > 0
+        ? sortedData.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage)
+        : []
     const handleChangeRowsPerPage = (event) => {
         setRowsPerPage(parseInt(event.target.value, 10))
         setCurrentPage(1)
@@ -368,7 +368,7 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                     </Typography>
                 </DialogContent>
                 <DialogActions>
-                        {hasPermission('quiz_quiz_zone:edit') &&
+                    {hasPermission('quiz_quiz_zone:edit') &&
                         <Button onClick={handleSubmit} variant='contained'>
                             Save changes
                         </Button>}
@@ -507,13 +507,13 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                                         <i className='tabler-grip-vertical text-gray-400 text-xl' />
                                                     </TableCell>
                                                     <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                                        <div className='font-medium'>{row.sort_id}</div>
+                                                        <div className='font-medium'>{row?.sort_id}</div>
                                                     </TableCell>
-                                                    <TableCell className='p-2'>{row.categoryName}</TableCell>
-                                                    <TableCell className='p-2'> <Avatar src={row.icon} alt='' /></TableCell>
-                                                    <TableCell className='p-2'>{row.isPremium ? 'Yes' : 'No'}</TableCell>
-                                                    <TableCell className='p-2'>{row.coins}</TableCell>
-                                                    <TableCell className='p-2'>{row.totalQuestion}</TableCell>
+                                                    <TableCell className='p-2'>{row?.categoryName}</TableCell>
+                                                    <TableCell className='p-2'> <Avatar src={row?.icon} alt='' /></TableCell>
+                                                    <TableCell className='p-2'>{row?.isPremium ? 'Yes' : 'No'}</TableCell>
+                                                    <TableCell className='p-2'>{row?.coins}</TableCell>
+                                                    <TableCell className='p-2'>{row?.totalQuestions}</TableCell>
                                                     <TableCell className='p-2'>
                                                         <Chip label={row.status} color={statusStyles[row?.status]} variant='tonal' />
                                                     </TableCell>

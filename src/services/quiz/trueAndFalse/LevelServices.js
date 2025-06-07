@@ -18,7 +18,7 @@ const TrueAndFalseLevelRoute = {
             const response = await axios.get(`${BASE_URL}/true-and-false-level/`, { headers });
             return response.data;
         } catch (error) {
-            console.error(error);
+            return error
         }
     },
 
@@ -41,8 +41,7 @@ const TrueAndFalseLevelRoute = {
             return response.data;
 
         } catch (error) {
-            console.error('Error fetching data:', error);
-            throw error;
+            return error
         }
     },
 

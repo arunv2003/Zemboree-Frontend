@@ -422,8 +422,25 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           {hasPermission("quiz_coin_plan:view") && <MenuItem href={`/${locale}/apps/quiz/coinplan`}>Coin Plan</MenuItem>}
           {hasPermission("quiz_notification:view") && <MenuItem href={`/${locale}/apps/quiz/notification`}>Send Notification</MenuItem>}
           {hasPermission("quiz_user_details:view") && <MenuItem href={`/${locale}/apps/quiz/userdetails`}>User Details</MenuItem>}
-          {hasPermission("quiz_in_app_purchase:view") && <MenuItem href={`/${locale}/apps/quiz/inappurchase`}>In App Purchase</MenuItem>}
+          {hasPermission("quiz_in_app_purchase:view") && <MenuItem href={`/${locale}/apps/quiz/inappurchase`}>Coin Order</MenuItem>}
           {hasPermission("quiz_activity_tracker:view") && <MenuItem href={`/${locale}/apps/quiz/activitytracker`}>Activity Tracker</MenuItem>}
+
+
+
+
+        </SubMenu>
+
+        {/* event */}
+        <SubMenu label='Event' icon={<TbTicket size={20} />}>
+          {hasPermission("event_dashboard:view") && <MenuItem href={`/${locale}/apps/event/dashboard`}>Dashboard</MenuItem>}
+
+
+          <SubMenu label='Masters' icon={<TbTicket size={20} />}>
+            {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/category`}>Categories</MenuItem>}
+            {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/artist`}>Artist</MenuItem>}
+            {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/language`}>Language</MenuItem>}
+            {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/coupon`}>Coupon</MenuItem>}
+          </SubMenu>
 
 
 

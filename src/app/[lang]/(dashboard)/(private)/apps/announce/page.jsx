@@ -1,5 +1,5 @@
 import { ProtectedRoute } from '@/utils/ProtectedRoute'
-import AnnounceTable from '@/views/apps/announce/list/page'
+import AnnounceTable from '@/views/apps/announce/list/AnnouceMain'
 import React from 'react'
 
 

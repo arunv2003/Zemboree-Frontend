@@ -405,7 +405,7 @@ function SubCategoryTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                                     </TableCell>
                                                     <TableCell className='p-2'>{row.categoryName}</TableCell>
                                                     <TableCell className='p-2'> <Avatar src={typeof row.icon === 'string' ? row.icon : undefined} alt='' /></TableCell>
-                                                    <TableCell className='p-2'>{row.totalQuestion}</TableCell>
+                                                    <TableCell className='p-2'>{row.totalQuestions}</TableCell>
                                                     <TableCell className='p-2'>
                                                         <Chip label={row.status} color={statusStyles[row?.status]} variant='tonal' />
                                                     </TableCell>

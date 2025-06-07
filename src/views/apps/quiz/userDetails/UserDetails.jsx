@@ -1,7 +1,8 @@
 'use client'
 import React, { useEffect, useState } from 'react'
 import UserTable from './UserTable'
-// import UserDetailsService from '@/services/quiz/userDetails/UserDetailsService'
+import UserDetailsService from '@/services/quiz/userDetails/UserDetailsService'
+// import UserDetailsService from '@/services/quiz/'
 
 function Main() {
     const [open, setOpen] = useState(false)
@@ -10,12 +11,12 @@ function Main() {
     const [quizType, setQuizType] = useState([])
 
     const fetchActivity = async () => {
-        // const response = await UserDetailsService.Get()
-        // setQuizType(response.data)
+        const response = await UserDetailsService.Get()
+        setQuizType(response.data)
     }
 
     useEffect(() => {
-        // fetchActivity()
+        fetchActivity()
     }, [])
 
 
@@ -23,7 +24,7 @@ function Main() {
         <div>
 
 
-            <UserTable handleClickOpen={handleClickOpen} quizType={quizType} />
+            <UserTable handleClickOpen={handleClickOpen} getdata={fetchActivity} quizType={quizType} />
         </div>
     )
 }

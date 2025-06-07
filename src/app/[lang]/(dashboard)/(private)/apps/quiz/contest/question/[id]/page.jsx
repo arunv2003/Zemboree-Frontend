@@ -1,5 +1,6 @@
 import React from 'react'
 import MainQues from '@/views/apps/quiz/contest/Question/MainQues'
+import { ProtectedRoute } from '@/utils/ProtectedRoute'
 
 function page() {
     return (

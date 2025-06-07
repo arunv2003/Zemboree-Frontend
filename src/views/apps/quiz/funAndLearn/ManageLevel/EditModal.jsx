@@ -53,15 +53,31 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
 
 
     // // Handle form field changes
+    // Handle form field changes with number validation
     const handleChange = (e) => {
-        const { name, value } = e.target
-        setEditData(prev => ({ ...prev, [name]: value }))
-        // Clear error when user starts typing
-        if (formErrors[name]) {
-            setFormErrors(prev => ({ ...prev, [name]: '' }))
-        }
-    }
+        const { name, value } = e.target;
 
+        // For numeric fields (maxQues, winning, level)
+        if (['maxQues', 'winning', 'level'].includes(name)) {
+            // Only allow numbers or empty string
+            if (value === '' || /^[0-9\b]+$/.test(value)) {
+                setEditData(prev => ({ ...prev, [name]: value }));
+
+                // Clear error when user starts typing
+                if (formErrors[name]) {
+                    setFormErrors(prev => ({ ...prev, [name]: '' }));
+                }
+            }
+        } else {
+            // For non-numeric fields
+            setEditData(prev => ({ ...prev, [name]: value }));
+
+            // Clear error when user starts typing
+            if (formErrors[name]) {
+                setFormErrors(prev => ({ ...prev, [name]: '' }));
+            }
+        }
+    };
 
     // console.log(EditData)
 
@@ -146,7 +162,7 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
             >
                 <DialogTitle id='customized-dialog-title'>
                     <Typography variant='h5' component='span'>
-                        Add Level In Quiz Zone
+                        Edit Level
                     </Typography>
                     <DialogCloseButton onClick={handlelevelEditClose} disableRipple>
                         <i className='tabler-x' />
@@ -218,51 +234,78 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
                             />
                         </div>
 
+                        {/* For maxQues field */}
                         <div className='m-2'>
                             <CustomTextField
                                 className='w-96'
                                 name='maxQues'
                                 label='Maximum Questions'
+                                type='number'
                                 onChange={handleChange}
                                 value={EditData.maxQues || ''}
-                                multiline
-                                rows={1}
                                 variant='outlined'
                                 error={!!formErrors.maxQues}
                                 helperText={formErrors.maxQues}
+                                inputProps={{
+                                    min: 0,
+                                    onKeyDown: (e) => {
+                                        // Prevent negative numbers from being entered
+                                        if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+                                            e.preventDefault();
+                                        }
+                                    }
+                                }}
                             />
                         </div>
 
+                        {/* For winning field */}
                         <div className='m-2'>
                             <CustomTextField
                                 className='w-96'
                                 name='winning'
                                 label='Winning Percentage'
+                                type='number'
                                 onChange={handleChange}
                                 value={EditData.winning || ''}
-                                multiline
-                                rows={1}
                                 variant='outlined'
                                 error={!!formErrors.winning}
                                 helperText={formErrors.winning}
+                                inputProps={{
+                                    min: 0,
+                                    max: 100,
+                                    onKeyDown: (e) => {
+                                        // Prevent negative numbers and scientific notation
+                                        if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+                                            e.preventDefault();
+                                        }
+                                    }
+                                }}
                             />
                         </div>
 
+                        {/* For level field */}
                         <div className='m-2'>
                             <CustomTextField
                                 className='w-96'
                                 name='level'
                                 label='Level'
+                                type='number'
                                 onChange={handleChange}
                                 value={EditData.level || ''}
-                                multiline
-                                rows={1}
                                 variant='outlined'
-                                error={!!formErrors.title}
-                                helperText={formErrors.title}
+                                error={!!formErrors.level}
+                                helperText={formErrors.level}
+                                inputProps={{
+                                    min: 1,
+                                    onKeyDown: (e) => {
+                                        // Prevent negative numbers and scientific notation
+                                        if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+                                            e.preventDefault();
+                                        }
+                                    }
+                                }}
                             />
                         </div>
-
 
                         <div className='m-2'>
                             <CustomTextField

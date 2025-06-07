@@ -1,7 +1,5 @@
 'use client'
 import React, { useEffect, useState } from 'react'
-import QuestionTable from './QuestionTable'
-import AddModal from './AddModal'
 import ContestQues from '@/services/quiz/quiz-contest/questionService'
 import { useParams } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
@@ -13,13 +11,10 @@ import DialogActions from '@mui/material/DialogActions'
 
 import DialogCloseButton from '@components/dialogs/DialogCloseButton'
 import CustomTextField from '@/@core/components/mui/TextField'
-import { MenuItem } from '@mui/material'
-import QuizCategoryRoute from '@/services/quiz/quizCategoryServices'
-import QuizSubCategoryRoute from '@/services/quiz/quizSubCategoryService'
-import Subcategory from '@/views/apps/subcategory'
-import QuizLevelRoute from '@/services/quiz/quizLevel.route'
+import { Button, Dialog, MenuItem } from '@mui/material'
+
 import { toast } from 'react-toastify'
-import { useAuth } from '@/contexts/AuthContext'
+
 import contestRoute from '@/services/quiz/quiz-contest/contestService'
 import LevelRoute from '@/services/quiz/quiz-contest/LevelService'
 
@@ -99,15 +94,14 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun, contest, co
 
         try {
             const response = await LevelRoute.Post(Adddata)
-            // console.log(, "hiiii")
+            // console.log(response, "hiiii")
             if (response.success === true) {
                 toast.success(response?.message)
                 GetLevelFun()
                 handleClose()
             }
-            else {
-                toast.error(response?.message)
-
+            if (response.response?.data?.success === false) {
+                toast.error(response.response?.data?.message)
             }
         } catch (error) {
             toast.error("Failed to Add Level");
@@ -141,6 +135,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun, contest, co
                                 select
                                 name='contestid'
                                 label='Contest'
+                                disabled
                                 value={Adddata.contestid || ''}
                                 onChange={e => setAdddata({ ...Adddata, contestid: e.target.value })}
                                 error={!!formErrors.contestid}

@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import QuizSubCategoryRoute from '@/services/quiz/quizSubCategoryService';
 import SubCategoryTable from './SubCategoryTable';
 import FunAndLearnSubCategoryRoute from '@/services/quiz/funAndLearn/SubCategoryService';
+import SubCategoryTable1 from './SubCattegory';
 function SubCategory() {
 
     const [GetCategory, setGetCategory] = useState([]);
@@ -25,7 +26,7 @@ function SubCategory() {
         <div>
 
             <AddModal open={open} handleClose={handleClose} GetCategoryFun={GetCategoryFun} handleClickOpen={handleClickOpen} />
-            <SubCategoryTable handleClickOpen={handleClickOpen} GetCategoryFun={GetCategoryFun} quizType={GetCategory} />
+            <SubCategoryTable1 handleClickOpen={handleClickOpen} GetCategoryFun={GetCategoryFun} quizType={GetCategory} />
         </div>
     )
 }

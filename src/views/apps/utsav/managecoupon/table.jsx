@@ -18,7 +18,7 @@ function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
   const [Search, setsearch] = useState({});
   const [order, setOrder] = useState('asc');
   const [orderBy, setOrderBy] = useState('couponId');
-  const {hasPermission} = useAuth();
+  const { hasPermission } = useAuth();
   // Sorting function
   const handleRequestSort = (property) => {
     const isAsc = orderBy === property && order === 'asc';
@@ -41,13 +41,28 @@ function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
 
   const onsearch = async (e) => {
     setsearch({ [e.target.name]: e.target.value });
-    console.log(Search)
+    // console.log(Search)
   }
 
   const Searchfun = async () => {
-    const getsearch = await CouponRoute.getSearchCoupon(Search);
-    setcoupondata(getsearch.data)
-  }
+    const searchValue = Search?.search?.trim();
+
+    try {
+      let res;
+
+      if (searchValue) {
+        // Search mode
+        res = await CouponRoute.getsearch(Search);
+      } else {
+        // Reset to full list when input is cleared
+        res = await CouponRoute.getCoupon();
+      }
+
+      setcoupondata(res.data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   useEffect(() => {
     Searchfun()
@@ -230,7 +245,7 @@ function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
                     </Link>}
 
                     {hasPermission("utsav_manage_utsav:edit") && (
-                      (item.status !== "ACTIVE" || item.status === "PENDING") ? (
+                      (item.status !== "ACTIVE" || item.status === "PENDING" || item.status === "EXPIRED") ? (
                         <Link href={`/apps/utsav/managecoupon/edit/${item._id}`} passHref>
                           <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' />
                         </Link>
@@ -248,7 +263,7 @@ function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
                     </Link>} */}
 
                     {hasPermission("utsav_manage_utsav:delete") && (
-                      (item.status !== "ACTIVE" || item.status === "PENDING") ? (
+                      (item.status !== "ACTIVE" || item.status === "PENDING" || item.status === "EXPIRED") ? (
                         <Trash2
                           className='text-red-500 size-5 cursor-pointer mb-2 hover:scale-110 transition'
                           onClick={() => deleteid(item._id)}

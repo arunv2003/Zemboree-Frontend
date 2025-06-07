@@ -10,6 +10,7 @@ import CustomTextField from '@/@core/components/mui/TextField'
 import { toast } from 'react-toastify'
 import LevelRoute from '@/services/quiz/quiz-contest/LevelService'
 import Link from '@/components/Link'
+import { useAuth } from '@/contexts/AuthContext'
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
@@ -17,6 +18,8 @@ function LevelTable({ handleClickOpen, GetLevel, GetLevelFun, contest }) {
     // const GetLevel = [{
     //     categoryName: "hiii"
     // }]
+
+    const { hasPermission } = useAuth();
 
     const [EditData, setEditData] = useState({});
     const [currentPage, setCurrentPage] = useState(1)

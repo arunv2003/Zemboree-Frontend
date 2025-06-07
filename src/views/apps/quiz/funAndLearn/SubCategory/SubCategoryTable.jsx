@@ -410,7 +410,7 @@ function SubCategoryTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                 <TableCell className='p-2'>{row?.categoryName}</TableCell>
                                 <TableCell className='p-2'> <Avatar src={row?.icon} alt='' /></TableCell>
 
-                                <TableCell className='p-2'>{row.totalQuestion}</TableCell>
+                                <TableCell className='p-2'>{row.totalQuestions}</TableCell>
                                 <TableCell className='p-2'>
                                     <Chip label={row.status} color={statusStyles[row?.status]} variant='tonal' />
                                 </TableCell>
@@ -449,3 +449,12 @@ function SubCategoryTable({ handleClickOpen, quizType, GetCategoryFun }) {
 }
 
 export default SubCategoryTable
+
+
+
+
+
+
+
+
+

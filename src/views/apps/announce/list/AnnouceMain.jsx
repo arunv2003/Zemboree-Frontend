@@ -35,7 +35,7 @@ const statusStyles = {
   INACTIVE: 'error'
 }
 
-export default function () {
+export default function AnnouceMain() {
   // red color error
   const [formErrors, setFormErrors] = useState({})
   const validateFields = data => {
@@ -514,23 +514,24 @@ export default function () {
         </DialogTitle>
         <DialogContent>
           <Typography>
+            {/* Remove the wrapping Typography component */}
             {/* title */}
             <div className='m-4'>
               <Box component='form' noValidate autoComplete='off' className='flex gap-6 flex-wrap'>
                 <CustomTextField
                   label='Title'
-                  value={EditData.title}
                   name='title'
+                  value={EditData.title}
+                  error={!!formErrors.title}
+                  helperText={formErrors.title}
                   className='w-full'
                   onChange={getedit}
                   id='controlled-text-field'
-                  error={!!formErrors.title}
-                  helperText={formErrors.title}
-
                 />
               </Box>
             </div>
 
+            {/* Rest of the form elements */}
             {/* message */}
 
             <div className='flex flex-col m-2'>

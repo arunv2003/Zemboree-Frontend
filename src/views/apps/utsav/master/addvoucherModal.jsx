@@ -18,7 +18,7 @@ import { useAuth } from '@/contexts/AuthContext'
 
 const AddvoucherModal = ({ open, SubmitVoucher, handleClose, OnchangeVoucher, voucher, formErrors }) => {
 
-  const {hasPermission} = useAuth();
+  const { hasPermission } = useAuth();
 
   return (
 
@@ -34,7 +34,7 @@ const AddvoucherModal = ({ open, SubmitVoucher, handleClose, OnchangeVoucher, vo
       >
         <DialogTitle id='customized-dialog-title'>
           <Typography variant='h5' component='span'>
-            Voucher Type
+            Coupon Type
           </Typography>
           <DialogCloseButton onClick={handleClose} disableRipple>
             <i className='tabler-x' />
@@ -51,7 +51,7 @@ const AddvoucherModal = ({ open, SubmitVoucher, handleClose, OnchangeVoucher, vo
                 <CustomTextField
 
                   name='vouchertype'
-                  label='Voucher Type'
+                  label='Coupon Type'
                   value={voucher.vouchertype || ''}
                   onChange={OnchangeVoucher}
                   fullWidth

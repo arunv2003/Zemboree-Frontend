@@ -16,7 +16,7 @@ const QuizLevelRoute = {
             const response = await axios.get(`${BASE_URL}/quiz-level/`, { headers });
             return response.data;
         } catch (error) {
-            console.error(error);
+            return error
         }
     },
 
@@ -34,13 +34,10 @@ const QuizLevelRoute = {
 
 
             const response = await axios.post(`${BASE_URL}/quiz-level/`, formData, { headers });
-
-
             return response.data;
 
         } catch (error) {
-            console.error('Error fetching data:', error);
-            throw error;
+            return error
         }
     },
 

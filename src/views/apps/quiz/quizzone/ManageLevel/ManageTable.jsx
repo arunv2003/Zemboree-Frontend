@@ -349,7 +349,7 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
                     </TableHead>
                     <TableBody>
                         {paginatedData.map((row) => (
-                            <TableRow key={row._id} className='border-b'>
+                            <TableRow key={row?._id} className='border-b'>
                                 <TableCell className='p-2'>{row?.category?.categoryName}</TableCell>
                                 <TableCell className='p-2'>{row?.subcategory?.categoryName}</TableCell>
                                 <TableCell className='p-2'>{row?.title}</TableCell>

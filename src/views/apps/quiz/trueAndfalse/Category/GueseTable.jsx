@@ -253,109 +253,109 @@ function GuesTheWordTable({ handleClickOpen, quizType, GetCategoryFun }) {
                     </DialogCloseButton>
                 </DialogTitle>
                 <DialogContent>
-                    <Typography>
-                        <div className='m-2'>
-                            <CustomTextField
-                                className='w-96'
-                                name='sort_id'
-                                label='Sorting Id'
-                                onChange={handleInputChange}
-                                value={EditData?.sort_id || ''}
-                                multiline
-                                rows={1}
-                                variant='outlined'
-                                error={!!formErrors.sort_id}
-                                helperText={formErrors.sort_id}
-                            />
-                        </div>
-                        <div className='m-2'>
-                            <CustomTextField
-                                className='w-96'
-                                name='categoryName'
-                                label='Category Name'
-                                onChange={handleInputChange}
-                                value={EditData?.categoryName || ""}
-                                multiline
-                                rows={1}
-                                variant='outlined'
-                                error={!!formErrors.categoryName}
-                                helperText={formErrors.categoryName}
-                            />
-                        </div>
-                        <div className='m-2'>
-                            <CustomTextField
-                                className='w-96'
-                                name='slug'
-                                label='Slug'
-                                onChange={handleInputChange}
-                                value={EditData?.slug}
-                                multiline
-                                rows={1}
-                                variant='outlined'
-                                error={!!formErrors.slug}
-                                helperText={formErrors.slug}
-                            />
-                        </div>
+                    {/* <Typography> */}
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='sort_id'
+                            label='Sorting Id'
+                            onChange={handleInputChange}
+                            value={EditData?.sort_id || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.sort_id}
+                            helperText={formErrors.sort_id}
+                        />
+                    </div>
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='categoryName'
+                            label='Category Name'
+                            onChange={handleInputChange}
+                            value={EditData?.categoryName || ""}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.categoryName}
+                            helperText={formErrors.categoryName}
+                        />
+                    </div>
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='slug'
+                            label='Slug'
+                            onChange={handleInputChange}
+                            value={EditData?.slug}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.slug}
+                            helperText={formErrors.slug}
+                        />
+                    </div>
 
-                        <div className='m-2'>
-                            <label htmlFor='icon' className='text-sm'>
-                                Image
-                            </label>
-                            <div>
-                                <Button
-                                    variant='outlined'
-                                    component='label'
-                                    className='w-96'
-                                >
-                                    Upload File
-                                    <input
-                                        type='file'
-                                        hidden
-                                        name='icon'
-                                        onChange={handleImageChange}
-                                        key={image.icon ? 'file-selected' : 'file-empty'}
-                                        accept="image/*"
-                                    />
-                                </Button>
-                                {EditData.icon && typeof EditData.icon === 'string' && (
-                                    <Typography variant='body2' className='mt-2 text-green-700 truncate w-96 align-bottom'>
-                                        Selected: {EditData.icon}
-                                        <Avatar src={EditData.icon || undefined} alt='' />
-                                    </Typography>
-                                )}
-                                {formErrors.icon && (
-                                    <Typography variant='body2' color="error">
-                                        {formErrors.icon}
-                                    </Typography>
-                                )}
-                            </div>
-                        </div>
-
-                        <div className='m-2'>
-                            <PremiumEntry
-                                isPremium={EditData.isPremium}
-                                coins={EditData?.coins}
-                                handleChange={handleInputChange}
-                                handlePremiumToggle={handlePremiumToggle}
-                            />
-
-                        </div>
-                        <div className='m-2'>
-                            <CustomTextField
-                                select
+                    <div className='m-2'>
+                        <label htmlFor='icon' className='text-sm'>
+                            Image
+                        </label>
+                        <div>
+                            <Button
+                                variant='outlined'
+                                component='label'
                                 className='w-96'
-                                name='status'
-                                label='Status'
-                                value={EditData?.status}
-                                onChange={handleInputChange}
-                                error={!!formErrors.status}
-                                helperText={formErrors.status}
                             >
-                                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-                                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
-                            </CustomTextField>
+                                Upload File
+                                <input
+                                    type='file'
+                                    hidden
+                                    name='icon'
+                                    onChange={handleImageChange}
+                                    key={image.icon ? 'file-selected' : 'file-empty'}
+                                    accept="image/*"
+                                />
+                            </Button>
+                            {EditData.icon && typeof EditData.icon === 'string' && (
+                                <Typography variant='body2' className='mt-2 text-green-700 truncate w-96 align-bottom'>
+                                    Selected: {EditData.icon}
+                                    <Avatar src={EditData.icon || undefined} alt='' />
+                                </Typography>
+                            )}
+                            {formErrors.icon && (
+                                <Typography variant='body2' color="error">
+                                    {formErrors.icon}
+                                </Typography>
+                            )}
                         </div>
-                    </Typography>
+                    </div>
+
+                    <div className='m-2'>
+                        <PremiumEntry
+                            isPremium={EditData.isPremium}
+                            coins={EditData?.coins}
+                            handleChange={handleInputChange}
+                            handlePremiumToggle={handlePremiumToggle}
+                        />
+
+                    </div>
+                    <div className='m-2'>
+                        <CustomTextField
+                            select
+                            className='w-96'
+                            name='status'
+                            label='Status'
+                            value={EditData?.status}
+                            onChange={handleInputChange}
+                            error={!!formErrors.status}
+                            helperText={formErrors.status}
+                        >
+                            <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                            <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+                        </CustomTextField>
+                    </div>
+                    {/* </Typography> */}
                 </DialogContent>
                 <DialogActions>
                     {hasPermission('quiz_trueAndFalse:edit') &&
@@ -503,7 +503,7 @@ function GuesTheWordTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                                     <TableCell className='p-2'> <Avatar src={typeof row.icon === 'string' ? row.icon : undefined} alt='' /></TableCell>
                                                     <TableCell className='p-2'>{row.isPremium ? 'Yes' : 'No'}</TableCell>
                                                     <TableCell className='p-2'>{row.coins}</TableCell>
-                                                    <TableCell className='p-2'>{row.totalQuestion}</TableCell>
+                                                    <TableCell className='p-2'>{row.totalQuestions}</TableCell>
                                                     <TableCell className='p-2'>
                                                         <Chip label={row.status} color={statusStyles[row?.status]} variant='tonal' />
                                                     </TableCell>

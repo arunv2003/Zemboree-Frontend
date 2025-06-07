@@ -402,14 +402,14 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                     </TableHead>
                     <TableBody>
                         {paginatedData.map((row) => (
-                            <TableRow key={row.id} className='border-b'>
+                            <TableRow key={row?._id} className='border-b'>
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
                                     <div className='font-medium'>{row?.sort_id}</div>
                                 </TableCell>
                                 <TableCell className='p-2'>{row?.categoryName}</TableCell>
                                 <TableCell className='p-2'> <Avatar src={row?.icon} alt='' /></TableCell>
 
-                                <TableCell className='p-2'>{row.totalQuestion}</TableCell>
+                                <TableCell className='p-2'>{row.totalQuestions}</TableCell>
                                 <TableCell className='p-2'>
                                     <Chip label={row.status} color={statusStyles[row?.status]} variant='tonal' />
                                 </TableCell>
@@ -445,6 +445,6 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
             </TableContainer>
         </div>
     )
-}           
+}
 
 export default ZoneTable

@@ -100,7 +100,7 @@ const FunAndLearnSubCategoryRoute = {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
             };
-            const response = await axios.put(`${BASE_URL}/guesstheword-subcategory/update-order`, { categories }, { headers });
+            const response = await axios.put(`${BASE_URL}/fun-and-learn-subcategory/update-order`, { categories }, { headers });
             return response.data;
         } catch (error) {
             console.error(error);
