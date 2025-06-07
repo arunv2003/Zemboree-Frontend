@@ -132,8 +132,8 @@ const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
                                 onChange={e => setUserData({ ...userData, businessId: e.target.value })}
                             >
                                 <MenuItem value='disabled'>Select Vendor</MenuItem>
-                                {businessList && businessList.map((item) => (
-                                    <MenuItem value={item?._id}>{item?.vendorId}</MenuItem>
+                                {businessList && businessList.map((item, index) => (
+                                    <MenuItem key={index} value={item?._id}>{item?.vendorId}</MenuItem>
                                 ))}
                             </CustomTextField>
                         </Grid>

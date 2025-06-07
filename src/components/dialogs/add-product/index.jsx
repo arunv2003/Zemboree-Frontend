@@ -166,8 +166,8 @@ const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
                                 }}
                             >
                                 <MenuItem value='disabled'>Select Vendor</MenuItem>
-                                {businessList && businessList.map((item) => (
-                                    <MenuItem value={item?._id}>{item?.vendorId}</MenuItem>
+                                {businessList && businessList.map((item, index) => (
+                                    <MenuItem key={index} value={item?._id}>{item?.vendorId}</MenuItem>
                                 ))}
                             </CustomTextField>
                         </Grid>
@@ -180,8 +180,8 @@ const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
                                 onChange={e => setUserData({ ...userData, groupId: e.target.value })}
                             >
                                 <MenuItem value='disabled'>Select Product Group</MenuItem>
-                                {groupList && groupList.map((item) => (
-                                    <MenuItem value={item?._id}>{item?.name}</MenuItem>
+                                {groupList && groupList.map((item, index) => (
+                                    <MenuItem key={index} value={item?._id}>{item?.name}</MenuItem>
                                 ))}
                             </CustomTextField>
                         </Grid>
