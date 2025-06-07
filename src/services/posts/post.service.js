@@ -97,6 +97,25 @@ const postsService = {
         }
     },
 
+    getPostById: async (id) => {
+        console.log(id, 'iiiiiii')
+        const token = sessionStorage.getItem('user_token');
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "multipart/form-data",
+                // Don't set Content-Type manually; Axios handles it for FormData
+            };
+
+            const response = await axios.get(`${BASE_URL}/post-data/${id}`, { headers })
+            return response.data
+        } catch (error) {
+            console.error('Error adding post:', error);
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
+
     deletePost: async (id) => {
         const token = sessionStorage.getItem('user_token');
         try {
@@ -169,7 +188,45 @@ const postsService = {
             toast.error(error?.response?.data?.message || 'Failed to update post');
             throw error;
         }
+    },
+
+    approveBy: async (id, status) => {
+        // console.log(id, 'ddeee')
+        const data = {
+            status: status.status
+        }
+        const token = sessionStorage.getItem('user_token');
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+            };
+
+            const response = await axios.put(`${BASE_URL}/post-data/approve-post/${id}`, data, { headers })
+            return response.data
+        } catch (error) {
+            console.error('Error adding post:', error);
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
+    postInActive: async (postId) => {
+        const token = sessionStorage.getItem('user_token');
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+            };
+
+            const response=await axios.delete(`${BASE_URL}/post-data/reject-post/${postId}`,{headers})
+            return response.data
+
+        } catch (error) {
+            console.error('Error adding post:', error);
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
     }
+
+
 
 
 }

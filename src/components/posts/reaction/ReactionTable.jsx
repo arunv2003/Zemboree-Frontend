@@ -40,7 +40,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import TablePagination from '@mui/material/TablePagination'
 import { getLocalizedUrl } from '@/utils/i18n'
 import tableStyles from '@core/styles/table.module.css'
-import EditReaction from '@/components/dialogs/posts/EditReaction'
+import EditReaction from '@/components/dialogs/posts/edit/EditReaction'
 import UserDetails from '@/views/apps/coustomers/userDetails'
 import AddReaction from '@/components/dialogs/posts/AddReaction'
 import Viewpolls from '@/components/dialogs/posts/ViewPolls'
@@ -94,9 +94,9 @@ const PollsListTable = () => {
     }
 
     const handleDelete = async (id) => {
-        const result = await getAllPosts.deletePost(id)
+        const result = await getAllreaction.deletereaction(id)
         toast.success(result.message)
-        // getusers()
+        getReaction()
     }
 
     const handleUpdate = async (id) => {
@@ -114,7 +114,7 @@ const PollsListTable = () => {
     const [EditModalOpen, setEditModalOpen] = useState(false)
     const [EditModalMode, setEditModalMode] = useState('edit')
     const [EditSelectedReaction, setEditSelectedPost] = useState(null)
-    
+
 
 
     const columns = useMemo(() => {
@@ -170,7 +170,7 @@ const PollsListTable = () => {
                         </IconButton>
                         <IconButton onClick={() => handleDelete(row.original._id)}>
                             <Tooltip title="Disable" placement="top-end">
-                                <i className='tabler-mobiledata-off text-red-500 text-2xl cursor-pointer' />
+                                <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
                             </Tooltip>
                         </IconButton>
                     </div>

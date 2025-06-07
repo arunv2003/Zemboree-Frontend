@@ -40,7 +40,13 @@ export const MODULES = [
     ]
   },
   { name: 'location_master', permissions: ['view', 'add', 'edit', 'delete'] },
-  { name: 'blog', submodules: [{ name: 'master', permissions: ['view', 'add', 'edit', 'delete'] }, { name: 'all_blogs', permissions: ['view', 'add', 'edit', 'delete', 'global_view'] }] },
+  {
+    name: 'blog', submodules: [
+      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'all_blogs', permissions: ['view', 'add', 'edit', 'delete', 'global_view'] },
+      { name: "approve", permissions: ['view', 'add', 'edit', 'delete'] }
+    ]
+  },
 
   // spritual mmodule
   {
@@ -54,49 +60,47 @@ export const MODULES = [
   },
 
 
-  // utsav module
+  //keywords
+
   {
-    name: 'utsav', submodules: [
-      { name: 'banner', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: 'promotional_banner', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: 'manage_utsav', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: 'vendor_wise_utsav', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: 'approval', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] }
+    name: 'keywords', submodules: [
+      { name: "manage", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "import", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "report", permissions: ['view', 'add', 'edit', 'delete'] },
     ]
   },
-
-  // announce module
-  { name: 'announce', permissions: ['view', 'add', 'edit', 'delete'] },
-
-  // newsletter module  
-  { name: 'newsletter', permissions: ['view', 'add', 'edit', 'delete'] },
-
-  // quiz module
   {
-    name: 'quiz', submodules: [
-      { name: 'quiz_type', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: 'quiz_zone', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: 'dailyquiz', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "contest", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "funAndLearn", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "guesstheword", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "trueAndFalse", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "leaderboard", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "coin_plan", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "notification", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "user_details", permissions: ['view'] },
-      { name: "in_app_purchase", permissions: ['view'] },
-      { name: "activity_tracker", permissions: ['view'] },
-
-
-
+    name: 'happening', submodules: [
+      { name: "post", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "story", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "polls", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "manage", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "post_approve", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "story_approve", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "polls_approve", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "post_report", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "comment_report", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "polls_report", permissions: ['view', 'add', 'edit', 'delete'] },
     ]
   },
+  {
+    name: 'hinduism', submodules: [
+      { name: "manage_temple", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "manage_content", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "hinduism_festival", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "hinduism_live_darshan", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "hinduism_setting", permissions: ['view', 'add', 'edit', 'delete'] }
+    ]
+  },
+  //Support System
+  {
+    name: 'support_system',
+    submodules: [
+      { name: "all_tickets", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "new_tickets", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "predefined_reply", permissions: ['view', 'add', 'edit', 'delete'] },
+    ]
+  }
 
 ]
-
-
-
-
-

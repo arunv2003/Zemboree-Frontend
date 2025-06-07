@@ -4,13 +4,13 @@ import Grid from "@mui/material/Grid2" // ✅ Use Grid2 from unstable package
 import { useState } from "react"
 import { toast } from "react-toastify"
 import ReactionService from "@/services/posts/reaction.service"
+import EmojiPicker from 'emoji-picker-react';
 
-
-const AddReaction = ({getData,onsuccess}) => {
+const AddReaction = ({ getData, onsuccess }) => {
   const [formData, setFormData] = useState({
     name: "",
     icons: "",
-    status: "Pending",
+    status: "APPROVED",
   })
 
   const [errors, setErrors] = useState({
@@ -66,18 +66,7 @@ const AddReaction = ({getData,onsuccess}) => {
             />
           </Grid>
 
-          {/* Icon Field */}
-          <Grid size={{ xs: 12, md: 6 }} >
-            <CustomTextField
-              fullWidth
-              label="Reaction Icons"
-              placeholder="Enter Reaction Icons"
-              value={formData.icons}
-              onChange={(e) => setFormData({ ...formData, icons: e.target.value })}
-              error={!!errors.icons}
-              helperText={errors.icons}
-            />
-          </Grid>
+
 
           {/* Status Field */}
           <Grid size={{ xs: 12, md: 6 }} >
@@ -88,9 +77,26 @@ const AddReaction = ({getData,onsuccess}) => {
               disabled
             />
           </Grid>
+          {/* Icon Field */}
+          <Grid size={{ xs: 12, md: 12 }}>
+            <CustomTextField
+              fullWidth
+              label="Reaction Icons"
+              placeholder="Enter Reaction Icons"
+              value={formData.icons}
+              onChange={(e) => setFormData({ ...formData, icons: e.target.value })}
+              error={!!errors.icons}
+              helperText={errors.icons}
+            />
+            <EmojiPicker width={'100%'} className=" mt-4 "
+              onEmojiClick={(emojiData) =>
+                setFormData({ ...formData, icons: formData.icons + emojiData.emoji })
+              }
+            />
+          </Grid>
 
           {/* Submit Button */}
-          <Grid size={{ xs: 12, md: 6 }} sx={{ mt: 4 }}>
+          <Grid size={{ xs: 12, md: 12 }} sx={{ mt: 4 }}>
             <Button
               variant="contained"
               size="medium"

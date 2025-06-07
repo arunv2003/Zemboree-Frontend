@@ -1,23 +1,30 @@
 'use client'
 
 import {
-    Card,
-    CardHeader,
-    CardContent,
-    Divider,
-    Typography,
-    MenuItem,
-    Button,
-    Box,
-    FormControl,
-    InputLabel,
-    Select,
-    Stack,
-    FormHelperText,
-    TextField
+  Card,
+  CardHeader,
+  CardContent,
+  Divider,
+  Typography,
+  MenuItem,
+  Button,
+  Box,
+  FormControl,
+  InputLabel,
+  Select,
+  Stack,
+  FormHelperText,
+  TextField,
+  List,
+  ListItem,
+  ListItemText,
+  DialogContent,
+  IconButton,
+  Autocomplete
 } from '@mui/material'
+import CloseIcon from '@mui/icons-material/Close'
+
 import { useState, useEffect } from 'react'
-import { useForm, Controller } from 'react-hook-form'
 import classnames from 'classnames'
 import { useEditor, EditorContent } from '@tiptap/react'
 import { StarterKit } from '@tiptap/starter-kit'
@@ -25,527 +32,855 @@ import { Underline } from '@tiptap/extension-underline'
 import { Placeholder } from '@tiptap/extension-placeholder'
 import { TextAlign } from '@tiptap/extension-text-align'
 import CustomIconButton from '@core/components/mui/IconButton'
-import CustomTextField from '@core/components/mui/TextField'
 import '@/libs/styles/tiptapEditor.css'
 import { useRouter } from 'next/navigation'
 import allTicketService from '@/services/custmore-care-ticket/allTicketService'
 import { toast } from 'react-toastify'
-import { useWatch } from 'react-hook-form'
-import CustomAutocomplete from '@/@core/components/mui/Autocomplete'
 import manageBusinessService from '@/services/business/manageBusiness.service.js'
-// import userRegister from "@/services/customers/createService.js"
-// emp 
-
-
-
-
-
+import getEmployeeDetailsByMobile from '@/services/employee/EmployeeService.js'
+import CustomerService from '@/services/customers/createService.js'
 import Image from '@/services/imageService'
+import predefinedService from '@/services/custmore-care-ticket/predefinedService'
+import HomeBannerRoute from '@/services/utsav/banner/HomeBannerServices'
+import { Grid } from 'lucide-react'
+import CustomTextField from '@/@core/components/mui/TextField'
+
 const EditorToolbar = ({ editor }) => {
-    if (!editor) return null
+  if (!editor) return null
 
-    const buttons = [
-        { icon: 'tabler-bold', action: () => editor.chain().focus().toggleBold().run(), active: editor.isActive('bold') },
-        {
-            icon: 'tabler-underline',
-            action: () => editor.chain().focus().toggleUnderline().run(),
-            active: editor.isActive('underline')
-        },
-        {
-            icon: 'tabler-italic',
-            action: () => editor.chain().focus().toggleItalic().run(),
-            active: editor.isActive('italic')
-        },
-        {
-            icon: 'tabler-strikethrough',
-            action: () => editor.chain().focus().toggleStrike().run(),
-            active: editor.isActive('strike')
-        },
-        {
-            icon: 'tabler-align-left',
-            action: () => editor.chain().focus().setTextAlign('left').run(),
-            active: editor.isActive({ textAlign: 'left' })
-        },
-        {
-            icon: 'tabler-align-center',
-            action: () => editor.chain().focus().setTextAlign('center').run(),
-            active: editor.isActive({ textAlign: 'center' })
-        },
-        {
-            icon: 'tabler-align-right',
-            action: () => editor.chain().focus().setTextAlign('right').run(),
-            active: editor.isActive({ textAlign: 'right' })
-        },
-        {
-            icon: 'tabler-align-justified',
-            action: () => editor.chain().focus().setTextAlign('justify').run(),
-            active: editor.isActive({ textAlign: 'justify' })
-        }
-    ]
+  const buttons = [
+    { icon: 'tabler-bold', action: () => editor.chain().focus().toggleBold().run(), active: editor.isActive('bold') },
+    {
+      icon: 'tabler-underline',
+      action: () => editor.chain().focus().toggleUnderline().run(),
+      active: editor.isActive('underline')
+    },
+    {
+      icon: 'tabler-italic',
+      action: () => editor.chain().focus().toggleItalic().run(),
+      active: editor.isActive('italic')
+    },
+    {
+      icon: 'tabler-strikethrough',
+      action: () => editor.chain().focus().toggleStrike().run(),
+      active: editor.isActive('strike')
+    },
+    {
+      icon: 'tabler-align-left',
+      action: () => editor.chain().focus().setTextAlign('left').run(),
+      active: editor.isActive({ textAlign: 'left' })
+    },
+    {
+      icon: 'tabler-align-center',
+      action: () => editor.chain().focus().setTextAlign('center').run(),
+      active: editor.isActive({ textAlign: 'center' })
+    },
+    {
+      icon: 'tabler-align-right',
+      action: () => editor.chain().focus().setTextAlign('right').run(),
+      active: editor.isActive({ textAlign: 'right' })
+    },
+    {
+      icon: 'tabler-align-justified',
+      action: () => editor.chain().focus().setTextAlign('justify').run(),
+      active: editor.isActive({ textAlign: 'justify' })
+    }
+  ]
 
-    return (
-        <div className='flex flex-wrap gap-x-3 gap-y-1 pb-6 pe-4 ps-6'>
-            {buttons.map((btn, idx) => (
-                <CustomIconButton
-                    key={idx}
-                    {...(btn.active && { color: 'primary' })}
-                    variant='tonal'
-                    size='small'
-                    onClick={btn.action}
-                >
-                    <i className={classnames(btn.icon, { 'text-textSecondary': !btn.active })} />
-                </CustomIconButton>
-            ))}
-        </div>
-    )
+  return (
+    <div className='flex flex-wrap gap-x-3 gap-y-1 pb-6 pe-4 ps-6'>
+      {buttons.map((btn, idx) => (
+        <CustomIconButton
+          key={idx}
+          {...(btn.active && { color: 'primary' })}
+          variant='tonal'
+          size='small'
+          onClick={btn.action}
+        >
+          <i className={classnames(btn.icon, { 'text-textSecondary': !btn.active })} />
+        </CustomIconButton>
+      ))}
+    </div>
+  )
 }
 
 const NewTicket = () => {
-    const [files, setFiles] = useState([])
-    const [attachment, setAttachment] = useState([])
-    const [editorContent, setEditorContent] = useState('')
-    const router = useRouter()
+  const router = useRouter()
 
-    const {
-        control,
-        handleSubmit,
-        reset,
-        setValue,
-        formState: { errors }
-    } = useForm({
-        defaultValues: {
-            ticketCode: '',
-            subject: '',
-            customerMobile: '',
-            customerEmail: '',
-            cc: '',
-            assignTo: '',
-            priority: 'High',
-            status: 'Open'
-        }
+  // Form state
+  const [formData, setFormData] = useState({
+    ticketCode: 'TIC-',
+    subject: '',
+    customRequester: '',
+    customerMobile: '',
+    customerEmail: '',
+    requesterType: '',
+    cc: '',
+    assignTo: '',
+    priority: 'High',
+    status: 'Open',
+    customRequesterType: ''
+
+    // selectedUser: '' // selected employee id or name
+  })
+
+  const [selected, setSelected] = useState({
+    name: '',
+    businessName: '',
+    city: '',
+    pincode: '',
+    parentId: ''
+  })
+
+  // Error state
+  const [errors, setErrors] = useState({})
+
+  // Other states
+  const [files, setFiles] = useState('')
+  const [attachment, setAttachment] = useState('')
+  const [editorContent, setEditorContent] = useState('')
+  const [imageUploaded, setImageUploaded] = useState(false)
+  const [attachmentUploaded, setAttachmentUploaded] = useState(false)
+  const [replies, setReplies] = useState([])
+  const [searchTerm, setSearchTerm] = useState('')
+  const [results, setResults] = useState([])
+  const [showReplyList, setShowReplyList] = useState(false)
+  const [inputValue, setInputValue] = useState('')
+
+  const [formErrors, setFormErrors] = useState({})
+
+  // Editor setup
+  const editor = useEditor({
+    extensions: [
+      StarterKit,
+      Underline,
+      Placeholder.configure({ placeholder: 'Write something here...' }),
+      TextAlign.configure({ types: ['heading', 'paragraph'] })
+    ],
+    autofocus: true
+  })
+
+  useEffect(() => {
+    if (!editor) return
+    const updateContent = () => setEditorContent(editor.getHTML())
+    editor.on('update', updateContent)
+    return () => {
+      editor.off('update', updateContent)
+      editor.destroy()
+    }
+  }, [editor])
+
+  // Handle input changes
+  const handleInputChange = field => e => {
+    const value = e.target.value
+    setFormData(prev => ({
+      ...prev,
+      [field]: value
+    }))
+
+    // Clear error when field changes
+    if (errors[field]) {
+      setErrors(prev => ({ ...prev, [field]: undefined }))
+    }
+  }
+
+  // Search functionality
+  const handleSearch = async searchValue => {
+    if (!searchValue || searchValue.length < 3) {
+      setSearchData([])
+      return
+    }
+
+    try {
+      let response
+
+      // Search based on requester type
+      if (formData.requesterType === 'Vendor') {
+        response = await HomeBannerRoute.getsearch({ search: searchValue })
+        setSearchData(Array.isArray(response.data) ? response.data : [response.data])
+      } else if (formData.requesterType === 'Customer') {
+        // Assuming you have a search method for customers
+
+        response = await CustomerService.getSerchUser(searchValue)
+        setSearchData(Array.isArray(response.data) ? response.data : [response.data])
+      } else if (formData.requesterType === 'Employee') {
+        // Assuming you have a search method for employees
+        response = await getEmployeeDetailsByMobile.getEmployeeDetailsByMobile(searchValue)
+
+        setSearchData(Array.isArray(response.data) ? response.data : [response.data])
+      }
+    } catch (error) {
+      console.error('Search failed:', error)
+      setSearchData([])
+    }
+  }
+
+  const [searchData, setSearchData] = useState([])
+
+  const [employees, setEmployees] = useState([]) // Add this line
+
+  // ... existing useEffect for fetching employees ...
+  useEffect(() => {
+    const fetchEmployees = async () => {
+      try {
+        const response = await getEmployeeDetailsByMobile.getAll()
+        const data = Array.isArray(response.data) ? response.data : [response.data]
+        setEmployees(data) // Changed to setEmployees
+      } catch (error) {
+        console.error('Failed to fetch employees:', error.message)
+      }
+    }
+
+    fetchEmployees()
+  }, [])
+
+  // File upload handlers
+  const handleFileUpload = async file => {
+    const imageTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
+
+    if (imageTypes.includes(file.type)) {
+      setImageUploaded(true)
+      try {
+        const formData = new FormData()
+        formData.append('image', file)
+        const res = await Image.uploadImage(formData)
+        setFiles(res.data.url)
+        setAttachment(null) // clear attachment if any
+      } catch (error) {
+        toast.error('Failed to upload image')
+      } finally {
+        setImageUploaded(false)
+      }
+    } else {
+      setAttachmentUploaded(true)
+      try {
+        const formData = new FormData()
+        formData.append('image', file)
+        const res = await Image.uploadImage(formData)
+        setAttachment(res.data.url)
+        setFiles(null) // clear image if any
+      } catch (error) {
+        toast.error('Failed to upload attachment')
+      } finally {
+        setAttachmentUploaded(false)
+      }
+    }
+  }
+
+  const handleRemoveFile = () => {
+    setFiles(null)
+  }
+
+  const handleRemoveAttachment = () => {
+    setAttachment(null)
+  }
+
+  const handleSend = () => {
+    router.push(`/en/apps/custmore-tickets/tickets-card`)
+  }
+
+  // Validation function
+  const validateForm = () => {
+    const newErrors = {}
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    const mobileRegex = /^\d{10}$/
+
+    if (!formData.subject) newErrors.subject = 'Subject is required'
+    if (!formData.requesterType) newErrors.requesterType = 'Requestor type is required'
+    if (!formData.customerMobile) {
+      newErrors.customerMobile = 'Mobile number is required'
+    } else if (!mobileRegex.test(formData.customerMobile)) {
+      newErrors.customerMobile = 'Enter a valid mobile number (10 digits)'
+    }
+    if (!formData.customerEmail) {
+      newErrors.customerEmail = 'Email is required'
+    } else if (!emailRegex.test(formData.customerEmail)) {
+      newErrors.customerEmail = 'Enter a valid email address'
+    }
+
+    if (!formData.assignTo) {
+      newErrors.assignTo = 'assign To is required'
+    } else if (!emailRegex.test(formData.cc)) {
+      newErrors.assignTo = 'Enter a assign person'
+    }
+    if (!editorContent) newErrors.editor = 'Content is required'
+    if (formData.requesterType === 'Other' && !formData.customRequesterType) {
+      newErrors.customRequesterType = 'Please specify the requester type'
+    }
+
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
+  }
+
+  // Submit handler
+  const onSubmit = async e => {
+    e.preventDefault()
+
+    if (!validateForm()) return
+
+    try {
+      const payload = {
+        ...formData,
+        description: editorContent,
+        ...(files && { image: files }),
+        ...(attachment && { attachment: attachment })
+      }
+
+      const response = await allTicketService.newTicketsCreate(payload)
+      handleSend()
+      toast.success(response.message)
+    } catch (error) {
+      toast.error(error?.response?.data?.message || 'Something went wrong!')
+    }
+  }
+
+  const priorityOptions = ['High', 'Medium', 'Low']
+  const statusOptions = ['Open', 'Close', 'Pending']
+  const top100Films = [{ title: 'Vendor' }, { title: 'Customer' }, { title: 'Employee' }, { title: 'Other' }]
+
+  // Function to handle changes in requester type and fetch user data
+  const fetchReplies = async () => {
+    try {
+      const data = await predefinedService.getReplies()
+      const normalized = Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : []
+      setReplies(normalized)
+      setResults(normalized)
+    } catch (error) {
+      console.error('Failed to fetch replies:', error.message)
+    }
+  }
+
+  const handleSearchChange = async e => {
+    const value = e.target.value
+    setSearchTerm(value)
+
+    if (!value.trim()) {
+      setResults(replies)
+      return
+    }
+
+    try {
+      const response = await predefinedService.searchPredefinedReply(value)
+
+      let normalizedResults = []
+      if (Array.isArray(response)) {
+        normalizedResults = response
+      } else if (response?.data) {
+        normalizedResults = Array.isArray(response.data) ? response.data : [response.data]
+      }
+
+      setResults(normalizedResults)
+    } catch (error) {
+      console.error('Search failed:', error)
+      setResults([])
+    }
+  }
+
+  const handleAppendContent = reply => {
+    if (editor?.commands?.insertContent && reply?.name) {
+      editor.commands.focus()
+
+      const currentText = editor.getText()
+      const needsSpace = currentText && !currentText.endsWith(' ') ? ' ' : ''
+
+      editor.commands.insertContent(`${needsSpace}${reply.name} `)
+
+      setSearchTerm('')
+      setResults(replies)
+      setShowReplyList(false)
+    }
+  }
+
+  // Clear search data when requester type changes
+  useEffect(() => {
+    setSearchData([])
+    setInputValue('')
+    // Clear form fields when requester type changes
+    setFormData(prev => ({
+      ...prev,
+      customerMobile: '',
+      customerEmail: '',
+      cc: '',
+      customRequester: ''
+    }))
+    setSelected({
+      name: '',
+      businessName: '',
+      city: '',
+      pincode: '',
+      parentId: ''
     })
+  }, [formData.requesterType])
 
-    useEffect(() => {
-        setValue('ticketCode', 'TIC-')
-    }, [setValue])
+  useEffect(() => {
+    fetchReplies()
+  }, [])
 
-    const editor = useEditor({
-        extensions: [
-            StarterKit,
-            Underline,
-            Placeholder.configure({ placeholder: 'Write something here...' }),
-            TextAlign.configure({ types: ['heading', 'paragraph'] })
-        ],
-        autofocus: true
-    })
+  useEffect(() => {
+    setInputValue('')
+    setFormData(prev => ({
+      ...prev,
+      selectedUser: '',
+      customerMobile: '',
+      customerEmail: '',
+      cc: '',
+      customRequester: ''
+    }))
+    setSearchData([])
+    setSelected(null)
+  }, [formData.requesterType])
 
-    useEffect(() => {
-        if (!editor) return
-        const updateContent = () => setEditorContent(editor.getHTML())
-        editor.on('update', updateContent)
-        return () => {
-            editor.off('update', updateContent)
-            editor.destroy()
-        }
-    }, [editor])
+  return (
+    <form onSubmit={onSubmit} className='w-full flex flex-col gap-4'>
+      <Card>
+        <CardHeader title='New Ticket' />
+        <div className='flex flex-col md:flex-row gap-6 p-6'>
+          <div className='w-full md:w-2/3 space-y-3'>
+            {/* Ticket Code */}
+            <TextField
+              label='Ticket code*'
+              fullWidth
+              value={formData.ticketCode}
+              onChange={handleInputChange('ticketCode')}
+              error={!!errors.ticketCode}
+              helperText={errors.ticketCode}
+              InputProps={{ readOnly: true }}
+            />
 
-    const [imageUploaded, setImageUploaded] = useState(false)
-    const [attachmentUploaded, setAttachmentUploaded] = useState(false)
+            {/* Subject */}
+            <TextField
+              label='Subject*'
+              fullWidth
+              value={formData.subject}
+              onChange={handleInputChange('subject')}
+              error={!!errors.subject}
+              helperText={errors.subject}
+            />
 
-    const uploadImage = async filesArray => {
-        setImageUploaded(true)
-        try {
-            const formData = new FormData()
-            formData.append('image', filesArray[0])
-            const res = await Image.uploadImage(formData)
-            setFiles(res.data.url)
-            setImageUploaded(false)
-        } catch (error) {
-            toast.error('Failed to upload image')
-            throw error
-        }
-    }
+            {/* Requester Type */}
+            <TextField
+              select
+              label='Requestor type'
+              fullWidth
+              value={formData.requesterType}
+              onChange={handleInputChange('requesterType')}
+              error={!!errors.requesterType}
+              helperText={errors.requesterType}
+            >
+              <MenuItem value='Vendor'>Vendor</MenuItem>
+              <MenuItem value='Customer'>Customer</MenuItem>
+              <MenuItem value='Employee'>Employee</MenuItem>
+              <MenuItem value='Other'>Other</MenuItem>
+            </TextField>
 
-    const AttachFile = async filesArray => {
-        setAttachmentUploaded(true)
-        try {
-            const formData = new FormData()
-            formData.append('image', filesArray[0])
-            const res = await Image.uploadImage(formData)
-            setAttachment(res.data.url)
-            setAttachmentUploaded(false)
-        } catch (error) {
-            toast.error('Failed to upload image')
-            throw error
-        }
-    }
-    const handleSend = () => {
-        router.push(`/en/apps/custmore-tickets/tickets-card`)
-    }
+            {/* Custom Requester Type */}
+            {formData.requesterType === 'Other' && (
+              <Box mt={2}>
+                <TextField
+                  label='Specify Requestor Type'
+                  fullWidth
+                  value={formData.customRequesterType}
+                  onChange={handleInputChange('customRequesterType')}
+                  error={!!errors.customRequesterType}
+                  helperText={errors.customRequesterType}
+                />
+              </Box>
+            )}
 
-    const onSubmit = async data => {
-        try {
-            const payload = {
-                ticketCode: data.ticketCode,
-                subject: data.subject,
-                customerMobile: data.customerMobile,
-                customerEmail: data.customerEmail,
-                cc: data.cc,
-                assignTo: data.assignTo,
-                priority: data.priority,
-                status: data.status,
-                description: editorContent
-            }
-            if (files) {
-                payload.image = files
-            }
+            {/* Search Autocomplete */}
+            <div className='flex flex-col gap-2 my-2'>
+              <Autocomplete
+                fullWidth
+                freeSolo
+                disabled={!formData.requesterType}
+                options={searchData}
+                inputValue={inputValue}
+                value={formData.selectedUser}
+                getOptionLabel={option => {
+                  if (!option || typeof option !== 'object') return ''
+                  if (formData.requesterType === 'Vendor') {
+                    return `${option.companyInfo?.companyName || ''} - ${option.contactInfo?.phoneNo || ''}`
+                  } else if (formData.requesterType === 'Customer') {
+                    return `${option.firstName || ''} ${option.lastName || ''} - ${option.phone || ''}`.trim()
+                  } else if (formData.requesterType === 'Employee') {
+                    return `${option.name || ''} - ${option.phone || ''}`
+                  }
+                  return ''
+                }}
+                filterOptions={(options, state) => {
+                  const input = state.inputValue.toLowerCase()
+                  return options.filter(option => {
+                    if (formData.requesterType === 'Vendor') {
+                      const companyName = option.companyInfo?.companyName?.toLowerCase() || ''
+                      const vendorId = option.vendorId?.toLowerCase() || ''
+                      const phoneNo = option.contactInfo?.phoneNo?.toLowerCase() || ''
+                      return companyName.includes(input) || vendorId.includes(input) || phoneNo.includes(input)
+                    } else if (formData.requesterType === 'Customer') {
+                      const firstName = option.firstName?.toLowerCase() || ''
+                      const lastName = option.lastName?.toLowerCase() || ''
+                      const phone = option.phone?.toLowerCase() || ''
+                      const userId = option.userId?.toLowerCase() || ''
+                      const email = option.email?.toLowerCase() || ''
+                      return (
+                        firstName.includes(input) ||
+                        lastName.includes(input) ||
+                        userId.includes(input) ||
+                        phone.includes(input) ||
+                        email.includes(input)
+                      )
+                    } else if (formData.requesterType === 'Employee') {
+                      const name = option.name?.toLowerCase() || ''
+                      const phone = option.phone?.toLowerCase() || ''
+                      const email = option.email?.toLowerCase() || ''
+                      const emp = option.employee_id?.toLowerCase() || ''
+                      return (
+                        name.includes(input) || phone.includes(input) || email.includes(input) || emp.includes(input)
+                      )
+                    }
+                    return false
+                  })
+                }}
+                onInputChange={(event, newInputValue) => {
+                  setInputValue(newInputValue)
+                  if (newInputValue.length >= 3) {
+                    handleSearch(newInputValue) // Your async search function
+                  }
+                }}
+                onChange={(event, newValue) => {
+                  setFormData(prev => ({ ...prev, selectedUser: newValue || '' }))
 
+                  if (!newValue) return
 
-            if (attachment) {
-                payload.attachment = attachment
-            }
+                  let selectedData = newValue
+                  if (formData.requesterType === 'Vendor') {
+                    setSelected({
+                      name: selectedData?.contactInfo?.name || 'Admin',
+                      businessName: selectedData?.companyInfo?.companyName || '',
+                      city: selectedData?.locationInfo?.city || '',
+                      pincode: selectedData?.locationInfo?.pincode || '',
+                      parentId: selectedData?.vendorId || ''
+                    })
+                    setFormData(prev => ({
+                      ...prev,
+                      customerMobile: selectedData?.contactInfo?.phoneNo || '',
+                      customerEmail: selectedData?.contactInfo?.email || '',
+                      cc: selectedData?.contactInfo?.email || '',
+                      customRequester: selectedData?.contactInfo?.name || 'Admin'
+                    }))
+                  } else if (formData.requesterType === 'Customer') {
+                    setSelected({
+                      name: `${selectedData?.firstName || ''} ${selectedData?.lastName || ''}`.trim() || 'Admin',
+                      businessName: selectedData?.companyInfo?.companyName || '',
+                      city: selectedData?.city || '',
+                      pincode: selectedData?.pincode || '',
+                      parentId: selectedData?.userId || ''
+                    })
+                    setFormData(prev => ({
+                      ...prev,
+                      customerMobile: selectedData?.phone || '',
+                      customerEmail: selectedData?.email || '',
+                      cc: selectedData?.email || '',
+                      customRequester: `${selectedData?.firstName || ''} ${selectedData?.lastName || ''}`.trim()
+                    }))
+                  } else if (formData.requesterType === 'Employee') {
+                    setSelected({
+                      name: selectedData?.name || 'Admin',
+                      businessName: selectedData?.companyInfo?.companyName || '',
+                      city: selectedData?.address?.city || '',
+                      pincode: selectedData?.address?.pincode || '',
+                      parentId: selectedData?.employee_id || ''
+                    })
+                    setFormData(prev => ({
+                      ...prev,
+                      customerMobile: selectedData?.phone || '',
+                      customerEmail: selectedData?.email || '',
+                      cc: selectedData?.email || '',
+                      customRequester: selectedData?.name || ''
+                    }))
+                  }
+                }}
+                renderInput={params => (
+                  <TextField
+                    {...params}
+                    label={`Search ${formData.requesterType || 'User'}`}
+                    placeholder='Type at least 3 characters to search'
+                    error={!!formErrors.search}
+                    helperText={
+                      formErrors.search ||
+                      (!formData.requesterType
+                        ? 'Please select a requester type first'
+                        : 'Search by name, phone, or email')
+                    }
+                  />
+                )}
+                renderOption={(props, option) => {
+                  if (!formData.requesterType) return <li {...props}></li>
 
-            const response = await allTicketService.newTicketsCreate(payload)
-            handleSend()
-            toast.success(response.message)
-        } catch (error) {
-            toast.error(error?.response?.data?.message || 'Something went wrong!')
-        }
-    }
-
-    const priorityOptions = ['High', 'Medium', 'Low']
-    const statusOptions = ['Open', 'Close']
-
-
-
-
-
-
-    const handelSubmit = () => {
-        // Api Calling
-    }
-
-    const top100Films = [
-        { title: 'The Shawshank Redemption', year: 1994 },
-        { title: 'The Godfather', year: 1972 },
-        { title: 'The Dark Knight', year: 2008 },
-        { title: '12 Angry Men', year: 1957 },
-        { title: "Schindler's List", year: 1993 }
-    ]
-    return (
-        <form onSubmit={handleSubmit(onSubmit)} className='w-full flex flex-col gap-4'>
-            <Card>
-                <CardHeader title='New Ticket' />
-                <div className='flex flex-col md:flex-row gap-6 p-6'>
-                    <div className='w-full md:w-2/3 space-y-3'>
-                        {/* ticketCode Start */}
-                        <Controller
-                            name='ticketCode'
-                            control={control}
-                            rules={{ required: 'Ticket code is required' }}
-                            render={({ field }) => (
-                                <CustomTextField
-                                    {...field}
-                                    label='Ticket code*'
-                                    fullWidth
-                                    error={!!errors.ticketCode}
-                                    helperText={errors.ticketCode?.message}
-                                    InputProps={{ readOnly: true }}
-                                />
-                            )}
-                        />
-                        {/* subject Start */}
-                        <Controller
-                            name='subject'
-                            control={control}
-                            rules={{ required: 'Subject is required' }}
-                            render={({ field }) => (
-                                <CustomTextField
-                                    {...field}
-                                    label='Subject*'
-                                    fullWidth
-                                    error={!!errors.subject}
-                                    helperText={errors.subject?.message}
-                                />
-                            )}
-                        />
-                        {/* subject Start */}
-
-                        <Controller
-                            name='requesterType'
-                            control={control}
-                            rules={{ required: 'Requestor type is required' }}
-                            render={({ field, fieldState: { error } }) => (
-                                <TextField
-                                    {...field}
-                                    select
-                                    label='Requestor type'
-                                    fullWidth
-                                    error={!!error}
-                                    helperText={error?.message}
-                                >
-                                    <MenuItem value='Vendor'>Vendor</MenuItem>
-                                    <MenuItem value='Customer'>Customer</MenuItem>
-                                    <MenuItem value='Employee'>Employee</MenuItem>
-                                    <MenuItem value='Other'>Other</MenuItem>
-                                </TextField>
-                            )}
-                        />
-
-                        {/* Watch for changes in requesterType */}
-                        {useWatch({ control, name: 'requesterType' }) === 'Other' && (
-                            <Controller
-                                name='customRequesterType'
-                                control={control}
-                                rules={{ required: 'Please specify the requester type' }}
-                                render={({ field, fieldState: { error } }) => (
-                                    <Box mt={2}>
-                                        <TextField
-                                            {...field}
-                                            label='Specify Requestor Type'
-                                            fullWidth
-                                            error={!!error}
-                                            helperText={error?.message}
-                                        />
-                                    </Box>
-                                )}
-                            />
-                        )}
-
-                        {/* customerMobile start */}
-                        <Stack direction='row' spacing={2} alignItems='center'>
-                            <Controller
-                                name='customerMobile'
-                                control={control}
-                                rules={{
-                                    required: 'Mobile number is required',
-                                    pattern: {
-                                        value: /^\d{10,15}$/,
-                                        message: 'Enter a valid mobile number (10 digits)'
-                                    }
-                                }}
-                                render={({ field }) => (
-                                    <CustomTextField
-                                        {...field}
-                                        label='Customer Mobile *'
-                                        fullWidth
-                                        error={!!errors.customerMobile}
-                                        helperText={errors.customerMobile?.message}
-                                    />
-                                )}
-                            />
-
-                            <Button onClick={handelSubmit} className='mt-4' type='button' variant='contained' sx={{ color: 'white' }}>
-                                OK
-                            </Button>
-                        </Stack>
-                        {/* customerEmail Start */}
-                        <Controller
-                            name='customerEmail'
-                            control={control}
-                            rules={{
-                                required: 'Email is required',
-                                pattern: {
-                                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                                    message: 'Enter a valid email address'
-                                }
-                            }}
-                            render={({ field }) => (
-                                <CustomTextField
-                                    {...field}
-                                    label='Customer Email *'
-                                    fullWidth
-                                    error={!!errors.customerEmail}
-                                    helperText={errors.customerEmail?.message}
-                                />
-                            )}
-                        />
-                        {/* CC start */}
-                        <Controller
-                            name='cc'
-                            control={control}
-                            rules={{
-                                required: 'Cc email is required',
-                                pattern: {
-                                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                                    message: 'Enter a valid email address'
-                                }
-                            }}
-                            render={({ field }) => (
-                                <CustomTextField
-                                    {...field}
-                                    label='Cc *'
-                                    fullWidth
-                                    error={!!errors.cc}
-                                    helperText={errors.cc?.message}
-                                />
-                            )}
-                        />
-                        {/* Assign to start */}
-                        <Controller
-                            name='assignTo'
-                            control={control}
-                            defaultValue=''
-                            render={({ field }) => {
-                                const selectedOption = top100Films.find(option => option.title === field.value) || null
-
-                                return (
-                                    <CustomAutocomplete
-                                        fullWidth
-                                        options={top100Films}
-                                        getOptionLabel={option => option?.title || ''}
-                                        isOptionEqualToValue={(option, value) => option.title === value.title}
-                                        onChange={(_, value) => field.onChange(value ? value.title : '')} // store title only
-                                        value={selectedOption}
-                                        renderInput={params => <CustomTextField {...params} label='Assign To' placeholder='Placeholder' />}
-                                    />
-                                )
-                            }}
-                        />
-                        {/* Priority start */}
-                        <div className='flex flex-wrap gap-12'>
-                            <Controller
-                                name='priority'
-                                control={control}
-                                rules={{ required: 'Priority is required' }}
-                                render={({ field }) => (
-                                    <FormControl className='w-[300px]' error={!!errors.priority}>
-                                        <InputLabel>Priority</InputLabel>
-                                        <Select {...field} label='Priority'>
-                                            {priorityOptions.map(option => (
-                                                <MenuItem key={option} value={option}>
-                                                    {option}
-                                                </MenuItem>
-                                            ))}
-                                        </Select>
-                                        <FormHelperText>{errors.priority?.message}</FormHelperText>
-                                    </FormControl>
-                                )}
-                            />
-                            {/* Starts Start */}
-                            <Controller
-                                name='status'
-                                control={control}
-                                rules={{ required: 'Status is required' }}
-                                render={({ field }) => (
-                                    <FormControl className='w-[300px]' error={!!errors.status}>
-                                        <InputLabel>Status</InputLabel>
-                                        <Select {...field} label='Status'>
-                                            {statusOptions.map(option => (
-                                                <MenuItem key={option} value={option}>
-                                                    {option}
-                                                </MenuItem>
-                                            ))}
-                                        </Select>
-                                        <FormHelperText>{errors.status?.message}</FormHelperText>
-                                    </FormControl>
-                                )}
-                            />
-                        </div>
-                        {/* Predefined reply start  */}
-                        <Box display='flex' justifyContent='flex-end' mb={2}>
-                            <Button
-                                variant='contained'
-                                color='primary'
-                                onClick={() => router.push('/en/apps/custmore-tickets/pre-definend')}
-                            >
-                                Go to Predefined Replies
-                            </Button>
-                        </Box>
-                        {/* content start  */}
+                  return (
+                    <li {...props} key={option._id || option.userId || option.employee_id}>
+                      {formData.requesterType === 'Vendor' && (
                         <div>
-                            <Typography>
-                                Content / Description <span className='text-red-600'>*</span>
-                            </Typography>
-                            <Card className='p-0 border shadow-none'>
-                                <CardContent className='p-0'>
-                                    <EditorToolbar editor={editor} />
-                                    <Divider />
-                                    <EditorContent editor={editor} className='min-h-[135px] overflow-y-auto flex px-6 py-4' />
-                                </CardContent>
-                            </Card>
+                          <div>{option.companyInfo?.companyName}</div>
+                          <div style={{ fontSize: '0.875rem', color: 'gray' }}>
+                            {option.vendorId} - {option.contactInfo?.phoneNo}
+                          </div>
                         </div>
-                        {/* Select file code  */}
-                        <Box
-                            sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', mt: 2 }}
-                        >
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                                <input
-                                    type='file'
-                                    id='file-upload'
-                                    hidden
-                                    onChange={e => {
-                                        const filesArray = Array.from(e.target.files || [])
-                                        if (filesArray.length) {
-                                            uploadImage(filesArray)
-                                        }
-                                    }}
-                                />
+                      )}
+                      {formData.requesterType === 'Customer' && (
+                        <div>
+                          <div>
+                            {option.firstName} {option.lastName}
+                          </div>
+                          <div style={{ fontSize: '0.875rem', color: 'gray' }}>
+                            {option.phone} - {option.userId}
+                          </div>
+                        </div>
+                      )}
+                      {formData.requesterType === 'Employee' && (
+                        <div>
+                          <div>{option.name}</div>
+                          <div style={{ fontSize: '0.875rem', color: 'gray' }}>
+                            {option.phone} - {option.employee_id}
+                          </div>
+                        </div>
+                      )}
+                    </li>
+                  )
+                }}
+                noOptionsText={
+                  !formData.requesterType
+                    ? 'Please select a requester type first'
+                    : inputValue.length < 3
+                      ? 'Type at least 3 characters to search'
+                      : `No ${formData.requesterType.toLowerCase()}s found`
+                }
+              />
+            </div>
 
-                                <label htmlFor='file-upload'>
-                                    <Button variant='outlined' component='span'>
-                                        Select File
-                                    </Button>
-                                </label>
-                                {files.length > 0 && <Typography variant='body2'>Selected File: {files[0].name}</Typography>}
-                            </Box>
-                            <label htmlFor='attachment-upload'>
-                                <input
-                                    type='file'
-                                    id='attachment-upload'
-                                    hidden
-                                    onChange={e => {
-                                        const filesArray = Array.from(e.target.files || [])
-                                        if (filesArray.length) {
-                                            AttachFile(filesArray)
-                                        }
-                                    }}
-                                />
-                                <Button component='span' variant='text'>
-                                    + Attachment File
-                                </Button>
-                            </label>
-                        </Box>
-                        {/* Save BUtton */}
-                        <Box display='flex' justifyContent='flex-end' mb={2}>
-                            <Button
-                                type='submit'
-                                disabled={imageUploaded || attachmentUploaded}
-                                variant='contained'
-                                sx={{ color: 'white' }}
-                            >
-                                Save & Send
-                            </Button>
-                        </Box>
-                    </div>
-                    <Box className='w-full md:w-1/3 mt-4'>
-                        <Card sx={{ maxWidth: 360, overflow: 'hidden' }} elevation={0}>
-                            <CardContent>
-                                <Typography variant='h6' color='primary' gutterBottom>
-                                    INFO
-                                </Typography>
-                                <Typography variant='body2' color='text.secondary' mb={3}>
-                                    <strong>Name :</strong>
-                                </Typography>
-                                <Typography variant='body2' color='text.secondary' mb={2}>
-                                    <strong>Business name :</strong>
-                                </Typography>
-                                <Typography variant='body2' color='text.secondary' mb={2}>
-                                    <strong>City :</strong>
-                                </Typography>
-                                <Typography variant='body2' color='text.secondary' mb={2}>
-                                    <strong>Pincode :</strong>
-                                </Typography>
-                                <Typography variant='body2' color='text.secondary' mb={2}>
-                                    <strong>Parent Id :</strong>
-                                </Typography>
-                            </CardContent>
-                        </Card>
-                    </Box>
-                </div>
+            {/* Mobile Number */}
+            <TextField
+              label='Mobile Number *'
+              fullWidth
+              value={formData.customerMobile}
+              onChange={handleInputChange('customerMobile')}
+              error={!!errors.customerMobile}
+              helperText={errors.customerMobile}
+            />
+
+            {/* Customer Email */}
+            <TextField
+              label='Customer Email *'
+              fullWidth
+              value={formData.customerEmail}
+              onChange={handleInputChange('customerEmail')}
+              error={!!errors.customerEmail}
+              helperText={errors.customerEmail}
+            />
+
+            {/* CC */}
+            <TextField
+              label='Cc *'
+              fullWidth
+              // value={formData.cc}
+              onChange={handleInputChange('cc')}
+            />
+
+            {/* Assign To */}
+            <TextField
+              select
+              label='Assign to Employee'
+              fullWidth
+              value={formData.assignTo}
+              onChange={e => setFormData({ ...formData, assignTo: e.target.value })}
+              error={!!errors.assignTo}
+              helperText={errors.assignTo}
+            >
+              {employees.map(emp => (
+                <MenuItem key={emp._id} value={emp.name}>
+                  {emp.name || emp.fullName || emp.mobile}
+                </MenuItem>
+              ))}
+            </TextField>
+
+            {/* Priority and Status */}
+            <div className='flex items-start gap-4 w-full'>
+              {[
+                {
+                  label: 'Priority',
+                  value: formData.priority,
+                  onChange: handleInputChange('priority'),
+                  error: errors.priority,
+                  options: priorityOptions
+                },
+                {
+                  label: 'Status',
+                  value: formData.status,
+                  onChange: handleInputChange('status'),
+                  error: errors.status,
+                  options: statusOptions
+                }
+              ].map(({ label, value, onChange, error, options }) => (
+                <FormControl key={label} className='w-1/2' error={!!error}>
+                  <InputLabel>{label}</InputLabel>
+                  <Select value={value} onChange={onChange} label={label}>
+                    {options.map(option => (
+                      <MenuItem key={option} value={option}>
+                        {option}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                  <FormHelperText>{error}</FormHelperText>
+                </FormControl>
+              ))}
+            </div>
+
+            {/* Predefined reply */}
+            <div className='mb-4 flex items-center gap-2 w-full'>
+              <Autocomplete
+                multiple
+                freeSolo={false}
+                fullWidth
+                options={results}
+                getOptionLabel={option => option.name || ''}
+                value={[]} // controlled to empty array so no chip stays
+                inputValue={searchTerm}
+                onInputChange={(event, newInputValue, reason) => {
+                  if (reason === 'input') {
+                    setSearchTerm(newInputValue)
+                    setShowReplyList(true)
+                  }
+                }}
+                open={showReplyList}
+                onOpen={() => {
+                  fetchReplies()
+                  setShowReplyList(true)
+                }}
+                onClose={() => setShowReplyList(false)}
+                onChange={(event, newValue, reason) => {
+                  if (reason === 'selectOption' && newValue.length > 0) {
+                    const lastSelected = newValue[newValue.length - 1]
+                    if (lastSelected?.name) {
+                      handleAppendContent(lastSelected)
+                    }
+                  }
+                }}
+                renderInput={params => (
+                  <TextField {...params} label='Select Predefined Reply' variant='outlined' size='medium' />
+                )}
+              />
+            </div>
+
+            <div>
+              <Typography>
+                Content / Description <span className='text-red-600'>*</span>
+              </Typography>
+              {errors.editor && (
+                <FormHelperText error className='mb-2'>
+                  {errors.editor}
+                </FormHelperText>
+              )}
+              <Card className='p-0 border shadow-none'>
+                <CardContent className='p-0'>
+                  <EditorToolbar editor={editor} />
+                  <Divider />
+                  <EditorContent editor={editor} className='min-h-[135px] overflow-y-auto flex px-6 py-4' />
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* File Uploads */}
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+              <input
+                type='file'
+                id='file-upload'
+                hidden
+                accept='image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt'
+                onChange={e => {
+                  const file = e.target.files?.[0]
+                  if (file) handleFileUpload(file)
+                  e.target.value = '' // reset input so same file can be uploaded again if needed
+                }}
+              />
+              <label htmlFor='file-upload'>
+                <Button variant='outlined' component='span'>
+                  Upload File
+                </Button>
+              </label>
+
+              {/* Image Preview with Remove Icon */}
+              {files && (
+                <Box sx={{ position: 'relative', display: 'inline-block' }}>
+                  <img
+                    src={files}
+                    alt='Uploaded'
+                    className='w-20 h-20 object-cover rounded border'
+                    style={{ display: 'block' }}
+                  />
+                  <IconButton
+                    size='small'
+                    sx={{ position: 'absolute', top: 0, right: 0, bgcolor: 'rgba(255,255,255,0.7)' }}
+                    onClick={handleRemoveFile}
+                    aria-label='Remove uploaded image'
+                  >
+                    <CloseIcon fontSize='small' />
+                  </IconButton>
+                </Box>
+              )}
+
+              {/* Attachment Display with Remove Icon */}
+              {attachment && (
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <Typography variant='body2' sx={{ wordBreak: 'break-all' }}>
+                    {attachment.split('/').pop()}
+                  </Typography>
+                  <IconButton size='small' onClick={handleRemoveAttachment} aria-label='Remove uploaded attachment'>
+                    <CloseIcon fontSize='small' />
+                  </IconButton>
+                </Box>
+              )}
+            </Box>
+
+            {/* Save Button */}
+            <Box display='flex' justifyContent='flex-end' mb={2}>
+              <Button
+                type='submit'
+                disabled={imageUploaded || attachmentUploaded}
+                variant='contained'
+                sx={{ color: 'white' }}
+              >
+                Save & Send
+              </Button>
+            </Box>
+          </div>
+          <Box className='w-full md:w-1/3'>
+            <Card sx={{ maxWidth: 360, overflow: 'hidden' }} elevation={0}>
+              <CardContent>
+                <Typography variant='h6' color='primary' gutterBottom>
+                  INFO
+                </Typography>
+                <Typography variant='body2' color='text.secondary' mb={3}>
+                  <strong>Name :</strong>
+                  {selected?.name || 'N/A'}
+                </Typography>
+                <Typography variant='body2' color='text.secondary' mb={2}>
+                  <strong>Business name :</strong> {selected?.businessName || 'N/A'}
+                </Typography>
+                <Typography variant='body2' color='text.secondary' mb={2}>
+                  <strong>City :</strong> {selected?.city?.name || 'N/A'}
+                </Typography>
+                <Typography variant='body2' color='text.secondary' mb={2}>
+                  <strong>Pincode :</strong> {selected?.pincode || 'N/A'}
+                </Typography>
+                <Typography variant='body2' color='text.secondary' mb={2}>
+                  <strong>Parent Id :</strong> {selected?.parentId || 'N/A'}
+                </Typography>
+              </CardContent>
             </Card>
-        </form >
-    )
+          </Box>
+        </div>
+      </Card>
+    </form>
+  )
 }
 
 export default NewTicket
