@@ -24,7 +24,19 @@ const ImageService = {
             throw error
         }
     },
-
+    uploadMultipleImage: async (formData) => {
+        try {
+            const response = await axios.post(`${BASE_URL}/buffer-multiple`, formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data'
+                }
+            })
+            return response.data
+        } catch (error) {
+            console.error('Error uploading image:', error)
+            throw error
+        }
+    },
     deleteImage: async (imageId) => {
         console.log(imageId)
         try {

@@ -263,8 +263,9 @@ const FormLayoutsSeparator = () => {
             </Grid>
             <Grid size={{ xs: 12 }}>
               <OtpVerification
-                label='Email Verification'
+                label='Email Verificationn'
                 placeholder='Enter Email'
+                disabled
                 type='email'
                 name='email'
                 value={contactFormData.email}
@@ -276,6 +277,7 @@ const FormLayoutsSeparator = () => {
             <Grid size={{ xs: 12 }}>
               <OtpVerification
                 label='Mobile Number 1'
+                disabled
                 placeholder='Enter Number 1'
                 type='mobile'
                 name='phoneNo'
@@ -294,6 +296,7 @@ const FormLayoutsSeparator = () => {
             <Grid size={{ xs: 12 }}>
               <OtpVerification
                 label='Mobile Number 2'
+                disabled
                 placeholder='Enter Number 2'
                 name='alternateNo'
                 type='mobile'
@@ -315,16 +318,6 @@ const FormLayoutsSeparator = () => {
           <Button type='submit' variant='contained' className='mie-2'>
             Update
           </Button>
-          {/* <Button
-            type='reset'
-            variant='tonal'
-            color='secondary'
-            onClick={() => {
-              handleReset()
-            }}
-          >
-            Reset
-          </Button> */}
         </CardActions>
       </form>
     </Card>

@@ -35,9 +35,11 @@ import {
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
+import AddProduct from '@/components/dialogs/add-product/index.jsx'
 // Import Services
+import productGroupService from "@/services/product/productGroup"
+import productService from "@/services/product/product"
 
-// Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import { getLocalizedUrl } from '@/utils/i18n'
 import { toast } from 'react-toastify'
@@ -76,15 +78,40 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 const columnHelper = createColumnHelper()
 
 const ProductGroupTable = () => {
-    const router = useRouter()
-    const [addCategoryOpen, setAddCategoryOpen] = useState(false)
     const [rowSelection, setRowSelection] = useState({})
     const [data, setData] = useState([])
     const [globalFilter, setGlobalFilter] = useState('')
+    const [editData, setEditData] = useState(null)
+    const [open, setOpen] = useState(false)
 
     const statusObj = {
         INACTIVE: { title: 'INACTIVE', color: 'warning' },
         ACTIVE: { title: 'ACTIVE', color: 'success' }
+    }
+
+    useEffect(() => {
+        getRejectedProduct()
+    }, [])
+
+    const getRejectedProduct = async () => {
+        const res = await productService.getRejectedProduct();
+        setData(res?.data)
+    }
+
+    const handleEditProGroup = data => {
+        setEditData(data)
+        setOpen(true)
+    }
+
+    const handleGetProduct = async () => {
+        const res = await productService.getAllProduct()
+        setData(res?.data)
+    }
+
+    const handleDelete = async id => {
+        const data = await productService.deleteProduct(id)
+        toast.success('Product Deleted Successfully')
+        getRejectedProduct()
     }
 
     const { lang: locale } = useParams()
@@ -114,62 +141,33 @@ const ProductGroupTable = () => {
                 header: 'Name',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
-                        {/* <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' /> */}
                         <div className='flex flex-col items-start'>
                             <Typography className='font-medium' color='text.primary'>
-                                {/* {row.original.name} */}
+                                {row?.original?.name}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('title', {
-                header: 'Title',
+            columnHelper.accessor('status', {
+                header: 'Status',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
-                        {/* <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' /> */}
                         <div className='flex flex-col items-start'>
                             <Typography className='font-medium' color='text.primary'>
-                                {/* {row.original.name} */}
+                                {row?.original?.status}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('comment', {
-                header: 'Comment',
+            columnHelper.accessor('vendorId', {
+                header: 'Vendor Id',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
-                        {/* <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' /> */}
                         <div className='flex flex-col items-start'>
                             <Typography className='font-medium' color='text.primary'>
-                                {/* {row.original.name} */}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('rating', {
-                header: 'Rating',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        {/* <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' /> */}
-                        <div className='flex flex-col items-start'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {/* {row.original.name} */}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('createdAt', {
-                header: 'Created Date',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        {/* <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' /> */}
-                        <div className='flex flex-col items-start'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {/* {row.original.name} */}
+                                {row?.original?.businessId?.vendorId}
                             </Typography>
                         </div>
                     </div>
@@ -180,13 +178,10 @@ const ProductGroupTable = () => {
                 cell: ({ row }) => (
                     <div className='flex items-center'>
                         <IconButton >
-                            <i className='tabler-eye' />
+                            <i className='tabler-edit' onClick={() => handleEditProGroup(row.original)} />
                         </IconButton>
                         <IconButton >
-                            <i className='tabler-edit' />
-                        </IconButton>
-                        <IconButton >
-                            <i className='tabler-trash text-textSecondary' />
+                            <i className='tabler-trash text-textSecondary' onClick={() => handleDelete(row.original._id)} />
                         </IconButton>
                     </div>
                 ),
@@ -314,6 +309,7 @@ const ProductGroupTable = () => {
                     }}
                 />
             </Card>
+            <AddProduct open={open} setOpen={setOpen} data={editData} onSuccess={handleGetProduct} />
         </>
     )
 }
