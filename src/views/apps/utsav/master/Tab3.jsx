@@ -10,6 +10,7 @@ import PaginationRounded from './pagination'
 import categoryRoute from '@/services/utsav/category'
 import Avatar from '@mui/material/Avatar'
 import Image from '@/services/imageService'
+import { useAuth } from '@/contexts/AuthContext'
 
 function Tab3({ categorydata, statusStyles, getcategorydata }) {
   const [currentWebThumbnail, setCurrentWebThumbnail] = useState('');
@@ -17,6 +18,7 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
   const [selectedWebFile, setSelectedWebFile] = useState(null);
   const [selectedMobFile, setSelectedMobFile] = useState(null);
 
+  const { hasPermission } = useAuth();
   const [formErrors, setFormErrors] = useState({})
   const validateFields = data => {
     let errors = {}
@@ -48,7 +50,7 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
       image: e.target.files[0]
     }
     const result = await Image.uploadImage(image)
-    console.log(result)
+    // console.log(result)
     if (result.data.url) {
       setCategoryupdateimage(prev => ({
         ...prev,
@@ -100,7 +102,7 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
 
     setFormErrors({})
     let response = await categoryRoute.putData(id, formData)
-    console.log(response)
+    // console.log(response)
     getcategorydata();
     handleCategoryClose();
     toast.success('Category Updated')
@@ -136,112 +138,114 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
           </DialogCloseButton>
         </DialogTitle>
         <DialogContent>
-          <Typography>
-            <div className='flex flex-col m-2'>
-              <div className='m-2'>
-                <TextField
-                  name='categoryname'
-                  label='Category Name'
-                  onChange={OnchangeCategory}
-                  fullWidth
-                  value={Categoryupdate.categoryname || ''}
-                  multiline
-                  rows={1}
-                  variant='outlined'
-                  error={!!formErrors.categoryname}
-                  helperText={formErrors.categoryname}
-                />
-              </div>
-            </div>
-
-            {/* Web Thumbnail Section */}
-            <div className='flex flex-col m-2'>
-              <label htmlFor='webimage' className='mx-2'>
-                Web Thumbnail Image
-              </label>
-              <div className='m-2'>
-                <Button variant='outlined' component='label' fullWidth>
-                  Upload File
-                  <input type='file' name='webthumbnail' hidden onChange={onchangeimage} id='webimage' accept='image/*' />
-                </Button>
-                {selectedWebFile ? (
-                  <Typography variant='body2' className='mt-1 text-green-600 truncate inline-block w-96 align-bottom'>
-                    Selected file: {selectedWebFile.name}
-                  </Typography>
-                ) : currentWebThumbnail ? (
-                  <Typography variant='body2' className='mt-1 text-green-600 truncate inline-block w-96 align-bottom'>
-                    Current file: {currentWebThumbnail}
-                  </Typography>
-                ) : (
-                  <Typography variant='body2' className='mt-1'>
-                    No file selected
-                  </Typography>
-                )}
-              </div>
-            </div>
-
-            {/* Mobile Thumbnail Section */}
-            <div className='flex flex-col m-2'>
-              <label htmlFor='mobimage' className='mx-2'>
-                Mobile Thumbnail Image
-              </label>
-              <div className='m-2'>
-                <Button variant='outlined' component='label' fullWidth>
-                  Upload File
-                  <input type='file' name='mobthumbnail' hidden onChange={onchangeimage} id='mobimage' accept='image/*' />
-                </Button>
-                {selectedMobFile ? (
-                  <Typography variant='body2' className='mt-1 text-green-600 truncate inline-block w-96 align-bottom' >
-                    Selected file: {selectedMobFile.name}
-                  </Typography>
-                ) : currentMobThumbnail ? (
-                  <Typography variant='body2' className='mt-1 text-green-600 truncate inline-block w-96 align-bottom'>
-                    Current file: {currentMobThumbnail}
-                  </Typography>
-                ) : (
-                  <Typography variant='body2' className='mt-1'>
-                    No file selected
-                  </Typography>
-                )}
-              </div>
-            </div>
-
-            <div className='m-4'>
-              <CustomTextField
-                className='my-2'
-                select
+          {/* <Typography> */}
+          <div className='flex flex-col m-2'>
+            <div className='m-2'>
+              <TextField
+                name='categoryname'
+                label='Category Name'
+                onChange={OnchangeCategory}
                 fullWidth
-                name='status'
-                label='Status'
-                id='controlled-select'
-                value={Categoryupdate.status || ''}
-                error={!!formErrors.status}
-                helperText={formErrors.status}
-                slotProps={{
-                  select: {
-                    onChange: OnchangeCategory
-                  }
-                }}
-              >
-                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
-                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
-              </CustomTextField>
+                value={Categoryupdate.categoryname || ''}
+                multiline
+                rows={1}
+                variant='outlined'
+                error={!!formErrors.categoryname}
+                helperText={formErrors.categoryname}
+              />
             </div>
-          </Typography>
+          </div>
+
+          {/* Web Thumbnail Section */}
+          <div className='flex flex-col m-2'>
+            <label htmlFor='webimage' className='mx-2'>
+              Web Thumbnail Image
+            </label>
+            <div className='m-2'>
+              <Button variant='outlined' component='label' fullWidth>
+                Upload File
+                <input type='file' name='webthumbnail' hidden onChange={onchangeimage} id='webimage' accept='image/*' />
+              </Button>
+              {selectedWebFile ? (
+                <Typography variant='body2' className='mt-1 text-green-600 truncate inline-block w-96 align-bottom'>
+                  Selected file: {selectedWebFile.name}
+                </Typography>
+              ) : currentWebThumbnail ? (
+                <Typography variant='body2' className='mt-1 text-green-600 truncate inline-block w-96 align-bottom'>
+                  Current file: {currentWebThumbnail}
+                </Typography>
+              ) : (
+                <Typography variant='body2' className='mt-1'>
+                  No file selected
+                </Typography>
+              )}
+            </div>
+          </div>
+
+          {/* Mobile Thumbnail Section */}
+          <div className='flex flex-col m-2'>
+            <label htmlFor='mobimage' className='mx-2'>
+              Mobile Thumbnail Image
+            </label>
+            <div className='m-2'>
+              <Button variant='outlined' component='label' fullWidth>
+                Upload File
+                <input type='file' name='mobthumbnail' hidden onChange={onchangeimage} id='mobimage' accept='image/*' />
+              </Button>
+              {selectedMobFile ? (
+                <Typography variant='body2' className='mt-1 text-green-600 truncate inline-block w-96 align-bottom' >
+                  Selected file: {selectedMobFile.name}
+                </Typography>
+              ) : currentMobThumbnail ? (
+                <Typography variant='body2' className='mt-1 text-green-600 truncate inline-block w-96 align-bottom'>
+                  Current file: {currentMobThumbnail}
+                </Typography>
+              ) : (
+                <Typography variant='body2' className='mt-1'>
+                  No file selected
+                </Typography>
+              )}
+            </div>
+          </div>
+
+          <div className='m-4'>
+            <CustomTextField
+              className='my-2'
+              select
+              fullWidth
+              name='status'
+              label='Status'
+              id='controlled-select'
+              value={Categoryupdate.status || ''}
+              error={!!formErrors.status}
+              helperText={formErrors.status}
+              slotProps={{
+                select: {
+                  onChange: OnchangeCategory
+                }
+              }}
+            >
+              <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+              <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+              <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+              <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+            </CustomTextField>
+          </div>
+          {/* </Typography> */}
         </DialogContent>
         <DialogActions>
-          {Categoryupdateimage.webthumbnail && (<Button onClick={(() => updatereq(Categoryupdate.id))} variant='contained'>
-            Update Category
-          </Button>)}
+          {hasPermission('utsav_master:edit') &&
+            <Button onClick={(() => updatereq(Categoryupdate.id))}  variant='contained'>
+              Update Category
+            </Button>
+          }
 
           <Button onClick={handleCategoryClose} variant='tonal' color='secondary'>
             Close
           </Button>
+
         </DialogActions>
       </Dialog>
-
       {/* table */}
       <TableContainer className='p-4' >
         <Table className={tableStyles.table}>
@@ -291,8 +295,13 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
                   <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
                 </TableCell>
                 <TableCell className='px-4 py-2 flex items-center gap-3'>
-                  <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(() => { updateCategory(item._id), handleCategoryOpen() })} />
-                  <Trash2 className='text-red-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(() => deletecategory(item._id))} />
+                  {hasPermission('utsav_master:edit') &&
+                    <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(() => { updateCategory(item._id), handleCategoryOpen() })} />
+                  }
+
+                  {hasPermission('utsav_master:delete') &&
+                    <Trash2 className='text-red-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(() => deletecategory(item._id))} />
+                  }
                 </TableCell>
               </TableRow>
             )}

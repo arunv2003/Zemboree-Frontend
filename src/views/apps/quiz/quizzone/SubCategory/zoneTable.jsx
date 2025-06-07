@@ -10,6 +10,8 @@ import CustomTextField from '@/@core/components/mui/TextField'
 import { toast } from 'react-toastify'
 import QuizCategoryRoute from '@/services/quiz/quizCategoryServices'
 import QuizSubCategoryRoute from '@/services/quiz/quizSubCategoryService'
+import { useAuth } from '@/contexts/AuthContext'
+import Image from "@/services/imageService"
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 const statusStyles = {
@@ -38,7 +40,7 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
     const handleEditClose = () => {
         setEditOpen(false)
         setFormErrors({})
-        setImage({ icon: null })
+        setImageFileName('')
     }
 
     // Sorting state
@@ -72,14 +74,14 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
 
     // form error and submit
     const [formErrors, setFormErrors] = useState({})
-    const [image, setImage] = useState({ icon: null })
+    const [imageFileName, setImageFileName] = useState('')
 
     const validateFields = (data) => {
         let errors = {}
         if (!data.sort_id) errors.sort_id = 'Sorting id is required'
         if (!data.categoryName) errors.categoryName = 'Category Name is required'
         if (!data.slug) errors.slug = 'Slug is required'
-        if (!image.icon) errors.icon = 'Icon is required'
+        if (!data.icon) errors.icon = 'Icon is required'
 
         return errors
     }
@@ -116,14 +118,17 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
     console.log(EditData)
 
 
-    const handleImageChange = (e) => {
-        if (e.target.files && e.target.files[0]) {
-            setImage({ icon: e.target.files[0] })
+    const handleImageChange = async (e) => {
+        const { files } = e.target
+        setImageFileName(files[0]?.name || '')
+        const result = await Image.uploadImage({ image: files[0] })
+        if (result.data.url) {
+            setEditData(prev => ({
+                ...prev,
+                icon: result.data.url
+            }))
             if (formErrors.icon) {
-                setFormErrors(prev => ({
-                    ...prev,
-                    icon: ''
-                }))
+                setFormErrors(prev => ({ ...prev, icon: '' }))
             }
         }
     }
@@ -150,17 +155,17 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
             return
         }
 
-        const formData = new FormData()
-        formData.append("sort_id", EditData.sort_id)
-        formData.append("categoryName", EditData.categoryName)
-        formData.append("icon", image.icon)
-        formData.append("slug", EditData.slug)
-        formData.append("status", EditData.status)
+        // const formData = new FormData()
+        // formData.append("sort_id", EditData.sort_id)
+        // formData.append("categoryName", EditData.categoryName)
+        // formData.append("icon", EditData.icon)
+        // formData.append("slug", EditData.slug)
+        // formData.append("status", EditData.status)
 
 
 
 
-        const response = await QuizSubCategoryRoute.putData(EditData._id, formData);
+        const response = await QuizSubCategoryRoute.putData(EditData._id, EditData);
 
         // if (!response.success) {
         //     return toast.error("Failed to Updated");
@@ -181,6 +186,8 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
 
     }
 
+
+    const { hasPermission } = useAuth();
     return (
         <div>
             <Dialog
@@ -259,14 +266,19 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                         hidden
                                         name='icon'
                                         onChange={handleImageChange}
-                                        key={image.icon ? 'file-selected' : 'file-empty'}
+                                        key={EditData.icon ? 'file-selected' : 'file-empty'}
                                         accept="image/*"
                                     />
                                 </Button>
-                                {image.icon && (
-                                    <Typography variant='body2' className='mt-2 text-green-700'>
-                                        Selected: {image.icon.name}
+                                {imageFileName && (
+                                    <Typography variant='body2' className='mt-2 text-green-700 truncate w-96 align-bottom'>
+                                        Selected: {imageFileName}
                                     </Typography>
+                                )}
+                                {EditData.icon && (
+                                    <div className='mt-2'>
+                                        <Avatar src={EditData.icon} alt="Current" />
+                                    </div>
                                 )}
                                 {formErrors.icon && (
                                     <Typography variant='body2' color="error">
@@ -295,11 +307,13 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                     </Typography>
                 </DialogContent>
                 <DialogActions>
+                    {hasPermission('quiz_quiz_zone:edit') &&
+                        <Button onClick={handleSubmit} variant='contained'>
+                            Update SubCategory
+                        </Button>
+                    }
                     <Button onClick={handleEditClose} variant='tonal' color='secondary'>
                         Close
-                    </Button>
-                    <Button onClick={handleSubmit} variant='contained'>
-                        Save changes
                     </Button>
                 </DialogActions>
             </Dialog>
@@ -388,26 +402,30 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                     </TableHead>
                     <TableBody>
                         {paginatedData.map((row) => (
-                            <TableRow key={row.id} className='border-b'>
+                            <TableRow key={row?._id} className='border-b'>
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
                                     <div className='font-medium'>{row?.sort_id}</div>
                                 </TableCell>
                                 <TableCell className='p-2'>{row?.categoryName}</TableCell>
-                                <TableCell className='p-2'> <Avatar src={`${process.env.NEXT_PUBLIC_URL}/uploads/${row?.icon}`} alt='' /></TableCell>
+                                <TableCell className='p-2'> <Avatar src={row?.icon} alt='' /></TableCell>
 
-                                <TableCell className='p-2'>{row.totalQuestion}</TableCell>
+                                <TableCell className='p-2'>{row.totalQuestions}</TableCell>
                                 <TableCell className='p-2'>
                                     <Chip label={row.status} color={statusStyles[row?.status]} variant='tonal' />
                                 </TableCell>
                                 <TableCell className='p-2'>
-                                    <Pencil
-                                        onClick={() => Editid(row._id)}
-                                        className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
-                                    />
-                                    <Trash2
-                                        className='text-red-600 size-5 cursor-pointer hover:scale-110 transition'
-                                        onClick={() => deleteid(row._id)}
-                                    />
+                                    {hasPermission('quiz_quiz_zone:edit') &&
+                                        <Pencil
+                                            onClick={() => Editid(row._id)}
+                                            className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                                        />}
+
+                                    {hasPermission('quiz_quiz_zone:delete') &&
+                                        <Trash2
+                                            className='text-red-600 size-5 cursor-pointer hover:scale-110 transition'
+                                            onClick={() => deleteid(row._id)}
+                                        />
+                                    }
                                 </TableCell>
                             </TableRow>
                         ))}

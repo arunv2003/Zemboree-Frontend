@@ -27,6 +27,7 @@ import AnnouncementTable from './Announcetable'
 import BranchService from '@/services/employee/Master/BranchService'
 import DepartmentService from '@/services/employee/Master/DepartmentService'
 import DesignationService from '@/services/employee/Master/DesignationService'
+import { useAuth } from '@/contexts/AuthContext'
 
 
 const statusStyles = {
@@ -34,7 +35,7 @@ const statusStyles = {
   INACTIVE: 'error'
 }
 
-export default function () {
+export default function AnnouceMain() {
   // red color error
   const [formErrors, setFormErrors] = useState({})
   const validateFields = data => {
@@ -51,6 +52,8 @@ export default function () {
     return errors
   }
 
+
+  const { hasPermission } = useAuth();
   // announcement from modal
   const [open, setOpen] = useState(false)
   const handleClickOpen = () => setOpen(true)
@@ -454,9 +457,11 @@ export default function () {
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={addSubmit} variant='contained'>
-            Add Announcement
-          </Button>
+          {hasPermission('announcement:add') &&
+            <Button onClick={addSubmit} variant='contained'>
+              Add Announcement
+            </Button>
+          }
           <Button onClick={handleClose} variant='tonal' color='secondary'>
             Close
           </Button>
@@ -493,23 +498,24 @@ export default function () {
         </DialogTitle>
         <DialogContent>
           <Typography>
+            {/* Remove the wrapping Typography component */}
             {/* title */}
             <div className='m-4'>
               <Box component='form' noValidate autoComplete='off' className='flex gap-6 flex-wrap'>
                 <CustomTextField
                   label='Title'
-                  value={EditData.title}
                   name='title'
+                  value={EditData.title}
+                  error={!!formErrors.title}
+                  helperText={formErrors.title}
                   className='w-full'
                   onChange={getedit}
                   id='controlled-text-field'
-                  error={!!formErrors.title}
-                  helperText={formErrors.title}
-
                 />
               </Box>
             </div>
 
+            {/* Rest of the form elements */}
             {/* message */}
 
             <div className='flex flex-col m-2'>
@@ -653,15 +659,17 @@ export default function () {
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button
-            onClick={() => {
-              updatereq(EditData.id)
+          {hasPermission('announcement:edit') &&
+            <Button
+              onClick={() => {
+                updatereq(EditData.id)
 
-            }}
-            variant='contained'
-          >
-            Update
-          </Button>
+              }}
+              variant='contained'
+            >
+              Update
+            </Button>
+          }
           <Button onClick={handleEditClose} variant='tonal' color='secondary'>
             Close
           </Button>

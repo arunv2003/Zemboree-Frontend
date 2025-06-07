@@ -1,4 +1,4 @@
-import Utsavmaster from '@/views/apps/utsav/master/page'
+import Utsavmaster from '@/views/apps/utsav/master/Mainpage'
 import React from 'react'
 
 

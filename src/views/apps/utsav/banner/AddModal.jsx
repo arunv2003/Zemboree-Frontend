@@ -30,6 +30,7 @@ import BannerRoute from '@/services/utsav/banner/bannerServices'
 import { set } from 'date-fns'
 import { toast } from 'react-toastify'
 import manageBusinessService from '@/services/business/manageBusiness.service'
+import { useAuth } from '@/contexts/AuthContext'
 
 function AddModal({ open, getdata, handleClose }) {
     const [AddData, setAddData] = useState({
@@ -60,6 +61,8 @@ function AddModal({ open, getdata, handleClose }) {
     });
     const [inputValue, setInputValue] = useState('');
     const [BusinessData, setBusinessData] = useState([]);
+
+    const {hasPermission} = useAuth();
 
     // Validation function
     const validateFields = (data) => {
@@ -358,8 +361,8 @@ function AddModal({ open, getdata, handleClose }) {
                                 <input type='file' hidden name='webBanner' onChange={onchangeimage} />
                             </Button>
                             {image.webBanner && (
-                                <Typography variant='body2' className='mt-2 text-green-700'>
-                                    Selected: {image.webBanner.name}
+                                <Typography variant='body2' className='mt-2 text-green-700 truncate inline-block w-96 align-bottom '>
+                                    Selected: {image.webBanner}
                                 </Typography>
                             )}
                             {formErrors.webBanner && (
@@ -384,9 +387,10 @@ function AddModal({ open, getdata, handleClose }) {
                                 Upload File
                                 <input type='file' hidden name='mobBanner' onChange={onchangeimage} />
                             </Button>
+
                             {image.mobBanner && (
-                                <Typography variant='body2' className='mt-2 text-green-700'>
-                                    Selected: {image.mobBanner.name}
+                                <Typography variant='body2' className='mt-2 text-green-700 truncate inline-block w-52 align-bottom'>
+                                    Selected: {image.mobBanner}
                                 </Typography>
                             )}
                             {formErrors.mobBanner && (
@@ -641,13 +645,16 @@ function AddModal({ open, getdata, handleClose }) {
                     Cancel
                 </Button>
 
-                {image.webBanner && image.mobBanner ? <Button onClick={handleSubmit} variant='contained'>
-                    Add Promotional Banner
-                </Button> :
-                    <Button onClick={handleSubmit} variant='contained' disabled>
+                {hasPermission("utsav_promotional_banner:add") &&
+                    <Button onClick={handleSubmit} variant='contained'>
                         Add Promotional Banner
                     </Button>
                 }
+                {/* {image.webBanner && image.mobBanner ?:
+                    <Button onClick={handleSubmit} variant='contained' disabled>
+                        Add Promotional Banner
+                    </Button>
+                } */}
 
             </DialogActions>
         </Dialog>

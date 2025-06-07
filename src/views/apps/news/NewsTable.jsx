@@ -18,7 +18,9 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import DialogCloseButton from '@components/dialogs/DialogCloseButton'
 import * as XLSX from 'xlsx';
+import { useAuth } from '@/contexts/AuthContext'
 function NewsTable({ handleClickOpen, NewsData, GetNewsFun, setNewsData }) {
+    const { hasPermission } = useAuth();
     const [Editopen, setEditOpen] = useState(false)
     const handleEditOpen = () => setEditOpen(true)
     const handleEditClose = () => setEditOpen(false)
@@ -187,9 +189,11 @@ function NewsTable({ handleClickOpen, NewsData, GetNewsFun, setNewsData }) {
                     </div>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={Submit} variant='contained'>
-                        Edit News Subscriber
-                    </Button>
+                    {hasPermission('newsletter:edit') &&
+                        <Button onClick={Submit} variant='contained'>
+                            Edit News Subscriber
+                        </Button>
+                    }
                     <Button onClick={handleEditClose} variant='tonal' color='secondary'>
                         Close
                     </Button>
@@ -291,8 +295,13 @@ function NewsTable({ handleClickOpen, NewsData, GetNewsFun, setNewsData }) {
                                     <div className='font-medium'>{item.IP}</div>
                                 </TableCell>
                                 <TableCell className='px-4 py-2 flex items-center gap-3'>
-                                    <Pencil className='text-blue-500 cursor-pointer hover:scale-110 transition' onClick={() => { editid(item._id); handleEditOpen() }} />
-                                    <Trash2 className='text-red-500 cursor-pointer hover:scale-110 transition' onClick={() => DeleteNews(item._id)} />
+                                    {hasPermission('newsletter:edit') &&
+                                        <Pencil className='text-blue-500 cursor-pointer hover:scale-110 transition' onClick={() => { editid(item._id); handleEditOpen() }} />
+                                    }
+
+                                    {hasPermission('newsletter:delete') &&
+                                        <Trash2 className='text-red-500 cursor-pointer hover:scale-110 transition' onClick={() => DeleteNews(item._id)} />
+                                    }
                                 </TableCell>
                             </TableRow>
                         ))}

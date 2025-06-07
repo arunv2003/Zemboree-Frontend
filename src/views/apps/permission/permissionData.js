@@ -1,4 +1,7 @@
 // export const MODULES = ['employees', 'todos', 'projects', 'tasks','role']
+
+import AnnounceService from "@/services/announce/services"
+
 // export const PERMISSIONS = ['view', 'edit', 'delete', 'add', 'global_view']
 export const PERMISSIONS = ['view', 'edit', 'delete', 'add', 'global_view']
 

@@ -1,10 +1,10 @@
-import QuesTable from '@/views/apps/quiz/quizzone/ManageLevel/Question/QuesTable'
+import LeaderMonthlyTable from '@/views/apps/quiz/leaderboard/leaderMonthly'
 import React from 'react'
 
 function page() {
     return (
         <div>
-            <QuesTable />
+            <LeaderMonthlyTable />
         </div>
     )
 }

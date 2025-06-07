@@ -1,5 +1,5 @@
 'use client'
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Avatar, Chip } from '@mui/material'
 import tableStyles from '@core/styles/table.module.css'
 import PaginationRounded from '../../../announce/list/pagination'
@@ -9,6 +9,9 @@ import PremiumEntry from './PremiumButton'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { toast } from 'react-toastify'
 import QuizCategoryRoute from '@/services/quiz/quizCategoryServices'
+import { useAuth } from '@/contexts/AuthContext'
+import Image from "@/services/imageService"
+import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd'
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
@@ -48,7 +51,15 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
         setOrderBy(property)
     }
 
-    const sortedData = [...quizType].sort((a, b) => {
+    // Add local state for rows to allow reordering
+    const [rows, setRows] = useState(quizType)
+    // Update rows when quizType changes
+    useEffect(() => {
+        setRows(quizType || [])
+    }, [quizType])
+
+    // Replace sortedData and paginatedData to use rows
+    const sortedData = [...rows].sort((a, b) => {
         if (a[orderBy] < b[orderBy]) {
             return order === 'asc' ? -1 : 1
         }
@@ -58,10 +69,9 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
         return 0
     })
 
-    // pagination
-    const paginatedData = sortedData
-        .slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage)
-
+    const paginatedData = sortedData.length > 0
+        ? sortedData.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage)
+        : []
     const handleChangeRowsPerPage = (event) => {
         setRowsPerPage(parseInt(event.target.value, 10))
         setCurrentPage(1)
@@ -76,7 +86,7 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
         if (!data.sort_id) errors.sort_id = 'Sorting id is required'
         if (!data.categoryName) errors.categoryName = 'Category Name is required'
         if (!data.slug) errors.slug = 'Slug is required'
-        if (!image.icon) errors.icon = 'Icon is required'
+        if (!data.icon) errors.icon = 'Icon is required'
 
         return errors
     }
@@ -113,17 +123,32 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
     console.log(EditData)
 
 
-    const handleImageChange = (e) => {
-        if (e.target.files && e.target.files[0]) {
-            setImage({ icon: e.target.files[0] })
-            if (formErrors.icon) {
-                setFormErrors(prev => ({
-                    ...prev,
-                    icon: ''
-                }))
+    // const handleImageChange = (e) => {
+    //     if (e.target.files && e.target.files[0]) {
+    //         setImage({ icon: e.target.files[0] })
+    //         if (formErrors.icon) {
+    //             setFormErrors(prev => ({
+    //                 ...prev,
+    //                 icon: ''
+    //             }))
+    //         }
+    //     }
+    // }
+
+    const handleImageChange = async (e) => {
+        const { name, files } = e.target
+        const result = await Image.uploadImage({ image: files[0] })
+        if (result.data.url) {
+            setEditData(prev => ({
+                ...prev,
+                [name]: result.data.url
+            }))
+            if (formErrors[name]) {
+                setFormErrors(prev => ({ ...prev, [name]: '' }))
             }
         }
     }
+
 
 
     const handlePremiumToggle = (e) => {
@@ -156,20 +181,20 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
             return
         }
 
-        const formData = new FormData()
-        formData.append("sort_id", EditData.sort_id)
-        formData.append("categoryName", EditData.categoryName)
-        formData.append("icon", image.icon)
-        formData.append("slug", EditData.slug)
-        formData.append("status", EditData.status)
-        formData.append("isPremium", EditData.isPremium ? 'true' : 'false')
-        if (EditData.isPremium) {
-            formData.append("coins", EditData.coins || '0') // default to '0' if empty
-        }
+        // const formData = new FormData()
+        // formData.append("sort_id", EditData.sort_id)
+        // formData.append("categoryName", EditData.categoryName)
+        // formData.append("icon", image.icon)
+        // formData.append("slug", EditData.slug)
+        // formData.append("status", EditData.status)
+        // formData.append("isPremium", EditData.isPremium ? 'true' : 'false')
+        // if (EditData.isPremium) {
+        //     formData.append("coins", EditData.coins || '0') // default to '0' if empty
+        // }
 
 
 
-        const response = await QuizCategoryRoute.putData(EditData._id, formData)
+        const response = await QuizCategoryRoute.putData(EditData._id, EditData)
 
         toast.success("Quiz Category Updated Successfully")
         GetCategoryFun();
@@ -185,6 +210,39 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
         toast.success("Quiz Category Deleted Successfully" || res.message);
         GetCategoryFun();
 
+    }
+
+
+    const { hasPermission } = useAuth();
+
+    // Drag and drop handler
+    const handleDragEnd = async (result) => {
+        if (!result.destination) return
+        const startIndex = (currentPage - 1) * rowsPerPage
+        const endIndex = currentPage * rowsPerPage
+        const currentPageRows = sortedData.slice(startIndex, endIndex)
+        const [removed] = currentPageRows.splice(result.source.index, 1)
+        currentPageRows.splice(result.destination.index, 0, removed)
+        // Merge back into the full sortedData
+        const newSortedData = [
+            ...sortedData.slice(0, startIndex),
+            ...currentPageRows,
+            ...sortedData.slice(endIndex)
+        ]
+        setRows(newSortedData)
+        // Prepare new order for backend (e.g., array of IDs or objects with new sort_id)
+        // Here, we update sort_id based on new order
+        const updatedOrder = newSortedData.map((row, idx) => ({ ...row, sort_id: idx + 1 }))
+        setRows(updatedOrder)
+        // Call backend API to persist new order
+        try {
+            // Replace with your actual API call
+            await QuizCategoryRoute.updateOrder(updatedOrder)
+            toast.success('Order updated!')
+            GetCategoryFun()
+        } catch (err) {
+            toast.error('Failed to update order')
+        }
     }
 
     return (
@@ -269,9 +327,10 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                         accept="image/*"
                                     />
                                 </Button>
-                                {image.icon && (
-                                    <Typography variant='body2' className='mt-2 text-green-700'>
-                                        Selected: {image.icon.name}
+                                {EditData.icon && (
+                                    <Typography variant='body2' className='mt-2 text-green-700 truncate w-96 align-bottom'>
+                                        Selected: {EditData.icon}
+                                        <Avatar src={EditData.icon} alt='' />
                                     </Typography>
                                 )}
                                 {formErrors.icon && (
@@ -309,11 +368,12 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                     </Typography>
                 </DialogContent>
                 <DialogActions>
+                    {hasPermission('quiz_quiz_zone:edit') &&
+                        <Button onClick={handleSubmit} variant='contained'>
+                            Save changes
+                        </Button>}
                     <Button onClick={handleEditClose} variant='tonal' color='secondary'>
                         Close
-                    </Button>
-                    <Button onClick={handleSubmit} variant='contained'>
-                        Save changes
                     </Button>
                 </DialogActions>
             </Dialog>
@@ -343,110 +403,144 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                         <Button variant='contained' onClick={handleClickOpen}>Add Category</Button>
                     </div>
                 </div>
-                <Table className={tableStyles.table}>
-                    <TableHead>
-                        <TableRow>
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'id'}
-                                    direction={orderBy === 'id' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('id')}
-                                >
-                                    ID
-                                </TableSortLabel>
-                            </TableCell>
+                <DragDropContext onDragEnd={handleDragEnd}>
+                    <Droppable droppableId="zone-table-body">
+                        {(provided) => (
+                            <Table className={tableStyles.table}>
+                                <TableHead>
+                                    <TableRow>
+                                        <TableCell className='p-2'>
+                                            <TableSortLabel
+                                                active={orderBy === ''}
+                                                direction={orderBy === '' ? order : 'asc'}
+                                                onClick={() => handleRequestSort('')}
+                                            >
 
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'categoryName'}
-                                    direction={orderBy === 'categoryName' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('categoryName')}
-                                >
-                                    Category Name
-                                </TableSortLabel>
-                            </TableCell>
+                                            </TableSortLabel>
+                                        </TableCell>
+                                        <TableCell className='p-2'>
+                                            <TableSortLabel
+                                                active={orderBy === 'id'}
+                                                direction={orderBy === 'id' ? order : 'asc'}
+                                                onClick={() => handleRequestSort('id')}
+                                            >
+                                                ID
+                                            </TableSortLabel>
+                                        </TableCell>
 
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'image'}
-                                    direction={orderBy === 'image' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('image')}
-                                >
-                                    Image
-                                </TableSortLabel>
-                            </TableCell>
+                                        <TableCell className='p-2'>
+                                            <TableSortLabel
+                                                active={orderBy === 'categoryName'}
+                                                direction={orderBy === 'categoryName' ? order : 'asc'}
+                                                onClick={() => handleRequestSort('categoryName')}
+                                            >
+                                                Category Name
+                                            </TableSortLabel>
+                                        </TableCell>
 
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'isPremium'}
-                                    direction={orderBy === 'isPremium' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('isPremium')}
-                                >
-                                    Is Premium
-                                </TableSortLabel>
-                            </TableCell>
+                                        <TableCell className='p-2'>
+                                            <TableSortLabel
+                                                active={orderBy === 'image'}
+                                                direction={orderBy === 'image' ? order : 'asc'}
+                                                onClick={() => handleRequestSort('image')}
+                                            >
+                                                Image
+                                            </TableSortLabel>
+                                        </TableCell>
 
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'coins'}
-                                    direction={orderBy === 'coins' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('coins')}
-                                >
-                                    Coins
-                                </TableSortLabel>
-                            </TableCell>
+                                        <TableCell className='p-2'>
+                                            <TableSortLabel
+                                                active={orderBy === 'isPremium'}
+                                                direction={orderBy === 'isPremium' ? order : 'asc'}
+                                                onClick={() => handleRequestSort('isPremium')}
+                                            >
+                                                Is Premium
+                                            </TableSortLabel>
+                                        </TableCell>
 
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'totalQuestion'}
-                                    direction={orderBy === 'totalQuestion' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('totalQuestion')}
-                                >
-                                    Total Question
-                                </TableSortLabel>
-                            </TableCell>
+                                        <TableCell className='p-2'>
+                                            <TableSortLabel
+                                                active={orderBy === 'coins'}
+                                                direction={orderBy === 'coins' ? order : 'asc'}
+                                                onClick={() => handleRequestSort('coins')}
+                                            >
+                                                Coins
+                                            </TableSortLabel>
+                                        </TableCell>
 
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'status'}
-                                    direction={orderBy === 'status' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('status')}
-                                >
-                                    Status
-                                </TableSortLabel>
-                            </TableCell>
-                            <TableCell className='p-2'>Action</TableCell>
-                        </TableRow>
-                    </TableHead>
-                    <TableBody>
-                        {paginatedData.map((row) => (
-                            <TableRow key={row.id} className='border-b'>
-                                <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                    <div className='font-medium'>{row.sort_id}</div>
-                                </TableCell>
-                                <TableCell className='p-2'>{row.categoryName}</TableCell>
-                                <TableCell className='p-2'> <Avatar src={`${process.env.NEXT_PUBLIC_URL}/uploads/${row.icon}`} alt='' /></TableCell>
-                                <TableCell className='p-2'>{row.isPremium ? 'Yes' : 'No'}</TableCell>
-                                <TableCell className='p-2'>{row.coins}</TableCell>
-                                <TableCell className='p-2'>{row.totalQuestion}</TableCell>
-                                <TableCell className='p-2'>
-                                    <Chip label={row.status} color={statusStyles[row?.status]} variant='tonal' />
-                                </TableCell>
-                                <TableCell className='p-2'>
+                                        <TableCell className='p-2'>
+                                            <TableSortLabel
+                                                active={orderBy === 'totalQuestion'}
+                                                direction={orderBy === 'totalQuestion' ? order : 'asc'}
+                                                onClick={() => handleRequestSort('totalQuestion')}
+                                            >
+                                                Total Question
+                                            </TableSortLabel>
+                                        </TableCell>
 
-                                    <Pencil
-                                        onClick={() => Editid(row._id)}
-                                        className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
-                                    />
-                                    <Trash2
-                                        className='text-red-600 size-5 cursor-pointer hover:scale-110 transition'
-                                        onClick={() => deleteid(row._id)}
-                                    />
-                                </TableCell>
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
+                                        <TableCell className='p-2'>
+                                            <TableSortLabel
+                                                active={orderBy === 'status'}
+                                                direction={orderBy === 'status' ? order : 'asc'}
+                                                onClick={() => handleRequestSort('status')}
+                                            >
+                                                Status
+                                            </TableSortLabel>
+                                        </TableCell>
+                                        <TableCell className='p-2'>Action</TableCell>
+                                    </TableRow>
+                                </TableHead>
+                                <TableBody
+                                    ref={provided.innerRef}
+                                    {...provided.droppableProps}
+                                >
+                                    {paginatedData.map((row, index) => (
+                                        <Draggable key={row._id} draggableId={row._id.toString()} index={index}>
+                                            {(provided, snapshot) => (
+                                                <TableRow
+                                                    ref={provided.innerRef}
+                                                    {...provided.draggableProps}
+                                                    {...provided.dragHandleProps}
+                                                    className={`border-b ${snapshot.isDragging ? 'bg-gray-100' : ''}`}
+                                                >
+                                                    <TableCell className='p-2 cursor-grab' {...provided.dragHandleProps}>
+                                                        <i className='tabler-grip-vertical text-gray-400 text-xl' />
+                                                    </TableCell>
+                                                    <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                                                        <div className='font-medium'>{row?.sort_id}</div>
+                                                    </TableCell>
+                                                    <TableCell className='p-2'>{row?.categoryName}</TableCell>
+                                                    <TableCell className='p-2'> <Avatar src={row?.icon} alt='' /></TableCell>
+                                                    <TableCell className='p-2'>{row?.isPremium ? 'Yes' : 'No'}</TableCell>
+                                                    <TableCell className='p-2'>{row?.coins}</TableCell>
+                                                    <TableCell className='p-2'>{row?.totalQuestions}</TableCell>
+                                                    <TableCell className='p-2'>
+                                                        <Chip label={row.status} color={statusStyles[row?.status]} variant='tonal' />
+                                                    </TableCell>
+                                                    <TableCell className='p-2'>
+                                                        {hasPermission('quiz_quiz_zone:edit') &&
+                                                            <Pencil
+                                                                onClick={() => Editid(row._id)}
+                                                                className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                                                            />
+                                                        }
+                                                        {hasPermission('quiz_quiz_zone:delete') &&
+                                                            <Trash2
+                                                                className='text-red-600 size-5 cursor-pointer hover:scale-110 transition'
+                                                                onClick={() => deleteid(row._id)}
+                                                            />
+                                                        }
+                                                    </TableCell>
+                                                </TableRow>
+                                            )}
+                                        </Draggable>
+                                    ))}
+                                    {provided.placeholder}
+                                </TableBody>
+                            </Table>
+                        )}
+                    </Droppable>
+                </DragDropContext>
 
                 <div className='flex flex-col sm:flex-row justify-between items-center m-4 gap-4'>
                     <Typography variant='body2' className='text-gray-600'>

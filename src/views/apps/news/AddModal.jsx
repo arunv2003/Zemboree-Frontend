@@ -14,8 +14,10 @@ import DialogCloseButton from '@components/dialogs/DialogCloseButton'
 import CustomTextField from '@/@core/components/mui/TextField'
 import NewsService from '@/services/newsletter/newsServices'
 import { toast } from 'react-toastify'
+import { useAuth } from '@/contexts/AuthContext'
 
 function AddModal({ AddNews, onchangeAdd, open, handleClickOpen, handleClose, GetNewsFun }) {
+    const { hasPermission } = useAuth();
 
     const [formErrors, setFormErrors] = useState({});
 
@@ -93,9 +95,12 @@ function AddModal({ AddNews, onchangeAdd, open, handleClickOpen, handleClose, Ge
                     </Typography>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={Submit} variant='contained'>
-                        Add Newsletter
-                    </Button>
+                    {hasPermission('newsletter:add') && (
+                        <Button onClick={Submit} variant='contained'>
+                            Add Newsletter
+                        </Button>
+                    )}
+
                     <Button onClick={handleClose} variant='tonal' color='secondary'>
                         Close
                     </Button>

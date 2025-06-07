@@ -274,61 +274,142 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           </MenuItem>
 
  {/* announcement */}
-        <MenuItem
-          href={`/${locale}/apps/announce`}
-          icon={<TbSpeakerphone size={20} />}
-        >
-          Announcement
-        </MenuItem>
+
+        {hasPermission("announce:view") &&
+          <MenuItem
+            href={`/${locale}/apps/announce`}
+            icon={<TbSpeakerphone size={20} />}
+          >
+            Announcement
+          </MenuItem>
+        }
 
 
 
         {/* utsav */}
-        <SubMenu label='Utsav' icon={<TbTicket size={20} />}        >
-          <MenuItem href={`/${locale}/apps/utsav/master`}>Master</MenuItem>
-          <MenuItem href={`/${locale}/apps/utsav/managecoupon`}>Manage Utsav</MenuItem>
+
+        <SubMenu label='Utsav' icon={<TbTicket size={20} />}>
+          {hasPermission("utsav_master:view") && <MenuItem href={`/${locale}/apps/utsav/master`}>Master</MenuItem>}
+          {hasPermission("utsav_manage_utsav:view") && <MenuItem href={`/${locale}/apps/utsav/managecoupon`}>Manage Utsav</MenuItem>}
+          {hasPermission("utsav_vendor_wise_utsav:view") && <MenuItem href={`/${locale}/apps/utsav/vendorwisecoupon`}>Vendor Wise Utsav</MenuItem>}
+
+          {/* <MenuItem href={`/${locale}/apps/utsav/managecoupon`}>Manage Utsav</MenuItem>
           <MenuItem href={`/${locale}/apps/utsav/vendorwisecoupon`}>
             Vendor Wise Utsav
-          </MenuItem>
-          <MenuItem href={`/${locale}/apps/utsav/approval`}>
+          </MenuItem> */}
+
+          {hasPermission("utsav_approval:view") && <MenuItem href={`/${locale}/apps/utsav/approval`}>Approval</MenuItem>}
+          {/* <MenuItem href={`/${locale}/apps/utsav/approval`}>
             Approval
-          </MenuItem>
+          </MenuItem> */}
 
           {/* promotional banner */}
           <SubMenu label='Banners' icon={<TbAd size={20} />}>
-            <MenuItem href={`/${locale}/apps/utsav/banner`}>Home Banner</MenuItem>
-            <MenuItem href={`/${locale}/apps/utsav/banner/promotional`}>Promotional Banner</MenuItem>
+            {hasPermission("utsav_banner:view") && <MenuItem href={`/${locale}/apps/utsav/banner`}>Home Banner</MenuItem>}
+            {hasPermission("utsav_promotional_banner:view") &&
+              <MenuItem href={`/${locale}/apps/utsav/banner/promotional`}>Promotional Banner</MenuItem>
+            }
+
+
           </SubMenu>
 
         </SubMenu>
 
         {/* </SubMenu> */}
 
-        {/* Newspaper Subscription */}
-        <MenuItem
-          // Ensure correct component if using MUI + Next.js
+        {/* Newsletter Subscription */}
+
+        {hasPermission("newsletter:view") && <MenuItem
           href={`/${locale}/apps/news`}
-          icon={<TbMail size={20} />} // Newsletter/Mail icon
+          icon={<TbMail size={20} />}
         >
           Newsletter
         </MenuItem>
+        }
+
 
 
         {/* Quiz */}
 
 
-        <SubMenu label='Quiz' icon={<TbTicket size={20} />}        >
-          <MenuItem href={`/${locale}/apps/quiz/quiztype`}>Quiz Type</MenuItem>
+        <SubMenu label='Quiz' icon={<TbTicket size={20} />}>
+          {hasPermission("quiz_quiz_type:view") && <MenuItem href={`/${locale}/apps/quiz/quiztype`}>Quiz Type</MenuItem>}
+
 
           <SubMenu label='Quiz Zone' icon={<TbTicket size={20} />}        >
+            {hasPermission("quiz_zone:view") && <MenuItem href={`/${locale}/apps/quiz/quizzone`}>Category</MenuItem>}
+            {hasPermission("quiz_zone:view") && <MenuItem href={`/${locale}/apps/quiz/quizzone/subCategory`}>Sub Category</MenuItem>}
+            {hasPermission("quiz_zone:view") && <MenuItem href={`/${locale}/apps/quiz/quizzone/managelevel`}>Manage Level</MenuItem>}
 
-            <MenuItem href={`/${locale}/apps/quiz/quizzone`}>Category</MenuItem>
-            <MenuItem href={`/${locale}/apps/quiz/quizzone/subCategory`}>Sub Category</MenuItem>
-            <MenuItem href={`/${locale}/apps/quiz/quizzone/managelevel`}>Manage Level</MenuItem>
-            <MenuItem href={`/${locale}/apps/quiz/quizzone/question`}>Question</MenuItem>
+            {hasPermission("quiz_zone:view") &&
+              <MenuItem href={`/${locale}/apps/quiz/quizzone/question/report`}>Question Report</MenuItem>
+            }
+
 
 
           </SubMenu>
+          {hasPermission("quiz_dailyquiz:view") &&
+            <MenuItem href={`/${locale}/apps/quiz/dailyquiz`}>Daily Quiz</MenuItem>
+          }
+
+          <SubMenu label='Contest' icon={<TbTicket size={20} />}        >
+            {hasPermission("quiz_contest:view") && <MenuItem href={`/${locale}/apps/quiz/contest`}>Manage Contest</MenuItem>}
+
+          </SubMenu>
+
+
+
+          <SubMenu label='Fun And Learn' icon={<TbTicket size={20} />}        >
+            {hasPermission("quiz_funAndLearn:view") && <MenuItem href={`/${locale}/apps/quiz/funAndLearn`}>Category</MenuItem>}
+            {hasPermission("quiz_funAndLearn:view") && <MenuItem href={`/${locale}/apps/quiz/funAndLearn/SubCategory`}>Sub Category</MenuItem>}
+            {hasPermission("quiz_funAndLearn:view") && <MenuItem href={`/${locale}/apps/quiz/funAndLearn/managelevel`}>Manage Level</MenuItem>}
+
+          </SubMenu>
+          <SubMenu label='Guess The Word' icon={<TbTicket size={20} />}        >
+            {hasPermission("quiz_guesstheword:view") && <MenuItem href={`/${locale}/apps/quiz/guesetheword`}>Category</MenuItem>}
+            {hasPermission("quiz_guesstheword:view") && <MenuItem href={`/${locale}/apps/quiz/guesetheword/subCategory`}>Sub Category</MenuItem>}
+            {hasPermission("quiz_guesstheword:view") && <MenuItem href={`/${locale}/apps/quiz/guesetheword/managelevel`}>Manage Level</MenuItem>}
+
+          </SubMenu>
+          <SubMenu label='True And False' icon={<TbTicket size={20} />}        >
+            {hasPermission("quiz_trueAndFalse:view") && <MenuItem href={`/${locale}/apps/quiz/trueAndFalse`}>Category</MenuItem>}
+            {hasPermission("quiz_trueAndFalse:view") && <MenuItem href={`/${locale}/apps/quiz/trueAndFalse/subCategory`}>Sub Category</MenuItem>}
+            {hasPermission("quiz_trueAndFalse:view") && <MenuItem href={`/${locale}/apps/quiz/trueAndFalse/managelevel`}>Manage Level</MenuItem>}
+
+          </SubMenu>
+
+
+          <SubMenu label='Leaderboard' icon={<TbTicket size={20} />}        >
+            {hasPermission("quiz_leaderboard:view") && <MenuItem href={`/${locale}/apps/quiz/leaderboard`}>Leaderboard All</MenuItem>}
+            {hasPermission("quiz_leaderboard:view") && <MenuItem href={`/${locale}/apps/quiz/leaderboard/daily`}>Leaderboard Daily</MenuItem>}
+            {hasPermission("quiz_leaderboard:view") && <MenuItem href={`/${locale}/apps/quiz/leaderboard/monthly`}>Leaderboard Monthly</MenuItem>}
+
+          </SubMenu>
+
+          {hasPermission("quiz_coin_plan:view") && <MenuItem href={`/${locale}/apps/quiz/coinplan`}>Coin Plan</MenuItem>}
+          {hasPermission("quiz_notification:view") && <MenuItem href={`/${locale}/apps/quiz/notification`}>Send Notification</MenuItem>}
+          {hasPermission("quiz_user_details:view") && <MenuItem href={`/${locale}/apps/quiz/userdetails`}>User Details</MenuItem>}
+          {hasPermission("quiz_in_app_purchase:view") && <MenuItem href={`/${locale}/apps/quiz/inappurchase`}>Coin Order</MenuItem>}
+          {hasPermission("quiz_activity_tracker:view") && <MenuItem href={`/${locale}/apps/quiz/activitytracker`}>Activity Tracker</MenuItem>}
+
+
+
+
+        </SubMenu>
+
+        {/* event */}
+        <SubMenu label='Event' icon={<TbTicket size={20} />}>
+          {hasPermission("event_dashboard:view") && <MenuItem href={`/${locale}/apps/event/dashboard`}>Dashboard</MenuItem>}
+
+
+          <SubMenu label='Masters' icon={<TbTicket size={20} />}>
+            {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/category`}>Categories</MenuItem>}
+            {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/artist`}>Artist</MenuItem>}
+            {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/language`}>Language</MenuItem>}
+            {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/coupon`}>Coupon</MenuItem>}
+          </SubMenu>
+
+
 
 
         </SubMenu>

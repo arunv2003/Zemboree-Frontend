@@ -11,12 +11,14 @@ import Grid from '@mui/material/Grid2'
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
+import { useAccordion } from '@material-tailwind/react'
+import { useAuth } from '@/contexts/AuthContext'
 
 function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
   const [Search, setsearch] = useState({});
   const [order, setOrder] = useState('asc');
   const [orderBy, setOrderBy] = useState('couponId');
-
+  const { hasPermission } = useAuth();
   // Sorting function
   const handleRequestSort = (property) => {
     const isAsc = orderBy === property && order === 'asc';
@@ -39,13 +41,28 @@ function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
 
   const onsearch = async (e) => {
     setsearch({ [e.target.name]: e.target.value });
-    console.log(Search)
+    // console.log(Search)
   }
 
   const Searchfun = async () => {
-    const getsearch = await CouponRoute.getSearchCoupon(Search);
-    setcoupondata(getsearch.data)
-  }
+    const searchValue = Search?.search?.trim();
+
+    try {
+      let res;
+
+      if (searchValue) {
+        // Search mode
+        res = await CouponRoute.getsearch(Search);
+      } else {
+        // Reset to full list when input is cleared
+        res = await CouponRoute.getCoupon();
+      }
+
+      setcoupondata(res.data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   useEffect(() => {
     Searchfun()
@@ -223,22 +240,41 @@ function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
                     </Link>}
                   </TableCell>
                   <TableCell className='px-4 py-2 flex items-center gap-3'>
-                    <Link href={`/apps/utsav/managecoupon/showcoupon/${item._id}`} passHref>
+                    {hasPermission("utsav_manage_utsav:view") && <Link href={`/apps/utsav/managecoupon/showcoupon/${item._id}`} passHref>
                       <Eye className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' />
-                    </Link>
-                    {(!item.status === "ACTIVE" || item.status === "PENDING") ? <Link href={`/apps/utsav/managecoupon/edit/${item._id}`} passHref>
+                    </Link>}
+
+                    {hasPermission("utsav_manage_utsav:edit") && (
+                      (item.status !== "ACTIVE" || item.status === "PENDING" || item.status === "EXPIRED") ? (
+                        <Link href={`/apps/utsav/managecoupon/edit/${item._id}`} passHref>
+                          <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' />
+                        </Link>
+                      ) : (
+                        <span className='cursor-not-allowed'>
+                          <Pencil className='text-gray-600 size-5' />
+                        </span>
+                      )
+                    )}
+
+                    {/* {(!item.status === "ACTIVE" || item.status === "PENDING") ? <Link href={`/apps/utsav/managecoupon/edit/${item._id}`} passHref>
                       <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' />
                     </Link> : <Link passHref disabled>
                       <Pencil className='text-gray-600 size-5 cursor-pointer hover:scale-110 transition' />
-                    </Link>}
-                    {(!item.status === "ACTIVE" || item.status === "PENDING") ? <Trash2
-                      className='text-red-500 size-5 cursor-pointer mb-2 hover:scale-110 transition'
-                      onClick={() => {
-                        deleteid(item._id)
-                      }}
-                    /> : <Link passHref disabled>
-                      <Trash2 className='text-gray-600 size-5 cursor-pointer hover:scale-110 transition' />
-                    </Link>}
+                    </Link>} */}
+
+                    {hasPermission("utsav_manage_utsav:delete") && (
+                      (item.status !== "ACTIVE" || item.status === "PENDING" || item.status === "EXPIRED") ? (
+                        <Trash2
+                          className='text-red-500 size-5 cursor-pointer mb-2 hover:scale-110 transition'
+                          onClick={() => deleteid(item._id)}
+                        />
+                      ) : (
+                        <span className='cursor-not-allowed'>
+                          <Trash2 className='text-gray-600 size-5 hover:scale-110 transition' />
+                        </span>
+                      )
+                    )}
+
                   </TableCell>
                 </TableRow>
               ))}
