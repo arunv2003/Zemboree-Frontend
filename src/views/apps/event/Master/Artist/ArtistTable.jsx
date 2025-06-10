@@ -12,19 +12,6 @@ import Image from "@/services/imageService"
 import dynamic from 'next/dynamic'
 import ArtistService from '@/services/event/masters/artistService'
 
-// Dynamically import drag and drop components to avoid SSR
-const DragDropContext = dynamic(
-    () => import('@hello-pangea/dnd').then(mod => mod.DragDropContext),
-    { ssr: false }
-)
-const Droppable = dynamic(
-    () => import('@hello-pangea/dnd').then(mod => mod.Droppable),
-    { ssr: false }
-)
-const Draggable = dynamic(
-    () => import('@hello-pangea/dnd').then(mod => mod.Draggable),
-    { ssr: false }
-)
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
