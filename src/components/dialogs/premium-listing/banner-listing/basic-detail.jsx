@@ -7,10 +7,10 @@ import Grid from '@mui/material/Grid2'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
-// import IconButton from '@mui/material/IconButton'
 import CloseIcon from '@mui/icons-material/Close'
 import MenuItem from '@mui/material/MenuItem'
-import { Divider, Paper, Box, IconButton } from '@mui/material'
+import { Divider, Paper, Box, IconButton, debounce } from '@mui/material'
+import SearchVendar from '@/services/utsav/banner/HomeBannerServices'
 
 // Third-party Imports
 import { toast } from 'react-toastify'
@@ -22,16 +22,48 @@ import CustomTextField from '@core/components/mui/TextField'
 const BasicDetail = ({ onsuccess, getData }) => {
     const [formData, setFormData] = useState({
         parentId: '',
+        vendorId: '',
         bannerPackage: '',
         perDayPrice: '',
         publishDate: new Date().toISOString().slice(0, 7),
         expireDate: '',
         validity: '',
         publishBy: '',
+        companyName: '',
+        phoneNo: '',
+        email: '',
+        metaCategory: '',
+        businessStatus: ''
     })
     const [showInfo, setShowInfo] = useState(false)
     const [errors, setErrors] = useState({})
     const [image, setImage] = useState(null)
+    const [searchResults, setSearchResults] = useState([])
+    const [showDropdown, setShowDropdown] = useState(false)
+    const searchRef = useRef(null)
+
+    const debouncedSearch = debounce(async (value) => {
+        if (!value || value.length <= 2) {
+            setSearchResults([])
+            setShowDropdown(false)
+            return
+        }
+
+        try {
+            const response = await SearchVendar.getsearch({ search: value })
+            if (response && Array.isArray(response.data)) {
+                setSearchResults(response.data)
+                setShowDropdown(true)
+            } else {
+                setSearchResults([])
+                setShowDropdown(false)
+            }
+        } catch (error) {
+            console.error('Vendor search error:', error)
+            setSearchResults([])
+            setShowDropdown(false)
+        }
+    }, 500)
 
     const validateForm = () => {
         const newErrors = {}
@@ -58,16 +90,16 @@ const BasicDetail = ({ onsuccess, getData }) => {
         // Publish Date validation
         if (!formData.publishDate) {
             newErrors.publishDate = 'Publish date is required'
-        } else if (!isValid(parseISO(formData.publishDate))) {
+        } else if (!isValid(parseISO(formData.publishDate + '-01'))) { // Adding '-01' to make it a valid date
             newErrors.publishDate = 'Invalid publish date'
         }
 
         // Expire Date validation
         if (!formData.expireDate) {
             newErrors.expireDate = 'Expire date is required'
-        } else if (!isValid(parseISO(formData.expireDate))) {
+        } else if (!isValid(parseISO(formData.expireDate + '-01'))) {
             newErrors.expireDate = 'Invalid expire date'
-        } else if (formData.publishDate && parseISO(formData.expireDate) < parseISO(formData.publishDate)) {
+        } else if (formData.publishDate && parseISO(formData.expireDate + '-01') < parseISO(formData.publishDate + '-01')) {
             newErrors.expireDate = 'Expire date must be after publish date'
         }
 
@@ -87,7 +119,6 @@ const BasicDetail = ({ onsuccess, getData }) => {
     const handleSave = () => {
         if (validateForm()) {
             console.log('Form is valid, submitting:', formData)
-            // Here you would typically call your API or submission logic
             toast.success('Form submitted successfully!')
             if (onsuccess) {
                 onsuccess()
@@ -95,16 +126,6 @@ const BasicDetail = ({ onsuccess, getData }) => {
         } else {
             toast.error('Please fix the errors in the form')
         }
-    }
-
-    const handleSubmit = async () => {
-        if (!formData.parentId.trim()) {
-            setErrors({ ...errors, parentId: 'Parent ID or Mobile Number is required' })
-            return
-        }
-
-        setShowInfo(true)
-        console.log('Form Data:', formData)
     }
 
     const handleChange = (field, value) => {
@@ -115,12 +136,13 @@ const BasicDetail = ({ onsuccess, getData }) => {
             setErrors(prev => ({ ...prev, [field]: '' }))
         }
     }
+
     useEffect(() => {
         const { expireDate } = formData
 
         if (expireDate) {
             const start = new Date() // current date
-            const end = parseISO(expireDate)
+            const end = parseISO(expireDate + '-01') // Adding '-01' to make it a valid date
 
             if (isValid(end) && end >= start) {
                 const duration = intervalToDuration({ start, end })
@@ -142,63 +164,118 @@ const BasicDetail = ({ onsuccess, getData }) => {
         }
     }, [formData.expireDate])
 
+    const handleVendorSelect = (item) => {
+        console.log(item, "item")
+        setFormData(prev => ({
+            ...prev,
+            parentId: item.parentId,
+            vendorId: item.vendorId,
+            companyName: item?.companyInfo?.companyName || '',
+            phoneNo: item?.contactInfo?.phoneNo || '',
+            email: item?.contactInfo?.email || '',
+            metaCategory: item?.companyInfo?.businessCategory?.name || '',
+            businessStatus: item?.companyInfo?.businessCategory?.status || ''
+        }))
+        setShowDropdown(false)
+        setSearchResults([])
+        setShowInfo(true)
+    }
+
     return (
         <Card className='shadow-none'>
             <CardContent>
                 <Grid container spacing={6}>
-                    <Grid size={{ xs: 12, md: 9 }}>
+                    <Grid size={{ xs: 12, md: 12 }}>
                         <CustomTextField
                             fullWidth
                             label="Enter Parent ID or Mobile Number"
                             value={formData.parentId}
-                            onChange={e => handleChange('parentId', e.target.value)}
+                            onChange={(e) => {
+                                const value = e.target.value
+                                handleChange('parentId', value)
+                                debouncedSearch(value)
+                            }}
                             error={!!errors.parentId}
                             helperText={errors.parentId}
+                            inputRef={searchRef}
                         />
                     </Grid>
-
-                    <Grid size={{ xs: 12, md: 3 }} className='mt-4'>
-                        <Button className='w-full' variant='contained' color='primary' onClick={handleSubmit}>
-                            Ok
-                        </Button>
-                    </Grid>
+                    {showDropdown && searchResults.length > 0 && (
+                        <Paper
+                            style={{
+                                position: 'absolute',
+                                zIndex: 999,
+                                width: searchRef.current ? searchRef.current.offsetWidth : '100%',
+                                maxHeight: 200,
+                                overflowY: 'auto',
+                                marginTop: '40px'
+                            }}
+                            elevation={3}
+                        >
+                            {searchResults.map((item, index) => (
+                                <Box
+                                    key={index}
+                                    p={1.5}
+                                    sx={{
+                                        cursor: 'pointer',
+                                        '&:hover': { backgroundColor: '#f0f0f0' },
+                                        display: 'flex',
+                                        justifyContent: 'space-between',
+                                        gap: 2, // MUI spacing (8px * 2 = 16px) - better than fixed 12px
+                                        alignItems: 'center' // Vertically center items
+                                    }}
+                                    onClick={() => handleVendorSelect(item)}
+                                >
+                                    <Typography variant="body2" sx={{ width: '30%', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                        {item.vendorId}
+                                    </Typography>
+                                    <Typography variant="body2" sx={{ width: '30%', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                        {item?.contactInfo?.phoneNo ? `(${item.contactInfo.phoneNo})` : ''}
+                                    </Typography>
+                                    <Typography variant="body2" sx={{ width: '40%', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                        {item?.companyInfo?.companyName || 'N/A'}
+                                    </Typography>
+                                </Box>
+                            ))}
+                        </Paper>
+                    )}
 
                     {showInfo && (
-                        <Card className='w-full p-10'>
+                        <Card className='w-full p-10 '>
                             <Grid size={{ xs: 12, md: 12 }}>
                                 <Divider className='my-6' />
                                 <Typography variant='h6' className='mb-4'>Display Info</Typography>
                             </Grid>
 
                             <Grid container spacing={2}>
-                                <Grid size={{ xs: 12, md: 12 }} className='flex justify-between'>
-                                    <Typography variant="subtitle2">Name</Typography>
-                                    <Typography variant="body1">{'sjadhd'}</Typography>
+                                <Grid size={{ xs: 12, md: 6 }} className='flex  gap-5 justify-between'>
+                                    <Typography variant="subtitle2">Vendor ID</Typography>
+                                    <Typography variant="body1">{formData.vendorId}</Typography>
                                 </Grid>
 
-                                <Grid size={{ xs: 12, md: 12 }} className='flex justify-between'>
+                                <Grid size={{ xs: 12, md: 6 }} className='flex gap-5 justify-between'>
                                     <Typography variant="subtitle2">Mobile</Typography>
-                                    <Typography variant="body1">{'777'}</Typography>
+                                    <Typography variant="body1">{formData.phoneNo}</Typography>
                                 </Grid>
 
-                                <Grid size={{ xs: 12, md: 12 }} className='flex justify-between'>
+                                <Grid size={{ xs: 12, md: 6 }} className='flex gap-5 justify-between'>
                                     <Typography variant="subtitle2">Business Name</Typography>
-                                    <Typography variant="body1">{'hdhhhd'}</Typography>
+                                    <Typography variant="body1">{formData.companyName}</Typography>
                                 </Grid>
 
-                                <Grid size={{ xs: 12, md: 12 }} className='flex justify-between'>
+                                <Grid size={{ xs: 12, md: 6 }} className='flex  gap-5 justify-between'>
                                     <Typography variant="subtitle2">Email ID</Typography>
-                                    <Typography variant="body1">{'dnd'}</Typography>
+                                    <Typography variant="body1">{formData.email}</Typography>
                                 </Grid>
 
-                                <Grid size={{ xs: 12, md: 12 }} className='flex justify-between'>
+                                <Grid size={{ xs: 12, md: 6 }} className='flex gap-5 justify-between'>
                                     <Typography variant="subtitle2">Meta Category</Typography>
-                                    <Typography variant="body1">{'djdjd'}</Typography>
+                                    <Typography variant="body1">{formData.metaCategory}</Typography>
                                 </Grid>
 
-                                <Grid size={{ xs: 12, md: 12 }} className='flex justify-between'>
+                                <Grid size={{ xs: 12, md: 6 }} className='flex gap-5 justify-between'>
                                     <Typography variant="subtitle2">Business Status</Typography>
-                                    <Typography variant="body1">{'djjdjd'}</Typography>
+                                    <Typography variant="body1">{formData.businessStatus}</Typography>
                                 </Grid>
                             </Grid>
                         </Card>
@@ -245,7 +322,6 @@ const BasicDetail = ({ onsuccess, getData }) => {
                             error={!!errors.publishDate}
                             helperText={errors.publishDate}
                         />
-
                     </Grid>
 
                     <Grid size={{ xs: 12, md: 6 }}>
@@ -269,7 +345,6 @@ const BasicDetail = ({ onsuccess, getData }) => {
                             disabled
                         />
                     </Grid>
-
 
                     <Grid size={{ xs: 12, md: 6 }}>
                         <Box className="flex items-center gap-4">
@@ -315,7 +390,6 @@ const BasicDetail = ({ onsuccess, getData }) => {
                                     >
                                         <CloseIcon fontSize="small" />
                                     </IconButton>
-
                                 </Box>
                             )}
                         </Box>

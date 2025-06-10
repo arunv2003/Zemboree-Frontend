@@ -6,12 +6,13 @@ const token = sessionStorage.getItem('user_token');
 
 const PackageService = {
     addPackage: async (data) => {
+       
         try {
             const headers = {
                 Authorization: `Bearer ${token}`,
             };
 
-            const response = await axios.post(`${BASE_URL}/admin/package`, data, { headers })
+            const response = await axios.post(`${BASE_URL}/admin/package/`, data, { headers })
             return response.data
         } catch (error) {
             console.error('Error adding post:', error);
