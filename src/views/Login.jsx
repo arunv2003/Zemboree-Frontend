@@ -131,6 +131,7 @@ const Login = ({ mode }) => {
       console.log(res, 'response response')
    
       sessionStorage.setItem('user_token', res.data.accessToken)
+      localStorage.setItem('user_token', res.data.accessToken)
       toast.success(res?.message || 'Login successful')
 
       setTimeout(() => {

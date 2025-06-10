@@ -40,6 +40,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import PermissionDialog from '@components/dialogs/permission-dialog'
+import { useAuth } from '@/contexts/AuthContext'
 
 // Vars
 const colors = {
@@ -87,7 +88,7 @@ const columnHelper = createColumnHelper()
 
 const Permissions = ( ) => {
 
-
+const {hasPermission} = useAuth();
 
   // States
   const [open, setOpen] = useState(false)

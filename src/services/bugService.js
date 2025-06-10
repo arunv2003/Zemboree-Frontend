@@ -12,7 +12,7 @@ const BugService = {
     
     getAllBugs: async () => {
         try {
-            const response = await axios.get(`${BASE_URL}/bugs`)
+            const response = await axios.get(`${BASE_URL}`)
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)
@@ -21,7 +21,7 @@ const BugService = {
     },
     addBug: async (values) => {
         try {
-            const response = await axios.post(`${BASE_URL}/bug`, values)
+            const response = await axios.post(`${BASE_URL}`, values)
              toast.success(response.data.message)
             return response.data
         } catch (error) {
@@ -31,7 +31,7 @@ const BugService = {
     },
     updateBug: async (id, values) => {
         try {
-            const response = await axios.put(`${BASE_URL}/bug/${id}`, values)
+            const response = await axios.put(`${BASE_URL}/${id}`, values)
              toast.success(response.data.message)
             return response.data
         } catch (error) {
@@ -41,7 +41,7 @@ const BugService = {
     },
     deleteBug: async (id) => {
         try {
-            const response = await axios.delete(`${BASE_URL}/bug/${id}`)
+            const response = await axios.delete(`${BASE_URL}/${id}`)
              toast.success(response.data.message)
             return response.data
         } catch (error) {

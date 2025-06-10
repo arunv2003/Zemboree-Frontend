@@ -132,6 +132,17 @@ const HinduismFestival = ({ handleAddEmployee }) => {
     }
   }
 
+  const handleDelete = async (id) => {
+    try {
+      setLoading(true)
+      await HinduFestivalService.delete(id)
+      fetchData()
+    } catch (error) {
+      console.error('Error deleting festival:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   useEffect(() => {
     fetchData()
@@ -148,7 +159,19 @@ const HinduismFestival = ({ handleAddEmployee }) => {
       }),
       columnHelper.accessor('image', {
         header: 'Image',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.image}</Typography>
+        cell: ({ row }) => (
+          <div className='flex items-center'>
+            {row.original.image ? (
+              <img
+                src={row.original.image}
+                alt={row.original.name}
+                className='w-10 h-10  object-cover'
+              />
+            ) : (
+              <Typography color='text.secondary'>No Image</Typography>
+            )}
+          </div>
+        )
       }),
 
       columnHelper.accessor('createdAt', {
@@ -206,7 +229,7 @@ const HinduismFestival = ({ handleAddEmployee }) => {
               className='text-blue-600  tabler-edit text-xl cursor-pointer'
             ></button>}
             {hasPermission('hinduism_festival:delete') && <button
-
+            onClick={() => handleDelete(row.original._id)}
               className='text-red-500 tabler-trash text-xl cursor-pointer'
             ></button>}
           </div>
