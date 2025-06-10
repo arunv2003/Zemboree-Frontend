@@ -37,6 +37,7 @@ import { Grid } from '@mui/system'
 import EmployeeService from '../../../../services/employee/EmployeeService'
 import EmployeeDataModal from '@/components/dialogs/employee-data'
 import { useEmployeeFormContext } from '@/contexts/EmployeeFormContext'
+import { useAuth } from '@/contexts/AuthContext'
 
 // Vars
 const colors = {
@@ -78,14 +79,16 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 // Column Definitions
 const columnHelper = createColumnHelper()
 
-const AllEmployee = ({handleAddEmployee}) => {
+const AllEmployee = ({ handleAddEmployee }) => {
   // States
   const [loading, setLoading] = useState(true)
   const [open, setOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
   const [editValue, setEditValue] = useState({})
   const [data, setData] = useState(null)
-  const {handleLoadData , deleteEmployee, resetForm} = useEmployeeFormContext()
+  const { handleLoadData, deleteEmployee, resetForm } = useEmployeeFormContext()
+
+  const { hasPermission } = useAuth();
 
 
   const fetchData = async () => {
@@ -104,7 +107,7 @@ const AllEmployee = ({handleAddEmployee}) => {
   useEffect(() => {
     fetchData()
   }, [])
-  
+
 
   const [globalFilter, setGlobalFilter] = useState('')
 
@@ -134,18 +137,18 @@ const AllEmployee = ({handleAddEmployee}) => {
               }}
               className='text-blue-600 tabler-eye text-xl cursor-pointer'
             ></button>
-            <button
+            {hasPermission('employees_all_employees:edit') && <button
               onClick={() => {
                 resetForm()
                 handleLoadData(row.original)
                 handleAddEmployee()
               }}
               className='text-blue-600  tabler-edit text-xl cursor-pointer'
-            ></button>
-            <button
-              onClick={() => {deleteEmployee(row.original._id); fetchData()}}
+            ></button>}
+            {hasPermission('employees_all_employees:delete') && <button
+              onClick={() => { deleteEmployee(row.original._id); fetchData() }}
               className='text-red-500 tabler-trash text-xl cursor-pointer'
-            ></button>
+            ></button>}
           </div>
         ),
         enableSorting: false
@@ -219,9 +222,9 @@ const AllEmployee = ({handleAddEmployee}) => {
                   placeholder='Search Service...'
                   className='max-sm:is-full'
                 />
-                <Button variant='contained' onClick={handleAddEmployee}>
+                {hasPermission('employees_all_employees:add') && <Button variant='contained' onClick={handleAddEmployee}>
                   Add Employee
-                </Button>
+                </Button>}
               </div>
             </CardContent>
             <div className='overflow-x-auto'>
