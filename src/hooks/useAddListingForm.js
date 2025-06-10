@@ -1,5 +1,5 @@
 'use client'
-import React, { createContext, useContext, useEffect, useState } from 'react'
+import React, { createContext, useContext, useEffect, useState, useMemo } from 'react'
 
 import businessNatureService from '@/services/business/businessNature.service'
 import businessStatusService from '@/services/business/businessStatus.service'
@@ -81,7 +81,7 @@ const initialFormData = {
   weekDays: [],
   keywords: [],
   googleLocation: {
-    lattitute: '',
+    latitude: '',
     longitude: ''
   },
   socialLinks: [{ platform: 'email', url: '' }],
@@ -92,7 +92,7 @@ const initialFormData = {
   ],
   logo: '',
   coverImage: '',
-  lattitute: '',
+  latitude: '',
   longitude: '',
   passwordData: {
     currentPassword: '',
@@ -146,7 +146,7 @@ const initImageData = {
 }
 
 const initGoogleMapData = {
-  lattitute: '',
+  latitude: '',
   longitude: ''
 }
 
@@ -602,8 +602,8 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     const newErrors = getInitialErrors(initGoogleMapData)
     let valid = true
 
-    if (!googleMapData.lattitute.trim()) {
-      newErrors.lattitute = 'Lattitute is required'
+    if (!googleMapData.latitude.trim()) {
+      newErrors.latitude = 'latitude  is required'
       valid = false
     }
 
@@ -673,6 +673,9 @@ export const AddListingProvider = ({ onSuccess, children }) => {
       console.error('Cover image upload failed', err)
     }
   }
+
+  console.log(imageData, "imageData imageData imageData");
+
 
   // const handleBusinessImagesChange = e => {
   //   if (e.target.files) {
@@ -761,14 +764,12 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     })
 
     setSocialLinksErrors(newErrors)
-
     return valid
   }
 
   const isValidUrl = url => {
     try {
       new URL(url)
-
       return true
     } catch {
       return false
@@ -807,6 +808,36 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     newErrors.splice(index, 1)
     setSocialLinksErrors(newErrors)
   }
+
+  // Generate preview for logo
+  // const logoPreview = useMemo(() => {
+  //   if (!logo || typeof logo === 'string') return logo;
+  //   return URL.createObjectURL(logo);
+  // }, [logo]);
+
+  // // Generate preview for cover image
+  // const coverImagePreview = useMemo(() => {
+  //   if (!coverImage || typeof coverImage === 'string') return coverImage;
+  //   return URL.createObjectURL(coverImage);
+  // }, [coverImage]);
+
+  // // Generate previews for business images
+  // const businessImagePreviews = useMemo(() => {
+  //   return businessImages.map((file) => {
+  //     if (typeof file === 'string') return file;
+  //     return URL.createObjectURL(file);
+  //   });
+  // }, [businessImages]);
+
+  // Cleanup object URLs on unmount
+  // useEffect(() => {
+  //   return () => {
+  //     businessImagePreviews.forEach((url) => URL.revokeObjectURL(url));
+  //     if (logoPreview && typeof logoPreview !== 'string') URL.revokeObjectURL(logoPreview);
+  //     if (coverImagePreview && typeof coverImagePreview !== 'string') URL.revokeObjectURL(coverImagePreview);
+  //   };
+  // }, [businessImagePreviews, logoPreview, coverImagePreview]);
+
 
   const resetForm = () => {
     setFormData(initialFormData)
@@ -895,10 +926,10 @@ export const AddListingProvider = ({ onSuccess, children }) => {
   const handleGoogleMapChange = field => e => {
     const value = e.target.value
 
-    setGoogleMapData(prev => ({ ...prev, [field]: value }))
+    setGoogleMapData(prev => ({ [field]: value }))
 
     if (googleMapErrors[field]) {
-      setGoogleMapErrors(prev => ({ ...prev, [field]: '' }))
+      setGoogleMapErrors(prev => ({ [field]: '' }))
     }
   }
 

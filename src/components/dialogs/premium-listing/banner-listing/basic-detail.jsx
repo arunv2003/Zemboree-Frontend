@@ -1,0 +1,419 @@
+// React Imports
+import { useEffect, useState, useRef } from 'react'
+
+// MUI Imports
+import Card from '@mui/material/Card'
+import Grid from '@mui/material/Grid2'
+import CardContent from '@mui/material/CardContent'
+import Typography from '@mui/material/Typography'
+import Button from '@mui/material/Button'
+import CloseIcon from '@mui/icons-material/Close'
+import MenuItem from '@mui/material/MenuItem'
+import { Divider, Paper, Box, IconButton, debounce } from '@mui/material'
+import SearchVendar from '@/services/utsav/banner/HomeBannerServices'
+
+// Third-party Imports
+import { toast } from 'react-toastify'
+import { differenceInDays, parseISO, isValid, intervalToDuration } from 'date-fns'
+
+// Component Imports
+import CustomTextField from '@core/components/mui/TextField'
+
+const BasicDetail = ({ onsuccess, getData }) => {
+    const [formData, setFormData] = useState({
+        parentId: '',
+        vendorId: '',
+        bannerPackage: '',
+        perDayPrice: '',
+        publishDate: new Date().toISOString().slice(0, 7),
+        expireDate: '',
+        validity: '',
+        publishBy: '',
+        companyName: '',
+        phoneNo: '',
+        email: '',
+        metaCategory: '',
+        businessStatus: ''
+    })
+    const [showInfo, setShowInfo] = useState(false)
+    const [errors, setErrors] = useState({})
+    const [image, setImage] = useState(null)
+    const [searchResults, setSearchResults] = useState([])
+    const [showDropdown, setShowDropdown] = useState(false)
+    const searchRef = useRef(null)
+
+    const debouncedSearch = debounce(async (value) => {
+        if (!value || value.length <= 2) {
+            setSearchResults([])
+            setShowDropdown(false)
+            return
+        }
+
+        try {
+            const response = await SearchVendar.getsearch({ search: value })
+            if (response && Array.isArray(response.data)) {
+                setSearchResults(response.data)
+                setShowDropdown(true)
+            } else {
+                setSearchResults([])
+                setShowDropdown(false)
+            }
+        } catch (error) {
+            console.error('Vendor search error:', error)
+            setSearchResults([])
+            setShowDropdown(false)
+        }
+    }, 500)
+
+    const validateForm = () => {
+        const newErrors = {}
+
+        // Parent ID validation
+        if (!formData.parentId.trim()) {
+            newErrors.parentId = 'Parent ID or Mobile Number is required'
+        } else if (!/^(\d{10}|[a-zA-Z0-9]+)$/.test(formData.parentId.trim())) {
+            newErrors.parentId = 'Enter a valid mobile number (10 digits) or ID'
+        }
+
+        // Banner Package validation
+        if (!formData.bannerPackage) {
+            newErrors.bannerPackage = 'Banner package is required'
+        }
+
+        // Per Day Price validation
+        if (!formData.perDayPrice) {
+            newErrors.perDayPrice = 'Per day price is required'
+        } else if (isNaN(formData.perDayPrice) || Number(formData.perDayPrice) <= 0) {
+            newErrors.perDayPrice = 'Please enter a valid positive number'
+        }
+
+        // Publish Date validation
+        if (!formData.publishDate) {
+            newErrors.publishDate = 'Publish date is required'
+        } else if (!isValid(parseISO(formData.publishDate + '-01'))) { // Adding '-01' to make it a valid date
+            newErrors.publishDate = 'Invalid publish date'
+        }
+
+        // Expire Date validation
+        if (!formData.expireDate) {
+            newErrors.expireDate = 'Expire date is required'
+        } else if (!isValid(parseISO(formData.expireDate + '-01'))) {
+            newErrors.expireDate = 'Invalid expire date'
+        } else if (formData.publishDate && parseISO(formData.expireDate + '-01') < parseISO(formData.publishDate + '-01')) {
+            newErrors.expireDate = 'Expire date must be after publish date'
+        }
+
+        // Image validation
+        if (!image) {
+            newErrors.image = 'Please upload an image'
+        } else if (!image.type.startsWith('image/')) {
+            newErrors.image = 'Please upload a valid image file'
+        } else if (image.size > 5 * 1024 * 1024) { // 5MB limit
+            newErrors.image = 'Image size should be less than 5MB'
+        }
+
+        setErrors(newErrors)
+        return Object.keys(newErrors).length === 0
+    }
+
+    const handleSave = () => {
+        if (validateForm()) {
+            console.log('Form is valid, submitting:', formData)
+            toast.success('Form submitted successfully!')
+            if (onsuccess) {
+                onsuccess()
+            }
+        } else {
+            toast.error('Please fix the errors in the form')
+        }
+    }
+
+    const handleChange = (field, value) => {
+        setFormData(prev => ({ ...prev, [field]: value }))
+
+        // Clear error when user starts typing
+        if (errors[field]) {
+            setErrors(prev => ({ ...prev, [field]: '' }))
+        }
+    }
+
+    useEffect(() => {
+        const { expireDate } = formData
+
+        if (expireDate) {
+            const start = new Date() // current date
+            const end = parseISO(expireDate + '-01') // Adding '-01' to make it a valid date
+
+            if (isValid(end) && end >= start) {
+                const duration = intervalToDuration({ start, end })
+
+                const { years, months, days, hours, minutes } = duration
+
+                const parts = []
+                if (years) parts.push(`${years} year${years > 1 ? 's' : ''}`)
+                if (months) parts.push(`${months} month${months > 1 ? 's' : ''}`)
+                if (days) parts.push(`${days} day${days > 1 ? 's' : ''}`)
+                if (hours) parts.push(`${hours} hour${hours > 1 ? 's' : ''}`)
+                if (minutes) parts.push(`${minutes} minute${minutes > 1 ? 's' : ''}`)
+
+                const validityText = parts.length ? parts.join(', ') : '0 duration'
+                setFormData(prev => ({ ...prev, validity: validityText }))
+            } else {
+                setFormData(prev => ({ ...prev, validity: 'Invalid expiry date' }))
+            }
+        }
+    }, [formData.expireDate])
+
+    const handleVendorSelect = (item) => {
+        console.log(item, "item")
+        setFormData(prev => ({
+            ...prev,
+            parentId: item.parentId,
+            vendorId: item.vendorId,
+            companyName: item?.companyInfo?.companyName || '',
+            phoneNo: item?.contactInfo?.phoneNo || '',
+            email: item?.contactInfo?.email || '',
+            metaCategory: item?.companyInfo?.businessCategory?.name || '',
+            businessStatus: item?.companyInfo?.businessCategory?.status || ''
+        }))
+        setShowDropdown(false)
+        setSearchResults([])
+        setShowInfo(true)
+    }
+
+    return (
+        <Card className='shadow-none'>
+            <CardContent>
+                <Grid container spacing={6}>
+                    <Grid size={{ xs: 12, md: 12 }}>
+                        <CustomTextField
+                            fullWidth
+                            label="Enter Parent ID or Mobile Number"
+                            value={formData.parentId}
+                            onChange={(e) => {
+                                const value = e.target.value
+                                handleChange('parentId', value)
+                                debouncedSearch(value)
+                            }}
+                            error={!!errors.parentId}
+                            helperText={errors.parentId}
+                            inputRef={searchRef}
+                        />
+                    </Grid>
+                    {showDropdown && searchResults.length > 0 && (
+                        <Paper
+                            style={{
+                                position: 'absolute',
+                                zIndex: 999,
+                                width: searchRef.current ? searchRef.current.offsetWidth : '100%',
+                                maxHeight: 200,
+                                overflowY: 'auto',
+                                marginTop: '40px'
+                            }}
+                            elevation={3}
+                        >
+                            {searchResults.map((item, index) => (
+                                <Box
+                                    key={index}
+                                    p={1.5}
+                                    sx={{
+                                        cursor: 'pointer',
+                                        '&:hover': { backgroundColor: '#f0f0f0' },
+                                        display: 'flex',
+                                        justifyContent: 'space-between',
+                                        gap: 2, // MUI spacing (8px * 2 = 16px) - better than fixed 12px
+                                        alignItems: 'center' // Vertically center items
+                                    }}
+                                    onClick={() => handleVendorSelect(item)}
+                                >
+                                    <Typography variant="body2" sx={{ width: '30%', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                        {item.vendorId}
+                                    </Typography>
+                                    <Typography variant="body2" sx={{ width: '30%', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                        {item?.contactInfo?.phoneNo ? `(${item.contactInfo.phoneNo})` : ''}
+                                    </Typography>
+                                    <Typography variant="body2" sx={{ width: '40%', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                        {item?.companyInfo?.companyName || 'N/A'}
+                                    </Typography>
+                                </Box>
+                            ))}
+                        </Paper>
+                    )}
+
+                    {showInfo && (
+                        <Card className='w-full p-10 '>
+                            <Grid size={{ xs: 12, md: 12 }}>
+                                <Divider className='my-6' />
+                                <Typography variant='h6' className='mb-4'>Display Info</Typography>
+                            </Grid>
+
+                            <Grid container spacing={2}>
+                                <Grid size={{ xs: 12, md: 6 }} className='flex  gap-5 justify-between'>
+                                    <Typography variant="subtitle2">Vendor ID</Typography>
+                                    <Typography variant="body1">{formData.vendorId}</Typography>
+                                </Grid>
+
+                                <Grid size={{ xs: 12, md: 6 }} className='flex gap-5 justify-between'>
+                                    <Typography variant="subtitle2">Mobile</Typography>
+                                    <Typography variant="body1">{formData.phoneNo}</Typography>
+                                </Grid>
+
+                                <Grid size={{ xs: 12, md: 6 }} className='flex gap-5 justify-between'>
+                                    <Typography variant="subtitle2">Business Name</Typography>
+                                    <Typography variant="body1">{formData.companyName}</Typography>
+                                </Grid>
+
+                                <Grid size={{ xs: 12, md: 6 }} className='flex  gap-5 justify-between'>
+                                    <Typography variant="subtitle2">Email ID</Typography>
+                                    <Typography variant="body1">{formData.email}</Typography>
+                                </Grid>
+
+                                <Grid size={{ xs: 12, md: 6 }} className='flex gap-5 justify-between'>
+                                    <Typography variant="subtitle2">Meta Category</Typography>
+                                    <Typography variant="body1">{formData.metaCategory}</Typography>
+                                </Grid>
+
+                                <Grid size={{ xs: 12, md: 6 }} className='flex gap-5 justify-between'>
+                                    <Typography variant="subtitle2">Business Status</Typography>
+                                    <Typography variant="body1">{formData.businessStatus}</Typography>
+                                </Grid>
+                            </Grid>
+                        </Card>
+                    )}
+
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <CustomTextField
+                            select
+                            fullWidth
+                            label="Banner Package"
+                            value={formData.bannerPackage}
+                            onChange={(e) => handleChange('bannerPackage', e.target.value)}
+                            error={!!errors.bannerPackage}
+                            helperText={errors.bannerPackage}
+                        >
+                            <MenuItem value="">Select Package</MenuItem>
+                            <MenuItem value="premium">Premium</MenuItem>
+                            <MenuItem value="standard">Standard</MenuItem>
+                            <MenuItem value="basic">Basic</MenuItem>
+                        </CustomTextField>
+                    </Grid>
+
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <CustomTextField
+                            fullWidth
+                            label="Per Day Price"
+                            value={formData.perDayPrice}
+                            onChange={e => handleChange('perDayPrice', e.target.value)}
+                            error={!!errors.perDayPrice}
+                            helperText={errors.perDayPrice}
+                            type="number"
+                            inputProps={{ min: 0 }}
+                        />
+                    </Grid>
+
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <CustomTextField
+                            fullWidth
+                            type="month"
+                            label="Publish Date"
+                            InputLabelProps={{ shrink: true }}
+                            value={formData.publishDate}
+                            onChange={e => handleChange('publishDate', e.target.value)}
+                            error={!!errors.publishDate}
+                            helperText={errors.publishDate}
+                        />
+                    </Grid>
+
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <CustomTextField
+                            fullWidth
+                            type='month'
+                            label='Expire Date'
+                            InputLabelProps={{ shrink: true }}
+                            value={formData.expireDate}
+                            onChange={e => handleChange('expireDate', e.target.value)}
+                            error={!!errors.expireDate}
+                            helperText={errors.expireDate}
+                        />
+                    </Grid>
+
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <CustomTextField
+                            fullWidth
+                            label="Validity"
+                            value={formData.validity}
+                            disabled
+                        />
+                    </Grid>
+
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <Box className="flex items-center gap-4">
+                            <Button
+                                variant="outlined"
+                                component="label"
+                                className={`${!image ? 'mt-4' : ''}`}
+                            >
+                                Choose File
+                                <input
+                                    type="file"
+                                    hidden
+                                    accept="image/*"
+                                    onChange={(e) => {
+                                        const file = e.target.files[0]
+                                        if (file) {
+                                            setImage(file)
+                                            if (errors.image) {
+                                                setErrors(prev => ({ ...prev, image: '' }))
+                                            }
+                                        }
+                                    }}
+                                />
+                            </Button>
+
+                            {image && (
+                                <Box className="relative">
+                                    <Box
+                                        className="rounded-md overflow-hidden border"
+                                        sx={{ width: 80, height: 80 }}
+                                    >
+                                        <img
+                                            src={URL.createObjectURL(image)}
+                                            alt="Preview"
+                                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                        />
+                                    </Box>
+                                    <IconButton
+                                        size="small"
+                                        onClick={() => setImage(null)}
+                                        disableRipple
+                                        className="absolute top-5 right-5 bg-white"
+                                    >
+                                        <CloseIcon fontSize="small" />
+                                    </IconButton>
+                                </Box>
+                            )}
+                        </Box>
+
+                        {errors.image && (
+                            <Typography color="error" variant="caption" className="mt-1">
+                                {errors.image}
+                            </Typography>
+                        )}
+                    </Grid>
+
+                    <Box className='w-full'>
+                        <Button
+                            variant="contained"
+                            color="primary"
+                            onClick={handleSave}
+                        >
+                            Save
+                        </Button>
+                    </Box>
+                </Grid>
+            </CardContent>
+        </Card>
+    )
+}
+
+export default BasicDetail

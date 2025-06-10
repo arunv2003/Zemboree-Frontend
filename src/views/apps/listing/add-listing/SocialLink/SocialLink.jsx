@@ -31,39 +31,31 @@ export default function SocialLinksForm({ nextHandle }) {
     if (!isValid) return;
 
     try {
-      const formData = new FormData();
+      const payload = {
+        companyFormData: allData.companyFormData,
+        contactFormData: allData.contactFormData,
+        locationFormData: allData.locationFormData,
+        url: allData.url,
+        displayHours: allData.displayHours,
+        businessHours: allData.businessHours,
+        paymentOptions: allData.paymentOptions,
+        bankerName: allData.bankerName,
+        keywordsFormData: allData.keywordsFormData,
+        googleMapData: allData.googleMapData,
+        socialLinksData: allData.socialLinksData,
+        logo: allData.logo,
+        coverImage: allData.coverImage,
+        businessImages: allData.businessImages
+      };
 
-      // Append all text fields as strings
-      formData.append("companyFormData", JSON.stringify(allData.companyFormData));
-      formData.append("contactFormData", JSON.stringify(allData.contactFormData));
-      formData.append("locationFormData", JSON.stringify(allData.locationFormData));
-      // formData.append("urlFormData", JSON.stringify(allData.urlFormData));
-      formData.append("url", allData.url || "wewewe.com");
-      formData.append("displayHours", JSON.stringify(allData.displayHours));
-      formData.append("businessHours", JSON.stringify(allData.businessHours));
-      formData.append("paymentOptions", JSON.stringify(allData.paymentOptions));
-      formData.append("bankerName", allData.bankerName);
-      formData.append("keywordsFormData", JSON.stringify(allData.keywordsFormData));
-      formData.append("googleMapData", JSON.stringify(allData.googleMapData));
-      formData.append("socialLinksData", JSON.stringify(allData.socialLinksData));
-      formData.append("password", JSON.stringify(allData.passwordData));
+      console.log(payload, "payload payload");
 
-      // Append files
-      if (allData.logo) formData.append("logo", allData.logo);
-      if (allData.coverImage) formData.append("coverImage", allData.coverImage);
 
-      if (allData.businessImages && allData.businessImages.length > 0) {
-        allData.businessImages.forEach((img) => {
-          formData.append("businessImages", img); // Note: field name must match multer's array()
-        });
-      }
-
-      const res = await manageBusinessService.addBusiness(formData);
+      const res = await manageBusinessService.addBusiness(payload);
       console.log(res, "res res");
 
       if (res.statusCode === 201) {
         toast.success(res.message);
-        formData.onSuccess
       } else {
         toast.error("Something Went Wrong");
       }
@@ -73,6 +65,7 @@ export default function SocialLinksForm({ nextHandle }) {
       toast.error(errorMessage);
     }
   };
+
 
 
   return (
