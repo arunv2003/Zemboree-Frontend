@@ -24,7 +24,7 @@ const RolesApp = async () => {
   // Vars
   const data = await getUserData()
 
-  return <ProtectedRoute permission={"role:view"} ><Roles userData={data} /></ProtectedRoute>
+  return <Roles userData={data} />
 }
 
 export default RolesApp
