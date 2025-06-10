@@ -186,16 +186,16 @@ const BlogList = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <Button
+            {hasPermission("blog_all_blogs:edit") && <Button
               size='small'
               onClick={row.original.status !== 'ACTIVE' ? () => handleEdit(row.original._id) : undefined}
               disabled={row.original.status === 'ACTIVE'}
             >
               <i className='tabler-edit' />
-            </Button>
-            <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
+            </Button>}
+            {hasPermission("blog_all_blogs:delete") && <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
               <i className='tabler-trash' />
-            </Button>
+            </Button>}
           </div>
         ),
 

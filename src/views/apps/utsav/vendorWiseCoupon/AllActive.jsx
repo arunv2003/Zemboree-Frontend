@@ -16,8 +16,10 @@ import { Eye, Pencil, Trash2 } from 'lucide-react';
 import Link from '@/components/Link';
 import CouponRoute from '@/services/utsav/managecoupon/manage';
 import { toast } from 'react-toastify';
+import { useAuth } from '@/contexts/AuthContext';
 
 function AllActive({ statusStyles }) {
+    const { hasPermission } = useAuth();
     const [coupondata, setcoupondata] = useState([]);
     const [order, setOrder] = useState('asc');
     const [orderBy, setOrderBy] = useState('couponId');
@@ -124,16 +126,23 @@ function AllActive({ statusStyles }) {
                                     />
                                 </TableCell>
                                 <TableCell className='p-2 flex items-center gap-2'>
-                                    <Link href={`/apps/utsav/managecoupon/showcoupon/${item._id}`} passHref>
-                                        <Eye className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' />
-                                    </Link>
-                                    <Link href={`/apps/utsav/approval/edit/${item._id}`} passHref>
-                                        <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' />
-                                    </Link>
-                                    <Trash2
-                                        className='text-red-500 size-5 cursor-pointer hover:scale-110 transition'
-                                        onClick={() => deleteid(item._id)}
-                                    />
+                                    {hasPermission('utsav_approval:view') && (
+                                        <Link href={`/apps/utsav/managecoupon/showcoupon/${item._id}`} passHref>
+                                            <Eye className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' />
+                                        </Link>)
+                                    }
+                                    {hasPermission('utsav_approval:edit') && (
+                                        <Link href={`/apps/utsav/approval/edit/${item._id}`} passHref>
+                                            <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' />
+                                        </Link>)
+                                    }
+
+                                    {hasPermission('utsav_approval:delete') && (
+                                        <Trash2
+                                            className='text-red-500 size-5 cursor-pointer hover:scale-110 transition'
+                                            onClick={() => deleteid(item._id)}
+                                        />)
+                                    }
                                 </TableCell>
                             </TableRow>
                         ))}

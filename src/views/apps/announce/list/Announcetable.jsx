@@ -3,12 +3,14 @@ import { MenuItem, Chip, Table, TableBody, TableCell, TableContainer, TableHead,
 import PaginationRounded from './pagination';
 import tableStyles from '@core/styles/table.module.css'
 import { Eye, Pencil, Trash2 } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
 
 const AnnouncementTable = ({ currentItems, GetData, itemsPerPage, setItemsPerPage, currentPage, setCurrentPage, handleShowOpen, handleEditOpen, editid, deleteAnnounce, statusStyles }) => {
   const [sortedData, setSortedData] = useState([]);
   const [sortOrder, setSortOrder] = useState('desc'); // Default sort order is descending
   const [sortBy, setSortBy] = useState('createdAt'); // Default sort by 'createdAt'
 
+  const { hasPermission } = useAuth();
   // console.log(GetData, "hey")
   const formatDate = (dateString) => {
     const date = new Date(dateString);
@@ -113,9 +115,17 @@ const AnnouncementTable = ({ currentItems, GetData, itemsPerPage, setItemsPerPag
                   <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
                 </TableCell>
                 <TableCell className='px-4 py-2 flex items-center gap-3'>
-                  <Eye className='text-gray-600 cursor-pointer hover:scale-110 transition' onClick={() => handleShowOpen(item._id)} />
-                  <Pencil className='text-blue-500 cursor-pointer hover:scale-110 transition' onClick={() => { editid(item._id); handleEditOpen(); }} />
-                  <Trash2 className='text-red-500 cursor-pointer hover:scale-110 transition' onClick={() => deleteAnnounce(item._id)} />
+                  {hasPermission('announce:view') &&
+                    <Eye className='text-gray-600 cursor-pointer hover:scale-110 transition' onClick={() => handleShowOpen(item._id)} />
+                  }
+                  {hasPermission('announce:edit') &&
+                    <Pencil className='text-blue-500 cursor-pointer hover:scale-110 transition' onClick={() => { editid(item._id); handleEditOpen(); }} />
+                  }
+                  {/* <Pencil className='text-blue-500 cursor-pointer hover:scale-110 transition' onClick={() => { editid(item._id); handleEditOpen(); }} /> */}
+
+                  {hasPermission('announce:delete') &&
+                    <Trash2 className='text-red-500 cursor-pointer hover:scale-110 transition' onClick={() => deleteAnnounce(item._id)} />
+                  }
                 </TableCell>
               </TableRow>
             ))}

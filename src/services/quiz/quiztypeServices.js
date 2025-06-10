@@ -93,20 +93,7 @@ const quizRoute = {
         }
     },
 
-    getsearch: async (Searchdata) => {
-        const token = sessionStorage.getItem("user_token");
-        try {
-            const headers = {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json',
-            };
-            const response = await axios.post(`${BASE_URL}/announce/Search`, Searchdata, { headers });
-            return response.data;
-        } catch (error) {
-            console.error(error);
-        }
 
-    }
 
 
 

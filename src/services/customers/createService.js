@@ -41,17 +41,18 @@ const userRegister = {
       throw error;
     }
   },
-  getuserByNumber:async (phone) => {
+  getSerchUser: async (data) => {
     const token = sessionStorage.getItem("user_token");
     try {
       const headers = {
         Authorization: `Bearer ${token}`,
-        "Content-Type": "multipart/form-data",
+        // "Content-Type": "multipart/form-data",
       };
-      const response = await axios.get(`${BASE_URL}/create-new-user/get-user-number`,phone, { headers })
+      const response = await axios.get(`${BASE_URL}/create-new-user/search?data=${data}`, { headers })
       return response.data
     } catch (error) {
       console.error("API Error:", error.response?.data || error.message);
+      toast.error(error.response?.data.message);
       throw error
     }
 

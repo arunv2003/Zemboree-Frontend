@@ -14,7 +14,7 @@ function Main() {
 
     const GetCategoryFun = async () => {
         const res = await QuizCategoryRoute.Get();
-        setGetCategory(res.data);
+        setGetCategory(res.data || []);
     }
 
     useEffect(() => { GetCategoryFun() }, []);

@@ -16,6 +16,7 @@ import tableStyles from '@core/styles/table.module.css'
 import PaginationRounded from '../master/pagination'
 import Link from '@/components/Link'
 import { Pencil } from 'lucide-react'
+import { useAuth } from '@/contexts/AuthContext'
 
 const statusStyles = {
     ACTIVE: 'success',
@@ -104,7 +105,7 @@ function Allcoupon() {
 
 
 
-
+    const { hasPermission } = useAuth();
 
 
 
@@ -145,6 +146,8 @@ function Allcoupon() {
 
     return (
         <>
+
+            {/* vendor wise all coupons table */}
             <div>
                 <h2 className='text-center'>Vendor Wise All Coupons</h2>
             </div>
@@ -238,14 +241,18 @@ function Allcoupon() {
                                                 <Chip label={item.status} color={statusStyles[item?.status]} variant='tonal' />
                                             </TableCell>
                                             <TableCell className='p-2'>
+
                                                 <Link href={`/apps/utsav/managecoupon/redeemhistory/${item._id}`} passHref>
                                                     <Button size='small' variant='tonal'>Redeem</Button>
                                                 </Link>
+
                                             </TableCell>
                                             <TableCell className='p-2'>
-                                                <Link href={`/apps/utsav/managecoupon/couponhistory/${item._id}`} passHref>
-                                                    <Button variant='contained' size='small'>History</Button>
-                                                </Link>
+                                                {hasPermission('utsav_vendor_wise_utsav:view') &&
+                                                    <Link href={`/apps/utsav/managecoupon/couponhistory/${item._id}`} passHref>
+                                                        <Button variant='contained' size='small'>History</Button>
+                                                    </Link>
+                                                }
                                             </TableCell>
                                         </TableRow>
                                     ))}
@@ -443,9 +450,11 @@ function Allcoupon() {
                                                 <div className='font-medium'>{item?.usedCoupon}</div>
                                             </TableCell>
                                             <TableCell className='p-2'>
-                                                <Link href={`/apps/utsav/managecoupon/couponhistory/${item._id}`} passHref>
-                                                    <Button variant='contained' size='small'>History</Button>
-                                                </Link>
+                                                {hasPermission('utsav_vendor_wise_utsav:view') &&
+                                                    <Link href={`/apps/utsav/managecoupon/couponhistory/${item._id}`} passHref>
+                                                        <Button variant='contained' size='small'>History</Button>
+                                                    </Link>
+                                                }
                                             </TableCell>
                                             <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
                                                 <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />

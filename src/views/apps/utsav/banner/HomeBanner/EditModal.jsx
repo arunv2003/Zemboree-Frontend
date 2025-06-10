@@ -22,6 +22,7 @@ import BannerRoute from '@/services/utsav/banner/bannerServices'
 import { toast } from 'react-toastify'
 import manageBusinessService from '@/services/business/manageBusiness.service'
 import HomeBannerRoute from '@/services/utsav/banner/HomeBannerServices'
+import { useAuth } from '@/contexts/AuthContext'
 
 function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getdata }) {
     const [EditData, setEditData] = useState({
@@ -54,7 +55,7 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
     const [SearchData, setSearchData] = useState([]);
     const [searchValue, setSearchValue] = useState('');
     const [selectedBusiness, setSelectedBusiness] = useState(null);
-
+    const {hasPermission} = useAuth();
     // Simplified validation function
     const validateFields = (data) => {
         let errors = {};
@@ -216,7 +217,7 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
         }
     };
 
-const filter = createFilterOptions();
+    const filter = createFilterOptions();
 
     // Reset form when dialog closes
     const handleClose = () => {
@@ -466,9 +467,12 @@ const filter = createFilterOptions();
                 <Button onClick={handleClose} variant='tonal' color='secondary'>
                     Cancel
                 </Button>
-                <Button onClick={handleSubmit} variant='contained'>
-                    Save Changes
-                </Button>
+                {hasPermission("utsav_banner:edit") && (
+                    <Button onClick={handleSubmit} variant='contained'>
+                        Save Changes
+                    </Button>)
+                }
+
             </DialogActions>
         </Dialog>
     )

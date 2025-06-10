@@ -17,6 +17,7 @@ import EditModal from './EditModal';
 import { toast } from 'react-toastify';
 import PaginationRounded from '../../master/pagination';
 import HomeBannerRoute from '@/services/utsav/banner/HomeBannerServices';
+import { useAuth } from '@/contexts/AuthContext';
 
 
 const statusStyles = {
@@ -27,7 +28,7 @@ const statusStyles = {
 function PromotionalTable({ handleClickOpen, getdata, PromotionalData }) {
     const [editModalOpen, setEditModalOpen] = useState(false);
     const [selectedId, setSelectedId] = useState(null);
-
+    const { hasPermission } = useAuth();
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
 
@@ -86,7 +87,9 @@ function PromotionalTable({ handleClickOpen, getdata, PromotionalData }) {
                 <div className='flex justify-between my-2'>
                     <h3>Home Banners</h3>
 
-                    <Button variant='contained' onClick={handleClickOpen}>Add Home Banner</Button>
+                    {hasPermission("utsav_banner:add") &&
+                        <Button variant='contained' onClick={handleClickOpen}>Add Home Banner</Button>
+                    }
                 </div>
                 <Table className={tableStyles.table}>
                     <TableHead>
@@ -123,14 +126,20 @@ function PromotionalTable({ handleClickOpen, getdata, PromotionalData }) {
                                     <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
                                 </TableCell>
                                 <TableCell className='p-2'>
-                                    <Pencil
-                                        onClick={() => handleEditOpen(item._id)}
-                                        className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
-                                    />
-                                    <Trash2
-                                        onClick={() => deleteData(item._id)}
-                                        className='text-red-600 size-5 cursor-pointer hover:scale-110 transition'
-                                    />
+                                    {hasPermission("utsav_banner:edit") &&
+                                        <Pencil
+                                            onClick={() => handleEditOpen(item._id)}
+                                            className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                                        />
+                                    }
+
+
+                                    {hasPermission("utsav_banner:delete") &&
+                                        <Trash2
+                                            onClick={() => deleteData(item._id)}
+                                            className='text-red-600 size-5 cursor-pointer hover:scale-110 transition'
+                                        />
+                                    }
                                 </TableCell>
                             </TableRow>
                         ))}

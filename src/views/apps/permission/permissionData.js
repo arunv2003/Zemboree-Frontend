@@ -1,4 +1,7 @@
 // export const MODULES = ['employees', 'todos', 'projects', 'tasks','role']
+
+import AnnounceService from "@/services/announce/services"
+
 // export const PERMISSIONS = ['view', 'edit', 'delete', 'add', 'global_view']
 export const PERMISSIONS = ['view', 'edit', 'delete', 'add', 'global_view']
 
@@ -37,7 +40,13 @@ export const MODULES = [
     ]
   },
   { name: 'location_master', permissions: ['view', 'add', 'edit', 'delete'] },
-  { name: 'blog', submodules: [{ name: 'master', permissions: ['view', 'add', 'edit', 'delete'] }, { name: 'all_blogs', permissions: ['view', 'add', 'edit', 'delete', 'global_view'] }] },
+  {
+    name: 'blog', submodules: [
+      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'all_blogs', permissions: ['view', 'add', 'edit', 'delete', 'global_view'] },
+      { name: "approve", permissions: ['view', 'add', 'edit', 'delete'] }
+    ]
+  },
 
   // spritual mmodule
   {
@@ -73,5 +82,25 @@ export const MODULES = [
       { name: "comment_report", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "polls_report", permissions: ['view', 'add', 'edit', 'delete'] },
     ]
+  },
+  {
+    name: 'hinduism', submodules: [
+      { name: "manage_temple", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "manage_content", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "hinduism_festival", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "hinduism_live_darshan", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "hinduism_setting", permissions: ['view', 'add', 'edit', 'delete'] }
+    ]
+  },
+  //Support System
+  {
+    name: 'support_system',
+    submodules: [
+      { name: "all_tickets", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "new_tickets", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "predefined_reply", permissions: ['view', 'add', 'edit', 'delete'] },
+    ]
   }
+
 ]

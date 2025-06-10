@@ -1,9 +1,13 @@
 import AddcouponModal from '@/views/apps/utsav/managecoupon/addcouponmodal'
 import React from 'react'
+import { ProtectedRoute } from '@/utils/ProtectedRoute'
 
 function addcoupon() {
   return (
-    <AddcouponModal/>
+    <ProtectedRoute permission={"utsav:managecoupon:add"}>
+      <AddcouponModal />
+    </ProtectedRoute>
+
   )
 }
 
