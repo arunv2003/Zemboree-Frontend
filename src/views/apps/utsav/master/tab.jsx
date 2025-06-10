@@ -37,6 +37,7 @@ import billRoute from '@/services/utsav/billing'
 import Tab3 from './Tab3'
 import categoryRoute from '@/services/utsav/category'
 import Image from '@/services/imageService'
+import { useAuth } from '@/contexts/AuthContext'
 // import Button from '@mui/material'
 
 
@@ -47,6 +48,8 @@ const statusStyles = {
 }
 
 function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdata }) {
+
+  const { hasPermission } = useAuth();
 
   const [value, setValue] = useState('1')
 
@@ -169,19 +172,25 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
 
 
   const GetSearchVoucher = async () => {
-    // SetGetData([]);
+    const searchValue = searchvoucher?.vouchervalue?.trim();
+
     try {
-      let res = await voucherRoute.getsearch(searchvoucher);
-      // console.log(res)\
+      let res;
+
+      if (searchValue) {
+        // Search mode
+        res = await voucherRoute.getsearch(searchvoucher);
+      } else {
+        // Reset to full list when input is cleared
+        res = await voucherRoute.getVoucher();
+      }
+
       SetgetVoucherdata(res.data);
-
-
     } catch (error) {
-      console.log(error)
+      console.error(error);
     }
+  };
 
-
-  }
 
   useEffect(() => {
     GetSearchVoucher();
@@ -208,7 +217,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
   const [Billdata, setBilldata] = useState({ status: 'INACTIVE' })
   const OnchangeBill = e => {
     setBilldata({ ...Billdata, [e.target.name]: e.target.value })
-    console.log(Billdata);
+    // console.log(Billdata);
   }
 
 
@@ -236,7 +245,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
       fetchbill();
       setBilldata({});
     } catch (error) {
-      console.error("Billing submission error:", error);
+      // console.error("Billing submission error:", error);
       toast.error("Something went wrong while adding the bill type");
     }
   };
@@ -246,7 +255,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
   // fetch bill
   const fetchbill = async () => {
     let response = await billRoute.getbill()
-    console.log(response.data)
+    // console.log(response.data)
     setgetbill(response.data)
   }
 
@@ -265,25 +274,29 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
   // voucher search onchange
   const billSearch = (e) => {
     setsearchbill({ ...searchbill, [e.target.name]: e.target.value });
-    // console.log(searchbill);
+    console.log(searchbill);
     // GetSearchbill();
   }
 
-
   const GetSearchbill = async () => {
-    // SetGetData([]);
+    const value = searchbill?.billingvalue?.trim();
+
     try {
-      let res = await billRoute.getsearch(searchbill);
-      // console.log(res.data)
+      let res;
+
+      if (value) {
+        // Fetch filtered data
+        res = await billRoute.getsearch(searchbill);
+      } else {
+
+        res = await billRoute.getbill();
+      }
+
       setgetbill(res.data);
-
-
     } catch (error) {
-      console.log(error)
+      console.log(error);
     }
-
-
-  }
+  };
 
 
   useEffect(() => {
@@ -321,7 +334,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
       image: e.target.files[0]
     }
     const result = await Image.uploadImage(image)
-    console.log(result)
+    // console.log(result)
     if (result.data.url) {
       setImage(prev => ({
         ...prev,
@@ -340,7 +353,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
   const [categorydata, setcategorydata] = useState([]);
   const getcategorydata = async () => {
     const response = await categoryRoute.getcategory();
-    console.log(response.data);
+    // console.log(response.data);
     setcategorydata(response.data);
 
   }
@@ -418,49 +431,49 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
           </DialogCloseButton>
         </DialogTitle>
         <DialogContent>
-          <Typography>
-            <div className='flex flex-col m-2'>
-              <div className='m-2'>
-                <TextField
-                  name='vouchertype'
-                  label='Voucher Type'
-                  value={Editvoucher.vouchertype}
-                  onChange={onchangeVoucher}
-                  fullWidth
-                  multiline
-                  rows={1} // Increase this for more height
-                  variant='outlined'
-                  error={!!formErrors.vouchertype}
-                  helperText={formErrors.vouchertype}
-
-                />
-              </div>
-            </div>
-
-            <div className='m-4'>
-              <CustomTextField
-                className='my-2'
-                select
+          {/* <Typography> */}
+          <div className='flex flex-col m-2'>
+            <div className='m-2'>
+              <TextField
+                name='vouchertype'
+                label='Voucher Type'
+                value={Editvoucher.vouchertype}
+                onChange={onchangeVoucher}
                 fullWidth
-                value={Editvoucher.status}
-                error={!!formErrors.status}
-                helperText={formErrors.status}
-                name='status'
-                label='Status'
-                id='controlled-select'
-                slotProps={{
-                  select: {
-                    onChange: onchangeVoucher
-                  }
-                }}
-              >
-                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
-              </CustomTextField>
+                multiline
+                rows={1} // Increase this for more height
+                variant='outlined'
+                error={!!formErrors.vouchertype}
+                helperText={formErrors.vouchertype}
+
+              />
             </div>
+          </div>
+
+          <div className='m-4'>
+            <CustomTextField
+              className='my-2'
+              select
+              fullWidth
+              value={Editvoucher.status}
+              error={!!formErrors.status}
+              helperText={formErrors.status}
+              name='status'
+              label='Status'
+              id='controlled-select'
+              slotProps={{
+                select: {
+                  onChange: onchangeVoucher
+                }
+              }}
+            >
+              <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+              <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+            </CustomTextField>
+          </div>
 
 
-          </Typography>
+          {/* </Typography> */}
         </DialogContent>
         <DialogActions>
           <Button onClick={(() => {
@@ -493,49 +506,50 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
           </DialogCloseButton>
         </DialogTitle>
         <DialogContent>
-          <Typography>
+          {/* <Typography> */}
 
 
-            <div className='flex flex-col m-2'>
-              <div className='m-2'>
-                <CustomTextField
-                  name='billingtype'
-                  label='Billing Type'
-                  onChange={OnchangeBill}
-                  value={Billdata.billingtype || ''}
-                  fullWidth
-                  multiline
-                  rows={1} // Increase this for more height
-                  variant='outlined'
-                  error={!!formErrors1.billingtype}
-                  helperText={formErrors1.billingtype}
-                />
-              </div>
-            </div>
-
-            <div className='m-2 mr-4'>
+          <div className='flex flex-col m-2'>
+            <div className='m-2'>
               <CustomTextField
-                className='m-2'
-                select
-                fullWidth
-                name='status'
-                label='Status'
-                id='controlled-select'
-                value={Billdata.status || ''}
+                name='billingtype'
+                label='Billing Type'
                 onChange={OnchangeBill}
-                error={!!formErrors1.status}
-                helperText={formErrors1.status}
-              >
-                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
-              </CustomTextField>
+                value={Billdata.billingtype || ''}
+                fullWidth
+                multiline
+                rows={1} // Increase this for more height
+                variant='outlined'
+                error={!!formErrors1.billingtype}
+                helperText={formErrors1.billingtype}
+              />
             </div>
-          </Typography>
+          </div>
+
+          <div className='m-2 mr-4'>
+            <CustomTextField
+              className='m-2'
+              select
+              fullWidth
+              name='status'
+              label='Status'
+              id='controlled-select'
+              value={Billdata.status || ''}
+              onChange={OnchangeBill}
+              error={!!formErrors1.status}
+              helperText={formErrors1.status}
+            >
+              <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+              <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+            </CustomTextField>
+          </div>
+          {/* </Typography> */}
         </DialogContent>
         <DialogActions>
-          <Button onClick={SubmitBill} variant='contained'>
+          {hasPermission("utsav_master:add") && (<Button onClick={SubmitBill} variant='contained'>
             Add Billing Type
-          </Button>
+          </Button>)}
+
           <Button onClick={handleBillClose} variant='tonal' color='secondary'>
             Close
           </Button>
@@ -562,103 +576,109 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
           </DialogCloseButton>
         </DialogTitle>
         <DialogContent>
-          <Typography>
-            <div className='flex flex-col m-2'>
-              <div className='m-2'>
-                <TextField
-                  name='categoryname'
-                  label='Category Name'
-                  onChange={OnchangeCategory}
-                  fullWidth
-                  value={Category.categoryname || ''}
-                  multiline
-                  rows={1} // Increase this for more height
-                  variant='outlined'
-                  error={!!formErrors2.categoryname}
-                  helperText={formErrors2.categoryname}
-                />
-              </div>
-            </div>
-
-            {/* Web thumbnail section */}
-            <div className='flex flex-col m-2'>
-              <label htmlFor='webimage' className='mx-2'>
-                Web Thumbnail Image
-              </label>
-              <div className='m-2'>
-                <Button variant='outlined' component='label' fullWidth>
-                  Upload File
-                  <input
-                    type='file'
-                    name='webthumbnail'
-                    hidden
-                    onChange={onchangeimage}
-                    id='webimage'
-                  />
-                </Button>
-                {/* ✅ Show selected file name */}
-                {image.webthumbnail && (
-                  <Typography variant='body2' className='mt-2 text-green-700'>
-                    Selected: {image.webthumbnail.name}
-                  </Typography>
-                )}
-              </div>
-            </div>
-
-            {/* Mobile thumbnail section */}
-            <div className='flex flex-col m-2'>
-              <label htmlFor='mobimage' className='mx-2'>
-                Mobile Thumbnail Image
-              </label>
-              <div className='m-2'>
-                <Button variant='outlined' component='label' fullWidth>
-                  Upload File
-                  <input
-                    type='file'
-                    name='mobthumbnail'
-                    hidden
-                    onChange={onchangeimage}
-                    id='mobimage'
-                  />
-                </Button>
-                {/* ✅ Show selected file name */}
-                {image.mobthumbnail && (
-                  <Typography variant='body2' className='mt-2 text-green-700'>
-                    Selected: {image.mobthumbnail.name}
-                  </Typography>
-                )}
-              </div>
-            </div>
-
-
-            <div className='m-4'>
-              <CustomTextField
-                className='my-2'
-                select
+          {/* <Typography> */}
+          <div className='flex flex-col m-2'>
+            <div className='m-2'>
+              <TextField
+                name='categoryname'
+                label='Category Name'
+                onChange={OnchangeCategory}
                 fullWidth
-                name='status'
-                label='Status'
-                id='controlled-select'
-                value={Category.status || ''}
-                error={!!formErrors2.status}
-                helperText={formErrors2.status}
-                slotProps={{
-                  select: {
-                    onChange: OnchangeCategory
-                  }
-                }}
-              >
-                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
-              </CustomTextField>
+                value={Category.categoryname || ''}
+                multiline
+                rows={1} // Increase this for more height
+                variant='outlined'
+                error={!!formErrors2.categoryname}
+                helperText={formErrors2.categoryname}
+              />
             </div>
-          </Typography>
+          </div>
+
+          {/* Web thumbnail section */}
+          <div className='flex flex-col m-2'>
+            <label htmlFor='webimage' className='mx-2'>
+              Web Thumbnail Image
+            </label>
+            <div className='m-2'>
+              <Button variant='outlined' component='label' fullWidth>
+                Upload File
+                <input
+                  type='file'
+                  name='webthumbnail'
+                  hidden
+                  onChange={onchangeimage}
+                  id='webimage'
+                />
+              </Button>
+              {/* ✅ Show selected file name */}
+              {image.webthumbnail && (
+                <Typography variant='body2' className='mt-2 text-green-700'>
+                  Selected: {image.webthumbnail.name}
+                </Typography>
+              )}
+            </div>
+          </div>
+
+          {/* Mobile thumbnail section */}
+          <div className='flex flex-col m-2'>
+            <label htmlFor='mobimage' className='mx-2'>
+              Mobile Thumbnail Image
+            </label>
+            <div className='m-2'>
+              <Button variant='outlined' component='label' fullWidth>
+                Upload File
+                <input
+                  type='file'
+                  name='mobthumbnail'
+                  hidden
+                  onChange={onchangeimage}
+                  id='mobimage'
+                />
+              </Button>
+              {/* ✅ Show selected file name */}
+              {image.mobthumbnail && (
+                <Typography variant='body2' className='mt-2 text-green-700'>
+                  Selected: {image.mobthumbnail.name}
+                </Typography>
+              )}
+            </div>
+          </div>
+
+
+          <div className='m-4'>
+            <CustomTextField
+              className='my-2'
+              select
+              fullWidth
+              name='status'
+              label='Status'
+              id='controlled-select'
+              value={Category.status || ''}
+              error={!!formErrors2.status}
+              helperText={formErrors2.status}
+              slotProps={{
+                select: {
+                  onChange: OnchangeCategory
+                }
+              }}
+            >
+              <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+              <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+            </CustomTextField>
+          </div>
+          {/* </Typography> */}
         </DialogContent>
         <DialogActions>
-          {(image.webthumbnail || image.mobthumbnail) && (
+
+          {hasPermission("utsav_master:add") &&
+            (image.webthumbnail || image.mobthumbnail) ?
             <Button onClick={addcategory} variant='contained'>
               Add Category
-            </Button>)
+            </Button> :
+            <Button onClick={''} variant='contained' disabled>
+              Add Category
+            </Button>
+
           }
 
           <Button onClick={handleCategoryClose} variant='tonal' color='secondary'>
@@ -695,70 +715,72 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
 
               <div className='flex justify-end m-4 '>
                 <div className='mx-2'>
-                  <Button
-                    variant='contained'
-                    className='max-sm:is-full is-auto'
-                    onClick={handleClickOpen}
-                    startIcon={<i className='tabler-plus' />}
-                  >
-                    Add Coupon Type
-                  </Button>
+                  {hasPermission("utsav_master:add") &&
+                    <Button
+                      variant='contained'
+                      className='max-sm:is-full is-auto'
+                      onClick={handleClickOpen}
+                      startIcon={<i className='tabler-plus' />}
+                    >
+                      Add Coupon Type
+                    </Button>
+                  }
                 </div>
               </div>
             </div>
 
 
 
-            <Typography>
-              <TableContainer className='p-4'>
-                <Table className={tableStyles.table}>
-                  <TableHead>
-                    <TableRow>
 
-                      <TableCell className='p-2'>Coupon Type</TableCell>
-                      <TableCell className='p-2'>Status</TableCell>
-                      <TableCell className='p-2'>Action</TableCell>
+            <TableContainer className='p-4'>
+              <Table className={tableStyles.table}>
+                <TableHead>
+                  <TableRow>
+
+                    <TableCell className='p-2'>Coupon Type</TableCell>
+                    <TableCell className='p-2'>Status</TableCell>
+                    <TableCell className='p-2'>Action</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {paginatedData.map((item, index) => (
+                    <TableRow key={index} className='border-b'>
+
+
+                      <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
+                        <div className='font-medium'>{item.vouchertype}</div>
+                      </TableCell>
+
+                      <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
+                        <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
+
+                      </TableCell>
+
+
+
+                      <TableCell className='px-4 py-2 flex items-center gap-3'>
+                        <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(() => { editid(item._id), handleVoucherOpen() })} />
+                        <Trash2 className='text-red-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(() => { deleteid(item._id) })} />
+                      </TableCell>
+
                     </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {paginatedData.map((item, index) => (
-                      <TableRow key={index} className='border-b'>
-
-
-                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                          <div className='font-medium'>{item.vouchertype}</div>
-                        </TableCell>
-
-                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                          <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
-
-                        </TableCell>
+                  ))}
+                </TableBody>
 
 
 
-                        <TableCell className='px-4 py-2 flex items-center gap-3'>
-                          <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(() => { editid(item._id), handleVoucherOpen() })} />
-                          <Trash2 className='text-red-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(() => { deleteid(item._id) })} />
-                        </TableCell>
+              </Table>
+            </TableContainer>
 
-                      </TableRow>
-                    ))}
-                  </TableBody>
+            <div className='flex justify-end m-4'>
+              <PaginationRounded
+                count={Math.ceil(getVoucherdata.length / itemsPerPage)}
+                page={currentPage}
+                onChange={(event, value) => setCurrentPage(value)}
+              />
 
+            </div>
 
-
-                </Table>
-              </TableContainer>
-
-              <div className='flex justify-end m-4'>
-                <PaginationRounded
-                  count={Math.ceil(getVoucherdata.length / itemsPerPage)}
-                  page={currentPage}
-                  onChange={(event, value) => setCurrentPage(value)}
-                />
-
-              </div>
-            </Typography>
           </TabPanel>
 
 
@@ -780,22 +802,24 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
 
               <div className='flex justify-end m-4 '>
                 <div className='mx-2'>
-                  <Button
-                    variant='contained'
-                    className='max-sm:is-full is-auto'
-                    onClick={handleBillOpen}
-                    startIcon={<i className='tabler-plus' />}
-                  >
-                    Add Billing Type
-                  </Button>
+                  {hasPermission("utsav_master:add") &&
+                    <Button
+                      variant='contained'
+                      className='max-sm:is-full is-auto'
+                      onClick={handleBillOpen}
+                      startIcon={<i className='tabler-plus' />}
+                    >
+                      Add Billing Type
+                    </Button>
+                  }
                 </div>
               </div>
             </div>
 
-            <Typography>
 
-              <Tab2 getbill={getbill} statusStyles={statusStyles} fetchbill={fetchbill} />
-            </Typography>
+
+            <Tab2 getbill={getbill} statusStyles={statusStyles} fetchbill={fetchbill} />
+
           </TabPanel>
 
           {/* category tab */}
@@ -805,21 +829,23 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
 
               <div className='flex justify-end m-2 '>
                 <div>
-                  <Button
-                    variant='contained'
-                    className='max-sm:is-full is-auto'
-                    onClick={handleCategoryOpen}
-                    startIcon={<i className='tabler-plus' />}
-                  >
-                    Add Coupon Category
-                  </Button>
+                  {hasPermission("utsav_master:add") &&
+                    <Button
+                      variant='contained'
+                      className='max-sm:is-full is-auto'
+                      onClick={handleCategoryOpen}
+                      startIcon={<i className='tabler-plus' />}
+                    >
+                      Add Coupon Category
+                    </Button>
+                  }
                 </div>
               </div>
             </div>
 
-            <Typography>
-              <Tab3 categorydata={categorydata} getcategorydata={getcategorydata} statusStyles={statusStyles} />
-            </Typography>
+
+            <Tab3 categorydata={categorydata} getcategorydata={getcategorydata} statusStyles={statusStyles} />
+
           </TabPanel>
         </TabContext>
       </div>

@@ -12,10 +12,12 @@ import Link from '@/components/Link'
 import AllTable from './AllTable'
 import CouponRoute from '@/services/utsav/managecoupon/manage'
 import { toast } from 'react-toastify'
+import { useAuth } from '@/contexts/AuthContext'
 
 
 function PendingTable({ statusStyles }) {
 
+    const { hasPermission } = useAuth();
     const [coupondata, setcoupondata] = useState([]);
 
 
@@ -127,22 +129,26 @@ function PendingTable({ statusStyles }) {
 
                                     <TableCell className='px-4 py-2 flex items-center gap-3'>
 
+                                        {hasPermission('utsav_approval:view') &&
+                                            <Link href={`/apps/utsav/managecoupon/showcoupon/${item._id}`} passHref>
+                                                <Eye className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' />
+                                            </Link>
+                                        }
 
+                                        {hasPermission('utsav_approval:edit') &&
+                                            <Link href={`/apps/utsav/approval/edit/${item._id}`} passHref>
+                                                <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' />
+                                            </Link>
+                                        }
 
-                                        <Link href={`/apps/utsav/managecoupon/showcoupon/${item._id}`} passHref>
-                                            <Eye className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' />
-                                        </Link>
-
-                                        <Link href={`/apps/utsav/approval/edit/${item._id}`} passHref>
-                                            <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' />
-                                        </Link>
-
-                                        <Trash2
-                                            className='text-red-500 size-5 cursor-pointer mb-2 hover:scale-110 transition'
-                                            onClick={() => {
-                                                deleteid(item._id)
-                                            }}
-                                        />
+                                        {hasPermission('utsav_approval:delete') &&
+                                            <Trash2
+                                                className='text-red-500 size-5 cursor-pointer mb-2 hover:scale-110 transition'
+                                                onClick={() => {
+                                                    deleteid(item._id)
+                                                }}
+                                            />
+                                        }
 
 
 

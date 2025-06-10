@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { toast } from 'react-toastify'
 
 const BASE_URL = process.env.NEXT_PUBLIC_URL
 
@@ -39,7 +40,26 @@ const manageBusinessService = {
         }
     },
 
+    businessDropdown: async () => {
+        const token = sessionStorage.getItem('user_token')
+
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+
+            const response = await axios.get(`${BASE_URL}/admin-business/business-dropdown/`, { headers })
+            console.log(response.data, 'response service')
+            return response.data
+        } catch (error) {
+            console.error('Error adding bank:', error)
+            throw error
+        }
+    },
+
     getBusinessByNumber: async (phone) => {
+        console.log(phone, 'phone number in service')
         const token = sessionStorage.getItem('user_token')
 
         try {
@@ -47,12 +67,12 @@ const manageBusinessService = {
                 Authorization: `Bearer ${token}`
                 // 'Content-Type': 'application/json'
             }
-
             const response = await axios.get(`${BASE_URL}/admin-business/search?phone=${phone}`, { headers })
             console.log(response.data, 'response service')
             return response.data
         } catch (error) {
-            console.error('Error adding bank:', error)
+            // console.error('Error adding bank:', error.response?.data.errors || error.message)
+            toast.error(error.response?.data.errors || error.message);
             throw error
         }
     },

@@ -15,34 +15,35 @@ import {
     Card,
     CardHeader,
     InputAdornment,
-    Typography,
-    FormControl,
-    MenuItem,
-    Select
+    Dialog,
+    DialogContent,
+    DialogTitle
 } from '@mui/material'
 import Pagination from '@mui/material/Pagination'
 import { Search } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import predefinedService from "@/services/custmore-care-ticket/predefinedService"
+import predefinedService from '@/services/custmore-care-ticket/predefinedService'
 import { toast } from 'react-toastify'
+import EditPreDefine from '@/components/dialogs/preDefineDialogs/EditPreDefine'
+import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
+import { useAuth } from '@/contexts/AuthContext'
 
 export default function PredefinedReplyPage() {
     const router = useRouter()
 
+    const { hasPermission } = useAuth()
+
     const [search, setSearch] = useState('')
     const [replies, setReplies] = useState([])
     const [page, setPage] = useState(1)
-    const [entries, setEntries] = useState(5) // default entries per page
+    const [openPreDefine, setOpenPreDefine] = useState(false)
+    const [entries, setEntries] = useState(5)
+    const [data, setData] = useState(null)
 
-    // Fetch replies from service
     const fetchReplies = async () => {
         try {
             const data = await predefinedService.getReplies()
-            const normalized = Array.isArray(data)
-                ? data
-                : Array.isArray(data?.data)
-                    ? data.data
-                    : []
+            const normalized = Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : []
             setReplies(normalized)
         } catch (error) {
             console.error('Failed to fetch replies:', error.message)
@@ -61,12 +62,12 @@ export default function PredefinedReplyPage() {
         router.push('/en/apps/custmore-tickets/pre-definend')
     }
 
-    const handleEntriesChange = (event) => {
-        setEntries(event.target.value)
+    const handleEntriesChange = event => {
+        setEntries(Number(event.target.value))
         setPage(1)
     }
 
-    const handleDelete = async (id) => {
+    const handleDelete = async id => {
         if (!id) {
             toast.error('Invalid ID for deletion')
             return
@@ -76,99 +77,62 @@ export default function PredefinedReplyPage() {
             const res = await predefinedService.deleteReply(id)
             toast.success(res.message || 'Reply deleted successfully')
 
-            // Refetch the list after deletion
-            await fetchReplies()
+            const updatedReplies = replies.filter(reply => reply._id !== id)
+            setReplies(updatedReplies)
 
-            // Optional: reset page to 1 if current page is beyond total pages
-            const filteredRepliesCount = search
-                ? replies.filter(reply =>
-                    (reply.name || '').toLowerCase().includes(search.toLowerCase())
-                ).length
-                : replies.length
+            const filtered = search.trim()
+                ? updatedReplies.filter(reply => (reply.name || '').toLowerCase().includes(search.toLowerCase()))
+                : updatedReplies
 
-            const newPageCount = Math.ceil(filteredRepliesCount / entries)
+            const newPageCount = Math.ceil(filtered.length / entries)
             if (page > newPageCount && newPageCount > 0) {
                 setPage(newPageCount)
             } else if (newPageCount === 0) {
                 setPage(1)
             }
-
         } catch (error) {
             console.error('Delete error:', error)
-
-            const errorMsg =
-                error.response?.data?.message ||
-                error.message ||
-                'Failed to delete reply'
-
+            const errorMsg = error.response?.data?.message || error.message || 'Failed to delete reply'
             toast.error(errorMsg)
         }
     }
 
-    const handleEdit = (reply) => {
-        console.log('Edit reply:', reply)
-        // router.push(`/edit-page/${reply._id}`) if needed
+    const handleEdit = reply => {
+        setData(reply)
+        setOpenPreDefine(true)
     }
 
-    // Filtering based on search input
-    const filteredReplies = Array.isArray(replies)
-        ? search.trim()
-            ? replies.filter(reply =>
-                (reply.name || '').toLowerCase().includes(search.toLowerCase())
-            )
-            : replies
-        : []
+    // Filter and sort replies safely by createdAt (newest first)
+    const filteredReplies = (
+        search.trim() ? replies.filter(reply => (reply.name || '').toLowerCase().includes(search.toLowerCase())) : replies
+    ).sort((a, b) => {
+        const dateA = new Date(a.createdAt)
+        const dateB = new Date(b.createdAt)
 
-    // Pagination
-    const paginatedReplies = filteredReplies.slice(
-        (page - 1) * entries,
-        page * entries
-    )
+        const timeA = isNaN(dateA.getTime()) ? 0 : dateA.getTime()
+        const timeB = isNaN(dateB.getTime()) ? 0 : dateB.getTime()
+
+        // Show newest first (descending order)
+        return timeB - timeA
+    })
+
+    const paginatedReplies = filteredReplies.slice((page - 1) * entries, page * entries)
 
     const pageCount = Math.ceil(filteredReplies.length / entries) || 1
 
     return (
-        <Card className='shadow-none' elevation={0}>
-            <CardHeader className='py-2' title='Predefined Reply' />
-
+        <Card className='shadow-none'>
             <TableContainer component={Paper} elevation={0} sx={{ boxShadow: 'none' }}>
-                <Box
-                    display='flex'
-                    justifyContent='space-between'
-                    alignItems='center'
-                    className='p-2'
-                    sx={{ borderBottom: '1px solid #e0e0e0', my: 2 }}
-                >
-                    <Button onClick={handleAdd} variant='contained'>
-                        NEW PREDEFINED REPLY
-                    </Button>
-                </Box>
-
-                <div className='flex gap-2 mt-2 mb-4 ml-4'>
-                    <Typography variant='body1'>Show</Typography>
-                    <FormControl sx={{ marginLeft: 1, minWidth: 60 }}>
-                        <Select
-                            className='h-12'
-                            value={entries}
-                            onChange={handleEntriesChange}
-                            displayEmpty
-                            inputProps={{ 'aria-label': 'Entries per page' }}
-                        >
-                            <MenuItem value={5}>5</MenuItem>
-                            <MenuItem value={10}>10</MenuItem>
-                            <MenuItem value={20}>20</MenuItem>
-                        </Select>
-                    </FormControl>
-                    <Typography variant='body1'>entries</Typography>
-
+                <div className='flex gap-2 mt-6' style={{ borderBottom: '1px solid #e0e0e0', paddingBottom: '20px' }}>
+                    <CardHeader className='py-2' title='Predefined Reply' />
                     <TextField
-                        sx={{ marginLeft: 'auto', marginRight: '20px' }}
+                        sx={{ marginLeft: 'auto', marginRight: '5px', padding: '3px' }}
                         size='small'
                         placeholder='Search'
                         value={search}
                         onChange={e => {
                             setSearch(e.target.value)
-                            setPage(1) // reset page on search
+                            setPage(1)
                         }}
                         InputProps={{
                             startAdornment: (
@@ -178,37 +142,42 @@ export default function PredefinedReplyPage() {
                             )
                         }}
                     />
+                    <Button onClick={handleAdd} variant='contained' size='small'>
+                        NEW PREDEFINED REPLY
+                    </Button>
                 </div>
 
                 <Table>
                     <TableHead>
-                        <TableRow>
-                            <TableCell>Predefined Reply Name</TableCell>
-                            <TableCell>Actions</TableCell>
+                        <TableRow size='small' sx={{ '& td, & th': { padding: '15px 10px', fontSize: '14px' } }}>
+                            <TableCell>PREDIFINED REPLY NAME</TableCell>
+                            <TableCell align='right' style={{ paddingRight: 44 }}>
+                                ACTIONS
+                            </TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
                         {paginatedReplies.length > 0 ? (
                             paginatedReplies.map(reply => (
-                                <TableRow key={reply._id}>
+                                <TableRow key={reply._id} size='small' sx={{ '& td, & th': { padding: '8px 12px', fontSize: '14px' } }}>
                                     <TableCell>{reply.name}</TableCell>
-                                    <TableCell>
-                                        <Button size='small' onClick={() => handleEdit(reply)}>
-                                            <i className='tabler-edit' />
-                                        </Button>
-                                        <Button
-                                            size='small'
-                                            color='error'
-                                            onClick={() => handleDelete(reply._id)}
-                                        >
-                                            <i className='tabler-trash' />
-                                        </Button>
+                                    <TableCell align='right'>
+                                        {hasPermission('support_system_predefined_reply:edit') && (
+                                            <Button size='small' onClick={() => handleEdit(reply)}>
+                                                <i className='tabler-edit' />
+                                            </Button>
+                                        )}
+                                        {hasPermission('support_system_predefined_reply:delete') && (
+                                            <Button size='small' color='error' onClick={() => handleDelete(reply._id)}>
+                                                <i className='tabler-trash' />
+                                            </Button>
+                                        )}
                                     </TableCell>
                                 </TableRow>
                             ))
                         ) : (
                             <TableRow>
-                                <TableCell colSpan={2} align="center">
+                                <TableCell colSpan={2} align='center'>
                                     No replies found.
                                 </TableCell>
                             </TableRow>
@@ -218,13 +187,21 @@ export default function PredefinedReplyPage() {
             </TableContainer>
 
             <Box display='flex' justifyContent='end' mt={4}>
-                <Pagination
-                    count={pageCount}
-                    page={page}
-                    onChange={handlePageChange}
-                    color='primary'
-                />
+                <Pagination count={pageCount} page={page} onChange={handlePageChange} color='primary' />
             </Box>
+
+            <Dialog open={openPreDefine} maxWidth='sm' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
+                <DialogCloseButton onClick={() => setOpenPreDefine(false)} disableRipple>
+                    <i className='tabler-x' />
+                </DialogCloseButton>
+                <DialogTitle variant='h4' sx={{ paddingBottom: 0 }} className='ml-2'>
+                    Edit Predefined Reply
+                </DialogTitle>
+
+                <DialogContent>
+                    <EditPreDefine data={data} setOpenPreDefine={setOpenPreDefine} fetchReplies={fetchReplies} />
+                </DialogContent>
+            </Dialog>
         </Card>
     )
 }

@@ -41,9 +41,10 @@ import styles from '@core/styles/table.module.css'
 
 // API Imports
 import blogService from '@/services/blog/blogservice'
-
+import { Tabs, Tab } from '@mui/material';
 // Toast
 import { toast } from 'react-toastify'
+import { useAuth } from '@/contexts/AuthContext';
 
 // Column Definitions
 const columnHelper = createColumnHelper()
@@ -86,6 +87,8 @@ const BlogApprove = () => {
     const [data, setData] = useState([])
     const [originalData, setOriginalData] = useState([])
 
+    const { hasPermission } = useAuth()
+
     const blogList = async () => {
         try {
             const res = await blogService.getBlog()
@@ -120,7 +123,20 @@ const BlogApprove = () => {
     const handleEdit = (id) => {
         router.push(`/en/apps/blogs/update-approvel/${id}`)
     }
+    
+    const tabHandlers = {
+        ALL: blogList,
+        PENDING: handlePending,
+        ACTIVE: handleActive,
+        INACTIVE: handleReject,
+    };
 
+    const [tabValue, setTabValue] = useState('ALL');
+
+    const handleTabChange = (event, newValue) => {
+        setTabValue(newValue);
+        tabHandlers[newValue]?.(); // Call the mapped handler
+    };
 
 
     const columns = useMemo(() => [
@@ -182,9 +198,9 @@ const BlogApprove = () => {
             cell: ({ row }) => (
                 <div className='flex items-center'>
 
-                    <Button size='small' onClick={() => handleEdit(row.original._id)}>
+                    {hasPermission("blog_all_approve:edit") && <Button size='small' onClick={() => handleEdit(row.original._id)}>
                         <i className='tabler-edit' />
-                    </Button>
+                    </Button>}
 
                 </div>
             )
@@ -219,20 +235,29 @@ const BlogApprove = () => {
                             placeholder='Search blogs...'
                             size='small'
                         />
-                        <Button variant='contained' sx={{ color: 'white' }}>
+                        {hasPermission("blog_all_approve:search") && <Button variant='contained' sx={{ color: 'white' }}>
                             Search
-                        </Button>
+                        </Button>}
                     </Box>
                 }
             />
 
             <div className='overflow-x-auto'>
-                <Box className='flex gap-4 px-2 py-2'>
-                    <Button onClick={blogList} color='success'>All</Button>
-                    <Button onClick={handlePending} color='warning'>Pending</Button>
-                    <Button onClick={handleActive} color='info'>Active</Button>
-                    <Button onClick={handleReject} color='error'>Inactive</Button>
-                </Box>
+                <Tabs
+                    value={tabValue}
+                    onChange={handleTabChange}
+                    textColor="primary"
+                    indicatorColor="primary"
+                    variant="scrollable"
+                    scrollButtons="auto"
+                >
+                    <Tab label="All" value="ALL" />
+                    <Tab label="Pending" value="PENDING" />
+                    <Tab label="Active" value="ACTIVE" />
+                    <Tab label="Inactive" value="INACTIVE" />
+                </Tabs>
+
+
 
                 <table className={styles.table}>
                     <thead>

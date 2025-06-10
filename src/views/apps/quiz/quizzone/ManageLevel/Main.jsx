@@ -15,7 +15,7 @@ function Main() {
 
     const GetLevelFun = async () => {
         const res = await QuizLevelRoute.Get();
-        setgetlevel(res.data);
+        setgetlevel(res.data || []);
     }
 
     useEffect(() => {

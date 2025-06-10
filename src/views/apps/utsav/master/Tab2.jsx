@@ -7,10 +7,12 @@ import CustomTextField from '@/@core/components/mui/TextField'
 import billRoute from '@/services/utsav/billing'
 import { toast } from 'react-toastify'
 import PaginationRounded from './pagination'
+import { useAuth } from '@/contexts/AuthContext'
 
 function Tab2({ getbill, statusStyles, fetchbill }) {
 
 
+  const { hasPermission } = useAuth();
 
 
   const [billEditdata, setBillEditdata] = useState({});
@@ -126,51 +128,52 @@ function Tab2({ getbill, statusStyles, fetchbill }) {
           </DialogCloseButton>
         </DialogTitle>
         <DialogContent>
-          <Typography>
+          {/* <Typography> */}
 
 
-            <div className='flex flex-col m-2'>
-              <div className='m-2'>
-                <TextField
-                  name='billingtype'
-                  label='Billing Type'
-                  onChange={editbillchange}
-                  value={billEditdata.billingtype || ''}
-                  fullWidth
-                  multiline
-                  rows={1} // Increase this for more height
-                  variant='outlined'
-                  error={!!formErrors1.billingtype}
-                  helperText={formErrors1.billingtype}
-                />
-              </div>
-            </div>
-
-            <div className='m-2 mr-4'>
-              <CustomTextField
-                className='m-2'
-                select
-                fullWidth
-                name='status'
-                label='Status'
-                id='controlled-select'
-                value={billEditdata.status || ""}
+          <div className='flex flex-col m-2'>
+            <div className='m-2'>
+              <TextField
+                name='billingtype'
+                label='Billing Type'
                 onChange={editbillchange}
-                error={!!formErrors1.status}
-                helperText={formErrors1.status}
-              >
-                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
-              </CustomTextField>
+                value={billEditdata.billingtype || ''}
+                fullWidth
+                multiline
+                rows={1} // Increase this for more height
+                variant='outlined'
+                error={!!formErrors1.billingtype}
+                helperText={formErrors1.billingtype}
+              />
             </div>
-          </Typography>
+          </div>
+
+          <div className='m-2 mr-4'>
+            <CustomTextField
+              className='m-2'
+              select
+              fullWidth
+              name='status'
+              label='Status'
+              id='controlled-select'
+              value={billEditdata.status || ""}
+              onChange={editbillchange}
+              error={!!formErrors1.status}
+              helperText={formErrors1.status}
+            >
+              <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+              <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+            </CustomTextField>
+          </div>
+          {/* </Typography> */}
         </DialogContent>
         <DialogActions>
-          <Button onClick={(() => {
+          {hasPermission('utsav_master:edit') && <Button onClick={(() => {
             EditBill(billEditdata.id)
           })} variant='contained'>
             Update
-          </Button>
+          </Button>}
+
           <Button onClick={handleBillEditClose} variant='tonal' color='secondary'>
             Close
           </Button>

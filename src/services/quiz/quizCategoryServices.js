@@ -93,6 +93,21 @@ const QuizCategoryRoute = {
         }
     },
 
+    updateOrder: async (categories) => {
+        const token = sessionStorage.getItem("user_token");
+        // console.log(categories, "categories");
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            };
+            const response = await axios.put(`${BASE_URL}/quiz-category/update-order`, { categories }, { headers });
+            return response.data;
+        } catch (error) {
+            console.error(error);
+        }
+    },
+
 
 }
 export default QuizCategoryRoute

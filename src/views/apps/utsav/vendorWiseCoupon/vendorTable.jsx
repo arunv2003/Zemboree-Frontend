@@ -8,6 +8,7 @@ import Grid from '@mui/material/Grid2'
 import CustomTextField from '@core/components/mui/TextField'
 import VendorWiseCouponRoute from '@/services/utsav/managecoupon/vendor.services'
 import PaginationRounded from '../master/pagination'
+import { useAuth } from '@/contexts/AuthContext'
 
 function VendorTable({ vendordata, setvendordata }) {
     // Sorting state
@@ -17,6 +18,7 @@ function VendorTable({ vendordata, setvendordata }) {
     const itemsPerPage = 10;
     const [search, setsearch] = useState({});
 
+    const { hasPermission } = useAuth();
     // Sorting functions
     const handleRequestSort = (property) => {
         const isAsc = orderBy === property && order === 'asc';
@@ -92,7 +94,7 @@ function VendorTable({ vendordata, setvendordata }) {
 
             <div className='flex m-2 my-3'>
                 <Grid size={{ xs: 12, md: 2 }}>
-                    <CustomTextField 
+                    <CustomTextField
                         id='form-props-search'
                         label='Search field'
                         name='search'
@@ -165,9 +167,11 @@ function VendorTable({ vendordata, setvendordata }) {
                                     <div className='font-medium'>{expiryDateFun(item.lastAddedCoupon)}</div>
                                 </TableCell>
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                    <Link href={`/apps/utsav/vendorwiseallcoupons/${item._id}`} passHref>
-                                        <Button variant='contained' size='small'>View All Coupons</Button>
-                                    </Link>
+                                    {hasPermission('utsav_vendor_wise_utsav:view') && (
+                                        <Link href={`/apps/utsav/vendorwiseallcoupons/${item._id}`} passHref>
+                                            <Button variant='contained' size='small'>View All Coupons</Button>
+                                        </Link>
+                                    )}
                                 </TableCell>
                             </TableRow>
                         ))}
