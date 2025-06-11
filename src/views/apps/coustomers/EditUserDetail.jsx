@@ -524,7 +524,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
                   height={100}
                   width={100}
                   className="rounded object-cover"
-                  src={formData.imgSrc}
+                  src={formData.imgSrc||'/images/avatars/1.png'}
                   alt="Profile"
                   onLoad={() => setImageLoader(false)}
                   onError={() => setImageLoader(false)}

@@ -221,7 +221,7 @@ const PollsListTable = () => {
             columnHelper.accessor('createdBy', {
                 header: 'Created By',
                 cell: ({ row }) => <Typography color='text.primary'>
-                    {row.original.createdBy.fullName}
+                    {row.original.createdBy.firstName} {row.original.createdBy.lastName}
                 </Typography>
             }),
 
