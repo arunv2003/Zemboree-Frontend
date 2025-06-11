@@ -1,6 +1,7 @@
 'use client'
 
 // React Imports
+import { toast } from 'react-toastify'
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
@@ -42,8 +43,11 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import { Box, CardContent, IconButton, TextField } from '@mui/material'
-import { toast } from 'react-toastify'
+
 import manageBusinessService from '@/services/business/manageBusiness.service'
+import productService from '@/services/product/product'
+import AddProductInfo from '@/components/dialogs/add-product'
+import { useAuth } from '@/contexts/AuthContext'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
     // Rank the item
@@ -84,7 +88,7 @@ const columnHelper = createColumnHelper()
 const UpdateListingTable = () => {
 
     const router = useRouter()
-    const [phone, setPhone] = useState("");
+    const [name, setName] = useState("");
     const [business, setBusiness] = useState(null);
     const [error, setError] = useState("");
     const [status, setStatus] = useState('All')
@@ -92,30 +96,70 @@ const UpdateListingTable = () => {
     const [allData, setAllData] = useState([])
     const [data, setData] = useState(allData)
     const [globalFilter, setGlobalFilter] = useState('')
+    const [open, setOpen] = useState(false)
+    const [editData, setEditData] = useState(null)
+    const { hasPermission } = useAuth()
 
-    const handleSearch = async () => {
-        setError("");
-        setAllData([]);
-        setData([]);
-        if (!phone) {
-            toast.success("Please Enter Phone")
-        }
+    // const handleSearch = async () => {
 
-        // try {
-        //     const res = await manageBusinessService.getBusinessByNumber(phone);
-        //     if (res?.data) {
-        //         const businessArray = [res.data];
-        //         setAllData(businessArray);
-        //         setData(businessArray); // <-- this is crucial
-        //     }
-        // } catch (error) {
-        //     const errorMessage = error.response?.data?.message || error.message || "Something went wrong";
-        //     toast.error(errorMessage);
-        // }
-    };
+    //     setError("");
+    //     setAllData([]);
+    //     setData([]);
 
-    const handleEditListing = id => {
-        // router.push(`/en/apps/listing/masters/edit-listing/${id}`)
+    //     if (!name?.trim()) {
+    //         toast.error("Please enter a name");
+    //         return;
+    //     }
+
+    //     try {
+    //         const res = await productService.getProductByName(name);
+
+    //         if (res.success === true && res.data) {
+    //             const businessArray = Array.isArray(res.data) ? res.data : [res.data];
+    //             setAllData(businessArray);
+    //             setData(businessArray);
+    //         } else {
+    //             toast.error(res.message || "No product found");
+    //         }
+    //     } catch (error) {
+    //         const errorMessage = error.response?.data?.message || error.message || "Something went wrong";
+    //         toast.error(errorMessage);
+    //     }
+    // };
+
+    useEffect(() => {
+        const fetchData = async () => {
+            if (!name?.trim()) {
+                setAllData([]);
+                setData([]);
+                return;
+            }
+
+            try {
+                const res = await productService.getProductByName(name);
+
+                if (res.success === true && res.data.length > 0) {
+                    setAllData(res.data);
+                    setData(res.data);
+                }
+
+            } catch (error) {
+                const errorMessage = error.response?.data?.message || error.message || "Something went wrong";
+                // toast.error(errorMessage);
+            }
+        };
+
+        fetchData();
+    }, [name]);
+
+    const handleEditProduct = data => {
+        setEditData(data)
+        setOpen(true)
+    }
+
+    const handleGetProduct = async () => {
+        const res = await productService.getAllProduct()
+        setData(res?.data)
     }
 
     // Hooks
@@ -123,64 +167,44 @@ const UpdateListingTable = () => {
 
     const columns = useMemo(
         () => [
-            {
-                id: 'select',
-                header: ({ table }) => (
-                    <Checkbox
-                        {...{
-                            checked: table.getIsAllRowsSelected(),
-                            indeterminate: table.getIsSomeRowsSelected(),
-                            onChange: table.getToggleAllRowsSelectedHandler()
-                        }}
-                    />
-                ),
-                cell: ({ row }) => (
-                    <Checkbox
-                        {...{
-                            checked: row.getIsSelected(),
-                            disabled: !row.getCanSelect(),
-                            indeterminate: row.getIsSomeSelected(),
-                            onChange: row.getToggleSelectedHandler()
-                        }}
-                    />
-                )
-            },
-            columnHelper.accessor('businessName', {
-                header: 'Business Name',
+
+            columnHelper.accessor('vendorId', {
+                header: 'Business Id',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-4'>
                         <div className='flex flex-col items-start'>
-                            <Typography variant='body2'>{''}</Typography>
+                            <Typography variant='body2'>{row?.original?.businessId?.vendorId || ' '}</Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('city', {
-                header: 'City',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-4'>
-                        <div className='flex flex-col items-start'>
-                            <Typography variant='body2'>{''}</Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('area', {
-                header: 'Area',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-4'>
-                        <div className='flex flex-col items-start'>
-                            <Typography variant='body2'>{''}</Typography>
-                        </div>
-                    </div>
-                )
-            }),
+
             columnHelper.accessor('name', {
                 header: 'Product Name',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-4'>
                         <div className='flex flex-col items-start'>
-                            <Typography variant='body2'>{'100'}</Typography>
+                            <Typography variant='body2'>{row?.original?.name}</Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('actualPrice', {
+                header: 'Actual Price',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-4'>
+                        <div className='flex flex-col items-start'>
+                            <Typography variant='body2'>{row?.original?.actualPrice}</Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('offerPrice', {
+                header: 'Offer Price',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-4'>
+                        <div className='flex flex-col items-start'>
+                            <Typography variant='body2'>{row?.original?.offerPrice}</Typography>
                         </div>
                     </div>
                 )
@@ -199,9 +223,10 @@ const UpdateListingTable = () => {
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex items-center'>
-                        <Button fullWidth variant='contained' color='primary' onClick={() => handleEditListing(row.original._id)}>
-                            Manage Product
-                        </Button>
+                        {hasPermission("product_update_product:add") &&
+                            <Button sm variant='contained' color='primary' onClick={() => handleEditProduct(row.original)}>
+                                Manage Product
+                            </Button>}
                     </div>
                 ),
                 enableSorting: false
@@ -256,7 +281,7 @@ const UpdateListingTable = () => {
                     <Typography variant='h4' gutterBottom align='center' className='py-4'>
                         Manage Product
                     </Typography>
-                    <Grid container spacing={4} sx={{ my: 5 }}>
+                    {/* <Grid container spacing={4} sx={{ my: 5 }}>
                         <Grid size={{ xs: 12, md: 1 }}></Grid>
                         <Grid size={{ xs: 12, md: 2 }}>
                             <CustomTextField
@@ -334,17 +359,21 @@ const UpdateListingTable = () => {
                     </Grid>
                     <Typography align='center' sx={{ my: 5 }}>
                         OR
-                    </Typography>
+                    </Typography> */}
                     <Grid container spacing={2} justifyContent='center'>
-                        <Grid item size={{ xs: 12, md: 3 }}>
-                            <CustomTextField fullWidth label='Mobile Number' value={phone} variant='outlined' onChange={(e) => setPhone(e.target.value)} />
-                        </Grid>
-                        <Grid size={{ xs: 12, md: 2 }} display='flex' alignItems='center' className='pt-4'>
-                            <Button fullWidth variant='contained' color='primary' onClick={handleSearch}>
-                                Search Product
-                            </Button>
+                        <Grid item xs={12} md={4}>
+                            <DebouncedInput
+                                // label="Search Product"
+                                variant="outlined"
+                                placeholder="Search Product ..."
+                                fullWidth
+                                value={name}
+                                onChange={value => setName(value)}
+                                debounce={500}
+                            />
                         </Grid>
                     </Grid>
+
                 </CardContent>
 
                 <div className='overflow-x-auto py-5'>
@@ -412,6 +441,7 @@ const UpdateListingTable = () => {
                     }}
                 />
             </Card>
+            <AddProductInfo open={open} setOpen={setOpen} data={editData} onSuccess={handleGetProduct} />
         </>
     )
 }

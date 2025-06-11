@@ -4,6 +4,7 @@ import { Box, Button, IconButton, MenuItem, Select, TextField, Typography, Stack
 import { useAddListingFormContext } from "@/hooks/useAddListingForm"
 import manageBusinessService from '@/services/business/manageBusiness.service'
 import { toast } from 'react-toastify'
+import { useRouter } from 'next/navigation'
 
 const SOCIAL_OPTIONS = [
   { label: 'Email', value: 'email' },
@@ -22,6 +23,7 @@ export default function SocialLinksForm({ nextHandle }) {
     validateSocialLinks,
     allData
   } = useAddListingFormContext()
+  const router = useRouter();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -48,14 +50,10 @@ export default function SocialLinksForm({ nextHandle }) {
         businessImages: allData.businessImages
       };
 
-      console.log(payload, "payload payload");
-
-
       const res = await manageBusinessService.addBusiness(payload);
-      console.log(res, "res res");
-
       if (res.statusCode === 201) {
         toast.success(res.message);
+        // router.push(`/all-listing`)
       } else {
         toast.error("Something Went Wrong");
       }

@@ -37,6 +37,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import AddProductGroup from '@/components/dialogs/add-product-group/index.jsx'
 // Import Services
 import productGroupService from "@/services/product/productGroup"
+import { useAuth } from '@/contexts/AuthContext'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -86,6 +87,7 @@ const ProductGroupTable = () => {
     const [rowSelection, setRowSelection] = useState({})
     const [data, setData] = useState([])
     const [globalFilter, setGlobalFilter] = useState('')
+    const { hasPermission } = useAuth()
 
     useEffect(() => {
         handleGet()
@@ -188,12 +190,14 @@ const ProductGroupTable = () => {
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex items-center'>
-                        <IconButton >
-                            <i className='tabler-edit' onClick={() => handleEditProGroup(row.original)} />
-                        </IconButton>
-                        <IconButton >
-                            <i className='tabler-trash text-textSecondary' onClick={() => handleDelete(row.original._id)} />
-                        </IconButton>
+                        {hasPermission("product_manage_product_group:edit") &&
+                            <IconButton >
+                                <i className='tabler-edit' onClick={() => handleEditProGroup(row.original)} />
+                            </IconButton>}
+                        {hasPermission("product_manage_product_group:delete") &&
+                            <IconButton >
+                                <i className='tabler-trash text-textSecondary' onClick={() => handleDelete(row.original._id)} />
+                            </IconButton>}
                     </div>
                 ),
                 enableSorting: false
@@ -254,12 +258,13 @@ const ProductGroupTable = () => {
                             <MenuItem value='15'>15</MenuItem>
                             <MenuItem value='25'>25</MenuItem>
                         </CustomTextField>
-                        <OpenDialogOnElementClick
-                            element={Button}
-                            elementProps={buttonProps}
-                            dialog={AddProductGroup}
-                            dialogProps={{ onSuccess: handleGet }}
-                        />
+                        {hasPermission("product_manage_product_group:add") &&
+                            <OpenDialogOnElementClick
+                                element={Button}
+                                elementProps={buttonProps}
+                                dialog={AddProductGroup}
+                                dialogProps={{ onSuccess: handleGet }}
+                            />}
                     </div>
 
                 </div>

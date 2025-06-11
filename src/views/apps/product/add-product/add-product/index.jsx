@@ -37,10 +37,9 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import AddProduct from '@/components/dialogs/add-product/index.jsx'
 // Import Services
 import productService from "@/services/product/product"
-
+import { useAuth } from '@/contexts/AuthContext'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
-import { getLocalizedUrl } from '@/utils/i18n'
 import { toast } from 'react-toastify'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import { use } from 'react'
@@ -86,6 +85,7 @@ const AddProductTable = () => {
     const [rowSelection, setRowSelection] = useState({})
     const [data, setData] = useState([])
     const [globalFilter, setGlobalFilter] = useState('')
+    const { hasPermission } = useAuth()
 
     useEffect(() => {
         handleGetProduct()
@@ -188,12 +188,14 @@ const AddProductTable = () => {
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex items-center'>
-                        <IconButton >
-                            <i className='tabler-edit' onClick={() => handleEditProduct(row.original)} />
-                        </IconButton>
-                        <IconButton >
-                            <i className='tabler-trash text-textSecondary' onClick={() => handleDelete(row.original._id)} />
-                        </IconButton>
+                        {hasPermission("product_manage_product_group:edit") &&
+                            <IconButton >
+                                <i className='tabler-edit' onClick={() => handleEditProduct(row.original)} />
+                            </IconButton>}
+                        {hasPermission("product_manage_product_group:delete") &&
+                            <IconButton >
+                                <i className='tabler-trash text-textSecondary' onClick={() => handleDelete(row.original._id)} />
+                            </IconButton>}
                     </div>
                 ),
                 enableSorting: false
@@ -254,12 +256,13 @@ const AddProductTable = () => {
                             <MenuItem value='15'>15</MenuItem>
                             <MenuItem value='25'>25</MenuItem>
                         </CustomTextField>
-                        <OpenDialogOnElementClick
-                            element={Button}
-                            elementProps={buttonProps}
-                            dialog={AddProduct}
-                            dialogProps={{ onSuccess: handleGetProduct }}
-                        />
+                        {hasPermission("product_manage_product_group:add") &&
+                            <OpenDialogOnElementClick
+                                element={Button}
+                                elementProps={buttonProps}
+                                dialog={AddProduct}
+                                dialogProps={{ onSuccess: handleGetProduct }}
+                            />}
                     </div>
 
                 </div>
