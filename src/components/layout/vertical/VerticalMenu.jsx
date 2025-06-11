@@ -197,8 +197,21 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         </SubMenu>}
         {/* Custmore Care Tickets End Here */}
 
+        {/* Utsav package start */}
+        <SubMenu label='Utsav Package' icon={<i className='tabler-package' />}>
+          <SubMenu label='Master'>
+            <MenuItem href={`/${locale}/apps/utsav-package/coupan-type`}>Coupan Type</MenuItem>
+          </SubMenu>
 
+          <MenuItem href={`/${locale}/apps/utsav-package/utsav-packages`}>Utsav Package List</MenuItem>
 
+          <MenuItem href={`/${locale}/apps/utsav-package/discount-code `}>Discount Code</MenuItem>
+          <MenuItem href={`/${locale}/apps/utsav-package/create-order`}>Create Order</MenuItem>
+          <MenuItem href={`/${locale}/apps/utsav-package/all-order`}>All Orders</MenuItem>
+          <MenuItem href={`/${locale}/apps/utsav-package/members-list`}>Members List</MenuItem>
+
+        </SubMenu>
+        {/* Utsav package end */}
 
         {/* bug menu start */}
         {(hasPermission("bug_all_bugs:view") || hasPermission("bug_category:view")) && <SubMenu label={'Bug'} icon={<i className='tabler-bug' />}>

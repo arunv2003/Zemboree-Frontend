@@ -99,11 +99,11 @@ const FileUploaderMultiple = ({ onFileChange }) => {
                             </ListItem>
                         ))}
                     </List>
-                    <div className='text-end'>
+                    {/* <div className='text-end'>
                         <Button variant='outlined' color='error' onClick={handleRemoveAllFiles}>
                             Remove All
                         </Button>
-                    </div>
+                    </div> */}
                 </>
             )}
         </>
