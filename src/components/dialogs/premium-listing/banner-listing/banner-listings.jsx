@@ -18,6 +18,8 @@ export default function MultiTabForm() {
     amount: { price: '', discount: '' },
   });
 
+  const [businessKeyword, setBusinessKeyword] = useState()
+
   const handleTabChange = (event, newValue) => {
     setTabIndex(newValue);
   };
@@ -50,6 +52,11 @@ export default function MultiTabForm() {
     }
   };
 
+  const Keyword = async (keywords) => {
+    setBusinessKeyword(keywords)
+
+  }
+
   return (
     <Card className="shadow-none p-4">
       <Tabs
@@ -67,27 +74,29 @@ export default function MultiTabForm() {
 
       <form>
         {tabIndex === 0 && (
-          <BasicDetail 
-            data={formData.basicDetails} 
-            onChange={handleChange('basicDetails')} 
+          <BasicDetail
+            data={formData.basicDetails}
+            onChange={handleChange('basicDetails')}
+            Keyword={Keyword}
           />
         )}
         {tabIndex === 1 && (
-          <KeywordListing 
-            data={formData.keywords} 
-            onChange={handleChange('keywords')} 
+          <KeywordListing
+            data={formData.keywords}
+            onChange={handleChange('keywords')}
+            businessKeyword={businessKeyword}
           />
         )}
         {tabIndex === 2 && (
-          <LocationSelection 
-            data={formData.location} 
-            onChange={handleChange('location')} 
+          <LocationSelection
+            data={formData.location}
+            onChange={handleChange('location')}
           />
         )}
         {tabIndex === 3 && (
-          <BannerListingInvoice 
-            data={formData.amount} 
-            onChange={handleChange('amount')} 
+          <BannerListingInvoice
+            data={formData.amount}
+            onChange={handleChange('amount')}
           />
         )}
 
@@ -97,9 +106,9 @@ export default function MultiTabForm() {
               Previous
             </Button>
           )}
-          <Button 
-            variant="contained" 
-            color="primary" 
+          <Button
+            variant="contained"
+            color="primary"
             onClick={handleNextClick}
           >
             {tabIndex === 3 ? 'Save & Finish' : 'Next'}
