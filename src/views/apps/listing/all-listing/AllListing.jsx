@@ -91,11 +91,11 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 // Column Definitions
 const columnHelper = createColumnHelper()
 
-const ListingApprovalTable = ({ reviewsData }) => {
+const ListingApprovalTable = () => {
 
   const [status, setStatus] = useState('All')
   const [rowSelection, setRowSelection] = useState({})
-  const [allData, setAllData] = useState(...[reviewsData])
+  const [allData, setAllData] = useState([])
   const [data, setData] = useState(allData)
   const [globalFilter, setGlobalFilter] = useState('')
 
@@ -373,13 +373,13 @@ const ListingApprovalTable = ({ reviewsData }) => {
   })
 
   useEffect(() => {
-    const filteredData = allData?.filter(review => {
-      if (status !== 'All' && review.status !== status) return false
+    //   const filteredData = allData?.filter(review => {
+    //     if (status !== 'All' && review.status !== status) return false
 
-      return true
-    })
+    //     return true
+    //   })
 
-    setData(filteredData)
+    setData(data)
   }, [status, allData, setData])
 
   return (
@@ -403,7 +403,7 @@ const ListingApprovalTable = ({ reviewsData }) => {
               <MenuItem value='25'>25</MenuItem>
               <MenuItem value='50'>50</MenuItem>
             </CustomTextField>
-            <CustomTextField
+            {/* <CustomTextField
               select
               fullWidth
               value={status}
@@ -413,7 +413,7 @@ const ListingApprovalTable = ({ reviewsData }) => {
               <MenuItem value='All'>All</MenuItem>
               <MenuItem value='Published'>Published</MenuItem>
               <MenuItem value='Pending'>Pending</MenuItem>
-            </CustomTextField>
+            </CustomTextField> */}
             <Button
               variant='tonal'
               className='max-sm:is-full'
