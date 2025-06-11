@@ -801,7 +801,7 @@ const ApprovalEdit = () => {
                             Update Coupon
                         </Button>
                     }
-                    <Button onClick={''} className='m-2' variant='tonal' color='secondary'>
+                    <Button onClick={'/apps/utsav/approval'} className='m-2' variant='tonal' color='secondary'>
                         Cancel
                     </Button>
                 </div>
