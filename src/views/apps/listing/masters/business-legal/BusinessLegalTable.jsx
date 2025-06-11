@@ -38,7 +38,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import AddBusinessLegal from '@components/dialogs/add-businessLegal'
-// import OpenDialogOnElementClick from '@components/dialogs/OpenDialogOnElementClick'
+import { useAuth } from '@/contexts/AuthContext'
 import { toast } from 'react-toastify'
 
 // Import Services
@@ -93,6 +93,7 @@ const BusinessLegalTable = () => {
   const [rowSelection, setRowSelection] = useState({})
   const [data, setData] = useState([])
   const [globalFilter, setGlobalFilter] = useState('')
+  const { hasPermission } = useAuth()
 
   const handleEditNature = data => {
     setEditData(data)
@@ -163,12 +164,14 @@ const BusinessLegalTable = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <IconButton onClick={() => handleEditNature(row.original)}>
-              <i className='tabler-edit text-textSecondary' />
-            </IconButton>
-            <IconButton onClick={() => handleDeleteNature(row.original._id)}>
-              <i className='tabler-trash text-textSecondary' />
-            </IconButton>
+            {hasPermission("listing_master:edit") &&
+              <IconButton onClick={() => handleEditNature(row.original)}>
+                <i className='tabler-edit text-textSecondary' />
+              </IconButton>}
+            {hasPermission("listing_master:delete") &&
+              <IconButton onClick={() => handleDeleteNature(row.original._id)}>
+                <i className='tabler-trash text-textSecondary' />
+              </IconButton>}
           </div>
         ),
         enableSorting: false

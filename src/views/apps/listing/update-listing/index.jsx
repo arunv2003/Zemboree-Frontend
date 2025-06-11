@@ -378,43 +378,32 @@ const UpdateListingTable = ({ reviewsData }) => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  // useEffect(() => {
-  //   const filteredData = allData?.filter(review => {
-  //     if (status !== 'All' && review.status !== status) return false
-  //     return true
-  //   })
-
-  //   setData(filteredData)
-  // }, [status, allData, setData])
-
   return (
     <>
       <Card>
         <CardContent>
           <Typography variant='h4' gutterBottom align='center' className='py-4'>
-            Add / Update Listing
+            Update Listing
           </Typography>
           <Grid container spacing={4} sx={{ my: 5 }}>
-            <Grid size={{ xs: 12, md: 3 }}>
+            <Grid size={{ xs: 12, md: 1 }}></Grid>
+            <Grid size={{ xs: 12, md: 2 }}>
               <CustomTextField
                 select
                 fullWidth
                 id='select-role'
                 value={''}
-                //   onChange={e => setRole(e.target.value)}
+                onChange={e => setRole(e.target.value)}
                 slotProps={{
                   select: { displayEmpty: true }
                 }}
               >
-                <MenuItem value=''>Select Role</MenuItem>
+                <MenuItem value=''>Select Country</MenuItem>
                 <MenuItem value='admin'>Admin</MenuItem>
                 <MenuItem value='author'>Author</MenuItem>
-                <MenuItem value='editor'>Editor</MenuItem>
-                <MenuItem value='maintainer'>Maintainer</MenuItem>
-                <MenuItem value='subscriber'>Subscriber</MenuItem>
               </CustomTextField>
             </Grid>
-            <Grid size={{ xs: 12, md: 3 }}>
+            <Grid size={{ xs: 12, md: 2 }}>
               <CustomTextField
                 select
                 fullWidth
@@ -425,7 +414,7 @@ const UpdateListingTable = ({ reviewsData }) => {
                   select: { displayEmpty: true }
                 }}
               >
-                <MenuItem value=''>Select Plan</MenuItem>
+                <MenuItem value=''>Select State</MenuItem>
                 <MenuItem value='basic'>Basic</MenuItem>
                 <MenuItem value='company'>Company</MenuItem>
                 <MenuItem value='enterprise'>Enterprise</MenuItem>
@@ -443,7 +432,7 @@ const UpdateListingTable = ({ reviewsData }) => {
                   select: { displayEmpty: true }
                 }}
               >
-                <MenuItem value=''>Select Status</MenuItem>
+                <MenuItem value=''>Select City</MenuItem>
                 <MenuItem value='pending'>Pending</MenuItem>
                 <MenuItem value='active'>Active</MenuItem>
                 <MenuItem value='inactive'>Inactive</MenuItem>
@@ -460,15 +449,15 @@ const UpdateListingTable = ({ reviewsData }) => {
                   select: { displayEmpty: true }
                 }}
               >
-                <MenuItem value=''>Select Status</MenuItem>
+                <MenuItem value=''>Select Area</MenuItem>
                 <MenuItem value='pending'>Pending</MenuItem>
                 <MenuItem value='active'>Active</MenuItem>
                 <MenuItem value='inactive'>Inactive</MenuItem>
               </CustomTextField>
             </Grid>
-            <Grid size={{ xs: 12, md: 1 }} display='flex' alignItems='center'>
+            <Grid size={{ xs: 12, md: 2 }} display='flex' alignItems='center'>
               <Button fullWidth variant='contained' color='primary'>
-                Check
+                Search Business
               </Button>
             </Grid>
           </Grid>
@@ -476,12 +465,12 @@ const UpdateListingTable = ({ reviewsData }) => {
             OR
           </Typography>
           <Grid container spacing={2} justifyContent='center'>
-            <Grid item size={{ xs: 12, md: 3 }}>
+            <Grid size={{ xs: 12, md: 3 }}>
               <CustomTextField fullWidth label='Mobile Number' value={phone} variant='outlined' onChange={(e) => setPhone(e.target.value)} />
             </Grid>
-            <Grid size={{ xs: 12, md: 1 }} display='flex' alignItems='center' className='pt-4'>
+            <Grid size={{ xs: 12, md: 2 }} display='flex' alignItems='center' className='pt-4'>
               <Button fullWidth variant='contained' color='primary' onClick={handleSearch}>
-                Check
+                Search Business
               </Button>
             </Grid>
           </Grid>

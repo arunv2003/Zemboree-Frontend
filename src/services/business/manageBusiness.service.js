@@ -112,6 +112,23 @@ const manageBusinessService = {
         }
     },
 
+    deleteBusinss: async id => {
+        const token = sessionStorage.getItem('user_token')
+
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+
+            const response = await axios.delete(`${BASE_URL}/admin-business/${id}`, { headers })
+            return response.data
+        } catch (error) {
+            console.error('Error delete admin-business:', error)
+            throw error
+        }
+    }
+
 }
 
 export default manageBusinessService

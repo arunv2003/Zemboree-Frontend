@@ -15,7 +15,7 @@ import CustomTabList from '@core/components/mui/TabList'
 const AddProductPage = ({ tabContentList }) => {
     // States
     const [activeTab, setActiveTab] = useState('productGroup')
-    console.log(activeTab, "activeTab activeTab");
+
 
     const handleChange = (event, value) => {
         setActiveTab(value)
@@ -28,12 +28,6 @@ const AddProductPage = ({ tabContentList }) => {
                     <CustomTabList onChange={handleChange} variant='scrollable' pill='true'>
                         <Tab label='Product Group' icon={<i className='tabler-category-plus' />} iconPosition='start' value='productGroup' />
                         <Tab label='Manage Product' icon={<i className='tabler-settings' />} iconPosition='start' value='addProduct' />
-                        {/* <Tab
-                            label='Manage Product'
-                            icon={<i className='tabler-settings' />}
-                            iconPosition='start'
-                            value='manageProduct'
-                        /> */}
                         <Tab
                             label='Rejected Product'
                             icon={<i className="tabler-ban" />}
