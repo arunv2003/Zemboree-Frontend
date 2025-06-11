@@ -68,18 +68,7 @@ const AddContent = ({ handleClose, handleAdd, title }) => {
           error={!!errors.date}
           helperText={errors.date}
         />
-        {/* <CustomTextField
-          fullWidth
-          label={'Festival Image'}
-          variant='outlined'
-          value={data.image}
-          onChange={e => handleChange('image', e.target.value)}
-          placeholder={`Select Image`}
-          className='mb-4'
-          type='file'
-          error={!!errors.image}
-          helperText={errors.image}
-        /> */}
+
         <FileUploader
           onFileSelect={async (file) => {
             setImageUploading(true)
@@ -130,6 +119,7 @@ const EditContent = ({ handleClose, data, handleUpdate, title }) => {
   const [editData, setEditData] = useState(data)
   const [errors, setErrors] = useState({ name: '', date: '', image: '' })
   const [imageId, setImageId] = useState('')
+  const [imageUploading, setImageUploading] = useState(false)
 
   const handleChange = (name, value) => {
     setEditData({ ...editData, [name]: value })
@@ -138,9 +128,9 @@ const EditContent = ({ handleClose, data, handleUpdate, title }) => {
 
   const validate = () => {
     const newErrors = {}
-    if (!data.name.trim()) newErrors.name = `${title} is required'`
-    if (!data.date) newErrors.date = 'Date is required'
-    if (!data.image) newErrors.image = 'Image is required'
+    if (!editData.name.trim()) newErrors.name = `${title} is required'`
+    if (!editData.date) newErrors.date = 'Date is required'
+    if (!editData.image) newErrors.image = 'Image is required'
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
@@ -180,18 +170,29 @@ const EditContent = ({ handleClose, data, handleUpdate, title }) => {
           error={!!errors.date}
           helperText={errors.date}
         />
-        <CustomTextField
-          fullWidth
-          label={'Festival Image'}
-          variant='outlined'
-          value={data.image}
-          onChange={e => handleChange('image', e.target.value)}
-          placeholder={`Select Image`}
-          className='mb-4'
-          type='file'
-          error={!!errors.image}
-          helperText={errors.image}
+
+        <FileUploader
+          onFileSelect={async (file) => {
+            setImageUploading(true)
+            if (file) {
+              const url = URL.createObjectURL(file)
+              const formData = new FormData()
+              formData.append('image', file)
+              const uploadedFile = await ImageService.uploadImage(formData)
+              const imageUrl = uploadedFile.data.url
+              setImageId(uploadedFile.data.public_id)
+              handleChange('image', imageUrl)
+              setImageUploading(false)
+            }
+            setImageUploading(false)
+          }}
+          imageUploading={imageUploading}
+          error_text={errors.image}
+          initialFile={data.image}
+          imageId={imageId}
+          setImageUploading={setImageUploading}
         />
+
         <CustomTextField
           fullWidth
           select

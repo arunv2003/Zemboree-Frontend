@@ -55,17 +55,17 @@ const KeywordPricingForms = () => {
 
     useEffect(() => {
         if (AreaList.length > 0) {
-          const generatedPricingData = AreaList.map((area) => ({
-            area: area.name,
-            listingPrice: '10.00',
-            positionPrices: ['100', '100', '100', '100', '100']
-          }));
-    
-          setPricingData([
-            ...generatedPricingData,
-          ]);
+            const generatedPricingData = AreaList.map((area) => ({
+                area: area.name,
+                listingPrice: '00.00',
+                positionPrices: ['00.00', '00.00', '00.00', '00.00', '00.00']
+            }));
+
+            setPricingData([
+                ...generatedPricingData,
+            ]);
         }
-      }, [AreaList]);
+    }, [AreaList]);
 
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(5);

@@ -59,6 +59,7 @@ const DonationList = ({ nextHandle, handleCancel }) => {
     addDonation,
     updateDonation,
     handleDonationDataChange,
+    setTempleTabManager
   } = useTempleContext();
   const fileInputRef = useRef(null);
 
@@ -189,6 +190,11 @@ const DonationList = ({ nextHandle, handleCancel }) => {
     //   toast.error('Please add documents before proceeding.')
     //   return
     // }
+    setTempleTabManager(prev => ({
+            ...prev,
+            security: true
+        }))
+
 
     nextHandle()
   }

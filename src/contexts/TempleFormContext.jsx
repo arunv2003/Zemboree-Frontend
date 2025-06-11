@@ -91,6 +91,16 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
     const [socialMediaData, setSocialMediaData] = useState(initSocialMediaData)
     const [socialMediaErrors, setSocialMediaErrors] = useState(getInitialErrors(initSocialMediaData))
 
+    const [templeTabManager, setTempleTabManager] = useState({
+        overview: true,
+        timing: false,
+        socialmedia: false,
+        gallery: false,
+        donation: false,
+        security: false,
+    });
+        
+
 
 
     const [googleMapData, setGoogleMapData] = useState(initGoogleMapData)
@@ -491,6 +501,14 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
             const ress = await HinduService.createTemple(body);
             console.log('Response:', ress);
         }
+        setTempleTabManager({
+            overview: true,
+            timing: false,
+            socialmedia: false,
+            gallery: false,
+            donation: false,
+            security: false,
+        })
         resetForm() // Reset the form after submission
         router.push("/en/apps/spritual/hinduism/manage")
     }
@@ -551,7 +569,8 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
 
         imageId, setImageId,
 
-        handleLoadData, isEditMode
+        handleLoadData, isEditMode,
+        templeTabManager, setTempleTabManager
 
     };
 

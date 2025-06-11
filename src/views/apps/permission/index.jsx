@@ -88,7 +88,7 @@ const PermissionView = ({ setviewAddRole }) => {
     const [editValue, setEditValue] = useState('')
     const [data, setData] = useState([])
     const route = useRouter()
-    const {isLoading} = useAuth()
+    const { isLoading, hasPermission } = useAuth()
 
     const handleUpdate = async data => {
         setLoading(true)
@@ -157,16 +157,16 @@ const PermissionView = ({ setviewAddRole }) => {
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex gap-2'>
-                        <button
+                        {hasPermission('roles:edit') && <button
                             onClick={() => {
                                 route.push(`/en/apps/role/${row.original._id}`)
                             }}
                             className='text-blue-600  tabler-edit text-xl cursor-pointer'
-                        ></button>
-                        <button
+                        ></button>}
+                       {hasPermission('roles:delete') && <button
                             onClick={() => handleDelete(row.original._id)}
                             className='text-red-500 tabler-trash text-xl cursor-pointer'
-                        ></button>
+                        ></button>}
                     </div>
                 ),
                 enableSorting: false
@@ -240,9 +240,9 @@ const PermissionView = ({ setviewAddRole }) => {
                                     placeholder='Search Role...'
                                     className='max-sm:is-full'
                                 />
-                                <Button variant='contained' onClick={() => setviewAddRole(true)}>
+                                {hasPermission('roles:add') && <Button variant='contained' onClick={() => setviewAddRole(true)}>
                                     Add Role
-                                </Button>
+                                </Button>}
                             </div>
                         </CardContent>
                         <div className='overflow-x-auto'>

@@ -30,7 +30,7 @@ const GeneralTab = ({ handleAddView }) => {
     const handleChange = (event, newValue) => {
         setValue(newValue)
     }
-    const { handleSubmit, isEditMode } = useEmployeeFormContext();
+    const { handleSubmit, isEditMode , tabManagement, setTabManagement } = useEmployeeFormContext();
 
 
 
@@ -62,10 +62,10 @@ const GeneralTab = ({ handleAddView }) => {
                         aria-label='customized tabs example'
                         sx={{ borderBottom: isBelowLg ? 1 : 0, borderRight: isBelowLg ? 0 : 1, borderColor: 'divider' }}
                     >
-                        <Tab icon={<AssignmentIndIcon />} label='Basic' value='1' sx={tabSx}  iconPosition='start' />
-                        <Tab icon={<SecurityIcon />} label='Security' value='2' sx={tabSx} iconPosition='start' />
-                        <Tab icon={<DescriptionIcon />} label='Document' value='3' sx={tabSx}  iconPosition='start' />
-                        <Tab icon={<AccountBalanceIcon />} label='Bank Account' value='4' sx={tabSx}  iconPosition='start'/>
+                        <Tab icon={<AssignmentIndIcon />} label='Basic' value='1' sx={tabSx}  iconPosition='start' disabled={!tabManagement.General.basic} />
+                        <Tab icon={<SecurityIcon />} label='Security' value='2' sx={tabSx} iconPosition='start' disabled={!tabManagement.General.security} />
+                        <Tab icon={<DescriptionIcon />} label='Document' value='3' sx={tabSx}  iconPosition='start' disabled={!tabManagement.General.document} />
+                        <Tab icon={<AccountBalanceIcon />} label='Bank Account' value='4' sx={tabSx}  iconPosition='start' disabled={!tabManagement.General.bank} />
                     </CustomTabList>
                     <TabPanel value='1' sx={{ width: '100%' }}>
                         <BasicEmployeeForm handleCancel={handleAddView} nextHandle={() => setValue('2')} />

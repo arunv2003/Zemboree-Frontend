@@ -197,8 +197,21 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         </SubMenu>}
         {/* Custmore Care Tickets End Here */}
 
+        {/* Utsav package start */}
+        <SubMenu label='Utsav Package' icon={<i className='tabler-package' />}>
+          <SubMenu label='Master'>
+            <MenuItem href={`/${locale}/apps/utsav-package/coupan-type`}>Coupan Type</MenuItem>
+          </SubMenu>
 
+          <MenuItem href={`/${locale}/apps/utsav-package/utsav-packages`}>Utsav Package List</MenuItem>
 
+          <MenuItem href={`/${locale}/apps/utsav-package/discount-code `}>Discount Code</MenuItem>
+          <MenuItem href={`/${locale}/apps/utsav-package/create-order`}>Create Order</MenuItem>
+          <MenuItem href={`/${locale}/apps/utsav-package/all-order`}>All Orders</MenuItem>
+          <MenuItem href={`/${locale}/apps/utsav-package/members-list`}>Members List</MenuItem>
+
+        </SubMenu>
+        {/* Utsav package end */}
 
         {/* bug menu start */}
         {(hasPermission("bug_all_bugs:view") || hasPermission("bug_category:view")) && <SubMenu label={'Bug'} icon={<i className='tabler-bug' />}>
@@ -255,14 +268,17 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
 
         {/* start spritual menu */}
-        {(hasPermission("hinduism_manage_temple:view")) && <SubMenu label={'Spritual'} icon={<i className='tabler-users' />}>
-          {hasPermission("hinduism_manage_temple:view") && <SubMenu label={'Hinduism'} >
+        {(hasPermission("hinduism_manage_temple:view") || hasPermission("hinduism_manage_content:view") || hasPermission("hinduism_festival:view") || hasPermission("hinduism_live_darshan:view") || hasPermission("hinduism_setting:view")) && <SubMenu label={'Spritual'} icon={<i className='tabler-users' />}>
+          {(hasPermission("hinduism_manage_temple:view") || hasPermission("hinduism_manage_content:view") || hasPermission("hinduism_festival:view") || hasPermission("hinduism_live_darshan:view") || hasPermission("hinduism_setting:view")) && <SubMenu label={'Hinduism'} >
             {hasPermission("hinduism_manage_temple:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/manage`}>{'Manage Temple'}</MenuItem>}
             {hasPermission("hinduism_manage_content:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Manage Content'}</MenuItem>}
             {hasPermission("hinduism_festival:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/festival`}>{'Festivals'}</MenuItem>}
-            {hasPermission("hinduism_live_darshan:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/live`}>{'Live Darshan'}</MenuItem>}
+            {hasPermission("hinduism_live_darshan:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/livedarshan`}>{'Live Darshan'}</MenuItem>}
             {hasPermission("hinduism_setting:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/setting`}>{'Setting'}</MenuItem>}
           </SubMenu>}
+          <SubMenu label={"Islam"} >
+            <MenuItem href={`/${locale}/apps/spritual/islam/prayer`}>{'Prayer Times'}</MenuItem>
+          </SubMenu>
           {/* <SubMenu label={'Ismlam'} href={`/${locale}/apps/spritual/masters`}></SubMenu>
           <SubMenu label={'Sikh'} href={`/${locale}/apps/spritual/masters`}></SubMenu> */}
         </SubMenu>}
@@ -421,7 +437,16 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/category`}>Categories</MenuItem>}
             {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/artist`}>Artist</MenuItem>}
             {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/language`}>Language</MenuItem>}
-            {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/coupon`}>Coupon</MenuItem>}
+
+          </SubMenu>
+
+
+
+          {/* manage Events */}
+          <SubMenu label='Manage Event' icon={<TbTicket size={20} />}>
+            {hasPermission("event_manageEvents:add") && <MenuItem href={`/${locale}/apps/event/manageEvents/add`}>Add Event</MenuItem>}
+            {hasPermission("event_manageEvents:view") && <MenuItem href={`/${locale}/apps/event/manageEvents`}>Manage Events</MenuItem>}
+            {hasPermission("event_manageEvents:view") && <MenuItem href={`/${locale}/apps/event/manageEvents`}>Tax & Commission</MenuItem>}
           </SubMenu>
 
 
@@ -491,20 +516,20 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             {/* <MenuItem icon={<i className='tabler-home' />}>
             Dashboard
           </MenuItem> */}
-            {(hasPermission("happening_post:view") || hasPermission("happening_story:view") || hasPermission("happening_polls:view") || hasPermission("happening_manage:view")) && <SubMenu label={'Posts'} icon={<i className='tabler-social' />}>
+            {(hasPermission("happening_post:view") || hasPermission("happening_story:view") || hasPermission("happening_polls:view") || hasPermission("happening_manage:view")) && <SubMenu label={'Posts'}>
               {hasPermission("happening_post:view") && <MenuItem href={`/${locale}/apps/posts/post-data`}>Post</MenuItem>}
               {hasPermission("happening_story:view") && <MenuItem href={`/${locale}/apps/posts/post-story`}>Story</MenuItem>}
               {hasPermission("happening_polls:view") && <MenuItem href={`/${locale}/apps/posts/polls-data`}>Polls</MenuItem>}
               {hasPermission("happening_manage:view") && <MenuItem href={`/${locale}/apps/posts/reaction`}>Manage Reactions</MenuItem>}
             </SubMenu>}
 
-            {(hasPermission("happening_post_approve:view") || hasPermission("happening_story_approve:view") || hasPermission("happening_polls_approve:view")) && <SubMenu label={'Approval'} icon={<i className='tabler-location-check' />}>
+            {(hasPermission("happening_post_approve:view") || hasPermission("happening_story_approve:view") || hasPermission("happening_polls_approve:view")) && <SubMenu label={'Approval'} >
               {hasPermission("happening_post_approve:view") && <MenuItem href={`/${locale}/apps/posts/approvel/postapprovel`}>Post Approval</MenuItem>}
               {hasPermission("happening_story_approve:view") && <MenuItem href={`/${locale}/apps/posts/approvel/storyapprovel`}>Story Approval</MenuItem>}
               {hasPermission("happening_polls_approve:view") && <MenuItem href={`/${locale}/apps/posts/approvel/pollsapprovel`}>Polls Approval</MenuItem>}
             </SubMenu>}
 
-            {(hasPermission("happening_post_report:view") || hasPermission("happening_comment_report:view") || hasPermission("happening_polls_report:view")) && <SubMenu label={'Report'} icon={<i className='tabler-label-important' />}>
+            {(hasPermission("happening_post_report:view") || hasPermission("happening_comment_report:view") || hasPermission("happening_polls_report:view")) && <SubMenu label={'Report'} >
               {hasPermission("happening_post_report:view") && <MenuItem href={`/${locale}/apps/posts/reports/report-data`}>Reported Post</MenuItem>}
               {hasPermission("happening_comment_report:view") && <MenuItem href={`/${locale}/apps/posts/reports/report-comment`}>Reported Comment</MenuItem>}
               {hasPermission("happening_polls_report:view") && <MenuItem href={`/${locale}/apps/posts/reports/report-polls`}>Reported Polls</MenuItem>}
@@ -512,6 +537,27 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
 
           </SubMenu>}
+
+
+        <SubMenu label="Premium Listing" icon={<i className="tabler-currency-rupee" size={20} />}>
+          <SubMenu label="Paid Listing">
+            <SubMenu label={'Master'}></SubMenu>
+            <MenuItem>All Paid Listings</MenuItem>
+          </SubMenu>
+
+          <SubMenu label="Fixed Listing">
+            <SubMenu label={'Master'}></SubMenu>
+            <MenuItem>All Fixed Listings</MenuItem>
+          </SubMenu>
+
+          <SubMenu label="Banner Listing">
+            <SubMenu label={'Master'}>
+              <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/add-package`}>Banner Package</MenuItem>
+            </SubMenu>
+            <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/add-banner`}>All Banners Listings</MenuItem>
+          </SubMenu>
+        </SubMenu>
+
 
         {/* Posts */}
         {/* Repost  ti-label-important */}

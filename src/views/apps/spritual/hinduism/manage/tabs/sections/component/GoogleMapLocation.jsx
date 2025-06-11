@@ -1,7 +1,14 @@
 'use client'
+
 import React, { useEffect, useRef, useState } from 'react'
 import Script from 'next/script'
-import { Box, Button, Typography, TextField, Paper, Stack } from '@mui/material'
+import {
+  Box,
+  Button,
+  TextField,
+  Paper,
+  Stack
+} from '@mui/material'
 import { useTempleContext } from '@/contexts/TempleFormContext'
 
 const GoogleMapLocation = ({ nextHandle }) => {
@@ -13,23 +20,44 @@ const GoogleMapLocation = ({ nextHandle }) => {
     handleChange
   } = useTempleContext()
 
+  const mapRef = useRef(null)
+  const markerRef = useRef(null)
+  const autocompleteRef = useRef(null)
+  const inputRef = useRef(null)
+  const [isMapLoaded, setIsMapLoaded] = useState(false)
+
   const handleSubmit = (e) => {
     e.preventDefault()
-    const isValid = validateGoogleMap()
-    if (!isValid) return
+    if (!validateGoogleMap()) return
     nextHandle()
   }
 
-  const mapRef = useRef(null)
-  const markerRef = useRef(null)
-  const [isMapLoaded, setIsMapLoaded] = useState(false)
+  const generateGoogleMapsUrl = (lat, lng) => `https://www.google.com/maps?q=${lat},${lng}`
+
+  const updateLocation = (latitude, longitude) => {
+    handleGoogleMapChange('latitude')({ target: { value: latitude } })
+    handleGoogleMapChange('longitude')({ target: { value: longitude } })
+    const googleMapsUrl = generateGoogleMapsUrl(latitude, longitude)
+    handleChange('google_map_url')({ target: { value: googleMapsUrl } })
+
+    const newPosition = new window.google.maps.LatLng(latitude, longitude)
+    if (markerRef.current) {
+      markerRef.current.setPosition(newPosition)
+      markerRef.current.getMap().panTo(newPosition)
+    }
+  }
+
+  const handleUseCurrentLocation = () => {
+    navigator.geolocation.getCurrentPosition(position => {
+      const lat = position.coords.latitude.toFixed(6)
+      const lng = position.coords.longitude.toFixed(6)
+      updateLocation(lat, lng)
+    })
+  }
 
   useEffect(() => {
-    if (window.google) {
-      setIsMapLoaded(true)
-    }
+    if (window.google) setIsMapLoaded(true)
   }, [])
-
 
   useEffect(() => {
     if (!isMapLoaded || typeof window.google === 'undefined') return
@@ -43,8 +71,6 @@ const GoogleMapLocation = ({ nextHandle }) => {
       zoom: 12,
       center
     })
-    console.log("map center", googleMapData);
-
 
     const marker = new window.google.maps.Marker({
       position: center,
@@ -54,40 +80,27 @@ const GoogleMapLocation = ({ nextHandle }) => {
 
     marker.addListener('dragend', () => {
       const pos = marker.getPosition()
-      const latitude = pos.lat().toFixed(6)
-      const longitude = pos.lng().toFixed(6)
-
-      handleGoogleMapChange('latitude')({ target: { value: latitude } })
-      handleGoogleMapChange('longitude')({ target: { value: longitude } })
-      const googleMapsUrl = generateGoogleMapsUrl(latitude, longitude);
-      handleChange('google_map_url')({ target: { value: googleMapsUrl } })
+      const lat = pos.lat().toFixed(6)
+      const lng = pos.lng().toFixed(6)
+      updateLocation(lat, lng)
     })
 
     markerRef.current = marker
-  }, [isMapLoaded, googleMapData.latitude,
-    googleMapData.longitude,])
-  function generateGoogleMapsUrl(lat, lng) {
-    return `https://www.google.com/maps?q=${lat},${lng}`;
-  }
 
-
-  const handleUseCurrentLocation = () => {
-    navigator.geolocation.getCurrentPosition(position => {
-      const latitude = position.coords.latitude.toFixed(6)
-      const longitude = position.coords.longitude.toFixed(6)
-
-      handleGoogleMapChange('latitude')({ target: { value: latitude } })
-      handleGoogleMapChange('longitude')({ target: { value: longitude } })
-      const googleMapsUrl = generateGoogleMapsUrl(latitude, longitude);
-      handleChange('google_map_url')({ target: { value: googleMapsUrl } })
-
-      const newPosition = new window.google.maps.LatLng(latitude, longitude)
-      if (markerRef.current) {
-        markerRef.current.setPosition(newPosition)
-        markerRef.current.getMap().panTo(newPosition)
-      }
-    })
-  }
+    // Initialize Places Autocomplete
+    if (inputRef.current) {
+      autocompleteRef.current = new window.google.maps.places.Autocomplete(inputRef.current)
+      autocompleteRef.current.setFields(['geometry'])
+      autocompleteRef.current.addListener('place_changed', () => {
+        const place = autocompleteRef.current.getPlace()
+        if (place.geometry) {
+          const lat = place.geometry.location.lat().toFixed(6)
+          const lng = place.geometry.location.lng().toFixed(6)
+          updateLocation(lat, lng)
+        }
+      })
+    }
+  }, [isMapLoaded])
 
   return (
     <>
@@ -110,13 +123,18 @@ const GoogleMapLocation = ({ nextHandle }) => {
             }}
           />
 
-          {/* Coordinates Fields */}
+          {/* Location Fields */}
           <Stack spacing={2} width={{ xs: '100%', sm: '50%' }} className='md:ml-5'>
+            <TextField
+              inputRef={inputRef}
+              label='Search Location'
+              placeholder='Enter a place name or address'
+              fullWidth
+            />
             <TextField
               label='Latitude'
               disabled
               value={googleMapData.latitude}
-              onChange={handleGoogleMapChange('latitude')}
               error={!!googleMapErrors.latitude}
               helperText={googleMapErrors.latitude}
               fullWidth
@@ -125,23 +143,16 @@ const GoogleMapLocation = ({ nextHandle }) => {
               label='Longitude'
               disabled
               value={googleMapData.longitude}
-              onChange={handleGoogleMapChange('longitude')}
               error={!!googleMapErrors.longitude}
               helperText={googleMapErrors.longitude}
               fullWidth
             />
-            {/* <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} justifyContent="flex-end"> */}
             <Button variant='contained' color='warning' onClick={handleUseCurrentLocation}>
               Use Current Location
             </Button>
-            {/* </Stack> */}
           </Stack>
-
-          {/* Action Buttons */}
-
         </Stack>
       </Paper>
-
     </>
   )
 }
