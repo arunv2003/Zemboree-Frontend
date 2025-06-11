@@ -26,7 +26,7 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
         getStatesbyId,
         getCityByStateId,
         validate,
-        imageId, setImageId, resetForm
+        imageId, setImageId, resetForm,setTempleTabManager
     } = useTempleContext()
 
     const handleNextButtonClick = (e) => {
@@ -35,6 +35,10 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
 
         console.log('Form submitted:', formData);
         console.log(validate());
+        setTempleTabManager(prev => ({
+            ...prev,
+            timing: true
+        }))
 
         nextHandle()
 
