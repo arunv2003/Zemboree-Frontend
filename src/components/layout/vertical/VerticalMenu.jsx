@@ -437,7 +437,16 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/category`}>Categories</MenuItem>}
             {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/artist`}>Artist</MenuItem>}
             {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/language`}>Language</MenuItem>}
-            {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/coupon`}>Coupon</MenuItem>}
+
+          </SubMenu>
+
+
+
+          {/* manage Events */}
+          <SubMenu label='Manage Event' icon={<TbTicket size={20} />}>
+            {hasPermission("event_manageEvents:add") && <MenuItem href={`/${locale}/apps/event/manageEvents/add`}>Add Event</MenuItem>}
+            {hasPermission("event_manageEvents:view") && <MenuItem href={`/${locale}/apps/event/manageEvents`}>Manage Events</MenuItem>}
+            {hasPermission("event_manageEvents:view") && <MenuItem href={`/${locale}/apps/event/manageEvents`}>Tax & Commission</MenuItem>}
           </SubMenu>
 
 
