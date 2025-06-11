@@ -21,7 +21,9 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
         validate,
         roleList,
         isEditMode,
-        resetForm
+        resetForm,
+        tabManagement,
+        setTabManagement
     } = useEmployeeFormContext();
 
     const handleNextButtonClick = (e) => {
@@ -29,13 +31,19 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
         e.preventDefault()
         if (!validate()) return
         console.log('Form submitted:', formData);
-        
+        setTabManagement(prev => ({
+            ...prev,
+            General: {
+                ...prev.General,
+                security: true,
+            }
+        }))
         nextHandle()
     }
 
     return (
         <Card sx={{ p: 4 }}>
-            <Box component="form" onSubmit={handleNextButtonClick} >
+            <Box component="form" onSubmit={handleNextButtonClick} noValidate >
                 <Typography variant="h5" sx={{ mb: 4 }}>
                     {isEditMode ? "Edit Employee Data" : "Add New Employee"}
                 </Typography>

@@ -91,7 +91,6 @@ const BlogList = () => {
 
   const [globalFilter, setGlobalFilter] = useState('')
   const [data, setData] = useState([])
-
   // Fetching blog list and sorting by createdAt
   const blogList = async () => {
     const res = await blogService.getBlog()
@@ -159,10 +158,12 @@ const BlogList = () => {
         }
       }),
 
-      columnHelper.accessor('createdBy.fullName', {
+      columnHelper.accessor('createdBy', {
         header: 'Created By',
-        cell: info => info.getValue()
-
+        cell: info => {
+          const createdBy = info.getValue();
+          return `${createdBy.firstName} ${createdBy.lastName}`;
+        }
       }),
       columnHelper.accessor('hits', {
         header: 'Hits',

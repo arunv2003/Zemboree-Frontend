@@ -38,16 +38,19 @@ const DashboardCRM = () => {
 
   useEffect(() => {
     // Check if the authentication cookie exists
-    const token = sessionStorage.getItem("user_token");
+    // const token = sessionStorage.getItem("user_token");
 
-    if (token) {
-      setIsAuthenticated(true);
+    // if (token) {
+    //   setIsAuthenticated(true);
 
-    } else {
-      setIsAuthenticated(false);
+    // } else {
+    //   setIsAuthenticated(false);
+    //   router.push('/login');
+
+    //  // Redirect to login page if not authenticated
+    // }
+    if (user === null && !isLoading) {
       router.push('/login');
-
-     // Redirect to login page if not authenticated
     }
   }, [router]);
 

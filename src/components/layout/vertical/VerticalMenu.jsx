@@ -197,8 +197,21 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         </SubMenu>}
         {/* Custmore Care Tickets End Here */}
 
+        {/* Utsav package start */}
+        <SubMenu label='Utsav Package' icon={<i className='tabler-package' />}>
+          <SubMenu label='Master'>
+            <MenuItem href={`/${locale}/apps/utsav-package/coupan-type`}>Coupan Type</MenuItem>
+          </SubMenu>
 
+          <MenuItem href={`/${locale}/apps/utsav-package/utsav-packages`}>Utsav Package List</MenuItem>
 
+          <MenuItem href={`/${locale}/apps/utsav-package/discount-code `}>Discount Code</MenuItem>
+          <MenuItem href={`/${locale}/apps/utsav-package/create-order`}>Create Order</MenuItem>
+          <MenuItem href={`/${locale}/apps/utsav-package/all-order`}>All Orders</MenuItem>
+          <MenuItem href={`/${locale}/apps/utsav-package/members-list`}>Members List</MenuItem>
+
+        </SubMenu>
+        {/* Utsav package end */}
 
         {/* bug menu start */}
         {(hasPermission("bug_all_bugs:view") || hasPermission("bug_category:view")) && <SubMenu label={'Bug'} icon={<i className='tabler-bug' />}>
@@ -255,14 +268,17 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
 
         {/* start spritual menu */}
-        {(hasPermission("hinduism_manage_temple:view")) && <SubMenu label={'Spritual'} icon={<i className='tabler-users' />}>
-          {hasPermission("hinduism_manage_temple:view") && <SubMenu label={'Hinduism'} >
+        {(hasPermission("hinduism_manage_temple:view") || hasPermission("hinduism_manage_content:view") || hasPermission("hinduism_festival:view") || hasPermission("hinduism_live_darshan:view") || hasPermission("hinduism_setting:view")) && <SubMenu label={'Spritual'} icon={<i className='tabler-users' />}>
+          {(hasPermission("hinduism_manage_temple:view") || hasPermission("hinduism_manage_content:view") || hasPermission("hinduism_festival:view") || hasPermission("hinduism_live_darshan:view") || hasPermission("hinduism_setting:view")) && <SubMenu label={'Hinduism'} >
             {hasPermission("hinduism_manage_temple:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/manage`}>{'Manage Temple'}</MenuItem>}
             {hasPermission("hinduism_manage_content:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Manage Content'}</MenuItem>}
             {hasPermission("hinduism_festival:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/festival`}>{'Festivals'}</MenuItem>}
-            {hasPermission("hinduism_live_darshan:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/live`}>{'Live Darshan'}</MenuItem>}
+            {hasPermission("hinduism_live_darshan:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/livedarshan`}>{'Live Darshan'}</MenuItem>}
             {hasPermission("hinduism_setting:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/setting`}>{'Setting'}</MenuItem>}
           </SubMenu>}
+          <SubMenu label={"Islam"} >
+            <MenuItem href={`/${locale}/apps/spritual/islam/prayer`}>{'Prayer Times'}</MenuItem>
+          </SubMenu>
           {/* <SubMenu label={'Ismlam'} href={`/${locale}/apps/spritual/masters`}></SubMenu>
           <SubMenu label={'Sikh'} href={`/${locale}/apps/spritual/masters`}></SubMenu> */}
         </SubMenu>}
