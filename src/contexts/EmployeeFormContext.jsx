@@ -77,6 +77,14 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
         documentType: '',
         fileURL: ''
     })
+    const [tabManagement, setTabManagement] = useState({
+        General: {
+            basic: true,
+            security: false,
+            document: false,
+            bank: false
+        }
+    })
 
     const [documentList, setDocumentList] = useState([])
     const [bankFormData, setBankFormData] = useState(initBankFormData)
@@ -90,7 +98,7 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
     const [designationList, setDesignationList] = useState([])
     const [departmentList, setDepartmentList] = useState([])
     const [branchList, setBranchList] = useState([])
-    
+
     const [roleList, setRoleList] = useState([{
         _id: '1',
         name: 'Admin'
@@ -188,6 +196,17 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
         }
     }
 
+    const resetTabManagement = () => {
+        setTabManagement({
+            General: {
+                basic: true,
+                security: false,
+                document: false,    
+                bank: false
+            }
+        })
+    }
+
 
 
     const handleDocumentChange = (field, value) => {
@@ -255,6 +274,16 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
         })
 
         setErrors(newErrors)
+        if (valid) {
+            //update tab management state
+            setTabManagement(prev => ({
+                ...prev,
+                General: {
+                    ...prev.General,
+                    security: true,
+                }
+            }))
+        }
         return valid
     }
 
@@ -280,6 +309,16 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
         }
 
         setSecurityErrors(newErrors)
+        if (valid) {
+            //update tab management state
+            setTabManagement(prev => ({
+                ...prev,
+                General: {
+                    ...prev.General,
+                    document: true,
+                }
+            }))
+        }
         return valid
     }
     const validateBank = () => {
@@ -438,7 +477,7 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
         const validPersonal = validate()
         const validSecurity = validateSecurity()
         const validBank = validateBank()
-        
+
         // if (!validPersonal || !validBank || (!isEditMode && !validSecurity)) return
 
         console.log('Personal Data:', formData)
@@ -466,7 +505,7 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
         try {
             if (isEditMode) {
                 // Update employee logic here
-                const response = await EmployeeService.updateEmployee(editEmployeeId , employeeData)
+                const response = await EmployeeService.updateEmployee(editEmployeeId, employeeData)
                 console.log('Employee updated successfully:', response)
 
             } else {
@@ -480,6 +519,7 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
 
         onSuccess()
         resetForm() // Reset the form after submission
+        resetTabManagement() // Reset tab management state
     }
 
     const deleteEmployee = async (id) => {
@@ -530,7 +570,9 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
         handleLoadData,
         isEditMode,
         deleteEmployee,
-        resetForm
+        resetForm,
+        tabManagement,
+        setTabManagement,
     };
 
     return (

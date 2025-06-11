@@ -11,35 +11,26 @@ import CloseIcon from '@mui/icons-material/Close'
 import MenuItem from '@mui/material/MenuItem'
 import { Divider, Paper, Box, IconButton, debounce } from '@mui/material'
 import SearchVendar from '@/services/utsav/banner/HomeBannerServices'
-
-// Third-party Imports
+import Package from "@/services/premium-listing/package.service"
 import { toast } from 'react-toastify'
 import { differenceInDays, parseISO, isValid, intervalToDuration } from 'date-fns'
-
-// Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 
 const BasicDetail = ({ onsuccess, getData }) => {
     const [formData, setFormData] = useState({
-        parentId: '',
         vendorId: '',
         bannerPackage: '',
         perDayPrice: '',
         publishDate: new Date().toISOString().slice(0, 7),
         expireDate: '',
         validity: '',
-        publishBy: '',
-        companyName: '',
-        phoneNo: '',
-        email: '',
-        metaCategory: '',
-        businessStatus: ''
     })
     const [showInfo, setShowInfo] = useState(false)
     const [errors, setErrors] = useState({})
     const [image, setImage] = useState(null)
     const [searchResults, setSearchResults] = useState([])
     const [showDropdown, setShowDropdown] = useState(false)
+    const [packages, setPackage] = useState()
     const searchRef = useRef(null)
 
     const debouncedSearch = debounce(async (value) => {
@@ -69,12 +60,11 @@ const BasicDetail = ({ onsuccess, getData }) => {
         const newErrors = {}
 
         // Parent ID validation
-        if (!formData.parentId.trim()) {
-            newErrors.parentId = 'Parent ID or Mobile Number is required'
-        } else if (!/^(\d{10}|[a-zA-Z0-9]+)$/.test(formData.parentId.trim())) {
-            newErrors.parentId = 'Enter a valid mobile number (10 digits) or ID'
+        if (!formData.vendorId || !formData.vendorId.toString().trim()) {
+            newErrors.parentId = 'Parent ID or Mobile Number is required';
+        } else if (!/^(\d{10}|[a-zA-Z0-9]+)$/.test(formData.vendorId.toString().trim())) {
+            newErrors.vendorId = 'Enter a valid mobile number (10 digits) or ID';
         }
-
         // Banner Package validation
         if (!formData.bannerPackage) {
             newErrors.bannerPackage = 'Banner package is required'
@@ -165,10 +155,9 @@ const BasicDetail = ({ onsuccess, getData }) => {
     }, [formData.expireDate])
 
     const handleVendorSelect = (item) => {
-        console.log(item, "item")
         setFormData(prev => ({
             ...prev,
-            parentId: item.parentId,
+            vendorId: item.vendorId,
             vendorId: item.vendorId,
             companyName: item?.companyInfo?.companyName || '',
             phoneNo: item?.contactInfo?.phoneNo || '',
@@ -181,6 +170,14 @@ const BasicDetail = ({ onsuccess, getData }) => {
         setShowInfo(true)
     }
 
+    const getPackage = async () => {
+        const Packages = await Package.getAllPackage()
+        setPackage(Packages?.data)
+    }
+    useEffect(() => {
+        getPackage()
+    }, [])
+
     return (
         <Card className='shadow-none'>
             <CardContent>
@@ -189,14 +186,14 @@ const BasicDetail = ({ onsuccess, getData }) => {
                         <CustomTextField
                             fullWidth
                             label="Enter Parent ID or Mobile Number"
-                            value={formData.parentId}
+                            value={formData.vendorId}
                             onChange={(e) => {
                                 const value = e.target.value
-                                handleChange('parentId', value)
+                                handleChange('vendorId', value)
                                 debouncedSearch(value)
                             }}
-                            error={!!errors.parentId}
-                            helperText={errors.parentId}
+                            error={!!errors.vendorId}
+                            helperText={errors.vendorId}
                             inputRef={searchRef}
                         />
                     </Grid>
@@ -241,40 +238,40 @@ const BasicDetail = ({ onsuccess, getData }) => {
                     )}
 
                     {showInfo && (
-                        <Card className='w-full p-10 '>
+                        <Card className='w-full p-10  flex  flex-col '>
                             <Grid size={{ xs: 12, md: 12 }}>
                                 <Divider className='my-6' />
                                 <Typography variant='h6' className='mb-4'>Display Info</Typography>
                             </Grid>
 
                             <Grid container spacing={2}>
-                                <Grid size={{ xs: 12, md: 6 }} className='flex  gap-5 justify-between'>
-                                    <Typography variant="subtitle2">Vendor ID</Typography>
+                                <Grid size={{ xs: 12, md: 6 }} className='flex   justify-between'>
+                                    <Typography variant="subtitle2" className='font-bold'>Vendor ID</Typography>
                                     <Typography variant="body1">{formData.vendorId}</Typography>
                                 </Grid>
 
-                                <Grid size={{ xs: 12, md: 6 }} className='flex gap-5 justify-between'>
-                                    <Typography variant="subtitle2">Mobile</Typography>
+                                <Grid size={{ xs: 12, md: 6 }} className='flex justify-between'>
+                                    <Typography variant="subtitle2" className='font-bold'>Mobile</Typography>
                                     <Typography variant="body1">{formData.phoneNo}</Typography>
                                 </Grid>
 
-                                <Grid size={{ xs: 12, md: 6 }} className='flex gap-5 justify-between'>
-                                    <Typography variant="subtitle2">Business Name</Typography>
+                                <Grid size={{ xs: 12, md: 6 }} className='flex  justify-between'>
+                                    <Typography variant="subtitle2" className='font-bold'>Business Name</Typography>
                                     <Typography variant="body1">{formData.companyName}</Typography>
                                 </Grid>
 
-                                <Grid size={{ xs: 12, md: 6 }} className='flex  gap-5 justify-between'>
-                                    <Typography variant="subtitle2">Email ID</Typography>
+                                <Grid size={{ xs: 12, md: 6 }} className='flex  justify-between'>
+                                    <Typography variant="subtitle2" className='font-bold'>Email ID</Typography>
                                     <Typography variant="body1">{formData.email}</Typography>
                                 </Grid>
 
-                                <Grid size={{ xs: 12, md: 6 }} className='flex gap-5 justify-between'>
-                                    <Typography variant="subtitle2">Meta Category</Typography>
+                                <Grid size={{ xs: 12, md: 6 }} className='flex  justify-between'>
+                                    <Typography variant="subtitle2" className='font-bold'>Meta Category</Typography>
                                     <Typography variant="body1">{formData.metaCategory}</Typography>
                                 </Grid>
 
-                                <Grid size={{ xs: 12, md: 6 }} className='flex gap-5 justify-between'>
-                                    <Typography variant="subtitle2">Business Status</Typography>
+                                <Grid size={{ xs: 12, md: 6 }} className='flex  justify-between'>
+                                    <Typography variant="subtitle2" className='font-bold'>Business Status</Typography>
                                     <Typography variant="body1">{formData.businessStatus}</Typography>
                                 </Grid>
                             </Grid>
@@ -282,19 +279,29 @@ const BasicDetail = ({ onsuccess, getData }) => {
                     )}
 
                     <Grid size={{ xs: 12, md: 6 }}>
-                        <CustomTextField
-                            select
+                        <CustomTextField className="text-start"
+                            select 
                             fullWidth
                             label="Banner Package"
                             value={formData.bannerPackage}
-                            onChange={(e) => handleChange('bannerPackage', e.target.value)}
+                            onChange={(e) => {
+                                const selectedPackage = packages.find(pkg => pkg.name === e.target.value);
+                                handleChange('bannerPackage', e.target.value);
+                                handleChange('perDayPrice', selectedPackage ? selectedPackage.price : '');
+                            }}
                             error={!!errors.bannerPackage}
                             helperText={errors.bannerPackage}
+                            SelectProps={{
+                                displayEmpty: true,
+                                renderValue: formData.bannerPackage !== "" ? undefined : () => "Select Package"
+                            }} // Added placeholder here
                         >
                             <MenuItem value="">Select Package</MenuItem>
-                            <MenuItem value="premium">Premium</MenuItem>
-                            <MenuItem value="standard">Standard</MenuItem>
-                            <MenuItem value="basic">Basic</MenuItem>
+                            {Array.isArray(packages) && packages.map((item) => (
+                                <MenuItem className='px-5' key={item._id || item.name} value={item.name}>
+                                    {item.name}
+                                </MenuItem>
+                            ))}
                         </CustomTextField>
                     </Grid>
 
@@ -307,6 +314,7 @@ const BasicDetail = ({ onsuccess, getData }) => {
                             error={!!errors.perDayPrice}
                             helperText={errors.perDayPrice}
                             type="number"
+                            disabled
                             inputProps={{ min: 0 }}
                         />
                     </Grid>
@@ -353,7 +361,7 @@ const BasicDetail = ({ onsuccess, getData }) => {
                                 component="label"
                                 className={`${!image ? 'mt-4' : ''}`}
                             >
-                                Choose File
+                                Upload Banner
                                 <input
                                     type="file"
                                     hidden
@@ -395,7 +403,7 @@ const BasicDetail = ({ onsuccess, getData }) => {
                         </Box>
 
                         {errors.image && (
-                            <Typography color="error" variant="caption" className="mt-1">
+                            <Typography color="error" variant="caption" className="mt-1 text-red-600 text-start">
                                 {errors.image}
                             </Typography>
                         )}

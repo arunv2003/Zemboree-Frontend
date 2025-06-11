@@ -311,6 +311,7 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
                         onChange={handleChange('google_map_url')}
                         error={!!errors.google_map_url}
                         helperText={errors.google_map_url}
+                        disabled
                     />
                     <Box>
                         <GoogleMapLocation />
