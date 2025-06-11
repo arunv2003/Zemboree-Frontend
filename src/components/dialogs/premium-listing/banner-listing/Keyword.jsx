@@ -2,39 +2,32 @@ import React, { useState } from 'react';
 import {
   Card,
   CardContent,
-  CardHeader,
-  Checkbox,
   Typography,
-  TextField,
+  Checkbox,
+  Grid,
   Button,
-  Box,
-  Divider,
   IconButton,
-  List,
-  ListItem,
-  ListItemText,
-  ListItemSecondaryAction
+  Divider,
+  Box,
+  TextField
 } from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Delete';
-import AddIcon from '@mui/icons-material/Add';
-import SaveIcon from '@mui/icons-material/Save';
-import { Grid } from '@mui/system';
+import CloseIcon from '@mui/icons-material/Close';
 
-const KeywordListing = () => {
-  const [searchTerm, setSearchTerm] = useState('');
+const KeywordManager = () => {
   const [selectedKeywords, setSelectedKeywords] = useState([]);
   const [addedKeywords, setAddedKeywords] = useState([]);
+  const [searchTerm, setSearchTerm] = useState('');
 
-  // Sample data for keywords
   const allKeywords = [
-    { name: 'Printing Press', count: 54112, id: 1 },
-    { name: 'Screen Printing', count: 124, id: 2 },
-    { name: 'Digital Printing', count: 268, id: 3 },
-    { name: 'Banner Printing', count: 365, id: 4 },
-    { name: 'Offset Printing Press', count: 512, id: 5 },
-    { name: 'Visiting Card Screen Printing', count: 452, id: 6 },
-    { name: 'Marriage Card Printing', count: 102, id: 7 },
-    { name: 'Poster Printing', count: 7854, id: 8 },
+    { id: 1, name: 'Printing Press', count: 54112 },
+    { id: 2, name: 'Offset Printing Press', count: 512 },
+    { id: 3, name: 'Screen Printing', count: 124 },
+    { id: 4, name: 'Visiting Card Screen Printing', count: 452 },
+    { id: 5, name: 'Digital Printing', count: 268 },
+    { id: 6, name: 'Marriage Card Printing', count: 102 },
+    { id: 7, name: 'Banner Printing', count: 365 },
+    { id: 8, name: 'Poster Printing', count: 7854 },
+
   ];
 
   const handleKeywordToggle = (keyword) => {
@@ -47,17 +40,17 @@ const KeywordListing = () => {
   };
 
   const handleAddKeywords = () => {
-    setAddedKeywords([...addedKeywords, ...selectedKeywords]);
+    const newKeywords = selectedKeywords.filter(
+      selected => !addedKeywords.some(
+        added => added.name.toLowerCase() === selected.name.toLowerCase()
+      )
+    );
+    setAddedKeywords([...addedKeywords, ...newKeywords]);
     setSelectedKeywords([]);
   };
 
-  const handleRemoveKeyword = (id) => {
-    setAddedKeywords(addedKeywords.filter(k => k.id !== id));
-  };
-
-  const handleSave = () => {
-    console.log("Saved Keywords:", addedKeywords);
-    // You can add additional save logic here, like API calls
+  const handleRemoveKeyword = (keywordToRemove) => {
+    setAddedKeywords(addedKeywords.filter(keyword => keyword.id !== keywordToRemove.id));
   };
 
   const filteredKeywords = allKeywords.filter(keyword =>
@@ -65,139 +58,126 @@ const KeywordListing = () => {
   );
 
   return (
-    <Card className="max-w-4xl mx-auto my-6 shadow-none">
-      <CardHeader
-        title="Banner Listing ID: BAN-12578"
-        titleTypographyProps={{ variant: 'h5', fontWeight: 'bold' }}
-      />
+    <div className="max-w-4xl mx-auto my-8 p-4">
+      <Grid container spacing={3} className='flex flex-col gap-5'>
+        {/* Available Keywords Card */}
+        <Grid size={{ xs: 12, md: 12 }}>
+          <Card className="shadow-sm">
+            <CardContent>
+              <Typography variant="h6" component="h2" gutterBottom className="font-bold">
+                Keywords
+              </Typography>
+              <Typography variant="body2" color="textSecondary" gutterBottom>
+                <strong>200 Records</strong> are recommended for your business and click Search.
+              </Typography>
 
-      <CardContent>
-        <Grid container spacing={3}>
-          <Grid size={{ xs: 12, md: 12 }}>
-            <TextField
-              fullWidth
-              label="Enter Related Keyword"
-              placeholder="eg. Printing Press"
-              variant="outlined"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-          </Grid>
+              <TextField
+                label="Search Keywords"
+                variant="outlined"
+                size="small"
+                fullWidth
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="my-4"
+              />
 
-          {/* Keywords Section */}
-          <Grid size={{ xs: 12, md: 12 }}>
-            <Card variant="outlined">
-              <CardContent>
-                <Typography variant="subtitle1" fontWeight="medium" gutterBottom>
-                  Keywords
-                </Typography>
-                <Typography variant="body2" color="text.secondary" gutterBottom>
-                  <strong>200 Records</strong> are recommended for your business and click Search.
-                </Typography>
+              <Divider className="mb-4" />
 
-                <Grid container spacing={2}>
-                  {filteredKeywords.map((keyword) => (
-                    <Grid size={{ xs: 12, md: 6 }} key={keyword.id}>
-                      <Box display="flex" alignItems="center">
+              <div className="max-h-96 overflow-y-auto">
+                {filteredKeywords.length > 0 ? (
+                  <div className="grid grid-cols-2 gap-4 max-h-96 overflow-y-auto">
+                    {filteredKeywords.map((keyword) => (
+                      <div key={keyword.id} className="flex items-start">
                         <Checkbox
                           checked={selectedKeywords.some(k => k.id === keyword.id)}
                           onChange={() => handleKeywordToggle(keyword)}
                           color="primary"
                         />
-                        <Typography>
-                          <strong>{keyword.name}</strong> ({keyword.count})
+                        <Typography className="flex-grow">
+                          {keyword.name} <span className="text-gray-500">({keyword.count})</span>
                         </Typography>
-                      </Box>
-                    </Grid>
-                  ))}
-                </Grid>
-              </CardContent>
-            </Card>
-          </Grid>
+                      </div>
+                    ))}
+                  </div>
 
-          <Grid item xs={12}>
-            <Divider />
-          </Grid>
+                ) : (
+                  <Typography variant="body2" color="textSecondary" className="italic">
+                    No keywords found.
+                  </Typography>
+                )}
+              </div>
 
-          <Grid item xs={12}>
-            <Box display="flex" justifyContent="space-between" alignItems="center">
-              <Typography variant="body2" color="text.secondary" fontStyle="italic">
-                Note: Red Keywords not belonging to your business meta category
-              </Typography>
-              
-              <Box display="flex" alignItems="center" gap={2}>
-                <Typography variant="body2" color="text.secondary">
-                  {addedKeywords.length} Business keyword Added
-                </Typography>
+              <Box mt={2} display="flex" justifyContent="flex-end">
                 <Button
                   variant="contained"
                   color="primary"
-                  endIcon={<AddIcon />}
-                  disabled={selectedKeywords.length === 0}
                   onClick={handleAddKeywords}
+                  disabled={selectedKeywords.length === 0}
                 >
                   Add Selected
                 </Button>
               </Box>
-            </Box>
-          </Grid>
+            </CardContent>
+          </Card>
+        </Grid>
 
-          {/* Added Keywords Section */}
-          <Grid size={{ xs: 12, md: 12 }}>
-            <Card variant="outlined">
-              <CardContent>
-                <Typography variant="subtitle1" fontWeight="medium" gutterBottom>
-                  Added Keywords
-                </Typography>
-                <Typography variant="body2" color="text.secondary" gutterBottom>
-                  <strong>200 Records</strong> are recommended for your business and click Search.
-                </Typography>
+        {/* Added Keywords Card */}
+        <Grid size={{ xs: 12, md: 12 }}>
+          <Card className="shadow-sm h-full ">
+            <CardContent className="h-full flex flex-col">
+              <Typography variant="h6" component="h2" gutterBottom className="font-bold">
+                Added Keywords
+              </Typography>
+              <Typography variant="body2" color="textSecondary" gutterBottom>
+                <strong>200 Records</strong> are recommended for your business and click Search.
+              </Typography>
 
+              <Divider className="my-4" />
+
+              <div className="grid grid-cols-2 gap-4 max-h-96 overflow-y-auto">
                 {addedKeywords.length > 0 ? (
-                  <List dense>
-                    {addedKeywords.map((keyword) => (
-                      <ListItem key={keyword.id} divider>
-                        <Checkbox checked color="primary" />
-                        <ListItemText
-                          primary={<strong>{keyword.name}</strong>}
-                          secondary="(x)"
-                        />
-                        <ListItemSecondaryAction>
-                          <IconButton
-                            edge="end"
-                            color="error"
-                            onClick={() => handleRemoveKeyword(keyword.id)}
-                          >
-                            <DeleteIcon />
-                          </IconButton>
-                        </ListItemSecondaryAction>
-                      </ListItem>
-                    ))}
-                  </List>
+                  addedKeywords.map((keyword) => (
+                    <div key={keyword.id} className="flex items-center justify-between">
+                      <Typography className="truncate">{keyword.name}</Typography>
+                      <IconButton
+                        size="small"
+                        onClick={() => handleRemoveKeyword(keyword)}
+                      >
+                        <CloseIcon fontSize="small" />
+                      </IconButton>
+                    </div>
+                  ))
                 ) : (
-                  <Typography variant="body2" color="text.secondary" fontStyle="italic">
-                    No keywords added yet
+                  <Typography
+                    variant="body2"
+                    color="textSecondary"
+                    className="italic col-span-2"
+                  >
+                    No keywords added yet.
                   </Typography>
                 )}
-              </CardContent>
-            </Card>
-          </Grid>
+              </div>
 
-            <Box className='w-full'>
-              <Button
-                variant="contained"
-                color="primary"
-                onClick={handleSave}
-                disabled={addedKeywords.length === 0}
-              >
-                Save 
-              </Button>
-            </Box>
-    
+
+              <Box mt={2}>
+                <Typography variant="caption" color="textSecondary" className="block">
+                  Note: <span className="text-red-500">Red Keywords</span> not belonging to your business meta category
+                </Typography>
+
+                <Divider className="my-4" />
+
+                <Box display="flex" justifyContent="space-between" alignItems="center">
+                  <Typography variant="body2">
+                    <strong>{addedKeywords.length}</strong> Business keyword Added
+                  </Typography>
+                </Box>
+              </Box>
+            </CardContent>
+          </Card>
         </Grid>
-      </CardContent>
-    </Card>
+      </Grid>
+    </div>
   );
 };
 
-export default KeywordListing;
+export default KeywordManager;
