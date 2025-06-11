@@ -15,10 +15,6 @@ import {
   Stack,
   FormHelperText,
   TextField,
-  List,
-  ListItem,
-  ListItemText,
-  DialogContent,
   IconButton,
   Autocomplete
 } from '@mui/material'
@@ -37,13 +33,14 @@ import { useRouter } from 'next/navigation'
 import allTicketService from '@/services/custmore-care-ticket/allTicketService'
 import { toast } from 'react-toastify'
 import manageBusinessService from '@/services/business/manageBusiness.service.js'
-import getEmployeeDetailsByMobile from '@/services/employee/EmployeeService.js'
+import EmployeeService from '@/services/employee/EmployeeService.js'
 import CustomerService from '@/services/customers/createService.js'
 import Image from '@/services/imageService'
 import predefinedService from '@/services/custmore-care-ticket/predefinedService'
 import HomeBannerRoute from '@/services/utsav/banner/HomeBannerServices'
-import { Grid } from 'lucide-react'
-import CustomTextField from '@/@core/components/mui/TextField'
+
+
+
 
 const EditorToolbar = ({ editor }) => {
   if (!editor) return null
@@ -87,6 +84,7 @@ const EditorToolbar = ({ editor }) => {
     }
   ]
 
+
   return (
     <div className='flex flex-wrap gap-x-3 gap-y-1 pb-6 pe-4 ps-6'>
       {buttons.map((btn, idx) => (
@@ -104,6 +102,9 @@ const EditorToolbar = ({ editor }) => {
   )
 }
 
+
+
+
 const NewTicket = () => {
   const router = useRouter()
 
@@ -119,9 +120,8 @@ const NewTicket = () => {
     assignTo: '',
     priority: 'High',
     status: 'Open',
-    customRequesterType: ''
-
-    // selectedUser: '' // selected employee id or name
+    customRequesterType: '',
+    selectedUser: ''
   })
 
   const [selected, setSelected] = useState({
@@ -134,6 +134,7 @@ const NewTicket = () => {
 
   // Error state
   const [errors, setErrors] = useState({})
+  const [hasSubmitted, setHasSubmitted] = useState(false)
 
   // Other states
   const [files, setFiles] = useState('')
@@ -146,8 +147,8 @@ const NewTicket = () => {
   const [results, setResults] = useState([])
   const [showReplyList, setShowReplyList] = useState(false)
   const [inputValue, setInputValue] = useState('')
-
-  const [formErrors, setFormErrors] = useState({})
+  const [searchData, setSearchData] = useState([])
+  const [employees, setEmployees] = useState([])
 
   // Editor setup
   const editor = useEditor({
@@ -169,6 +170,17 @@ const NewTicket = () => {
       editor.destroy()
     }
   }, [editor])
+
+  // Function to clear specific field errors
+  const clearFieldErrors = (fields) => {
+    setErrors(prev => {
+      const newErrors = { ...prev }
+      fields.forEach(field => {
+        delete newErrors[field]
+      })
+      return newErrors
+    })
+  }
 
   // Handle input changes
   const handleInputChange = field => e => {
@@ -199,14 +211,10 @@ const NewTicket = () => {
         response = await HomeBannerRoute.getsearch({ search: searchValue })
         setSearchData(Array.isArray(response.data) ? response.data : [response.data])
       } else if (formData.requesterType === 'Customer') {
-        // Assuming you have a search method for customers
-
         response = await CustomerService.getSerchUser(searchValue)
         setSearchData(Array.isArray(response.data) ? response.data : [response.data])
       } else if (formData.requesterType === 'Employee') {
-        // Assuming you have a search method for employees
-        response = await getEmployeeDetailsByMobile.getEmployeeDetailsByMobile(searchValue)
-
+        response = await EmployeeService.getEmployeeDetailsByMobile(searchValue)
         setSearchData(Array.isArray(response.data) ? response.data : [response.data])
       }
     } catch (error) {
@@ -215,17 +223,13 @@ const NewTicket = () => {
     }
   }
 
-  const [searchData, setSearchData] = useState([])
-
-  const [employees, setEmployees] = useState([]) // Add this line
-
-  // ... existing useEffect for fetching employees ...
+  // Fetch employees
   useEffect(() => {
     const fetchEmployees = async () => {
       try {
-        const response = await getEmployeeDetailsByMobile.getAll()
+        const response = await EmployeeService.getList()
         const data = Array.isArray(response.data) ? response.data : [response.data]
-        setEmployees(data) // Changed to setEmployees
+        setEmployees(data)
       } catch (error) {
         console.error('Failed to fetch employees:', error.message)
       }
@@ -279,7 +283,7 @@ const NewTicket = () => {
     router.push(`/en/apps/custmore-tickets/tickets-card`)
   }
 
-  // Validation function
+  // Updated validation function
   const validateForm = () => {
     const newErrors = {}
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -287,11 +291,15 @@ const NewTicket = () => {
 
     if (!formData.subject) newErrors.subject = 'Subject is required'
     if (!formData.requesterType) newErrors.requesterType = 'Requestor type is required'
+
+    // Fixed mobile validation
     if (!formData.customerMobile) {
       newErrors.customerMobile = 'Mobile number is required'
     } else if (!mobileRegex.test(formData.customerMobile)) {
       newErrors.customerMobile = 'Enter a valid mobile number (10 digits)'
     }
+
+    // Fixed email validation
     if (!formData.customerEmail) {
       newErrors.customerEmail = 'Email is required'
     } else if (!emailRegex.test(formData.customerEmail)) {
@@ -299,11 +307,14 @@ const NewTicket = () => {
     }
 
     if (!formData.assignTo) {
-      newErrors.assignTo = 'assign To is required'
-    } else if (!emailRegex.test(formData.cc)) {
-      newErrors.assignTo = 'Enter a assign person'
+      newErrors.assignTo = 'Assign To is required'
     }
-    if (!editorContent) newErrors.editor = 'Content is required'
+
+    // Editor Content
+    if (!editorContent || editorContent === '<p></p>' || editorContent.trim() === '') {
+      newErrors.editor = 'Content is required'
+    }
+
     if (formData.requesterType === 'Other' && !formData.customRequesterType) {
       newErrors.customRequesterType = 'Please specify the requester type'
     }
@@ -315,6 +326,7 @@ const NewTicket = () => {
   // Submit handler
   const onSubmit = async e => {
     e.preventDefault()
+    setHasSubmitted(true)
 
     if (!validateForm()) return
 
@@ -336,7 +348,6 @@ const NewTicket = () => {
 
   const priorityOptions = ['High', 'Medium', 'Low']
   const statusOptions = ['Open', 'Close', 'Pending']
-  const top100Films = [{ title: 'Vendor' }, { title: 'Customer' }, { title: 'Employee' }, { title: 'Other' }]
 
   // Function to handle changes in requester type and fetch user data
   const fetchReplies = async () => {
@@ -401,7 +412,8 @@ const NewTicket = () => {
       customerMobile: '',
       customerEmail: '',
       cc: '',
-      customRequester: ''
+      customRequester: '',
+      selectedUser: ''
     }))
     setSelected({
       name: '',
@@ -410,25 +422,42 @@ const NewTicket = () => {
       pincode: '',
       parentId: ''
     })
+    // Clear errors for these fields
+    clearFieldErrors(['customerMobile', 'customerEmail', 'cc', 'customRequester'])
   }, [formData.requesterType])
+
+  // Clear errors when fields are populated programmatically
+  useEffect(() => {
+    if (hasSubmitted) {
+      const fieldsToCheck = ['customerMobile', 'customerEmail', 'assignTo', 'customRequester']
+      const errorsToCheck = fieldsToCheck.filter(field => formData[field] && errors[field])
+      if (errorsToCheck.length > 0) {
+        clearFieldErrors(errorsToCheck)
+      }
+    }
+  }, [formData.customerMobile, formData.customerEmail, formData.assignTo, formData.customRequester, hasSubmitted])
 
   useEffect(() => {
     fetchReplies()
   }, [])
 
-  useEffect(() => {
-    setInputValue('')
-    setFormData(prev => ({
-      ...prev,
-      selectedUser: '',
-      customerMobile: '',
-      customerEmail: '',
-      cc: '',
-      customRequester: ''
-    }))
-    setSearchData([])
-    setSelected(null)
-  }, [formData.requesterType])
+  // Helper function to generate unique keys for options
+  const getOptionKey = (option, requesterType) => {
+    if (!option || typeof option !== 'object') return Math.random().toString()
+
+    switch (requesterType) {
+      case 'Vendor':
+        return option._id || option.vendorId || option.companyInfo?.companyName || Math.random().toString()
+      case 'Customer':
+        return option._id || option.userId || option.phone || Math.random().toString()
+      case 'Employee':
+        return option._id || option.employee_id || option.phone || Math.random().toString()
+      default:
+        return option._id || Math.random().toString()
+    }
+  }
+
+
 
   return (
     <form onSubmit={onSubmit} className='w-full flex flex-col gap-4'>
@@ -442,8 +471,8 @@ const NewTicket = () => {
               fullWidth
               value={formData.ticketCode}
               onChange={handleInputChange('ticketCode')}
-              error={!!errors.ticketCode}
-              helperText={errors.ticketCode}
+              error={hasSubmitted && !!errors.ticketCode}
+              helperText={hasSubmitted ? errors.ticketCode : ''}
               InputProps={{ readOnly: true }}
             />
 
@@ -453,19 +482,19 @@ const NewTicket = () => {
               fullWidth
               value={formData.subject}
               onChange={handleInputChange('subject')}
-              error={!!errors.subject}
-              helperText={errors.subject}
+              error={hasSubmitted && !!errors.subject}
+              helperText={hasSubmitted ? errors.subject : ''}
             />
 
             {/* Requester Type */}
             <TextField
               select
-              label='Requestor type'
+              label='Requestor type*'
               fullWidth
               value={formData.requesterType}
               onChange={handleInputChange('requesterType')}
-              error={!!errors.requesterType}
-              helperText={errors.requesterType}
+              error={hasSubmitted && !!errors.requesterType}
+              helperText={hasSubmitted ? errors.requesterType : ''}
             >
               <MenuItem value='Vendor'>Vendor</MenuItem>
               <MenuItem value='Customer'>Customer</MenuItem>
@@ -477,12 +506,12 @@ const NewTicket = () => {
             {formData.requesterType === 'Other' && (
               <Box mt={2}>
                 <TextField
-                  label='Specify Requestor Type'
+                  label='Specify Requestor Type*'
                   fullWidth
                   value={formData.customRequesterType}
                   onChange={handleInputChange('customRequesterType')}
-                  error={!!errors.customRequesterType}
-                  helperText={errors.customRequesterType}
+                  error={hasSubmitted && !!errors.customRequesterType}
+                  helperText={hasSubmitted ? errors.customRequesterType : ''}
                 />
               </Box>
             )}
@@ -543,7 +572,7 @@ const NewTicket = () => {
                 onInputChange={(event, newInputValue) => {
                   setInputValue(newInputValue)
                   if (newInputValue.length >= 3) {
-                    handleSearch(newInputValue) // Your async search function
+                    handleSearch(newInputValue)
                   }
                 }}
                 onChange={(event, newValue) => {
@@ -567,6 +596,9 @@ const NewTicket = () => {
                       cc: selectedData?.contactInfo?.email || '',
                       customRequester: selectedData?.contactInfo?.name || 'Admin'
                     }))
+                    // Clear errors for auto-populated fields
+                    clearFieldErrors(['customerMobile', 'customerEmail', 'cc', 'customRequester'])
+
                   } else if (formData.requesterType === 'Customer') {
                     setSelected({
                       name: `${selectedData?.firstName || ''} ${selectedData?.lastName || ''}`.trim() || 'Admin',
@@ -582,6 +614,9 @@ const NewTicket = () => {
                       cc: selectedData?.email || '',
                       customRequester: `${selectedData?.firstName || ''} ${selectedData?.lastName || ''}`.trim()
                     }))
+                    // Clear errors for auto-populated fields
+                    clearFieldErrors(['customerMobile', 'customerEmail', 'cc', 'customRequester'])
+
                   } else if (formData.requesterType === 'Employee') {
                     setSelected({
                       name: selectedData?.name || 'Admin',
@@ -597,6 +632,8 @@ const NewTicket = () => {
                       cc: selectedData?.email || '',
                       customRequester: selectedData?.name || ''
                     }))
+
+                    clearFieldErrors(['customerMobile', 'customerEmail', 'cc', 'customRequester'])
                   }
                 }}
                 renderInput={params => (
@@ -604,20 +641,20 @@ const NewTicket = () => {
                     {...params}
                     label={`Search ${formData.requesterType || 'User'}`}
                     placeholder='Type at least 3 characters to search'
-                    error={!!formErrors.search}
                     helperText={
-                      formErrors.search ||
-                      (!formData.requesterType
+                      !formData.requesterType
                         ? 'Please select a requester type first'
-                        : 'Search by name, phone, or email')
+                        : 'Search by name, phone, or email'
                     }
                   />
                 )}
-                renderOption={(props, option) => {
-                  if (!formData.requesterType) return <li {...props}></li>
+                renderOption={(props, option, { index }) => {
+                  if (!formData.requesterType) return <li {...props} key={`empty-${index}`}></li>
+
+                  const uniqueKey = getOptionKey(option, formData.requesterType)
 
                   return (
-                    <li {...props} key={option._id || option.userId || option.employee_id}>
+                    <li {...props} key={uniqueKey}>
                       {formData.requesterType === 'Vendor' && (
                         <div>
                           <div>{option.companyInfo?.companyName}</div>
@@ -663,8 +700,8 @@ const NewTicket = () => {
               fullWidth
               value={formData.customerMobile}
               onChange={handleInputChange('customerMobile')}
-              error={!!errors.customerMobile}
-              helperText={errors.customerMobile}
+              error={hasSubmitted && !!errors.customerMobile}
+              helperText={hasSubmitted ? errors.customerMobile : ''}
             />
 
             {/* Customer Email */}
@@ -673,13 +710,13 @@ const NewTicket = () => {
               fullWidth
               value={formData.customerEmail}
               onChange={handleInputChange('customerEmail')}
-              error={!!errors.customerEmail}
-              helperText={errors.customerEmail}
+              error={hasSubmitted && !!errors.customerEmail}
+              helperText={hasSubmitted ? errors.customerEmail : ''}
             />
 
             {/* CC */}
             <TextField
-              label='Cc *'
+              label='Cc'
               fullWidth
               // value={formData.cc}
               onChange={handleInputChange('cc')}
@@ -688,15 +725,21 @@ const NewTicket = () => {
             {/* Assign To */}
             <TextField
               select
-              label='Assign to Employee'
+              label='Assign to Employee*'
               fullWidth
               value={formData.assignTo}
-              onChange={e => setFormData({ ...formData, assignTo: e.target.value })}
-              error={!!errors.assignTo}
-              helperText={errors.assignTo}
+              onChange={e => {
+                setFormData({ ...formData, assignTo: e.target.value })
+
+                if (errors.assignTo) {
+                  setErrors(prev => ({ ...prev, assignTo: undefined }))
+                }
+              }}
+              error={hasSubmitted && !!errors.assignTo}
+              helperText={hasSubmitted ? errors.assignTo : ''}
             >
               {employees.map(emp => (
-                <MenuItem key={emp._id} value={emp.name}>
+                <MenuItem key={emp._id || emp.name || emp.mobile} value={emp.name}>
                   {emp.name || emp.fullName || emp.mobile}
                 </MenuItem>
               ))}
@@ -720,7 +763,7 @@ const NewTicket = () => {
                   options: statusOptions
                 }
               ].map(({ label, value, onChange, error, options }) => (
-                <FormControl key={label} className='w-1/2' error={!!error}>
+                <FormControl key={label} className='w-1/2' error={hasSubmitted && !!error}>
                   <InputLabel>{label}</InputLabel>
                   <Select value={value} onChange={onChange} label={label}>
                     {options.map(option => (
@@ -729,7 +772,7 @@ const NewTicket = () => {
                       </MenuItem>
                     ))}
                   </Select>
-                  <FormHelperText>{error}</FormHelperText>
+                  <FormHelperText>{hasSubmitted ? error : ''}</FormHelperText>
                 </FormControl>
               ))}
             </div>
@@ -742,7 +785,7 @@ const NewTicket = () => {
                 fullWidth
                 options={results}
                 getOptionLabel={option => option.name || ''}
-                value={[]} // controlled to empty array so no chip stays
+                value={[]}
                 inputValue={searchTerm}
                 onInputChange={(event, newInputValue, reason) => {
                   if (reason === 'input') {
@@ -763,6 +806,7 @@ const NewTicket = () => {
                       handleAppendContent(lastSelected)
                     }
                   }
+                  clearFieldErrors(['editor'])
                 }}
                 renderInput={params => (
                   <TextField {...params} label='Select Predefined Reply' variant='outlined' size='medium' />
@@ -774,7 +818,7 @@ const NewTicket = () => {
               <Typography>
                 Content / Description <span className='text-red-600'>*</span>
               </Typography>
-              {errors.editor && (
+              {hasSubmitted && errors.editor && (
                 <FormHelperText error className='mb-2'>
                   {errors.editor}
                 </FormHelperText>
