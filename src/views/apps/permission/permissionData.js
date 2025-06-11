@@ -10,7 +10,7 @@ export const MODULES = [
   {
     name: 'employees',
     submodules: [
-      { name: 'master', permissions: ['view', 'add', 'edit', 'delete', 'global_view'] },
+      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'all_employees', permissions: ['view', 'add', 'edit', 'delete', 'global_view'] }
     ]
   },
@@ -96,7 +96,7 @@ export const MODULES = [
   {
     name: 'support_system',
     submodules: [
-      { name: "all_tickets", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "all_tickets", permissions: ['view', 'add', 'edit', 'delete', 'global_view'] },
       { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "new_tickets", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "predefined_reply", permissions: ['view', 'add', 'edit', 'delete'] },
