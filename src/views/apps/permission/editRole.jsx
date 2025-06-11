@@ -157,11 +157,11 @@ export default function EditRole({ id }) {
                         rowSpan={submodules.length}
                         sx={{ verticalAlign: 'top', textTransform: 'capitalize' }}
                       >
-                        {module.name}
+                        {module.name.replace(/_/g, ' ').replace(/\b\w/g, char => char.toUpperCase()) || '—'}
                       </TableCell>
                     )}
                     <TableCell sx={{ textTransform: 'capitalize' }}>
-                      {sub.name || '—'}
+                      {sub.name.replace(/_/g, ' ').replace(/\b\w/g, char => char.toUpperCase()) || '—'}
                     </TableCell>
                     {PERMISSIONS.map((perm) => (
                       <TableCell key={perm}>
