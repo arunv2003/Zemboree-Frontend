@@ -123,7 +123,7 @@ const BlogApprove = () => {
     const handleEdit = (id) => {
         router.push(`/en/apps/blogs/update-approvel/${id}`)
     }
-    
+
     const tabHandlers = {
         ALL: blogList,
         PENDING: handlePending,
@@ -175,9 +175,12 @@ const BlogApprove = () => {
                 })
             }
         }),
-        columnHelper.accessor('createdBy.firstName', {
+        columnHelper.accessor('createdBy', {
             header: 'Approved By',
-            cell: info => info.getValue()
+            cell: info => {
+                const createdBy = info.getValue();
+                return `${createdBy.firstName} ${createdBy.lastName}`;
+            }
         }),
 
         columnHelper.accessor('status', {

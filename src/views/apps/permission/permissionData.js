@@ -98,6 +98,19 @@ export const MODULES = [
       { name: "new_tickets", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "predefined_reply", permissions: ['view', 'add', 'edit', 'delete'] },
     ]
+  },
+  {
+    name: 'utsav_package',
+    submodules: [
+      { name: "utsav_packages", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "coupan_type", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "discount_code", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "create_order", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "all_order", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "members_list", permissions: ['view', 'add', 'edit', 'delete'] }
+    ]
   }
+
+
 
 ]
