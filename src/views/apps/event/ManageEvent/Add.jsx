@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import {
     Button, Typography, Box,
     Grid,
@@ -11,6 +11,10 @@ import {
     MenuItem,
     TextField,
     Chip,
+    Select,
+    Paper,
+    IconButton,
+    Avatar,
 } from '@mui/material'
 import CustomTextField from '@core/components/mui/TextField'
 import dynamic from 'next/dynamic'
@@ -18,6 +22,14 @@ import { toast } from 'react-toastify'
 import Autocomplete, { createFilterOptions } from '@mui/material/Autocomplete'
 import BannerRoute from '@/services/utsav/banner/bannerServices'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import EventCategory from '@/services/event/masters/categoryService'
+import ArtistService from '@/services/event/masters/artistService'
+import Image from '@/services/imageService'
+import L from 'leaflet'
+import 'leaflet/dist/leaflet.css'
+import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet'
+import { CloseOutlined } from '@mui/icons-material'
+import LanguageService from '@/services/event/masters/languageService'
 
 // Dynamically import datepicker to avoid SSR issues
 // const AppReactDatepicker = dynamic(
@@ -31,24 +43,54 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 const categories = ['Music', 'Art', 'Technology', 'Health', 'Education']
 function Add() {
 
-
+    const [inputValueLanguage, setInputValueLanguage] = useState('')
     const [isClient, setIsClient] = useState(false)
     const [imageName, setImageName] = useState('')
+    const [galleryImageName, setGalleryImageName] = useState('')
     const [formData, setFormData] = useState({
         dateType: 'single',
         countdownStatus: 'ACTIVE',
         startDateTime: new Date(),
         endDateTime: new Date(),
         artists: [],
-        logo: '',
+        thumbnail: '',
+        gallery_image: [],
         status: 'ACTIVE',
-
+        languages: [],
+        latitude: '26.8381000',
+        longitude: '80.9346001',
+        address: '',
+        event_title: '',
+        event_category: '',
+        country: '',
+        state: '',
+        city: '',
+        zip_post_code: '',
+        description: '',
+        terms_and_conditions: '',
+        youtube_link: '',
+        external_link: '',
+        instagram: '',
+        twitter: '',
+        facebook: '',
+        contact_number: '',
+        contact_email: '',
+        tax_percentage: '',
+        commission_percentage: '',
+        is_feature: '',
+        attendees: '',
+        organizer: ''
     })
     const [formErrors, setFormErrors] = useState({})
 
     useEffect(() => {
         setIsClient(true)
     }, [])
+
+
+
+    const [thumbnail_public_id, setThumbnail_public_id] = useState('')
+    const [gallery_image_public_id, setGallery_image_public_id] = useState([])
 
     const handleInputChange = e => {
         const { name, value } = e.target
@@ -70,25 +112,174 @@ function Add() {
             setFormErrors(prev => ({ ...prev, [name]: '' }))
         }
     }
-
     const handleImageChange = async e => {
-        const file = e.target.files[0]
-        if (!file) return
-        setImageName(file.name)
+        const files = e.target.files
+        if (!files || files.length === 0) return
+
         try {
-            const res = await Image.uploadImage({ image: file })
-            if (res.data.url) {
-                setFormData(prev => ({ ...prev, logo: res.data.url }))
-                setFormErrors(prev => ({ ...prev, logo: '' }))
+            // For thumbnail (single image)
+            if (e.target.name === 'thumbnail') {
+                const file = files[0]
+                setImageName(file.name)
+                const res = await Image.uploadImage({ image: file })
+                if (res.data.url) {
+                    setFormData(prev => ({ ...prev, thumbnail: res.data.url }))
+                    setThumbnail_public_id(res.data.public_id)
+                    setFormErrors(prev => ({ ...prev, thumbnail: '' }))
+                }
+            }
+            // For gallery images (multiple)
+            else if (e.target.name === 'gallery_image') {
+                const newImages = []
+
+                // Process each file sequentially
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i]
+                    const res = await Image.uploadImage({ image: file })
+                    if (res.data.url) {
+                        newImages.push({
+                            url: res.data.url,
+                            name: file.name
+                        })
+                        setGallery_image_public_id(res.data.public_id)
+                    }
+                }
+
+                if (newImages.length > 0) {
+                    setFormData(prev => ({
+                        ...prev,
+                        gallery_image: [...prev.gallery_image, ...newImages]
+                    }))
+                    setFormErrors(prev => ({ ...prev, gallery_image: '' }))
+                }
             }
         } catch {
             toast.error('Failed to upload photo')
         }
     }
 
-    console.log(formData, "formData")
+    // Function to remove a gallery image
+    const handleRemoveGalleryImage = (index) => {
+        setFormData(prev => {
+            const updatedImages = [...prev.gallery_image]
+            updatedImages.splice(index, 1)
+            return {
+                ...prev,
+                gallery_image: updatedImages
+            }
+        })
+    }
 
-    // if (!isClient) return null
+    delete L.Icon.Default.prototype._getIconUrl
+    L.Icon.Default.mergeOptions({
+        iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png',
+        iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png',
+        shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png'
+    })
+
+    const LocationMarker = ({ position, setPosition }) => {
+        const map = useMapEvents({
+            click(e) {
+                setPosition(e.latlng)
+                setFormData(prev => ({
+                    ...prev,
+                    latitude: e.latlng.lat.toString(),
+                    longitude: e.latlng.lng.toString()
+                }))
+            }
+        })
+
+        return position === null ? null : (
+            <Marker position={position} />
+        )
+    }
+
+    const [searchTerm, setSearchTerm] = useState('');
+    const [suggestions, setSuggestions] = useState([]);
+    const [position, setPosition] = useState({
+        lat: parseFloat(formData.latitude),
+        lng: parseFloat(formData.longitude)
+    });
+    const timeoutRef = useRef();
+
+    const fetchSuggestions = async (query) => {
+        if (!query) {
+            setSuggestions([]);
+            return;
+        }
+        try {
+            const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${query}`);
+            const data = await res.json();
+            setSuggestions(data);
+        } catch (error) {
+            console.error('Error fetching location suggestions:', error);
+            setSuggestions([]);
+        }
+    };
+
+    useEffect(() => {
+        if (timeoutRef.current) clearTimeout(timeoutRef.current);
+        timeoutRef.current = setTimeout(() => {
+            fetchSuggestions(searchTerm);
+        }, 500);
+
+        return () => clearTimeout(timeoutRef.current);
+    }, [searchTerm]);
+
+    const handleSelectSuggestion = (event, value) => {
+        if (value) {
+            const newPosition = {
+                lat: parseFloat(value.lat),
+                lng: parseFloat(value.lon)
+            };
+            setPosition(newPosition);
+            setSearchTerm(value.display_name);
+            setFormData(prev => ({
+                ...prev,
+                latitude: value.lat,
+                longitude: value.lon,
+                address: value.display_name
+            }));
+        }
+    }
+
+    // event category
+    const [categories, setCategories] = useState([]);
+
+    useEffect(() => {
+        const getCategories = async () => {
+            const response = await EventCategory.Get();
+            if (response.success === true) {
+                setCategories(response.data);
+            }
+        }
+        getCategories();
+    }, [])
+
+    // event artist
+    const [artists, setArtists] = useState([]);
+    useEffect(() => {
+        const getArtists = async () => {
+            const response = await ArtistService.Get();
+            if (response.success === true) {
+                setArtists(response?.data);
+            }
+        }
+        getArtists();
+    }, [])
+
+    // event language
+    const [languages, setLanguages] = useState([]);
+
+    useEffect(() => {
+        const getLanguages = async () => {
+            const response = await LanguageService.Get();
+            if (response.success === true) {
+                setLanguages(response.data);
+            }
+        }
+        getLanguages();
+    }, [])
 
 
     // search
@@ -100,13 +291,13 @@ function Add() {
     }
 
     const handleSearch = async (searchValue) => {
-        if (searchValue?.length >= 3) { // Only search when at least 3 characters are entered
+        if (searchValue?.length >= 3) {
             const response = await BannerRoute.getsearch({ search: searchValue });
             if (response.success === true) {
                 setSearchData(response.data);
             }
         } else {
-            setSearchData([]); // Clear results when search term is too short
+            setSearchData([]);
         }
     };
 
@@ -114,17 +305,45 @@ function Add() {
 
     const filter = createFilterOptions();
 
-
     const selected = [{
         name: 'John Doe',
         id: 1
     }, {
-        name: 'Jane Doe',
+        name: 'Jane',
         id: 2
     }]
 
+    // const languages = [{
+    //     name: 'English',
+    //     id: 1
+    // }, {
+    //     name: 'Hindi',
+    //     id: 2
+    // }]
+
+    const deleteImage = async () => {
+        if (thumbnail_public_id) {
+            const response = await Image.deleteImage({ public_id: thumbnail_public_id })
+            if (response.success === true) {
+                toast.success('Thumbnail Image Removed Successfully')
+                setFormData(prev => ({ ...prev, thumbnail: '' }))
+                setThumbnail_public_id('')
+            }
+        }
+        // if (gallery_image_public_id) {
+        //     const response = await Image.deleteImage({ public_id: gallery_image_public_id })
+        //     if (response.success === true) {
+        //         setFormData(prev => ({ ...prev, gallery_image: [] }))
+        //         setGallery_image_public_id([])
+        //     }
+        // }
+    }
+
+
+
+    console.log(formData, 'formData')
     return (
-        <div>
+        <div className='shadow-md p-4 rounded-md'>
             <div className='text-center text-2xl font-bold'>Create Event</div>
 
             <div className='flex flex-col gap-2'>
@@ -143,20 +362,26 @@ function Add() {
                             <input
                                 type='file'
                                 hidden
-                                name='logo'
+                                name='thumbnail'
                                 onChange={handleImageChange}
                                 key={imageName ? 'file-selected' : 'file-empty'}
                                 accept='image/*'
                             />
                         </Button>
-                        {formData.logo && (
-                            <Typography variant='body2' className='mt-2 text-green-700'>
+                        {formData.thumbnail && (
+                            <Typography variant='body2' className=' mt-2 flex items-center gap-2 shadow bg-gray-600 rounded-md w-fit p-2 '>
+                                <Avatar src={formData.thumbnail} />
                                 Selected: {imageName}
+                                <CloseOutlined fontSize='small' className='text-red-500 text-2xl rounded-full p-1' onClick={() => {
+                                    deleteImage()
+                                    setFormData(prev => ({ ...prev, thumbnail: '' }))
+                                    setImageName('')
+                                }} />
                             </Typography>
                         )}
-                        {formErrors.logo && (
+                        {formErrors.thumbnail && (
                             <Typography variant='body2' className='text-red-500'>
-                                {formErrors.logo}
+                                {formErrors.thumbnail}
                             </Typography>
                         )}
                     </div>
@@ -165,7 +390,7 @@ function Add() {
                 {/* Gallery Image Upload */}
                 <div className='flex flex-col'>
                     <label htmlFor='gallery' className='text-sm'>
-                        Gallery Image
+                        Gallery Images (Multiple)
                     </label>
                     <div>
                         <Button
@@ -173,24 +398,41 @@ function Add() {
                             component='label'
                             className='w-96'
                         >
-                            Upload Gallery Image
+                            Upload Gallery Images
                             <input
                                 type='file'
                                 hidden
-                                name='gallery'
+                                name='gallery_image'
                                 onChange={handleImageChange}
-                                key={imageName ? 'file-selected' : 'file-empty'}
+                                multiple
                                 accept='image/*'
                             />
                         </Button>
-                        {formData.gallery && (
-                            <Typography variant='body2' className='mt-2 text-green-700'>
-                                Selected: {imageName}
-                            </Typography>
-                        )}
-                        {formErrors.gallery && (
+
+                        {/* Display selected gallery images with delete option */}
+                        <div className='flex flex-wrap gap-2 mt-2'>
+                            {formData.gallery_image.map((image, index) => (
+                                <div key={index} className='relative'>
+                                    <Paper elevation={3} className='p-2 flex items-center'>
+                                        <Typography variant='body2' className='mr-2'>
+                                            <Avatar src={image.url} />
+                                            {image.name}
+                                        </Typography>
+                                        <IconButton
+                                            size='small'
+                                            onClick={() => handleRemoveGalleryImage(index)}
+                                            className='text-red-500'
+                                        >
+                                            <CloseOutlined fontSize='small' />
+                                        </IconButton>
+                                    </Paper>
+                                </div>
+                            ))}
+                        </div>
+
+                        {formErrors.gallery_image && (
                             <Typography variant='body2' className='text-red-500'>
-                                {formErrors.gallery}
+                                {formErrors.gallery_image}
                             </Typography>
                         )}
                     </div>
@@ -221,7 +463,7 @@ function Add() {
 
                     <Grid container spacing={2} mt={2}>
                         {formData.dateType === 'single' && (
-                            <div className='flex flex-col gap-2'>
+                            <div className='flex flex-col gap-2 border-2 border-gray-300 p-4 rounded-md '>
                                 <FormControl fullWidth>
                                     <FormLabel>Countdown Status</FormLabel>
                                     <RadioGroup
@@ -244,7 +486,6 @@ function Add() {
                                 </FormControl>
 
                                 <div className='flex justify-between gap-2'>
-
                                     <Grid item xs={12} lg={6}>
                                         <AppReactDatepicker
                                             showTimeSelect
@@ -274,114 +515,87 @@ function Add() {
                                             dateFormat="MM/dd/yyyy h:mm aa"
                                         />
                                     </Grid>
-
-
                                 </div>
-
-
-
                             </div>
                         )}
 
-
-
                         {formData.dateType === 'multiple' && (
                             <>
-                                {formData.dateType === 'multiple' && (
-                                    <>
-                                        {formData.startDateTime.map((startDate, index) => (
-                                            <Grid container spacing={2} key={index} mb={2}>
-                                                {/* <Grid item xs={12} sm={6}> */}
-                                                <div className='flex flex-row mt-2'>
+                                {formData.startDateTime.map((startDate, index) => (
+                                    <Grid container spacing={2} key={index} mb={2}>
+                                        <div className='flex flex-row mt-2 border-2 border-gray-300 p-4 rounded-md '>
+                                            <AppReactDatepicker
+                                                showTimeSelect
+                                                timeFormat="HH:mm"
+                                                className='w-96 mx-2'
+                                                timeIntervals={15}
+                                                selected={startDate}
+                                                onChange={(date) => {
+                                                    const updatedStart = [...formData.startDateTime]
+                                                    updatedStart[index] = date
+                                                    setFormData(prev => ({ ...prev, startDateTime: updatedStart }))
+                                                }}
+                                                customInput={<CustomTextField label={`Start Date And Time ${index + 1}`} fullWidth />}
+                                                dateFormat="MM/dd/yyyy h:mm aa"
+                                            />
 
-                                                    <AppReactDatepicker
-                                                        showTimeSelect
-                                                        timeFormat="HH:mm"
-                                                        className='w-96 mx-2'
-                                                        timeIntervals={15}
-                                                        selected={startDate}
-                                                        onChange={(date) => {
-                                                            const updatedStart = [...formData.startDateTime]
-                                                            updatedStart[index] = date
-                                                            setFormData(prev => ({ ...prev, startDateTime: updatedStart }))
-                                                        }}
-                                                        customInput={<CustomTextField label={`Start Date And Time ${index + 1}`} fullWidth />}
-                                                        dateFormat="MM/dd/yyyy h:mm aa"
-                                                    />
-                                                    {/* </Grid> */}
-
-                                                    {/* <Grid item xs={12} sm={6}> */}
-                                                    <AppReactDatepicker
-                                                        showTimeSelect
-                                                        timeFormat="HH:mm"
-                                                        className='w-96 mx-6 '
-                                                        timeIntervals={15}
-                                                        selected={formData.endDateTime[index]}
-                                                        onChange={(date) => {
-                                                            const updatedEnd = [...formData.endDateTime]
-                                                            updatedEnd[index] = date
-                                                            setFormData(prev => ({ ...prev, endDateTime: updatedEnd }))
-                                                        }}
-                                                        customInput={<CustomTextField label={`End Date And Time ${index + 1}`} fullWidth />}
-                                                        dateFormat="MM/dd/yyyy h:mm aa"
-                                                    />
-                                                </div>
-                                                {/* </Grid> */}
-                                            </Grid>
-                                        ))}
-                                        <div className='flex flex-col gap-2'>
-
-                                            <div className='flex gap-2'>
-                                                <Button
-                                                    variant='outlined'
-                                                    className='w-18 h-10'
-                                                    onClick={() => {
-                                                        setFormData(prev => ({
-                                                            ...prev,
-                                                            startDateTime: [...prev.startDateTime, new Date()],
-                                                            endDateTime: [...prev.endDateTime, new Date()]
-                                                        }))
-                                                    }}
-                                                >
-                                                    + Add Date Set
-                                                </Button>
-
-
-                                                {formData.startDateTime.length > 1 && (
-                                                    <Button
-                                                        variant='outlined'
-                                                        color='error'
-                                                        className='w-18 h-10'
-                                                        onClick={() => {
-                                                            setFormData(prev => ({
-                                                                ...prev,
-                                                                startDateTime: prev.startDateTime.slice(0, -1),
-                                                                endDateTime: prev.endDateTime.slice(0, -1)
-                                                            }))
-                                                        }}
-                                                    >
-                                                        - Remove Last
-                                                    </Button>
-                                                )}
-                                            </div>
-
-
-
+                                            <AppReactDatepicker
+                                                showTimeSelect
+                                                timeFormat="HH:mm"
+                                                className='w-96 mx-6 '
+                                                timeIntervals={15}
+                                                selected={formData.endDateTime[index]}
+                                                onChange={(date) => {
+                                                    const updatedEnd = [...formData.endDateTime]
+                                                    updatedEnd[index] = date
+                                                    setFormData(prev => ({ ...prev, endDateTime: updatedEnd }))
+                                                }}
+                                                customInput={<CustomTextField label={`End Date And Time ${index + 1}`} fullWidth />}
+                                                dateFormat="MM/dd/yyyy h:mm aa"
+                                            />
                                         </div>
-                                    </>
-                                )}
+                                    </Grid>
+                                ))}
+                                <div className='flex flex-col gap-2'>
+                                    <div className='flex gap-2'>
+                                        <Button
+                                            variant='outlined'
+                                            className='w-18 h-10'
+                                            onClick={() => {
+                                                setFormData(prev => ({
+                                                    ...prev,
+                                                    startDateTime: [...prev.startDateTime, new Date()],
+                                                    endDateTime: [...prev.endDateTime, new Date()]
+                                                }))
+                                            }}
+                                        >
+                                            + Add Date Set
+                                        </Button>
 
-
+                                        {formData.startDateTime.length > 1 && (
+                                            <Button
+                                                variant='outlined'
+                                                color='error'
+                                                className='w-18 h-10'
+                                                onClick={() => {
+                                                    setFormData(prev => ({
+                                                        ...prev,
+                                                        startDateTime: prev.startDateTime.slice(0, -1),
+                                                        endDateTime: prev.endDateTime.slice(0, -1)
+                                                    }))
+                                                }}
+                                            >
+                                                - Remove Last
+                                            </Button>
+                                        )}
+                                    </div>
+                                </div>
                             </>
-
                         )}
                     </Grid>
                 </Box>
 
-
-                <div className='flex flex-row justify-between gap-2 ml-2 '>
-
-
+                <div className='flex flex-row gap-2 mx-2 '>
                     <CustomTextField
                         select
                         className='w-96'
@@ -395,28 +609,6 @@ function Add() {
                         <MenuItem value='Yes'>Yes</MenuItem>
                         <MenuItem value='No'>No</MenuItem>
                     </CustomTextField>
-
-
-
-
-
-
-
-
-                    <CustomTextField
-                        select
-                        className='w-96'
-                        name='status'
-                        label='Status'
-                        value={formData.status || ''}
-                        onChange={handleInputChange}
-                        error={!!formErrors.status}
-                        helperText={formErrors.status}
-                    >
-                        <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-                        <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
-                    </CustomTextField>
-
 
                     <Autocomplete
                         className="w-96"
@@ -435,7 +627,6 @@ function Add() {
                                 );
                             });
                         }}
-
                         getOptionLabel={(option) =>
                             option.companyInfo?.companyName ||
                             option.vendorId ||
@@ -458,13 +649,10 @@ function Add() {
                         renderInput={(params) => (
                             <CustomTextField
                                 {...params}
-                                className='w-96'
-
+                                className='w-96 mx-4'
                                 label="Search Organizer/Vendor"
                                 variant="outlined"
                                 placeholder="Type at least 3 characters"
-                            // error={!!formErrors.organizer}
-                            // helperText={formErrors.organizer}
                             />
                         )}
                         renderOption={(props, option) => (
@@ -478,12 +666,7 @@ function Add() {
                                 : "No Organizer/Vendor found"
                         }
                     />
-
-
                 </div>
-
-
-
 
                 <FormControl className='w-96 mx-2'>
                     <FormLabel>Attendees</FormLabel>
@@ -506,14 +689,64 @@ function Add() {
                     </RadioGroup>
                 </FormControl>
 
-
                 <Typography variant="h5" className='ml-2' mb={3} fontWeight="bold">
                     Event Details
                 </Typography>
                 <div className='flex flex-col gap-2'>
-                    <div className='flex justify-between mx-2 '>
-                        {/* Event Title */}
+                    <Paper elevation={3} sx={{ p: 2 }}>
+                        <Typography variant="h6" mb={2}>Pick a Location</Typography>
+                        <Grid container spacing={2}>
+                            <Grid item xs={12}>
+                                <Autocomplete
+                                    options={suggestions}
+                                    getOptionLabel={(option) => option.display_name || ''}
+                                    onInputChange={(e, val) => setSearchTerm(val)}
+                                    onChange={handleSelectSuggestion}
+                                    renderInput={(params) => (
+                                        <TextField {...params} label="Search Location" fullWidth />
+                                    )}
+                                />
+                            </Grid>
 
+                            <Grid item xs={6}>
+                                <TextField
+                                    label="Latitude"
+                                    value={formData.latitude}
+                                    fullWidth
+                                    name='latitude'
+                                    InputProps={{ readOnly: true }}
+                                    variant="outlined"
+                                />
+                            </Grid>
+                            <Grid item xs={6}>
+                                <TextField
+                                    label="Longitude"
+                                    value={formData.longitude}
+                                    fullWidth
+                                    name='longitude'
+                                    InputProps={{ readOnly: true }}
+                                    variant="outlined"
+                                />
+                            </Grid>
+
+                            <Grid item xs={12}>
+                                <MapContainer
+                                    center={[parseFloat(formData.latitude), parseFloat(formData.longitude)]}
+                                    zoom={13}
+                                    scrollWheelZoom={false}
+                                    style={{ height: 400, width: '100%' }}
+                                >
+                                    <TileLayer
+                                        attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
+                                        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                                    />
+                                    <LocationMarker position={position} setPosition={setPosition} />
+                                </MapContainer>
+                            </Grid>
+                        </Grid>
+                    </Paper>
+
+                    <div className='flex mx-2 '>
                         <CustomTextField
                             required
                             className='w-96'
@@ -527,12 +760,9 @@ function Add() {
                             variant="outlined"
                         />
 
-
-                        {/* Category */}
-
                         <CustomTextField
                             required
-                            className='w-96'
+                            className='w-96 mx-2 '
                             select
                             name='event_category'
                             value={formData.event_category || ''}
@@ -543,31 +773,25 @@ function Add() {
                             variant="outlined"
                         >
                             <MenuItem value="">Select Category</MenuItem>
-                            {categories.map((category, index) => (
-                                <MenuItem key={index} value={category}>
-                                    {category}
+                            {categories.map((category) => (
+                                <MenuItem key={category._id} value={category._id}>
+                                    {category.categoryname}
                                 </MenuItem>
                             ))}
                         </CustomTextField>
+                    </div>
 
-                        {/* Address */}
-
+                    <div className='flex justify-between mx-2'>
                         <CustomTextField
                             required
                             className='w-96'
                             label="Address"
                             placeholder="Enter Address"
                             variant="outlined"
+                            value={formData.address || ''}
+                            onChange={handleInputChange}
+                            name='address'
                         />
-
-
-
-                    </div>
-
-
-                    <div className='flex justify-between mx-2 '>
-
-                        {/* Country */}
 
                         <CustomTextField
                             required
@@ -575,39 +799,43 @@ function Add() {
                             label="Country"
                             placeholder="Enter Country"
                             variant="outlined"
+                            value={formData.country || ''}
+                            onChange={handleInputChange}
+                            name='country'
                         />
-
-
-                        {/* State */}
 
                         <CustomTextField
                             className='w-96'
                             label="State"
                             placeholder="Enter State"
                             variant="outlined"
+                            value={formData.state || ''}
+                            onChange={handleInputChange}
+                            name='state'
                         />
+                    </div>
 
-
-                        {/* City */}
-
+                    <div className='flex mx-2'>
                         <CustomTextField
                             required
                             className='w-96'
                             label="City"
                             placeholder="Enter City"
                             variant="outlined"
+                            value={formData.city || ''}
+                            onChange={handleInputChange}
+                            name='city'
                         />
-
+                        <CustomTextField
+                            className='w-96 mx-2'
+                            label="Zip/Post Code"
+                            placeholder="Enter Zip/Post Code"
+                            variant="outlined"
+                            value={formData.zip_post_code || ''}
+                            onChange={handleInputChange}
+                            name='zip_code'
+                        />
                     </div>
-
-                    {/* Zip/Post Code */}
-
-                    <CustomTextField
-                        className='w-96 mx-2'
-                        label="Zip/Post Code"
-                        placeholder="Enter Zip/Post Code"
-                        variant="outlined"
-                    />
 
                     <CustomTextField
                         fullWidth
@@ -639,60 +867,226 @@ function Add() {
                         helperText={formErrors.terms_and_conditions}
                     />
 
+                    <div className='flex flex-row mt-2'>
 
-
-
-                    <Autocomplete
-                        multiple
-                        options={selected}
-                        className='w-96 mx-2'
-                        value={formData.artists}
-                        onChange={(e, newValue) => setFormData(prev => ({ ...prev, artists: newValue }))}
-                        getOptionLabel={(option) => option.name}
-                        isOptionEqualToValue={(option, value) => option.name === value.name}
-                        filterOptions={(options, { inputValue }) => {
-                            // Only show options when input has 3 or more characters
-                            if (inputValue.length < 3) {
-                                return [];
+                        <Autocomplete
+                            multiple
+                            options={artists}
+                            className="w-96 mx-2"
+                            value={artists.filter((artist) =>
+                                formData.artists.includes(artist._id)
+                            )}
+                            inputValue={inputValue}
+                            onInputChange={(event, newInputValue, reason) => {
+                                if (reason !== 'reset') {
+                                    setInputValue(newInputValue)
+                                }
+                            }}
+                            onChange={(e, newValue) =>
+                                setFormData((prev) => ({
+                                    ...prev,
+                                    artists: newValue.map((artist) => artist._id),
+                                }))
                             }
+                            getOptionLabel={(option) => option.name}
+                            isOptionEqualToValue={(option, value) => option._id === value._id}
+                            filterOptions={(options, { inputValue }) => {
+                                if (inputValue.length < 3) return []
+                                const searchValue = inputValue.toLowerCase()
+                                return options.filter((option) =>
+                                    option.name.toLowerCase().includes(searchValue)
+                                )
+                            }}
+                            noOptionsText={
+                                inputValue.length < 3
+                                    ? 'Type at least 3 characters to search'
+                                    : 'No options found'
+                            }
+                            renderInput={(params) => (
+                                <CustomTextField
+                                    {...params}
+                                    label="Artists"
+                                    variant="outlined"
+                                    fullWidth
+                                    placeholder="Type at least 3 characters..."
+                                />
+                            )}
+                            renderTags={(selected, getTagProps) =>
+                                selected.map((option, index) => {
+                                    const { key, ...tagProps } = getTagProps({ index })
+                                    return (
+                                        <Chip key={key} label={option.name} {...tagProps} />
+                                    )
+                                })
+                            }
+                        />
 
-                            const searchValue = inputValue.toLowerCase();
-                            return options.filter((option) =>
-                                option.name.toLowerCase().includes(searchValue)
-                            );
-                        }}
-                        noOptionsText={
-                            // Custom message based on input length
-                            (inputValue) => inputValue && inputValue.length < 3
-                                ? "Type at least 3 characters to search"
-                                : "No options found"
-                        }
-                        renderInput={(params) => (
-                            <TextField
-                                {...params}
-                                label="Artists"
-                                variant="outlined"
-                                fullWidth
-                                placeholder="Type at least 3 characters..."
-                            />
-                        )}
-                        renderTags={(selected, getTagProps) =>
-                            selected.map((option, index) => (
-                                <Chip key={index} label={option.name} {...getTagProps({ index })} />
-                            ))
-                        }
-                    />
 
 
+                        <Autocomplete
+                            multiple
+                            options={languages.filter(lang => lang.status === 'ACTIVE')}
+                            className="w-96"
+                            value={formData.languages}
+                            inputValue={inputValueLanguage}
+                            onInputChange={(event, newInputValue, reason) => {
+                                // Prevent reset on selection
+                                if (reason !== 'reset') setInputValueLanguage(newInputValue)
+                            }}
+                            onChange={(e, newValue) =>
+                                setFormData(prev => ({ ...prev, languages: newValue }))
+                            }
+                            getOptionLabel={(option) => option.name}
+                            isOptionEqualToValue={(option, value) => option.name === value.name}
+                            filterOptions={(options, { inputValue }) => {
+                                if (inputValue.length < 3) return []
+                                const search = inputValue.toLowerCase()
+                                return options.filter((option) =>
+                                    option.name.toLowerCase().includes(search)
+                                )
+                            }}
+                            noOptionsText={
+                                inputValueLanguage.length < 3
+                                    ? 'Type at least 3 characters to search'
+                                    : 'No options found'
+                            }
+                            renderInput={(params) => (
+                                <CustomTextField
+                                    {...params}
+                                    label="Languages"
+                                    variant="outlined"
+                                    fullWidth
+                                    placeholder="Type at least 3 characters..."
+                                />
+                            )}
+                            renderTags={(selected, getTagProps) =>
+                                selected.map((option, index) => {
+                                    const { key, ...tagProps } = getTagProps({ index })
+                                    return (
+                                        <Chip key={key} label={option.name} {...tagProps} />
+                                    )
+                                })
+                            }
+                        />
 
+                    </div>
 
+                    <div className='flex flex-row gap-2'>
+                        <CustomTextField
+                            className='w-96 mx-2'
+                            label="Youtube Link"
+                            value={formData.youtube_link || ''}
+                            onChange={handleInputChange}
+                            name='youtube_link'
+                            placeholder="Enter Youtube Link"
+                            variant="outlined"
+                        />
+                        <CustomTextField
+                            className='w-96 mx-2'
+                            label="External Link"
+                            value={formData.external_link || ''}
+                            onChange={handleInputChange}
+                            name='external_link'
+                            placeholder="Enter External Link"
+                            variant="outlined"
+                        />
+                        <CustomTextField
+                            className='w-96 mx-2'
+                            label="Instagram"
+                            value={formData.instagram || ''}
+                            onChange={handleInputChange}
+                            name='instagram'
+                            placeholder="Enter Instagram"
+                            variant="outlined"
+                        />
+                    </div>
+                    <div className='flex flex-row gap-2'>
+                        <CustomTextField
+                            className='w-96 mx-2'
+                            label="Twitter"
+                            value={formData.twitter || ''}
+                            onChange={handleInputChange}
+                            name='twitter'
+                            placeholder="Enter Twitter"
+                            variant="outlined"
+                        />
+                        <CustomTextField
+                            className='w-96 mx-2'
+                            label="Facebook"
+                            value={formData.facebook || ''}
+                            onChange={handleInputChange}
+                            name='facebook'
+                            placeholder="Enter Facebook"
+                            variant="outlined"
+                        />
+                        <CustomTextField
+                            className='w-96 mx-2'
+                            label="Contact Number"
+                            value={formData.contact_number || ''}
+                            onChange={handleInputChange}
+                            name='contact_number'
+                            placeholder="Enter Contact Number"
+                            variant="outlined"
+                        />
+                    </div>
+
+                    <div className='flex flex-row gap-2'>
+                        <CustomTextField
+                            className='w-96 mx-2'
+                            label="Contact Email"
+                            value={formData.contact_email || ''}
+                            onChange={handleInputChange}
+                            name='contact_email'
+                            placeholder="Enter Contact Email"
+                            variant="outlined"
+                        />
+                        <CustomTextField
+                            select
+                            className='w-96 mx-2'
+                            label="Tax %"
+                            value={formData.tax_percentage || ''}
+                            onChange={handleInputChange}
+                            name='tax_percentage'
+                            placeholder="Enter Tax %"
+                            variant="outlined"
+                        >
+                            <MenuItem value=''>Select Tax %</MenuItem>
+                            <MenuItem value='0'>No TAX</MenuItem>
+                            <MenuItem value='18'>18%</MenuItem>
+                        </CustomTextField>
+                        <CustomTextField
+                            className='w-96 mx-2'
+                            label="Commission %"
+                            value={formData.commission_percentage || ''}
+                            onChange={handleInputChange}
+                            name='commission_percentage'
+                            placeholder="Enter Commission %"
+                            variant="outlined"
+                            disabled={formData.tax_percentage === '0'}
+                        />
+                    </div>
+
+                    <div className='flex mx-2'>
+                        <CustomTextField
+                            select
+                            className='w-96'
+                            name='status'
+                            label='Status'
+                            value={formData.status || ''}
+                            onChange={handleInputChange}
+                            error={!!formErrors.status}
+                            helperText={formErrors.status}
+                        >
+                            <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                            <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+                        </CustomTextField>
+                    </div>
+
+                    <div className='flex mt-2'>
+                        <Button variant='contained' className=' mx-2'>Save</Button>
+                        <Button variant='outlined' className=' mx-2'>Cancel</Button>
+                    </div>
                 </div>
-
-
-
-
-
-
             </div>
         </div>
     )
