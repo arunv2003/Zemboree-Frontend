@@ -380,9 +380,9 @@ const PollsListTable = () => {
                 <table className={tableStyles.table}>
                     <thead>
                         {table.getHeaderGroups().map(headerGroup => (
-                            <tr key={headerGroup._id}>
+                            <tr key={headerGroup?._id}>
                                 {headerGroup.headers.map(header => (
-                                    <th key={header._id}>
+                                    <th key={header?._id}>
                                         {header.isPlaceholder ? null : (
                                             <div
                                                 className={classnames({

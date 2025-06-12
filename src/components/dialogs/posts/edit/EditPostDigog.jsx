@@ -22,6 +22,7 @@ import Script from 'next/script'
 import CustomTextField from '@core/components/mui/TextField'
 import Image from '@/services/imageService'
 import DialogCloseButton from '../../DialogCloseButton'
+import GoogleMapLocation from '../GoogleLocution'
 const EditPosts = ({ EditSelectedPost, onsuccess, getData }) => {
 
   // State for vendor data and search
@@ -71,9 +72,6 @@ const EditPosts = ({ EditSelectedPost, onsuccess, getData }) => {
     lattitute: '',
     longitude: ''
   })
-
-
-  console.log('EditSelectedPost.chooseType ', EditSelectedPost.chooseType)
 
   // Initialize form data when EditSelectedPost changes
   useEffect(() => {
@@ -199,59 +197,10 @@ const EditPosts = ({ EditSelectedPost, onsuccess, getData }) => {
         markerRef.current.setMap(null)
       }
     }
-  }, [isMapLoaded, lat, lng])
+  }, [isMapLoaded, lat, lng, EditSelectedPost])
 
-  // Handle Google Map changes
-  const handleGoogleMapChange = (field) => (e) => {
-    const value = e.target.value
-    if (field === 'lattitute') {
-      setLat(value)
-    } else if (field === 'longitude') {
-      setLng(value)
-    }
-    setGoogleMapData(prev => ({
-      ...prev,
-      [field]: value
-    }))
-    setFormData(prev => ({
-      ...prev,
-      latCoordinage: field === 'lattitute' ? value : prev.latCoordinage,
-      langCoordinagee: field === 'longitude' ? value : prev.langCoordinagee
-    }))
-  }
 
-  // Handle current location
-  const handleUseCurrentLocation = () => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        position => {
-          const lattitute = position.coords.latitude.toFixed(6)
-          const longitude = position.coords.longitude.toFixed(6)
-
-          setLat(lattitute)
-          setLng(longitude)
-          setGoogleMapData({ lattitute, longitude })
-          setFormData(prev => ({
-            ...prev,
-            latCoordinage: lattitute,
-            langCoordinagee: longitude
-          }))
-
-          if (markerRef.current) {
-            const newPosition = new window.google.maps.LatLng(lattitute, longitude)
-            markerRef.current.setPosition(newPosition)
-            markerRef.current.getMap().panTo(newPosition)
-          }
-        },
-        () => {
-          toast.error('Could not get your location')
-        }
-      )
-    } else {
-      toast.error('Geolocation is not supported by your browser')
-    }
-  }
-
+  
   // Handle file upload
   const handleFileChange = async (event) => {
     const files = event.target.files
@@ -282,11 +231,7 @@ const EditPosts = ({ EditSelectedPost, onsuccess, getData }) => {
     setimageLoader(true)
 
     const ImageURL = await Image.uploadMultipleImage(updatedFiles)
-
-    console.log(ImageURL.data)
     ImageURL.data.map((url) => {
-      console.log(url?.url, 'rrrrrrrrrrrrrrrrr')
-
       setFormData(prev => ({
         ...prev,
         imgSrcList: [...prev.imgSrcList, url?.url],
@@ -329,9 +274,7 @@ const EditPosts = ({ EditSelectedPost, onsuccess, getData }) => {
   const handleSubmit = async () => {
     if (validateForm()) {
       try {
-        console.log('formData', formData)
         const result = await Vendors.updatePost(EditSelectedPost._id, formData)
-        console.log(onsuccess)
         onsuccess(false)
         getData()
         toast.success(result.message)
@@ -579,83 +522,8 @@ const EditPosts = ({ EditSelectedPost, onsuccess, getData }) => {
               </Paper>
             </Grid>
           )}
-
-          {/* Location Fields */}
-          <Grid container spacing={4} className='mt-6 w-full' alignItems='between'>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <CustomTextField
-                fullWidth
-                label='Post Visibility Location'
-                placeholder='Enter location'
-                value={formData.locution}
-                onChange={e => setFormData({ ...formData, locution: e.target.value })}
-                error={!!errors.locution}
-                helperText={errors.locution}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <CustomTextField
-                fullWidth
-                label='Visibility Radius (in KM)'
-                placeholder='Enter radius in KM'
-                value={formData.locutionkm}
-                onChange={e => setFormData({ ...formData, locutionkm: e.target.value })}
-                error={!!errors.locutionkm}
-                helperText={errors.locutionkm}
-              />
-            </Grid>
-          </Grid>
-
-          {/* Google Maps Section */}
-          <Grid size={{ xs: 12, md: 12 }} className='mt-6'>
-            <Script
-              src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&libraries=places`}
-              strategy='afterInteractive'
-              onLoad={() => setIsMapLoaded(true)}
-            />
-            <Paper elevation={3} sx={{ p: 3 }}>
-              <Typography variant='h6' gutterBottom>
-                Location on Map
-              </Typography>
-              <Button
-                variant='contained'
-                color='primary'
-                onClick={handleUseCurrentLocation}
-                sx={{ mb: 2 }}
-              >
-                Use Current Location
-              </Button>
-
-              <Box
-                ref={mapRef}
-                sx={{
-                  height: 400,
-                  borderRadius: 1,
-                  overflow: 'hidden',
-                  border: '1px solid',
-                  borderColor: 'divider'
-                }}
-              />
-
-              <Box className='flex' gap={2} mt={2}>
-                <TextField
-                  label='Latitude'
-                  value={googleMapData.lattitute}
-                  onChange={handleGoogleMapChange('lattitute')}
-                  error={!!googleMapErrors.lattitute}
-                  helperText={googleMapErrors.lattitute}
-                  fullWidth
-                />
-                <TextField
-                  label='Longitude'
-                  value={googleMapData.longitude}
-                  onChange={handleGoogleMapChange('longitude')}
-                  error={!!googleMapErrors.longitude}
-                  helperText={googleMapErrors.longitude}
-                  fullWidth
-                />
-              </Box>
-            </Paper>
+          <Grid size={{ xs: 12, md: 12 }}>
+            <GoogleMapLocation formData={formData} errors={errors} googleMapData={{ latitude: formData.latCoordinage, longitude: formData.langCoordinagee }} setFormData={setFormData} />
           </Grid>
 
           {/* Submit Button */}
