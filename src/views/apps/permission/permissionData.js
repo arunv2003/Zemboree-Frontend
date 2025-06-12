@@ -103,6 +103,23 @@ export const MODULES = [
     ]
   },
   {
+    name: 'product',
+    submodules: [
+      { name: "update_product", permissions: ['edit'] },
+      { name: 'manage_product_group', permissions: ['add', 'edit', 'delete'] },
+    ]
+  },
+  {
+    name: 'listing',
+    submodules: [
+      { name: 'all_listing', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'update_listing', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'add_listing', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'listing_approval', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] }
+    ]
+  },
+  {
     name: 'utsav_package',
     submodules: [
       { name: "utsav_packages", permissions: ['view', 'add', 'edit', 'delete'] },

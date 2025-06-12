@@ -77,6 +77,31 @@ const manageBusinessService = {
         }
     },
 
+    // get business list by area (countryId, statId, ciryId, areaId)
+    getBusinessByLocation: async (queryParams) => {
+        const token = sessionStorage.getItem('user_token')
+
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+                // 'Content-Type': 'application/json'
+            }
+
+            const queryString = Object.keys(queryParams)
+                .map(key => `${key}=${queryParams[key]}`)
+                .join('&')
+
+            const response = await axios.get(`${BASE_URL}/admin-business/location?${queryString}`, { headers })
+            console.log(response.data, 'response service')
+            return response.data
+        } catch (error) {
+            console.error('Error adding bank:', error)
+            throw error
+        }
+    },
+
+
+
     getBusinessById: async (id) => {
         const token = sessionStorage.getItem('user_token')
 
@@ -111,6 +136,23 @@ const manageBusinessService = {
             throw error
         }
     },
+
+    deleteBusinss: async id => {
+        const token = sessionStorage.getItem('user_token')
+
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+
+            const response = await axios.delete(`${BASE_URL}/admin-business/${id}`, { headers })
+            return response.data
+        } catch (error) {
+            console.error('Error delete admin-business:', error)
+            throw error
+        }
+    }
 
 }
 

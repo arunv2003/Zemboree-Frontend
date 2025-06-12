@@ -108,6 +108,23 @@ const productService = {
             throw error
         }
     },
+
+    // get prodyct by getProductByNumber
+    getProductByName: async (name) => {
+        const token = sessionStorage.getItem('user_token')
+
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+                // 'Content-Type': 'application/json'
+            }
+            const response = await axios.get(`${BASE_URL}/admin/product/search?name=${name}`, { headers })
+            return response.data
+        } catch (error) {
+            toast.error(error.response?.data.errors || error.message);
+            throw error
+        }
+    },
 }
 
 export default productService

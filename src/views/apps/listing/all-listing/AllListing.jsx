@@ -43,13 +43,31 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 // Util Imports
 import { getLocalizedUrl } from '@/utils/i18n'
 import tableStyles from '@core/styles/table.module.css'
+import { IconButton } from '@mui/material'
+import { toast } from 'react-toastify'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
-  const itemRank = rankItem(row.getValue(columnId), value)
+  const searchValue = value.toLowerCase();
+
+  // Define which fields to search and their accessors
+  const searchFields = [
+    row.original.vendorId?.toString().toLowerCase() || '',
+    row.original?.companyInfo?.companyName?.toLowerCase() || '',
+    row.original?.contactInfo?.email?.toLowerCase() || '',
+    row.original?.contactInfo?.phoneNo?.toString().toLowerCase() || '',
+    row.original.companyInfo?.businessCategory?.name?.toLowerCase() || '',
+    row.original.locationInfo?.city?.name?.toLowerCase() || '',
+    row.original.status?.toLowerCase() || ''
+  ];
+
+  // Check if any field contains the search value
+  const passed = searchFields.some(field => field.includes(searchValue));
+
   addMeta({
-    itemRank
-  })
-  return itemRank.passed
+    itemRank: passed ? 1 : 0
+  });
+
+  return passed;
 }
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
@@ -73,11 +91,11 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 // Column Definitions
 const columnHelper = createColumnHelper()
 
-const ListingApprovalTable = ({ reviewsData }) => {
+const ListingApprovalTable = () => {
 
   const [status, setStatus] = useState('All')
   const [rowSelection, setRowSelection] = useState({})
-  const [allData, setAllData] = useState(...[reviewsData])
+  const [allData, setAllData] = useState([])
   const [data, setData] = useState(allData)
   const [globalFilter, setGlobalFilter] = useState('')
 
@@ -85,6 +103,10 @@ const ListingApprovalTable = ({ reviewsData }) => {
     getAllBusiness();
   }, [])
 
+  const productStatusObj = {
+    INACTIVE: { title: 'INACTIVE', color: 'warning' },
+    ACTIVE: { title: 'ACTIVE', color: 'success' }
+  }
 
   const getAllBusiness = async (req, res) => {
     try {
@@ -99,57 +121,51 @@ const ListingApprovalTable = ({ reviewsData }) => {
     }
   }
 
+  // handleDeleteBusiness
+  const handleDeleteBusiness = async id => {
+    const res = await manageBusinessService.deleteBusinss(id)
+    if (res.statusCode == 200 || res.statusCode == 201) {
+      toast.success('Business Deleted')
+      getAllBusiness()
+    } else {
+      toast.error('Something Went Wrong')
+    }
+  }
+
   // Hooks
   const { lang: locale } = useParams()
 
   const columns = useMemo(
     () => [
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
-        )
-      },
-
-      // columnHelper.accessor('product', {
-      //   header: 'Product',
+      // {
+      //   id: 'select',
+      //   header: ({ table }) => (
+      //     <Checkbox
+      //       {...{
+      //         checked: table.getIsAllRowsSelected(),
+      //         indeterminate: table.getIsSomeRowsSelected(),
+      //         onChange: table.getToggleAllRowsSelectedHandler()
+      //       }}
+      //     />
+      //   ),
       //   cell: ({ row }) => (
-      //     <div className='flex items-center gap-4'>
-      //       <img src={row.original.productImage} width={38} height={38} className='rounded bg-actionHover' />
-      //       <div className='flex flex-col items-start'>
-      //         <Typography className='font-medium' color='text.primary'>
-      //           {row.original.product}
-      //         </Typography>
-      //         <Typography variant='body2' className='text-wrap'>
-      //           {row.original.companyName}
-      //         </Typography>
-      //       </div>
-      //     </div>
+      //     <Checkbox
+      //       {...{
+      //         checked: row.getIsSelected(),
+      //         disabled: !row.getCanSelect(),
+      //         indeterminate: row.getIsSomeSelected(),
+      //         onChange: row.getToggleSelectedHandler()
+      //       }}
+      //     />
       //   )
-      // }),
+      // },
       columnHelper.accessor('vendorId', {
         header: 'Vendor Id',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* <CustomAvatar src={row.original.avatar} size={34} />  */}
             <div className='flex flex-col items-start'>
-              <Typography variant='body2'>{row.original.vendorId}</Typography>
+              <Typography variant='body2'>{row.original.vendorId || "N/A"}</Typography>
             </div>
           </div>
         )
@@ -159,7 +175,7 @@ const ListingApprovalTable = ({ reviewsData }) => {
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col items-start'>
-              <Typography variant='body2'>{row.original?.companyInfo?.companyName}</Typography>
+              <Typography variant='body2'>{row.original?.companyInfo?.companyName || "N/A"}</Typography>
             </div>
           </div>
         )
@@ -169,7 +185,7 @@ const ListingApprovalTable = ({ reviewsData }) => {
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col items-start'>
-              <Typography variant='body2'>{row.original?.contactInfo?.email}</Typography>
+              <Typography variant='body2'>{row.original?.contactInfo?.email || "N/A"}</Typography>
             </div>
           </div>
         )
@@ -179,7 +195,7 @@ const ListingApprovalTable = ({ reviewsData }) => {
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col items-start'>
-              <Typography variant='body2'>{row.original?.contactInfo?.phoneNo}</Typography>
+              <Typography variant='body2'>{row.original?.contactInfo?.phoneNo || "N/A"}</Typography>
             </div>
           </div>
         )
@@ -219,7 +235,7 @@ const ListingApprovalTable = ({ reviewsData }) => {
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col items-start'>
-              <Typography variant='body2'>{row.original.companyInfo?.businessCategory?.name} </Typography>
+              <Typography variant='body2'>{row.original.companyInfo?.businessCategory?.name || "N/A"} </Typography>
             </div>
           </div>
         )
@@ -229,7 +245,7 @@ const ListingApprovalTable = ({ reviewsData }) => {
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col items-start'>
-              <Typography variant='body2'>{row.original.locationInfo?.city?.name}</Typography>
+              <Typography variant='body2'>{row.original.locationInfo?.city?.name || "N/A"}</Typography>
             </div>
           </div>
         )
@@ -243,7 +259,7 @@ const ListingApprovalTable = ({ reviewsData }) => {
           return dateA.getTime() - dateB.getTime()
         },
         cell: ({ row }) => {
-          const date = new Date(row.original.createdAt).toLocaleDateString('en-US', {
+          const date = new Date(row.original.createdAt || "N/A").toLocaleDateString('en-US', {
             month: 'short',
             day: '2-digit',
             year: 'numeric'
@@ -271,7 +287,7 @@ const ListingApprovalTable = ({ reviewsData }) => {
           return dateA.getTime() - dateB.getTime()
         },
         cell: ({ row }) => {
-          const date = new Date(row.original.updatedAt).toLocaleDateString('en-US', {
+          const date = new Date(row.original.updatedAt || "N/A").toLocaleDateString('en-US', {
             month: 'short',
             day: '2-digit',
             year: 'numeric'
@@ -289,7 +305,7 @@ const ListingApprovalTable = ({ reviewsData }) => {
           return dateA.getTime() - dateB.getTime()
         },
         cell: ({ row }) => {
-          const date = new Date(row.original.date).toLocaleDateString('en-US', {
+          const date = new Date(row.original.date || "N/A").toLocaleDateString('en-US', {
             month: 'short',
             day: '2-digit',
             year: 'numeric'
@@ -305,7 +321,7 @@ const ListingApprovalTable = ({ reviewsData }) => {
             <Chip
               label={row.original.status}
               variant='tonal'
-              color={row.original.status === 'Published' ? 'success' : 'warning'}
+              color={row.original.status === 'ACTIVE' ? 'success' : 'warning'}
               size='small'
             />
           </div>
@@ -314,26 +330,11 @@ const ListingApprovalTable = ({ reviewsData }) => {
       columnHelper.accessor('actions', {
         header: 'Actions',
         cell: ({ row }) => (
-          <OptionMenu
-            iconButtonProps={{ size: 'medium' }}
-            iconClassName='text-textSecondary'
-            options={[
-              {
-                text: 'Edit',
-                icon: 'tabler-eye',
-                href: getLocalizedUrl('/apps/ecommerce/orders/details/5434', locale),
-                linkProps: { className: 'flex items-center gap-2 is-full plb-2 pli-4' }
-              },
-              {
-                text: 'Delete',
-                icon: 'tabler-trash',
-                menuItemProps: {
-                  onClick: () => setAllData(allData?.filter(review => review.id !== row.original.id)),
-                  className: 'flex items-center'
-                }
-              }
-            ]}
-          />
+          <div className='flex items-center'>
+            <IconButton onClick={() => handleDeleteBusiness(row.original._id)}>
+              <i className='tabler-trash text-textSecondary' />
+            </IconButton>
+          </div>
         ),
         enableSorting: false
       })
@@ -372,13 +373,13 @@ const ListingApprovalTable = ({ reviewsData }) => {
   })
 
   useEffect(() => {
-    const filteredData = allData?.filter(review => {
-      if (status !== 'All' && review.status !== status) return false
+    //   const filteredData = allData?.filter(review => {
+    //     if (status !== 'All' && review.status !== status) return false
 
-      return true
-    })
+    //     return true
+    //   })
 
-    setData(filteredData)
+    setData(data)
   }, [status, allData, setData])
 
   return (
@@ -402,7 +403,7 @@ const ListingApprovalTable = ({ reviewsData }) => {
               <MenuItem value='25'>25</MenuItem>
               <MenuItem value='50'>50</MenuItem>
             </CustomTextField>
-            <CustomTextField
+            {/* <CustomTextField
               select
               fullWidth
               value={status}
@@ -412,7 +413,7 @@ const ListingApprovalTable = ({ reviewsData }) => {
               <MenuItem value='All'>All</MenuItem>
               <MenuItem value='Published'>Published</MenuItem>
               <MenuItem value='Pending'>Pending</MenuItem>
-            </CustomTextField>
+            </CustomTextField> */}
             <Button
               variant='tonal'
               className='max-sm:is-full'

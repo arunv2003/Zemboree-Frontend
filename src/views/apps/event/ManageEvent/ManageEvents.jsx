@@ -1,8 +1,12 @@
 import React from 'react'
+import EventTable from './EventTable'
 
 function ManageEvents() {
   return (
-    <div>ManageEvents</div>
+    <div>
+    
+      <EventTable />
+    </div>
   )
 }
 

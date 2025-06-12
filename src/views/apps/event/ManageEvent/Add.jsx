@@ -30,23 +30,22 @@ import 'leaflet/dist/leaflet.css'
 import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet'
 import { CloseOutlined } from '@mui/icons-material'
 import LanguageService from '@/services/event/masters/languageService'
+import countryService from '@/services/location/country.services'
+import stateService from '@/services/location/state.services'
+import CityService from '@/services/location/city.service'
+import areaService from '@/services/location/area.services'
+import EventService from '@/services/event/event_mgmt/event'
+import SubCategoryTable1 from '../../quiz/funAndLearn/SubCategory/SubCattegory'
 
-// Dynamically import datepicker to avoid SSR issues
-// const AppReactDatepicker = dynamic(
-//     () => import('@/libs/styles/AppReactDatepicker'),
-//     {
-//         ssr: false,
-//         loading: () => <CustomTextField label="Date & Time" fullWidth disabled />
-//     }
-// )
+
 
 const categories = ['Music', 'Art', 'Technology', 'Health', 'Education']
 function Add() {
-
-    const [inputValueLanguage, setInputValueLanguage] = useState('')
+    const [inputValueLanguage, setInputValueLanguage] = useState('');
     const [isClient, setIsClient] = useState(false)
     const [imageName, setImageName] = useState('')
     const [galleryImageName, setGalleryImageName] = useState('')
+    const [inputValueArtist, setInputValueArtist] = useState('')
     const [formData, setFormData] = useState({
         dateType: 'single',
         countdownStatus: 'ACTIVE',
@@ -330,15 +329,94 @@ function Add() {
                 setThumbnail_public_id('')
             }
         }
-        // if (gallery_image_public_id) {
-        //     const response = await Image.deleteImage({ public_id: gallery_image_public_id })
-        //     if (response.success === true) {
-        //         setFormData(prev => ({ ...prev, gallery_image: [] }))
-        //         setGallery_image_public_id([])
-        //     }
-        // }
     }
 
+
+    // location data
+    const [country, setCountry] = useState([])
+    const [state, setState] = useState([])
+    const [allCitys, setcityes] = useState([])
+    const [allArea, setAllArea] = useState([])
+
+    const countrys = async () => {
+        try {
+            const result = await countryService.getCountries()
+            setCountry(result.data || [])
+        } catch (error) {
+            console.error("Error fetching countries:", error)
+            setCountry([])
+        }
+    }
+
+    const states = async (CountryId) => {
+        try {
+            const result = await stateService.getStateById(CountryId)
+            setState(result.data || [])
+        } catch (error) {
+            console.error("Error fetching states:", error)
+            setState([])
+        }
+    }
+
+    const citys = async (stateId) => {
+        try {
+            const result = await CityService.getCityById(stateId)
+            setcityes(result.data || [])
+        } catch (error) {
+            console.error("Error fetching cities:", error)
+            setcityes([])
+        }
+    }
+
+    const area = async (cityId) => {
+        try {
+            const result = await areaService.getAreaById(cityId)
+            setAllArea(result.data || [])
+        } catch (error) {
+            console.error("Error fetching areas:", error)
+            setAllArea([])
+        }
+    }
+
+    useEffect(() => {
+        countrys()
+    }, [])
+
+
+
+    const handleSubmit = async (e) => {
+        e.preventDefault()
+        const response = await EventService.Post(formData)
+        console.log(response, 'response')
+        if (response.success === true) {
+            toast.success(response?.message);
+            setFormData({
+                thumbnail: '',
+                gallery_image: [],
+                dateType: 'single',
+                countdownStatus: 'ACTIVE',
+                startDateTime: new Date(),
+                endDateTime: new Date(),
+                is_feature: 'No',
+                organizer: '',
+                artists: [],
+                languages: [],
+                country: '',
+                state: '',
+                city: '',
+                area: '',
+            });
+            setThumbnail_public_id('')
+            setGallery_image_public_id([])
+            setInputValueArtist('')
+            setInputValueLanguage('')
+            setInputValue('')
+            setSearchData([])
+            setSearchValue('')
+            setImageName('')
+            setGalleryImageName('')
+        }
+    }
 
 
     console.log(formData, 'formData')
@@ -463,7 +541,7 @@ function Add() {
 
                     <Grid container spacing={2} mt={2}>
                         {formData.dateType === 'single' && (
-                            <div className='flex flex-col gap-2 border-2 border-gray-300 p-4 rounded-md '>
+                            <div className='flex flex-col gap-2 border-2 border-gray-300 p-4  rounded-md '>
                                 <FormControl fullWidth>
                                     <FormLabel>Countdown Status</FormLabel>
                                     <RadioGroup
@@ -730,7 +808,7 @@ function Add() {
                             </Grid>
 
                             <Grid item xs={12}>
-                                <MapContainer
+                                {/* <MapContainer
                                     center={[parseFloat(formData.latitude), parseFloat(formData.longitude)]}
                                     zoom={13}
                                     scrollWheelZoom={false}
@@ -741,7 +819,7 @@ function Add() {
                                         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                                     />
                                     <LocationMarker position={position} setPosition={setPosition} />
-                                </MapContainer>
+                                </MapContainer> */}
                             </Grid>
                         </Grid>
                     </Paper>
@@ -794,46 +872,95 @@ function Add() {
                         />
 
                         <CustomTextField
-                            required
+                            select
                             className='w-96'
                             label="Country"
-                            placeholder="Enter Country"
-                            variant="outlined"
                             value={formData.country || ''}
-                            onChange={handleInputChange}
-                            name='country'
-                        />
+                            onChange={e => {
+                                const selectedCountryId = e.target.value
+                                setFormData({ ...formData, country: selectedCountryId, state: '', city: '', area: '' })
+                                states(selectedCountryId)
+                            }}
+                            error={!!formErrors.country}
+                            helperText={formErrors.country}
+                        >
+                            <MenuItem value="" disabled>Select Country</MenuItem>
+                            {country.map((item) => (
+                                <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                            ))}
+                        </CustomTextField>
+
 
                         <CustomTextField
+                            select
                             className='w-96'
                             label="State"
-                            placeholder="Enter State"
-                            variant="outlined"
                             value={formData.state || ''}
-                            onChange={handleInputChange}
-                            name='state'
-                        />
+                            onChange={e => {
+                                const selectedStateId = e.target.value
+                                setFormData({ ...formData, state: selectedStateId, city: '', area: '' })
+                                citys(selectedStateId)
+                            }}
+                            error={!!formErrors.state}
+                            helperText={formErrors.state}
+                            disabled={!formData.country}
+                        >
+                            <MenuItem value="" disabled>Select State</MenuItem>
+                            {state.map((item) => (
+                                <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                            ))}
+                        </CustomTextField>
                     </div>
 
-                    <div className='flex mx-2'>
+                    <div className='flex mx-2 justify-between'>
                         <CustomTextField
-                            required
+                            select
                             className='w-96'
                             label="City"
-                            placeholder="Enter City"
-                            variant="outlined"
                             value={formData.city || ''}
-                            onChange={handleInputChange}
-                            name='city'
-                        />
+                            onChange={e => {
+                                const selectedCityId = e.target.value
+                                setFormData({ ...formData, city: selectedCityId, area: '' })
+                                area(selectedCityId)
+                            }}
+                            error={!!formErrors.city}
+                            helperText={formErrors.city}
+                            disabled={!formData.state}
+                        >
+                            <MenuItem value="" disabled>Select City</MenuItem>
+                            {allCitys.map((city) => (
+                                <MenuItem key={city._id} value={city._id}>{city.name}</MenuItem>
+                            ))}
+                        </CustomTextField>
+
                         <CustomTextField
-                            className='w-96 mx-2'
+                            select
+                            className='w-96'
+                            label='Area'
+                            value={formData.area || ''}
+                            onChange={e => setFormData({ ...formData, area: e.target.value })}
+                            error={!!formErrors.area}
+                            helperText={formErrors.area}
+                            disabled={!formData.city}
+                        >
+                            <MenuItem value="" disabled>Select Area</MenuItem>
+                            {allArea.map((area) => (
+                                <MenuItem key={area._id} value={area._id}>{area.name}</MenuItem>
+                            ))}
+                        </CustomTextField>
+
+                        <CustomTextField
+                            className='w-96 '
                             label="Zip/Post Code"
+                            name='zip_code'
+                            value={formData.zip_code || ''}
+                            onChange={handleInputChange}
+                            error={!!formErrors.zip_code}
+
+                            helperText={formErrors.zip_code}
                             placeholder="Enter Zip/Post Code"
                             variant="outlined"
-                            value={formData.zip_post_code || ''}
-                            onChange={handleInputChange}
-                            name='zip_code'
+
                         />
                     </div>
 
@@ -876,10 +1003,10 @@ function Add() {
                             value={artists.filter((artist) =>
                                 formData.artists.includes(artist._id)
                             )}
-                            inputValue={inputValue}
+                            inputValue={inputValueArtist}
                             onInputChange={(event, newInputValue, reason) => {
                                 if (reason !== 'reset') {
-                                    setInputValue(newInputValue)
+                                    setInputValueArtist(newInputValue)
                                 }
                             }}
                             onChange={(e, newValue) =>
@@ -927,14 +1054,21 @@ function Add() {
                             multiple
                             options={languages.filter(lang => lang.status === 'ACTIVE')}
                             className="w-96"
-                            value={formData.languages}
+                            // value={formData.languages}
+                            value={languages.filter((language) =>
+                                formData.languages.includes(language._id)
+                            )}
                             inputValue={inputValueLanguage}
                             onInputChange={(event, newInputValue, reason) => {
                                 // Prevent reset on selection
                                 if (reason !== 'reset') setInputValueLanguage(newInputValue)
                             }}
+
                             onChange={(e, newValue) =>
-                                setFormData(prev => ({ ...prev, languages: newValue }))
+                                setFormData((prev) => ({
+                                    ...prev,
+                                    languages: newValue.map((language) => language._id),
+                                }))
                             }
                             getOptionLabel={(option) => option.name}
                             isOptionEqualToValue={(option, value) => option.name === value.name}
@@ -1083,7 +1217,7 @@ function Add() {
                     </div>
 
                     <div className='flex mt-2'>
-                        <Button variant='contained' className=' mx-2'>Save</Button>
+                        <Button variant='contained' className=' mx-2' onClick={handleSubmit}>Save</Button>
                         <Button variant='outlined' className=' mx-2'>Cancel</Button>
                     </div>
                 </div>
