@@ -215,7 +215,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
     const [isCitiesLoading, setIsCitiesLoading] = useState(false)
     const [isAreasLoading, setIsAreasLoading] = useState(false)
     const [bankerName, setBankerName] = useState([])
-    console.log(initialData, "initialData under the hook");
+    console.log(initialData, "update initial data hook");
 
     const allData = {
         companyFormData,
@@ -234,6 +234,9 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         coverImage: imageData.coverImage,
         passwordData,
     }
+
+    console.log(allData, "aaaaaaasssssssssssdddddddddd");
+
 
     useEffect(() => {
         getBusinessNature()
@@ -685,19 +688,19 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         let valid = true
         const newErrors = []
 
-        socialLinksData.forEach((link, index) => {
-            newErrors[index] = { url: '' }
+        // socialLinksData.forEach((link, index) => {
+        //     newErrors[index] = { url: '' }
 
-            if (!link.url.trim()) {
-                newErrors[index].url = 'URL is required'
-                valid = false
-            } else if (!isValidUrl(link.url)) {
-                newErrors[index].url = 'Please enter a valid URL'
-                valid = false
-            }
-        })
+        //     if (!link.url.trim()) {
+        //         newErrors[index].url = 'URL is required'
+        //         valid = false
+        //     } else if (!isValidUrl(link.url)) {
+        //         newErrors[index].url = 'Please enter a valid URL'
+        //         valid = false
+        //     }
+        // })
 
-        setSocialLinksErrors(newErrors)
+        // setSocialLinksErrors(newErrors)
 
         return valid
     }

@@ -22,6 +22,25 @@ const manageBusinessService = {
         }
     },
 
+    // put business function for this route update-business
+    updateBusiness: async (businessId, requestBody) => {
+        const token = sessionStorage.getItem('user_token')
+
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+                // 'Content-Type': 'application/json'
+            }
+
+            const response = await axios.put(`${BASE_URL}/admin-business/update-business/${businessId}`, requestBody, { headers })
+            console.log(response.data, 'response service business update')
+            return response.data
+        } catch (error) {
+            console.error('Error adding bank:', error)
+            throw error
+        }
+    },
+
     getAllBusiness: async () => {
         const token = sessionStorage.getItem('user_token')
 
@@ -99,8 +118,6 @@ const manageBusinessService = {
             throw error
         }
     },
-
-
 
     getBusinessById: async (id) => {
         const token = sessionStorage.getItem('user_token')

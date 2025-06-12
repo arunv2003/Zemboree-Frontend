@@ -3,7 +3,7 @@ import { Button, Typography } from '@mui/material'
 import Grid from '@mui/material/Grid2'
 import CustomTextField from '@core/components/mui/TextField'
 
-const OtpVerification = ({ label, placeholder, value, onChange, type = 'mobile' }) => {
+const OtpVerification = ({ label, placeholder, value, onChange, type = 'mobile', disabled }) => {
   const [otpSent, setOtpSent] = useState(false)
   const [otp, setOtp] = useState('')
   const [verified, setVerified] = useState(false)
@@ -41,14 +41,14 @@ const OtpVerification = ({ label, placeholder, value, onChange, type = 'mobile' 
           label={label}
           value={value}
           placeholder={placeholder}
-          disabled={verified || otpSent}
+          disabled
           onChange={e => onChange(e.target.value)}
         />
       </Grid>
 
       {!otpSent && (
         <Grid size={{ xs: 12, sm: 3 }} sx={{ my: 5 }}>
-          <Button fullWidth variant='contained' onClick={handleSendOtp}>
+          <Button fullWidth variant='contained' onClick={handleSendOtp} disabled>
             Send OTP
           </Button>
         </Grid>

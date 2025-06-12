@@ -265,19 +265,18 @@ const FormLayoutsSeparator = () => {
               <OtpVerification
                 label='Email Verificationn'
                 placeholder='Enter Email'
-                disabled
                 type='email'
                 name='email'
                 value={contactFormData.email}
                 onChange={handleContactChange('email')}
                 error={!!contactErrors.email}
                 helperText={contactErrors.email}
+                disabled
               />
             </Grid>
             <Grid size={{ xs: 12 }}>
               <OtpVerification
                 label='Mobile Number 1'
-                disabled
                 placeholder='Enter Number 1'
                 type='mobile'
                 name='phoneNo'
@@ -291,12 +290,12 @@ const FormLayoutsSeparator = () => {
 
                 error={!!contactErrors.phoneNo}
                 helperText={contactErrors.phoneNo}
+                disabled
               />
             </Grid>
             <Grid size={{ xs: 12 }}>
               <OtpVerification
                 label='Mobile Number 2'
-                disabled
                 placeholder='Enter Number 2'
                 name='alternateNo'
                 type='mobile'
@@ -309,6 +308,7 @@ const FormLayoutsSeparator = () => {
                 }}
                 error={!!contactErrors.alternateNo}
                 helperText={contactErrors.alternateNo}
+                disabled
               />
             </Grid>
           </Grid>

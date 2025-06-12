@@ -45,6 +45,7 @@ import { getLocalizedUrl } from '@/utils/i18n'
 import tableStyles from '@core/styles/table.module.css'
 import { IconButton } from '@mui/material'
 import { toast } from 'react-toastify'
+import ViewBusinessDetail from '@/components/dialogs/view-business/index.jsx'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   const searchValue = value.toLowerCase();
@@ -98,6 +99,8 @@ const ListingApprovalTable = () => {
   const [allData, setAllData] = useState([])
   const [data, setData] = useState(allData)
   const [globalFilter, setGlobalFilter] = useState('')
+  const [showData, setShowData] = useState(null)
+  const [open, setOpen] = useState(false)
 
   useEffect(() => {
     getAllBusiness();
@@ -130,6 +133,11 @@ const ListingApprovalTable = () => {
     } else {
       toast.error('Something Went Wrong')
     }
+  }
+
+  const handleViewBusiness = data => {
+    setShowData(data)
+    setOpen(true)
   }
 
   // Hooks
@@ -331,6 +339,9 @@ const ListingApprovalTable = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
+            <IconButton onClick={() => handleViewBusiness(row.original)}>
+              <i className='tabler-binoculars' />
+            </IconButton>
             <IconButton onClick={() => handleDeleteBusiness(row.original._id)}>
               <i className='tabler-trash text-textSecondary' />
             </IconButton>
@@ -489,6 +500,7 @@ const ListingApprovalTable = () => {
           }}
         />
       </Card>
+      <ViewBusinessDetail open={open} setOpen={setOpen} data={showData} />
     </>
   )
 }
