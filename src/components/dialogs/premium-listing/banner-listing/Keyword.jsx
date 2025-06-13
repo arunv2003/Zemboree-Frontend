@@ -4,7 +4,6 @@ import {
   CardContent,
   Typography,
   Checkbox,
-  Grid,
   Button,
   IconButton,
   Divider,
@@ -15,6 +14,7 @@ import {
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import Keywords from "@/services/keywords/createKeywordService"
+import { Grid } from '@mui/system';
 
 const KeywordManager = ({ businessKeyword }) => {
  const [localBusinessKeyword, setLocalBusinessKeyword] = useState([]);
