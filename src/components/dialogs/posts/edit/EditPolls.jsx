@@ -9,20 +9,14 @@ import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
 import { Divider, Paper, Box, TextField } from '@mui/material'
-
-// Vendor Imports
-import Vendors from '@/services/posts/post.service'
 import Polls from '@/services/posts/polls.service'
 
 // Third-party Imports
 import { toast } from 'react-toastify'
-import Script from 'next/script'
-
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
-import { Edit } from '@mui/icons-material'
 import GoogleMapLocation from '../GoogleLocution'
-
+import getVendor from '@/services/utsav/banner/HomeBannerServices'
 const EditPolls = ({ EditSelectedPost, onsuccess, getData }) => {
     // State for vendor data and search
     const [vendorData, setVendorData] = useState([])
@@ -56,14 +50,6 @@ const EditPolls = ({ EditSelectedPost, onsuccess, getData }) => {
     // Poll options state
     const [options, setOptions] = useState([])
     const [currentOption, setCurrentOption] = useState('')
-
-    // Google Maps state
-    const mapRef = useRef(null)
-    const markerRef = useRef(null)
-    const [isMapLoaded, setIsMapLoaded] = useState(false)
-    const [lat, setLat] = useState('')
-    const [lng, setLng] = useState('')
-
     // Initialize form data from EditSelectedPost
     useEffect(() => {
         if (EditSelectedPost) {
@@ -88,31 +74,19 @@ const EditPolls = ({ EditSelectedPost, onsuccess, getData }) => {
     }, [EditSelectedPost])
 
     // Fetch vendor data
-    const getVendorId = async () => {
-        try {
-            const result = await Vendors.getVendarId()
-            setVendorData(result.data)
-        } catch (error) {
-            toast.error('Failed to fetch vendor data')
+    const GetVendar = async () => {
+        const data = {
+            search: query
         }
+        const SearchVendar = await getVendor.getsearch(data)
+        setVendorDetail(SearchVendar.data)
+        setVendorData(SearchVendar.data)
     }
 
-    // Fetch vendor details
-    const handleGetVendorDetail = async (id) => {
-        try {
-            const result = await Vendors.getVendarDetails(id)
-            setVendorDetail(result.data)
-        } catch (error) {
-            toast.error('Failed to fetch vendor details')
-        }
-    }
-
-    // Initialize component
     useEffect(() => {
-        getVendorId()
-    }, [])
+        GetVendar()
+    }, [query])
 
-    // Handle search query
     useEffect(() => {
         const delayDebounce = setTimeout(() => {
             if (query.trim() === '') {
@@ -121,24 +95,33 @@ const EditPolls = ({ EditSelectedPost, onsuccess, getData }) => {
             }
 
             const filtered = vendorData.filter(item => {
-                const match = item.vendorId.toLowerCase().includes(query.toLowerCase())
-                return match
+                return (
+                    item.vendorId.toLowerCase().includes(query.toLowerCase()) ||
+                    item.companyInfo?.companyName?.toLowerCase().includes(query.toLowerCase()) ||
+                    item.contactInfo?.phoneNo?.toLowerCase().includes(query.toLowerCase())
+                )
             })
+
             setResults(filtered)
         }, 300)
 
         return () => clearTimeout(delayDebounce)
     }, [query, vendorData])
 
+    // Handle vendor detail selection
+    const handleGetVendorDetail = (id) => {
+        const selectedVendor = vendorData.find(item => item._id === id)
+        setVendorDetail(selectedVendor)
+    }
     const validateForm = () => {
         const newErrors = {}
-        const { chooseType, question, chooseTypeId, locution, locutionkm , status } = formData
+        const { chooseType, question, chooseTypeId, locution, locutionkm, status } = formData
 
         if (!chooseType) newErrors.chooseType = 'User Type is required'
         if (!question) newErrors.question = 'Question is required'
         if (!locution) newErrors.location = 'Location is required'
         if (!status) newErrors.status = 'Status is required'
-        if (!locutionkm ) newErrors.locutionkm = 'Visibility KM is required'
+        if (!locutionkm) newErrors.locutionkm = 'Visibility KM is required'
         if (options.length < 2) newErrors.options = 'At least two options are required'
 
         setErrors(newErrors)
@@ -351,13 +334,18 @@ const EditPolls = ({ EditSelectedPost, onsuccess, getData }) => {
                                             }
                                         }}
                                     >
-                                        <div className="flex flex-col">
-                                            <Typography variant="body1" fontWeight={500}>
-                                                {item.vendorId}
+                                        <div className="flex gap-1 flex-col">
+                                            <Typography variant="body1" fontWeight={500} className='text-start'>
+                                                <strong>Business Id :</strong> {item.vendorId}
                                             </Typography>
                                             {item.companyInfo?.companyName && (
-                                                <Typography variant="body2" color="text.secondary">
-                                                    {item.companyInfo.companyName}
+                                                <Typography variant="body2" color="text.secondary" className='text-start'>
+                                                    <strong>BusinessName :</strong>  {item.companyInfo.companyName}
+                                                </Typography>
+                                            )}
+                                            {item.contactInfo?.phoneNo && (
+                                                <Typography variant="body2" color="text.secondary" className='text-start'>
+                                                    <strong>BusinessName : </strong> {item.contactInfo.phoneNo}
                                                 </Typography>
                                             )}
                                         </div>
@@ -370,7 +358,7 @@ const EditPolls = ({ EditSelectedPost, onsuccess, getData }) => {
 
                     {/* Vendor/Mandir Details Display */}
                     {vendorDetail && (formData.chooseType === "Business" || formData.chooseType === "Mandir") && (
-                        <Grid item xs={12} md={12} className="mt-6">
+                        <Grid size={{xs:12,md:12}} className="mt-6">
                             <Paper elevation={0} variant="outlined" sx={{ p: 2 }}>
                                 <Grid size={{ xs: 12, md: 12 }}>
                                     <Typography variant="subtitle1" fontWeight={500}>

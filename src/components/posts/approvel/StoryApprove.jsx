@@ -10,9 +10,8 @@ import { Divider, Paper, Box, TextField } from '@mui/material'
 import Story from '@/services/posts/story.service'
 import Vendors from '@/services/posts/post.service'
 import { toast } from 'react-toastify'
-import Script from 'next/script'
 import CustomTextField from '@core/components/mui/TextField'
-import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
+import ReadGoogleMapLocation from '@/components/dialogs/posts/ReadOnlyLocution'
 
 const StoryApprove = ({ EditSelectedStory, onsuccess, getData }) => {
     const [vendorData, setVendorData] = useState([])
@@ -41,21 +40,13 @@ const StoryApprove = ({ EditSelectedStory, onsuccess, getData }) => {
         Visibility: '',
         locutionkm: ''
     })
-
-    // Google Maps state
-    const mapRef = useRef(null)
-    const markerRef = useRef(null)
     const [lat, setLat] = useState('')
     const [lng, setLng] = useState('')
-    const [isMapLoaded, setIsMapLoaded] = useState(false)
     const [googleMapData, setGoogleMapData] = useState({
         lattitute: '',
         longitude: ''
     })
-    const [googleMapErrors, setGoogleMapErrors] = useState({
-        lattitute: '',
-        longitude: ''
-    })
+
 
     useEffect(() => {
         if (EditSelectedStory) {
@@ -66,7 +57,6 @@ const StoryApprove = ({ EditSelectedStory, onsuccess, getData }) => {
                 }
                 return img.url ? (img.url.includes('http') ? img.url : `${process.env.NEXT_PUBLIC_URL}/${img.url}`) : ''
             })
-
             setFormData({
                 images: images,
                 imgSrcList: imgSrcList,
@@ -80,14 +70,12 @@ const StoryApprove = ({ EditSelectedStory, onsuccess, getData }) => {
                 latCoordinate: EditSelectedStory.latCoordinate || '',
                 langCoordinate: EditSelectedStory.langCoordinate || '',
             })
-
             setGoogleMapData({
                 lattitute: EditSelectedStory.latCoordinate || '',
                 longitude: EditSelectedStory.langCoordinate || '',
             })
             setQuery(EditSelectedStory.chooseTypeId?.vendorId)
             setVendorDetail(EditSelectedStory.chooseTypeId?._id)
-
             // Set lat/lng for map
             if (EditSelectedStory.latCoordinate && EditSelectedStory.langCoordinate) {
                 setLat(EditSelectedStory.latCoordinate)
@@ -138,139 +126,7 @@ const StoryApprove = ({ EditSelectedStory, onsuccess, getData }) => {
         return () => clearTimeout(delayDebounce)
     }, [query, vendorData])
 
-    // Initialize Google Map
-    useEffect(() => {
-        if (!isMapLoaded || typeof window.google === 'undefined') return
-
-        const center = {
-            lat: lat ? parseFloat(lat) : 40.7128,
-            lng: lng ? parseFloat(lng) : -74.006
-        }
-
-        const map = new window.google.maps.Map(mapRef.current, {
-            zoom: 12,
-            center
-        })
-
-        const marker = new window.google.maps.Marker({
-            position: center,
-            map,
-            draggable: true
-        })
-
-        marker.addListener('dragend', () => {
-            const pos = marker.getPosition()
-            const lattitute = pos.lat().toFixed(6)
-            const longitude = pos.lng().toFixed(6)
-
-            setLat(lattitute)
-            setLng(longitude)
-            setGoogleMapData({ lattitute, longitude })
-            setFormData(prev => ({
-                ...prev,
-                latCoordinate: lattitute,
-                langCoordinate: longitude
-            }))
-        })
-
-        markerRef.current = marker
-
-        return () => {
-            if (markerRef.current) {
-                markerRef.current.setMap(null)
-            }
-        }
-    }, [isMapLoaded, lat, lng])
-
-    // Handle Google Map changes
-    const handleGoogleMapChange = (field) => (e) => {
-        const value = e.target.value
-        if (field === 'lattitute') {
-            setLat(value)
-        } else if (field === 'longitude') {
-            setLng(value)
-        }
-        setGoogleMapData(prev => ({
-            ...prev,
-            [field]: value
-        }))
-        setFormData(prev => ({
-            ...prev,
-            latCoordinate: field === 'lattitute' ? value : prev.latCoordinate,
-            langCoordinatee: field === 'longitude' ? value : prev.langCoordinate
-        }))
-    }
-
-    // Handle current location
-    const handleUseCurrentLocation = () => {
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                position => {
-                    const lattitute = position.coords.latitude.toFixed(6)
-                    const longitude = position.coords.longitude.toFixed(6)
-
-                    setLat(lattitute)
-                    setLng(longitude)
-                    setGoogleMapData({ lattitute, longitude })
-                    setFormData(prev => ({
-                        ...prev,
-                        latCoordinate: lattitute,
-                        langCoordinate: longitude
-                    }))
-
-                    if (markerRef.current) {
-                        const newPosition = new window.google.maps.LatLng(lattitute, longitude)
-                        markerRef.current.setPosition(newPosition)
-                        markerRef.current.getMap().panTo(newPosition)
-                    }
-                },
-                () => {
-                    toast.error('Could not get your location')
-                }
-            )
-        } else {
-            toast.error('Geolocation is not supported by your browser')
-        }
-    }
-
-    // Handle file upload
-    const handleFileChange = (event) => {
-        const files = event.target.files
-        const updatedFiles = Array.from(files)
-        const newImageSrcList = []
-        let isValid = true
-        let errorMessages = []
-
-        updatedFiles.forEach(file => {
-            const fileType = file.type
-            const fileSize = file.size
-
-            if (fileType.startsWith('image') && fileSize > 5 * 1024 * 1024) {
-                isValid = false
-                errorMessages.push(`${file.name} exceeds the 5MB size limit for images.`)
-            }
-
-            if (fileType.startsWith('video') && fileSize > 50 * 1024 * 1024) {
-                isValid = false
-                errorMessages.push(`${file.name} exceeds the 50MB size limit for videos.`)
-            }
-
-            if (isValid) {
-                newImageSrcList.push(URL.createObjectURL(file))
-            }
-        })
-
-        if (!isValid) {
-            toast.error(errorMessages.join('\n'))
-        } else {
-            setFormData(prev => ({
-                ...prev,
-                imgSrcList: [...prev.imgSrcList, ...newImageSrcList],
-                images: [...prev.images, ...updatedFiles]
-            }))
-        }
-    }
-
+   
     // Validate form
     const validateForm = () => {
         const newErrors = {}
@@ -288,12 +144,12 @@ const StoryApprove = ({ EditSelectedStory, onsuccess, getData }) => {
 
     // Handle form submission
     const handleSubmit = async () => {
-        const payload={
-            status:formData.status
+        const payload = {
+            status: formData.status
         }
         if (validateForm()) {
             try {
-               
+
                 const id = EditSelectedStory._id
                 const StoryUpdate = await Story.approveStoryBy(id, payload)
                 onsuccess(false)
@@ -309,7 +165,6 @@ const StoryApprove = ({ EditSelectedStory, onsuccess, getData }) => {
             toast.error('Please fix the errors.')
         }
     }
-
     return (
         <Card className='shadow-none'>
             <CardContent>
@@ -515,89 +370,9 @@ const StoryApprove = ({ EditSelectedStory, onsuccess, getData }) => {
                             </Paper>
                         </Grid>
                     )}
-
-                    {/* Location Fields */}
-                    <Grid container spacing={4} className='mt-6 w-full' alignItems='between'>
-                        <Grid size={{ xs: 12, md: 6 }}>
-                            <CustomTextField
-                                fullWidth
-                                label='Post Visibility Location'
-                                disabled
-                                placeholder='Enter location'
-                                value={formData.locution}
-                                onChange={e => setFormData({ ...formData, locution: e.target.value })}
-                                error={!!errors.locution}
-                                helperText={errors.locution}
-                            />
-                        </Grid>
-                        <Grid size={{ xs: 12, md: 6 }}>
-                            <CustomTextField
-                                fullWidth
-                                disabled
-                                label='Visibility Radius (in KM)'
-                                placeholder='Enter radius in KM'
-                                value={formData.locutionkm}
-                                onChange={e => setFormData({ ...formData, locutionkm: e.target.value })}
-                                error={!!errors.locutionkm}
-                                helperText={errors.locutionkm}
-                            />
-                        </Grid>
-                    </Grid>
-
                     {/* Google Maps Section */}
-                    <Grid size={{ xs: 12, md: 12 }} className='mt-6' >
-                        <Script
-                            disabled
-                            src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&libraries=places`}
-                            strategy='afterInteractive'
-                            onLoad={() => setIsMapLoaded(true)}
-                        />
-                        <Paper elevation={3} sx={{ p: 3 }}>
-                            <Typography variant='h6' gutterBottom>
-                                Location on Map
-                            </Typography>
-                            <Button
-                                disabled
-                                variant='contained'
-                                color='primary'
-                                onClick={handleUseCurrentLocation}
-                                sx={{ mb: 2 }}
-                            >
-                                Use Current Location
-                            </Button>
-
-                            <Box
-                                ref={mapRef}
-                                sx={{
-                                    height: 400,
-                                    borderRadius: 1,
-                                    overflow: 'hidden',
-                                    border: '1px solid',
-                                    borderColor: 'divider'
-                                }}
-                            />
-
-                            <Box className='flex' gap={2} mt={2}>
-                                <TextField
-                                    disabled
-                                    label='Latitude'
-                                    value={googleMapData.lattitute}
-                                    onChange={handleGoogleMapChange('lattitute')}
-                                    error={!!googleMapErrors.lattitute}
-                                    helperText={googleMapErrors.lattitute}
-                                    fullWidth
-                                />
-                                <TextField
-                                    disabled
-                                    label='Longitude'
-                                    value={googleMapData.longitude}
-                                    onChange={handleGoogleMapChange('longitude')}
-                                    error={!!googleMapErrors.longitude}
-                                    helperText={googleMapErrors.longitude}
-                                    fullWidth
-                                />
-                            </Box>
-                        </Paper>
+                    <Grid size={{ xs: 12, md: 12 }} disabled readOnly >
+                        <ReadGoogleMapLocation errors={errors} formData={formData} googleMapData={{ latitude: formData.latCoordinage, longitude: formData.langCoordinagee }} setFormData={setFormData} />
                     </Grid>
 
                     {/* Submit Button */}

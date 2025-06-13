@@ -13,8 +13,6 @@ import LocationOnIcon from '@mui/icons-material/LocationOn';
 import { Grid } from '@mui/system';
 import CustomTextField from '@/@core/components/mui/TextField';
 const GoogleMapLocation = ({ setFormData, googleMapData, EditSelectedPost, formData, errors }) => {
-    console.log("formdara", formData);
-
     const mapRef = useRef(null)
     const markerRef = useRef(null)
     const autocompleteRef = useRef(null)
@@ -267,7 +265,7 @@ const GoogleMapLocation = ({ setFormData, googleMapData, EditSelectedPost, formD
                             value={googleMapData.longitude || ''}
                             fullWidth
                         />
-                        <Button variant='contained'  onClick={handleUseCurrentLocation}>
+                        <Button variant='contained' onClick={handleUseCurrentLocation}>
                             Use Current Location
                         </Button>
                     </Stack>
