@@ -50,12 +50,13 @@ const AddNewPackageForm = () => {
     return (
         <div className='min-h-screen '>
             {/* Header */}
-            <div className='bg-white border-b px-6 py-4'>
+            <div className='border-b px-6 py-4'>
                 <div className='flex items-center justify-between'>
-                    <h1 className='text-xl font-medium text-gray-900'>Add New Package</h1>
+                    <h1 className='text-xl font-medium'>Add New Package</h1>
                     <Button
                         onClick={handleBack}
-                        className='flex items-center gap-2 px-4 py-2 text-gray-600 hover:text-gray-800 border border-gray-300 rounded-md hover:bg-gray-50'
+                        className='flex items-center gap-2 px-4 py-2 rounded-md'
+                        variant='outlined'
                     >
                         <ArrowLeft className='w-4 h-4' />
                         Back

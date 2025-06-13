@@ -69,7 +69,6 @@ const blogCategoryService = {
     try {
       const headers = {
         Authorization: `Bearer ${token}`
-        // 'Content-Type': 'multipart/form-data'
       }
 
       const formData = new FormData()
@@ -79,14 +78,10 @@ const blogCategoryService = {
       if (data.image) {
         formData.append('image', data.image)
       }
-
-      console.log(formData)
-      console.log('data', data)
       const response = await axios.put(`${BASE_URL}/blog-category/${categoryId}`, data, { headers })
 
       return response.data
     } catch (error) {
-      console.error('Error updating category:', error)
       throw error
     }
   }

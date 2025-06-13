@@ -40,8 +40,6 @@ import predefinedService from '@/services/custmore-care-ticket/predefinedService
 import HomeBannerRoute from '@/services/utsav/banner/HomeBannerServices'
 
 
-
-
 const EditorToolbar = ({ editor }) => {
   if (!editor) return null
 
@@ -101,9 +99,6 @@ const EditorToolbar = ({ editor }) => {
     </div>
   )
 }
-
-
-
 
 const NewTicket = () => {
   const router = useRouter()
@@ -456,7 +451,6 @@ const NewTicket = () => {
         return option._id || Math.random().toString()
     }
   }
-
 
 
   return (

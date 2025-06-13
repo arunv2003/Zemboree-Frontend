@@ -109,7 +109,7 @@ const UpdateApprovelBlog = () => {
     const handleSend = () => {
         router.push(`/en/apps/blogs/approve-blogs`)
     }
-    console.log(blogCategoryList, "blogCategoryList");
+    console.log(blogCategoryList, 'blogCategoryList')
 
     const {
         control,
@@ -146,7 +146,7 @@ const UpdateApprovelBlog = () => {
                 ])
 
                 const blog = blogRes.data
-                console.log(blog, tagRes, catRes, "catRes catRes catRes");
+                console.log(blog, tagRes, catRes, 'catRes catRes catRes')
 
                 setBlogTagList(tagRes.data)
                 setBlogCategoryList(catRes.data)
@@ -190,256 +190,255 @@ const UpdateApprovelBlog = () => {
     })
 
     return (
-        <form onSubmit={handleSubmit(onSubmit)} className='flex gap-4'>
-            {/* Blog Info Panel */}
-            <Card className='w-[86%]'>
-                <CardHeader title='Update Blog' />
-                <CardContent>
-                    <Grid container spacing={6}>
-                        {/* Blog Title */}
-                        <Grid item xs={12}>
-                            <Controller
-                                name='title'
-                                control={control}
-                                rules={{ required: 'Blog title is required' }}
-                                render={({ field }) => (
-                                    <CustomTextField
-                                        {...field}
-                                        fullWidth
-                                        label='Blog Title'
-                                        error={!!errors.title}
-                                        helperText={errors.title?.message}
-                                    />
-                                )}
-                            />
-                        </Grid>
-
-                        {/* Category */}
-                        <Grid item xs={12}>
-                            <Controller
-                                name='category'
-                                control={control}
-                                render={({ field }) => (
-                                    <Autocomplete
-                                        options={blogCategoryList}
-                                        getOptionLabel={(option) => option.name}
-                                        isOptionEqualToValue={(option, value) => option._id === value._id}
-                                        value={blogCategoryList.find(cat => cat._id === field.value) || null}
-                                        onChange={(event, newValue) => {
-                                            field.onChange(newValue ? newValue._id : '')
-                                        }}
-                                        renderInput={(params) => (
-                                            <TextField {...params} label='Category' placeholder='Select Category' size='small' />
+        //this line to start  194
+        <form onSubmit={handleSubmit(onSubmit)}>
+            <Grid container spacing={4}>
+                {/* Blog Info Panel */}
+                <Grid item xs={12} md={8}>
+                    <Card>
+                        <CardHeader title='Update Blog' />
+                        <CardContent>
+                            <Grid container spacing={6}>
+                                {/* Blog Title */}
+                                <Grid item xs={12}>
+                                    <Controller
+                                        name='title'
+                                        control={control}
+                                        rules={{ required: 'Blog title is required' }}
+                                        render={({ field }) => (
+                                            <CustomTextField
+                                                {...field}
+                                                fullWidth
+                                                label='Blog Title'
+                                                error={!!errors.title}
+                                                helperText={errors.title?.message}
+                                            />
                                         )}
                                     />
-                                )}
-                            />
-                        </Grid>
+                                </Grid>
 
-                        {/* Tags */}
-                        <Grid item xs={12}>
-                            <Controller
-                                name='Tags'
-                                control={control}
-                                render={({ field }) => (
+                                {/* Category */}
+                                <Grid item xs={12}>
+                                    <Controller
+                                        name='category'
+                                        control={control}
+                                        render={({ field }) => (
+                                            <Autocomplete
+                                                options={blogCategoryList}
+                                                getOptionLabel={option => option.name}
+                                                isOptionEqualToValue={(option, value) => option._id === value._id}
+                                                value={blogCategoryList.find(cat => cat._id === field.value) || null}
+                                                onChange={(event, newValue) => {
+                                                    field.onChange(newValue ? newValue._id : '')
+                                                }}
+                                                renderInput={params => (
+                                                    <TextField {...params} label='Category' placeholder='Select Category' size='small' />
+                                                )}
+                                            />
+                                        )}
+                                    />
+                                </Grid>
+
+                                {/* Tags */}
+                                <Grid item xs={12}>
+                                    <Controller
+                                        name='Tags'
+                                        control={control}
+                                        render={({ field }) => (
+                                            <Autocomplete
+                                                multiple
+                                                options={blogTagList}
+                                                getOptionLabel={option => option.name}
+                                                isOptionEqualToValue={(option, value) => option._id === value._id}
+                                                value={blogTagList.filter(tag => field.value?.includes(tag._id))}
+                                                onChange={(event, newValue) => {
+                                                    field.onChange(newValue.map(tag => tag._id))
+                                                }}
+                                                renderInput={params => (
+                                                    <TextField {...params} label='Tags' placeholder='Select Tags' size='small' />
+                                                )}
+                                            />
+                                        )}
+                                    />
+                                </Grid>
+
+                                {/* Image Upload */}
+                                <Grid item xs={12}>
+                                    <Typography className='mb-1'>
+                                        Image Upload <span className='text-red-600'>*</span>
+                                    </Typography>
+                                    <Card className='p-0 border shadow-none'>
+                                        <img className='mt-4 ml-44 rounded-md h-40' src={`http://localhost:8000/${files}`} alt='' />
+                                    </Card>
+                                </Grid>
+
+                                {/* Blog Content */}
+                                <Grid item xs={12}>
+                                    <Typography className='mb-1'>
+                                        Content / Description <span className='text-red-600'>*</span>
+                                    </Typography>
+                                    <Card className='p-0 border shadow-none'>
+                                        <CardContent className='p-0'>
+                                            <EditorToolbar editor={editor} />
+                                            <Divider className='mx-6' />
+                                            <EditorContent editor={editor} className='min-h-[135px] px-6 py-4' />
+                                        </CardContent>
+                                    </Card>
+                                </Grid>
+
+                                {/* Author */}
+                                <Grid item xs={12}>
+                                    <Controller
+                                        name='author'
+                                        control={control}
+                                        rules={{ required: 'Author name is required' }}
+                                        render={({ field }) => (
+                                            <CustomTextField
+                                                {...field}
+                                                fullWidth
+                                                size='small'
+                                                label='Author Name'
+                                                error={!!errors.author}
+                                                helperText={errors.author?.message}
+                                            />
+                                        )}
+                                    />
+                                </Grid>
+
+                                {/* Product Keywords */}
+                                <Grid item xs={12}>
                                     <Autocomplete
                                         multiple
-                                        options={blogTagList}
-                                        getOptionLabel={(option) => option.name}
-                                        isOptionEqualToValue={(option, value) => option._id === value._id}
-                                        value={blogTagList.filter(tag => field.value?.includes(tag._id))}
+                                        freeSolo
+                                        disableCloseOnSelect
+                                        options={[]}
+                                        value={productKeywords}
                                         onChange={(event, newValue) => {
-                                            field.onChange(newValue.map(tag => tag._id))
+                                            const last = newValue[newValue.length - 1]
+                                            if (typeof last === 'string' && last.includes(',')) {
+                                                const split = last.split(',').map(i => i.trim()).filter(Boolean)
+                                                setProductKeywords([...new Set([...newValue.slice(0, -1), ...split])])
+                                            } else {
+                                                setProductKeywords(newValue)
+                                            }
                                         }}
-                                        renderInput={(params) => (
-                                            <TextField {...params} label='Tags' placeholder='Select Tags' size='small' />
+                                        renderInput={params => (
+                                            <CustomTextField {...params} fullWidth label='Product Keywords' placeholder='Fashion, Trending' />
                                         )}
                                     />
-                                )}
-                            />
+                                </Grid>
 
-                        </Grid>
-
-                        {/* Image Upload */}
-                        <Grid item xs={12}>
-                            <Typography className='mb-1'>
-                                Image Upload <span className='text-red-600'>*</span>
-                            </Typography>
-                            <Card className='p-0 border shadow-none'>
-
-                                <img className='mt-4 ml-44 rounded-md h-40' src={`http://localhost:8000/${files}`} alt='' />
-
-                            </Card>
-                        </Grid>
-
-                        {/* Blog Content */}
-                        <Grid item xs={12}>
-                            <Typography className='mb-1'>
-                                Content / Description <span className='text-red-600'>*</span>
-                            </Typography>
-                            <Card className='p-0 border shadow-none'>
-                                <CardContent className='p-0'>
-                                    <EditorToolbar editor={editor} />
-                                    <Divider className='mx-6' />
-                                    <EditorContent editor={editor} className='min-h-[135px] px-6 py-4' />
-                                </CardContent>
-                            </Card>
-                        </Grid>
-
-                        {/* Author */}
-                        <Grid item xs={12}>
-                            <Controller
-                                name='author'
-                                control={control}
-                                rules={{ required: 'Author name is required' }}
-                                render={({ field }) => (
-                                    <CustomTextField
-                                        {...field}
-                                        fullWidth
-                                        size='small'
-                                        label='Author Name'
-                                        error={!!errors.author}
-                                        helperText={errors.author?.message}
+                                {/* Status */}
+                                <Grid item xs={12}>
+                                    <Controller
+                                        name='status'
+                                        control={control}
+                                        rules={{ required: 'Status is required' }}
+                                        render={({ field }) => (
+                                            <TextField
+                                                {...field}
+                                                select
+                                                fullWidth
+                                                label='Status'
+                                                size='small'
+                                                error={!!errors.status}
+                                                helperText={errors.status?.message}
+                                            >
+                                                <MenuItem value='PENDING'>Pending</MenuItem>
+                                                <MenuItem value='ACTIVE'>Active</MenuItem>
+                                                <MenuItem value='INACTIVE'>Inactive</MenuItem>
+                                            </TextField>
+                                        )}
                                     />
-                                )}
-                            />
-                        </Grid>
+                                </Grid>
 
-                        {/* Product Keywords */}
-                        <Grid item xs={12}>
-                            <Autocomplete
-                                multiple
-                                freeSolo
-                                disableCloseOnSelect
-                                options={[]}
-                                value={productKeywords}
-                                onChange={(event, newValue) => {
-                                    const last = newValue[newValue.length - 1]
-                                    if (typeof last === 'string' && last.includes(',')) {
-                                        const split = last
-                                            .split(',')
-                                            .map(i => i.trim())
-                                            .filter(Boolean)
-                                        setProductKeywords([...new Set([...newValue.slice(0, -1), ...split])])
-                                    } else {
-                                        setProductKeywords(newValue)
-                                    }
-                                }}
-                                renderInput={params => (
-                                    <CustomTextField {...params} fullWidth label='Product Keywords' placeholder='Fashion, Trending' />
-                                )}
-                            />
-                        </Grid>
+                                {/* Submit Button */}
+                                <Grid item xs={12}>
+                                    <Box display='flex' gap={2} justifyContent='flex-end' mt={4}>
+                                        <Button type='submit' variant='contained' sx={{ color: 'white' }}>
+                                            Save
+                                        </Button>
+                                    </Box>
+                                </Grid>
+                            </Grid>
+                        </CardContent>
+                    </Card>
+                </Grid>
 
-                        {/* Status */}
-                        <Grid item xs={12}>
-                            <Controller
-                                name='status'
-                                control={control}
-                                rules={{ required: 'Status is required' }}
-                                render={({ field }) => (
-                                    <TextField
-                                        {...field}
-                                        select
-                                        fullWidth
-                                        label='Status'
-                                        size='small'
-                                        error={!!errors.status}
-                                        helperText={errors.status?.message}
-                                    >
-                                        <MenuItem value='PENDING'>Pending</MenuItem>
-                                        <MenuItem value='ACTIVE'>Active</MenuItem>
-                                        <MenuItem value='INACTIVE'>Inactive</MenuItem>
-                                    </TextField>
-                                )}
-                            />
-                        </Grid>
-
-                        {/* Submit Buttons */}
-                        <Grid xs={12}>
-                            <Box display='flex' gap={2} justifyContent='end' mt={4}>
-                                <Button type='submit' variant='contained' sx={{ color: 'white' }}>
-                                    Save
-                                </Button>
-
-                            </Box>
-                        </Grid>
-                    </Grid>
-                </CardContent>
-            </Card>
-
-            {/* SEO Settings Panel */}
-            <Card className='w-[44%]'>
-                <CardHeader title='SEO Settings' />
-                <CardContent>
-                    <Grid container spacing={6}>
-                        {/* Meta Title */}
-                        <Grid item xs={12}>
-                            <Controller
-                                name='metaTitle'
-                                control={control}
-                                rules={{ required: 'Meta title is required' }}
-                                render={({ field }) => (
-                                    <CustomTextField
-                                        {...field}
-                                        fullWidth
-                                        label='Meta Title'
-                                        error={!!errors.metaTitle}
-                                        helperText={errors.metaTitle?.message}
+                {/* SEO Settings Panel */}
+                <Grid item xs={12} md={4}>
+                    <Card>
+                        <CardHeader title='SEO Settings' />
+                        <CardContent>
+                            <Grid container spacing={6}>
+                                {/* Meta Title */}
+                                <Grid item xs={12}>
+                                    <Controller
+                                        name='metaTitle'
+                                        control={control}
+                                        rules={{ required: 'Meta title is required' }}
+                                        render={({ field }) => (
+                                            <CustomTextField
+                                                {...field}
+                                                fullWidth
+                                                label='Meta Title'
+                                                error={!!errors.metaTitle}
+                                                helperText={errors.metaTitle?.message}
+                                            />
+                                        )}
                                     />
-                                )}
-                            />
-                        </Grid>
+                                </Grid>
 
-                        {/* SEO Keywords */}
-                        <Grid item xs={12}>
-                            <Autocomplete
-                                multiple
-                                freeSolo
-                                disableCloseOnSelect
-                                options={[]}
-                                value={seoKeywords}
-                                onChange={(event, newValue) => {
-                                    const last = newValue[newValue.length - 1]
-                                    if (typeof last === 'string' && last.includes(',')) {
-                                        const split = last
-                                            .split(',')
-                                            .map(i => i.trim())
-                                            .filter(Boolean)
-                                        setSeoKeywords([...new Set([...newValue.slice(0, -1), ...split])])
-                                    } else {
-                                        setSeoKeywords(newValue)
-                                    }
-                                }}
-                                renderInput={params => (
-                                    <CustomTextField {...params} fullWidth label='SEO Keywords' placeholder='Marketing, Growth' />
-                                )}
-                            />
-                        </Grid>
-
-                        {/* Meta Description */}
-                        <Grid item xs={12}>
-                            <Controller
-                                name='metaDescription'
-                                control={control}
-                                rules={{ required: 'Meta description is required' }}
-                                render={({ field }) => (
-                                    <CustomTextField
-                                        {...field}
-                                        fullWidth
-                                        label='Meta Description'
-                                        multiline
-                                        rows={6}
-                                        error={!!errors.metaDescription}
-                                        helperText={errors.metaDescription?.message}
+                                {/* SEO Keywords */}
+                                <Grid item xs={12}>
+                                    <Autocomplete
+                                        multiple
+                                        freeSolo
+                                        disableCloseOnSelect
+                                        options={[]}
+                                        value={seoKeywords}
+                                        onChange={(event, newValue) => {
+                                            const last = newValue[newValue.length - 1]
+                                            if (typeof last === 'string' && last.includes(',')) {
+                                                const split = last.split(',').map(i => i.trim()).filter(Boolean)
+                                                setSeoKeywords([...new Set([...newValue.slice(0, -1), ...split])])
+                                            } else {
+                                                setSeoKeywords(newValue)
+                                            }
+                                        }}
+                                        renderInput={params => (
+                                            <CustomTextField {...params} fullWidth label='SEO Keywords' placeholder='Marketing, Growth' />
+                                        )}
                                     />
-                                )}
-                            />
-                        </Grid>
-                    </Grid>
-                </CardContent>
-            </Card>
+                                </Grid>
+
+                                {/* Meta Description */}
+                                <Grid item xs={12}>
+                                    <Controller
+                                        name='metaDescription'
+                                        control={control}
+                                        rules={{ required: 'Meta description is required' }}
+                                        render={({ field }) => (
+                                            <CustomTextField
+                                                {...field}
+                                                fullWidth
+                                                label='Meta Description'
+                                                multiline
+                                                rows={6}
+                                                error={!!errors.metaDescription}
+                                                helperText={errors.metaDescription?.message}
+                                            />
+                                        )}
+                                    />
+                                </Grid>
+                            </Grid>
+                        </CardContent>
+                    </Card>
+                </Grid>
+            </Grid>
         </form>
+
+        //end code line 443
     )
 }
 

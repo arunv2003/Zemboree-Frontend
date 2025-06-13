@@ -225,23 +225,38 @@ const BlogList = () => {
   return (
     <Card>
       <CardHeader
-        title='Blog List'
-        action={
-          <Box sx={{ display: 'flex', gap: 2 }}>
-            <DebouncedInput
-              value={globalFilter ?? ''}
-              onChange={value => setGlobalFilter(String(value))}
-              placeholder='Search all columns...'
-            />
-            {hasPermission("blog_all_blogs:add") && <Button
-              type="button"
-              variant="contained"
-              sx={{ color: 'white' }}
-              size="medium"
-              onClick={handleAdd}
-            >
-              Add Blog
-            </Button>}
+        title={
+          <Box
+            display="flex"
+            flexDirection={{ xs: 'column', sm: 'row' }}
+            alignItems={{ xs: 'flex-start', sm: 'center' }}
+            justifyContent="space-between"
+            flexWrap="wrap"
+            gap={2}
+            width="100%"
+          >
+            <Box sx={{ fontWeight: 600, fontSize: '1.25rem' }}>Blog List</Box>
+
+            <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 2, width: { xs: '100%', sm: 'auto' } }}>
+              <DebouncedInput
+                value={globalFilter ?? ''}
+                onChange={value => setGlobalFilter(String(value))}
+                placeholder="Search all columns..."
+                sx={{ width: { xs: '100%', sm: '300px' } }}
+              />
+
+              {hasPermission("blog_all_blogs:add") && (
+                <Button
+                  type="button"
+                  variant="contained"
+                  sx={{ color: 'white', width: { xs: '100%', sm: 'auto' } }}
+                  size="medium"
+                  onClick={handleAdd}
+                >
+                  Add Blog
+                </Button>
+              )}
+            </Box>
           </Box>
         }
       />

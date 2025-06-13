@@ -266,13 +266,38 @@ const CouponDiscount = ({ onsuccess, getData }) => {
                 <Card>
                     <CardHeader
                         title='All Product Coupons'
+                        sx={{
+                            '& .MuiCardHeader-action': {
+                                alignSelf: { xs: 'stretch', sm: 'center' },
+                                mt: { xs: 2, sm: 0 },
+                                ml: { xs: 0, sm: 2 }
+                            }
+                        }}
                         action={
-                            <Box sx={{ display: 'flex', gap: 2 }}>
-                                <DebouncedInput
-                                    value={globalFilter ?? ''}
-                                    onChange={value => setGlobalFilter(String(value))}
-                                    placeholder='Search all columns...'
-                                />
+                            <Box
+                                sx={{
+                                    display: 'flex',
+                                    gap: { xs: 1, sm: 2 },
+                                    flexDirection: { xs: 'column', sm: 'row' },
+                                    width: { xs: '100%', sm: 'auto' },
+                                    alignItems: { xs: 'stretch', sm: 'center' }
+                                }}
+                            >
+                                <Box
+                                    sx={{
+                                        width: { xs: '100%', sm: 'auto' },
+                                        minWidth: { sm: '250px' }
+                                    }}
+                                >
+                                    <DebouncedInput
+                                        value={globalFilter ?? ''}
+                                        onChange={value => setGlobalFilter(String(value))}
+                                        placeholder='Search all columns...'
+                                        style={{
+                                            width: '80%'
+                                        }}
+                                    />
+                                </Box>
                             </Box>
                         }
                     />

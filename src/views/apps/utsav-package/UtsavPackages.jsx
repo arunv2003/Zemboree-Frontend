@@ -216,20 +216,45 @@ const UttsavPackage = () => {
             <CardHeader
                 title='Utsav Package'
                 action={
-                    <Box sx={{ display: 'flex', gap: 2 }}>
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: { xs: 1, sm: 2 },
+                            flexDirection: { xs: 'column', sm: 'row' },
+                            width: { xs: '100%', sm: 'auto' }
+                        }}
+                    >
                         <DebouncedInput
                             value={globalFilter ?? ''}
-                            onChange={value => setGlobalFilter(String(value))}
+                            onChange={(value) => setGlobalFilter(String(value))}
                             placeholder='Search all columns...'
+                            sx={{
+                                width: { xs: '100%', sm: 'auto' },
+                                minWidth: { sm: '200px' }
+                            }}
                         />
                         {hasPermission('blog_all_blogs:add') && (
-                            <Button type='button' variant='contained' sx={{ color: 'white' }} size='medium' onClick={handleAdd}>
+                            <Button
+                                type='button'
+                                variant='contained'
+                                color='primary'
+                                size='medium'
+                                onClick={handleAdd}
+                                sx={{
+                                    color: 'white',
+                                    width: { xs: '100%', sm: 'auto' },
+                                    minWidth: { sm: '120px' }
+                                }}
+                            >
                                 Add New
                             </Button>
                         )}
                     </Box>
                 }
             />
+
+
 
             <div className='overflow-x-auto'>
                 <table className={styles.table}>

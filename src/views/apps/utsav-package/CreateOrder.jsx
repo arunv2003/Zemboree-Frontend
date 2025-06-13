@@ -6,6 +6,7 @@ import Grid from '@mui/material/Grid'
 import { useState, useEffect } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import CustomTextField from '@/@core/components/mui/TextField'
+import createUtsavService from '@/services/utsav-packages/createUtsavService'
 
 // import userService from '@/services/user/userService'
 
@@ -103,7 +104,7 @@ const CreateOrder = () => {
             formData.append('paymentStatus', data.paymentStatus)
             formData.append('orderCreatedBy', data.orderCreatedBy)
 
-            const response = await orderService.createOrder(formData)
+            const response = await createUtsavService.createUtsav(formData)
             toast.success(response.message || 'Order created successfully')
             reset()
             setDiscountCode('')
@@ -247,9 +248,13 @@ const CreateOrder = () => {
                             <Button
                                 variant='contained'
                                 fullWidth
-                                sx={{ height: '56px' }}
                                 onClick={handleApplyDiscount}
                                 disabled={!discountCode.trim()}
+                                sx={{
+                                    height: '45px', // Standard Material-UI input height
+                                    fontSize: { xs: '12px', sm: '10px' },
+                                    mt: 3 // Add top margin to align with input field (accounts for label space)
+                                }}
                             >
                                 APPLY
                             </Button>

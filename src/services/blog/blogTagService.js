@@ -60,21 +60,24 @@ const blogTagService = {
     }
   },
 
-  updateTag: async (tagId, categoryUpdateName) => {
-
+  updateTag: async (tagId, categoryUpdateData) => {
+    // Handle both object and string formats
+    const tagName = typeof categoryUpdateData === 'string'
+      ? categoryUpdateData
+      : categoryUpdateData.name
 
     const data = {
-      name: categoryUpdateName
+      name: tagName
     }
 
     const token = sessionStorage.getItem('user_token')
     try {
       const headers = {
-        Authorization: `Bearer ${token}`
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
       }
 
       const response = await axios.put(`${BASE_URL}/blog-tag/${tagId}`, data, { headers })
-
       return response.data
     } catch (error) {
       console.error('Error updating tags:', error.response?.data || error.message)
