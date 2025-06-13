@@ -1,6 +1,5 @@
 // React Imports
 import { useEffect, useState, useRef } from 'react'
-
 // MUI Imports
 import Card from '@mui/material/Card'
 import Grid from '@mui/material/Grid2'
@@ -8,13 +7,13 @@ import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
-import{ Divider, Paper, Box, TextField } from '@mui/material'
+import { Divider, Paper, Box, TextField } from '@mui/material'
 // Vendor Imports
 import Vendors from '@/services/posts/post.service'
 // Third-party Imports
 import { toast } from 'react-toastify'
 import Image from '@/services/imageService'
-
+import getVendor from '@/services/utsav/banner/HomeBannerServices'
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 import DialogCloseButton from '../DialogCloseButton'
@@ -58,31 +57,19 @@ const CreatePost = ({ onsuccess, getData }) => {
   const [cloud, setCloud] = useState()
 
   // Fetch vendor data
-  const getVendorId = async () => {
-    try {
-      const result = await Vendors.getVendarId()
-      setVendorData(result.data)
-    } catch (error) {
-      toast.error('Failed to fetch vendor data')
+  const GetVendar = async () => {
+    const data = {
+      search: query
     }
+    const SearchVendar = await getVendor.getsearch(data)
+    setVendorDetail(SearchVendar.data)
+    setVendorData(SearchVendar.data)
   }
 
-  // Fetch vendor details
-  const handleGetVendorDetail = async (id) => {
-    try {
-      const result = await Vendors.getVendarDetails(id)
-      setVendorDetail(result.data)
-    } catch (error) {
-      toast.error('Failed to fetch vendor details')
-    }
-  }
-
-  // Initialize component
   useEffect(() => {
-    getVendorId()
-  }, [])
+    GetVendar()
+  }, [query])
 
-  // Handle search query
   useEffect(() => {
     const delayDebounce = setTimeout(() => {
       if (query.trim() === '') {
@@ -91,14 +78,24 @@ const CreatePost = ({ onsuccess, getData }) => {
       }
 
       const filtered = vendorData.filter(item => {
-        const match = item.vendorId.toLowerCase().includes(query.toLowerCase());
-        return match;
-      });
+        return (
+          item.vendorId.toLowerCase().includes(query.toLowerCase()) ||
+          item.companyInfo?.companyName?.toLowerCase().includes(query.toLowerCase()) ||
+          item.contactInfo?.phoneNo?.toLowerCase().includes(query.toLowerCase())
+        )
+      })
+
       setResults(filtered)
     }, 300)
 
     return () => clearTimeout(delayDebounce)
   }, [query, vendorData])
+
+  // Handle vendor detail selection
+  const handleGetVendorDetail = (id) => {
+    const selectedVendor = vendorData.find(item => item._id === id)
+    setVendorDetail(selectedVendor)
+  }
   // Handle file upload
   const handleFileChange = async (event) => {
 
@@ -148,14 +145,14 @@ const CreatePost = ({ onsuccess, getData }) => {
   }
 
   // Handle single image delete
-  const handleSingleDelete =async (item) => {
-    const deleteURL=await Image.deleteImage(item?.public_id) 
+  const handleSingleDelete = async (item) => {
+    const deleteURL = await Image.deleteImage(item?.public_id)
     setFormData(prev => ({
       ...prev,
       imgSrcList: prev.imgSrcList.filter(url => url !== item.url),
       images: prev.images.filter(url => url !== item.url)
     }))
-    
+
   }
 
   // Validate form
@@ -252,9 +249,9 @@ const CreatePost = ({ onsuccess, getData }) => {
                       backgroundColor: item.loading ? '#f5f5f5' : 'transparent'
                     }}
                   >
-                    {cloud.map((itemc ,index) =>
+                    {cloud.map((itemc, index) =>
                       <DialogCloseButton
-                      key={index}
+                        key={index}
                         className="absolute right-10 top-10 z-40"
                         onClick={() => handleSingleDelete(itemc)}
                         disableRipple
@@ -379,13 +376,18 @@ const CreatePost = ({ onsuccess, getData }) => {
                       }
                     }}
                   >
-                    <div className="flex flex-col">
-                      <Typography variant="body1" fontWeight={500}>
-                        {item.vendorId}
+                    <div className="flex gap-1 flex-col">
+                      <Typography variant="body1" fontWeight={500} className='text-start'>
+                        <strong>Business Id :</strong> {item.vendorId}
                       </Typography>
                       {item.companyInfo?.companyName && (
-                        <Typography variant="body2" color="text.secondary">
-                          {item.companyInfo.companyName}
+                        <Typography variant="body2" color="text.secondary" className='text-start'>
+                          <strong>BusinessName :</strong>  {item.companyInfo.companyName}
+                        </Typography>
+                      )}
+                      {item.contactInfo?.phoneNo && (
+                        <Typography variant="body2" color="text.secondary" className='text-start'>
+                          <strong>BusinessName : </strong> {item.contactInfo.phoneNo}
                         </Typography>
                       )}
                     </div>
@@ -426,11 +428,11 @@ const CreatePost = ({ onsuccess, getData }) => {
               </Paper>
             </Grid>
           )}
-         
+
           {/* Google Maps Section */}
-         
-          <Grid size={{xs:12 , md:12}}>
-            <PostGoogleMapLocation  errors={errors} formData={formData} googleMapData={{ latitude: formData.latCoordinage, longitude: formData.langCoordinagee }} setFormData={setFormData}/>
+
+          <Grid size={{ xs: 12, md: 12 }}>
+            <PostGoogleMapLocation errors={errors} formData={formData} googleMapData={{ latitude: formData.latCoordinage, longitude: formData.langCoordinagee }} setFormData={setFormData} />
           </Grid>
 
 

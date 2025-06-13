@@ -10,15 +10,13 @@ import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
 import { Divider, Paper, Box, TextField } from '@mui/material'
 import CreateStorys from '@/services/posts/story.service'
-import Vendors from '@/services/posts/post.service'
 import { toast } from 'react-toastify'
-
 import UploadImage from '@/services/imageService'
 import PostGoogleMapLocation from './GoogleLocution'
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 import DialogCloseButton from '../DialogCloseButton'
-
+import getVendor from '@/services/utsav/banner/HomeBannerServices'
 const CreateStory = ({ onsuccess, getData }) => {
   // State for vendor data and search
   const [vendorData, setVendorData] = useState([])
@@ -64,31 +62,19 @@ const CreateStory = ({ onsuccess, getData }) => {
 
 
   // Fetch vendor data
-  const getVendorId = async () => {
-    try {
-      const result = await Vendors.getVendarId()
-      setVendorData(result.data)
-    } catch (error) {
-      toast.error('Failed to fetch vendor data')
+  const GetVendar = async () => {
+    const data = {
+      search: query
     }
+    const SearchVendar = await getVendor.getsearch(data)
+    setVendorDetail(SearchVendar.data)
+    setVendorData(SearchVendar.data)
   }
 
-  // Fetch vendor details
-  const handleGetVendorDetail = async (id) => {
-    try {
-      const result = await Vendors.getVendarDetails(id)
-      setVendorDetail(result.data)
-    } catch (error) {
-      toast.error('Failed to fetch vendor details')
-    }
-  }
-
-  // Initialize component
   useEffect(() => {
-    getVendorId()
-  }, [])
+    GetVendar()
+  }, [query])
 
-  // Handle search query
   useEffect(() => {
     const delayDebounce = setTimeout(() => {
       if (query.trim() === '') {
@@ -97,15 +83,24 @@ const CreateStory = ({ onsuccess, getData }) => {
       }
 
       const filtered = vendorData.filter(item => {
-        const match = item.vendorId.toLowerCase().includes(query.toLowerCase());
-        return match;
-      });
+        return (
+          item.vendorId.toLowerCase().includes(query.toLowerCase()) ||
+          item.companyInfo?.companyName?.toLowerCase().includes(query.toLowerCase()) ||
+          item.contactInfo?.phoneNo?.toLowerCase().includes(query.toLowerCase())
+        )
+      })
+
       setResults(filtered)
     }, 300)
 
     return () => clearTimeout(delayDebounce)
   }, [query, vendorData])
 
+  // Handle vendor detail selection
+  const handleGetVendorDetail = (id) => {
+    const selectedVendor = vendorData.find(item => item._id === id)
+    setVendorDetail(selectedVendor)
+  }
   // Initialize Google Map
   useEffect(() => {
     if (!isMapLoaded || typeof window.google === 'undefined') return
@@ -144,7 +139,7 @@ const CreateStory = ({ onsuccess, getData }) => {
     markerRef.current = marker
   }, [isMapLoaded, lat, lng])
 
-  
+
   // Handle file upload
   const handleFileChange = async (event) => {
     const files = event.target.files
@@ -426,13 +421,18 @@ const CreateStory = ({ onsuccess, getData }) => {
                       }
                     }}
                   >
-                    <div className="flex flex-col">
-                      <Typography variant="body1" fontWeight={500}>
-                        {item.vendorId}
+                    <div className="flex gap-1 flex-col">
+                      <Typography variant="body1" fontWeight={500} className='text-start'>
+                        <strong>Business Id :</strong> {item.vendorId}
                       </Typography>
                       {item.companyInfo?.companyName && (
-                        <Typography variant="body2" color="text.secondary">
-                          {item.companyInfo.companyName}
+                        <Typography variant="body2" color="text.secondary" className='text-start'>
+                          <strong>BusinessName :</strong>  {item.companyInfo.companyName}
+                        </Typography>
+                      )}
+                      {item.contactInfo?.phoneNo && (
+                        <Typography variant="body2" color="text.secondary" className='text-start'>
+                          <strong>BusinessName : </strong> {item.contactInfo.phoneNo}
                         </Typography>
                       )}
                     </div>
