@@ -64,7 +64,9 @@ const DocumentTypeForm = ({ nextHandle, handleCancel }) => {
     documentList,
     isEditMode,
     resetForm,
-    setDocumentFormData // Assuming you can expose this from your useEmployeeForm hook
+    setDocumentFormData, // Assuming you can expose this from your useEmployeeForm hook
+    setTabManagement, // Assuming you can expose this from your useEmployeeForm hook
+    tabManagement, // Assuming you can expose this from your useEmployeeForm hook
   } = useEmployeeFormContext();
   const fileInputRef = useRef(null);
 
@@ -207,6 +209,13 @@ const DocumentTypeForm = ({ nextHandle, handleCancel }) => {
       return
     }
     e.preventDefault()
+    setTabManagement(prev => ({
+            ...prev,
+            General: {
+                ...prev.General,
+                bank: true,
+            }
+        }))
     nextHandle()
   }
 

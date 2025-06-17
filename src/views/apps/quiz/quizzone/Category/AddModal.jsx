@@ -1,6 +1,6 @@
 'use client'
 // React Imports
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // MUI Imports
 import Button from '@mui/material/Button'
@@ -17,7 +17,10 @@ import PremiumEntry from './PremiumButton'
 import CategoryRoute from '@/services/quiz/quizCategoryServices'
 import QuizCategoryRoute from '@/services/quiz/quizCategoryServices'
 import { toast } from 'react-toastify'
+import { useAuth } from '@/contexts/AuthContext'
 // import Quiztype from '../quiztype/quiztype'
+import Image from '@/services/imageService'
+import ActivityService from '@/services/quiz/activity/ActivityServices'
 
 const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
 
@@ -30,13 +33,27 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
 
     const validateFields = (data) => {
         let errors = {}
-        if (!data.sort_id) errors.sort_id = 'Sorting id is required'
+        // if (!data.sort_id) errors.sort_id = 'Sorting id is required'
         if (!data.categoryName) errors.categoryName = 'Category Name is required'
         if (!data.slug) errors.slug = 'Status is required'
-        if (!image.icon) errors.icon = 'Icon is required'
+        if (!data.icon) errors.icon = 'Icon is required'
 
         return errors
     }
+
+
+
+    useEffect(() => {
+        if (open) {
+            setAdddata({
+                status: "INACTIVE",
+                isPremium: false,
+                // Add other default fields if needed
+            });
+            setFormErrors({});
+
+        }
+    }, [open]);
 
 
     // // Handle form field changes
@@ -69,24 +86,22 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
     };
 
 
-    console.log(Adddata)
+    // console.log(Adddata)
 
     // image upload handler
-    const onchangeimage = (e) => {
-        const { name, files } = e.target;
-
-        if (files && files.length > 0) {
-            const file = files[0];
-            setImage(prev => ({
+    const onchangeimage = async (e) => {
+        const { name, files } = e.target
+        const result = await Image.uploadImage({ image: files[0] })
+        if (result.data.url) {
+            setAdddata(prev => ({
                 ...prev,
-                [name]: file,
-            }));
-            // Clear error when file is selected
+                [name]: result.data.url
+            }))
             if (formErrors[name]) {
                 setFormErrors(prev => ({ ...prev, [name]: '' }))
             }
         }
-    };
+    }
 
 
 
@@ -106,26 +121,26 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
 
     // handle submit
     const handleSubmit = async () => {
-        const errors = validateFields({ ...Adddata, ...image })
+        const errors = validateFields({ ...Adddata })
         if (Object.keys(errors).length > 0) {
             setFormErrors(errors)
             return
         }
 
-        const formData = new FormData()
-        formData.append("sort_id", Adddata.sort_id)
-        formData.append("categoryName", Adddata.categoryName)
-        formData.append("icon", image.icon);
-        formData.append("slug", Adddata.slug);
-        formData.append("status", Adddata.status)
-        formData.append("isPremium", Adddata.isPremium ? 'true' : 'false')
-        if (Adddata.isPremium) {
-            formData.append("coins", Adddata.coins || '0') // default to '0' if empty
-        }
+        // const formData = new FormData()
+        // formData.append("sort_id", Adddata.sort_id)
+        // formData.append("categoryName", Adddata.categoryName)
+        // formData.append("icon", image.icon);
+        // formData.append("slug", Adddata.slug);
+        // formData.append("status", Adddata.status)
+        // formData.append("isPremium", Adddata.isPremium ? 'true' : 'false')
+        // if (Adddata.isPremium) {
+        //     formData.append("coins", Adddata.coins || '0') // default to '0' if empty
+        // }
 
 
         try {
-            const response = await QuizCategoryRoute.Post(formData)
+            const response = await QuizCategoryRoute.Post(Adddata)
             if (response.success === true) {
                 toast.success(response.message)
                 GetCategoryFun()
@@ -133,12 +148,20 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
                 setAdddata({});
                 setImage({ icon: null })
             }
+            const activityData = {
+                details: "Quiz Zone Category Added",
+                coins: Adddata.coins,
+            }
+            const postActivity = await ActivityService.Post(activityData);
+            console.log(postActivity, "sjkdjjmd");
+
         } catch (error) {
             toast.error("Failed to add banner")
             console.error(error)
         }
     }
 
+    const { hasPermission } = useAuth();
     return (
         <>
 
@@ -159,20 +182,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
                 </DialogTitle>
                 <DialogContent>
                     <Typography>
-                        <div className='m-2'>
-                            <CustomTextField
-                                className='w-96'
-                                name='sort_id'
-                                label='Sorting Id'
-                                onChange={handleChange}
-                                value={Adddata.sort_id || ''}
-                                multiline
-                                rows={1}
-                                variant='outlined'
-                                error={!!formErrors.sort_id}
-                                helperText={formErrors.sort_id}
-                            />
-                        </div>
+
                         <div className='m-2'>
                             <CustomTextField
                                 className='w-96'
@@ -219,12 +229,12 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
                                         hidden
                                         name='icon'
                                         onChange={onchangeimage}
-                                        key={image.icon ? 'file-selected' : 'file-empty'} // Add key to force re-render
+                                        key={Adddata.icon ? 'file-selected' : 'file-empty'} // Add key to force re-render
                                     />
                                 </Button>
-                                {image.icon && (
-                                    <Typography variant='body2' className='mt-2 text-green-700'>
-                                        Selected: {image.icon.name}
+                                {Adddata.icon && (
+                                    <Typography variant='body2' className='mt-2 text-green-700 truncate w-96 align-bottom'>
+                                        Selected: {Adddata.icon}
                                     </Typography>
                                 )}
                                 {formErrors.icon && (
@@ -266,9 +276,11 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
                     </Typography>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={handleSubmit} variant='contained'>
-                        Add Category
-                    </Button>
+                    {hasPermission('quiz_quiz_zone:add') &&
+                        <Button onClick={handleSubmit} variant='contained'>
+                            Add Category
+                        </Button>
+                    }
                     <Button onClick={handleClose} variant='tonal' color='secondary'>
                         Close
                     </Button>

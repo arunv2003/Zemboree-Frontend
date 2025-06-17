@@ -11,12 +11,15 @@ import DialogCloseButton from '@components/dialogs/DialogCloseButton'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { Autocomplete, createFilterOptions, IconButton, InputAdornment, MenuItem, TextField } from '@mui/material'
 import Grid from '@mui/material/Grid2'
+import Image from '@/services/imageService'
 
 // Services
 import quizRoute from '@/services/quiz/quiztypeServices'
 import { toast } from 'react-toastify'
+import { useAuth } from '@/contexts/AuthContext'
 
 function AddModal({ open, getdata, handleClose }) {
+    const { hasPermission } = useAuth();
     // Initialize all state with default values
     const defaultState = {
         type: '',
@@ -25,16 +28,17 @@ function AddModal({ open, getdata, handleClose }) {
         status: 'INACTIVE',
     }
 
+    const [image, setImage] = useState({});
     const [AddData, setAddData] = useState(defaultState)
     const [formErrors, setFormErrors] = useState({})
-    const [image, setImage] = useState({ icon: null })
+
     const [inputValue, setInputValue] = useState('')
 
     // Reset all state when modal closes
     useEffect(() => {
         if (!open) {
             setAddData(defaultState)
-            setImage({ icon: null })
+            // setImage({ icon: null })
             setFormErrors({})
             setInputValue('')
         }
@@ -46,7 +50,7 @@ function AddModal({ open, getdata, handleClose }) {
         if (!data.type) errors.type = 'Quiz Type is required'
         if (!data.description) errors.description = 'Short Description is required'
         if (!data.status) errors.status = 'Status is required'
-        if (!image.icon) errors.icon = 'Icon is required'
+        if (!data.icon) errors.icon = 'Icon is required'
 
         return errors
     }
@@ -61,17 +65,30 @@ function AddModal({ open, getdata, handleClose }) {
         }
     }
 
-    // image upload handler
-    const onchangeimage = (e) => {
-        const { name, files } = e.target
+    // // image upload handler
+    // const onchangeimage = (e) => {
+    //     const { name, files } = e.target
 
-        if (files && files.length > 0) {
-            const file = files[0]
-            setImage(prev => ({
+    //     if (files && files.length > 0) {
+    //         const file = files[0]
+    //         setImage(prev => ({
+    //             ...prev,
+    //             [name]: file,
+    //         }))
+    //         // Clear error when file is selected
+    //         if (formErrors[name]) {
+    //             setFormErrors(prev => ({ ...prev, [name]: '' }))
+    //         }
+    //     }
+    // }
+    const onchangeimage = async (e) => {
+        const { name, files } = e.target
+        const result = await Image.uploadImage({ image: files[0] })
+        if (result.data.url) {
+            setAddData(prev => ({
                 ...prev,
-                [name]: file,
+                [name]: result.data.url
             }))
-            // Clear error when file is selected
             if (formErrors[name]) {
                 setFormErrors(prev => ({ ...prev, [name]: '' }))
             }
@@ -80,20 +97,15 @@ function AddModal({ open, getdata, handleClose }) {
 
     // Handle form submission
     const handleSubmit = async () => {
-        const errors = validateFields({ ...AddData, ...image })
+        const errors = validateFields({ ...AddData })
         if (Object.keys(errors).length > 0) {
             setFormErrors(errors)
             return
         }
 
-        const formData = new FormData()
-        formData.append("type", AddData.type)
-        formData.append("description", AddData.description)
-        formData.append("icon", image.icon)
-        formData.append("status", AddData.status)
 
         try {
-            const response = await quizRoute.Post(formData)
+            const response = await quizRoute.Post(AddData)
             if (response.success === true) {
                 toast.success(response.message)
                 getdata()
@@ -154,14 +166,15 @@ function AddModal({ open, getdata, handleClose }) {
                             <input
                                 type='file'
                                 hidden
+
                                 name='icon'
                                 onChange={onchangeimage}
-                                key={image.icon ? 'file-selected' : 'file-empty'} // Add key to force re-render
+                                key={AddData.icon ? 'file-selected' : 'file-empty'} // Add key to force re-render
                             />
                         </Button>
-                        {image.icon && (
-                            <Typography variant='body2' className='mt-2 text-green-700'>
-                                Selected: {image.icon.name}
+                        {AddData.icon && (
+                            <Typography variant='body2' className='mt-2 text-green-700 truncate w-96 align-bottom '>
+                                Selected: {AddData.icon}
                             </Typography>
                         )}
                         {formErrors.icon && (
@@ -207,11 +220,13 @@ function AddModal({ open, getdata, handleClose }) {
                 </div>
             </DialogContent>
             <DialogActions>
+                {hasPermission('quiz_quiz_type:add') &&
+                    <Button onClick={handleSubmit} variant='contained'>
+                        Add Quiz Type
+                    </Button>
+                }
                 <Button onClick={handleClose} variant='tonal' color='secondary'>
                     Cancel
-                </Button>
-                <Button onClick={handleSubmit} variant='contained'>
-                    Add Quiz Type
                 </Button>
             </DialogActions>
         </Dialog>

@@ -18,7 +18,7 @@ const EmployeeService = {
       return response.data
     } catch (error) {
       console.error('Error fetching data:', error)
-      throw error
+      toast.error(error.response?.data.message || 'Failed to create employee')
     }
   },
   getAll: async () => {
@@ -28,7 +28,8 @@ const EmployeeService = {
       return response.data
     } catch (error) {
       console.error('Error fetching data:', error)
-      throw error
+      toast.error(error.response?.data.message || 'Failed to fetch employees')
+      
     }
   },
   getList: async () => {
@@ -48,7 +49,7 @@ const EmployeeService = {
       return response.data
     } catch (error) {
       console.error('Error fetching data:', error)
-      throw error
+      toast.error(error.response?.data.message || 'Failed to update employee')
     }
   },
   deleteEmployee: async id => {
@@ -58,7 +59,7 @@ const EmployeeService = {
       return response.data
     } catch (error) {
       console.error('Error fetching data:', error)
-      throw error
+      toast.error(error.response?.data.message || 'Failed to delete employee')
     }
   },
   // Swati sinha work here 
@@ -73,7 +74,6 @@ const EmployeeService = {
     } catch (error) {
       console.error('Error fetching employee by mobile:', error);
       toast.error(error.response?.data.message || 'Failed to fetch employee details');
-      throw error;
     }
   },
 

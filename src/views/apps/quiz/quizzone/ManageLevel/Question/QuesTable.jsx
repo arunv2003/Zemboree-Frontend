@@ -35,6 +35,8 @@ import QuizQuestionRoute from '@/services/quiz/quizQuestionService'
 import QuizSubCategoryRoute from '@/services/quiz/quizSubCategoryService'
 import QuizCategoryRoute from '@/services/quiz/quizCategoryServices'
 import Image from '@/services/imageService'
+import { useAuth } from '@/contexts/AuthContext'
+import { useParams } from 'next/navigation'
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
@@ -65,10 +67,11 @@ function QuesTable({ handleClickOpen }) {
     const [orderBy, setOrderBy] = useState('id')
     const [order, setOrder] = useState('asc')
 
+    const { id } = useParams();
     // Fetch data
     const fetchData = async () => {
         try {
-            const res = await QuizQuestionRoute.Get()
+            const res = await QuizQuestionRoute.getdatabyid(id)
             setGetQues(res.data)
         } catch (error) {
             toast.error('Failed to fetch questions')
@@ -79,6 +82,8 @@ function QuesTable({ handleClickOpen }) {
     useEffect(() => {
         fetchData()
     }, [])
+
+    
 
     // Modal handlers
     const handleEditOpen = (question = null) => {
@@ -229,6 +234,9 @@ function QuesTable({ handleClickOpen }) {
         return errors
     }
 
+
+
+
     // Form submission
     const handleSubmit = async () => {
         const errors = validateFields(editData)
@@ -317,6 +325,7 @@ function QuesTable({ handleClickOpen }) {
         }
     }
 
+    const { hasPermission } = useAuth();
     return (
         <div>
             {/* Edit Dialog */}
@@ -442,11 +451,13 @@ function QuesTable({ handleClickOpen }) {
                     <Button onClick={handleEditClose} variant="outlined" color="secondary">
                         Cancel
                     </Button>
-                    {(editData.icon) ? <Button onClick={handleSubmit} variant="contained">
+                    {hasPermission("quiz_quizzone:edit") &&
+                        (editData.icon) ? <Button onClick={handleSubmit} variant="contained">
                         {editData.id ? 'Update Question' : 'Add Question'}
                     </Button> : <Button onClick={handleSubmit} variant="contained" disabled>
                         {editData.id ? 'Update Question' : 'Add Question'}
                     </Button>}
+
 
                 </DialogActions>
             </Dialog>
@@ -527,14 +538,19 @@ function QuesTable({ handleClickOpen }) {
                                     <span className="font-medium">Option {row?.answer}</span>
                                 </TableCell>
                                 <TableCell className="p-2">
-                                    <Pencil
-                                        onClick={() => handleEditOpen(row)}
-                                        className="text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition"
-                                    />
-                                    <Trash2
-                                        className='text-red-600 size-5 cursor-pointer hover:scale-110 transition'
-                                        onClick={() => deleteid(row._id)}
-                                    />
+                                    {hasPermission("quiz_quizzone:edit") &&
+                                        <Pencil
+                                            onClick={() => handleEditOpen(row)}
+                                            className="text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition"
+                                        />
+                                    }
+
+                                    {hasPermission("quiz_quizzone:delete") &&
+                                        <Trash2
+                                            className='text-red-600 size-5 cursor-pointer hover:scale-110 transition'
+                                            onClick={() => deleteid(row._id)}
+                                        />
+                                    }
                                 </TableCell>
                             </TableRow>
                         ))}

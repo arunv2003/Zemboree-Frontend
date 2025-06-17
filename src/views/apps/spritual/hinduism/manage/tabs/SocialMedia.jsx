@@ -14,12 +14,18 @@ const SocialMedia = ({ nextHandle, handleCancel }) => {
         socialMediaData,
         socialMediaErrors,
         validateSocialMedia,
-        resetForm
+        resetForm,
+        setTempleTabManager
     } = useTempleContext()
 
     const handleSubmit = (e) => {
         e.preventDefault()
         if (!validateSocialMedia()) return
+        setTempleTabManager(prev => ({
+            ...prev,
+            gallery: true
+        }))
+
         nextHandle()
     }
 

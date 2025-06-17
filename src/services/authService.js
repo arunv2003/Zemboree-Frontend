@@ -32,7 +32,8 @@ const AuthService = {
     try {
       const response = await axios.get(`${BASE_URL}/users/user`, {
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem('user_token')}`,
+          // Authorization: `Bearer ${sessionStorage.getItem('user_token')}`,
+          Authorization: `Bearer ${localStorage.getItem('user_token')}`,
           'Content-Type': 'application/json',
         },
       })

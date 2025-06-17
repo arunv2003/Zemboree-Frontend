@@ -34,13 +34,17 @@ import {
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
-
+import AddProductGroup from '@/components/dialogs/add-product-group/index.jsx'
 // Import Services
+import productGroupService from "@/services/product/productGroup"
+import { useAuth } from '@/contexts/AuthContext'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import { getLocalizedUrl } from '@/utils/i18n'
 import { toast } from 'react-toastify'
+import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
+import { use } from 'react'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value)
@@ -77,10 +81,38 @@ const columnHelper = createColumnHelper()
 
 const ProductGroupTable = () => {
     const router = useRouter()
+    const [open, setOpen] = useState(false)
+    const [editData, setEditData] = useState(null)
     const [addCategoryOpen, setAddCategoryOpen] = useState(false)
     const [rowSelection, setRowSelection] = useState({})
     const [data, setData] = useState([])
     const [globalFilter, setGlobalFilter] = useState('')
+    const { hasPermission } = useAuth()
+
+    useEffect(() => {
+        handleGet()
+    }, [])
+
+    const handleGet = async () => {
+        const res = await productGroupService.getAllProductGroup()
+        setData(res?.data)
+    }
+
+    const handleEditProGroup = data => {
+        setEditData(data)
+        setOpen(true)
+    }
+
+    const handleDelete = async id => {
+        const data = await productGroupService.deleteProductGroup(id)
+        toast.success('Product Deleted Successfully')
+        handleGet()
+    }
+
+    const buttonProps = {
+        variant: 'contained',
+        children: 'Add Product Group'
+    }
 
     const statusObj = {
         INACTIVE: { title: 'INACTIVE', color: 'warning' },
@@ -111,67 +143,46 @@ const ProductGroupTable = () => {
                 }
             }),
             columnHelper.accessor('name', {
-                header: 'Name',
+                header: 'Group Name',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
-                        {/* <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' /> */}
                         <div className='flex flex-col items-start'>
                             <Typography className='font-medium' color='text.primary'>
-                                {/* {row.original.name} */}
+                                {row.original.name}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('title', {
-                header: 'Title',
+            columnHelper.accessor('status', {
+                header: 'Status',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
-                        {/* <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' /> */}
                         <div className='flex flex-col items-start'>
                             <Typography className='font-medium' color='text.primary'>
-                                {/* {row.original.name} */}
+                                {row.original.status}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('comment', {
-                header: 'Comment',
+            columnHelper.accessor('Vendor Id', {
+                header: 'vendorId',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
-                        {/* <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' /> */}
                         <div className='flex flex-col items-start'>
                             <Typography className='font-medium' color='text.primary'>
-                                {/* {row.original.name} */}
+                                {row?.original?.businessId?.vendorId}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('rating', {
-                header: 'Rating',
+            columnHelper.accessor('image', {
+                header: 'Image',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
-                        {/* <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' /> */}
-                        <div className='flex flex-col items-start'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {/* {row.original.name} */}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('createdAt', {
-                header: 'Created Date',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        {/* <img src={row.original.image} width={38} height={38} className='rounded bg-actionHover' /> */}
-                        <div className='flex flex-col items-start'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {/* {row.original.name} */}
-                            </Typography>
-                        </div>
+                        <img src={row?.original?.image?.url || ''} width={38} height={38} className='rounded bg-actionHover' />
                     </div>
                 )
             }),
@@ -179,15 +190,14 @@ const ProductGroupTable = () => {
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex items-center'>
-                        <IconButton >
-                            <i className='tabler-eye' />
-                        </IconButton>
-                        <IconButton >
-                            <i className='tabler-edit' />
-                        </IconButton>
-                        <IconButton >
-                            <i className='tabler-trash text-textSecondary' />
-                        </IconButton>
+                        {hasPermission("product_manage_product_group:edit") &&
+                            <IconButton >
+                                <i className='tabler-edit' onClick={() => handleEditProGroup(row.original)} />
+                            </IconButton>}
+                        {hasPermission("product_manage_product_group:delete") &&
+                            <IconButton >
+                                <i className='tabler-trash text-textSecondary' onClick={() => handleDelete(row.original._id)} />
+                            </IconButton>}
                     </div>
                 ),
                 enableSorting: false
@@ -248,13 +258,13 @@ const ProductGroupTable = () => {
                             <MenuItem value='15'>15</MenuItem>
                             <MenuItem value='25'>25</MenuItem>
                         </CustomTextField>
-                        <Button
-                            color='primary'
-                            variant='contained'
-                            className='max-sm:is-full is-auto'
-                        >
-                            Add Product Group
-                        </Button>
+                        {hasPermission("product_manage_product_group:add") &&
+                            <OpenDialogOnElementClick
+                                element={Button}
+                                elementProps={buttonProps}
+                                dialog={AddProductGroup}
+                                dialogProps={{ onSuccess: handleGet }}
+                            />}
                     </div>
 
                 </div>
@@ -323,6 +333,7 @@ const ProductGroupTable = () => {
                     }}
                 />
             </Card>
+            <AddProductGroup open={open} setOpen={setOpen} data={editData} onSuccess={handleGet} />
         </>
     )
 }

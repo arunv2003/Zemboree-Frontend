@@ -236,7 +236,10 @@ const ManageKeyword = () => {
                     helperText={errors.keywords}
                   />
                 )}
-              />
+              /><label htmlFor="" className="text-red-500 text-sm italic">
+                Press Enter after each keyword, then click Save.
+              </label>
+
             </Grid>
 
           </Grid>

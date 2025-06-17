@@ -1,4 +1,7 @@
 // export const MODULES = ['employees', 'todos', 'projects', 'tasks','role']
+
+import AnnounceService from "@/services/announce/services"
+
 // export const PERMISSIONS = ['view', 'edit', 'delete', 'add', 'global_view']
 export const PERMISSIONS = ['view', 'edit', 'delete', 'add', 'global_view']
 
@@ -7,7 +10,7 @@ export const MODULES = [
   {
     name: 'employees',
     submodules: [
-      { name: 'master', permissions: ['view', 'add', 'edit', 'delete', 'global_view'] },
+      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'all_employees', permissions: ['view', 'add', 'edit', 'delete', 'global_view'] }
     ]
   },
@@ -93,10 +96,27 @@ export const MODULES = [
   {
     name: 'support_system',
     submodules: [
-      { name: "all_tickets", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "all_tickets", permissions: ['view', 'add', 'edit', 'delete', 'global_view'] },
       { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "new_tickets", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "predefined_reply", permissions: ['view', 'add', 'edit', 'delete'] },
+    ]
+  },
+  {
+    name: 'product',
+    submodules: [
+      { name: "update_product", permissions: ['edit'] },
+      { name: 'manage_product_group', permissions: ['add', 'edit', 'delete'] },
+    ]
+  },
+  {
+    name: 'listing',
+    submodules: [
+      { name: 'all_listing', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'update_listing', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'add_listing', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'listing_approval', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] }
     ]
   },
   {
@@ -111,6 +131,49 @@ export const MODULES = [
     ]
   }
 
+  // utsav module
+  , {
+    name: 'utsav', submodules: [
+      { name: 'banner', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'promotional_banner', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'manage_utsav', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'vendor_wise_utsav', permissions: ['view', 'edit', 'delete'] },
+      { name: 'approval', permissions: ['view', 'edit', 'delete'] },
+      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] }
+    ]
+  },
 
+  // announce module
+  { name: 'announce', permissions: ['view', 'add', 'edit', 'delete'] },
+
+  // newsletter module  
+  { name: 'newsletter', permissions: ['view', 'add', 'edit', 'delete'] },
+
+  // quiz module
+  {
+    name: 'quiz', submodules: [
+      { name: 'quiz_type', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'quiz_zone', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'dailyquiz', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "contest", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "funAndLearn", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "guesstheword", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "trueAndFalse", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "leaderboard", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "coin_plan", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "notification", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'user_details', permissions: ['view', 'add', 'edit'] },
+      { name: 'activity_tracker', permissions: ['view', 'add'] }
+    ]
+  },
+
+  {
+    name: 'event', submodules: [
+      { name: 'dashboard', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'masters', permissions: ['view', 'add', 'edit', 'delete'] },
+
+
+    ]
+  },
 
 ]

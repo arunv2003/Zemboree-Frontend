@@ -10,7 +10,7 @@ const BankFormData = ({ nextHandle, handleCancel }) => {
         bankErrors,
         handleBankChange,
         validateBank,
-        resetForm
+        resetForm,
     } = useEmployeeFormContext();
 
     const handleSubmit = (e) => {
@@ -18,6 +18,7 @@ const BankFormData = ({ nextHandle, handleCancel }) => {
         const validSecurity = validateBank()
         if (!validSecurity) return
         console.log('Bank Data:', bankFormData)
+        
         nextHandle()
     }
 

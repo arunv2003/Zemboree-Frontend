@@ -36,8 +36,10 @@ import CityService from '@/services/location/city.service'
 import { redirect } from 'next/navigation'
 import areaService from '@/services/location/area.services'
 import BannerRoute from '@/services/utsav/banner/bannerServices'
+import { useAuth } from '@/contexts/AuthContext'
 
 const AddcouponModal = () => {
+  const { hasPermission } = useAuth();
   const [number, setnumber] = useState({});
   const [BusinessData, setBusinessData] = useState([]);
   const [voucherTypes, setVoucherTypes] = useState([])
@@ -114,57 +116,64 @@ const AddcouponModal = () => {
     }
   }
 
-  // location data
-  const [country, setCountry] = useState([])
-  const [state, setState] = useState([])
-  const [allCitys, setcityes] = useState([])
-  const [allArea, setAllArea] = useState([])
 
-  const countrys = async () => {
-    try {
-      const result = await countryService.getCountries()
-      setCountry(result.data || [])
-    } catch (error) {
-      console.error("Error fetching countries:", error)
-      setCountry([])
-    }
-  }
-
-  const states = async (CountryId) => {
-    try {
-      const result = await stateService.getStateById(CountryId)
-      setState(result.data || [])
-    } catch (error) {
-      console.error("Error fetching states:", error)
-      setState([])
-    }
-  }
-
-  const citys = async (stateId) => {
-    try {
-      const result = await CityService.getCityById(stateId)
-      setcityes(result.data || [])
-    } catch (error) {
-      console.error("Error fetching cities:", error)
-      setcityes([])
-    }
-  }
-
-  const area = async (cityId) => {
-    try {
-      const result = await areaService.getAreaById(cityId)
-      setAllArea(result.data || [])
-    } catch (error) {
-      console.error("Error fetching areas:", error)
-      setAllArea([])
-    }
-  }
 
   useEffect(() => {
     fetchData()
     getcategorydata()
-    countrys()
   }, [])
+
+  // location data
+  // const [country, setCountry] = useState([])
+  // const [state, setState] = useState([])
+  // const [allCitys, setcityes] = useState([])
+  // const [allArea, setAllArea] = useState([])
+
+  // const countrys = async () => {
+  //   try {
+  //     const result = await countryService.getCountries()
+  //     setCountry(result.data || [])
+  //   } catch (error) {
+  //     console.error("Error fetching countries:", error)
+  //     setCountry([])
+  //   }
+  // }
+
+  // const states = async (CountryId) => {
+  //   try {
+  //     const result = await stateService.getStateById(CountryId)
+  //     setState(result.data || [])
+  //   } catch (error) {
+  //     console.error("Error fetching states:", error)
+  //     setState([])
+  //   }
+  // }
+
+  // const citys = async (stateId) => {
+  //   try {
+  //     const result = await CityService.getCityById(stateId)
+  //     setcityes(result.data || [])
+  //   } catch (error) {
+  //     console.error("Error fetching cities:", error)
+  //     setcityes([])
+  //   }
+  // }
+
+  // const area = async (cityId) => {
+  //   try {
+  //     const result = await areaService.getAreaById(cityId)
+  //     setAllArea(result.data || [])
+  //   } catch (error) {
+  //     console.error("Error fetching areas:", error)
+  //     setAllArea([])
+  //   }
+  // }
+
+  // useEffect(() => {
+  //   fetchData()
+  //   getcategorydata()
+  //   countrys()
+  // }, [])
 
   // form validation
   const [formErrors, setFormErrors] = useState({})
@@ -188,10 +197,10 @@ const AddcouponModal = () => {
     if (!data.user_assigned) errors.user_assigned = 'How many coupons per user is required'
     if (!data.redeem_on_single_bill) errors.redeem_on_single_bill = 'Voucher redeem on single bill is required'
     if (!data.how_to_redeem) errors.how_to_redeem = 'How to redeem is required'
-    if (!data.country) errors.country = 'Country is required'
-    if (!data.state) errors.state = 'State is required'
-    if (!data.city) errors.city = 'City is required'
-    if (!data.area) errors.area = 'Area is required'
+    // if (!data.country) errors.country = 'Country is required'
+    // if (!data.state) errors.state = 'State is required'
+    // if (!data.city) errors.city = 'City is required'
+    // if (!data.area) errors.area = 'Area is required'
     if (!data.terms) errors.terms = 'Terms & Conditions are required'
 
     return errors
@@ -258,7 +267,7 @@ const AddcouponModal = () => {
         <div className='flex flex-row justify-between'>
           <div>
             <div className='flex justify-center items-center'>
-              <div className='m-4'>
+              <div className='m-3'>
                 <Autocomplete
                   className="w-96"
                   freeSolo
@@ -694,7 +703,7 @@ const AddcouponModal = () => {
 
       {/* location */}
       <div className='shadow p-6 m-2'>
-        <div>
+        {/* <div>
           <h2 className='m-4'>Location</h2>
         </div>
 
@@ -783,7 +792,7 @@ const AddcouponModal = () => {
               ))}
             </CustomTextField>
           </Grid>
-        </div>
+        </div> */}
 
         <div className='m-2 mr-4'>
           <CustomTextField
@@ -797,7 +806,7 @@ const AddcouponModal = () => {
             helperText={formErrors.status}
             disabled
           >
-            <MenuItem value='PENDING'>Pending</MenuItem>
+            <MenuItem value='PENDING'>PENDING</MenuItem>
           </CustomTextField>
         </div>
       </div>
@@ -805,9 +814,11 @@ const AddcouponModal = () => {
       {/* button */}
       <div className='flex justify-end'>
         <div>
-          <Button onClick={SubmitCoupon} className='m-2' variant='contained'>
-            Add Coupon
-          </Button>
+          {hasPermission("utsav_manage_utsav:add") &&
+            <Button onClick={SubmitCoupon} className='m-2' variant='contained'>
+              Add Coupon
+            </Button>
+          }
           <Button onClick={() => redirect('/apps/utsav/managecoupon')} className='m-2' variant='tonal' color='secondary'>
             Cancel
           </Button>

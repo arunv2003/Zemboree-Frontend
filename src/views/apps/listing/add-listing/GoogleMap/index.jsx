@@ -1,11 +1,11 @@
 'use client'
+
 import React, { useEffect, useRef, useState } from 'react'
 import Script from 'next/script'
 import { Box, Button, Typography, TextField, Paper } from '@mui/material'
-import { useAddListingFormContext } from "@/hooks/useAddListingForm"
+import { useAddListingFormContext } from '@/hooks/useAddListingForm'
 
 const GoogleMapLocation = ({ nextHandle }) => {
-
   const {
     handleGoogleMapChange,
     googleMapData,
@@ -15,22 +15,22 @@ const GoogleMapLocation = ({ nextHandle }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    const isVAlid = validateGoogleMap()
-    if (!isVAlid) return
-    // console.log('image Data:', imageData)
+    const isValid = validateGoogleMap()
+    if (!isValid) return
     nextHandle()
   }
 
   const mapRef = useRef(null)
   const markerRef = useRef(null)
-  const [lat, setLat] = useState(googleMapData.lattitute || '')
-  const [lng, setLng] = useState(googleMapData.longitude || '')
   const [isMapLoaded, setIsMapLoaded] = useState(false)
 
   useEffect(() => {
     if (!isMapLoaded || typeof window.google === 'undefined') return
 
-    const center = { lat: 40.7128, lng: -74.006 }
+    const center = {
+      lat: parseFloat(googleMapData.latitude) || 40.7128,
+      lng: parseFloat(googleMapData.longitude) || -74.006
+    }
 
     const map = new window.google.maps.Map(mapRef.current, {
       zoom: 12,
@@ -45,15 +45,10 @@ const GoogleMapLocation = ({ nextHandle }) => {
 
     marker.addListener('dragend', () => {
       const pos = marker.getPosition()
-      const lattitute = pos.lat().toFixed(6)
+      const latitude = pos.lat().toFixed(6)
       const longitude = pos.lng().toFixed(6)
 
-      // Update local state
-      setLat(lattitute)
-      setLng(longitude)
-
-      // Update form context state
-      handleGoogleMapChange('lattitute')({ target: { value: lattitute } })
+      handleGoogleMapChange('latitude')({ target: { value: latitude } })
       handleGoogleMapChange('longitude')({ target: { value: longitude } })
     })
 
@@ -62,18 +57,13 @@ const GoogleMapLocation = ({ nextHandle }) => {
 
   const handleUseCurrentLocation = () => {
     navigator.geolocation.getCurrentPosition(position => {
-      const lattitute = position.coords.latitude.toFixed(6)
+      const latitude = position.coords.latitude.toFixed(6)
       const longitude = position.coords.longitude.toFixed(6)
 
-      // Update local state
-      setLat(lattitute)
-      setLng(longitude)
-
-      // Update form context state
-      handleGoogleMapChange('lattitute')({ target: { value: lattitute } })
+      handleGoogleMapChange('latitude')({ target: { value: latitude } })
       handleGoogleMapChange('longitude')({ target: { value: longitude } })
 
-      const newPosition = new window.google.maps.LatLng(lattitute, longitude)
+      const newPosition = new window.google.maps.LatLng(latitude, longitude)
       markerRef.current.setPosition(newPosition)
       markerRef.current.getMap().panTo(newPosition)
     })
@@ -101,16 +91,16 @@ const GoogleMapLocation = ({ nextHandle }) => {
           <TextField
             label='Lat Coordinate'
             disabled
-            value={googleMapData.lattitute}
-            onChange={handleGoogleMapChange('lattitute')}
-            error={!!googleMapErrors.lattitute}
-            helperText={googleMapErrors.lattitute}
+            value={googleMapData.latitude || ''}
+            onChange={handleGoogleMapChange('latitude')}
+            error={!!googleMapErrors.latitude}
+            helperText={googleMapErrors.latitude}
             fullWidth
           />
           <TextField
             label='Lng Coordinate'
             disabled
-            value={googleMapData.longitude}
+            value={googleMapData.longitude || ''}
             onChange={handleGoogleMapChange('longitude')}
             error={!!googleMapErrors.longitude}
             helperText={googleMapErrors.longitude}
@@ -119,9 +109,7 @@ const GoogleMapLocation = ({ nextHandle }) => {
         </Box>
 
         <Box mt={3} display='flex' justifyContent='flex-end' gap={1}>
-          {/* <Button variant='outlined'>Cancel</Button> */}
-          {/* <Button variant='contained' color='primary' onClick={handleSubmit}> */}
-          <Button variant='contained' color='primary' onClick={handleSubmit}>
+          <Button variant='contained' color='primary' type="submit">
             Save
           </Button>
         </Box>

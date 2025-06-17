@@ -1,9 +1,13 @@
 import Editcoupon from '@/views/apps/utsav/managecoupon/editcoupon'
 import React from 'react'
+import { ProtectedRoute } from '@/utils/ProtectedRoute'
 
 function page() {
   return (
-<Editcoupon/>
+    <ProtectedRoute permission={"utsav_managecoupon:edit"}>
+      <Editcoupon />
+    </ProtectedRoute>
+
   )
 }
 

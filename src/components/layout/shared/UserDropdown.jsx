@@ -88,8 +88,8 @@ const UserDropdown = () => {
 
   const session = {
     user: {
-      name: 'Rohit Sharma',
-      email: '',
+      name: `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || user?.name || '',
+      email: `${user?.email || ''}`,
       image: 'https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250'
     }
   }

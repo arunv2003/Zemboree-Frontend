@@ -140,7 +140,7 @@ function Showcoupon() {
                     aria-label='customized vertical tabs example'
                   >
                     <Tab value='1' label='Overview' className='items-start text-left' />
-                    <Tab value='2' label='Location' className='items-start text-left' />
+                    {/* <Tab value='2' label='Location' className='items-start text-left' /> */}
                     <Tab value='3' label='Validity' className='items-start text-left' />
                     <Tab value='4' label='Discounts' className='items-start text-left' />
                     <Tab value='5' label='Redeem History' className='items-start text-left' />
@@ -197,7 +197,7 @@ function Showcoupon() {
 
 
                   {/* location */}
-                  <TabPanel value='2'>
+                  {/* <TabPanel value='2'>
                     <Typography className='flex mx-6 mt-0 flex-col'>
                       <p className='m-2'>
                         <span className='font-bold mx-2'>Country:</span> {showcoupon.country?.name}
@@ -212,7 +212,7 @@ function Showcoupon() {
                         <span className='font-bold mx-2'>Area:</span> {showcoupon.area?.name}
                       </p>
                     </Typography>
-                  </TabPanel>
+                  </TabPanel> */}
 
 
                   {/* Validity */}

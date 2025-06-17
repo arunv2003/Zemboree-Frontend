@@ -40,7 +40,7 @@ const tabContentList = {
 }
 
 const EditListingPage = ({ params }) => {
-    const { id } = React.use(params); // ✅ correct way
+    const { id } = React.use(params);
 
     const [initialData, setInitialData] = useState(null)
     const [loading, setLoading] = useState(true)
@@ -59,13 +59,13 @@ const EditListingPage = ({ params }) => {
                         companyName: data.companyInfo.companyName,
                         establishYear: data.companyInfo.establishYear,
                         companyCeo: data.companyInfo.companyCeo,
-                        businessNature: data.companyInfo.businessNature._id,
-                        businessCategory: data.companyInfo.businessCategory._id,
-                        businessSubCategory: data.companyInfo.businessSubCategory._id,
-                        employeeNumber: data.companyInfo.employeeNumber._id,
-                        businessLegal: data.companyInfo.businessLegal._id,
-                        companyWebsite: data.companyInfo.companyWebsite,
-                        aboutUs: data.companyInfo.aboutUs,
+                        businessNature: data.companyInfo?.businessNature?._id ?? '',
+                        businessCategory: data.companyInfo?.businessCategory?._id ?? '',
+                        businessSubCategory: data.companyInfo?.businessSubCategory?._id ?? '',
+                        employeeNumber: data.companyInfo?.employeeNumber?._id ?? '',
+                        businessLegal: data.companyInfo?.businessLegal?._id ?? '',
+                        companyWebsite: data.companyInfo?.companyWebsite,
+                        aboutUs: data.companyInfo?.aboutUs,
                     },
                     contactFormData: {
                         homeLandline: data.contactInfo.homeLandline,
@@ -77,33 +77,33 @@ const EditListingPage = ({ params }) => {
                     },
                     urlFormData: data,
                     locationFormData: {
-                        country: data.locationInfo.country._id,
-                        state: data.locationInfo.state._id,
-                        city: data.locationInfo.city._id,
-                        area: data.locationInfo.area._id,
-                        pincode: data.locationInfo.pincode,
-                        address: data.locationInfo.address
+                        country: data.locationInfo?.country?._id ?? '',
+                        state: data.locationInfo?.state?._id ?? '',
+                        city: data.locationInfo?.city?._id ?? '',
+                        area: data.locationInfo?.area?._id ?? '',
+                        pincode: data.locationInfo?.pincode,
+                        address: data.locationInfo?.address
                     },
                     displayHours: data.displayHours,
                     businessHours: [
                         data.businessHours
                     ],
                     paymentOptions: {
-                        methods: data.paymentOptions.methods
+                        methods: data.paymentOptions?.methods
                     },
-                    bankerName: data.bankerName._id,
+                    bankerName: data.bankerName?._id,
                     keywordsFormData: [data.keywords],
                     googleMapData: {
-                        lattitude: data.googleLocation.lattitude,
-                        longitude: data.googleLocation.longitude
+                        lattitude: data.googleLocation?.lattitude,
+                        longitude: data.googleLocation?.longitude
                     },
                     socialLinksData: [data.socialMediaLinks],
                     businessImages: [data.businessImages],
                     logo: {
-                        url: data.logo.url
+                        url: data.logo?.url
                     },
                     coverImage: {
-                        url: data.coverImage.url
+                        url: data.coverImage?.url
                     }
                 }
                 console.log(transformedData, "transformed data");

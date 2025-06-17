@@ -9,11 +9,8 @@ import TabPanel from '@mui/lab/TabPanel'
 import TabContext from '@mui/lab/TabContext'
 
 // Component Imports
-import CustomTabList from '@core/components/mui/TabList'
-import { Box, Button, useMediaQuery, useTheme } from '@mui/material'
+import {  useMediaQuery, useTheme } from '@mui/material'
 import { TabList } from '@mui/lab'
-import GeneralTab from './tabs/Overview'
-import { EmployeeFormProvider, useEmployeeFormContext } from '@/contexts/EmployeeFormContext'
 import Timing from './tabs/Timing'
 import SocialMedia from './tabs/SocialMedia'
 import Overview from './tabs/Overview'
@@ -29,6 +26,7 @@ import ShareIcon from '@mui/icons-material/Share'
 import PhotoLibraryIcon from '@mui/icons-material/PhotoLibrary'
 import VolunteerActivismIcon from '@mui/icons-material/VolunteerActivism'
 import SecurityIcon from '@mui/icons-material/Security'
+import { useTempleContext } from '@/contexts/TempleFormContext'
 
 const AddTemple = ({ handleAddView }) => {
     // States
@@ -37,6 +35,10 @@ const AddTemple = ({ handleAddView }) => {
     const handleChange = (event, newValue) => {
         setValue(newValue)
     }
+    const {templeTabManager, setTempleTabManager} = useTempleContext()
+    console.log('templeTabManager:', templeTabManager);
+    
+    
 
     // Common styles for tabs
     const tabSx = {
@@ -60,12 +62,12 @@ const AddTemple = ({ handleAddView }) => {
                 onChange={handleChange}
                 aria-label='customized tabs example'
             >
-                <Tab icon={<InfoIcon />} label='Overview' value='1' sx={tabSx} iconPosition='start' />
-                <Tab icon={<AccessTimeIcon />} label='Timings' value='2' sx={tabSx} iconPosition='start'/>
-                <Tab icon={<ShareIcon />} label='Social Media' value='3' sx={tabSx} iconPosition='start'/>
-                <Tab icon={<PhotoLibraryIcon />} label='Gallery' value='4' sx={tabSx} iconPosition='start' />
-                <Tab icon={<VolunteerActivismIcon />} label='Donation' value='5' sx={tabSx} iconPosition='start' />
-                <Tab icon={<SecurityIcon />} label='Security' value='6' sx={tabSx} iconPosition='start' />
+                <Tab icon={<InfoIcon />} label='Overview' value='1' sx={tabSx} iconPosition='start' disabled={!templeTabManager.overview} />
+                <Tab icon={<AccessTimeIcon />} label='Timings' value='2' sx={tabSx} iconPosition='start' disabled={!templeTabManager.timing} />
+                <Tab icon={<ShareIcon />} label='Social Media' value='3' sx={tabSx} iconPosition='start' disabled={!templeTabManager.socialmedia} />
+                <Tab icon={<PhotoLibraryIcon />} label='Gallery' value='4' sx={tabSx} iconPosition='start' disabled={!templeTabManager.gallery} />
+                <Tab icon={<VolunteerActivismIcon />} label='Donation' value='5' sx={tabSx} iconPosition='start' disabled={!templeTabManager.donation} />
+                <Tab icon={<SecurityIcon />} label='Security' value='6' sx={tabSx} iconPosition='start' disabled={!templeTabManager.security} />
             </TabList>
             <TabPanel value='1' sx={{ width: '100%' }}>
                 <Overview handleCancel={handleAddView} nextHandle={() => setValue('2')} />

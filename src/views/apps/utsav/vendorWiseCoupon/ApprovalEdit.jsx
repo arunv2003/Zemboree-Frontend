@@ -33,6 +33,7 @@ import stateService from '@/services/location/state.services'
 import CityService from '@/services/location/city.service'
 import countryService from '@/services/location/country.services'
 import areaService from '@/services/location/area.services'
+import { useAuth } from '@/contexts/AuthContext'
 
 const ApprovalEdit = () => {
     const [voucherTypes, setVoucherTypes] = useState([])
@@ -119,42 +120,42 @@ const ApprovalEdit = () => {
 
     // country
 
-    const [country, setCountry] = useState()
-    const [state, setState] = useState()
-    const [allCitys, setcityes] = useState()
-    const [allArea, setAllArea] = useState()
+    // const [country, setCountry] = useState()
+    // const [state, setState] = useState()
+    // const [allCitys, setcityes] = useState()
+    // const [allArea, setAllArea] = useState()
 
-    const countrys = async () => {
-        const result = await countryService.getCountries()
-        console.log(result.data, "bbbbbbbbbbb")
-        setCountry(result.data)
-    }
+    // const countrys = async () => {
+    //     const result = await countryService.getCountries()
+    //     console.log(result.data, "bbbbbbbbbbb")
+    //     setCountry(result.data)
+    // }
 
-    useEffect(() => {
-        countrys()
-    }, [])
-
-
-
-    const states = async (CountryId) => {
-        const result = await stateService.getStateById(CountryId)
-
-        setState(result.data)
-    }
+    // useEffect(() => {
+    //     countrys()
+    // }, [])
 
 
-    const citys = async (stateId) => {
-        const result = await CityService.getCityById(stateId)
-        setcityes(result.data)
-    }
+
+    // const states = async (CountryId) => {
+    //     const result = await stateService.getStateById(CountryId)
+
+    //     setState(result.data)
+    // }
 
 
-    const area = async (cityId) => {
-        const result = await areaService.getAreaById(cityId)
+    // const citys = async (stateId) => {
+    //     const result = await CityService.getCityById(stateId)
+    //     setcityes(result.data)
+    // }
 
-        setAllArea(result.data);
 
-    }
+    // const area = async (cityId) => {
+    //     const result = await areaService.getAreaById(cityId)
+
+    //     setAllArea(result.data);
+
+    // }
 
 
     // form
@@ -220,10 +221,10 @@ const ApprovalEdit = () => {
         if (!data.how_to_redeem || !Array.isArray(data.how_to_redeem) || data.how_to_redeem.some(item => !item.trim())) {
             errors.how_to_redeem = 'All How to Redeem steps must be filled'
         }
-        if (!data.country) errors.country = 'Country is required'
-        if (!data.state) errors.state = 'State is required'
-        if (!data.city) errors.city = 'City is required'
-        if (!data.area) errors.area = 'Area is required'
+        // if (!data.country) errors.country = 'Country is required'
+        // if (!data.state) errors.state = 'State is required'
+        // if (!data.city) errors.city = 'City is required'
+        // if (!data.area) errors.area = 'Area is required'
         if (!data.terms) errors.terms = 'Terms & Conditions are required'
 
         return errors
@@ -327,7 +328,7 @@ const ApprovalEdit = () => {
 
 
 
-
+    const { hasPermission } = useAuth();
 
 
     return (
@@ -768,116 +769,10 @@ const ApprovalEdit = () => {
                 </FormControl>
             </div>
 
-            {/* location */}
+            {/*  */}
 
             <div className='shadow p-6 m-2'>
-                <div>
-                    <h2 className='m-4'>Location</h2>
-                </div>
 
-                <div className='flex justify-between m-4'>
-
-
-
-                    {/* Country */}
-                    <Grid size={{ xs: 3 }}>
-                        <CustomTextField
-                            select
-                            className='w-96'
-                            // fullWidth
-                            label="Country"
-                            value={addcoupondata.country || ''}
-                            onChange={e => {
-                                const selectedCountryId = e.target.value;
-                                setaddcoupondata({ ...addcoupondata, country: selectedCountryId });
-                                states(selectedCountryId); // call your function with the selected country ID
-                            }}
-                            error={!!formErrors.country}
-                            helperText={formErrors.country}
-                        >
-                            <MenuItem value='' disabled>Select Country</MenuItem>
-                            {Array.isArray(country) &&
-                                country.map((item) => (
-                                    <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                                ))}
-                        </CustomTextField>
-
-                    </Grid>
-
-                    <Grid size={{ xs: 3 }}>
-                        <CustomTextField
-                            select
-                            // fullWidth
-                            className='w-96'
-                            label="State"
-                            value={addcoupondata.state || ''}
-                            onChange={e => {
-                                const selectedStateId = e.target.value;
-                                setaddcoupondata({ ...addcoupondata, state: selectedStateId });
-                                citys(selectedStateId); // call your function with the selected state ID
-                            }}
-                            error={!!formErrors.state}
-                            helperText={formErrors.state}
-                        >
-                            <MenuItem value='' disabled>Select State</MenuItem>
-                            {Array.isArray(state) && state.map((item) => (
-                                <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                            ))}
-                        </CustomTextField>
-
-                    </Grid>
-
-                </div>
-
-                <div className='flex justify-between m-4'>
-
-
-                    <Grid size={{ xs: 3 }}>
-                        <CustomTextField
-                            select
-                            // fullWidth
-                            className='w-96'
-                            label="City"
-                            value={addcoupondata.city || ''}
-                            onChange={e => {
-                                const selectedCityId = e.target.value;
-                                setaddcoupondata({ ...addcoupondata, city: selectedCityId });
-                                area(selectedCityId); // optionally pass selected city if needed
-                            }}
-                            error={!!formErrors.city}
-                            helperText={formErrors.city}
-                        >
-                            <MenuItem value='' disabled>Select City</MenuItem>
-                            {Array.isArray(allCitys) &&
-                                allCitys.map((city) => (
-                                    <MenuItem key={city._id} value={city._id}>{city.name}</MenuItem>
-                                ))}
-                        </CustomTextField>
-
-                    </Grid>
-
-
-                    <Grid size={{ xs: 3 }}>
-                        <CustomTextField
-                            select
-                            // fullWidth
-                            className='w-96'
-                            label='Area'
-                            value={addcoupondata.area || ''}
-                            onChange={e => setaddcoupondata({ ...addcoupondata, area: e.target.value })}
-                            error={!!formErrors.area}
-                            helperText={formErrors.area}
-                        >
-                            <MenuItem value='' disabled>Select Area</MenuItem>
-                            {
-                                Array.isArray(allArea) && allArea.map((area) => (
-                                    <MenuItem key={area._id} value={area._id}>{area.name}</MenuItem>
-                                ))
-                            }
-                        </CustomTextField>
-                    </Grid>
-
-                </div>
                 <div className='m-2 mr-4'>
                     <CustomTextField
                         className='m-2 w-96'
@@ -901,10 +796,12 @@ const ApprovalEdit = () => {
 
             <div className='flex justify-end'>
                 <div>
-                    <Button onClick={SubmitCoupon} className='m-2' variant='contained'>
-                        Update Coupon
-                    </Button>
-                    <Button onClick={''} className='m-2' variant='tonal' color='secondary'>
+                    {hasPermission('utsav_approval:edit') &&
+                        <Button onClick={SubmitCoupon} className='m-2' variant='contained'>
+                            Update Coupon
+                        </Button>
+                    }
+                    <Button onClick={'/apps/utsav/approval'} className='m-2' variant='tonal' color='secondary'>
                         Cancel
                     </Button>
                 </div>

@@ -21,7 +21,7 @@ import { useTempleContext } from '@/contexts/TempleFormContext'
 import ImageService from '@/services/imageService'
 
 const ImageUploadSection = ({ title, images, setImages, type, error_message }) => {
-  const { tempImageIds, setTempImageIds, setGalleryErrors ,resetForm } = useTempleContext()
+  const { tempImageIds, setTempImageIds, setGalleryErrors ,resetForm  } = useTempleContext()
   const [loading, setLoading] = useState(false)
 
   const handleImageUpload = async (e) => {
@@ -144,7 +144,7 @@ const ImageUploadSection = ({ title, images, setImages, type, error_message }) =
 const Gallery = ({ nextHandle, handleCancel }) => {
   const {
     bannerImages, setBannerImages,
-    galleryImages, setGalleryImages, validateGalleryImages, galleryErrors, setGalleryErrors } = useTempleContext()
+    galleryImages, setGalleryImages, validateGalleryImages, galleryErrors, setGalleryErrors , setTempleTabManager } = useTempleContext()
 
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -160,6 +160,7 @@ const Gallery = ({ nextHandle, handleCancel }) => {
       return
     }
     console.log('Gallery Data:', formData)
+    setTempleTabManager(prev => ({ ...prev, donation: true }))
     nextHandle()
   }
 

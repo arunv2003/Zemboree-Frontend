@@ -1,6 +1,5 @@
 // React Imports
 import { useEffect, useState, useRef } from 'react'
-
 // MUI Imports
 import Card from '@mui/material/Card'
 import Grid from '@mui/material/Grid2'
@@ -9,18 +8,16 @@ import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
 import { Divider, Paper, Box, TextField } from '@mui/material'
-
 // Vendor Imports
 import Vendors from '@/services/posts/post.service'
-
 // Third-party Imports
 import { toast } from 'react-toastify'
 import Image from '@/services/imageService'
-import Script from 'next/script'
-
+import getVendor from '@/services/utsav/banner/HomeBannerServices'
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 import DialogCloseButton from '../DialogCloseButton'
+import PostGoogleMapLocation from './GoogleLocution'
 
 const CreatePost = ({ onsuccess, getData }) => {
   // State for vendor data and search
@@ -56,49 +53,23 @@ const CreatePost = ({ onsuccess, getData }) => {
     locutionkm: ''
   })
 
-  // Google Maps state
-  const mapRef = useRef(null)
-  const markerRef = useRef(null)
-  const [lat, setLat] = useState('')
-  const [lng, setLng] = useState('')
-  const [isMapLoaded, setIsMapLoaded] = useState(false)
   const [imageLoader, setimageLoader] = useState(false)
   const [cloud, setCloud] = useState()
-  const [googleMapData, setGoogleMapData] = useState({
-    lattitute: '',
-    longitude: ''
-  })
-  const [googleMapErrors, setGoogleMapErrors] = useState({
-    lattitute: '',
-    longitude: ''
-  })
 
   // Fetch vendor data
-  const getVendorId = async () => {
-    try {
-      const result = await Vendors.getVendarId()
-      setVendorData(result.data)
-    } catch (error) {
-      toast.error('Failed to fetch vendor data')
+  const GetVendar = async () => {
+    const data = {
+      search: query
     }
+    const SearchVendar = await getVendor.getsearch(data)
+    setVendorDetail(SearchVendar.data)
+    setVendorData(SearchVendar.data)
   }
 
-  // Fetch vendor details
-  const handleGetVendorDetail = async (id) => {
-    try {
-      const result = await Vendors.getVendarDetails(id)
-      setVendorDetail(result.data)
-    } catch (error) {
-      toast.error('Failed to fetch vendor details')
-    }
-  }
-
-  // Initialize component
   useEffect(() => {
-    getVendorId()
-  }, [])
+    GetVendar()
+  }, [query])
 
-  // Handle search query
   useEffect(() => {
     const delayDebounce = setTimeout(() => {
       if (query.trim() === '') {
@@ -107,97 +78,24 @@ const CreatePost = ({ onsuccess, getData }) => {
       }
 
       const filtered = vendorData.filter(item => {
-        const match = item.vendorId.toLowerCase().includes(query.toLowerCase());
-        return match;
-      });
+        return (
+          item.vendorId.toLowerCase().includes(query.toLowerCase()) ||
+          item.companyInfo?.companyName?.toLowerCase().includes(query.toLowerCase()) ||
+          item.contactInfo?.phoneNo?.toLowerCase().includes(query.toLowerCase())
+        )
+      })
+
       setResults(filtered)
     }, 300)
 
     return () => clearTimeout(delayDebounce)
   }, [query, vendorData])
 
-  // Initialize Google Map
-  useEffect(() => {
-    if (!isMapLoaded || typeof window.google === 'undefined') return
-
-    const center = {
-      lat: lat ? parseFloat(lat) : 40.7128,
-      lng: lng ? parseFloat(lng) : -74.006
-    }
-
-    const map = new window.google.maps.Map(mapRef.current, {
-      zoom: 12,
-      center
-    })
-
-    const marker = new window.google.maps.Marker({
-      position: center,
-      map,
-      draggable: true
-    })
-
-    marker.addListener('dragend', () => {
-      const pos = marker.getPosition()
-      const lattitute = pos.lat().toFixed(6)
-      const longitude = pos.lng().toFixed(6)
-
-      setLat(lattitute)
-      setLng(longitude)
-      setGoogleMapData({ lattitute, longitude })
-      setFormData(prev => ({
-        ...prev,
-        latCoordinage: lattitute,
-        langCoordinagee: longitude
-      }))
-    })
-
-    markerRef.current = marker
-  }, [isMapLoaded, lat, lng])
-
-  // Handle Google Map changes
-  const handleGoogleMapChange = (field) => (e) => {
-    const value = e.target.value
-    if (field === 'lattitute') {
-      setLat(value)
-    } else if (field === 'longitude') {
-      setLng(value)
-    }
-    setFormData(prev => ({
-      ...prev,
-      latCoordinage: field === 'lattitute' ? value : prev.latCoordinage,
-      langCoordinagee: field === 'longitude' ? value : prev.langCoordinagee
-    }))
+  // Handle vendor detail selection
+  const handleGetVendorDetail = (id) => {
+    const selectedVendor = vendorData.find(item => item._id === id)
+    setVendorDetail(selectedVendor)
   }
-
-  // Handle current location
-  const handleUseCurrentLocation = () => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(position => {
-        const lattitute = position.coords.latitude.toFixed(6)
-        const longitude = position.coords.longitude.toFixed(6)
-
-        setLat(lattitute)
-        setLng(longitude)
-        setGoogleMapData({ lattitute, longitude })
-        setFormData(prev => ({
-          ...prev,
-          latCoordinage: lattitute,
-          langCoordinagee: longitude
-        }))
-
-        if (markerRef.current) {
-          const newPosition = new window.google.maps.LatLng(lattitute, longitude)
-          markerRef.current.setPosition(newPosition)
-          markerRef.current.getMap().panTo(newPosition)
-        }
-      }, () => {
-        toast.error('Could not get your location')
-      })
-    } else {
-      toast.error('Geolocation is not supported by your browser')
-    }
-  }
-
   // Handle file upload
   const handleFileChange = async (event) => {
 
@@ -247,18 +145,14 @@ const CreatePost = ({ onsuccess, getData }) => {
   }
 
   // Handle single image delete
-  const handleSingleDelete =async (item) => {
-    console.log(cloud, 'ffff')
-    console.log(item,'uuuuuu')
-
-    const deleteURL=await Image.deleteImage(item?.public_id) 
-    console.log(deleteURL,'deeeeee')
+  const handleSingleDelete = async (item) => {
+    const deleteURL = await Image.deleteImage(item?.public_id)
     setFormData(prev => ({
       ...prev,
       imgSrcList: prev.imgSrcList.filter(url => url !== item.url),
       images: prev.images.filter(url => url !== item.url)
     }))
-    
+
   }
 
   // Validate form
@@ -281,7 +175,6 @@ const CreatePost = ({ onsuccess, getData }) => {
   const handleSubmit = async () => {
     if (validateForm()) {
       try {
-        console.log(formData, 'formDataformDataformData')
         const result = await Vendors.addData(formData)
         toast.success(result.message)
         onsuccess(false)
@@ -356,9 +249,9 @@ const CreatePost = ({ onsuccess, getData }) => {
                       backgroundColor: item.loading ? '#f5f5f5' : 'transparent'
                     }}
                   >
-                    {cloud.map((itemc ,index) =>
+                    {cloud.map((itemc, index) =>
                       <DialogCloseButton
-                      key={index}
+                        key={index}
                         className="absolute right-10 top-10 z-40"
                         onClick={() => handleSingleDelete(itemc)}
                         disableRipple
@@ -483,13 +376,18 @@ const CreatePost = ({ onsuccess, getData }) => {
                       }
                     }}
                   >
-                    <div className="flex flex-col">
-                      <Typography variant="body1" fontWeight={500}>
-                        {item.vendorId}
+                    <div className="flex gap-1 flex-col">
+                      <Typography variant="body1" fontWeight={500} className='text-start'>
+                        <strong>Business Id :</strong> {item.vendorId}
                       </Typography>
                       {item.companyInfo?.companyName && (
-                        <Typography variant="body2" color="text.secondary">
-                          {item.companyInfo.companyName}
+                        <Typography variant="body2" color="text.secondary" className='text-start'>
+                          <strong>BusinessName :</strong>  {item.companyInfo.companyName}
+                        </Typography>
+                      )}
+                      {item.contactInfo?.phoneNo && (
+                        <Typography variant="body2" color="text.secondary" className='text-start'>
+                          <strong>BusinessName : </strong> {item.contactInfo.phoneNo}
                         </Typography>
                       )}
                     </div>
@@ -531,83 +429,13 @@ const CreatePost = ({ onsuccess, getData }) => {
             </Grid>
           )}
 
-          {/* Location Fields */}
-          <Grid container spacing={4} className='mt-6  w-full' alignItems="between">
-            <Grid size={{ xs: 12, md: 6 }}>
-              <CustomTextField
-                fullWidth
-                label='Post Visibility Location'
-                placeholder="Enter location"
-                value={formData.locution}
-                onChange={e => setFormData({ ...formData, locution: e.target.value })}
-                error={!!errors.locution}
-                helperText={errors.locution}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <CustomTextField
-                fullWidth
-                label="Visibility Radius (in KM)"
-                placeholder="Enter radius in KM"
-                value={formData.locutionkm}
-                onChange={e => setFormData({ ...formData, locutionkm: e.target.value })}
-                error={!!errors.locutionkm}
-                helperText={errors.locutionkm}
-              />
-            </Grid>
-          </Grid>
-
           {/* Google Maps Section */}
-          <Grid size={{ xs: 12 }} className="mt-6">
-            <Script
-              src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&libraries=places`}
-              strategy='afterInteractive'
-              onLoad={() => setIsMapLoaded(true)}
-            />
-            <Paper elevation={3} sx={{ p: 3 }}>
-              <Typography variant='h6' gutterBottom>
-                Location on Map
-              </Typography>
-              <Button
-                variant='contained'
-                color='primary'
-                onClick={handleUseCurrentLocation}
-                sx={{ mb: 2 }}
-              >
-                Use Current Location
-              </Button>
 
-              <Box
-                ref={mapRef}
-                sx={{
-                  height: 400,
-                  borderRadius: 1,
-                  overflow: 'hidden',
-                  border: '1px solid',
-                  borderColor: 'divider'
-                }}
-              />
-
-              <Box className='flex' gap={2} mt={2}>
-                <TextField
-                  label='Latitude'
-                  value={googleMapData.lattitute}
-                  onChange={handleGoogleMapChange('lattitute')}
-                  error={!!googleMapErrors.lattitute}
-                  helperText={googleMapErrors.lattitute}
-                  fullWidth
-                />
-                <TextField
-                  label='Longitude'
-                  value={googleMapData.longitude}
-                  onChange={handleGoogleMapChange('longitude')}
-                  error={!!googleMapErrors.longitude}
-                  helperText={googleMapErrors.longitude}
-                  fullWidth
-                />
-              </Box>
-            </Paper>
+          <Grid size={{ xs: 12, md: 12 }}>
+            <PostGoogleMapLocation errors={errors} formData={formData} googleMapData={{ latitude: formData.latCoordinage, longitude: formData.langCoordinagee }} setFormData={setFormData} />
           </Grid>
+
+
 
           {/* Submit Button */}
           <Grid size={{ xs: 12 }} sx={{ mt: 4 }}>

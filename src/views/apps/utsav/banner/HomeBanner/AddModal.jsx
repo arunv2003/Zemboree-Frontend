@@ -16,13 +16,14 @@ import Grid from '@mui/material/Grid2'
 
 // Services
 import categoryRoute from '@/services/utsav/category'
-import countryService from '@/services/location/country.services'
+import countryService from '@/services/location/country.services'   
 import stateService from '@/services/location/state.services'
 import CityService from '@/services/location/city.service'
 import areaService from '@/services/location/area.services'
 import { toast } from 'react-toastify'
 import manageBusinessService from '@/services/business/manageBusiness.service'
 import HomeBannerRoute from '@/services/utsav/banner/HomeBannerServices'
+import { useAuth } from '@/contexts/AuthContext'
 
 function AddModal({ open, getdata, handleClose }) {
     const [AddData, setAddData] = useState({
@@ -33,6 +34,8 @@ function AddModal({ open, getdata, handleClose }) {
         area: '',
         status: 'PENDING',
     })
+
+    const {hasPermission} = useAuth();
 
     const [formErrors, setFormErrors] = useState({});
     const [categoryTypes, setcategoryTypes] = useState([])
@@ -463,9 +466,13 @@ function AddModal({ open, getdata, handleClose }) {
                 <Button onClick={handleClose} variant='tonal' color='secondary'>
                     Cancel
                 </Button>
-                <Button onClick={handleSubmit} variant='contained'>
-                    Add Home Banner
-                </Button>
+
+                {hasPermission("utsav_banner:add") && (
+                    <Button onClick={handleSubmit} variant='contained'
+                    >
+                        Add Home Banner
+                    </Button>
+                )}
             </DialogActions>
         </Dialog>
     )

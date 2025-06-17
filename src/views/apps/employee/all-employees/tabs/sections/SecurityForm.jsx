@@ -13,7 +13,9 @@ const SecurityForm = ({ nextHandle, handleCancel }) => {
         handleSecurityChange,
         validateSecurity,
         isEditMode,
-        resetForm
+        resetForm,
+        tabManagement,
+        setTabManagement,
     } = useEmployeeFormContext();
 
     const handleSubmit = (e) => {
@@ -21,6 +23,13 @@ const SecurityForm = ({ nextHandle, handleCancel }) => {
         const validSecurity = validateSecurity()
         if (!validSecurity && !isEditMode) return
         console.log('Security Data:', securityFormData)
+        setTabManagement(prev => ({
+            ...prev,
+            General: {
+                ...prev.General,
+                document: true,
+            }
+        }))
         nextHandle()
     }
     const [passwordVisile, setpasswordVisile] = useState({
@@ -144,7 +153,7 @@ const SecurityForm = ({ nextHandle, handleCancel }) => {
                 </Grid>
 
                 <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5 }}>
-                    <Button className='m-2' onClick={() => {handleCancel(); resetForm()}} variant="outlined" color="primary">
+                    <Button className='m-2' onClick={() => { handleCancel(); resetForm() }} variant="outlined" color="primary">
                         Cancel
                     </Button>
                     <Button className='m-2' type="submit" variant="contained" color="primary">

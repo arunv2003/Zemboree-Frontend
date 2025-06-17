@@ -173,7 +173,7 @@ const TimingPayment = ({ nextHandle }) => {
           )}
 
           {/* Payment Options Section */}
-          <Grid size={{ xs: 12, md: 6 }}>
+          <Grid size={{ md: 6 }}>
             <Box border={1} borderRadius={2} borderColor={timingErrors.payments ? 'error.main' : 'grey.300'} p={3}>
               <Typography variant="h6" gutterBottom>
                 Payment Options
