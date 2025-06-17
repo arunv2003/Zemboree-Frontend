@@ -116,11 +116,6 @@ const LocationSelection = () => {
 
     return (
         <Card className="max-w-4xl mx-auto my-6 shadow-none">
-            <CardHeader
-                title="Banner Listing ID: BAN-12578"
-                titleTypographyProps={{ variant: 'h5', fontWeight: 'bold' }}
-            />
-
             <CardContent>
                 <Grid container spacing={3}>
                     {/* Display Location */}
@@ -157,7 +152,7 @@ const LocationSelection = () => {
                                 <CardContent>
                                     <Typography variant="body2">City *</Typography>
                                     <Box display="flex" justifyContent="space-between" alignItems="center" mt={1}>
-                                        <Grid size={{ xs: 12, md: 6 }}>
+                                        <Grid size={{ xs: 12, md: 12 }}>
                                             <CustomTextField
                                                 select
                                                 fullWidth
@@ -182,7 +177,6 @@ const LocationSelection = () => {
                                                 ))}
                                             </CustomTextField>
                                         </Grid>
-                                        <Button variant="outlined">Show</Button>
                                     </Box>
                                 </CardContent>
                             </Card>
@@ -219,7 +213,7 @@ const LocationSelection = () => {
 
                                         <Grid container spacing={1} mt={1}>
                                             {localAreas.map((area) => (
-                                                <Grid size={{ xs: 12, md: 6 }} key={area}>
+                                                <Grid size={{ xs: 12, md: 6}} key={area}>
                                                     <FormControlLabel
                                                         control={
                                                             <Checkbox
@@ -273,7 +267,7 @@ const LocationSelection = () => {
                                          Choose State
                                         </Typography>
                                         <Grid container spacing={2}>
-                                            <Grid size={{ xs: 12, md: 6 }}>
+                                            <Grid size={{ xs: 12, md: 12 }}>
                                                 <CustomTextField
                                                     select
                                                     fullWidth
@@ -298,9 +292,7 @@ const LocationSelection = () => {
                                                     ))}
                                                 </CustomTextField>
                                             </Grid>
-                                            <Grid size={{ xs: 12, md: 6 }}>
-                                                <Button variant="outlined" fullWidth>Show</Button>
-                                            </Grid>
+                                           
                                         </Grid>
                                     </CardContent>
                                 </Card>
