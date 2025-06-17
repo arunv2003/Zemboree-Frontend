@@ -77,7 +77,7 @@ const OtpVerificationModal = ({ open, onClose, onVerify, onResend, type, maskedV
           {maskedValue}
         </Typography>
 
-        <form noValidate autoComplete='off' onSubmit={handleSubmit} className='flex flex-col gap-6'>
+        <form noValidate autoComplete='off' className='flex flex-col gap-6'>
           <div className='flex flex-col gap-2'>
             <Typography>Type your 6 digit security code</Typography>
             <OTPInput
@@ -100,7 +100,7 @@ const OtpVerificationModal = ({ open, onClose, onVerify, onResend, type, maskedV
             </Typography>
           )}
 
-          <Button fullWidth variant='contained' type='submit' disabled={otp.length !== 6}>
+          <Button fullWidth variant='contained' onClick={handleSubmit} disabled={otp.length !== 6}>
             Verify my account
           </Button>
 

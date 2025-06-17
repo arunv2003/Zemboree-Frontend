@@ -38,7 +38,7 @@ const Todo = () => {
         slotProps={{ popper: { className: 'capitalize' } }}
       >
         <IconButton  onClick={handleNavigate} className='text-textPrimary'>
-          <i className='tabler-clipboard-list' />
+          <i className='tabler-checklist' />
         </IconButton>
       </Tooltip>
       

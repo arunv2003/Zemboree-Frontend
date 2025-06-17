@@ -120,7 +120,7 @@ const DocumentTypeTab = () => {
   const fetchData = async () => {
     try {
       setLoading(true)
-      const response = await DocumentTypeService.get()
+      const response = await DocumentTypeService.getMaster()
       console.log(response)
       setData(response.data)
     } catch (error) {

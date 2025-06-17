@@ -267,7 +267,7 @@ const PrayerTimes = () => {
                                 placeholder='Search prayer time...'
                             />
                             {hasPermission('hinduism_festival:add') && (
-                                <Button variant='contained' onClick={() => setOpen(true)}>
+                                <Button variant='contained' onClick={() => {setOpen(true); setEditValue(null)}}>
                                     Add Prayer Time
                                 </Button>
                             )}
