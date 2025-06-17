@@ -265,10 +265,10 @@ const ViewBusinessDetail = ({ open, setOpen, data }) => {
                             {/* Payment Options */}
                             <Grid item xs={12}>
                                 <Typography variant='h6' gutterBottom>Payment Options</Typography>
-                                <Grid container direction="column" spacing={1}>
-                                    {data.paymentOptions?.length > 0 ? (
-                                        data.paymentOptions.map((option, index) => (
-                                            <Grid item key={index}>
+                                <Grid container direction="row" spacing={1}>
+                                    {data.paymentOptions?.methods?.length > 0 ? (
+                                        data.paymentOptions?.methods.map((option, index) => (
+                                            <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center' key={index}>
                                                 <Typography variant='body2'>{option}</Typography>
                                             </Grid>
                                         ))
@@ -332,7 +332,7 @@ const ViewBusinessDetail = ({ open, setOpen, data }) => {
                     )}
 
                     {activeTab === 6 && (
-                        <Grid container spacing={2}>
+                        <Grid container spacing={2} direction="column">
                             {/* Social Media Links */}
                             {data.socialMediaLinks?.map((link, index) => (
                                 <Grid ize={{ xs: 12, md: 6 }} key={link._id}>

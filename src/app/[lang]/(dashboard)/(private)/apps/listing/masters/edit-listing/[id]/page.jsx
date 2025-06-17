@@ -85,28 +85,34 @@ const EditListingPage = ({ params }) => {
                         address: data.locationInfo?.address
                     },
                     displayHours: data.displayHours,
-                    businessHours: [
-                        data.businessHours
-                    ],
+                    businessHours: data.businessHours,
                     paymentOptions: {
                         methods: data.paymentOptions?.methods
                     },
                     bankerName: data.bankerName?._id,
-                    keywordsFormData: [data.keywords],
+                    keywordsFormData: data.keywords || [],
                     googleMapData: {
                         lattitude: data.googleLocation?.lattitude,
                         longitude: data.googleLocation?.longitude
                     },
                     socialLinksData: [data.socialMediaLinks],
-                    businessImages: [data.businessImages],
-                    logo: {
-                        url: data.logo?.url
-                    },
-                    coverImage: {
-                        url: data.coverImage?.url
+                    imageData: {
+                        businessImages: [data.businessImages],
+                        logo: data.logo?.url,
+                        coverImage: data.coverImage?.url
                     }
+                    // businessImages: [data.businessImages],
+                    // logo: {
+                    //     url: data.logo?.url
+                    // },
+                    // coverImage: {
+                    //     url: data.coverImage?.url
+                    // }
                 }
-                console.log(transformedData, "transformed data");
+
+                console.log(transformedData, "kkkkkkkkkkkkk");
+
+
                 setInitialData(transformedData)
             } catch (err) {
                 console.error('Failed to fetch listing:', err)

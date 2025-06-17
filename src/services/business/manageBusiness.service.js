@@ -14,7 +14,7 @@ const manageBusinessService = {
             }
 
             const response = await axios.post(`${BASE_URL}/admin-business/`, requestBody, { headers })
-            console.log(response.data, 'response service')
+            // console.log(response.data, 'response service')
             return response.data
         } catch (error) {
             console.error('Error adding bank:', error)
@@ -33,7 +33,7 @@ const manageBusinessService = {
             }
 
             const response = await axios.put(`${BASE_URL}/admin-business/update-business/${businessId}`, requestBody, { headers })
-            console.log(response.data, 'response service business update')
+            // console.log(response.data, 'response service business update')
             return response.data
         } catch (error) {
             console.error('Error adding bank:', error)
@@ -51,7 +51,7 @@ const manageBusinessService = {
             }
 
             const response = await axios.get(`${BASE_URL}/admin-business/`, { headers })
-            console.log(response.data, 'response service')
+            // console.log(response.data, 'response service')
             return response.data
         } catch (error) {
             console.error('Error adding bank:', error)
@@ -69,7 +69,7 @@ const manageBusinessService = {
             }
 
             const response = await axios.get(`${BASE_URL}/admin-business/business-dropdown/`, { headers })
-            console.log(response.data, 'response service')
+            // console.log(response.data, 'response service')
             return response.data
         } catch (error) {
             console.error('Error adding bank:', error)
@@ -87,7 +87,7 @@ const manageBusinessService = {
                 // 'Content-Type': 'application/json'
             }
             const response = await axios.get(`${BASE_URL}/admin-business/search?phone=${phone}`, { headers })
-            console.log(response.data, 'response service')
+            // console.log(response.data, 'response service')
             return response.data
         } catch (error) {
             // console.error('Error adding bank:', error.response?.data.errors || error.message)
@@ -111,7 +111,7 @@ const manageBusinessService = {
                 .join('&')
 
             const response = await axios.get(`${BASE_URL}/admin-business/location?${queryString}`, { headers })
-            console.log(response.data, 'response service')
+            // console.log(response.data, 'response service')
             return response.data
         } catch (error) {
             console.error('Error adding bank:', error)
@@ -129,7 +129,7 @@ const manageBusinessService = {
             }
 
             const response = await axios.get(`${BASE_URL}/admin-business/${id}`, { headers })
-            console.log(response.data, 'response service')
+            // console.log(response.data, 'response service')
             return response.data
         } catch (error) {
             console.error('Error adding bank:', error)

@@ -30,7 +30,8 @@ const TimingPayment = ({ nextHandle }) => {
     handleTimingChange,
     handlePaymentToggle,
     validateTiming,
-    bankerName
+    bankerName,
+
   } = useUpdateListingFormContext()
 
   const handleTimeChange = (day, field, value) => {
@@ -47,23 +48,34 @@ const TimingPayment = ({ nextHandle }) => {
   }
 
   const handleSubmit = (e) => {
-    e.preventDefault()
-    const isValid = validateTiming()
-    if (!isValid) return
+    e.preventDefault();
 
-    // Transform data to match your desired output format
+    const isValid = validateTiming();
+    if (!isValid) return;
+
+    // Transform timings object into an array of businessHours
+    const businessHours = Object.entries(timingFormData.timings || {}).map(([day, values]) => ({
+      day,
+      openTime: values.open,
+      closeTime: values.close,
+      isOpen24Hours: values.is24Hours,
+      isClosed: values.isClosed,
+    }));
+
     const transformedData = {
       displayHours: timingFormData.displayHours,
-      businessHours: [timingFormData.timings],
+      businessHours,
       paymentOptions: {
-        methods: timingFormData.payments || []
+        methods: timingFormData.payments || [],
       },
-      bankerName: timingFormData.bankerName
-    }
+      bankerName: timingFormData.bankerName || '',
+    };
 
-    console.log("yyyyyyyyyyyyy data:", timingFormData.displayHours)
-    // nextHandle(transformedData)
-  }
+    console.log("Transformed Timing & Payment Data:", transformedData);
+
+    nextHandle(transformedData); // pass transformed data to parent
+  };
+
 
   return (
     <Card component="form" onSubmit={handleSubmit}>

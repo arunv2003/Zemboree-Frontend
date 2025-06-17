@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -15,6 +15,7 @@ import CardContent from '@mui/material/CardContent'
 import CardActions from '@mui/material/CardActions'
 import InputAdornment from '@mui/material/InputAdornment'
 import IconButton from '@mui/material/IconButton'
+import subCategoryService from '@/services/category/subCategory.service'
 
 import { useUpdateListingFormContext } from '@/hooks/updateListingForm'
 
@@ -42,12 +43,33 @@ const FormLayoutsSeparator = () => {
     handleReset
   } = useUpdateListingFormContext()
 
-  const handleCategoryChange = (e) => {
-    // Update the form context first
-    handleCompanyChange('businessCategory')(e)
-    // Clear the subcategory when category changes
+  const handleCategoryChange = async (e) => {
+    const selectedCategoryId = e.target.value
+
+    handleCompanyChange('businessCategory')({ target: { value: selectedCategoryId } })
     handleCompanyChange('businessSubCategory')({ target: { value: '' } })
+
+    setIsSubCategoriesLoading(true)
+    const res = await subCategoryService.getSubCategories(selectedCategoryId)
+    setSubCategories(res.data || [])
+    setIsSubCategoriesLoading(false)
   }
+
+
+  useEffect(() => {
+    const fetchSubCategories = async () => {
+      if (!companyFormData.businessCategory) return
+
+      setIsSubCategoriesLoading(true)
+      const res = await subCategoryService.getByCategoryId(companyFormData.businessCategory)
+      setSubCategories(res.data || [])
+      setIsSubCategoriesLoading(false)
+    }
+
+    fetchSubCategories()
+  }, [companyFormData.businessCategory])
+
+
 
   return (
     <Card>

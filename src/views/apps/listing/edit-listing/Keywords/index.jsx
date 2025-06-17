@@ -39,26 +39,63 @@ const KeywordManager = ({ nextHandle }) => {
       setIsLoading(true);
       try {
         const response = await KeywordService.getKeyword();
+        let keywordNames = [];
+
         if (response.success && response.data) {
-          // Extract the name field from each keyword object
-          const keywordNames = response.data.map(keyword => keyword.name);
-          setAllKeywords(keywordNames);
+          keywordNames = response.data.map(keyword => keyword.name);
         }
+
+        // Merge selected keywords if they aren't in the list
+        const selectedKeywords = keywordsFormData.keywords || [];
+        const merged = Array.from(new Set([...keywordNames, ...selectedKeywords]));
+
+        setAllKeywords(merged);
       } catch (error) {
         console.error('Error:', error);
-        setAllKeywords([
+        const fallback = [
           'Printing Press',
           'Screen Printing',
           'Digital Printing',
           'Offset Printing',
           'Flexographic Printing'
-        ]);
+        ];
+        const selectedKeywords = keywordsFormData.keywords || [];
+        const merged = Array.from(new Set([...fallback, ...selectedKeywords]));
+        setAllKeywords(merged);
       } finally {
         setIsLoading(false);
       }
     };
+
     fetchKeywords();
   }, []);
+
+
+  // useEffect(() => {
+  //   const fetchKeywords = async () => {
+  //     setIsLoading(true);
+  //     try {
+  //       const response = await KeywordService.getKeyword();
+  //       if (response.success && response.data) {
+  //         // Extract the name field from each keyword object
+  //         const keywordNames = response.data.map(keyword => keyword.name);
+  //         setAllKeywords(keywordNames);
+  //       }
+  //     } catch (error) {
+  //       console.error('Error:', error);
+  //       setAllKeywords([
+  //         'Printing Press',
+  //         'Screen Printing',
+  //         'Digital Printing',
+  //         'Offset Printing',
+  //         'Flexographic Printing'
+  //       ]);
+  //     } finally {
+  //       setIsLoading(false);
+  //     }
+  //   };
+  //   fetchKeywords();
+  // }, []);
 
   const handleSearch = () => {
     if (!searchTerm.trim()) {
