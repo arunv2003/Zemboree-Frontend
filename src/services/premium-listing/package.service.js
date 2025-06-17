@@ -5,8 +5,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_URL
 const token = sessionStorage.getItem('user_token');
 
 const PackageService = {
-    addPackage: async (data) => {
-       
+    addPackage: async (data) => {   
         try {
             const headers = {
                 Authorization: `Bearer ${token}`,

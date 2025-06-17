@@ -92,7 +92,6 @@ const HomeBannerRoute = {
     },
 
     getsearch: async (searchbill) => {
-        console.log(searchbill, 'dddddd')
         const token = sessionStorage.getItem("user_token");
         try {
             const headers = {

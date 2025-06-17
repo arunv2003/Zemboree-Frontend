@@ -15,7 +15,7 @@ import OpenDialogOnElementClick from '@components/dialogs/OpenDialogOnElementCli
 
 const CustomerDetails = ({ customerData, user }) => {
 
-  // console.log('user', user)
+  console.log('user', user)
 
 
   // Vars
@@ -31,7 +31,7 @@ const CustomerDetails = ({ customerData, user }) => {
           <div className='flex flex-col items-center gap-4'>
 
             <CustomAvatar
-              src={`${process.env.NEXT_PUBLIC_URL}/${user?.image}` || ''}
+              src={user?.image||'/images/avatars/1.png'} 
               variant="rounded"
               alt="Customer Avatar"
               size={120}

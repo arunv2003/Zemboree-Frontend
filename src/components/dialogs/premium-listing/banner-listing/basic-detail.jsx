@@ -16,7 +16,7 @@ import { toast } from 'react-toastify'
 import { differenceInDays, parseISO, isValid, intervalToDuration } from 'date-fns'
 import CustomTextField from '@core/components/mui/TextField'
 
-const BasicDetail = ({ onsuccess, getData }) => {
+const BasicDetail = ({ onsuccess, getData, Keyword }) => {
     const [formData, setFormData] = useState({
         vendorId: '',
         bannerPackage: '',
@@ -32,7 +32,8 @@ const BasicDetail = ({ onsuccess, getData }) => {
     const [showDropdown, setShowDropdown] = useState(false)
     const [packages, setPackage] = useState()
     const searchRef = useRef(null)
-
+    const [keyword, setKyeword] = useState()
+    Keyword(keyword)
     const debouncedSearch = debounce(async (value) => {
         if (!value || value.length <= 2) {
             setSearchResults([])
@@ -155,6 +156,7 @@ const BasicDetail = ({ onsuccess, getData }) => {
     }, [formData.expireDate])
 
     const handleVendorSelect = (item) => {
+        setKyeword(item?.keywords)
         setFormData(prev => ({
             ...prev,
             vendorId: item.vendorId,
@@ -280,7 +282,7 @@ const BasicDetail = ({ onsuccess, getData }) => {
 
                     <Grid size={{ xs: 12, md: 6 }}>
                         <CustomTextField className="text-start"
-                            select 
+                            select
                             fullWidth
                             label="Banner Package"
                             value={formData.bannerPackage}
