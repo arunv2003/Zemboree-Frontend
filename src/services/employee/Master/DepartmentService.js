@@ -19,9 +19,29 @@ const DepartmentService = {
             toast.error(error.response.data.message)
         }
     },
+    getMaster: async () => {
+        try {
+            const response = await axios.get(`${BASE_URL}/master/department`)
+            // toast.success(response.data.message)
+            return response.data
+        } catch (error) {
+            console.error('Error fetching data:', error)
+            toast.error(error.response.data.message)
+        }
+    },
     get: async () => {
         try {
             const response = await axios.get(`${BASE_URL}/department`)
+            // toast.success(response.data.message)
+            return response.data
+        } catch (error) {
+            console.error('Error fetching data:', error)
+            toast.error(error.response.data.message)
+        }
+    },
+    getMaster: async () => {
+        try {
+            const response = await axios.get(`${BASE_URL}/master/department`)
             // toast.success(response.data.message)
             return response.data
         } catch (error) {

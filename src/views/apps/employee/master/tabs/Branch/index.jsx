@@ -121,7 +121,7 @@ const BranchTab = () => {
   const fetchData = async () => {
     try {
       setLoading(true)
-      const response = await BranchService.get()
+      const response = await BranchService.getMaster()
       console.log(response)
       setData(response.data)
     } catch (error) {

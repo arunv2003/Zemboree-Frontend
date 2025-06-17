@@ -28,6 +28,8 @@ const AddContent = ({ handleClose, handleAddBug, activeCategories }) => {
     console.log('field', field, 'value', value);
 
     setBugData(prev => ({ ...prev, [field]: value }))
+    // clear error if any
+    setErrors(prev => ({ ...prev, [field]: '' }))
   }
 
   //image uplpoad loader
@@ -55,8 +57,26 @@ const AddContent = ({ handleClose, handleAddBug, activeCategories }) => {
 
 
   }
+  const [errors, setErrors] = useState({})
+
+  const validate = () => {
+    const errors = {}
+    if (!bugData.bugTitle.trim()) errors.bugTitle = 'Bug title is required'
+    if (!bugData.bugDescription.trim()) errors.bugDescription = 'Bug description is required'
+    if (!bugData.bugCategory) errors.bugCategory = 'Bug category is required'
+    if (!bugData.screenShot) errors.screenShot = 'Screenshot is required'
+    if (!bugData.status) errors.status = 'Status is required'
+    setErrors(errors)
+    return Object.keys(errors).length === 0
+  }
+
 
   const handleSubmit = () => {
+    console.log('Submitting bugData:', validate());
+
+    if (!validate()) {
+      return
+    }
     handleAddBug(bugData)
   }
 
@@ -68,6 +88,8 @@ const AddContent = ({ handleClose, handleAddBug, activeCategories }) => {
           label='Bug Title'
           value={bugData.bugTitle}
           onChange={e => handleChange('bugTitle', e.target.value)}
+          error={!!errors.bugTitle}
+          helperText={errors.bugTitle || ''}
         />
         <CustomTextField
           fullWidth
@@ -75,6 +97,8 @@ const AddContent = ({ handleClose, handleAddBug, activeCategories }) => {
           label='Category'
           value={bugData.bugCategory || ''}
           onChange={e => handleChange('bugCategory', e.target.value)}
+          error={!!errors.bugCategory}
+          helperText={errors.bugCategory || ''}
         >
           {activeCategories.map((category, index) => (
             <MenuItem key={index} value={category.id}>
@@ -89,13 +113,37 @@ const AddContent = ({ handleClose, handleAddBug, activeCategories }) => {
           onChange={e => handleChange('bugDescription', e.target.value)}
           multiline
           rows={4}
+          error={!!errors.bugDescription}
+          helperText={errors.bugDescription || ''}
         />
 
         <div>
-          <label className='block font-medium mb-1'>Screenshot</label>
-          <input type='file' accept='image/*' onChange={handleScreenshotChange} />
+          {/* <label className='block font-medium mb-1'>Screenshot</label> */}
+          <CustomTextField
+            fullWidth
+            label='Upload Screenshot'
+            variant='outlined'
+            type='file'
+            accept='image/*'
+            onChange={handleScreenshotChange}
+            error={!!errors.screenShot}
+            helperText={errors.screenShot || ''}
+          />
+          {/* <input type='file' accept='image/*' onChange={handleScreenshotChange} /> */}
+          {/* screenshort error */}
+          {/* {errors.screenShot && (
+            <Typography variant='body2' color='error' className='mt-1'>
+              {errors.screenShot}
+            </Typography>
+          )} */}
           {bugData.screenShot && (
             <img src={bugData.screenShot} alt='Screenshot Preview' className='mt-2 max-h-32 rounded border' />
+          )}
+          {/* show loader */}
+          {imageLoader && (
+            <div className='flex justify-center items-center'>
+              <CircularProgress size={24} color='primary' />
+            </div>
           )}
         </div>
         <CustomTextField
@@ -104,9 +152,11 @@ const AddContent = ({ handleClose, handleAddBug, activeCategories }) => {
           label='Status'
           value={bugData.status}
           onChange={e => handleChange('status', e.target.value)}
+          error={!!errors.status}
+          helperText={errors.status || ''}
         >
-          <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-          <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+          <MenuItem value='ACTIVE'>Unsolved</MenuItem>
+          <MenuItem value='INACTIVE'>Solved</MenuItem>
         </CustomTextField>
       </DialogContent>
       <DialogActions className='flex justify-center gap-2 p-2 m-2'>
@@ -129,6 +179,20 @@ const EditContent = ({ handleClose, handleUpdate, data, activeCategories }) => {
     image: '',
     category: '', // will hold the category ID (_id)
   })
+  const [errors, setErrors] = useState({})
+
+  const validate = () => {
+    const errors = {}
+    if (!editData.title.trim()) errors.title = 'Bug title is required'
+    if (!editData.description.trim()) errors.description = 'Bug description is required'
+    if (!editData.category) errors.category = 'Bug category is required'
+    if (!editData.image) errors.image = 'Screenshot is required'
+    if (!editData.status) errors.status = 'Status is required'
+    setErrors(errors)
+    console.log('Validation errors:', errors);
+    
+    return Object.keys(errors).length === 0
+  }
 
   useEffect(() => {
     if (data) {
@@ -143,10 +207,12 @@ const EditContent = ({ handleClose, handleUpdate, data, activeCategories }) => {
   }, [data])
 
   console.log('editData', editData);
-  
+
 
   const handleChange = (field, value) => {
     setEditData(prev => ({ ...prev, [field]: value }))
+    // clear error if any
+    setErrors(prev => ({ ...prev, [field]: '' }))
   }
   const [imageLoader, setImageLoader] = useState(false)
 
@@ -160,6 +226,7 @@ const EditContent = ({ handleClose, handleUpdate, data, activeCategories }) => {
         const uploadRes = await ImageService.uploadImage(formData)
 
         handleChange('image', uploadRes.data.url)
+        setErrors(prev => ({ ...prev, image: '' })) // clear error if any
       }
     } catch (error) {
       console.log('Error uploading image:', error);
@@ -171,6 +238,9 @@ const EditContent = ({ handleClose, handleUpdate, data, activeCategories }) => {
   }
 
   const handleSubmit = () => {
+    if (!validate()) {
+      return
+    }
     handleUpdate({
       ...data,
       ...editData,
@@ -187,6 +257,8 @@ const EditContent = ({ handleClose, handleUpdate, data, activeCategories }) => {
           label='Bug Title'
           value={editData.title}
           onChange={e => handleChange('title', e.target.value)}
+          error={!!errors.title}
+          helperText={errors.title || ''}
         />
         <CustomTextField
           fullWidth
@@ -194,6 +266,8 @@ const EditContent = ({ handleClose, handleUpdate, data, activeCategories }) => {
           label='Category'
           value={editData.category}
           onChange={e => handleChange('category', e.target.value)}
+          error={!!errors.category}
+          helperText={errors.category || ''}
         >
           {activeCategories.map((category, index) => (
             <MenuItem key={index} value={category.id}>
@@ -208,11 +282,22 @@ const EditContent = ({ handleClose, handleUpdate, data, activeCategories }) => {
           multiline
           rows={4}
           onChange={e => handleChange('description', e.target.value)}
+          error={!!errors.description}
+          helperText={errors.description || ''}
         />
         <div>
-          <label className='block font-medium mb-1'>Screenshot</label>
-          <input type='file' accept='image/*' onChange={handleScreenshotChange} />
-          
+          {/* <label className='block font-medium mb-1'>Screenshot</label>
+          <input type='file' accept='image/*' onChange={handleScreenshotChange} /> */}
+          <CustomTextField
+            fullWidth
+            label='Upload Screenshot'
+            variant='outlined'
+            type='file'
+            accept='image/*'
+            onChange={handleScreenshotChange}
+            error={!!errors.image}
+            helperText={errors.image || ''}
+          />
           {editData.image && (
             <img src={editData.image} alt='Screenshot Preview' className='mt-2 max-h-32 rounded border' />
           )}
@@ -229,9 +314,11 @@ const EditContent = ({ handleClose, handleUpdate, data, activeCategories }) => {
           label='Status'
           value={editData.status}
           onChange={e => handleChange('status', e.target.value)}
+          error={!!errors.status}
+          helperText={errors.status || ''}
         >
-          <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-          <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+          <MenuItem value='ACTIVE'>Unsolved</MenuItem>
+          <MenuItem value='INACTIVE'>Solved</MenuItem>
         </CustomTextField>
       </DialogContent>
       <DialogActions className='flex justify-center gap-2 p-2 m-2'>

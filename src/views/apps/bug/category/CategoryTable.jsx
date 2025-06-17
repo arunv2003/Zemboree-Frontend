@@ -84,7 +84,7 @@ const CategoryTable = () => {
   const [rowSelection, setRowSelection] = useState({})
   const [editValue, setEditValue] = useState('')
   const [data, setData] = useState([])
-  const {hasPermission} = useAuth();
+  const { hasPermission } = useAuth();
 
   const handleUpdate = async data => {
     setEditValue('')
@@ -109,7 +109,7 @@ const CategoryTable = () => {
   }
   const fetchData = async () => {
     try {
-      const response = await BugService.getAllBugCategories()
+      const response = await BugService.getAllMasterBugCategories()
       console.log(response)
 
       setData(response.data)
@@ -151,7 +151,7 @@ const CategoryTable = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex gap-2'>
-            {hasPermission("bug_category:edit") &&<button
+            {hasPermission("bug_category:edit") && <button
               onClick={() => {
                 setEditValue(row.original)
                 setOpen(true)
@@ -227,7 +227,7 @@ const CategoryTable = () => {
                 placeholder='Search Category...'
                 className='max-sm:is-full'
               />
-              <Button variant='contained' onClick={() => setOpen(true)}>
+              <Button variant='contained' onClick={() => { setOpen(true); setEditValue(null) }}>
                 Add Category
               </Button>
             </div>

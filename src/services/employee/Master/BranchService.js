@@ -32,6 +32,16 @@ const BranchService = {
       // throw error
     }
   },
+  getMaster: async () => {
+    try {
+      const response = await axios.get(`${BASE_URL}/master/branch`)
+      return response.data
+    } catch (error) {
+      console.error('Error fetching data:', error)
+      toast.error(error.response.data.message || 'Error fetching branches')
+      // throw error
+    }
+  },
   update: async (id, values) => {
     try {
       const response = await axios.put(`${BASE_URL}/branch/${id}`, values)

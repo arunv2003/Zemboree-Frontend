@@ -13,8 +13,22 @@ import { MenuItem } from '@mui/material'
 
 const AddContent = ({ handleClose, handleAddCategory }) => {
   const [categoryData, setCategoryData] = useState({ name: '', status: 'ACTIVE' })
+  const [errors, setErrors] = useState({ name: '', status: '' })
+  const validate = () => {
+    const newErrors = {}
+    if (!categoryData.name.trim()) newErrors.name = 'Category name is required'
+    if (!categoryData.status) newErrors.status = 'Status is required'
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
+  }
   const handleChange = (name, value) => {
     setCategoryData({ ...categoryData, [name]: value })
+  }
+  const handleAdd = () => {
+    if (validate()) {
+      handleAddCategory(categoryData)
+      setCategoryData({ name: '', status: 'ACTIVE' }) // Reset form after adding
+    }
   }
   return (
     <>
@@ -41,7 +55,7 @@ const AddContent = ({ handleClose, handleAddCategory }) => {
         </CustomTextField>
       </DialogContent>
       <DialogActions className='flex flex-col sm:flex-row sm:justify-end gap-3 px-4 pb-4 sm:px-6 sm:pb-6'>
-        <Button variant='contained' onClick={() => handleAddCategory(categoryData)}>
+        <Button variant='contained' onClick={() => handleAdd()} color='primary'>
           Create Category
         </Button>
         <Button onClick={handleClose} variant='outlined'>
