@@ -105,7 +105,7 @@ const NewTicket = () => {
 
   // Form state
   const [formData, setFormData] = useState({
-    ticketCode: 'TIC-',
+    ticketCode: '',
     subject: '',
     customRequester: '',
     customerMobile: '',
@@ -634,11 +634,10 @@ const NewTicket = () => {
                   <TextField
                     {...params}
                     label={`Search ${formData.requesterType || 'User'}`}
-                    placeholder='Type at least 3 characters to search'
+                    placeholder=' Search by name or mobile or Id'
                     helperText={
                       !formData.requesterType
-                        ? 'Please select a requester type first'
-                        : 'Search by name, phone, or email'
+
                     }
                   />
                 )}

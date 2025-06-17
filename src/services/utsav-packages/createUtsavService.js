@@ -11,7 +11,7 @@ const createUtsavService = {
             const headers = {
                 Authorization: `Bearer ${token}`,
             };
-            const response = await axios.post(`${BASE_URL}/`, requestBody, { headers });
+            const response = await axios.post(`${BASE_URL}/admin/user-form/`, requestBody, { headers });
             return response.data;
         } catch (error) {
             console.error('Error creating new utsav:', error);

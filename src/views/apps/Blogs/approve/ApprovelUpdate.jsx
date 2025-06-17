@@ -323,7 +323,7 @@ const UpdateApprovelBlog = () => {
                                             }
                                         }}
                                         renderInput={params => (
-                                            <CustomTextField {...params} fullWidth label='Product Keywords' placeholder='Fashion, Trending' />
+                                            <CustomTextField {...params} fullWidth label='Product Keywords (Press Enter To Add More Key Words)' placeholder='Add KeyWords' />
                                         )}
                                     />
                                 </Grid>
@@ -407,7 +407,7 @@ const UpdateApprovelBlog = () => {
                                             }
                                         }}
                                         renderInput={params => (
-                                            <CustomTextField {...params} fullWidth label='SEO Keywords' placeholder='Marketing, Growth' />
+                                            <CustomTextField {...params} fullWidth label='SEO Keywords (Press Enter To Add More Key Words)' placeholder="Add KeyWords" />
                                         )}
                                     />
                                 </Grid>

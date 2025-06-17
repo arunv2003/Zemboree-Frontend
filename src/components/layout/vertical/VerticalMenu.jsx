@@ -176,9 +176,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           {hasPermission("support_system_all_tickets:view") && <MenuItem href={`/${locale}/apps/custmore-tickets/tickets-card`}>
             {"All Ticket"}
           </MenuItem>}
-          {hasPermission("support_system_new_tickets:view") && <MenuItem href={`/${locale}/apps/custmore-tickets/new-ticket`}>
-            {"New Tickets"}
-          </MenuItem>}
+
         </SubMenu>}
         {/* Custmore Care Tickets End Here */}
 

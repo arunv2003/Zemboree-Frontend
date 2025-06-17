@@ -165,10 +165,6 @@ const BlogList = () => {
           return `${createdBy.firstName} ${createdBy.lastName}`;
         }
       }),
-      columnHelper.accessor('hits', {
-        header: 'Hits',
-        cell: info => <Typography>333</Typography>
-      }),
 
       columnHelper.accessor('status', {
         header: 'Status',

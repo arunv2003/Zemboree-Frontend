@@ -8,7 +8,6 @@ import { useForm, Controller } from 'react-hook-form'
 import CustomTextField from '@/@core/components/mui/TextField'
 import createUtsavService from '@/services/utsav-packages/createUtsavService'
 
-// import userService from '@/services/user/userService'
 
 import { useRouter } from 'next/navigation'
 import { toast } from 'react-toastify'
@@ -45,7 +44,6 @@ const CreateOrder = () => {
 
     const selectedPackage = watch('selectedPackage')
 
-
     // Update total amount and payable amount when package changes
     useEffect(() => {
         if (selectedPackage) {
@@ -70,7 +68,6 @@ const CreateOrder = () => {
     }, [selectedPackage, packageList, isDiscountApplied, discountCode, setValue])
 
     const calculateDiscountedAmount = (amount, code) => {
-
         if (code === 'SAVE10') {
             return amount * 0.9
         } else if (code === 'SAVE20') {
@@ -105,15 +102,18 @@ const CreateOrder = () => {
             formData.append('orderCreatedBy', data.orderCreatedBy)
 
             const response = await createUtsavService.createUtsav(formData)
-            toast.success(response.message || 'Order created successfully')
+
+            toast.success(response?.message || 'Order created successfully')
+
             reset()
             setDiscountCode('')
             setTotalAmount(700)
             setPayableAmount(700)
             setIsDiscountApplied(false)
-            router.push(`/en/apps/orders/order-list`)
+
+            router.push('/en/apps/orders/order-list')
         } catch (error) {
-            toast.error(error.message || 'Failed to create order')
+            toast.error(error?.message || 'Failed to create order')
         }
     }
 
@@ -128,23 +128,15 @@ const CreateOrder = () => {
                             <Controller
                                 name='selectedUser'
                                 control={control}
-                                rules={{ required: 'User selection is required' }}
+                                rules={{ required: 'User is required' }}
                                 render={({ field }) => (
                                     <TextField
                                         {...field}
-                                        select
                                         fullWidth
                                         label='Choose User'
                                         error={!!errors.selectedUser}
                                         helperText={errors.selectedUser?.message}
-                                    >
-                                        <MenuItem value='' disabled>Select a user</MenuItem>
-                                        {userList.map((user) => (
-                                            <MenuItem key={user.id} value={user.id}>
-                                                {user.name || user.email}
-                                            </MenuItem>
-                                        ))}
-                                    </TextField>
+                                    />
                                 )}
                             />
                         </Grid>
@@ -164,8 +156,10 @@ const CreateOrder = () => {
                                         error={!!errors.selectedPackage}
                                         helperText={errors.selectedPackage?.message}
                                     >
-                                        <MenuItem value='' disabled>Select a package</MenuItem>
-                                        {packageList.map((pkg) => (
+                                        <MenuItem value='' disabled>
+                                            Select a package
+                                        </MenuItem>
+                                        {packageList.map(pkg => (
                                             <MenuItem key={pkg.id} value={pkg.id}>
                                                 {pkg.name} - ${pkg.price}
                                             </MenuItem>
@@ -240,7 +234,7 @@ const CreateOrder = () => {
                                 fullWidth
                                 label='Discount Code'
                                 value={discountCode}
-                                onChange={(e) => setDiscountCode(e.target.value)}
+                                onChange={e => setDiscountCode(e.target.value)}
                                 placeholder='Enter discount code'
                             />
                         </Grid>
@@ -251,9 +245,9 @@ const CreateOrder = () => {
                                 onClick={handleApplyDiscount}
                                 disabled={!discountCode.trim()}
                                 sx={{
-                                    height: '45px', // Standard Material-UI input height
+                                    height: '45px',
                                     fontSize: { xs: '12px', sm: '10px' },
-                                    mt: 3 // Add top margin to align with input field (accounts for label space)
+                                    mt: 3
                                 }}
                             >
                                 APPLY
@@ -288,13 +282,7 @@ const CreateOrder = () => {
                                 name='paymentStatus'
                                 control={control}
                                 render={({ field }) => (
-                                    <TextField
-                                        {...field}
-                                        select
-                                        fullWidth
-                                        label='Payment Status'
-                                        disabled
-                                    >
+                                    <TextField {...field} select fullWidth label='Payment Status' disabled>
                                         <MenuItem value='Pending'>Pending</MenuItem>
                                         <MenuItem value='Completed'>Completed</MenuItem>
                                         <MenuItem value='Failed'>Failed</MenuItem>
