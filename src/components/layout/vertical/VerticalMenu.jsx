@@ -168,9 +168,8 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/masters`}>
               {'Tag'}
             </MenuItem>
-
           </SubMenu>}
-          {hasPermission("blog_all_blogs:view") && <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/blog-list`}>
+          {hasPermission("blog_all_blogs:view") && <MenuItem  href={`/${locale}/apps/blogs/blog-list`}>
             {'Blog List'}
           </MenuItem>}
           {hasPermission("blog_approve:view") && <MenuItem href={`/${locale}/apps/blogs/approve-blogs`}>{"Approve"}</MenuItem>}
@@ -278,6 +277,8 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           </SubMenu>}
           <SubMenu label={"Islam"} >
             <MenuItem href={`/${locale}/apps/spritual/islam/prayer`}>{'Prayer Times'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/spritual/islam/reciter`}>{'Reciter List'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/spritual/islam/quran-chapter`}>{'Quran Chapters'}</MenuItem>
           </SubMenu>
           {/* <SubMenu label={'Ismlam'} href={`/${locale}/apps/spritual/masters`}></SubMenu>
           <SubMenu label={'Sikh'} href={`/${locale}/apps/spritual/masters`}></SubMenu> */}

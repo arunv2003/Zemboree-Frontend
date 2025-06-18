@@ -153,7 +153,7 @@ export default function TodoBoard() {
             {/* Finished Tasks */}
             <Card variant='outlined'>
               <CardContent>
-                <Typography variant='h6' className='font-semibold mb-3'>✅ Finished Tasks</Typography>
+                <Typography variant='h6' className='font-semibold mb-3'>✅ Finished To-Do's</Typography>
                 {finished.length > 0 ? (
                   <>
                     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>

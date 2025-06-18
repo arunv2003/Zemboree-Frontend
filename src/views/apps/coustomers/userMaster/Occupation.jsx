@@ -79,7 +79,7 @@ const InterestForm = () => {
   const [allUpdatedOccupation ,setAllUpdatedoccupation]=useState()
 
   const alloccupation=async()=>{
-    const getAlloccupation=await Occupation.getOccupation()
+    const getAlloccupation=await Occupation.getAllOccupation()
     setAllUpdatedoccupation(getAlloccupation)
   }
   useEffect(()=>{
@@ -170,7 +170,7 @@ const InterestForm = () => {
 
       </Dialog>
 
-      <OccupationTable getAlloccupation={allUpdatedOccupation} />
+      <OccupationTable alloccupation={alloccupation} getAlloccupation={allUpdatedOccupation} />
     </Card>
   )
 }
