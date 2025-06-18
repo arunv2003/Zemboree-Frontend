@@ -92,7 +92,7 @@ const EditListingPage = ({ params }) => {
                     bankerName: data.bankerName?._id,
                     keywordsFormData: data.keywords || [],
                     googleMapData: {
-                        lattitude: data.googleLocation?.lattitude,
+                        latitude: data.googleLocation?.latitude,
                         longitude: data.googleLocation?.longitude
                     },
                     socialLinksData: [data.socialMediaLinks],

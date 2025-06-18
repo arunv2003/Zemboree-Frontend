@@ -80,7 +80,7 @@ const initialFormData = {
     weekDays: [],
     keywords: [],
     googleLocation: {
-        lattitute: '',
+        latitude: '',
         longitude: ''
     },
     socialLinks: [{ platform: 'email', url: '' }],
@@ -91,7 +91,7 @@ const initialFormData = {
     ],
     logo: '',
     coverImage: '',
-    lattitute: '',
+    latitude: '',
     longitude: '',
     passwordData: {
         currentPassword: '',
@@ -145,7 +145,7 @@ const initImageData = {
 }
 
 const initGoogleMapData = {
-    lattitute: '',
+    latitude: '',
     longitude: ''
 }
 
@@ -624,8 +624,8 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         const newErrors = getInitialErrors(initGoogleMapData)
         let valid = true
 
-        if (!googleMapData.lattitute.trim()) {
-            newErrors.lattitute = 'Lattitute is required'
+        if (!googleMapData.latitude.trim()) {
+            newErrors.latitude = 'latitude is required'
             valid = false
         }
 
