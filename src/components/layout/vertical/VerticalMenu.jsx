@@ -267,20 +267,20 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         </SubMenu>}
 
 
-        {/* start spritual menu */}
-        {(hasPermission("hinduism_manage_temple:view") || hasPermission("hinduism_manage_content:view") || hasPermission("hinduism_festival:view") || hasPermission("hinduism_live_darshan:view") || hasPermission("hinduism_setting:view")) && <SubMenu label={'Spritual'} icon={<i className='tabler-users' />}>
-          {(hasPermission("hinduism_manage_temple:view") || hasPermission("hinduism_manage_content:view") || hasPermission("hinduism_festival:view") || hasPermission("hinduism_live_darshan:view") || hasPermission("hinduism_setting:view")) && <SubMenu label={'Hinduism'} >
-            {hasPermission("hinduism_manage_temple:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/manage`}>{'Manage Temple'}</MenuItem>}
-            {hasPermission("hinduism_manage_content:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Manage Content'}</MenuItem>}
-            {hasPermission("hinduism_festival:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/festival`}>{'Festivals'}</MenuItem>}
-            {hasPermission("hinduism_live_darshan:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/livedarshan`}>{'Live Darshan'}</MenuItem>}
-            {hasPermission("hinduism_setting:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/setting`}>{'Setting'}</MenuItem>}
+        {/* start spiritual menu */}
+        {(hasPermission("spiritual_hinduism_manage_temple:view") || hasPermission("spiritual_hinduism_manage_content:view") || hasPermission("spiritual_hinduism_festival:view") || hasPermission("spiritual_hinduism_live_darshan:view") || hasPermission("spiritual_hinduism_setting:view") || hasPermission("spiritual_islam_prayer_times:view") || hasPermission("spiritual_islam_reciter_list:view") || hasPermission("spiritual_islam_quran_chapters:view")) && <SubMenu label={'Spiritual'} icon={<i className='tabler-users' />}>
+          {(hasPermission("spiritual_hinduism_manage_temple:view") || hasPermission("spiritual_hinduism_manage_content:view") || hasPermission("spiritual_hinduism_festival:view") || hasPermission("spiritual_hinduism_live_darshan:view") || hasPermission("spiritual_hinduism_setting:view")) && <SubMenu label={'Hinduism'} >
+            {hasPermission("spiritual_hinduism_manage_temple:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/manage`}>{'Manage Temple'}</MenuItem>}
+            {hasPermission("spiritual_hinduism_manage_content:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Manage Content'}</MenuItem>}
+            {hasPermission("spiritual_hinduism_festival:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/festival`}>{'Festivals'}</MenuItem>}
+            {hasPermission("spiritual_hinduism_live_darshan:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/livedarshan`}>{'Live Darshan'}</MenuItem>}
+            {hasPermission("spiritual_hinduism_setting:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/setting`}>{'Setting'}</MenuItem>}
           </SubMenu>}
-          <SubMenu label={"Islam"} >
-            <MenuItem href={`/${locale}/apps/spritual/islam/prayer`}>{'Prayer Times'}</MenuItem>
-            <MenuItem href={`/${locale}/apps/spritual/islam/reciter`}>{'Reciter List'}</MenuItem>
-            <MenuItem href={`/${locale}/apps/spritual/islam/quran-chapter`}>{'Quran Chapters'}</MenuItem>
-          </SubMenu>
+          {(hasPermission("spiritual_islam_prayer_times:view") || hasPermission("spiritual_islam_reciter_list:view") || hasPermission("spiritual_islam_quran_chapters:view")) && <SubMenu label={"Islam"} >
+            {hasPermission("spiritual_islam_prayer_times:view") && <MenuItem href={`/${locale}/apps/spritual/islam/prayer`}>{'Prayer Times'}</MenuItem>}
+            {hasPermission("spiritual_islam_reciter_list:view") && <MenuItem href={`/${locale}/apps/spritual/islam/reciter`}>{'Reciter List'}</MenuItem>}
+            {hasPermission("spiritual_islam_quran_chapters:view") && <MenuItem href={`/${locale}/apps/spritual/islam/quran-chapter`}>{'Quran Chapters'}</MenuItem>}
+          </SubMenu>}
           {/* <SubMenu label={'Ismlam'} href={`/${locale}/apps/spritual/masters`}></SubMenu>
           <SubMenu label={'Sikh'} href={`/${locale}/apps/spritual/masters`}></SubMenu> */}
         </SubMenu>}

@@ -29,6 +29,7 @@ import AddBugModal from '@/components/dialogs/add-bug'
 import tableStyles from '@core/styles/table.module.css'
 import BugService from '@/services/bugService'
 import { useAuth } from '@/contexts/AuthContext'
+import ViewBugModal from '@/components/dialogs/view-bug'
 
 const colors = {
   ACTIVE: 'error',
@@ -36,10 +37,21 @@ const colors = {
 }
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
-  const itemRank = rankItem(row.getValue(columnId), value)
-  addMeta({ itemRank })
+  console.log(columnId, value);
+
+  let itemValue = ''
+
+  itemValue = String(row.getValue(columnId) ?? '')
+
+
+  const itemRank = rankItem(itemValue, value)
+  addMeta?.({ itemRank })
   return itemRank.passed
 }
+
+
+
+
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
   const [value, setValue] = useState(initialValue)
@@ -63,18 +75,26 @@ const columnHelper = createColumnHelper()
 
 const ListTable = () => {
   const [open, setOpen] = useState(false)
+  const [openView, setOpenView] = useState(false)
   const [editValue, setEditValue] = useState(null)
+  const [viewData, setViewData] = useState(null)
   const [data, setData] = useState([])
   const [globalFilter, setGlobalFilter] = useState('')
   const [loading, setLoading] = useState(false)
-  const {hasPermission} = useAuth()
+  const { hasPermission } = useAuth()
+  const [statusFilter, setStatusFilter] = useState('ALL')
+
 
   const fetchData = async () => {
     setLoading(true)
     try {
       const response = await BugService.getAllBugs()
-      
-      setData(response.data)
+      const flatData = response.data.map(item => ({
+        ...item,
+        categoryName: item.category?.name ?? ''
+      }))
+
+      setData(flatData)
     } catch (error) {
       console.error('Error fetching data:', error)
     } finally {
@@ -92,14 +112,30 @@ const ListTable = () => {
         header: 'Title',
         cell: ({ row }) => <Typography>{row.original.title}</Typography>
       }),
+      columnHelper.accessor('image', {
+        header: 'Screenshot',
+        cell: ({ row }) =>
+          row.original.image ? (
+            <img src={row.original.image} alt='screenshot' className='w-[70px] h-auto rounded' />
+          ) : (
+            <Typography color='text.secondary'>No Image</Typography>
+          )
+      }),
       columnHelper.accessor('description', {
         header: 'Description',
-        cell: ({ row }) => <Typography>{row.original.description}</Typography>
+        cell: ({ row }) => {
+          const description = row.original.description;
+          const lastSpace = description.substring(0, 40).lastIndexOf(' ');
+          const cutPoint = lastSpace > 0 ? lastSpace : 40;
+          return <Typography>{description.substring(0, cutPoint)}...</Typography>;
+        }
       }),
-      columnHelper.accessor('category', {
+      columnHelper.accessor('categoryName', {
         header: 'Category',
-        cell: ({ row }) => <Typography>{row.original.category.name}</Typography>
+        filterFn: 'fuzzy',
+        cell: ({ row }) => <Typography>{row.original.categoryName}</Typography>
       }),
+
       columnHelper.accessor('status', {
         header: 'Status',
         cell: ({ row }) => (
@@ -116,21 +152,23 @@ const ListTable = () => {
         header: 'Created By',
         cell: ({ row }) => <Typography>{row.original.createdBy.email}</Typography>
       }),
-      columnHelper.accessor('image', {
-        header: 'Screenshot',
-        cell: ({ row }) =>
-          row.original.image ? (
-            <img src={row.original.image} alt='screenshot' className='w-[70px] h-auto rounded' />
-          ) : (
-            <Typography color='text.secondary'>No Image</Typography>
-          )
+      columnHelper.accessor('createdAt', {
+        header: 'Created At',
+        cell: ({ row }) => {
+          return <Typography>{new Date(row.original.createdAt).toLocaleString()}</Typography>
+        }
       }),
+
       columnHelper.accessor('action', {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex gap-2'>
+            {hasPermission("bug_all_bugs:view") && <button
+              onClick={() => { setOpenView(true); setViewData(row.original) }}
+              className='text-blue-600 tabler-eye text-xl cursor-pointer'
+            ></button>}
             {hasPermission("bug_all_bugs:edit") && <button
-              onClick={() => { setOpen(true) ; setEditValue(row.original) } }
+              onClick={() => { setOpen(true); setEditValue(row.original) }}
               className='text-blue-600 tabler-edit text-xl cursor-pointer'
             ></button>}
             {hasPermission("bug_all_bugs:delete") && <button
@@ -146,7 +184,9 @@ const ListTable = () => {
   )
 
   const table = useReactTable({
-    data,
+    data: useMemo(() => {
+      return statusFilter === 'ALL' ? data : data.filter(row => row.status === statusFilter)
+    }, [data, statusFilter]),
     columns,
     filterFns: { fuzzy: fuzzyFilter },
     state: { globalFilter },
@@ -229,11 +269,24 @@ const ListTable = () => {
               <MenuItem value='9'>9</MenuItem>
             </CustomTextField>
           </div>
-          <div className='flex flex-wrap gap-4'>
+
+          <div className='flex flex-wrap gap-4 justify-between items-center w-full sm:w-auto'>
+            <CustomTextField
+              select
+              value={statusFilter}
+              onChange={e => setStatusFilter(e.target.value)}
+              label='Status'
+              size='small'
+              className='min-w-[120px]'
+            >
+              <MenuItem value='ALL'>All</MenuItem>
+              <MenuItem value='ACTIVE'>Unsolved</MenuItem>
+              <MenuItem value='INACTIVE'>Solved</MenuItem>
+            </CustomTextField>
             <DebouncedInput
-              value={globalFilter ?? ''}
-              onChange={value => setGlobalFilter(String(value))}
-              placeholder='Search Bug...'
+              value={table.getColumn('categoryName')?.getFilterValue() ?? ''}
+              onChange={value => table.getColumn('categoryName')?.setFilterValue(String(value))}
+              placeholder='Search Category...'
               className='max-sm:is-full'
             />
             {hasPermission("bug_all_bugs:add") && <Button variant='contained' onClick={() => { setOpen(true); setEditValue(null) }}>
@@ -300,7 +353,7 @@ const ListTable = () => {
           }}
         />
       </Card>
-
+      <ViewBugModal open={openView} setOpen={setOpenView} data={viewData} />
       <AddBugModal open={open} setOpen={setOpen} data={editValue} handleUpdate={handleUpdate} handleAddBug={handleAdd} />
     </>
   )

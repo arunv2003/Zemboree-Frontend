@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { toast } from 'react-toastify'
 
 const BASE_URL = process.env.NEXT_PUBLIC_URL
 
@@ -10,6 +11,7 @@ const AuthService = {
 
       return response.data
     } catch (error) {
+      toast.error(error.response?.data?.message || 'Login failed. Please try again.')
       // console.error('Error fetching data:', error)
       throw error
     }
@@ -32,13 +34,20 @@ const AuthService = {
     try {
       const response = await axios.get(`${BASE_URL}/users/user`, {
         headers: {
-          // Authorization: `Bearer ${sessionStorage.getItem('user_token')}`,
-          Authorization: `Bearer ${localStorage.getItem('user_token')}`,
+          Authorization: `Bearer ${sessionStorage.getItem('user_token')}`,
+          // Authorization: `Bearer ${localStorage.getItem('user_token')}`,
           'Content-Type': 'application/json',
         },
       })
       return response.data
     } catch (error) {
+      toast.error(error.response?.data?.message || 'Error fetching user data.')
+      //clear session storage if token is invalid
+      if (error.response?.status === 401) {
+        sessionStorage.removeItem('user_token')
+        localStorage.removeItem('user_token')
+        window.location.href = '/login'
+      }
       console.error('Error fetching user data:', error)
       throw error
     }
