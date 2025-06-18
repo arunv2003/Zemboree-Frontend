@@ -31,8 +31,8 @@ import BugService from '@/services/bugService'
 import { useAuth } from '@/contexts/AuthContext'
 
 const colors = {
-  ACTIVE: 'success',
-  INACTIVE: 'error'
+  ACTIVE: 'error',
+  INACTIVE: 'success'
 }
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -105,7 +105,7 @@ const ListTable = () => {
         cell: ({ row }) => (
           <Chip
             variant='tonal'
-            label={row.original.status}
+            label={row.original.status === "ACTIVE" ? "Unsolved" : "Solved"}
             color={colors[row.original.status] || 'default'}
             size='small'
             className='capitalize'

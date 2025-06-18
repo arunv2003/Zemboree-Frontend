@@ -9,7 +9,7 @@ const headers = {
 }
 axios.defaults.headers.common['Authorization'] = headers.Authorization
 //credentials true
-axios.defaults.withCredentials = true
+// axios.defaults.withCredentials = true
 
 const TodoService = {
   getTodos: async () => {
