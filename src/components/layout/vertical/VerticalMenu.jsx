@@ -108,8 +108,8 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
         {/* Start Product Sidebar */}
         <SubMenu label={'Product & Group'} icon={<i className='tabler-box' />}>
-          <MenuItem href={`/${locale}/apps/product/update-product`}>Update Product</MenuItem>
-          <MenuItem href={`/${locale}/apps/product/add-product`}>Manage Product & Group</MenuItem>
+          <MenuItem href={`/${locale}/apps/product/update-product`}>Add / Update Product</MenuItem>
+          {/* <MenuItem href={`/${locale}/apps/product/add-product`}>Manage Product & Group</MenuItem> */}
         </SubMenu >
         {/* End Product Sidebar */}
 
@@ -169,7 +169,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {'Tag'}
             </MenuItem>
           </SubMenu>}
-          {hasPermission("blog_all_blogs:view") && <MenuItem  href={`/${locale}/apps/blogs/blog-list`}>
+          {hasPermission("blog_all_blogs:view") && <MenuItem href={`/${locale}/apps/blogs/blog-list`}>
             {'Blog List'}
           </MenuItem>}
           {hasPermission("blog_approve:view") && <MenuItem href={`/${locale}/apps/blogs/approve-blogs`}>{"Approve"}</MenuItem>}
