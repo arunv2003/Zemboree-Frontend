@@ -1,4 +1,5 @@
 import axios from "axios";
+import { toast } from "react-toastify";
 
 const BASE_URL = process.env.NEXT_PUBLIC_URL;
 
@@ -41,6 +42,21 @@ const interest = {
     }
 
   },
+  getAllInterest: async () => {
+
+    const token = sessionStorage.getItem("user_token");
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+      }
+
+      const response = await axios.get(`${BASE_URL}/interest/all`, { headers })
+      return response.data
+    } catch (error) {
+      console.log(error)
+      toast.error(error.response.data.message)
+    }
+  },
 
   deleteInterest: async (id) => {
     const token = sessionStorage.getItem("user_token");
@@ -54,7 +70,7 @@ const interest = {
       return response.data
 
     } catch (error) {
-      console.error("API Error:", error.response?.data || error.message);
+      toast.error(error.response.data.message)
       // Re-throw the original error with full Axios structure
       throw error;
     }
@@ -71,7 +87,7 @@ const interest = {
       }
 
 
-      const response = await axios.put(`${BASE_URL}/interest/${id}`,data,{headers})
+      const response = await axios.put(`${BASE_URL}/interest/${id}`, data, { headers })
 
       return response.data
 

@@ -1,12 +1,24 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, Typography, Button, Table, TableBody, TableCell, TableRow, TableHead, Divider, FormControlLabel, Checkbox } from '@mui/material';
 import { Grid } from '@mui/system';
-
-const BannerListingInvoice = () => {
+import { CheckIcon } from 'lucide-react';
+const BannerListingInvoice = ({ businessKeyword }) => {
+    
+    console.log(businessKeyword,'businessKeywordbusinessKeyword')
     const packages = [
-        { name: 'Feature Package', perDay: 5.00, days: 365, price: 1825 },
-        { name: 'Ultimate Package', perDay: 10.00, days: 365, price: 3650 }
+        { name: 'Feature Package', description: "dd,mfdkjbjsjdhsdjasnduhs m", perDay: 5.00, days: 365, price: 1825 },
     ];
+
+    const [isChecked, setIsChecked] = useState(false);
+
+    const handleToggle = () => {
+        setIsChecked(!isChecked);
+        // Add invoice generation logic when toggled ON
+        if (!isChecked) {
+            console.log('Invoice generation initiated');
+            // Your API call or logic here
+        }
+    };
 
     const subtotal = 3650;
     const tax = 492.75;
@@ -16,17 +28,10 @@ const BannerListingInvoice = () => {
         <div className="p-4 max-w-4xl mx-auto">
             <Card elevation={3} className="mb-6 shadow-none">
                 <CardContent>
-                    <Typography variant="h5" component="h1" className="font-bold mb-4">
-                        Banner Listing ID: BAN-12578
-                    </Typography>
-
-                    <Divider className="my-4" />
-
                     <Table className="mb-6">
                         <TableHead>
                             <TableRow>
                                 <TableCell className="font-bold">Package Name</TableCell>
-                                <TableCell className="font-bold">Description</TableCell>
                                 <TableCell className="font-bold" align="right">Per Day Value</TableCell>
                                 <TableCell className="font-bold" align="right">Total Days</TableCell>
                                 <TableCell className="font-bold" align="right">Price</TableCell>
@@ -36,7 +41,6 @@ const BannerListingInvoice = () => {
                             {packages.map((pkg, index) => (
                                 <TableRow key={index}>
                                     <TableCell>{pkg.name}</TableCell>
-                                    <TableCell></TableCell>
                                     <TableCell align="right">${pkg.perDay.toFixed(2)}</TableCell>
                                     <TableCell align="right">{pkg.days}</TableCell>
                                     <TableCell align="right">${pkg.price.toFixed(2)}</TableCell>
@@ -45,8 +49,8 @@ const BannerListingInvoice = () => {
                         </TableBody>
                     </Table>
 
-                    <Grid container spacing={2} className="mb-4">
-                        <Grid size={{ xs: 12, md: 6 }}></Grid>
+                    <Grid container spacing={2} className="mb-4 flex justify-end">
+                        {/* <Grid size={{ xs: 12, md: 6 }}></Grid> */}
                         <Grid size={{ xs: 12, md: 6 }}>
                             <div className="flex justify-between mb-2">
                                 <Typography>Subtotal</Typography>
@@ -72,27 +76,19 @@ const BannerListingInvoice = () => {
 
                     <Grid container spacing={2} justifyContent="flex-end">
                         <Grid item>
-                            <FormControlLabel
-                                control={
-                                    <Checkbox
-                                        defaultChecked
-                                        color="primary"
-                                        sx={{ '& .MuiSvgIcon-root': { fontSize: 20 } }}
-                                    />
-                                }
-                                label={
-                                    <Button color="primary">
-                                        Generate Invoice
-                                    </Button>
-                                }
-                                labelPlacement="start"
+                            <Button
+                                variant={isChecked ? 'contained' : 'outlined'}
+                                color="primary"
+                                startIcon={isChecked ? <CheckIcon /> : null}
+                                onClick={handleToggle}
                                 sx={{
-                                    margin: 0,
-                                    '& .MuiFormControlLabel-label': {
-                                        margin: 0
-                                    }
+                                    textTransform: 'none',
+                                    transition: 'all 0.3s ease',
+                                    fontWeight: isChecked ? 'bold' : 'normal'
                                 }}
-                            />
+                            >
+                                {isChecked ? 'Invoice Ready' : 'Generate Invoice'}
+                            </Button>
                         </Grid>
                     </Grid>
                 </CardContent>

@@ -110,7 +110,7 @@ const CustomerDetails = ({ customerData, user }) => {
               <Typography color="text.primary" className="font-medium">
                 Phone Verified
               </Typography>
-              <Switch checked={Boolean(user?.emailVerified)} disabled color="success" />
+              <Switch checked={Boolean(user?.phoneVerified)} disabled color="success" />
             </div>
 
 

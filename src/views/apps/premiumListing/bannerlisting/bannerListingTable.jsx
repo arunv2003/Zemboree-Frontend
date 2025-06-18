@@ -267,8 +267,8 @@ const BannerListingTable = () => {
                     <Grid container xs={8} className='flex items-center justify-between px-5'>
 
                         <Button
-                            variant='outlined'
-                            className='bg-[#7367F0] text-white px-10'
+                            variant='contained'
+                            className=' text-white px-10'
                             onClick={() => setModalOpen(true)}
                         >
                             Add Banner
