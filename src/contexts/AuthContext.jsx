@@ -18,27 +18,14 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null)
   const [permissions, setPermissions] = useState(new Set())
 
-  // useEffect(() => {
-  //   // Load from token/localStorage/session
-  //   const userData = JSON.parse(localStorage.getItem('user') || '{}')
-  //   setUser(userData)
-  //   setPermissions(flattenPermissions(userData?.role?.permissions))
-  // }, [])
-
   const hasPermission = (key) => {
     if (user?.userType === "ADMIN") {
       return true
     }
-    console.log('permissions', permissions);
-    console.log('key', key);
-    console.log('permissions.has(key)', permissions.has(key));
-    console.log(user?.userType);
-    
-    
     
     return permissions.has(key)}
   // In AuthContext.jsx
-const [isLoading, setIsLoading] = useState(true)
+const [isLoading, setIsLoading] = useState(false)
 
 const fetchUser = async () => {
   setIsLoading(true)

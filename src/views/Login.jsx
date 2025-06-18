@@ -127,6 +127,11 @@ const Login = ({ mode }) => {
       setLoading(true)
 
       const res = await AuthService.login(data)
+      if (res?.succes) {
+        setErrorState(res)
+        toast.error(res?.message || 'Login failed')
+        return
+      }
 
       console.log(res, 'response response')
    

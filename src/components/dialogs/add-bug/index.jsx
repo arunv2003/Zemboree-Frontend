@@ -64,7 +64,7 @@ const AddContent = ({ handleClose, handleAddBug, activeCategories }) => {
     if (!bugData.bugTitle.trim()) errors.bugTitle = 'Bug title is required'
     if (!bugData.bugDescription.trim()) errors.bugDescription = 'Bug description is required'
     if (!bugData.bugCategory) errors.bugCategory = 'Bug category is required'
-    if (!bugData.screenShot) errors.screenShot = 'Screenshot is required'
+    // if (!bugData.screenShot) errors.screenShot = 'Screenshot is required'
     if (!bugData.status) errors.status = 'Status is required'
     setErrors(errors)
     return Object.keys(errors).length === 0
@@ -85,7 +85,7 @@ const AddContent = ({ handleClose, handleAddBug, activeCategories }) => {
       <DialogContent dividers className='overflow-auto flex flex-col gap-4'>
         <CustomTextField
           fullWidth
-          label='Bug Title'
+          label='Bug Title *'
           value={bugData.bugTitle}
           onChange={e => handleChange('bugTitle', e.target.value)}
           error={!!errors.bugTitle}
@@ -94,11 +94,23 @@ const AddContent = ({ handleClose, handleAddBug, activeCategories }) => {
         <CustomTextField
           fullWidth
           select
-          label='Category'
+          label='Category *'
           value={bugData.bugCategory || ''}
           onChange={e => handleChange('bugCategory', e.target.value)}
           error={!!errors.bugCategory}
           helperText={errors.bugCategory || ''}
+          slotProps={{
+            select: {
+              displayEmpty: true,
+              renderValue: selected => {
+                if (selected === '') {
+                  return <p>Select Category</p>
+                }
+                const selectedItem = activeCategories.find(item => item._id === selected._id)
+                return selectedItem ? selectedItem.name : ''
+              }
+            }
+          }}
         >
           {activeCategories.map((category, index) => (
             <MenuItem key={index} value={category.id}>
@@ -108,7 +120,7 @@ const AddContent = ({ handleClose, handleAddBug, activeCategories }) => {
         </CustomTextField>
         <CustomTextField
           fullWidth
-          label='Bug Description'
+          label='Bug Description *'
           value={bugData.bugDescription}
           onChange={e => handleChange('bugDescription', e.target.value)}
           multiline
@@ -149,7 +161,7 @@ const AddContent = ({ handleClose, handleAddBug, activeCategories }) => {
         <CustomTextField
           fullWidth
           select
-          label='Status'
+          label='Status *'
           value={bugData.status}
           onChange={e => handleChange('status', e.target.value)}
           error={!!errors.status}
@@ -186,11 +198,10 @@ const EditContent = ({ handleClose, handleUpdate, data, activeCategories }) => {
     if (!editData.title.trim()) errors.title = 'Bug title is required'
     if (!editData.description.trim()) errors.description = 'Bug description is required'
     if (!editData.category) errors.category = 'Bug category is required'
-    if (!editData.image) errors.image = 'Screenshot is required'
     if (!editData.status) errors.status = 'Status is required'
     setErrors(errors)
     console.log('Validation errors:', errors);
-    
+
     return Object.keys(errors).length === 0
   }
 
@@ -254,7 +265,7 @@ const EditContent = ({ handleClose, handleUpdate, data, activeCategories }) => {
       <DialogContent dividers className='overflow-auto flex flex-col gap-4'>
         <CustomTextField
           fullWidth
-          label='Bug Title'
+          label='Bug Title *'
           value={editData.title}
           onChange={e => handleChange('title', e.target.value)}
           error={!!errors.title}
@@ -263,7 +274,7 @@ const EditContent = ({ handleClose, handleUpdate, data, activeCategories }) => {
         <CustomTextField
           fullWidth
           select
-          label='Category'
+          label='Category *'
           value={editData.category}
           onChange={e => handleChange('category', e.target.value)}
           error={!!errors.category}
@@ -277,7 +288,7 @@ const EditContent = ({ handleClose, handleUpdate, data, activeCategories }) => {
         </CustomTextField>
         <CustomTextField
           fullWidth
-          label='Bug Description'
+          label='Bug Description *'
           value={editData.description}
           multiline
           rows={4}
@@ -311,7 +322,7 @@ const EditContent = ({ handleClose, handleUpdate, data, activeCategories }) => {
         <CustomTextField
           fullWidth
           select
-          label='Status'
+          label='Status *'
           value={editData.status}
           onChange={e => handleChange('status', e.target.value)}
           error={!!errors.status}
