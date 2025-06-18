@@ -52,7 +52,7 @@ const GenderForm = () => {
   }
 
   const getGender = async () => {
-    const result = await GenderUser.getGender()
+    const result = await GenderUser.getAllGender()
     setGetUserData(result.data)
   }
 

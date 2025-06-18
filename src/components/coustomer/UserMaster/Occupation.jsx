@@ -35,7 +35,7 @@ import { useAuth } from '@/contexts/AuthContext'
 
 const columnHelper = createColumnHelper()
 
-const OccupationTable = ({ getAlloccupation }) => {
+const OccupationTable = ({ getAlloccupation ,alloccupation}) => {
   const [data, setData] = useState(getAlloccupation?.data || [])
   const { hasPermission } = useAuth();
 
@@ -67,7 +67,7 @@ const OccupationTable = ({ getAlloccupation }) => {
       setData(prev => prev.filter(item => item._id !== rowId))
     } catch (err) {
       console.error('Error deleting occupation:', err)
-      toast.error('Failed to delete occupation')
+    
     }
   }
 
@@ -79,14 +79,13 @@ const OccupationTable = ({ getAlloccupation }) => {
 
     try {
       const updatedResult = await Occupation.updateOccupation(editRow)
-      toast.success('Occupation updated')
       setData(prev =>
         prev.map(item => (item._id === editRow._id ? { ...item, ...editRow } : item))
       )
       setOpen(false)
+      alloccupation()
     } catch (err) {
       console.error('Error updating occupation:', err)
-      toast.error('Failed to update occupation')
     }
   }
 

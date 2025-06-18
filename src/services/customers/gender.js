@@ -45,6 +45,23 @@ const createUser = {
     }
   },
 
+  getAllGender: async () => {
+    const token = sessionStorage.getItem("user_token")
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "multipart/form-data",
+      };
+
+      const response = await axios.get(`${BASE_URL}/gender/all`, { headers })
+      return response.data
+    } catch (error) {
+      toast.error(error.response?.data.message)
+      console.error("Error creating gender:", error.response?.data || error.message);
+      throw error;
+    }
+  },
+
   updategender: async (data) => {
     const id = data._id
     // console.log(id)
@@ -80,7 +97,8 @@ const createUser = {
       return response.data
 
     } catch (error) {
-      console.error("Error creating gender:", error.response?.data || error.message);
+      // console.error("Error creating gender:", error.response?.data || error.message);
+      toast.error(error.response?.data.message || error.message)
       throw error;
     }
   }

@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
     Card,
     CardContent,
-    CardHeader,
     Typography,
     Button,
     Divider,
@@ -16,19 +15,21 @@ import {
     ListItem,
     ListItemText,
     IconButton,
-    TextField,
-    Autocomplete,
     Box,
     ListItemSecondaryAction,
     MenuItem
 } from '@mui/material';
+import bannerService from '@/services/premium-listing/banner.service'
 import DeleteIcon from '@mui/icons-material/Delete';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import { Grid } from '@mui/system';
 import CustomTextField from '@/@core/components/mui/TextField';
+import axios from 'axios';
+import Script from 'next/script';
+import { toast } from 'react-toastify';
 
 const LocationSelection = () => {
-    const [displayLocation, setDisplayLocation] = useState('local');
+    const [displayLocation, setDisplayLocation] = useState('');
     const [selectedAreas, setSelectedAreas] = useState([]);
     const [selectedCities, setSelectedCities] = useState([]);
     const [state, setState] = useState('');
@@ -42,6 +43,9 @@ const LocationSelection = () => {
         selectedState: ""
     });
 
+
+    const [city,setCitys]=useState([])
+    console.log(city,'ssssssssssss')
     const localAreas = [
         'Hazratganj', 'Charbagh', 'Aminabad', 'Chinhut',
         'Gomti Nagar', 'Nishatganj', 'Shakti Nagar', 'Indira Nagar'
@@ -105,6 +109,57 @@ const LocationSelection = () => {
         }));
     };
 
+
+
+
+    
+
+    // First, get the user's geographic coordinates
+    const currentLocation = () => {
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                console.log(position, "position");
+
+                const latitude = position.coords.latitude;
+                const longitude = position.coords.longitude;
+
+                if (!window.google || !window.google.maps) {
+                    console.error("Google Maps JavaScript API not loaded");
+                    return;
+                }
+
+                const geocoder = new window.google.maps.Geocoder();
+                const latlng = { lat: latitude, lng: longitude };
+
+                geocoder.geocode({ location: latlng }, (results, status) => {
+                    if (status === "OK") {
+                        if (results[0]) {
+                            const state = results[0].address_components.find((item) =>
+                                item.types.includes("administrative_area_level_1")
+                            )?.long_name;
+
+                            console.log("Current state =", state);
+                            getCitys(state)
+                        } else {
+                            console.error("No results found");
+                        }
+                    } else {
+                        console.error("Geocoding failed due to:", status);
+                    }
+                });
+            },
+            (error) => {
+                toast.error(error.message || "Something went wrong")
+                console.error("Geolocation error:", error);
+            }
+        );
+    };
+        const getCitys=async(state)=>{
+        const results=await bannerService.getCitys(state)
+        console.log(results,'sssssswwewewewee')
+        setCitys(results?.data)
+    }
+
     const handleSubmit = () => {
         console.log("Form Data:", {
             ...formData,
@@ -120,6 +175,12 @@ const LocationSelection = () => {
                 <Grid container spacing={3}>
                     {/* Display Location */}
                     <Grid size={{ xs: 12, md: 6 }}>
+                        <Grid>
+                            <Script
+                                src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&libraries=places`}
+                                strategy="afterInteractive"
+                            />
+                        </Grid>
                         <Card variant="outlined">
                             <CardContent>
                                 <Typography variant="subtitle1" fontWeight="medium" gutterBottom>
@@ -137,7 +198,7 @@ const LocationSelection = () => {
                                             }));
                                         }}
                                     >
-                                        <FormControlLabel value="local" control={<Radio />} label="Local" />
+                                        <FormControlLabel value="local" control={<Radio />} label="Local" onClick={currentLocation} />
                                         <FormControlLabel value="national" control={<Radio />} label="National" />
                                     </RadioGroup>
                                 </FormControl>
@@ -170,9 +231,9 @@ const LocationSelection = () => {
                                                 <MenuItem value="" disabled>
                                                     Select a package
                                                 </MenuItem>
-                                                {states.map((state) => (
-                                                    <MenuItem key={state.value} value={state.value}>
-                                                        {state.label}
+                                                {city.map((city,index) => (
+                                                    <MenuItem key={index} value={city?.name}>
+                                                        {city.name}
                                                     </MenuItem>
                                                 ))}
                                             </CustomTextField>
@@ -213,7 +274,7 @@ const LocationSelection = () => {
 
                                         <Grid container spacing={1} mt={1}>
                                             {localAreas.map((area) => (
-                                                <Grid size={{ xs: 12, md: 6}} key={area}>
+                                                <Grid size={{ xs: 12, md: 6 }} key={area}>
                                                     <FormControlLabel
                                                         control={
                                                             <Checkbox
@@ -264,7 +325,7 @@ const LocationSelection = () => {
                                 <Card variant="outlined">
                                     <CardContent>
                                         <Typography variant="subtitle1" fontWeight="medium" gutterBottom>
-                                         Choose State
+                                            Choose State
                                         </Typography>
                                         <Grid container spacing={2}>
                                             <Grid size={{ xs: 12, md: 12 }}>
@@ -292,7 +353,7 @@ const LocationSelection = () => {
                                                     ))}
                                                 </CustomTextField>
                                             </Grid>
-                                           
+
                                         </Grid>
                                     </CardContent>
                                 </Card>
@@ -376,7 +437,7 @@ const LocationSelection = () => {
                             variant="contained"
                             color="primary"
                             onClick={handleSubmit}
-                          
+
                         >
                             Save
                         </Button>

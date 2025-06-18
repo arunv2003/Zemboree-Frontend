@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Tabs, Tab, Box, Button, Card } from '@mui/material';
+import { Tabs, Tab, Box, Button, Card, Tooltip } from '@mui/material';
 import BasicDetail from './basic-detail';
 import KeywordListing from './Keyword';
 import LocationSelection from './Location';
@@ -10,23 +10,96 @@ import BannerListingInvoice from './Amount';
 export default function MultiTabForm() {
   const [tabIndex, setTabIndex] = useState(0);
 
-  // Form state for all tabs
+  // Form state for all tabs with proper initialization
   const [formData, setFormData] = useState({
-    basicDetails: { name: '', description: '' },
-    keywords: { keywords: '' },
+    basicDetails: {
+      vendorId: '',
+      validity: '',
+      publishDate: "",
+      image: "",
+      expireDate: ""
+    },
+    keywords: { keywords: [] }, // Properly initialized
     location: { city: '', country: '' },
     amount: { price: '', discount: '' },
   });
+  console.log(formData.keywords.keywords.length);
 
-  const [businessKeyword, setBusinessKeyword] = useState()
 
+  console.log(formData, 'aasasadadad')
+
+  const [businessKeyword, setBusinessKeyword] = useState();
+
+
+
+  // Handler for basic details
+  const handleBasicDetails = (basicDetailsData) => {
+    setFormData((prev) => ({
+      ...prev,
+      basicDetails: {
+        ...prev.basicDetails,
+        ...basicDetailsData,
+      },
+    }));
+  };
+
+  // Safe handler for keywords
+  const handleKeyword = async (keywords) => {
+    setFormData((prev) => ({
+      ...prev,
+      keywords: { keywords }, // <- directly set to the new array
+    }));
+  }
+
+
+  const getKeyKeyword = (keywords) => {
+    setBusinessKeyword(keywords)
+  };
+
+  // Robust validation functions
+  const isBasicDetailsValid = () => {
+    const { vendorId, validity, publishDate, expireDate } = formData.basicDetails || {};
+    return vendorId && validity && publishDate && expireDate;
+  };
+
+
+
+  const isKeywordsValid = () => {
+    const keywords = formData.keywords?.keywords;
+    return Array.isArray(keywords) && keywords.length > 0;
+  };
+
+  const isLocationValid = () => {
+    const { city, country } = formData.location || {};
+    return city && country;
+  };
+
+  const isAmountValid = () => {
+    const { price } = formData.amount || {};
+    return price;
+  };
+
+  // Tab disable logic with proper checks
+  const getTabDisabledState = (tabNumber) => {
+    switch (tabNumber) {
+      case 1: return !isBasicDetailsValid();
+      case 2: return !isBasicDetailsValid() || !isKeywordsValid();
+      case 3: return !isBasicDetailsValid() || !isKeywordsValid() || !isLocationValid();
+      default: return false;
+    }
+  };
+
+  // Safe tab change handler
   const handleTabChange = (event, newValue) => {
+    if (getTabDisabledState(newValue)) {
+      return;
+    }
     setTabIndex(newValue);
   };
 
-  // Common handler for input change per section
+  // Generic change handler
   const handleChange = (section, field) => (event) => {
-    setFormData((prev) => ({
+    setFormData(prev => ({
       ...prev,
       [section]: {
         ...prev[section],
@@ -35,16 +108,32 @@ export default function MultiTabForm() {
     }));
   };
 
+  // Next button handler with validation
   const handleNextClick = (e) => {
     e.preventDefault();
+
+    let currentTabValid = false;
+    switch (tabIndex) {
+      case 0: currentTabValid = isBasicDetailsValid(); break;
+      case 1: currentTabValid = isKeywordsValid(); break;
+      case 2: currentTabValid = isLocationValid(); break;
+      case 3: currentTabValid = isAmountValid(); break;
+      default: currentTabValid = false;
+    }
+
+    if (!currentTabValid) {
+      return;
+    }
+
     if (tabIndex < 3) {
       setTabIndex(tabIndex + 1);
     } else {
-      console.log('Submit data:', formData);
-      alert('Form submitted! Check console for data.');
+      console.log('Form submission data:', formData);
+      alert('Form submitted successfully!');
     }
   };
 
+  // Previous button handler
   const handlePreviousClick = (e) => {
     e.preventDefault();
     if (tabIndex > 0) {
@@ -52,10 +141,7 @@ export default function MultiTabForm() {
     }
   };
 
-  const Keyword = async (keywords) => {
-    setBusinessKeyword(keywords)
 
-  }
 
   return (
     <Card className="shadow-none p-4">
@@ -67,9 +153,46 @@ export default function MultiTabForm() {
         className="mb-6"
       >
         <Tab label="Basic Details" />
-        <Tab label="Keywords" />
-        <Tab label="Location" />
-        <Tab label="Amount" />
+        <Tooltip
+          title={!isBasicDetailsValid() ? "Complete Basic Details first" : ""}
+          placement="top"
+        >
+          <span>
+            <Tab
+              label="Keywords"
+              disabled={getTabDisabledState(1)}
+            />
+          </span>
+        </Tooltip>
+        <Tooltip
+          title={
+            !isBasicDetailsValid() ? "Complete Basic Details first" :
+              !isKeywordsValid() ? "Complete Keywords first" : ""
+          }
+          placement="top"
+        >
+          <span>
+            <Tab
+              label="Location"
+              disabled={getTabDisabledState(2)}
+            />
+          </span>
+        </Tooltip>
+        <Tooltip
+          title={
+            !isBasicDetailsValid() ? "Complete Basic Details first" :
+              !isKeywordsValid() ? "Complete Keywords first" :
+                !isLocationValid() ? "Complete Location first" : ""
+          }
+          placement="top"
+        >
+          <span>
+            <Tab
+              label="Amount"
+              disabled={getTabDisabledState(3)}
+            />
+          </span>
+        </Tooltip>
       </Tabs>
 
       <form>
@@ -77,7 +200,8 @@ export default function MultiTabForm() {
           <BasicDetail
             data={formData.basicDetails}
             onChange={handleChange('basicDetails')}
-            Keyword={Keyword}
+            besicFormData={handleBasicDetails}
+            getKeyKeyword={getKeyKeyword}
           />
         )}
         {tabIndex === 1 && (
@@ -85,6 +209,7 @@ export default function MultiTabForm() {
             data={formData.keywords}
             onChange={handleChange('keywords')}
             businessKeyword={businessKeyword}
+            handleKeyword={handleKeyword}
           />
         )}
         {tabIndex === 2 && (
@@ -106,13 +231,31 @@ export default function MultiTabForm() {
               Previous
             </Button>
           )}
-          <Button
-            variant="contained"
-            color="primary"
-            onClick={handleNextClick}
+          <Tooltip
+            title={
+              tabIndex === 0 && !isBasicDetailsValid() ? "Complete Basic Details" :
+                tabIndex === 1 && !isKeywordsValid() ? "Complete Keywords" :
+                  tabIndex === 2 && !isLocationValid() ? "Complete Location" :
+                    tabIndex === 3 && !isAmountValid() ? "Complete Amount" : ""
+            }
+            placement="top"
           >
-            {tabIndex === 3 ? 'Save & Finish' : 'Next'}
-          </Button>
+            <span>
+              <Button
+                variant="contained"
+                color="primary"
+                onClick={handleNextClick}
+                disabled={
+                  (tabIndex === 0 && !isBasicDetailsValid()) ||
+                  (tabIndex === 1 && !isKeywordsValid()) ||
+                  (tabIndex === 2 && !isLocationValid()) ||
+                  (tabIndex === 3 && !isAmountValid())
+                }
+              >
+                {tabIndex === 3 ? 'Submit' : 'Next'}
+              </Button>
+            </span>
+          </Tooltip>
         </Box>
       </form>
     </Card>

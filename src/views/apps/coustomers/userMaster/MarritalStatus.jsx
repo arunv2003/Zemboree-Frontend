@@ -47,7 +47,7 @@ const MaritalForm = () => {
 
   const getAllMaritalStatus = async () => {
     try {
-      const result = await maritalStatus.getMaritalStatus()
+      const result = await maritalStatus.getStatusMarital()
       setGetedData(result.data)
     } catch (error) {
       console.error('Error fetching marital status:', error)

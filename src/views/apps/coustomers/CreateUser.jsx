@@ -32,7 +32,7 @@ import RadioGroup from '@mui/material/RadioGroup'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Switch from '@mui/material/Switch'
 import EmailOtpService from '@/services/otp/EmailOtp'
-
+import { useRouter } from 'next/navigation'
 // Third-party Imports
 import { toast } from 'react-toastify'
 
@@ -72,7 +72,7 @@ const CreateUserForm = () => {
     referralCode: '',
     status: 'ACTIVE'
   })
-
+  const router = useRouter()
 
   const mobileVerified = (data) => {
     setFormData(prev => ({ ...prev, phoneVerified: data }))
@@ -179,7 +179,6 @@ const CreateUserForm = () => {
 
   const getmaritalStatus = async () => {
     const result = await MaritalStatus.getMaritalStatus()
-
     setMaritalStatus(result.data)
   }
 
@@ -241,14 +240,7 @@ const CreateUserForm = () => {
     }
 
   }
-  // const Slot = props => {
-  //   return (
-  //     <div className={classnames(styles.slot, { [styles.slotActive]: props.isActive })}>
-  //       {props.char !== null && <div>{props.char}</div>}
-  //       {props.hasFakeCaret && <FakeCaret />}
-  //     </div>
-  //   )
-  // }
+
 
   const handleResetImage = () => {
     setFormData(prev => ({ ...prev, imgSrc: '/images/avatars/1.png', imageFile: null }))
@@ -285,6 +277,7 @@ const CreateUserForm = () => {
       try {
         const result = await CreateUser.createUser(formData)
         toast.success(result.message)
+        router.push(`/apps/coustomers/alluser`)
       } catch (error) {
 
         const errorMessage =
@@ -481,7 +474,7 @@ const CreateUserForm = () => {
             <CustomTextField
               type='date'
               fullWidth
-              label='Date'
+              label='Date Of Birth'
               value={formData.dathOfBirth}
               onChange={e => setFormData({ ...formData, dathOfBirth: e.target.value })}
               InputLabelProps={{ shrink: true }}
@@ -588,8 +581,8 @@ const CreateUserForm = () => {
                   className="rounded object-cover"
                   src={formData.imgSrc}
                   alt="Profile"
-                  onLoad={() => setImageLoader(false)}
-                  onError={() => setImageLoader(false)}
+                  onLoad={() => setimageLoader(false)}
+                  onError={() => setimageLoader(false)}
                 />
               </div>
 

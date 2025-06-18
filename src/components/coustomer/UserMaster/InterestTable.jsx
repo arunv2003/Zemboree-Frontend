@@ -46,8 +46,10 @@ const ColumnVisibility = ({ getInterest = [], onSuccess }) => {
 
 
   useEffect(() => {
+  if (JSON.stringify(getInterest) !== JSON.stringify(data)) {
     setData(getInterest)
-  }, [getInterest])
+  }
+}, [getInterest])
 
   const productStatusObj = {
     // PENDING: { title: 'Pending', color: 'warning' },
