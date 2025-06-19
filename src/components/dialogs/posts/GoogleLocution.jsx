@@ -12,7 +12,7 @@ import {
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import { Grid } from '@mui/system';
 import CustomTextField from '@/@core/components/mui/TextField';
-const GoogleMapLocation = ({ setFormData, googleMapData, EditSelectedPost, formData, errors }) => {
+const GoogleMapLocation = ({ setFormData, googleMapData, formData, errors }) => {
     const mapRef = useRef(null)
     const markerRef = useRef(null)
     const autocompleteRef = useRef(null)
