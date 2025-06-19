@@ -89,7 +89,7 @@ const BookingDetails = () => {
                                     ['Received by Organization', booking.received],
                                     ['Paid Via', booking.paidVia],
                                     ['Quantity', booking.quantity],
-                                    ['Payment Status', <Chip label={booking.paymentStatus} color="success" size="small" />],
+                                    ['Payment Status', <Chip key={booking.id} label={booking.paymentStatus} color="success" size="small" />],
                                     ['Ticket Scan Status', booking.scanStatus]
                                 ].map(([label, value], index) => (
                                     <React.Fragment key={index}>

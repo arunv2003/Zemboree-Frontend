@@ -124,10 +124,10 @@ const EditPosts = ({ EditSelectedPost, onsuccess, getData }) => {
   }
 
   useEffect(() => {
-    if (query.length > 0) {
-      GetVendar();
-    }
-  }, [query]);
+  if (query?.length > 0) {
+    GetVendar();
+  }
+}, [query]);
 
   useEffect(() => {
     const delayDebounce = setTimeout(() => {
