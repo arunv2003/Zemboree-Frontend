@@ -55,6 +55,7 @@ export default function MultiTabForm() {
   const getKeyKeyword = (keywords) => {
     setBusinessKeyword(keywords)
   };
+  
 
   // Robust validation functions
   const isBasicDetailsValid = () => {
@@ -226,11 +227,11 @@ export default function MultiTabForm() {
         )}
 
         <Box className="mt-6 flex gap-2">
-          {tabIndex > 0 && (
+          {/* {tabIndex > 0 && (
             <Button variant="outlined" onClick={handlePreviousClick}>
               Previous
             </Button>
-          )}
+          )} */}
           <Tooltip
             title={
               tabIndex === 0 && !isBasicDetailsValid() ? "Complete Basic Details" :

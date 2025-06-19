@@ -28,7 +28,6 @@ import ColumnVisibility from '@/components/coustomer/UserMaster/GenderTable'
 import { useAuth } from '@/contexts/AuthContext'
 
 const GenderForm = () => {
-  const [loading, setLoading] = useState(false)
   const [openGenderModal, setOpenGenderModal] = useState(false)
   const [imageLoader, setImageLoader] = useState(false)
   console.log('imageLoader', imageLoader)
@@ -73,7 +72,6 @@ const GenderForm = () => {
   }
 
   const handleSave = async (data) => {
-    setLoading(true)
     try {
       let imageUrl = ''
       if (data.image) {
@@ -102,8 +100,6 @@ const GenderForm = () => {
         error.message ||
         'Something went wrong'
       toast.error(errorMessage)
-    } finally {
-      setLoading(false)
     }
   }
 

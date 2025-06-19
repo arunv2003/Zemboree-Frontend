@@ -37,7 +37,6 @@ import { toast } from 'react-toastify'
 import { useAuth } from '@/contexts/AuthContext'
 
 const InterestForm = () => {
-  const [loading, setLoading] = useState(false)
   const [openInterestModal, setOpenInterestModal] = useState(false)
   const [imageLoader, setimageLoader] = useState(false)
  
@@ -81,7 +80,6 @@ const InterestForm = () => {
 
 
   const onSubmit = async (data) => {
-    setLoading(true)
     try {
       let imageUrl = ''
       if (data.image) {
@@ -109,9 +107,7 @@ const InterestForm = () => {
         error.message ||
         'Something went wrong'
       toast.error(errorMessage)
-    } finally {
-      setLoading(false)
-    }
+    } 
   }
 
   return (

@@ -347,7 +347,7 @@ const CreateUserForm = () => {
               }
               label={
                 <div className="hidden md:block">
-                  {formData.emailVerified ? 'Verified' : 'Unverified'}
+                  {formData.emailVerified ? '✅Verified' : '❌Inverified'}
                 </div>
               }
             />
@@ -357,11 +357,15 @@ const CreateUserForm = () => {
           <Grid size={{ xs: 12, md: 3 }} className='flex  item-center justify-center gap-4'>
             <CustomTextField
               fullWidth
-              type='number'
+              type='text'
               placeholder='Enter Number'
               label='Mobile Number'
               value={formData.phone}
               onChange={e => {
+                let value = e.target.value.replace(/\D/g, ''); // Remove non-digit characters
+                if (value.length <= 10) {
+                  setFormData(prev => ({ ...prev, price: value }));
+                }
                 const val = e.target.value;
                 if (/^\d*$/.test(val) && val.length <= 10) {
                   setFormData({ ...formData, phone: val });
@@ -389,7 +393,7 @@ const CreateUserForm = () => {
               }
               label={
                 <div className="hidden md:block">
-                  {formData.phoneVerified === true ? 'Verified' : 'Unverified'}
+                  {formData.phoneVerified === true ? '✅Verified' : '❌Inverified'}
                 </div>
               }
             />
