@@ -176,7 +176,6 @@ function FunAndLearnTable({ handleClickOpen, quizType, GetCategoryFun }) {
 
 
         const response = await QuizCategoryRoute.putData(EditData._id, EditData)
-
         toast.success("Quiz Category Updated Successfully")
         GetCategoryFun();
         handleEditClose()

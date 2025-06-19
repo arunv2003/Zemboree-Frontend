@@ -20,17 +20,21 @@ const Show = () => {
     const { id } = useParams();
 
     // show data by id
-    const [formData, setFormData] = useState([]);
+    const [formData, setFormData] = useState([
+
+    ]);
+
+
 
     const ShowData = async () => {
         const response = await EventService.getbyid(id)
         if (response.success === true) {
-            const data = response.data;
+            const data = response?.data;
 
             // Convert string dates to Date objects
             if (data.dateType === 'single') {
-                data.startDateTime = new Date(data.startDateTime);
-                data.endDateTime = new Date(data.endDateTime);
+                data.startDateTime =  new Date(data.startDateTime);
+                data.endDateTime = new Date(data.endDateTime) ;
             } else {
                 // For multiple dates
                 data.startDateTime = data.startDateTime.map(date => new Date(date));
@@ -94,10 +98,10 @@ const Show = () => {
                             <Stack spacing={1}>
 
                                 {formData?.startDateTime?.map((item, index) => (
-                                    <Info label={`Start date ${index + 1}`} value={item?.toLocaleString()} key={index} />
+                                    <Info label={`Start date ${index + 1}`} value={item?.toLocaleString() || ''} key={index} />
                                 ))}
                                 {formData?.endDateTime?.map((item, index) => (
-                                    <Info label={`End date ${index + 1}`} value={item?.toLocaleString()} key={index} />
+                                    <Info label={`End date ${index + 1}`} value={item?.toLocaleString() || ''} key={index} />
                                 ))}
 
 
