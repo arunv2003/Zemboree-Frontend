@@ -207,6 +207,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword }) => {
                         <CustomTextField
                             fullWidth
                             label="Enter Parent ID or Mobile Number"
+                            placeholder="Search Business "
                             value={formData.vendorId}
                             onChange={(e) => {
                                 const value = e.target.value

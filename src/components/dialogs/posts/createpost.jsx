@@ -305,17 +305,28 @@ const CreatePost = ({ onsuccess, getData }) => {
               select
               fullWidth
               label="Created For"
-              className='text-start'
+              className="text-start"
               value={formData.chooseType}
               onChange={e => setFormData({ ...formData, chooseType: e.target.value })}
               error={!!errors.chooseType}
               helperText={errors.chooseType}
+              SelectProps={{
+                displayEmpty: true,
+                renderValue: (selected) => {
+                  if (!selected) {
+                    return <span>Select Sub Choose Type</span>;
+                  }
+                  // Optional: Capitalize or format
+                  return selected;
+                },
+              }}
             >
               <MenuItem value="" disabled>-- Created For --</MenuItem>
               <MenuItem value="Admin">Happening Bazaar</MenuItem>
               <MenuItem value="Business">Business</MenuItem>
               <MenuItem value="Mandir">Mandir</MenuItem>
             </CustomTextField>
+
           </Grid>
 
           {/* Status Selection */}

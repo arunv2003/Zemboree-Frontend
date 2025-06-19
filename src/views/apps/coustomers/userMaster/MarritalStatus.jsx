@@ -146,6 +146,15 @@ const MaritalForm = () => {
                       label='Status'
                       error={!!errors.status}
                       helperText={errors.status && 'This field is required.'}
+                      SelectProps={{
+                        displayEmpty: true,
+                        renderValue: (selected) => {
+                          if (!selected) {
+                            return <span>Select Status</span>;
+                          }
+                          return selected.charAt(0) + selected.slice(1).toLowerCase(); // Capitalize
+                        }
+                      }}
                     >
                       <MenuItem value='Active'>Active</MenuItem>
                       <MenuItem value='Inactive'>Inactive</MenuItem>

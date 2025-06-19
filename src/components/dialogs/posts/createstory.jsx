@@ -355,6 +355,16 @@ const CreateStory = ({ onsuccess, getData }) => {
               onChange={e => setFormData({ ...formData, chooseType: e.target.value })}
               error={!!errors.chooseType}
               helperText={errors.chooseType}
+              SelectProps={{
+                displayEmpty: true,
+                renderValue: (selected) => {
+                  if (!selected) {
+                    return <span>Select Sub Choose Type</span>;
+                  }
+                  // Optional: Capitalize or format
+                  return selected;
+                },
+              }}
             >
               <MenuItem value="" disabled>-- Created For --</MenuItem>
               <MenuItem value="Admin">Happening Bazaar</MenuItem>

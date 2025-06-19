@@ -68,8 +68,6 @@ const EditPolls = ({ EditSelectedPost, onsuccess, getData }) => {
             setOptions(EditSelectedPost.options?.map(opt => opt.option) || [])
             setQuery(EditSelectedPost.chooseTypeId?.vendorId)
             setVendorDetail(EditSelectedPost.chooseTypeId?._id)
-            setLat(EditSelectedPost.latCoordinate || '')
-            setLng(EditSelectedPost.lngCoordinate || '')
         }
     }, [EditSelectedPost])
 
@@ -84,15 +82,19 @@ const EditPolls = ({ EditSelectedPost, onsuccess, getData }) => {
     }
 
     useEffect(() => {
-        GetVendar()
+        if (query?.length > 0) {
+            GetVendar()
+        }
+
     }, [query])
 
     useEffect(() => {
         const delayDebounce = setTimeout(() => {
-            if (query.trim() === '') {
-                setResults([])
-                return
+            if (!query || query.trim() === '') {
+                setResults([]);
+                return;
             }
+
 
             const filtered = vendorData.filter(item => {
                 return (
@@ -358,7 +360,7 @@ const EditPolls = ({ EditSelectedPost, onsuccess, getData }) => {
 
                     {/* Vendor/Mandir Details Display */}
                     {vendorDetail && (formData.chooseType === "Business" || formData.chooseType === "Mandir") && (
-                        <Grid size={{xs:12,md:12}} className="mt-6">
+                        <Grid size={{ xs: 12, md: 12 }} className="mt-6">
                             <Paper elevation={0} variant="outlined" sx={{ p: 2 }}>
                                 <Grid size={{ xs: 12, md: 12 }}>
                                     <Typography variant="subtitle1" fontWeight={500}>
