@@ -22,7 +22,8 @@ import {
   DialogActions,
   TextField,
   Chip,
-  Pagination
+  Pagination,
+  Avatar
 } from '@mui/material'
 import tableStyles from '@core/styles/table.module.css'
 import { Square, CheckSquare, Eye, Pencil, Trash2 } from 'lucide-react'
@@ -64,13 +65,68 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
   }
 
 
+  // Search and sorting states for vouchers
+  const [voucherSearchTerm, setVoucherSearchTerm] = useState('')
+  const [voucherSortConfig, setVoucherSortConfig] = useState({
+    key: null,
+    direction: 'asc'
+  })
+
+  // Search and sorting states for billing
+  const [billSearchTerm, setBillSearchTerm] = useState('')
+  const [billSortConfig, setBillSortConfig] = useState({
+    key: null,
+    direction: 'asc'
+  })
+
   // pagination
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 5; // or whatever number of rows per page you want
+  const itemsPerPage = 5;
 
-  const paginatedData = [...getVoucherdata]
-    .reverse()
-    .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+  // Filter and sort voucher data
+  const getFilteredAndSortedVoucherData = () => {
+    let filteredData = [...getVoucherdata]
+
+    // Apply search filter
+    if (voucherSearchTerm) {
+      filteredData = filteredData.filter(item =>
+        item.vouchertype?.toLowerCase().includes(voucherSearchTerm.toLowerCase()) ||
+        item.status?.toLowerCase().includes(voucherSearchTerm.toLowerCase())
+      )
+    }
+
+    // Apply sorting
+    if (voucherSortConfig.key) {
+      filteredData.sort((a, b) => {
+        const aValue = a[voucherSortConfig.key]?.toString().toLowerCase() || ''
+        const bValue = b[voucherSortConfig.key]?.toString().toLowerCase() || ''
+
+        if (voucherSortConfig.direction === 'asc') {
+          return aValue.localeCompare(bValue)
+        } else {
+          return bValue.localeCompare(aValue)
+        }
+      })
+    } else {
+      // Default: reverse order (newest first)
+      filteredData.reverse()
+    }
+
+    return filteredData
+  }
+
+  const paginatedVoucherData = getFilteredAndSortedVoucherData()
+    .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
+
+  // Handle voucher sorting
+  const handleVoucherSort = (key) => {
+    let direction = 'asc'
+    if (voucherSortConfig.key === key && voucherSortConfig.direction === 'asc') {
+      direction = 'desc'
+    }
+    setVoucherSortConfig({ key, direction })
+    setCurrentPage(1) // Reset to first page when sorting
+  }
 
 
 
@@ -220,6 +276,48 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
     // console.log(Billdata);
   }
 
+  // Filter and sort bill data
+  const getFilteredAndSortedBillData = () => {
+    let filteredData = [...getbill]
+
+    // Apply search filter
+    if (billSearchTerm) {
+      filteredData = filteredData.filter(item =>
+        item.billingtype?.toLowerCase().includes(billSearchTerm.toLowerCase()) ||
+        item.status?.toLowerCase().includes(billSearchTerm.toLowerCase())
+      )
+    }
+
+    // Apply sorting
+    if (billSortConfig.key) {
+      filteredData.sort((a, b) => {
+        const aValue = a[billSortConfig.key]?.toString().toLowerCase() || ''
+        const bValue = b[billSortConfig.key]?.toString().toLowerCase() || ''
+
+        if (billSortConfig.direction === 'asc') {
+          return aValue.localeCompare(bValue)
+        } else {
+          return bValue.localeCompare(aValue)
+        }
+      })
+    } else {
+      // Default: reverse order (newest first)
+      filteredData.reverse()
+    }
+
+    return filteredData
+  }
+
+  // Handle bill sorting
+  const handleBillSort = (key) => {
+    let direction = 'asc'
+    if (billSortConfig.key === key && billSortConfig.direction === 'asc') {
+      direction = 'desc'
+    }
+    setBillSortConfig({ key, direction })
+  }
+
+
 
   // submitbill
   const SubmitBill = async () => {
@@ -271,39 +369,12 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
   // search voucher
   const [searchbill, setsearchbill] = useState();
 
-  // voucher search onchange
-  const billSearch = (e) => {
-    setsearchbill({ ...searchbill, [e.target.name]: e.target.value });
-    console.log(searchbill);
-    // GetSearchbill();
-  }
-
-  const GetSearchbill = async () => {
-    const value = searchbill?.billingvalue?.trim();
-
-    try {
-      let res;
-
-      if (value) {
-        // Fetch filtered data
-        res = await billRoute.getsearch(searchbill);
-      } else {
-
-        res = await billRoute.getbill();
-      }
-
-      setgetbill(res.data);
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
-
-  useEffect(() => {
-    GetSearchbill();
-  }, [searchbill]);
-
-
+  // // voucher search onchange
+  // const billSearch = (e) => {
+  //   setsearchbill({ ...searchbill, [e.target.name]: e.target.value });
+  //   console.log(searchbill);
+  //   // GetSearchbill();
+  // }
 
 
 
@@ -359,7 +430,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
   }
 
 
-  useEffect(() => getcategorydata, []);
+  useEffect(() => { getcategorydata() }, []);
 
   // form error
   const [formErrors2, setFormErrors2] = useState({})
@@ -431,7 +502,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
           </DialogCloseButton>
         </DialogTitle>
         <DialogContent>
-          {/* <Typography> */}
+
           <div className='flex flex-col m-2'>
             <div className='m-2'>
               <TextField
@@ -473,7 +544,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
           </div>
 
 
-          {/* </Typography> */}
+
         </DialogContent>
         <DialogActions>
           <Button onClick={(() => {
@@ -506,7 +577,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
           </DialogCloseButton>
         </DialogTitle>
         <DialogContent>
-          {/* <Typography> */}
+
 
 
           <div className='flex flex-col m-2'>
@@ -543,19 +614,19 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
               <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
             </CustomTextField>
           </div>
-          {/* </Typography> */}
+
         </DialogContent>
-        <DialogActions>
-          {hasPermission("utsav_master:add") && (<Button onClick={SubmitBill} variant='contained'>
-            Add Billing Type
-          </Button>)}
 
-          <Button onClick={handleBillClose} variant='tonal' color='secondary'>
-            Close
-          </Button>
+        {hasPermission("utsav_master:add") && (<Button onClick={() => SubmitBill()} variant='contained'>
+          Add Billing Type
+        </Button>)}
+
+        <Button onClick={handleBillClose} variant='tonal' color='secondary'>
+          Close
+        </Button>
 
 
-        </DialogActions>
+
       </Dialog>
 
       {/* categoryModal */}
@@ -576,7 +647,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
           </DialogCloseButton>
         </DialogTitle>
         <DialogContent>
-          {/* <Typography> */}
+
           <div className='flex flex-col m-2'>
             <div className='m-2'>
               <TextField
@@ -613,7 +684,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
               {/* ✅ Show selected file name */}
               {image.webthumbnail && (
                 <Typography variant='body2' className='mt-2 text-green-700'>
-                  Selected: {image.webthumbnail.name}
+                  Selected: <Avatar src={image?.webthumbnail} />
                 </Typography>
               )}
             </div>
@@ -638,7 +709,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
               {/* ✅ Show selected file name */}
               {image.mobthumbnail && (
                 <Typography variant='body2' className='mt-2 text-green-700'>
-                  Selected: {image.mobthumbnail.name}
+                  Selected: <Avatar src={image?.mobthumbnail} />
                 </Typography>
               )}
             </div>
@@ -666,7 +737,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
               <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
             </CustomTextField>
           </div>
-          {/* </Typography> */}
+
         </DialogContent>
         <DialogActions>
 
@@ -675,7 +746,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
             <Button onClick={addcategory} variant='contained'>
               Add Category
             </Button> :
-            <Button onClick={''} variant='contained' disabled>
+            <Button onClick={undefined} variant='contained' disabled>
               Add Category
             </Button>
 
@@ -701,14 +772,18 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
             {/* search */}
             <div className='flex justify-between mb-4 mx-4 '>
               <div className='flex gap-4'>
-                <Grid size={{ xs: 12, md: 2 }}>
+                <Grid size={{ xs: 12, md: 4 }}>
                   <CustomTextField
-                    id='form-props-search'
-                    // onClick={voucherSearch}
-                    onChange={voucherSearch}
-                    name='vouchervalue'
-                    label='Search field'
+                    id='voucher-search'
+                    value={voucherSearchTerm}
+                    onChange={(e) => {
+                      setVoucherSearchTerm(e.target.value)
+                      setCurrentPage(1) // Reset to first page when searching
+                    }}
+                    label='Search Coupon Type or Status'
                     type='search'
+                    fullWidth
+                    placeholder='Type to search...'
                   />
                 </Grid>
               </div>
@@ -729,58 +804,82 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
               </div>
             </div>
 
-
-
-
             <TableContainer className='p-4'>
               <Table className={tableStyles.table}>
                 <TableHead>
                   <TableRow>
-
-                    <TableCell className='p-2'>Coupon Type</TableCell>
-                    <TableCell className='p-2'>Status</TableCell>
+                    <TableCell className='p-2'>
+                      <TableSortLabel
+                        active={voucherSortConfig.key === 'vouchertype'}
+                        direction={voucherSortConfig.key === 'vouchertype' ? voucherSortConfig.direction : 'asc'}
+                        onClick={() => handleVoucherSort('vouchertype')}
+                      >
+                        Coupon Type
+                      </TableSortLabel>
+                    </TableCell>
+                    <TableCell className='p-2'>
+                      <TableSortLabel
+                        active={voucherSortConfig.key === 'status'}
+                        direction={voucherSortConfig.key === 'status' ? voucherSortConfig.direction : 'asc'}
+                        onClick={() => handleVoucherSort('status')}
+                      >
+                        Status
+                      </TableSortLabel>
+                    </TableCell>
                     <TableCell className='p-2'>Action</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {paginatedData.map((item, index) => (
-                    <TableRow key={index} className='border-b'>
-
-
-                      <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                        <div className='font-medium'>{item.vouchertype}</div>
+                  {paginatedVoucherData.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={3} className='text-center p-4'>
+                        <Typography variant='body2' color='textSecondary'>
+                          {voucherSearchTerm ? 'No results found for your search.' : 'No data available.'}
+                        </Typography>
                       </TableCell>
-
-                      <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                        <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
-
-                      </TableCell>
-
-
-
-                      <TableCell className='px-4 py-2 flex items-center gap-3'>
-                        <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(() => { editid(item._id), handleVoucherOpen() })} />
-                        <Trash2 className='text-red-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(() => { deleteid(item._id) })} />
-                      </TableCell>
-
                     </TableRow>
-                  ))}
+                  ) : (
+                    paginatedVoucherData.map((item, index) => (
+                      <TableRow key={index} className='border-b'>
+                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
+                          <div className='font-medium'>{item.vouchertype}</div>
+                        </TableCell>
+
+                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
+                          <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
+                        </TableCell>
+
+                        <TableCell className='px-4 py-2 flex items-center gap-3'>
+                          {hasPermission("utsav_master:edit") &&
+                          <Pencil
+                            className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition'
+                            onClick={() => { editid(item._id); handleVoucherOpen() }}
+                          />
+                          }
+                          {hasPermission("utsav_master:delete") &&
+                          <Trash2
+                            className='text-red-500 size-5 cursor-pointer hover:scale-110 transition'
+                            onClick={() => { deleteid(item._id) }}
+                          />
+                          }
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
                 </TableBody>
-
-
-
               </Table>
             </TableContainer>
 
-            <div className='flex justify-end m-4'>
+            <div className='flex justify-between items-center m-4'>
+              <Typography variant='body2' color='textSecondary'>
+                Showing {paginatedVoucherData.length} of {getFilteredAndSortedVoucherData().length} results
+              </Typography>
               <PaginationRounded
-                count={Math.ceil(getVoucherdata.length / itemsPerPage)}
+                count={Math.ceil(getFilteredAndSortedVoucherData().length / itemsPerPage)}
                 page={currentPage}
                 onChange={(event, value) => setCurrentPage(value)}
               />
-
             </div>
-
           </TabPanel>
 
 
@@ -788,17 +887,21 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
           {/* billing tab */}
           <TabPanel value='2'>
             <div className='flex justify-between mb-4 mx-4 '>
+
               <div className='flex gap-4'>
-                <Grid size={{ xs: 12, md: 2 }}>
+                <Grid size={{ xs: 12, md: 4 }}>
                   <CustomTextField
-                    id='form-props-search'
-                    onChange={billSearch}
-                    name='billingvalue'
-                    label='Search field'
+                    id='bill-search'
+                    value={billSearchTerm}
+                    onChange={(e) => setBillSearchTerm(e.target.value)}
+                    label='Search Billing Type or Status'
                     type='search'
+                    fullWidth
+                    placeholder='Type to search...'
                   />
                 </Grid>
               </div>
+
 
               <div className='flex justify-end m-4 '>
                 <div className='mx-2'>
@@ -818,7 +921,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
 
 
 
-            <Tab2 getbill={getbill} statusStyles={statusStyles} fetchbill={fetchbill} />
+            <Tab2 getbill={getbill} statusStyles={statusStyles} billSortConfig={billSortConfig} handleBillSort={handleBillSort} billSearchTerm={billSearchTerm} getFilteredAndSortedBillData={getFilteredAndSortedBillData} fetchbill={fetchbill} />
 
           </TabPanel>
 

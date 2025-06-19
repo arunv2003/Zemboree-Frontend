@@ -220,7 +220,7 @@ const AddcouponModal = () => {
       if (response.success) {
         toast.success('Coupon Added Successfully')
         // Use window.location or Next.js router for navigation
-        window.location.href = '/apps/utsav/managecoupon'
+        window.location.href = '/en/apps/utsav/managecoupon'
       } else {
         toast.error(response.message || 'Failed to add coupon')
       }

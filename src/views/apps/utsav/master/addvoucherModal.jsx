@@ -41,54 +41,54 @@ const AddvoucherModal = ({ open, SubmitVoucher, handleClose, OnchangeVoucher, vo
           </DialogCloseButton>
         </DialogTitle>
         <DialogContent>
-          <Typography>
 
 
 
-            <div className='flex flex-col m-2'>
-              <div className='m-2'>
 
-                <CustomTextField
+          <div className='flex flex-col m-2'>
+            <div className='m-2'>
 
-                  name='vouchertype'
-                  label='Coupon Type'
-                  value={voucher.vouchertype || ''}
-                  onChange={OnchangeVoucher}
-                  fullWidth
-                  multiline
-                  rows={1} // Increase this for more height
-                  variant='outlined'
-                  error={!!formErrors.vouchertype}
-                  helperText={formErrors.vouchertype}
-
-                />
-              </div>
-            </div>
-
-            <div className='m-4'>
               <CustomTextField
-                className='my-2'
-                select
+
+                name='vouchertype'
+                label='Coupon Type'
+                value={voucher.vouchertype || ''}
+                onChange={OnchangeVoucher}
                 fullWidth
-                value={voucher.status || ''}
-                name='status'
-                label='Status'
-                id='controlled-select'
-                error={!!formErrors.status}
-                helperText={formErrors.status}
-                slotProps={{
-                  select: {
-                    onChange: OnchangeVoucher
-                  }
-                }}
-              >
-                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
-              </CustomTextField>
+                multiline
+                rows={1} // Increase this for more height
+                variant='outlined'
+                error={!!formErrors.vouchertype}
+                helperText={formErrors.vouchertype}
+
+              />
             </div>
+          </div>
+
+          <div className='m-4'>
+            <CustomTextField
+              className='my-2'
+              select
+              fullWidth
+              value={voucher.status || ''}
+              name='status'
+              label='Status'
+              id='controlled-select'
+              error={!!formErrors.status}
+              helperText={formErrors.status}
+              slotProps={{
+                select: {
+                  onChange: OnchangeVoucher
+                }
+              }}
+            >
+              <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+              <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+            </CustomTextField>
+          </div>
 
 
-          </Typography>
+
         </DialogContent>
         <DialogActions>
           {hasPermission("utsav_master:add") &&

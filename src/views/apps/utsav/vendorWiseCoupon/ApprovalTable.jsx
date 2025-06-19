@@ -45,7 +45,7 @@ function ApprovalTable() {
 
     // fetch coupon
 
-    const getcoupon = async () => {
+    const getcoupondata = async () => {
 
         const response = await CouponRoute.getCoupon();
         // console.log(response.data);
@@ -54,10 +54,14 @@ function ApprovalTable() {
     }
 
     useEffect(() => {
-        getcoupon()
+        getcoupondata()
     }, []);
 
 
+    const ActiveCoupon = coupondata.filter(coupon => coupon.status === 'ACTIVE');
+    const PendingCoupon = coupondata.filter(coupon => coupon.status === 'PENDING');
+    const ExpiredCoupon = coupondata.filter(coupon => coupon.status === 'EXPIRED');
+    const RejectedCoupon = coupondata.filter(coupon => coupon.status === 'REJECTED');
 
 
     return (
@@ -74,30 +78,29 @@ function ApprovalTable() {
                     <Tab value='5' component='a' label='Rejected' href='/spam' onClick={e => e.preventDefault()} />
                 </TabList>
                 <TabPanel value='1'>
-                    <Typography>
 
-                        <AllTableAprovaldata statusStyles={statusStyles} coupondata={coupondata} setcoupondata={setcoupondata} getcoupon={getcoupon} />
-                    </Typography>
+
+                    <AllTableAprovaldata statusStyles={statusStyles} coupondata={coupondata} setcoupondata={setcoupondata} getcoupon={getcoupon} />
+
                 </TabPanel>
                 <TabPanel value='2'>
-                    <Typography>
-                        <AllActive statusStyles={statusStyles} />
-                    </Typography>
+
+                    <AllActive statusStyles={statusStyles} coupondata={ActiveCoupon} />
+
                 </TabPanel>
                 <TabPanel value='3'>
-                    <Typography>
-                        <PendingTable statusStyles={statusStyles} />
-                    </Typography>
+
+                    <PendingTable statusStyles={statusStyles} coupondata={PendingCoupon} />
+
                 </TabPanel>
                 <TabPanel value='4'>
-                    <Typography>
-                        <ExpiredTable statusStyles={statusStyles} />
-                    </Typography>
+                    <ExpiredTable statusStyles={statusStyles} coupondata={ExpiredCoupon} />
+
                 </TabPanel>
                 <TabPanel value='5'>
-                    <Typography>
-                        <RejectedTable statusStyles={statusStyles} />
-                    </Typography>
+
+                    <RejectedTable statusStyles={statusStyles} coupondata={RejectedCoupon} />
+
                 </TabPanel>
             </TabContext>
 
