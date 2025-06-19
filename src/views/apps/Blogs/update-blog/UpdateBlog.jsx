@@ -102,8 +102,8 @@ const UpdateBlog = () => {
 
   const [productKeywords, setProductKeywords] = useState([])
   const [seoKeywords, setSeoKeywords] = useState([])
-  const [files, setFiles] = useState('') // This will store either string (existing image) or File object (new image)
-  const [originalImage, setOriginalImage] = useState('') // Store original image path
+  const [files, setFiles] = useState('')
+  const [originalImage, setOriginalImage] = useState('')
   const [blogTagList, setBlogTagList] = useState([])
   const [blogCategoryList, setBlogCategoryList] = useState([])
 
@@ -165,7 +165,6 @@ const UpdateBlog = () => {
         setValue('Tags', blog.tags?.map(tag => tag) || [])
         setValue('status', blog.status || '')
 
-        // Store both original and current image
         setOriginalImage(blog.image)
         setFiles(blog.image)
 
@@ -195,14 +194,12 @@ const UpdateBlog = () => {
       formData.append('seoKeywords', JSON.stringify(seoKeywords))
       formData.append('status', data.status)
 
-      // Check if a new image file was uploaded
-      // If files is a File object (not a string), it means a new image was selected
       if (files && typeof files === 'object' && files.name) {
         formData.append('image', files)
       } else if (Array.isArray(files) && files.length > 0 && typeof files[0] === 'object') {
         formData.append('image', files[0])
       }
-      // If files is still a string, it means no new image was uploaded, so we don't append anything
+
 
       const res = await blogService.updateBlog(id, formData)
       toast.success(res?.data?.message || 'Blog updated successfully!')
@@ -224,14 +221,13 @@ const UpdateBlog = () => {
   // Function to get image source for display
   const getImageSrc = () => {
     if (typeof files === 'string') {
-      // Original image from server
-      return `http://localhost:8000/${files}`
-    } else if (files && typeof files === 'object') {
-      // New uploaded file - create preview URL
-      return URL.createObjectURL(files)
+      return `http://localhost:8000/${files}`;
+    } else if (files instanceof File) {
+      return URL.createObjectURL(files);
     }
-    return null
-  }
+    return null;
+  };
+
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className='flex gap-4'>
@@ -325,17 +321,9 @@ const UpdateBlog = () => {
 
             {/* Image Upload */}
             <Grid item xs={12}>
-              <Typography className='mb-1'>
-                Image Upload
-              </Typography>
+              <Typography className='mb-1'>Image Upload</Typography>
               <Card className='p-0 border shadow-none'>
-                {getImageSrc() && (
-                  <img
-                    className='mt-4 ml-44 rounded-md h-40'
-                    src={getImageSrc()}
-                    alt='Blog Image'
-                  />
-                )}
+                {getImageSrc() && <img className='mt-4 ml-44 rounded-md h-40' src={originalImage} alt='Blog Image' />}
                 <ImageFile onFileChange={setFiles} />
               </Card>
             </Grid>
@@ -394,7 +382,12 @@ const UpdateBlog = () => {
                   }
                 }}
                 renderInput={params => (
-                  <CustomTextField {...params} fullWidth label='Product Keywords (Press Enter To Add More Key Words)' placeholder='Add  Keywords' />
+                  <CustomTextField
+                    {...params}
+                    fullWidth
+                    label='Product Keywords (Press Enter To Add More Key Words)'
+                    placeholder='Add  Keywords'
+                  />
                 )}
               />
             </Grid>
@@ -469,7 +462,12 @@ const UpdateBlog = () => {
                   }
                 }}
                 renderInput={params => (
-                  <CustomTextField {...params} fullWidth label='SEO Keywords (Press Enter To Add More Key Words)' placeholder='Add Keywords' />
+                  <CustomTextField
+                    {...params}
+                    fullWidth
+                    label='SEO Keywords (Press Enter To Add More Key Words)'
+                    placeholder='Add Keywords'
+                  />
                 )}
               />
             </Grid>

@@ -39,7 +39,7 @@ const AddNewPackageForm = () => {
 
         try {
             const res = await createPackage.createPackage(formData);
-            console.log('API responded with!', res)
+
 
             setFiles([]);
 

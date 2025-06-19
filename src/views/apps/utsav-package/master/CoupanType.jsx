@@ -38,7 +38,6 @@ const CouponType = () => {
         })
 
         try {
-            console.log('Form Submitted:', data)
             reset()
             setFiles([])
         } catch (error) {
@@ -50,7 +49,7 @@ const CouponType = () => {
         <Container maxWidth='sm' sx={{ mt: 4, mb: 4 }}>
             <Card sx={{ p: 3 }}>
                 <Typography variant='h6' fontWeight={600} sx={{ mb: 6 }}>
-                    Add New Coupon
+                    Add New Voucher
                 </Typography>
 
                 <form onSubmit={handleSubmit(onSubmit)}>
@@ -59,7 +58,7 @@ const CouponType = () => {
                             <CustomTextField
                                 fullWidth
                                 select
-                                label='Choose Coupon Type'
+                                label='Choose Voucher Type'
                                 {...register('couponType')}
                                 sx={{ height: '100%' }}
                             >
@@ -82,7 +81,7 @@ const CouponType = () => {
                                     minWidth: '100%',
                                 }}
                             >
-                                Add Coupon
+                                Add Voucher
                             </Button>
                         </Grid>
                     </Grid>

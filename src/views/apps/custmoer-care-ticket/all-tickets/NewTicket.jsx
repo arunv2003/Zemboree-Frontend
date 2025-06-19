@@ -114,7 +114,7 @@ const NewTicket = () => {
     cc: '',
     assignTo: '',
     priority: 'High',
-    status: 'Open',
+    status: 'Pending',
     customRequesterType: '',
     selectedUser: ''
   })
@@ -459,16 +459,6 @@ const NewTicket = () => {
         <CardHeader title='New Ticket' />
         <div className='flex flex-col md:flex-row gap-6 p-6'>
           <div className='w-full md:w-2/3 space-y-3'>
-            {/* Ticket Code */}
-            <TextField
-              label='Ticket code*'
-              fullWidth
-              value={formData.ticketCode}
-              onChange={handleInputChange('ticketCode')}
-              error={hasSubmitted && !!errors.ticketCode}
-              helperText={hasSubmitted ? errors.ticketCode : ''}
-              InputProps={{ readOnly: true }}
-            />
 
             {/* Subject */}
             <TextField
@@ -631,10 +621,10 @@ const NewTicket = () => {
                   }
                 }}
                 renderInput={params => (
+                  // 
                   <TextField
                     {...params}
-                    label={`Search ${formData.requesterType || 'User'}`}
-                    placeholder=' Search by name or mobile or Id'
+                    label={` Search by name or mobile or Id ${formData.requesterType}`}
                     helperText={
                       !formData.requesterType
 
@@ -656,6 +646,7 @@ const NewTicket = () => {
                           </div>
                         </div>
                       )}
+                      {/*  */}
                       {formData.requesterType === 'Customer' && (
                         <div>
                           <div>
@@ -896,12 +887,16 @@ const NewTicket = () => {
                   INFO
                 </Typography>
                 <Typography variant='body2' color='text.secondary' mb={3}>
-                  <strong>Name :</strong>
-                  {selected?.name || 'N/A'}
+                  <strong>Name :</strong> {selected?.name || 'N/A'}
                 </Typography>
-                <Typography variant='body2' color='text.secondary' mb={2}>
-                  <strong>Business name :</strong> {selected?.businessName || 'N/A'}
-                </Typography>
+
+                {/* Show business name only if Vendor is selected */}
+                {formData.requesterType === 'Vendor' && (
+                  <Typography variant='body2' color='text.secondary' mb={2}>
+                    <strong>Business name :</strong> {selected?.businessName || 'N/A'}
+                  </Typography>
+                )}
+
                 <Typography variant='body2' color='text.secondary' mb={2}>
                   <strong>City :</strong> {selected?.city?.name || 'N/A'}
                 </Typography>
@@ -914,6 +909,7 @@ const NewTicket = () => {
               </CardContent>
             </Card>
           </Box>
+
         </div>
       </Card>
     </form>

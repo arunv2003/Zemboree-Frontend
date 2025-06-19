@@ -134,9 +134,9 @@ const UttsavPackage = () => {
                 cell: info => info.getValue(),
                 header: 'IMAGE'
             }),
-            columnHelper.accessor('COUPAN', {
+            columnHelper.accessor('COUPAN TO VOUCHER', {
                 cell: info => info.getValue(),
-                header: 'COUPAN'
+                header: 'COUPAN TO VOUCHER'
             }),
             columnHelper.accessor('PRICE', {
                 header: 'PRICE',
@@ -247,7 +247,7 @@ const UttsavPackage = () => {
                                     minWidth: { sm: '120px' }
                                 }}
                             >
-                                Add New
+                                Add Package
                             </Button>
                         )}
                     </Box>

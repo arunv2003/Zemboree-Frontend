@@ -94,7 +94,6 @@ const BlogList = () => {
   // Fetching blog list and sorting by createdAt
   const blogList = async () => {
     const res = await blogService.getBlog()
-    console.log(res.data)
     const sortedData = res.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
     setData(sortedData)
   }

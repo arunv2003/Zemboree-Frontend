@@ -162,7 +162,6 @@ const AddBlog = () => {
 
 
       if (files.length) {
-        // console.log(files[0]?.url, 'ffffffffffffffffffffff')
         formData.append('image', files[0]?.url)
       }
 

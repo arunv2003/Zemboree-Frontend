@@ -8,7 +8,6 @@ import { useForm, Controller } from 'react-hook-form'
 import CustomTextField from '@/@core/components/mui/TextField'
 import createUtsavService from '@/services/utsav-packages/createUtsavService'
 
-
 import { useRouter } from 'next/navigation'
 import { toast } from 'react-toastify'
 
@@ -21,6 +20,16 @@ const CreateOrder = () => {
     const [discountCode, setDiscountCode] = useState('')
     const [isDiscountApplied, setIsDiscountApplied] = useState(false)
 
+    // Function to calculate expire date (current date + 15 days)
+    const calculateExpireDate = (currentDate) => {
+        const date = new Date(currentDate)
+        date.setDate(date.getDate() + 15)
+        return date.toISOString().split('T')[0]
+    }
+
+    const currentDate = new Date().toISOString().split('T')[0]
+    const defaultExpireDate = calculateExpireDate(currentDate)
+
     const {
         control,
         handleSubmit,
@@ -32,8 +41,8 @@ const CreateOrder = () => {
         defaultValues: {
             selectedUser: '',
             selectedPackage: '',
-            currentDate: new Date().toISOString().split('T')[0],
-            expireDate: '',
+            currentDate: currentDate,
+            expireDate: defaultExpireDate,
             totalAmount: 700,
             discountCode: '',
             payableAmount: 700,
@@ -43,6 +52,15 @@ const CreateOrder = () => {
     })
 
     const selectedPackage = watch('selectedPackage')
+    const watchedCurrentDate = watch('currentDate')
+
+    // Update expire date when current date changes
+    useEffect(() => {
+        if (watchedCurrentDate) {
+            const newExpireDate = calculateExpireDate(watchedCurrentDate)
+            setValue('expireDate', newExpireDate)
+        }
+    }, [watchedCurrentDate, setValue])
 
     // Update total amount and payable amount when package changes
     useEffect(() => {
@@ -108,6 +126,7 @@ const CreateOrder = () => {
             reset()
             setDiscountCode('')
             setTotalAmount(700)
+
             setPayableAmount(700)
             setIsDiscountApplied(false)
 
@@ -115,6 +134,28 @@ const CreateOrder = () => {
         } catch (error) {
             toast.error(error?.message || 'Failed to create order')
         }
+    }
+
+    const handleReset = () => {
+        const newCurrentDate = new Date().toISOString().split('T')[0]
+        const newExpireDate = calculateExpireDate(newCurrentDate)
+
+        reset({
+            selectedUser: '',
+            selectedPackage: '',
+            currentDate: newCurrentDate,
+            expireDate: newExpireDate,
+            totalAmount: 700,
+            discountCode: '',
+            payableAmount: 700,
+            paymentStatus: 'Pending',
+            orderCreatedBy: ''
+        })
+
+        setDiscountCode('')
+        setTotalAmount(700)
+        setPayableAmount(700)
+        setIsDiscountApplied(false)
     }
 
     return (
@@ -133,7 +174,7 @@ const CreateOrder = () => {
                                     <TextField
                                         {...field}
                                         fullWidth
-                                        label='Choose User'
+                                        label='Search User by mobile, id or email'
                                         error={!!errors.selectedUser}
                                         helperText={errors.selectedUser?.message}
                                     />
@@ -181,7 +222,6 @@ const CreateOrder = () => {
                                         label='Current Date'
                                         type='date'
                                         InputLabelProps={{ shrink: true }}
-                                        disabled
                                     />
                                 )}
                             />
@@ -195,11 +235,12 @@ const CreateOrder = () => {
                                     <CustomTextField
                                         {...field}
                                         fullWidth
-                                        label='Expire Date'
+                                        label='Expire Date (Auto: +15 days)'
                                         type='date'
                                         InputLabelProps={{ shrink: true }}
                                         error={!!errors.expireDate}
-                                        helperText={errors.expireDate?.message}
+                                        helperText={errors.expireDate?.message || 'Automatically calculated as Current Date + 15 days'}
+                                        disabled
                                     />
                                 )}
                             />
@@ -317,13 +358,7 @@ const CreateOrder = () => {
                                 <Button
                                     variant='outlined'
                                     size='large'
-                                    onClick={() => {
-                                        reset()
-                                        setDiscountCode('')
-                                        setTotalAmount(700)
-                                        setPayableAmount(700)
-                                        setIsDiscountApplied(false)
-                                    }}
+                                    onClick={handleReset}
                                 >
                                     Cancel
                                 </Button>

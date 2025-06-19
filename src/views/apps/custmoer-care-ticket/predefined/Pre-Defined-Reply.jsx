@@ -9,7 +9,10 @@ import {
     InputAdornment,
     Stack,
     Box,
-    Chip
+    Chip,
+    Dialog,
+    DialogTitle,
+    DialogContent
 } from '@mui/material'
 import { Search } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -33,6 +36,8 @@ import classnames from 'classnames'
 import ChevronRight from '@menu/svg/ChevronRight'
 import TablePagination from '@mui/material/TablePagination'
 import TablePaginationComponent from '@components/TablePaginationComponent'
+import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
+import EditPreDefine from '@/components/dialogs/preDefineDialogs/EditPreDefine'
 
 const columnHelper = createColumnHelper()
 
@@ -47,6 +52,7 @@ const PredefinedReplyPage = () => {
     const { hasPermission } = useAuth()
     const [globalFilter, setGlobalFilter] = useState('')
     const [data, setData] = useState([])
+    const [openPreDefine, setOpenPreDefine] = useState(false)
 
     const fetchReplies = async () => {
         try {
@@ -74,8 +80,8 @@ const PredefinedReplyPage = () => {
     }
 
     const handleEdit = reply => {
-        // Assuming you're using modal or navigation
-        console.log('Edit:', reply)
+        setData(reply)
+        setOpenPreDefine(true)
     }
 
     const handleAdd = () => {
@@ -92,7 +98,7 @@ const PredefinedReplyPage = () => {
                 id: 'actions',
                 header: 'ACTIONS',
                 cell: ({ row }) => (
-                    <div className='flex justify-end gap-2'>
+                    <div className='flex justify-right gap-2'>
                         {hasPermission('support_system_predefined_reply:edit') && (
                             <Button size='small' onClick={() => handleEdit(row.original)}>
                                 <i className='tabler-edit' />
@@ -123,7 +129,7 @@ const PredefinedReplyPage = () => {
     })
 
     return (
-        <Card className='shadow-none'>
+        <div>
             <Box
                 sx={{
                     borderBottom: '1px solid #e0e0e0',
@@ -231,7 +237,37 @@ const PredefinedReplyPage = () => {
                     table.setPageIndex(page)
                 }}
             />
-        </Card>
+
+            {/* modal */}
+            <Dialog
+                open={openPreDefine}
+                maxWidth='sm'
+                scroll='body'
+                sx={{
+                    '& .MuiDialog-paper': {
+                        overflow: 'visible',
+                        boxShadow: 'none' // <-- removes box shadow
+                    }
+                }}
+            >
+                <DialogCloseButton onClick={() => setOpenPreDefine(false)} disableRipple>
+                    <i className='tabler-x' />
+                </DialogCloseButton>
+
+                <DialogTitle variant='h4' sx={{ paddingBottom: 0 }} className='ml-2'>
+                    Edit Predefined Reply
+                </DialogTitle>
+
+                <DialogContent>
+                    <EditPreDefine
+                        data={data}
+                        setOpenPreDefine={setOpenPreDefine}
+                        fetchReplies={fetchReplies}
+                    />
+                </DialogContent>
+            </Dialog>
+
+        </div>
     )
 }
 
