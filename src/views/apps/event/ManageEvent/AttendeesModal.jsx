@@ -147,7 +147,7 @@ const AttendeesModal = ({ open, handleClose, Eventid }) => {
                                         whiteSpace: 'nowrap'
                                     }}
                                 >
-                                    Check In Attendees For This Event Date
+                                    Check In Attendees
                                 </Button>
                             </Card>
                         ))}
