@@ -48,14 +48,17 @@ export const MODULES = [
     ]
   },
 
-  // spritual mmodule
+  // spiritual module
   {
-    name: 'hinduism', submodules: [
-      { name: "manage_temple", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "manage_content", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "festival", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "live_darshan", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "setting", permissions: ['view', 'add', 'edit', 'delete'] }
+    name: 'spiritual', submodules: [
+      { name: "hinduism_manage_temple", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "hinduism_manage_content", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "hinduism_festival", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "hinduism_live_darshan", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "hinduism_setting", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "islam_prayer_times", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "islam_reciter_list", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "islam_quran_chapters", permissions: ['view', 'add', 'edit', 'delete'] },
     ]
   },
 
@@ -83,15 +86,7 @@ export const MODULES = [
       { name: "polls_report", permissions: ['view', 'add', 'edit', 'delete'] },
     ]
   },
-  {
-    name: 'hinduism', submodules: [
-      { name: "manage_temple", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "manage_content", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "hinduism_festival", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "hinduism_live_darshan", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "hinduism_setting", permissions: ['view', 'add', 'edit', 'delete'] }
-    ]
-  },
+
   //Support System
   {
     name: 'support_system',

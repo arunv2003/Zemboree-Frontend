@@ -192,7 +192,7 @@ const QuranVerses = () => {
                 cell: ({ row }) => (
                     <button
                         onClick={() => {
-                            setSelectedAudio(row.original.audio)
+                            setSelectedAudio(row.original.audio_url)
                             setOpenMusicPlayer(true)
                         }}
                         className='tabler-microphone'
