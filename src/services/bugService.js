@@ -26,6 +26,7 @@ const BugService = {
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)
+            toast.error(error.response?.data?.message || 'Error adding bug')
             throw error
         }
     },
@@ -36,6 +37,7 @@ const BugService = {
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)
+            toast.error(error.response?.data?.message || 'Error updating bug')
             throw error
         }
     },
@@ -46,6 +48,7 @@ const BugService = {
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)
+            toast.error(error.response?.data?.message || 'Error deleting bug')
             throw error
         }
     },
@@ -55,6 +58,17 @@ const BugService = {
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)
+            toast.error(error.response?.data?.message || 'Error fetching bug categories')
+            throw error
+        }
+    },
+    getAllMasterBugCategories: async () => {
+        try {
+            const response = await axios.get(`${BASE_URL}/master/categories`)
+            return response.data
+        } catch (error) {
+            console.error('Error fetching data:', error)
+            toast.error(error.response?.data?.message || 'Error fetching master bug categories')
             throw error
         }
     },
@@ -65,6 +79,7 @@ const BugService = {
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)
+            toast.error(error.response?.data?.message || 'Error creating bug category')
             throw error
         }
     },
@@ -75,6 +90,7 @@ const BugService = {
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)
+            toast.error(error.response?.data?.message || 'Error updating bug category')
             throw error
         }
     },
@@ -85,6 +101,7 @@ const BugService = {
             return response.data
         } catch (error) {
             console.error('Error fetching data:', error)
+            toast.error(error.response?.data?.message || 'Error deleting bug category')
             throw error
         }
     }

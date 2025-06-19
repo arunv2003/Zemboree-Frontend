@@ -16,15 +16,24 @@ import CloseIcon from '@mui/icons-material/Close';
 import Keywords from "@/services/keywords/createKeywordService"
 import { Grid } from '@mui/system';
 
-const KeywordManager = ({ businessKeyword }) => {
- const [localBusinessKeyword, setLocalBusinessKeyword] = useState([]);
-const [allKeyword, setAllKeywordRaw] = useState([]);
-const [localAllKeyword, setLocalAllKeyword] = useState([]);
+const KeywordManager = ({ businessKeyword, handleKeyword, keywords }) => {
+  const [localBusinessKeyword, setLocalBusinessKeyword] = useState([]);
+  const [allKeyword, setAllKeywordRaw] = useState([]);
+  const [localAllKeyword, setLocalAllKeyword] = useState([]);
   const [selectedKeywords, setSelectedKeywords] = useState([]);
   const [addedKeywords, setAddedKeywords] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [keyword, setKyeword] = useState()
+
+  useEffect(() => {
+    if (keywords) {
+      setLocalBusinessKeyword(keywords)
+    }
+  }, [keywords])
+
+  // setKyeword(keywords)
 
   // Transform raw keyword data into proper format
   const transformKeywords = (rawData) => {
@@ -68,52 +77,51 @@ const [localAllKeyword, setLocalAllKeyword] = useState([]);
   };
 
 
-const fetchAllKeywords = async () => {
-  try {
-    const response = await Keywords.getKeyword();
-    setAllKeywordRaw(response?.data || []);
-  } catch (err) {
-    console.error("Error fetching keywords:", err);
-    setError("Failed to fetch keywords");
-  }
-};
-
-useEffect(() => {
-  fetchAllKeywords();
-}, []);
-
-
-  // Transform all keywords (similar but with different ID prefix)
- const transformAllKeywords = (rawData) => {
-  const transformed = transformKeywords(rawData);
-  return transformed.map((item, index) => ({
-    ...item,
-    id: (item.id || `temp-${index}`).replace('business-', 'all-'),
-    isBusinessKeyword: false
-  }));
-};
-
-
- useEffect(() => {
-  const loadKeywords = async () => {
+  const fetchAllKeywords = async () => {
     try {
-      setLoading(true);
-      const transformedBusiness = transformKeywords(businessKeyword);
-      const transformedAll = transformAllKeywords(allKeyword);
-
-      setLocalBusinessKeyword(transformedBusiness);
-      setLocalAllKeyword(transformedAll);
-      setError(null);
+      const response = await Keywords.getKeyword();
+      setAllKeywordRaw(response?.data || []);
     } catch (err) {
-      console.error('Error loading keywords:', err);
-      setError('Failed to load keywords');
-    } finally {
-      setLoading(false);
+      console.error("Error fetching keywords:", err);
+      setError("Failed to fetch keywords");
     }
   };
 
-  loadKeywords();
-}, [businessKeyword, allKeyword]);
+  useEffect(() => {
+    fetchAllKeywords();
+  }, []);
+
+
+  // Transform all keywords (similar but with different ID prefix)
+  const transformAllKeywords = (rawData) => {
+    const transformed = transformKeywords(rawData);
+    return transformed.map((item, index) => ({
+      ...item,
+      id: (item.id || `temp-${index}`).replace('business-', 'all-'),
+      isBusinessKeyword: false
+    }));
+  };
+
+
+  useEffect(() => {
+    const loadKeywords = async () => {
+      try {
+        setLoading(true);
+        const transformedBusiness = transformKeywords(businessKeyword);
+        const transformedAll = transformAllKeywords(allKeyword);
+        setLocalBusinessKeyword(transformedBusiness);
+        setLocalAllKeyword(transformedAll);
+        setError(null);
+      } catch (err) {
+        console.error('Error loading keywords:', err);
+        setError('Failed to load keywords');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadKeywords();
+  }, [businessKeyword, allKeyword]);
 
 
   const handleKeywordToggle = (keyword) => {
@@ -136,8 +144,8 @@ useEffect(() => {
     setSelectedKeywords([]);
   };
 
-  const handleRemoveKeyword = (keywordToRemove) => {
-    setAddedKeywords(prev => prev.filter(keyword => keyword.id !== keywordToRemove.id));
+  const handleSave = () => {
+    handleKeyword(addedKeywords)
   };
 
   // Combine business keywords with search results from all keywords
@@ -154,7 +162,7 @@ useEffect(() => {
     );
 
     return [...businessKeywordsToShow, ...searchResults];
-  }, [searchTerm, localBusinessKeyword, localAllKeyword]);
+  }, [searchTerm, localBusinessKeyword, localAllKeyword ,keywords]);
 
   if (loading) {
     return (
@@ -217,7 +225,7 @@ useEffect(() => {
                             <span className="ml-2 text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
                               Business
                             </span>
-                          ):<span className="ml-2 text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">Other</span>}
+                          ) : <span className="ml-2 text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">Other</span>}
                         </Typography>
                       </div>
                     ))}
@@ -264,7 +272,7 @@ useEffect(() => {
                         <Typography className="truncate">{keyword.name}</Typography>
                         {keyword.isBusinessKeyword ? (
                           <span className="text-xs text-blue-600">(Business)</span>
-                        ):<span className="text-xs text-blue-600">(Other)</span>}
+                        ) : <span className="text-xs text-blue-600">(Other)</span>}
                       </div>
                       <IconButton
                         size="small"
@@ -298,12 +306,11 @@ useEffect(() => {
                   </Typography>
                   {addedKeywords.length > 0 && (
                     <Button
-                      variant="outlined"
-                      color="error"
+                      variant="contained"
                       size="small"
-                      onClick={() => setAddedKeywords([])}
+                      onClick={handleSave}
                     >
-                      Clear All
+                      Save
                     </Button>
                   )}
                 </Box>

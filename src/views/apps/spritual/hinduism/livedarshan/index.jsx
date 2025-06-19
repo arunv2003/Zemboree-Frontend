@@ -294,7 +294,7 @@ const LiveDarshan = ({ handleAddEmployee }) => {
                   placeholder='Search Festival...'
                   className='max-sm:is-full'
                 />
-                {hasPermission('hinduism_live_darshan:add') && <Button variant='contained' onClick={() => setOpen(true)}>
+                {hasPermission('hinduism_live_darshan:add') && <Button variant='contained' onClick={() => {setOpen(true); setEditValue(null)}}>
                   Add Live Darshan
                 </Button>}
               </div>

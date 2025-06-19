@@ -120,7 +120,7 @@ const DepartmentTab = () => {
   const fetchData = async () => {
     try {
       setLoading(true)
-      const response = await DepartmentService.get()
+      const response = await DepartmentService.getMaster()
       console.log(response)
       setData(response.data)
     } catch (error) {

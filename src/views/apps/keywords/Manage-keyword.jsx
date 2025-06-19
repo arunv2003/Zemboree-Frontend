@@ -155,6 +155,17 @@ const ManageKeyword = () => {
                 }}
                 error={!!errors.category}
                 helperText={errors.category}
+                SelectProps={{
+                  displayEmpty: true,
+                  renderValue: (selected) => {
+                    if (!selected) {
+                      return <span >Select Category</span>;
+                    }
+                    const selectedItem = category.find((item) => item._id === selected);
+                    return selectedItem ? selectedItem.name : '';
+                  },
+                }}
+
               >
                 <MenuItem value='' disabled>Select Category</MenuItem>
                 {Array.isArray(category) &&
@@ -176,6 +187,16 @@ const ManageKeyword = () => {
                 onChange={e => setFormData({ ...formData, subcategory: e.target.value })}
                 error={!!errors.subcategory}
                 helperText={errors.subcategory}
+                SelectProps={{
+                  displayEmpty: true,
+                  renderValue: (selected) => {
+                    if (!selected) {
+                      return <span >Select Sub Category</span>;
+                    }
+                    const selectedItem = subCategory.find((item) => item._id === selected);
+                    return selectedItem ? selectedItem.name : '';
+                  },
+                }}
               >
                 <MenuItem value='' disabled>Select Sub Category</MenuItem>
                 {
