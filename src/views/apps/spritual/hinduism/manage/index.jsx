@@ -115,6 +115,15 @@ const HinduismManage = ({ handleAddEmployee }) => {
     fetchData()
   }, [])
 
+  const handleDelete = async (id) => {
+    try {
+      await HinduService.deleteTemple(id)
+      fetchData()
+    } catch (error) {
+      console.error('Error deleting temple:', error)
+    }
+  }
+
 
   const [globalFilter, setGlobalFilter] = useState('')
 
@@ -122,7 +131,7 @@ const HinduismManage = ({ handleAddEmployee }) => {
     () => [
       columnHelper.accessor('employee_id', {
         header: 'Temple ID',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original._id}</Typography>
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.temple_id}</Typography>
       }),
       columnHelper.accessor('name', {
         header: 'Temple Name',
@@ -155,7 +164,7 @@ const HinduismManage = ({ handleAddEmployee }) => {
       }),
       columnHelper.accessor('updatedBy', {
         header: 'Updated By',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.updatedBy}</Typography>
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.updatedBy.email}</Typography>
       }),
       columnHelper.accessor('action', {
         header: 'Actions',
@@ -178,7 +187,7 @@ const HinduismManage = ({ handleAddEmployee }) => {
               className='text-blue-600  tabler-edit text-xl cursor-pointer'
             ></button>}
             {hasPermission('hinduism_manage_temple:delete') && <button
-              onClick={() => { deleteEmployee(row.original._id); fetchData() }}
+              onClick={() => { handleDelete(row.original._id) }}
               className='text-red-500 tabler-trash text-xl cursor-pointer'
             ></button>}
           </div>

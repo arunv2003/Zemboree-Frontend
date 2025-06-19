@@ -9,19 +9,14 @@ import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
 import { Divider, Paper, Box, TextField } from '@mui/material'
-
-// Vendor Imports
-import Vendors from '@/services/posts/post.service'
 import Polls from '@/services/posts/polls.service'
 
 // Third-party Imports
 import { toast } from 'react-toastify'
-import Script from 'next/script'
-
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
-import { Edit } from '@mui/icons-material'
-
+import GoogleMapLocation from '../GoogleLocution'
+import getVendor from '@/services/utsav/banner/HomeBannerServices'
 const EditPolls = ({ EditSelectedPost, onsuccess, getData }) => {
     // State for vendor data and search
     const [vendorData, setVendorData] = useState([])
@@ -36,8 +31,8 @@ const EditPolls = ({ EditSelectedPost, onsuccess, getData }) => {
         status: 'PENDING',
         chooseTypeId: '',
         options: [],
-        location: '',
-        locationKm: '',
+        locution: '',
+        locutionkm: '',
         latCoordinate: '',
         lngCoordinate: ''
     })
@@ -48,21 +43,13 @@ const EditPolls = ({ EditSelectedPost, onsuccess, getData }) => {
         question: '',
         status: '',
         chooseTypeId: '',
-        location: '',
-        locationKm: ''
+        locution: '',
+        locutionkm: ''
     })
 
     // Poll options state
     const [options, setOptions] = useState([])
     const [currentOption, setCurrentOption] = useState('')
-
-    // Google Maps state
-    const mapRef = useRef(null)
-    const markerRef = useRef(null)
-    const [isMapLoaded, setIsMapLoaded] = useState(false)
-    const [lat, setLat] = useState('')
-    const [lng, setLng] = useState('')
-
     // Initialize form data from EditSelectedPost
     useEffect(() => {
         if (EditSelectedPost) {
@@ -72,149 +59,71 @@ const EditPolls = ({ EditSelectedPost, onsuccess, getData }) => {
                 status: EditSelectedPost.status || 'PENDING',
                 chooseTypeId: EditSelectedPost.chooseTypeId || '',
                 options: EditSelectedPost.options?.map(opt => opt.option) || [],
-                location: EditSelectedPost.location || '',
-                locationKm: EditSelectedPost.locationKm || '',
+                locution: EditSelectedPost.locution || '',
+                locutionkm: EditSelectedPost.locationKm || '',
                 latCoordinate: EditSelectedPost.latCoordinate || '',
                 lngCoordinate: EditSelectedPost.lngCoordinate || ''
             })
 
             setOptions(EditSelectedPost.options?.map(opt => opt.option) || [])
-            setLat(EditSelectedPost.latCoordinate || '')
-            setLng(EditSelectedPost.lngCoordinate || '')
+            setQuery(EditSelectedPost.chooseTypeId?.vendorId)
+            setVendorDetail(EditSelectedPost.chooseTypeId?._id)
         }
     }, [EditSelectedPost])
 
     // Fetch vendor data
-    const getVendorId = async () => {
-        try {
-            const result = await Vendors.getVendarId()
-            setVendorData(result.data)
-        } catch (error) {
-            toast.error('Failed to fetch vendor data')
+    const GetVendar = async () => {
+        const data = {
+            search: query
         }
+        const SearchVendar = await getVendor.getsearch(data)
+        setVendorDetail(SearchVendar.data)
+        setVendorData(SearchVendar.data)
     }
 
-    // Fetch vendor details
-    const handleGetVendorDetail = async (id) => {
-        try {
-            const result = await Vendors.getVendarDetails(id)
-            setVendorDetail(result.data)
-        } catch (error) {
-            toast.error('Failed to fetch vendor details')
-        }
-    }
-
-    // Initialize component
     useEffect(() => {
-        getVendorId()
-    }, [])
+        if (query?.length > 0) {
+            GetVendar()
+        }
 
-    // Handle search query
+    }, [query])
+
     useEffect(() => {
         const delayDebounce = setTimeout(() => {
-            if (query.trim() === '') {
-                setResults([])
-                return
+            if (!query || query.trim() === '') {
+                setResults([]);
+                return;
             }
 
+
             const filtered = vendorData.filter(item => {
-                const match = item.vendorId.toLowerCase().includes(query.toLowerCase())
-                return match
+                return (
+                    item.vendorId.toLowerCase().includes(query.toLowerCase()) ||
+                    item.companyInfo?.companyName?.toLowerCase().includes(query.toLowerCase()) ||
+                    item.contactInfo?.phoneNo?.toLowerCase().includes(query.toLowerCase())
+                )
             })
+
             setResults(filtered)
         }, 300)
 
         return () => clearTimeout(delayDebounce)
     }, [query, vendorData])
 
-    // Initialize Google Map
-    useEffect(() => {
-        if (!isMapLoaded || typeof window.google === 'undefined') return
-
-        const center = {
-            lat: lat ? parseFloat(lat) : 40.7128,
-            lng: lng ? parseFloat(lng) : -74.006
-        }
-
-        const map = new window.google.maps.Map(mapRef.current, {
-            zoom: 12,
-            center
-        })
-
-        const marker = new window.google.maps.Marker({
-            position: center,
-            map,
-            draggable: true
-        })
-
-        marker.addListener('dragend', () => {
-            const pos = marker.getPosition()
-            const latitude = pos.lat().toFixed(6)
-            const longitude = pos.lng().toFixed(6)
-
-            setLat(latitude)
-            setLng(longitude)
-            setFormData(prev => ({
-                ...prev,
-                latCoordinate: latitude,
-                lngCoordinate: longitude
-            }))
-        })
-
-        markerRef.current = marker
-    }, [isMapLoaded, lat, lng])
-
-    // Handle Google Map changes
-    const handleGoogleMapChange = (field) => (e) => {
-        const value = e.target.value
-        if (field === 'latCoordinate') {
-            setLat(value)
-        } else if (field === 'lngCoordinate') {
-            setLng(value)
-        }
-        setFormData(prev => ({
-            ...prev,
-            [field]: value
-        }))
+    // Handle vendor detail selection
+    const handleGetVendorDetail = (id) => {
+        const selectedVendor = vendorData.find(item => item._id === id)
+        setVendorDetail(selectedVendor)
     }
-
-    // Handle current location
-    const handleUseCurrentLocation = () => {
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(position => {
-                const latitude = position.coords.latitude.toFixed(6)
-                const longitude = position.coords.longitude.toFixed(6)
-
-                setLat(latitude)
-                setLng(longitude)
-                setFormData(prev => ({
-                    ...prev,
-                    latCoordinate: latitude,
-                    lngCoordinate: longitude
-                }))
-
-                if (markerRef.current) {
-                    const newPosition = new window.google.maps.LatLng(latitude, longitude)
-                    markerRef.current.setPosition(newPosition)
-                    markerRef.current.getMap().panTo(newPosition)
-                }
-            }, () => {
-                toast.error('Could not get your location')
-            })
-        } else {
-            toast.error('Geolocation is not supported by your browser')
-        }
-    }
-
     const validateForm = () => {
         const newErrors = {}
-        const { chooseType, question, chooseTypeId, location, locationKm, status } = formData
+        const { chooseType, question, chooseTypeId, locution, locutionkm, status } = formData
 
         if (!chooseType) newErrors.chooseType = 'User Type is required'
         if (!question) newErrors.question = 'Question is required'
-        if (!location) newErrors.location = 'Location is required'
+        if (!locution) newErrors.location = 'Location is required'
         if (!status) newErrors.status = 'Status is required'
-        if (!locationKm) newErrors.locationKm = 'Visibility KM is required'
+        if (!locutionkm) newErrors.locutionkm = 'Visibility KM is required'
         if (options.length < 2) newErrors.options = 'At least two options are required'
 
         setErrors(newErrors)
@@ -232,8 +141,8 @@ const EditPolls = ({ EditSelectedPost, onsuccess, getData }) => {
                     chooseTypeId: formData.chooseTypeId,
                     lngCoordinate: formData.lngCoordinate,
                     latCoordinate: formData.latCoordinate,
-                    location: formData.location,
-                    locationKm: formData.locationKm,
+                    locution: formData.locution,
+                    locutionkm: formData.locutionkm,
                     status: formData.status
                 };
 
@@ -427,13 +336,18 @@ const EditPolls = ({ EditSelectedPost, onsuccess, getData }) => {
                                             }
                                         }}
                                     >
-                                        <div className="flex flex-col">
-                                            <Typography variant="body1" fontWeight={500}>
-                                                {item.vendorId}
+                                        <div className="flex gap-1 flex-col">
+                                            <Typography variant="body1" fontWeight={500} className='text-start'>
+                                                <strong>Business Id :</strong> {item.vendorId}
                                             </Typography>
                                             {item.companyInfo?.companyName && (
-                                                <Typography variant="body2" color="text.secondary">
-                                                    {item.companyInfo.companyName}
+                                                <Typography variant="body2" color="text.secondary" className='text-start'>
+                                                    <strong>BusinessName :</strong>  {item.companyInfo.companyName}
+                                                </Typography>
+                                            )}
+                                            {item.contactInfo?.phoneNo && (
+                                                <Typography variant="body2" color="text.secondary" className='text-start'>
+                                                    <strong>BusinessName : </strong> {item.contactInfo.phoneNo}
                                                 </Typography>
                                             )}
                                         </div>
@@ -446,7 +360,7 @@ const EditPolls = ({ EditSelectedPost, onsuccess, getData }) => {
 
                     {/* Vendor/Mandir Details Display */}
                     {vendorDetail && (formData.chooseType === "Business" || formData.chooseType === "Mandir") && (
-                        <Grid item xs={12} md={12} className="mt-6">
+                        <Grid size={{ xs: 12, md: 12 }} className="mt-6">
                             <Paper elevation={0} variant="outlined" sx={{ p: 2 }}>
                                 <Grid size={{ xs: 12, md: 12 }}>
                                     <Typography variant="subtitle1" fontWeight={500}>
@@ -476,78 +390,9 @@ const EditPolls = ({ EditSelectedPost, onsuccess, getData }) => {
                         </Grid>
                     )}
 
-                    {/* Location Fields */}
-                    <Grid container spacing={4} className='mt-6 w-full' alignItems="center">
-                        <Grid size={{ xs: 12, md: 6 }}>
-                            <CustomTextField
-                                fullWidth
-                                label='Post Visibility Location'
-                                placeholder="Enter location"
-                                value={formData.location}
-                                onChange={e => setFormData({ ...formData, location: e.target.value })}
-                                error={!!errors.location}
-                                helperText={errors.location}
-                            />
-                        </Grid>
-                        <Grid size={{ xs: 12, md: 6 }}>
-                            <CustomTextField
-                                fullWidth
-                                label="Visibility Radius (in KM)"
-                                placeholder="Enter radius in KM"
-                                value={formData.locationKm}
-                                onChange={e => setFormData({ ...formData, locationKm: e.target.value })}
-                                error={!!errors.locationKm}
-                                helperText={errors.locationKm}
-                            />
-                        </Grid>
-                    </Grid>
-
                     {/* Google Maps Section */}
-                    <Grid size={{ xs: 12, md: 12 }} className="mt-6">
-                        <Script
-                            src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&libraries=places`}
-                            strategy='afterInteractive'
-                            onLoad={() => setIsMapLoaded(true)}
-                        />
-                        <Paper elevation={3} sx={{ p: 3 }}>
-                            <Typography variant='h6' gutterBottom>
-                                Location on Map
-                            </Typography>
-                            <Button
-                                variant='contained'
-                                color='primary'
-                                onClick={handleUseCurrentLocation}
-                                sx={{ mb: 2 }}
-                            >
-                                Use Current Location
-                            </Button>
-
-                            <Box
-                                ref={mapRef}
-                                sx={{
-                                    height: 400,
-                                    borderRadius: 1,
-                                    overflow: 'hidden',
-                                    border: '1px solid',
-                                    borderColor: 'divider'
-                                }}
-                            />
-
-                            <Box className='flex' gap={2} mt={2}>
-                                <TextField
-                                    label='Latitude'
-                                    value={formData.latCoordinate}
-                                    onChange={handleGoogleMapChange('latCoordinate')}
-                                    fullWidth
-                                />
-                                <TextField
-                                    label='Longitude'
-                                    value={formData.lngCoordinate}
-                                    onChange={handleGoogleMapChange('lngCoordinate')}
-                                    fullWidth
-                                />
-                            </Box>
-                        </Paper>
+                    <Grid size={{ xs: 12, md: 12 }}>
+                        <GoogleMapLocation formData={formData} errors={errors} googleMapData={{ latitude: formData.latCoordinate, longitude: formData.lngCoordinate }} setFormData={setFormData} />
                     </Grid>
 
                     {/* Submit Button */}

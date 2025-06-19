@@ -21,6 +21,7 @@ import Script from 'next/script'
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 import { Edit } from '@mui/icons-material'
+import ReadGoogleMapLocation from '@/components/dialogs/posts/ReadOnlyLocution'
 
 const ApprovePolles = ({ EditSelectedPost, onsuccess, getData }) => {
     // State for vendor data and search
@@ -30,16 +31,8 @@ const ApprovePolles = ({ EditSelectedPost, onsuccess, getData }) => {
     const [vendorDetail, setVendorDetail] = useState(null)
 
     // Form data state
-    const [formData, setFormData] = useState({
-        question: '',
-        chooseType: '',
+      const [formData, setFormData] = useState({
         status: 'PENDING',
-        chooseTypeId: '',
-        options: [],
-        location: '',
-        locationKm: '',
-        latCoordinate: '',
-        lngCoordinate: ''
     })
 
     // Error state
@@ -55,6 +48,10 @@ const ApprovePolles = ({ EditSelectedPost, onsuccess, getData }) => {
     // Poll options state
     const [options, setOptions] = useState([])
     const [currentOption, setCurrentOption] = useState('')
+    const [googleMapData, setGoogleMapData] = useState({
+        lattitute: '',
+        longitude: ''
+    })
 
     // Google Maps state
     const mapRef = useRef(null)
@@ -64,23 +61,33 @@ const ApprovePolles = ({ EditSelectedPost, onsuccess, getData }) => {
     const [lng, setLng] = useState('')
 
     // Initialize form data from EditSelectedPost
+    console.log(EditSelectedPost, 'EditSelectedPostEditSelectedPostEditSelectedPost')
     useEffect(() => {
         if (EditSelectedPost) {
             setFormData({
-                question: EditSelectedPost.question || '',
+                description: EditSelectedPost.description || '',
                 chooseType: EditSelectedPost.chooseType || '',
-                status: EditSelectedPost.status || 'PENDING',
+                status: EditSelectedPost.status || '',
                 chooseTypeId: EditSelectedPost.chooseTypeId || '',
-                options: EditSelectedPost.options?.map(opt => opt.option) || [],
-                location: EditSelectedPost.location || '',
-                locationKm: EditSelectedPost.locationKm || '',
-                latCoordinate: EditSelectedPost.latCoordinate || '',
-                lngCoordinate: EditSelectedPost.lngCoordinate || ''
+                locution: EditSelectedPost.locution || '',
+                Visibility: EditSelectedPost.Visibility || '',
+                locutionkm: EditSelectedPost.locationKm || '',
+                latCoordinage: EditSelectedPost.latCoordinate || '',
+                langCoordinagee: EditSelectedPost.lngCoordinate || '',
             })
 
-            setOptions(EditSelectedPost.options?.map(opt => opt.option) || [])
-            setLat(EditSelectedPost.latCoordinate || '')
-            setLng(EditSelectedPost.lngCoordinate || '')
+            setGoogleMapData({
+                lattitute: EditSelectedPost.latCoordinage || '',
+                longitude: EditSelectedPost.langCoordinagee || '',
+            })
+            setQuery(EditSelectedPost.chooseTypeId?.vendorId)
+            setVendorDetail(EditSelectedPost.chooseTypeId?._id)
+
+            // Set lat/lng for map
+            if (EditSelectedPost.latCoordinage && EditSelectedPost.langCoordinagee) {
+                setLat(EditSelectedPost.latCoordinage)
+                setLng(EditSelectedPost.langCoordinagee)
+            }
         }
     }, [EditSelectedPost])
 
@@ -206,50 +213,33 @@ const ApprovePolles = ({ EditSelectedPost, onsuccess, getData }) => {
         }
     }
 
-    const validateForm = () => {
-        const newErrors = {}
-        const { chooseType, question, chooseTypeId, location, locationKm, status } = formData
-
-        if (!chooseType) newErrors.chooseType = 'User Type is required'
-        if (!question) newErrors.question = 'Question is required'
-        if (!location) newErrors.location = 'Location is required'
-        if (!status) newErrors.status = 'Status is required'
-        if (!locationKm) newErrors.locationKm = 'Visibility KM is required'
-        if (options.length < 2) newErrors.options = 'At least two options are required'
-
-        setErrors(newErrors)
-        return Object.keys(newErrors).length === 0
-    }
 
     // Handle form submission
     const handleSubmit = async () => {
-        if (validateForm()) {
-            try {
-                const payload = {
-                    question: formData.question,
-                    options: options.map(option => ({ option })),
-                    chooseType: formData.chooseType,
-                    chooseTypeId: formData.chooseTypeId,
-                    lngCoordinate: formData.lngCoordinate,
-                    latCoordinate: formData.latCoordinate,
-                    location: formData.location,
-                    locationKm: formData.locationKm,
-                    status: formData.status
-                };
+
+        try {
+            const payload = {
+                question: formData.question,
+                options: options.map(option => ({ option })),
+                chooseType: formData.chooseType,
+                chooseTypeId: formData.chooseTypeId,
+                lngCoordinate: formData.lngCoordinate,
+                latCoordinate: formData.latCoordinate,
+                location: formData.location,
+                locationKm: formData.locationKm,
+                status: formData.status
+            };
 
 
-                const pollsId = EditSelectedPost._id
-                const result = await Polls.approvePolls(payload, pollsId)
-                toast.success(result.message);
-                onsuccess(false);
-                getData();
-            } catch (error) {
-                console.error('Error:', error);
-                const errorMessage = error.response?.data?.message || error.message || "Something went wrong";
-                toast.error(errorMessage);
-            }
-        } else {
-            toast.error('Please fix the errors.');
+            const pollsId = EditSelectedPost._id
+            const result = await Polls.approvePolls(payload, pollsId)
+            toast.success(result.message);
+            onsuccess(false);
+            getData();
+        } catch (error) {
+            console.error('Error:', error);
+            const errorMessage = error.response?.data?.message || error.message || "Something went wrong";
+            toast.error(errorMessage);
         }
     }
 
@@ -310,7 +300,7 @@ const ApprovePolles = ({ EditSelectedPost, onsuccess, getData }) => {
                                         borderBottom: index < options.length - 1 ? '1px solid #e0e0e0' : 'none'
                                     }}>
                                         <Typography>{option}</Typography>
-                                       
+
                                     </Box>
                                 ))}
                             </Paper>
@@ -417,7 +407,7 @@ const ApprovePolles = ({ EditSelectedPost, onsuccess, getData }) => {
 
                     {/* Vendor/Mandir Details Display */}
                     {vendorDetail && (formData.chooseType === "Business" || formData.chooseType === "Mandir") && (
-                        <Grid item xs={12} md={12} className="mt-6">
+                        <Grid size={{xs:12,md:12}} className="mt-6">
                             <Paper elevation={0} variant="outlined" sx={{ p: 2 }}>
                                 <Grid size={{ xs: 12, md: 12 }}>
                                     <Typography variant="subtitle1" fontWeight={500}>
@@ -447,83 +437,9 @@ const ApprovePolles = ({ EditSelectedPost, onsuccess, getData }) => {
                         </Grid>
                     )}
 
-                    {/* Location Fields */}
-                    <Grid container spacing={4} className='mt-6 w-full' alignItems="center">
-                        <Grid size={{ xs: 12, md: 6 }}>
-                            <CustomTextField
-                                fullWidth
-                                label='Post Visibility Location'
-                                disabled
-                                placeholder="Enter location"
-                                value={formData.location}
-                                onChange={e => setFormData({ ...formData, location: e.target.value })}
-                                error={!!errors.location}
-                                helperText={errors.location}
-                            />
-                        </Grid>
-                        <Grid size={{ xs: 12, md: 6 }}>
-                            <CustomTextField
-                                fullWidth
-                                disabled
-                                label="Visibility Radius (in KM)"
-                                placeholder="Enter radius in KM"
-                                value={formData.locationKm}
-                                onChange={e => setFormData({ ...formData, locationKm: e.target.value })}
-                                error={!!errors.locationKm}
-                                helperText={errors.locationKm}
-                            />
-                        </Grid>
-                    </Grid>
 
-                    {/* Google Maps Section */}
-                    <Grid size={{ xs: 12, md: 12 }} className="mt-6">
-                        <Script
-                            src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&libraries=places`}
-                            strategy='afterInteractive'
-                            onLoad={() => setIsMapLoaded(true)}
-                        />
-                        <Paper elevation={3} sx={{ p: 3 }}>
-                            <Typography variant='h6' gutterBottom>
-                                Location on Map
-                            </Typography>
-                            <Button
-                                disabled
-                                variant='contained'
-                                color='primary'
-                                onClick={handleUseCurrentLocation}
-                                sx={{ mb: 2 }}
-                            >
-                                Use Current Location
-                            </Button>
-
-                            <Box
-                                ref={mapRef}
-                                sx={{
-                                    height: 400,
-                                    borderRadius: 1,
-                                    overflow: 'hidden',
-                                    border: '1px solid',
-                                    borderColor: 'divider'
-                                }}
-                            />
-
-                            <Box className='flex' gap={2} mt={2}>
-                                <TextField
-                                    label='Latitude'
-                                    disabled
-                                    value={formData.latCoordinate}
-                                    onChange={handleGoogleMapChange('latCoordinate')}
-                                    fullWidth
-                                />
-                                <TextField
-                                    label='Longitude'
-                                    disabled
-                                    value={formData.lngCoordinate}
-                                    onChange={handleGoogleMapChange('lngCoordinate')}
-                                    fullWidth
-                                />
-                            </Box>
-                        </Paper>
+                    <Grid size={{ xs: 12, md: 12 }} disabled readOnly >
+                        <ReadGoogleMapLocation errors={errors} formData={formData} googleMapData={{ latitude: formData.latCoordinage, longitude: formData.langCoordinagee }} setFormData={setFormData} />
                     </Grid>
 
                     {/* Submit Button */}

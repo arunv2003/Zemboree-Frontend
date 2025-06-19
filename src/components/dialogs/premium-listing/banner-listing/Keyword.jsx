@@ -1,78 +1,203 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import {
   Card,
   CardContent,
   Typography,
   Checkbox,
-  Grid,
   Button,
   IconButton,
   Divider,
   Box,
-  TextField
+  TextField,
+  CircularProgress,
+  Alert
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
+import Keywords from "@/services/keywords/createKeywordService"
+import { Grid } from '@mui/system';
 
-const KeywordManager = () => {
+const KeywordManager = ({ businessKeyword, handleKeyword, keywords }) => {
+  const [localBusinessKeyword, setLocalBusinessKeyword] = useState([]);
+  const [allKeyword, setAllKeywordRaw] = useState([]);
+  const [localAllKeyword, setLocalAllKeyword] = useState([]);
   const [selectedKeywords, setSelectedKeywords] = useState([]);
   const [addedKeywords, setAddedKeywords] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [keyword, setKyeword] = useState()
 
-  const allKeywords = [
-    { id: 1, name: 'Printing Press', count: 54112 },
-    { id: 2, name: 'Offset Printing Press', count: 512 },
-    { id: 3, name: 'Screen Printing', count: 124 },
-    { id: 4, name: 'Visiting Card Screen Printing', count: 452 },
-    { id: 5, name: 'Digital Printing', count: 268 },
-    { id: 6, name: 'Marriage Card Printing', count: 102 },
-    { id: 7, name: 'Banner Printing', count: 365 },
-    { id: 8, name: 'Poster Printing', count: 7854 },
+  useEffect(() => {
+    if (keywords) {
+      setLocalBusinessKeyword(keywords)
+    }
+  }, [keywords])
 
-  ];
+  // setKyeword(keywords)
 
-  const handleKeywordToggle = (keyword) => {
-    const isSelected = selectedKeywords.some(k => k.id === keyword.id);
-    if (isSelected) {
-      setSelectedKeywords(selectedKeywords.filter(k => k.id !== keyword.id));
-    } else {
-      setSelectedKeywords([...selectedKeywords, keyword]);
+  // Transform raw keyword data into proper format
+  const transformKeywords = (rawData) => {
+    try {
+      if (!rawData) return [];
+
+      // If already in correct format
+      if (Array.isArray(rawData) && rawData.every(item => typeof item === 'object' && item.name)) {
+        return rawData;
+      }
+
+      // If it's a string
+      if (typeof rawData === 'string') {
+        return rawData
+          .split(/[»‘',"*\]\[\s]+/)
+          .filter(word => word.trim().length > 0)
+          .map((name, index) => ({
+            id: `business-${index + 1}`,
+            name: name.trim(),
+            count: Math.floor(Math.random() * 1000),
+            isBusinessKeyword: true
+          }));
+      }
+
+      // If array of strings
+      if (Array.isArray(rawData)) {
+        return rawData.map((item, index) => ({
+          id: `business-${index + 1}`,
+          name: typeof item === 'string' ? item : JSON.stringify(item),
+          count: Math.floor(Math.random() * 1000),
+          isBusinessKeyword: true
+        }));
+      }
+
+      return [];
+    } catch (err) {
+      console.error('Error transforming keywords:', err);
+      setError('Failed to process keywords data');
+      return [];
     }
   };
 
-  const handleAddKeywords = () => {
-    const newKeywords = selectedKeywords.filter(
-      selected => !addedKeywords.some(
-        added => added.name.toLowerCase() === selected.name.toLowerCase()
-      )
+
+  const fetchAllKeywords = async () => {
+    try {
+      const response = await Keywords.getKeyword();
+      setAllKeywordRaw(response?.data || []);
+    } catch (err) {
+      console.error("Error fetching keywords:", err);
+      setError("Failed to fetch keywords");
+    }
+  };
+
+  useEffect(() => {
+    fetchAllKeywords();
+  }, []);
+
+
+  // Transform all keywords (similar but with different ID prefix)
+  const transformAllKeywords = (rawData) => {
+    const transformed = transformKeywords(rawData);
+    return transformed.map((item, index) => ({
+      ...item,
+      id: (item.id || `temp-${index}`).replace('business-', 'all-'),
+      isBusinessKeyword: false
+    }));
+  };
+
+
+  useEffect(() => {
+    const loadKeywords = async () => {
+      try {
+        setLoading(true);
+        const transformedBusiness = transformKeywords(businessKeyword);
+        const transformedAll = transformAllKeywords(allKeyword);
+        setLocalBusinessKeyword(transformedBusiness);
+        setLocalAllKeyword(transformedAll);
+        setError(null);
+      } catch (err) {
+        console.error('Error loading keywords:', err);
+        setError('Failed to load keywords');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadKeywords();
+  }, [businessKeyword, allKeyword]);
+
+
+  const handleKeywordToggle = (keyword) => {
+    setSelectedKeywords(prev =>
+      prev.some(k => k.id === keyword.id)
+        ? prev.filter(k => k.id !== keyword.id)
+        : [...prev, keyword]
     );
-    setAddedKeywords([...addedKeywords, ...newKeywords]);
+  };
+
+  const handleAddKeywords = () => {
+    setAddedKeywords(prev => [
+      ...prev,
+      ...selectedKeywords.filter(
+        selected => !prev.some(added =>
+          added.name.toLowerCase() === selected.name.toLowerCase()
+        )
+      )
+    ]);
     setSelectedKeywords([]);
   };
 
-  const handleRemoveKeyword = (keywordToRemove) => {
-    setAddedKeywords(addedKeywords.filter(keyword => keyword.id !== keywordToRemove.id));
+  const handleSave = () => {
+    handleKeyword(addedKeywords)
   };
 
-  const filteredKeywords = allKeywords.filter(keyword =>
-    keyword.name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Combine business keywords with search results from all keywords
+  const filteredKeywords = useMemo(() => {
+    const businessKeywordsToShow = localBusinessKeyword;
+
+    if (!searchTerm) {
+      return businessKeywordsToShow;
+    }
+
+    const searchResults = localAllKeyword.filter(keyword =>
+      keyword.name.toLowerCase().includes(searchTerm.toLowerCase()) &&
+      !businessKeywordsToShow.some(bk => bk.name.toLowerCase() === keyword.name.toLowerCase())
+    );
+
+    return [...businessKeywordsToShow, ...searchResults];
+  }, [searchTerm, localBusinessKeyword, localAllKeyword ,keywords]);
+
+  if (loading) {
+    return (
+      <Box display="flex" justifyContent="center" alignItems="center" minHeight="200px">
+        <CircularProgress />
+        <Typography variant="body1" ml={2}>Loading keywords...</Typography>
+      </Box>
+    );
+  }
+
+  if (error) {
+    return (
+      <Alert severity="error" sx={{ my: 2 }}>
+        {error}
+      </Alert>
+    );
+  }
 
   return (
     <div className="max-w-4xl mx-auto my-8 p-4">
       <Grid container spacing={3} className='flex flex-col gap-5'>
         {/* Available Keywords Card */}
-        <Grid size={{ xs: 12, md: 12 }}>
+        <Grid item xs={12} md={12}>
           <Card className="shadow-sm">
             <CardContent>
               <Typography variant="h6" component="h2" gutterBottom className="font-bold">
                 Keywords
               </Typography>
               <Typography variant="body2" color="textSecondary" gutterBottom>
-                <strong>200 Records</strong> are recommended for your business and click Search.
+                <strong>{localBusinessKeyword.length} Business Keywords</strong> (always shown) •{' '}
+                <strong>{localAllKeyword.length} Total Keywords</strong> available
               </Typography>
 
               <TextField
-                label="Search Keywords"
+                label="Search All Keywords"
                 variant="outlined"
                 size="small"
                 fullWidth
@@ -85,7 +210,7 @@ const KeywordManager = () => {
 
               <div className="max-h-96 overflow-y-auto">
                 {filteredKeywords.length > 0 ? (
-                  <div className="grid grid-cols-2 gap-4 max-h-96 overflow-y-auto">
+                  <div className="grid grid-cols-2 gap-4">
                     {filteredKeywords.map((keyword) => (
                       <div key={keyword.id} className="flex items-start">
                         <Checkbox
@@ -94,15 +219,20 @@ const KeywordManager = () => {
                           color="primary"
                         />
                         <Typography className="flex-grow">
-                          {keyword.name} <span className="text-gray-500">({keyword.count})</span>
+                          {keyword.name}
+                          {/* <span className="text-gray-500">({keyword.count})</span> */}
+                          {keyword.isBusinessKeyword ? (
+                            <span className="ml-2 text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
+                              Business
+                            </span>
+                          ) : <span className="ml-2 text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">Other</span>}
                         </Typography>
                       </div>
                     ))}
                   </div>
-
                 ) : (
                   <Typography variant="body2" color="textSecondary" className="italic">
-                    No keywords found.
+                    {searchTerm ? 'No matching keywords found' : 'No keywords available'}
                   </Typography>
                 )}
               </div>
@@ -114,7 +244,7 @@ const KeywordManager = () => {
                   onClick={handleAddKeywords}
                   disabled={selectedKeywords.length === 0}
                 >
-                  Add Selected
+                  Add Selected ({selectedKeywords.length})
                 </Button>
               </Box>
             </CardContent>
@@ -122,14 +252,14 @@ const KeywordManager = () => {
         </Grid>
 
         {/* Added Keywords Card */}
-        <Grid size={{ xs: 12, md: 12 }}>
-          <Card className="shadow-sm h-full ">
+        <Grid item xs={12} md={12}>
+          <Card className="shadow-sm h-full">
             <CardContent className="h-full flex flex-col">
               <Typography variant="h6" component="h2" gutterBottom className="font-bold">
                 Added Keywords
               </Typography>
               <Typography variant="body2" color="textSecondary" gutterBottom>
-                <strong>200 Records</strong> are recommended for your business and click Search.
+                <strong>{addedKeywords.length} Records</strong> selected
               </Typography>
 
               <Divider className="my-4" />
@@ -138,7 +268,12 @@ const KeywordManager = () => {
                 {addedKeywords.length > 0 ? (
                   addedKeywords.map((keyword) => (
                     <div key={keyword.id} className="flex items-center justify-between">
-                      <Typography className="truncate">{keyword.name}</Typography>
+                      <div className='flex gap-3'>
+                        <Typography className="truncate">{keyword.name}</Typography>
+                        {keyword.isBusinessKeyword ? (
+                          <span className="text-xs text-blue-600">(Business)</span>
+                        ) : <span className="text-xs text-blue-600">(Other)</span>}
+                      </div>
                       <IconButton
                         size="small"
                         onClick={() => handleRemoveKeyword(keyword)}
@@ -158,18 +293,26 @@ const KeywordManager = () => {
                 )}
               </div>
 
-
               <Box mt={2}>
                 <Typography variant="caption" color="textSecondary" className="block">
-                  Note: <span className="text-red-500">Red Keywords</span> not belonging to your business meta category
+                  Note: Business keywords are marked in blue
                 </Typography>
 
                 <Divider className="my-4" />
 
                 <Box display="flex" justifyContent="space-between" alignItems="center">
                   <Typography variant="body2">
-                    <strong>{addedKeywords.length}</strong> Business keyword Added
+                    <strong>{addedKeywords.length}</strong> keywords added
                   </Typography>
+                  {addedKeywords.length > 0 && (
+                    <Button
+                      variant="contained"
+                      size="small"
+                      onClick={handleSave}
+                    >
+                      Save
+                    </Button>
+                  )}
                 </Box>
               </Box>
             </CardContent>

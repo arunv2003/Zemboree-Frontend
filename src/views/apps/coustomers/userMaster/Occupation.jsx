@@ -30,7 +30,6 @@ import OccupationTable from '@/components/coustomer/UserMaster/Occupation'
 import { useAuth } from '@/contexts/AuthContext'
 
 const InterestForm = () => {
-  const [loading, setLoading] = useState(false)
   const [openInterestModal, setOpenInterestModal] = useState(false)
   const {hasPermission} = useAuth()
 
@@ -52,22 +51,11 @@ const InterestForm = () => {
 
 
   const onSubmit = async data => {
-    setLoading(true);
-
-    // Capitalize the values before sending
     const formattedData = {
       ...data,
       name: data.name,
       status: data.status.toUpperCase()
     };
-
-    const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-    await sleep(2000);
-    setLoading(false);
-
-
-    // console.log('Formatted Form Data:', formattedData);
-
     const result = await Occupation.createOccupation(formattedData);
     // console.log('API Response:', result);
 
@@ -79,7 +67,7 @@ const InterestForm = () => {
   const [allUpdatedOccupation ,setAllUpdatedoccupation]=useState()
 
   const alloccupation=async()=>{
-    const getAlloccupation=await Occupation.getOccupation()
+    const getAlloccupation=await Occupation.getAllOccupation()
     setAllUpdatedoccupation(getAlloccupation)
   }
   useEffect(()=>{
@@ -170,7 +158,7 @@ const InterestForm = () => {
 
       </Dialog>
 
-      <OccupationTable getAlloccupation={allUpdatedOccupation} />
+      <OccupationTable alloccupation={alloccupation} getAlloccupation={allUpdatedOccupation} />
     </Card>
   )
 }

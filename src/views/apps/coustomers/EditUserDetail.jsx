@@ -240,7 +240,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
 
   const validateForm = () => {
     const newErrors = {}
-    const { email, phone, password, confirmPassword, firstName, lastName, MaritalStatus, interest, occupation, country, state, city, area, gender,dathOfBirth  } = formData
+    const { email, phone, password, confirmPassword, firstName, lastName, MaritalStatus, interest, occupation, country, state, city, area, gender, dathOfBirth } = formData
 
     if (!firstName) newErrors.firstName = 'First Name is required'
     if (!lastName) newErrors.lastName = 'Last Name is required'
@@ -326,7 +326,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               }
               label={
                 <div className="hidden md:block">
-                  {formData.emailVarified === true ? 'Varified' : 'Invarified'}
+                  {formData.emailVarified === true ? '✅Verified' : '❌Inverified'}
                 </div>
               }
             />
@@ -334,11 +334,18 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
           <Grid size={{ xs: 12, md: 3 }} className='flex  item-center justify-center gap-4'>
             <CustomTextField
               fullWidth
-              type='number'
+              type='text'
               placeholder='Enter Number'
               label='Mobile Number'
               value={formData.phone}
-              onChange={e => setFormData({ ...formData, phone: e.target.value })}
+
+              onChange={e => {
+                let value = e.target.value.replace(/\D/g, ''); // Remove non-digit characters
+                if (value.length <= 10) {
+                  setFormData(prev => ({ ...prev, price: value }));
+                }
+                setFormData({ ...formData, phone: e.target.value })
+              }}
               error={!!errors.phone}
               helperText={errors.phone}
             />
@@ -352,7 +359,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               }
               label={
                 <div className="hidden md:block">
-                  {formData.numberVarified === true ? 'Varified' : 'Invarified'}
+                  {formData.numberVarified === true ? '✅Verified' : '❌Inverified'}
                 </div>
               }
             />
@@ -363,19 +370,23 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               select
               fullWidth
               label="Marital Status"
-              placeholder="Enter Marital Status"
+              placeholder="Select Marital Status"
+              className='text-start'
               value={formData.MaritalStatus}
               onChange={e => setFormData({ ...formData, MaritalStatus: e.target.value })}
               error={!!errors?.MaritalStatus}
               helperText={errors?.MaritalStatus}
             >
-              <MenuItem value='' disabled>Select</MenuItem>
-              {maritalList?.map((item) => (
+              <MenuItem value='' disabled>
+                Select
+              </MenuItem>
+              {maritalList?.map(item => (
                 <MenuItem key={item._id} value={item._id}>
                   {item.name}
                 </MenuItem>
               ))}
             </CustomTextField>
+
 
           </Grid>
 
@@ -385,6 +396,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               fullWidth
               label='Interest'
               value={formData.interest}
+              className='text-start'
               SelectProps={{
                 multiple: true,
                 onChange: e => setFormData({ ...formData, interest: e.target.value })
@@ -408,6 +420,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               label='Occupation Status'
               placeholder="Enter  Status"
               value={formData.occupation}
+              className='text-start'
               onChange={e => setFormData({ ...formData, occupation: e.target.value })}
               error={!!errors?.occupation}
               helperText={errors?.occupation}
@@ -428,7 +441,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               fullWidth
               label='Date Of Birth'
               value={formData.dathOfBirth ? new Date(formData.dathOfBirth).toISOString().split('T')[0] : ''}
-              onChange={e => setFormData({ ...formData,dathOfBirth: e.target.value })}
+              onChange={e => setFormData({ ...formData, dathOfBirth: e.target.value })}
               InputLabelProps={{ shrink: true }}
               error={!!errors.dathOfBirth}
               helperText={errors.dathOfBirth}
@@ -440,6 +453,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               fullWidth
               label='Country'
               value={formData.country}
+               className='text-start'
               onChange={e => setFormData({ ...formData, country: e.target.value })}
               error={!!errors.country}
               helperText={errors.country}
@@ -459,6 +473,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               fullWidth
               label='State'
               value={formData.state}
+               className='text-start'
               onChange={e => setFormData({ ...formData, state: e.target.value })}
               error={!!errors.state}
               helperText={errors.state}
@@ -476,6 +491,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               select
               fullWidth
               label='City'
+               className='text-start'
               value={formData.city}
               onChange={e => setFormData({ ...formData, city: e.target.value })}
               error={!!errors.city}
@@ -497,6 +513,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               select
               fullWidth
               label='Area'
+               className='text-start'
               value={formData.area}
               onChange={e => setFormData({ ...formData, area: e.target.value })}
               error={!!errors.area}
@@ -524,7 +541,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
                   height={100}
                   width={100}
                   className="rounded object-cover"
-                  src={formData.imgSrc}
+                  src={formData.imgSrc || '/images/avatars/1.png'}
                   alt="Profile"
                   onLoad={() => setImageLoader(false)}
                   onError={() => setImageLoader(false)}

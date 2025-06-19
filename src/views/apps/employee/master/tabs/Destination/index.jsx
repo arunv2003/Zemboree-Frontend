@@ -120,7 +120,7 @@ const DesignationTab = () => {
   const fetchData = async () => {
     try {
       setLoading(true)
-      const response = await DesignationService.get()
+      const response = await DesignationService.getMaster()
       console.log(response)
       setData(response.data)
     } catch (error) {

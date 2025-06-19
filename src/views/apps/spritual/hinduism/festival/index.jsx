@@ -305,7 +305,7 @@ const HinduismFestival = ({ handleAddEmployee }) => {
                   placeholder='Search Festival...'
                   className='max-sm:is-full'
                 />
-                {hasPermission('hinduism_festival:add') && <Button variant='contained' onClick={() => setOpen(true)}>
+                {hasPermission('hinduism_festival:add') && <Button variant='contained' onClick={() => {setOpen(true); setEditValue(null)}}>
                   Add Festival
                 </Button>}
               </div>

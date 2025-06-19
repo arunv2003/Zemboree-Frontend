@@ -10,7 +10,7 @@ export const MODULES = [
   {
     name: 'employees',
     submodules: [
-      { name: 'master', permissions: ['view', 'add', 'edit', 'delete', 'global_view'] },
+      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'all_employees', permissions: ['view', 'add', 'edit', 'delete', 'global_view'] }
     ]
   },
@@ -48,14 +48,17 @@ export const MODULES = [
     ]
   },
 
-  // spritual mmodule
+  // spiritual module
   {
-    name: 'hinduism', submodules: [
-      { name: "manage_temple", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "manage_content", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "festival", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "live_darshan", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "setting", permissions: ['view', 'add', 'edit', 'delete'] }
+    name: 'spiritual', submodules: [
+      { name: "hinduism_manage_temple", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "hinduism_manage_content", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "hinduism_festival", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "hinduism_live_darshan", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "hinduism_setting", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "islam_prayer_times", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "islam_reciter_list", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "islam_quran_chapters", permissions: ['view', 'add', 'edit', 'delete'] },
     ]
   },
 
@@ -83,23 +86,32 @@ export const MODULES = [
       { name: "polls_report", permissions: ['view', 'add', 'edit', 'delete'] },
     ]
   },
-  {
-    name: 'hinduism', submodules: [
-      { name: "manage_temple", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "manage_content", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "hinduism_festival", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "hinduism_live_darshan", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "hinduism_setting", permissions: ['view', 'add', 'edit', 'delete'] }
-    ]
-  },
+
   //Support System
   {
     name: 'support_system',
     submodules: [
-      { name: "all_tickets", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "all_tickets", permissions: ['view', 'add', 'edit', 'delete', 'global_view'] },
       { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "new_tickets", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "predefined_reply", permissions: ['view', 'add', 'edit', 'delete'] },
+    ]
+  },
+  {
+    name: 'product',
+    submodules: [
+      { name: "update_product", permissions: ['edit'] },
+      { name: 'manage_product_group', permissions: ['add', 'edit', 'delete'] },
+    ]
+  },
+  {
+    name: 'listing',
+    submodules: [
+      { name: 'all_listing', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'update_listing', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'add_listing', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'listing_approval', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] }
     ]
   },
   {

@@ -86,7 +86,7 @@ const TimingSection = ({ title, timings, setTimings , error_message , setTimingE
 }
 
 const Timing = ({ nextHandle, handleCancel }) => {
-  const { timingFormData, setTimingFormData,timingErrors , validateTiming, setTimingErrors} = useTempleContext()
+  const { timingFormData, setTimingFormData,timingErrors , validateTiming, setTimingErrors, setTempleTabManager } = useTempleContext()
   const [darshan, setDarshan] = useState(timingFormData.darshan || [
     { title: '', start: '', end: '' }
   ])
@@ -108,6 +108,7 @@ const Timing = ({ nextHandle, handleCancel }) => {
 
 
     if (isValid) {
+      setTempleTabManager(prev => ({ ...prev, socialmedia: true }))
       nextHandle()
     }
   }

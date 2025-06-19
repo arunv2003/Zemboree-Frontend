@@ -13,10 +13,11 @@ import { Divider, Paper, Box, IconButton, debounce } from '@mui/material'
 import SearchVendar from '@/services/utsav/banner/HomeBannerServices'
 import Package from "@/services/premium-listing/package.service"
 import { toast } from 'react-toastify'
-import { differenceInDays, parseISO, isValid, intervalToDuration } from 'date-fns'
+import { differenceInDays, parseISO, isValid, intervalToDuration, isAfter } from 'date-fns'
 import CustomTextField from '@core/components/mui/TextField'
+import ImageCloud from '@/services/imageService'
 
-const BasicDetail = ({ onsuccess, getData }) => {
+const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword }) => {
     const [formData, setFormData] = useState({
         vendorId: '',
         bannerPackage: '',
@@ -24,15 +25,26 @@ const BasicDetail = ({ onsuccess, getData }) => {
         publishDate: new Date().toISOString().slice(0, 7),
         expireDate: '',
         validity: '',
+        image: ""
     })
     const [showInfo, setShowInfo] = useState(false)
-    const [errors, setErrors] = useState({})
+    const [errors, setErrors] = useState({
+        vendorId: '',
+        bannerPackage: '',
+        perDayPrice: '',
+        publishDate: "",
+        expireDate: '',
+        validity: '',
+        image: ""
+    })
     const [image, setImage] = useState(null)
+    const [urlLoading, setUrlLoding] = useState(false)
     const [searchResults, setSearchResults] = useState([])
     const [showDropdown, setShowDropdown] = useState(false)
     const [packages, setPackage] = useState()
     const searchRef = useRef(null)
-
+    const [keyword, setKyeword] = useState()
+    getKeyKeyword(keyword)
     const debouncedSearch = debounce(async (value) => {
         if (!value || value.length <= 2) {
             setSearchResults([])
@@ -57,59 +69,67 @@ const BasicDetail = ({ onsuccess, getData }) => {
     }, 500)
 
     const validateForm = () => {
-        const newErrors = {}
+        const newErrors = {};
+        const { vendorId, bannerPackage, perDayPrice, publishDate, expireDate, image } = formData;
 
-        // Parent ID validation
-        if (!formData.vendorId || !formData.vendorId.toString().trim()) {
-            newErrors.parentId = 'Parent ID or Mobile Number is required';
-        } else if (!/^(\d{10}|[a-zA-Z0-9]+)$/.test(formData.vendorId.toString().trim())) {
+        // Vendor ID validation
+        if (!vendorId) newErrors.vendorId = 'Vendor ID or Mobile Number is required';
+        else if (!/^(\d{10}|[a-zA-Z0-9]+)$/.test(vendorId.toString().trim())) {
             newErrors.vendorId = 'Enter a valid mobile number (10 digits) or ID';
         }
+
         // Banner Package validation
-        if (!formData.bannerPackage) {
-            newErrors.bannerPackage = 'Banner package is required'
-        }
+        if (!bannerPackage) newErrors.bannerPackage = 'Banner package is required';
 
         // Per Day Price validation
-        if (!formData.perDayPrice) {
-            newErrors.perDayPrice = 'Per day price is required'
-        } else if (isNaN(formData.perDayPrice) || Number(formData.perDayPrice) <= 0) {
-            newErrors.perDayPrice = 'Please enter a valid positive number'
+        if (!perDayPrice) newErrors.perDayPrice = 'Per day price is required';
+        else if (isNaN(perDayPrice) || Number(perDayPrice) <= 0) {
+            newErrors.perDayPrice = 'Please enter a valid positive number';
         }
 
         // Publish Date validation
-        if (!formData.publishDate) {
-            newErrors.publishDate = 'Publish date is required'
-        } else if (!isValid(parseISO(formData.publishDate + '-01'))) { // Adding '-01' to make it a valid date
-            newErrors.publishDate = 'Invalid publish date'
+        if (!publishDate) newErrors.publishDate = 'Publish date is required';
+        else if (!isValid(parseISO(publishDate + '-01'))) {
+            newErrors.publishDate = 'Invalid publish date';
         }
 
         // Expire Date validation
-        if (!formData.expireDate) {
-            newErrors.expireDate = 'Expire date is required'
-        } else if (!isValid(parseISO(formData.expireDate + '-01'))) {
-            newErrors.expireDate = 'Invalid expire date'
-        } else if (formData.publishDate && parseISO(formData.expireDate + '-01') < parseISO(formData.publishDate + '-01')) {
-            newErrors.expireDate = 'Expire date must be after publish date'
+        if (!expireDate) newErrors.expireDate = 'Expire date is required';
+        else if (!isValid(parseISO(expireDate + '-01'))) {
+            newErrors.expireDate = 'Invalid expire date';
+        } else if (publishDate && isAfter(parseISO(publishDate + '-01'), parseISO(expireDate + '-01'))) {
+            newErrors.expireDate = 'Expire date must be after publish date';
         }
 
         // Image validation
-        if (!image) {
-            newErrors.image = 'Please upload an image'
-        } else if (!image.type.startsWith('image/')) {
-            newErrors.image = 'Please upload a valid image file'
-        } else if (image.size > 5 * 1024 * 1024) { // 5MB limit
-            newErrors.image = 'Image size should be less than 5MB'
+        if (!image) newErrors.image = 'Please upload an image';
+        else if (!image) {
+            newErrors.image = 'Please upload a valid image file';
+        } else if (image.size > 5 * 1024 * 1024) {
+            newErrors.image = 'Image size should be less than 5MB';
         }
 
-        setErrors(newErrors)
-        return Object.keys(newErrors).length === 0
+        setErrors(newErrors);
+        return Object.keys(newErrors).length === 0;
+    };
+
+
+    const UploadImage = async (image) => {
+        setUrlLoding(true)
+        const formData = new FormData()
+
+        formData.append('image', image)
+        const Image = await ImageCloud.uploadImage(formData)
+        setUrlLoding(false)
+        setFormData(prev => ({
+            ...prev, image: Image.data.url
+        }))
     }
 
     const handleSave = () => {
         if (validateForm()) {
             console.log('Form is valid, submitting:', formData)
-            toast.success('Form submitted successfully!')
+            besicFormData(formData)
             if (onsuccess) {
                 onsuccess()
             }
@@ -155,6 +175,7 @@ const BasicDetail = ({ onsuccess, getData }) => {
     }, [formData.expireDate])
 
     const handleVendorSelect = (item) => {
+        setKyeword(item?.keywords)
         setFormData(prev => ({
             ...prev,
             vendorId: item.vendorId,
@@ -186,6 +207,7 @@ const BasicDetail = ({ onsuccess, getData }) => {
                         <CustomTextField
                             fullWidth
                             label="Enter Parent ID or Mobile Number"
+                            placeholder="Search Business "
                             value={formData.vendorId}
                             onChange={(e) => {
                                 const value = e.target.value
@@ -280,7 +302,7 @@ const BasicDetail = ({ onsuccess, getData }) => {
 
                     <Grid size={{ xs: 12, md: 6 }}>
                         <CustomTextField className="text-start"
-                            select 
+                            select
                             fullWidth
                             label="Banner Package"
                             value={formData.bannerPackage}
@@ -368,6 +390,7 @@ const BasicDetail = ({ onsuccess, getData }) => {
                                     accept="image/*"
                                     onChange={(e) => {
                                         const file = e.target.files[0]
+                                        UploadImage(file)
                                         if (file) {
                                             setImage(file)
                                             if (errors.image) {
@@ -413,6 +436,7 @@ const BasicDetail = ({ onsuccess, getData }) => {
                         <Button
                             variant="contained"
                             color="primary"
+                            disabled={urlLoading}
                             onClick={handleSave}
                         >
                             Save

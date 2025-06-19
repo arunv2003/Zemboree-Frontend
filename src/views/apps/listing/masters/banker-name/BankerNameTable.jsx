@@ -32,6 +32,7 @@ import {
 import { Chip } from '@mui/material'
 
 import AddBankerName from '@components/dialogs/add-bankerName'
+import { useAuth } from '@/contexts/AuthContext'
 import { toast } from 'react-toastify'
 
 import OptionMenu from '@core/components/option-menu'
@@ -91,6 +92,7 @@ const BankerNameTable = () => {
   const [rowSelection, setRowSelection] = useState({})
   const [data, setData] = useState([])
   const [globalFilter, setGlobalFilter] = useState('')
+  const { hasPermission } = useAuth()
 
   const handleEditBank = data => {
     setEditData(data)
@@ -161,12 +163,14 @@ const BankerNameTable = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <IconButton onClick={() => handleEditBank(row.original)}>
-              <i className='tabler-edit text-textSecondary' />
-            </IconButton>
-            <IconButton onClick={() => handleDeleteBank(row.original._id)}>
-              <i className='tabler-trash text-textSecondary' />
-            </IconButton>
+            {hasPermission("listing_master:edit") &&
+              <IconButton onClick={() => handleEditBank(row.original)}>
+                <i className='tabler-edit text-textSecondary' />
+              </IconButton>}
+            {hasPermission("listing_master:delete") &&
+              <IconButton onClick={() => handleDeleteBank(row.original._id)}>
+                <i className='tabler-trash text-textSecondary' />
+              </IconButton>}
           </div>
         ),
         enableSorting: false
@@ -226,15 +230,17 @@ const BankerNameTable = () => {
               <MenuItem value='15'>15</MenuItem>
               <MenuItem value='25'>25</MenuItem>
             </CustomTextField>
-            <Button
-              variant='contained'
-              onClick={() => {
-                setEditData(null) // ensure it's clear for "Add"
-                setOpen(true)
-              }}
-            >
-              Add Banker Name
-            </Button>
+            {hasPermission("listing_master:add") &&
+              <Button
+                variant='contained'
+                onClick={() => {
+                  setEditData(null) // ensure it's clear for "Add"
+                  setOpen(true)
+                }}
+              >
+                Add Banker Name
+              </Button>
+            }
           </div>
         </div>
         <div className='overflow-x-auto'>
