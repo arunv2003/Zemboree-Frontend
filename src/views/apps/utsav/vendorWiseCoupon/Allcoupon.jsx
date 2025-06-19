@@ -135,13 +135,6 @@ function Allcoupon() {
 
     useEffect(() => {
         getActive();
-        getPending();
-        getExpireCoupon();
-        getRejectCoupon();
-        getActive();
-        getPending();
-        getExpireCoupon();
-        getRejectCoupon();
     }, []);
 
     return (
@@ -155,425 +148,424 @@ function Allcoupon() {
             <TabContext value={value}>
                 <TabList onChange={handleChange} aria-label='nav tabs example'>
                     <Tab value='1' component='a' label='Active' href='/drafts' onClick={e => e.preventDefault()} />
-                    <Tab value='2' component='a' label='Pending' href='/trash' onClick={e => e.preventDefault()} />
-                    <Tab value='3' component='a' label='Expired' href='/spam' onClick={e => e.preventDefault()} />
-                    <Tab value='4' component='a' label='Rejected' href='/spam' onClick={e => e.preventDefault()} />
+                    <Tab value='2' component='a' label='Pending' href='/trash' onClick={e => { e.preventDefault(); getPending(); }} />
+                    <Tab value='3' component='a' label='Expired' onClick={e => { e.preventDefault(); getExpireCoupon(); }} href='/spam' />
+                    <Tab value='4' component='a' label='Rejected' onClick={e => { e.preventDefault(); getRejectCoupon(); }} href='/spam' />
                 </TabList>
 
                 {/* Active Tab */}
 
                 {/* Active Tab */}
                 <TabPanel value='1'>
-                    <Typography>
-                        <TableContainer className='shadow p-4'>
-                            <Table className={tableStyles.table}>
-                                <TableHead>
-                                    <TableRow>
-                                        <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.active.field === 'title'}
-                                                direction={sortConfig.active.direction}
-                                                onClick={() => handleSort('active', 'title')}
-                                            >
-                                                Title
-                                            </TableSortLabel>
-                                        </TableCell>
-                                        <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.active.field === 'category'}
-                                                direction={sortConfig.active.direction}
-                                                onClick={() => handleSort('active', 'category')}
-                                            >
-                                                Category
-                                            </TableSortLabel>
-                                        </TableCell>
-                                        <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.active.field === 'couponId'}
-                                                direction={sortConfig.active.direction}
-                                                onClick={() => handleSort('active', 'couponId')}
-                                            >
-                                                Coupon ID
-                                            </TableSortLabel>
-                                        </TableCell>
-                                        <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.active.field === 'totaluserAvail'}
-                                                direction={sortConfig.active.direction}
-                                                onClick={() => handleSort('active', 'totaluserAvail')}
-                                            >
-                                                Total Coupons
-                                            </TableSortLabel>
-                                        </TableCell>
-                                        <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.active.field === 'usedCoupon'}
-                                                direction={sortConfig.active.direction}
-                                                onClick={() => handleSort('active', 'usedCoupon')}
-                                            >
-                                                Total Redeem
-                                            </TableSortLabel>
-                                        </TableCell>
-                                        <TableCell className='p-2'>Status</TableCell>
-                                        <TableCell className='p-2'>Redeem</TableCell>
-                                        <TableCell className='p-2'>History</TableCell>
-                                    </TableRow>
-                                </TableHead>
-                                <TableBody>
-                                    {activeData.map((item, index) => (
-                                        <TableRow key={index} className='border-b'>
-                                            <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                                <div className='font-medium'>{item?.title}</div>
-                                            </TableCell>
-                                            <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                                <div className='font-medium'>{item?.category?.categoryname}</div>
-                                            </TableCell>
-                                            <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                                <div className='font-medium'>{item?.couponId}</div>
-                                            </TableCell>
-                                            <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                                <div className='font-medium'>{item?.totaluserAvail}</div>
-                                            </TableCell>
-                                            <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                                <div className='font-medium'>{item?.usedCoupon}</div>
-                                            </TableCell>
-                                            <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                                <Chip label={item.status} color={statusStyles[item?.status]} variant='tonal' />
-                                            </TableCell>
-                                            <TableCell className='p-2'>
 
-                                                <Link href={`/apps/utsav/managecoupon/redeemhistory/${item._id}`} passHref>
-                                                    <Button size='small' variant='tonal'>Redeem</Button>
+                    <TableContainer className='shadow p-4'>
+                        <Table className={tableStyles.table}>
+                            <TableHead>
+                                <TableRow>
+                                    <TableCell className='p-2'>
+                                        <TableSortLabel
+                                            active={sortConfig.active.field === 'title'}
+                                            direction={sortConfig.active.direction}
+                                            onClick={() => handleSort('active', 'title')}
+                                        >
+                                            Title
+                                        </TableSortLabel>
+                                    </TableCell>
+                                    <TableCell className='p-2'>
+                                        <TableSortLabel
+                                            active={sortConfig.active.field === 'category'}
+                                            direction={sortConfig.active.direction}
+                                            onClick={() => handleSort('active', 'category')}
+                                        >
+                                            Category
+                                        </TableSortLabel>
+                                    </TableCell>
+                                    <TableCell className='p-2'>
+                                        <TableSortLabel
+                                            active={sortConfig.active.field === 'couponId'}
+                                            direction={sortConfig.active.direction}
+                                            onClick={() => handleSort('active', 'couponId')}
+                                        >
+                                            Coupon ID
+                                        </TableSortLabel>
+                                    </TableCell>
+                                    <TableCell className='p-2'>
+                                        <TableSortLabel
+                                            active={sortConfig.active.field === 'totaluserAvail'}
+                                            direction={sortConfig.active.direction}
+                                            onClick={() => handleSort('active', 'totaluserAvail')}
+                                        >
+                                            Total Coupons
+                                        </TableSortLabel>
+                                    </TableCell>
+                                    <TableCell className='p-2'>
+                                        <TableSortLabel
+                                            active={sortConfig.active.field === 'usedCoupon'}
+                                            direction={sortConfig.active.direction}
+                                            onClick={() => handleSort('active', 'usedCoupon')}
+                                        >
+                                            Total Redeem
+                                        </TableSortLabel>
+                                    </TableCell>
+                                    <TableCell className='p-2'>Status</TableCell>
+                                    <TableCell className='p-2'>Redeem</TableCell>
+                                    <TableCell className='p-2'>History</TableCell>
+                                </TableRow>
+                            </TableHead>
+                            <TableBody>
+                                {activeData.map((item, index) => (
+                                    <TableRow key={index} className='border-b'>
+                                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                                            <div className='font-medium'>{item?.title}</div>
+                                        </TableCell>
+                                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                                            <div className='font-medium'>{item?.category?.categoryname}</div>
+                                        </TableCell>
+                                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                                            <div className='font-medium'>{item?.couponId}</div>
+                                        </TableCell>
+                                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                                            <div className='font-medium'>{item?.totaluserAvail}</div>
+                                        </TableCell>
+                                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                                            <div className='font-medium'>{item?.usedCoupon}</div>
+                                        </TableCell>
+                                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                                            <Chip label={item.status} color={statusStyles[item?.status]} variant='tonal' />
+                                        </TableCell>
+                                        <TableCell className='p-2'>
+
+                                            <Link href={`/apps/utsav/managecoupon/redeemhistory/${item._id}`} passHref>
+                                                <Button size='small' variant='tonal'>Redeem</Button>
+                                            </Link>
+
+                                        </TableCell>
+                                        <TableCell className='p-2'>
+                                            {hasPermission('utsav_vendor_wise_utsav:view') &&
+                                                <Link href={`/apps/utsav/managecoupon/couponhistory/${item._id}`} passHref>
+                                                    <Button variant='contained' size='small'>History</Button>
                                                 </Link>
+                                            }
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
 
-                                            </TableCell>
-                                            <TableCell className='p-2'>
-                                                {hasPermission('utsav_vendor_wise_utsav:view') &&
-                                                    <Link href={`/apps/utsav/managecoupon/couponhistory/${item._id}`} passHref>
-                                                        <Button variant='contained' size='small'>History</Button>
-                                                    </Link>
-                                                }
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-
-                            <div className='flex justify-between items-center m-4'>
-                                <div className='text-sm text-gray-600'>
-                                    Showing {(currentPage - 1) * itemsPerPage + 1}–{Math.min(currentPage * itemsPerPage, Activecoupondata.length)} of {Activecoupondata.length} entries
-                                </div>
-                                <PaginationRounded
-                                    count={Math.ceil(Activecoupondata.length / itemsPerPage)}
-                                    page={currentPage}
-                                    onChange={(event, value) => setCurrentPage(value)}
-                                />
+                        <div className='flex justify-between items-center m-4'>
+                            <div className='text-sm text-gray-600'>
+                                Showing {(currentPage - 1) * itemsPerPage + 1}–{Math.min(currentPage * itemsPerPage, Activecoupondata.length)} of {Activecoupondata.length} entries
                             </div>
-                        </TableContainer>
+                            <PaginationRounded
+                                count={Math.ceil(Activecoupondata.length / itemsPerPage)}
+                                page={currentPage}
+                                onChange={(event, value) => setCurrentPage(value)}
+                            />
+                        </div>
+                    </TableContainer>
 
-                    </Typography>
+
                 </TabPanel>
 
 
                 {/* Pending Tab */}
                 <TabPanel value='2'>
-                    <Typography>
-                        <TableContainer className='shadow p-4'>
-                            <Table className={tableStyles.table}>
-                                <TableHead>
-                                    <TableRow>
-                                        <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.pending.field === 'title'}
-                                                direction={sortConfig.pending.direction}
-                                                onClick={() => handleSort('pending', 'title')}
-                                            >
-                                                Title
-                                            </TableSortLabel>
+
+                    <TableContainer className='shadow p-4'>
+                        <Table className={tableStyles.table}>
+                            <TableHead>
+                                <TableRow>
+                                    <TableCell className='p-2'>
+                                        <TableSortLabel
+                                            active={sortConfig.pending.field === 'title'}
+                                            direction={sortConfig.pending.direction}
+                                            onClick={() => handleSort('pending', 'title')}
+                                        >
+                                            Title
+                                        </TableSortLabel>
+                                    </TableCell>
+                                    <TableCell className='p-2'>
+                                        <TableSortLabel
+                                            active={sortConfig.pending.field === 'category'}
+                                            direction={sortConfig.pending.direction}
+                                            onClick={() => handleSort('pending', 'category')}
+                                        >
+                                            Category
+                                        </TableSortLabel>
+                                    </TableCell>
+                                    <TableCell className='p-2'>
+                                        <TableSortLabel
+                                            active={sortConfig.pending.field === 'couponId'}
+                                            direction={sortConfig.pending.direction}
+                                            onClick={() => handleSort('pending', 'couponId')}
+                                        >
+                                            Coupon ID
+                                        </TableSortLabel>
+                                    </TableCell>
+                                    <TableCell className='p-2'>
+                                        <TableSortLabel
+                                            active={sortConfig.pending.field === 'totaluserAvail'}
+                                            direction={sortConfig.pending.direction}
+                                            onClick={() => handleSort('pending', 'totaluserAvail')}
+                                        >
+                                            Total Coupons
+                                        </TableSortLabel>
+                                    </TableCell>
+                                    <TableCell className='p-2'>
+                                        <TableSortLabel
+                                            active={sortConfig.pending.field === 'usedCoupon'}
+                                            direction={sortConfig.pending.direction}
+                                            onClick={() => handleSort('pending', 'usedCoupon')}
+                                        >
+                                            Total Redeem
+                                        </TableSortLabel>
+                                    </TableCell>
+                                    <TableCell className='p-2'>Status</TableCell>
+                                </TableRow>
+                            </TableHead>
+
+                            <TableBody>
+                                {pendingData.map((item, index) => (
+                                    <TableRow key={index} className='border-b'>
+                                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                                            <div className='font-medium'>{item?.title}</div>
                                         </TableCell>
-                                        <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.pending.field === 'category'}
-                                                direction={sortConfig.pending.direction}
-                                                onClick={() => handleSort('pending', 'category')}
-                                            >
-                                                Category
-                                            </TableSortLabel>
+                                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                                            <div className='font-medium'>{item?.category?.categoryname}</div>
                                         </TableCell>
-                                        <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.pending.field === 'couponId'}
-                                                direction={sortConfig.pending.direction}
-                                                onClick={() => handleSort('pending', 'couponId')}
-                                            >
-                                                Coupon ID
-                                            </TableSortLabel>
+                                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                                            <div className='font-medium'>{item?.couponId}</div>
                                         </TableCell>
-                                        <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.pending.field === 'totaluserAvail'}
-                                                direction={sortConfig.pending.direction}
-                                                onClick={() => handleSort('pending', 'totaluserAvail')}
-                                            >
-                                                Total Coupons
-                                            </TableSortLabel>
+                                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                                            <div className='font-medium'>{item?.totaluserAvail}</div>
                                         </TableCell>
-                                        <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.pending.field === 'usedCoupon'}
-                                                direction={sortConfig.pending.direction}
-                                                onClick={() => handleSort('pending', 'usedCoupon')}
-                                            >
-                                                Total Redeem
-                                            </TableSortLabel>
+                                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                                            <div className='font-medium'>{item?.usedCoupon}</div>
                                         </TableCell>
-                                        <TableCell className='p-2'>Status</TableCell>
+                                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                                            <Chip label={item.status} color={statusStyles[item?.status]} variant='tonal' />
+                                        </TableCell>
                                     </TableRow>
-                                </TableHead>
+                                ))}
+                            </TableBody>
+                        </Table>
 
-                                <TableBody>
-                                    {pendingData.map((item, index) => (
-                                        <TableRow key={index} className='border-b'>
-                                            <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                                <div className='font-medium'>{item?.title}</div>
-                                            </TableCell>
-                                            <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                                <div className='font-medium'>{item?.category?.categoryname}</div>
-                                            </TableCell>
-                                            <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                                <div className='font-medium'>{item?.couponId}</div>
-                                            </TableCell>
-                                            <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                                <div className='font-medium'>{item?.totaluserAvail}</div>
-                                            </TableCell>
-                                            <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                                <div className='font-medium'>{item?.usedCoupon}</div>
-                                            </TableCell>
-                                            <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                                <Chip label={item.status} color={statusStyles[item?.status]} variant='tonal' />
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-
-                            <div className='flex justify-between items-center m-4'>
-                                <div className='text-sm text-gray-600'>
-                                    Showing {(currentPage1 - 1) * itemsPerPage + 1}–
-                                    {Math.min(currentPage1 * itemsPerPage, pendingData.length)} of {pendingData.length} entries
-                                </div>
-                                <PaginationRounded
-                                    count={Math.ceil(pendingData.length / itemsPerPage)}
-                                    page={currentPage1}
-                                    onChange={(event, value) => setCurrentPage1(value)}
-                                />
+                        <div className='flex justify-between items-center m-4'>
+                            <div className='text-sm text-gray-600'>
+                                Showing {(currentPage1 - 1) * itemsPerPage + 1}–
+                                {Math.min(currentPage1 * itemsPerPage, pendingData.length)} of {pendingData.length} entries
                             </div>
-                        </TableContainer>
+                            <PaginationRounded
+                                count={Math.ceil(pendingData.length / itemsPerPage)}
+                                page={currentPage1}
+                                onChange={(event, value) => setCurrentPage1(value)}
+                            />
+                        </div>
+                    </TableContainer>
 
-                    </Typography>
+
                 </TabPanel>
 
 
 
                 {/* Expired Tab */}
                 <TabPanel value='3'>
-                    <Typography>
-                        <TableContainer className='shadow p-4'>
-                            <Table className={tableStyles.table}>
-                                <TableHead>
-                                    <TableRow>
-                                        <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.expired.field === 'title'}
-                                                direction={sortConfig.expired.direction}
-                                                onClick={() => handleSort('expired', 'title')}
-                                            >
-                                                Title
-                                            </TableSortLabel>
+
+                    <TableContainer className='shadow p-4'>
+                        <Table className={tableStyles.table}>
+                            <TableHead>
+                                <TableRow>
+                                    <TableCell className='p-2'>
+                                        <TableSortLabel
+                                            active={sortConfig.expired.field === 'title'}
+                                            direction={sortConfig.expired.direction}
+                                            onClick={() => handleSort('expired', 'title')}
+                                        >
+                                            Title
+                                        </TableSortLabel>
+                                    </TableCell>
+                                    <TableCell className='p-2'>
+                                        <TableSortLabel
+                                            active={sortConfig.expired.field === 'category'}
+                                            direction={sortConfig.expired.direction}
+                                            onClick={() => handleSort('expired', 'category')}
+                                        >
+                                            Category
+                                        </TableSortLabel>
+                                    </TableCell>
+                                    <TableCell className='p-2'>
+                                        <TableSortLabel
+                                            active={sortConfig.expired.field === 'couponId'}
+                                            direction={sortConfig.expired.direction}
+                                            onClick={() => handleSort('expired', 'couponId')}
+                                        >
+                                            Coupon ID
+                                        </TableSortLabel>
+                                    </TableCell>
+                                    <TableCell className='p-2'>
+                                        <TableSortLabel
+                                            active={sortConfig.expired.field === 'totaluserAvail'}
+                                            direction={sortConfig.expired.direction}
+                                            onClick={() => handleSort('expired', 'totaluserAvail')}
+                                        >
+                                            Total Coupons
+                                        </TableSortLabel>
+                                    </TableCell>
+                                    <TableCell className='p-2'>
+                                        <TableSortLabel
+                                            active={sortConfig.expired.field === 'usedCoupon'}
+                                            direction={sortConfig.expired.direction}
+                                            onClick={() => handleSort('expired', 'usedCoupon')}
+                                        >
+                                            Total Redeem
+                                        </TableSortLabel>
+                                    </TableCell>
+                                    <TableCell className='p-2'>History</TableCell>
+                                    <TableCell className='p-2'>Status</TableCell>
+                                </TableRow>
+                            </TableHead>
+                            <TableBody>
+                                {expiredData.map((item, index) => (
+                                    <TableRow key={index} className='border-b'>
+                                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                                            <div className='font-medium'>{item?.title}</div>
+                                        </TableCell>
+                                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                                            <div className='font-medium'>{item?.category?.categoryname}</div>
+                                        </TableCell>
+                                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                                            <div className='font-medium'>{item?.couponId}</div>
+                                        </TableCell>
+                                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                                            <div className='font-medium'>{item?.totaluserAvail}</div>
+                                        </TableCell>
+                                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                                            <div className='font-medium'>{item?.usedCoupon}</div>
                                         </TableCell>
                                         <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.expired.field === 'category'}
-                                                direction={sortConfig.expired.direction}
-                                                onClick={() => handleSort('expired', 'category')}
-                                            >
-                                                Category
-                                            </TableSortLabel>
+                                            {hasPermission('utsav_vendor_wise_utsav:view') &&
+                                                <Link href={`/en/apps/utsav/managecoupon/couponhistory/${item._id}`} passHref>
+                                                    <Button variant='contained' size='small'>History</Button>
+                                                </Link>
+                                            }
                                         </TableCell>
-                                        <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.expired.field === 'couponId'}
-                                                direction={sortConfig.expired.direction}
-                                                onClick={() => handleSort('expired', 'couponId')}
-                                            >
-                                                Coupon ID
-                                            </TableSortLabel>
+                                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                                            <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
                                         </TableCell>
-                                        <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.expired.field === 'totaluserAvail'}
-                                                direction={sortConfig.expired.direction}
-                                                onClick={() => handleSort('expired', 'totaluserAvail')}
-                                            >
-                                                Total Coupons
-                                            </TableSortLabel>
-                                        </TableCell>
-                                        <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.expired.field === 'usedCoupon'}
-                                                direction={sortConfig.expired.direction}
-                                                onClick={() => handleSort('expired', 'usedCoupon')}
-                                            >
-                                                Total Redeem
-                                            </TableSortLabel>
-                                        </TableCell>
-                                        <TableCell className='p-2'>History</TableCell>
-                                        <TableCell className='p-2'>Status</TableCell>
                                     </TableRow>
-                                </TableHead>
-                                <TableBody>
-                                    {expiredData.map((item, index) => (
-                                        <TableRow key={index} className='border-b'>
-                                            <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                                <div className='font-medium'>{item?.title}</div>
-                                            </TableCell>
-                                            <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                                <div className='font-medium'>{item?.category.categoryname}</div>
-                                            </TableCell>
-                                            <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                                <div className='font-medium'>{item?.couponId}</div>
-                                            </TableCell>
-                                            <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                                <div className='font-medium'>{item?.totaluserAvail}</div>
-                                            </TableCell>
-                                            <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                                <div className='font-medium'>{item?.usedCoupon}</div>
-                                            </TableCell>
-                                            <TableCell className='p-2'>
-                                                {hasPermission('utsav_vendor_wise_utsav:view') &&
-                                                    <Link href={`/apps/utsav/managecoupon/couponhistory/${item._id}`} passHref>
-                                                        <Button variant='contained' size='small'>History</Button>
-                                                    </Link>
-                                                }
-                                            </TableCell>
-                                            <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                                <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
+                                ))}
+                            </TableBody>
+                        </Table>
 
-                            <div className='flex justify-between items-center m-4'>
-                                <div className='text-sm text-gray-600'>
-                                    Showing {(currentPage2 - 1) * itemsPerPage + 1}–{Math.min(currentPage2 * itemsPerPage, Expiredcoupondata.length)} of {Expiredcoupondata.length} entries
-                                </div>
-                                <PaginationRounded
-                                    count={Math.ceil(Expiredcoupondata.length / itemsPerPage)}
-                                    page={currentPage2}
-                                    onChange={(event, value) => setCurrentPage2(value)}
-                                />
+                        <div className='flex justify-between items-center m-4'>
+                            <div className='text-sm text-gray-600'>
+                                Showing {(currentPage2 - 1) * itemsPerPage + 1}–{Math.min(currentPage2 * itemsPerPage, Expiredcoupondata.length)} of {Expiredcoupondata.length} entries
                             </div>
-                        </TableContainer>
+                            <PaginationRounded
+                                count={Math.ceil(Expiredcoupondata.length / itemsPerPage)}
+                                page={currentPage2}
+                                onChange={(event, value) => setCurrentPage2(value)}
+                            />
+                        </div>
+                    </TableContainer>
 
-                    </Typography>
+
                 </TabPanel>
 
 
                 {/* Rejected Tab */}
                 <TabPanel value='4'>
-                    <Typography>
-                        <TableContainer className='shadow p-4'>
-                            <Table className={tableStyles.table}>
-                                <TableHead>
-                                    <TableRow>
-                                        <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.rejected.field === 'title'}
-                                                direction={sortConfig.rejected.direction}
-                                                onClick={() => handleSort('rejected', 'title')}
-                                            >
-                                                Title
-                                            </TableSortLabel>
+
+                    <TableContainer className='shadow p-4'>
+                        <Table className={tableStyles.table}>
+                            <TableHead>
+                                <TableRow>
+                                    <TableCell className='p-2'>
+                                        <TableSortLabel
+                                            active={sortConfig.rejected.field === 'title'}
+                                            direction={sortConfig.rejected.direction}
+                                            onClick={() => handleSort('rejected', 'title')}
+                                        >
+                                            Title
+                                        </TableSortLabel>
+                                    </TableCell>
+                                    <TableCell className='p-2'>
+                                        <TableSortLabel
+                                            active={sortConfig.rejected.field === 'category'}
+                                            direction={sortConfig.rejected.direction}
+                                            onClick={() => handleSort('rejected', 'category')}
+                                        >
+                                            Category
+                                        </TableSortLabel>
+                                    </TableCell>
+                                    <TableCell className='p-2'>
+                                        <TableSortLabel
+                                            active={sortConfig.rejected.field === 'couponId'}
+                                            direction={sortConfig.rejected.direction}
+                                            onClick={() => handleSort('rejected', 'couponId')}
+                                        >
+                                            Coupon ID
+                                        </TableSortLabel>
+                                    </TableCell>
+                                    <TableCell className='p-2'>
+                                        <TableSortLabel
+                                            active={sortConfig.rejected.field === 'totaluserAvail'}
+                                            direction={sortConfig.rejected.direction}
+                                            onClick={() => handleSort('rejected', 'totaluserAvail')}
+                                        >
+                                            Total Coupons
+                                        </TableSortLabel>
+                                    </TableCell>
+                                    <TableCell className='p-2'>
+                                        <TableSortLabel
+                                            active={sortConfig.rejected.field === 'usedCoupon'}
+                                            direction={sortConfig.rejected.direction}
+                                            onClick={() => handleSort('rejected', 'usedCoupon')}
+                                        >
+                                            Total Redeem
+                                        </TableSortLabel>
+                                    </TableCell>
+                                    <TableCell className='p-2'>Status</TableCell>
+                                </TableRow>
+                            </TableHead>
+                            <TableBody>
+                                {rejectedData.map((item, index) => (
+                                    <TableRow key={index} className='border-b'>
+                                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                                            <div className='font-medium'>{item?.title}</div>
                                         </TableCell>
-                                        <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.rejected.field === 'category'}
-                                                direction={sortConfig.rejected.direction}
-                                                onClick={() => handleSort('rejected', 'category')}
-                                            >
-                                                Category
-                                            </TableSortLabel>
+                                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                                            <div className='font-medium'>{item?.category?.categoryname}</div>
                                         </TableCell>
-                                        <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.rejected.field === 'couponId'}
-                                                direction={sortConfig.rejected.direction}
-                                                onClick={() => handleSort('rejected', 'couponId')}
-                                            >
-                                                Coupon ID
-                                            </TableSortLabel>
+                                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                                            <div className='font-medium'>{item?.couponId}</div>
                                         </TableCell>
-                                        <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.rejected.field === 'totaluserAvail'}
-                                                direction={sortConfig.rejected.direction}
-                                                onClick={() => handleSort('rejected', 'totaluserAvail')}
-                                            >
-                                                Total Coupons
-                                            </TableSortLabel>
+                                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                                            <div className='font-medium'>{item?.totaluserAvail}</div>
                                         </TableCell>
-                                        <TableCell className='p-2'>
-                                            <TableSortLabel
-                                                active={sortConfig.rejected.field === 'usedCoupon'}
-                                                direction={sortConfig.rejected.direction}
-                                                onClick={() => handleSort('rejected', 'usedCoupon')}
-                                            >
-                                                Total Redeem
-                                            </TableSortLabel>
+                                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                                            <div className='font-medium'>{item?.usedCoupon}</div>
                                         </TableCell>
-                                        <TableCell className='p-2'>Status</TableCell>
+                                        <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                                            <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
+                                        </TableCell>
                                     </TableRow>
-                                </TableHead>
-                                <TableBody>
-                                    {rejectedData.map((item, index) => (
-                                        <TableRow key={index} className='border-b'>
-                                            <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                                <div className='font-medium'>{item?.title}</div>
-                                            </TableCell>
-                                            <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                                <div className='font-medium'>{item?.category?.categoryname}</div>
-                                            </TableCell>
-                                            <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                                <div className='font-medium'>{item?.couponId}</div>
-                                            </TableCell>
-                                            <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                                <div className='font-medium'>{item?.totaluserAvail}</div>
-                                            </TableCell>
-                                            <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                                <div className='font-medium'>{item?.usedCoupon}</div>
-                                            </TableCell>
-                                            <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                                <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
+                                ))}
+                            </TableBody>
+                        </Table>
 
-                            <div className='flex justify-between items-center m-4'>
-                                <div className='text-sm text-gray-600'>
-                                    Showing {(currentPage3 - 1) * itemsPerPage + 1}–{Math.min(currentPage3 * itemsPerPage, Rejectedcoupondata.length)} of {Rejectedcoupondata.length} entries
-                                </div>
-                                <PaginationRounded
-                                    count={Math.ceil(Rejectedcoupondata.length / itemsPerPage)}
-                                    page={currentPage3}
-                                    onChange={(event, value) => setCurrentPage3(value)}
-                                />
+                        <div className='flex justify-between items-center m-4'>
+                            <div className='text-sm text-gray-600'>
+                                Showing {(currentPage3 - 1) * itemsPerPage + 1}–{Math.min(currentPage3 * itemsPerPage, Rejectedcoupondata.length)} of {Rejectedcoupondata.length} entries
                             </div>
-                        </TableContainer>
+                            <PaginationRounded
+                                count={Math.ceil(Rejectedcoupondata.length / itemsPerPage)}
+                                page={currentPage3}
+                                onChange={(event, value) => setCurrentPage3(value)}
+                            />
+                        </div>
+                    </TableContainer>
 
-                    </Typography>
                 </TabPanel>
             </TabContext>
         </>

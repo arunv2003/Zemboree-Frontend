@@ -25,22 +25,25 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import EventCategory from '@/services/event/masters/categoryService'
 import ArtistService from '@/services/event/masters/artistService'
 import Image from '@/services/imageService'
-import L from 'leaflet'
-import 'leaflet/dist/leaflet.css'
-import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet'
-import { CloseOutlined } from '@mui/icons-material'
+import { CloseOutlined, MyLocation } from '@mui/icons-material'
 import LanguageService from '@/services/event/masters/languageService'
 import countryService from '@/services/location/country.services'
 import stateService from '@/services/location/state.services'
 import CityService from '@/services/location/city.service'
 import areaService from '@/services/location/area.services'
 import EventService from '@/services/event/event_mgmt/event'
-import SubCategoryTable1 from '../../quiz/funAndLearn/SubCategory/SubCattegory'
+import { useRouter } from 'next/navigation'
 
+// Dynamically import Google Maps components to avoid SSR issues
+const GoogleMapReact = dynamic(
+    () => import('google-map-react'),
+    { ssr: false }
+)
 
+const AnyReactComponent = ({ text }) => <div>{text}</div>;
 
-const categories = ['Music', 'Art', 'Technology', 'Health', 'Education']
 function Add() {
+    const router = useRouter()
     const [inputValueLanguage, setInputValueLanguage] = useState('');
     const [isClient, setIsClient] = useState(false)
     const [imageName, setImageName] = useState('')
@@ -64,7 +67,7 @@ function Add() {
         country: '',
         state: '',
         city: '',
-        zip_post_code: '',
+        zip_code: '',
         description: '',
         terms_and_conditions: '',
         youtube_link: '',
@@ -81,12 +84,53 @@ function Add() {
         organizer: ''
     })
     const [formErrors, setFormErrors] = useState({})
+    const [mapCenter, setMapCenter] = useState({
+        lat: 26.8381000,
+        lng: 80.9346001
+    })
+    const [mapZoom, setMapZoom] = useState(11)
+    const [markerPosition, setMarkerPosition] = useState({
+        lat: 26.8381000,
+        lng: 80.9346001
+    })
+
+    const validateFields = (data) => {
+        let errors = {}
+        if (!data.dateType) errors.dateType = 'Date Type is required'
+        if (!data.area) errors.area = 'Area is required'
+        if (!data.address) errors.address = 'Address is required'
+        if (!data.latitude) errors.latitude = 'Latitude is required'
+        if (!data.longitude) errors.longitude = 'Longitude is required'
+        if (!data.artists[0]) errors.artists = 'Artists is required'
+        if (!data.languages[0]) errors.languages = 'Languages is required'
+
+        if (!data.event_title) errors.event_title = 'Event Title is required'
+        if (!data.event_category) errors.event_category = 'Event Category is required'
+        if (!data.organizer) errors.organizer = 'Organizer is required'
+        if (!data.thumbnail) errors.thumbnail = 'Thumbnail is required'
+        if (!data.gallery_image[0]) errors.gallery_image = 'Gallery Image is required'
+        if (!data.startDateTime) errors.startDateTime = 'Start Date is required'
+        if (!data.endDateTime) errors.endDateTime = 'End Date is required'
+        if (!data.countdownStatus) errors.countdownStatus = 'Countdown Status is required'
+        if (!data.languages) errors.languages = 'Languages is required'
+        if (!data.country) errors.country = 'Country is required'
+        if (!data.state) errors.state = 'State is required'
+        if (!data.city) errors.city = 'City is required'
+        if (!data.zip_code) errors.zip_code = 'Zip Code is required'
+        if (!data.description) errors.description = 'Description is required'
+        if (!data.terms_and_conditions) errors.terms_and_conditions = 'Terms and Conditions is required'
+        if (!data.youtube_link) errors.youtube_link = 'Youtube Link is required'
+        if (!data.external_link) errors.external_link = 'External Link is required'
+        if (!data.contact_number) errors.contact_number = 'Contact Number is required'
+        if (!data.contact_email) errors.contact_email = 'Contact Email is required'
+        if (!data.tax_percentage) errors.tax_percentage = 'Tax Percentage is required'
+
+        return errors
+    }
 
     useEffect(() => {
         setIsClient(true)
     }, [])
-
-
 
     const [thumbnail_public_id, setThumbnail_public_id] = useState('')
     const [gallery_image_public_id, setGallery_image_public_id] = useState([])
@@ -94,7 +138,6 @@ function Add() {
     const handleInputChange = e => {
         const { name, value } = e.target
 
-        // Reset date fields when switching between types
         if (name === 'dateType') {
             setFormData(prev => ({
                 ...prev,
@@ -111,12 +154,12 @@ function Add() {
             setFormErrors(prev => ({ ...prev, [name]: '' }))
         }
     }
+
     const handleImageChange = async e => {
         const files = e.target.files
         if (!files || files.length === 0) return
 
         try {
-            // For thumbnail (single image)
             if (e.target.name === 'thumbnail') {
                 const file = files[0]
                 setImageName(file.name)
@@ -127,11 +170,9 @@ function Add() {
                     setFormErrors(prev => ({ ...prev, thumbnail: '' }))
                 }
             }
-            // For gallery images (multiple)
             else if (e.target.name === 'gallery_image') {
                 const newImages = []
 
-                // Process each file sequentially
                 for (let i = 0; i < files.length; i++) {
                     const file = files[i]
                     const res = await Image.uploadImage({ image: file })
@@ -157,7 +198,6 @@ function Add() {
         }
     }
 
-    // Function to remove a gallery image
     const handleRemoveGalleryImage = (index) => {
         setFormData(prev => {
             const updatedImages = [...prev.gallery_image]
@@ -169,76 +209,55 @@ function Add() {
         })
     }
 
-    delete L.Icon.Default.prototype._getIconUrl
-    L.Icon.Default.mergeOptions({
-        iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png',
-        iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png',
-        shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png'
-    })
+    // Google Maps handlers
+    const handleMapClick = ({ lat, lng }) => {
+        setMarkerPosition({ lat, lng })
+        setFormData(prev => ({
+            ...prev,
+            latitude: lat.toString(),
+            longitude: lng.toString()
+        }))
 
-    const LocationMarker = ({ position, setPosition }) => {
-        const map = useMapEvents({
-            click(e) {
-                setPosition(e.latlng)
+        // Reverse geocode to get address
+        reverseGeocode(lat, lng)
+    }
+
+    const reverseGeocode = (lat, lng) => {
+        if (!window.google) return
+
+        const geocoder = new window.google.maps.Geocoder()
+        const latlng = { lat, lng }
+
+        geocoder.geocode({ location: latlng }, (results, status) => {
+            if (status === 'OK' && results[0]) {
                 setFormData(prev => ({
                     ...prev,
-                    latitude: e.latlng.lat.toString(),
-                    longitude: e.latlng.lng.toString()
+                    address: results[0].formatted_address
                 }))
             }
         })
-
-        return position === null ? null : (
-            <Marker position={position} />
-        )
     }
 
-    const [searchTerm, setSearchTerm] = useState('');
-    const [suggestions, setSuggestions] = useState([]);
-    const [position, setPosition] = useState({
-        lat: parseFloat(formData.latitude),
-        lng: parseFloat(formData.longitude)
-    });
-    const timeoutRef = useRef();
-
-    const fetchSuggestions = async (query) => {
-        if (!query) {
-            setSuggestions([]);
-            return;
-        }
-        try {
-            const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${query}`);
-            const data = await res.json();
-            setSuggestions(data);
-        } catch (error) {
-            console.error('Error fetching location suggestions:', error);
-            setSuggestions([]);
-        }
-    };
-
-    useEffect(() => {
-        if (timeoutRef.current) clearTimeout(timeoutRef.current);
-        timeoutRef.current = setTimeout(() => {
-            fetchSuggestions(searchTerm);
-        }, 500);
-
-        return () => clearTimeout(timeoutRef.current);
-    }, [searchTerm]);
-
-    const handleSelectSuggestion = (event, value) => {
-        if (value) {
-            const newPosition = {
-                lat: parseFloat(value.lat),
-                lng: parseFloat(value.lon)
-            };
-            setPosition(newPosition);
-            setSearchTerm(value.display_name);
-            setFormData(prev => ({
-                ...prev,
-                latitude: value.lat,
-                longitude: value.lon,
-                address: value.display_name
-            }));
+    const handleUseCurrentLocation = () => {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const { latitude, longitude } = position.coords
+                    setMapCenter({ lat: latitude, lng: longitude })
+                    setMarkerPosition({ lat: latitude, lng: longitude })
+                    setFormData(prev => ({
+                        ...prev,
+                        latitude: latitude.toString(),
+                        longitude: longitude.toString()
+                    }))
+                    reverseGeocode(latitude, longitude)
+                },
+                (error) => {
+                    toast.error(`Error getting location: ${error.message}`)
+                }
+            )
+        } else {
+            toast.error('Geolocation is not supported by this browser')
         }
     }
 
@@ -280,7 +299,6 @@ function Add() {
         getLanguages();
     }, [])
 
-
     // search
     const [inputValue, setInputValue] = useState('');
     const [SearchData, setSearchData] = useState([]);
@@ -303,34 +321,6 @@ function Add() {
     useEffect(() => { handleSearch() }, [searchValue]);
 
     const filter = createFilterOptions();
-
-    const selected = [{
-        name: 'John Doe',
-        id: 1
-    }, {
-        name: 'Jane',
-        id: 2
-    }]
-
-    // const languages = [{
-    //     name: 'English',
-    //     id: 1
-    // }, {
-    //     name: 'Hindi',
-    //     id: 2
-    // }]
-
-    const deleteImage = async () => {
-        if (thumbnail_public_id) {
-            const response = await Image.deleteImage({ public_id: thumbnail_public_id })
-            if (response.success === true) {
-                toast.success('Thumbnail Image Removed Successfully')
-                setFormData(prev => ({ ...prev, thumbnail: '' }))
-                setThumbnail_public_id('')
-            }
-        }
-    }
-
 
     // location data
     const [country, setCountry] = useState([])
@@ -382,12 +372,15 @@ function Add() {
         countrys()
     }, [])
 
-
-
     const handleSubmit = async (e) => {
         e.preventDefault()
+        const errors = validateFields(formData)
+        if (Object.keys(errors).length > 0) {
+            setFormErrors(errors)
+            toast.error('Please fill all required fields')
+            return
+        }
         const response = await EventService.Post(formData)
-        console.log(response, 'response')
         if (response.success === true) {
             toast.success(response?.message);
             setFormData({
@@ -415,11 +408,10 @@ function Add() {
             setSearchValue('')
             setImageName('')
             setGalleryImageName('')
+            router.push('/apps/event/manageEvents')
         }
     }
 
-
-    console.log(formData, 'formData')
     return (
         <div className='shadow-md p-4 rounded-md'>
             <div className='text-center text-2xl font-bold'>Create Event</div>
@@ -447,11 +439,10 @@ function Add() {
                             />
                         </Button>
                         {formData.thumbnail && (
-                            <Typography variant='body2' className=' mt-2 flex items-center gap-2 shadow bg-gray-600 rounded-md w-fit p-2 '>
+                            <Typography variant='body2' className=' mt-2 flex items-center gap-2 shadow  rounded-md w-fit p-2 '>
                                 <Avatar src={formData.thumbnail} />
                                 Selected: {imageName}
                                 <CloseOutlined fontSize='small' className='text-red-500 text-2xl rounded-full p-1' onClick={() => {
-                                    deleteImage()
                                     setFormData(prev => ({ ...prev, thumbnail: '' }))
                                     setImageName('')
                                 }} />
@@ -731,6 +722,8 @@ function Add() {
                                 label="Search Organizer/Vendor"
                                 variant="outlined"
                                 placeholder="Type at least 3 characters"
+                                error={!!formErrors.organizer}
+                                helperText={formErrors.organizer}
                             />
                         )}
                         renderOption={(props, option) => (
@@ -771,20 +764,37 @@ function Add() {
                     Event Details
                 </Typography>
                 <div className='flex flex-col gap-2'>
+
+
+
+
+
                     <Paper elevation={3} sx={{ p: 2 }}>
-                        <Typography variant="h6" mb={2}>Pick a Location</Typography>
+                        <div className='flex justify-between items-center mb-2'>
+                            <Typography variant="h6">Pick a Location</Typography>
+                            <Button
+                                variant='outlined'
+                                startIcon={<MyLocation />}
+                                onClick={handleUseCurrentLocation}
+                            >
+                                Use Current Location
+                            </Button>
+                        </div>
+
                         <Grid container spacing={2}>
                             <Grid item xs={12}>
-                                <Autocomplete
-                                    options={suggestions}
-                                    getOptionLabel={(option) => option.display_name || ''}
-                                    onInputChange={(e, val) => setSearchTerm(val)}
-                                    onChange={handleSelectSuggestion}
-                                    renderInput={(params) => (
-                                        <TextField {...params} label="Search Location" fullWidth />
-                                    )}
+                                <TextField
+                                    label="Address"
+                                    value={formData.address || ''}
+                                    fullWidth
+                                    name='address'
+                                    onChange={handleInputChange}
+                                    variant="outlined"
+                                    error={!!formErrors.address}
+                                    helperText={formErrors.address}
                                 />
                             </Grid>
+
 
                             <Grid item xs={6}>
                                 <TextField
@@ -792,34 +802,43 @@ function Add() {
                                     value={formData.latitude}
                                     fullWidth
                                     name='latitude'
-                                    InputProps={{ readOnly: true }}
+                                    onChange={handleInputChange}
                                     variant="outlined"
+                                    error={!!formErrors.latitude}
+                                    helperText={formErrors.latitude}
                                 />
                             </Grid>
+
                             <Grid item xs={6}>
                                 <TextField
                                     label="Longitude"
                                     value={formData.longitude}
                                     fullWidth
                                     name='longitude'
-                                    InputProps={{ readOnly: true }}
+                                    onChange={handleInputChange}
                                     variant="outlined"
+                                    error={!!formErrors.longitude}
+                                    helperText={formErrors.longitude}
                                 />
                             </Grid>
 
-                            <Grid item xs={12}>
-                                {/* <MapContainer
-                                    center={[parseFloat(formData.latitude), parseFloat(formData.longitude)]}
-                                    zoom={13}
-                                    scrollWheelZoom={false}
-                                    style={{ height: 400, width: '100%' }}
-                                >
-                                    <TileLayer
-                                        attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
-                                        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                                    />
-                                    <LocationMarker position={position} setPosition={setPosition} />
-                                </MapContainer> */}
+                            <Grid item xs={12} style={{ height: '400px', width: '100%' }}>
+                                {isClient && (
+                                    <GoogleMapReact
+                                        bootstrapURLKeys={{ key: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY }}
+                                        defaultCenter={mapCenter}
+                                        defaultZoom={mapZoom}
+                                        onClick={handleMapClick}
+                                        center={mapCenter}
+                                        zoom={mapZoom}
+                                    >
+                                        <AnyReactComponent
+                                            lat={markerPosition.lat}
+                                            lng={markerPosition.lng}
+                                            text="📍"
+                                        />
+                                    </GoogleMapReact>
+                                )}
                             </Grid>
                         </Grid>
                     </Paper>
@@ -869,6 +888,8 @@ function Add() {
                             value={formData.address || ''}
                             onChange={handleInputChange}
                             name='address'
+                            error={!!formErrors.address}
+                            helperText={formErrors.address}
                         />
 
                         <CustomTextField
@@ -1036,6 +1057,8 @@ function Add() {
                                     variant="outlined"
                                     fullWidth
                                     placeholder="Type at least 3 characters..."
+                                    error={!!formErrors.artists}
+                                    helperText={formErrors.artists}
                                 />
                             )}
                             renderTags={(selected, getTagProps) =>
@@ -1091,6 +1114,8 @@ function Add() {
                                     variant="outlined"
                                     fullWidth
                                     placeholder="Type at least 3 characters..."
+                                    error={!!formErrors.languages}
+                                    helperText={formErrors.languages}
                                 />
                             )}
                             renderTags={(selected, getTagProps) =>
@@ -1161,6 +1186,8 @@ function Add() {
                             name='contact_number'
                             placeholder="Enter Contact Number"
                             variant="outlined"
+                            error={!!formErrors.contact_number}
+                            helperText={formErrors.contact_number}
                         />
                     </div>
 
@@ -1173,6 +1200,8 @@ function Add() {
                             name='contact_email'
                             placeholder="Enter Contact Email"
                             variant="outlined"
+                            error={!!formErrors.contact_email}
+                            helperText={formErrors.contact_email}
                         />
                         <CustomTextField
                             select
@@ -1183,11 +1212,14 @@ function Add() {
                             name='tax_percentage'
                             placeholder="Enter Tax %"
                             variant="outlined"
+                            error={!!formErrors.tax_percentage}
+                            helperText={formErrors.tax_percentage}
                         >
                             <MenuItem value=''>Select Tax %</MenuItem>
                             <MenuItem value='0'>No TAX</MenuItem>
                             <MenuItem value='18'>18%</MenuItem>
                         </CustomTextField>
+
                         <CustomTextField
                             className='w-96 mx-2'
                             label="Commission %"

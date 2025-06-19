@@ -150,11 +150,12 @@ export const MODULES = [
     ]
   },
 
+  // event module
   {
     name: 'event', submodules: [
       { name: 'dashboard', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'masters', permissions: ['view', 'add', 'edit', 'delete'] },
-
+      { name: "manageEvents", permissions: ['view', 'add', 'edit', 'delete'] },
 
     ]
   },
