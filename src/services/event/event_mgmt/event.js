@@ -13,7 +13,7 @@ const EventService = {
         };
 
         try {
-            const response = await axios.get(`${BASE_URL}/event-management/event`, { headers });
+            const response = await axios.get(`${BASE_URL}/event-management/`, { headers });
             return response.data;
         } catch (error) {
             return error;
@@ -54,6 +54,20 @@ const EventService = {
             };
             const response = await axios.put(`${BASE_URL}/event-management/${id}`, EditData, { headers });
 
+            return response.data;
+        } catch (error) {
+            return error;
+        }
+    },
+
+    getbyid: async (id) => {
+        const token = sessionStorage.getItem("user_token");
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            };
+            const response = await axios.get(`${BASE_URL}/event-management/${id}`, { headers });
             return response.data;
         } catch (error) {
             return error;

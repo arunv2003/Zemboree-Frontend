@@ -106,7 +106,7 @@ const AnnouncementTable = ({ currentItems, GetData, itemsPerPage, setItemsPerPag
                   <div className='font-medium'>{item.expiryDatetime ? formatDate(item.expiryDatetime) : ''}</div>
                 </TableCell>
                 <TableCell className='p-2'>
-                  <div className='font-medium'>{item.announceBy.fullName}</div>
+                  <div className='font-medium'>{item?.announceBy?.firstName} {item?.announceBy?.lastName}</div>
                 </TableCell>
                 <TableCell className='p-2'>
                   <div className='font-medium'>{item.createdAt ? formatDate(item.createdAt) : ''}</div>

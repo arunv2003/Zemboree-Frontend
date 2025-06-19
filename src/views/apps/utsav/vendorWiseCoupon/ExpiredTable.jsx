@@ -14,24 +14,11 @@ import CouponRoute from '@/services/utsav/managecoupon/manage'
 import { useAuth } from '@/contexts/AuthContext'
 
 
-function ExpiredTable({ statusStyles }) {
+function ExpiredTable({ statusStyles, coupondata }) {
 
-    const [coupondata, setcoupondata] = useState([]);
     const { hasPermission } = useAuth();
 
-    // fetch coupon
 
-    const getcoupon = async () => {
-
-        const response = await CouponRoute.getExpiredCoupon();
-        // console.log(response.data);
-        setcoupondata(response.data);
-
-    }
-
-    useEffect(() => {
-        getcoupon()
-    }, []);
 
     const deleteid = async id => {
         let response = await CouponRoute.deleteData(id)

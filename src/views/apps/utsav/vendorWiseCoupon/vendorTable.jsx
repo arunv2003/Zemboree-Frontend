@@ -1,4 +1,5 @@
 'use client'
+
 import React, { useEffect, useState } from 'react'
 import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Button } from '@mui/material'
 import tableStyles from '@core/styles/table.module.css'
@@ -11,24 +12,21 @@ import PaginationRounded from '../master/pagination'
 import { useAuth } from '@/contexts/AuthContext'
 
 function VendorTable({ vendordata, setvendordata }) {
-    // Sorting state
     const [order, setOrder] = useState('asc');
     const [orderBy, setOrderBy] = useState('vendorId');
     const [currentPage, setCurrentPage] = useState(1);
+    const [search, setsearch] = useState('');
     const itemsPerPage = 10;
-    const [search, setsearch] = useState({});
 
     const { hasPermission } = useAuth();
-    // Sorting functions
+
     const handleRequestSort = (property) => {
         const isAsc = orderBy === property && order === 'asc';
         setOrder(isAsc ? 'desc' : 'asc');
         setOrderBy(property);
     };
 
-    // Comparator functions
     const descendingComparator = (a, b, orderBy) => {
-        // Handle nested properties
         const getValue = (obj, path) => {
             return path.split('.').reduce((o, p) => (o ? o[p] : null), obj);
         };
@@ -57,34 +55,25 @@ function VendorTable({ vendordata, setvendordata }) {
         return stabilizedThis.map((el) => el[0]);
     };
 
-    // Apply sorting and pagination
-    const sortedData = stableSort(vendordata, getComparator(order, orderBy));
-    const paginatedData = sortedData.slice(
-        (currentPage - 1) * itemsPerPage,
-        currentPage * itemsPerPage
-    );
-
-    // Search functions
     const onsearch = (e) => {
-        setsearch({ [e.target.name]: e.target.value });
+        setsearch(e.target.value.toLowerCase());
     };
 
-    useEffect(() => {
-        if (search.search) {
-            SearchFun();
-        }
-    }, [search]);
-
-    const SearchFun = async () => {
-        const data = await VendorWiseCouponRoute.getSearchCoupons(search);
-        setvendordata(data.data);
-    };
-
-    // Format date
     const expiryDateFun = (ExpiryDate) => {
         const date = new Date(ExpiryDate);
         return date.toLocaleDateString('en-GB');
     };
+
+    const filteredData = vendordata.filter(item =>
+        item.vendor?.vendorId?.toLowerCase().includes(search) ||
+        item.vendor?.companyInfo?.companyName?.toLowerCase().includes(search)
+    );
+
+    const sortedData = stableSort(filteredData, getComparator(order, orderBy));
+    const paginatedData = sortedData.slice(
+        (currentPage - 1) * itemsPerPage,
+        currentPage * itemsPerPage
+    );
 
     return (
         <div className='shadow p-4'>
@@ -98,8 +87,10 @@ function VendorTable({ vendordata, setvendordata }) {
                         id='form-props-search'
                         label='Search field'
                         name='search'
+                        placeholder='Search by Business Id or Business Name'
                         onChange={onsearch}
                         type='search'
+                        value={search}
                     />
                 </Grid>
             </div>
@@ -168,7 +159,7 @@ function VendorTable({ vendordata, setvendordata }) {
                                 </TableCell>
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
                                     {hasPermission('utsav_vendor_wise_utsav:view') && (
-                                        <Link href={`/apps/utsav/vendorwiseallcoupons/${item._id}`} passHref>
+                                        <Link href={`/en/apps/utsav/vendorwiseallcoupons/${item._id}`} passHref>
                                             <Button variant='contained' size='small'>View All Coupons</Button>
                                         </Link>
                                     )}
@@ -180,17 +171,17 @@ function VendorTable({ vendordata, setvendordata }) {
 
                 <div className='flex justify-between items-center m-4'>
                     <div className='text-sm text-gray-600'>
-                        Showing {(currentPage - 1) * itemsPerPage + 1}–{Math.min(currentPage * itemsPerPage, vendordata.length)} of {vendordata.length} entries
+                        Showing {(currentPage - 1) * itemsPerPage + 1}–{Math.min(currentPage * itemsPerPage, filteredData.length)} of {filteredData.length} entries
                     </div>
                     <PaginationRounded
-                        count={Math.ceil(vendordata.length / itemsPerPage)}
+                        count={Math.ceil(filteredData.length / itemsPerPage)}
                         page={currentPage}
                         onChange={(event, value) => setCurrentPage(value)}
                     />
                 </div>
             </TableContainer>
         </div>
-    )
+    );
 }
 
-export default VendorTable
+export default VendorTable;

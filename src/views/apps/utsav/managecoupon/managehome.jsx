@@ -51,7 +51,6 @@ function Managehome() {
 
       {/* table  */}
       <CouponTable coupondata={coupondata} getcoupon={getcoupon} setcoupondata={setcoupondata} statusStyles={statusStyles} />
-
     </>
   )
 }

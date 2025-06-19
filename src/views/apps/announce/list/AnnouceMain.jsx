@@ -64,7 +64,16 @@ export default function AnnouceMain() {
   const [GetData, SetGetData] = useState([])
 
   //  let [editvalue,setEditValue]= useState({})
-  let [EditData, setEditData] = useState({})
+  let [EditData, setEditData] = useState({
+    title: '',
+    message: '',
+    status: 'INACTIVE',
+    expiryDatetime: '',
+    branch: '',
+    department: '',
+    designation: '',
+
+  })
 
   // edit from modal
   const [Editopen, setEditOpen] = useState(false)
@@ -72,12 +81,35 @@ export default function AnnouceMain() {
   const handleEditClose = () => setEditOpen(false)
 
   // search
-  const [Searchdata, setSearchdata] = useState()
-  const Onsearch = e => {
-    setSearchdata({ ...Searchdata, [e.target.name]: e.target.value })
-    // console.log(Searchdata)
-    GetSearch(e.target.value)
-  }
+  // const [Searchdata, setSearchdata] = useState()
+  // const Onsearch = e => {
+  //   setSearchdata({ ...Searchdata, [e.target.name]: e.target.value })
+  //   // console.log(Searchdata)
+  //   GetSearch(e.target.value)
+  // }
+
+  const [searchValue, setSearchValue] = useState('');
+  const [filteredData, setFilteredData] = useState([]);
+
+  const handleSearch = (e) => {
+    const value = e.target.value;
+    setSearchValue(value);
+
+    if (!value) {
+      setFilteredData(GetData); // If search cleared, show all
+      return;
+    }
+
+    const lowercasedValue = value.toLowerCase();
+
+    const filtered = GetData.filter(item =>
+      item.title?.toLowerCase().includes(lowercasedValue) ||
+      item.message?.toLowerCase().includes(lowercasedValue) ||
+      item.status?.toLowerCase().includes(lowercasedValue)
+    );
+
+    setFilteredData(filtered);
+  };
 
 
   // useEffect(() => {
@@ -99,7 +131,10 @@ export default function AnnouceMain() {
   const indexOfLastItem = currentPage * itemsPerPage
   const indexOfFirstItem = indexOfLastItem - itemsPerPage
   // const currentItems = GetData?.slice(indexOfFirstItem, indexOfLastItem)
-  const currentItems = Array.isArray(GetData) ? GetData.slice(indexOfFirstItem, indexOfLastItem) : []
+  const currentItems = Array.isArray(filteredData)
+    ? filteredData.slice(indexOfFirstItem, indexOfLastItem)
+    : [];
+
 
 
   // getdata
@@ -205,7 +240,8 @@ export default function AnnouceMain() {
   const fetchData = async () => {
     let response = await AnnounceService.getAnnounce()
     // console.log(response.data.data, "heyy")
-    SetGetData(response.data.data)
+    SetGetData(response?.data?.data)
+    setFilteredData(response?.data?.data);
   }
 
   // console.log(date)
@@ -214,14 +250,14 @@ export default function AnnouceMain() {
     fetchData()
   }, [])
 
- 
+
 
   const GetSearch = async (value) => {
     // SetGetData([]);
 
 
-    
-    let res = await AnnounceService.getsearch({searchvalue:value})
+
+    let res = await AnnounceService.getsearch({ searchvalue: value })
     // console.log(res.data)
     SetGetData(res.data)
   }
@@ -279,41 +315,41 @@ export default function AnnouceMain() {
           </DialogCloseButton>
         </DialogTitle>
         <DialogContent>
-          <Typography>
-            {/* title */}
-            <div className='m-4'>
-              <Box component='form' noValidate autoComplete='off' className='flex gap-6 flex-wrap'>
-                <CustomTextField
-                  label='Title'
-                  name='title'
-                  error={!!formErrors.title}
-                  helperText={formErrors.title}
-                  className='w-full'
-                  onChange={getinput}
-                  id='controlled-text-field'
-                />
-              </Box>
-            </div>
+          {/* <Typography> */}
+          {/* title */}
+          <div className='m-4'>
+            <Box component='form' noValidate autoComplete='off' className='flex gap-6 flex-wrap'>
+              <CustomTextField
+                label='Title'
+                name='title'
+                error={!!formErrors.title}
+                helperText={formErrors.title}
+                className='w-full'
+                onChange={getinput}
+                id='controlled-text-field'
+              />
+            </Box>
+          </div>
 
-            {/* message */}
-            <div className='flex flex-col m-2'>
-              <div className='m-2'>
-                <TextField
-                  name='message'
-                  label='Message'
-                  onChange={getinput}
-                  fullWidth
-                  multiline
-                  rows={4} // Increase this for more height
-                  variant='outlined'
-                  error={!!formErrors.message}
-                  helperText={formErrors.message}
-                />
-              </div>
+          {/* message */}
+          <div className='flex flex-col m-2'>
+            <div className='m-2'>
+              <TextField
+                name='message'
+                label='Message'
+                onChange={getinput}
+                fullWidth
+                multiline
+                rows={4} // Increase this for more height
+                variant='outlined'
+                error={!!formErrors.message}
+                helperText={formErrors.message}
+              />
             </div>
+          </div>
 
-            {/* expiry time */}
-            {/* <div className='m-2'>
+          {/* expiry time */}
+          {/* <div className='m-2'>
               <label htmlFor='extime'>Expiry Date & Time</label>
               <input
                 type='date'
@@ -327,105 +363,70 @@ export default function AnnouceMain() {
 
             </div> */}
 
-            {/* expiryDatetime */}
-            <div className='m-2 mx-4'>
-              <Grid item xs={12} lg={6}>
-                {/* <AppReactDatepicker
-                  selected={Alldata.expiryDatetime ? new Date(Alldata.expiryDatetime) : null}
-                  id='expiry-datetime'
-                  onChange={date => setAlldata(prev => ({ ...prev, expiryDatetime: date }))}
-                  customInput={<CustomTextField label='Expiry Date & Time' error={!!formErrors.expiryDatetime}
-                  helperText={formErrors.expiryDatetime}  fullWidth />}
-                  showTimeSelect
-                  timeFormat='HH:mm'
-                  timeIntervals={15}
-                  dateFormat='yyyy-MM-dd HH:mm'
-                  placeholderText='Select expiry date & time'
-                  minDate={new Date()}
-                  
-                /> */}
+          {/* expiryDatetime */}
+          <div className='m-2 mx-4'>
+            <Grid item xs={12} lg={6}>
 
-                <AppReactDatepicker
+              <AppReactDatepicker
+                selected={Alldata.expiryDatetime ? new Date(Alldata.expiryDatetime) : null}
+                id='basic-input'
+                onChange={date => setAlldata(prev => ({ ...prev, expiryDatetime: date }))}
+                placeholderText='Click to select a date'
+                customInput={
+                  <CustomTextField
+                    label='Expiry Date'
+                    fullWidth
+                    error={!!formErrors.expiryDatetime}
+                    helperText={formErrors.expiryDatetime}
+                  />
+                }
+                minDate={new Date()}
+              />
+            </Grid>
+          </div>
 
-                  selected={Alldata.expiryDatetime ? new Date(Alldata.expiryDatetime) : null}
-                  id='basic-input'
-                  onChange={date => setAlldata(prev => ({ ...prev, expiryDatetime: date }))}
-                  showTimeSelect
-                  placeholderText='Click to select a date'
-                  customInput={<CustomTextField label='Expiry Date' fullWidth error={!!formErrors.expiryDatetime}
-                    helperText={formErrors.expiryDatetime} />}
-                  timeIntervals={15}
-                  minDate={new Date()}
-                />
-              </Grid>
-            </div>
+          <div className='flex flex-row'>
+            {/* branch */}
 
-            <div className='flex flex-row'>
-              {/* branch */}
+            <div className='m-4'>
 
-              <div className='m-4'>
-
-                <CustomTextField
-                  className='my-2 w-52'
-                  select
-                  name='branch'
-                  label='Branch'
-                  id='controlled-select'
-                  value={Alldata.branch?._id || Alldata.branch || ''}
-                  onChange={e => setAlldata({ ...Alldata, branch: e.target.value })}
-                  error={!!formErrors.branch}
-                  helperText={formErrors.branch}
-                >
-                  {[...new Map(branch.map(item => [item.name, item])).values()]
-                    .filter(type => type.status === 'ACTIVE')
-                    .map(type => (
-                      <MenuItem key={type._id} value={type._id}>
-                        {type.name}
-                      </MenuItem>
-                    ))}
-                </CustomTextField>
-
-              </div>
-
-              {/* department */}
-
-              <div className='m-4'>
-                <CustomTextField
-                  className='my-2 w-52'
-                  select
-                  name='department'
-                  label='Department'
-                  id='controlled-select'
-                  value={Alldata.department?._id || Alldata.department || ''}
-                  onChange={e => setAlldata({ ...Alldata, department: e.target.value })}
-                  error={!!formErrors.department}
-                  helperText={formErrors.department}
-                >
-                  {[...new Map(department.map(item => [item.name, item])).values()]
-                    .filter(type => type.status === 'ACTIVE')
-                    .map(type => (
-                      <MenuItem key={type._id} value={type._id}>
-                        {type.name}
-                      </MenuItem>
-                    ))}
-                </CustomTextField>
-              </div>
-            </div>
-
-            {/* designation */}
-            <div className='mx-4'>
               <CustomTextField
-                fullWidth
+                className='my-2 w-52'
                 select
-                name='designation'
-                label='Designation'
+                name='branch'
+                label='Branch'
                 id='controlled-select'
-                value={Alldata.designation?._id || Alldata.designation || ''}
-                onChange={e => setAlldata({ ...Alldata, designation: e.target.value })}
-                error={!!formErrors.designation}
-                helperText={formErrors.designation}
+                value={Alldata.branch?._id || Alldata.branch || ''}
+                onChange={e => setAlldata({ ...Alldata, branch: e.target.value })}
+                error={!!formErrors.branch}
+                helperText={formErrors.branch}
               >
-                {[...new Map(designation.map(item => [item.name, item])).values()]
+                {[...new Map(branch.map(item => [item.name, item])).values()]
+                  .filter(type => type.status === 'ACTIVE')
+                  .map(type => (
+                    <MenuItem key={type._id} value={type._id}>
+                      {type.name}
+                    </MenuItem>
+                  ))}
+              </CustomTextField>
+
+            </div>
+
+            {/* department */}
+
+            <div className='m-4'>
+              <CustomTextField
+                className='my-2 w-52'
+                select
+                name='department'
+                label='Department'
+                id='controlled-select'
+                value={Alldata.department?._id || Alldata.department || ''}
+                onChange={e => setAlldata({ ...Alldata, department: e.target.value })}
+                error={!!formErrors.department}
+                helperText={formErrors.department}
+              >
+                {[...new Map(department.map(item => [item.name, item])).values()]
                   .filter(type => type.status === 'ACTIVE')
                   .map(type => (
                     <MenuItem key={type._id} value={type._id}>
@@ -434,27 +435,51 @@ export default function AnnouceMain() {
                   ))}
               </CustomTextField>
             </div>
+          </div>
 
-            <div className='m-4'>
-              <CustomTextField
-                className='my-2'
-                select
-                fullWidth
-                value={Alldata.status || ''}
-                name='status'
-                label='Status'
-                id='controlled-select'
-                slotProps={{
-                  select: {
-                    onChange: getinput
-                  }
-                }}
-              >
-                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
-              </CustomTextField>
-            </div>
-          </Typography>
+          {/* designation */}
+          <div className='mx-4'>
+            <CustomTextField
+              fullWidth
+              select
+              name='designation'
+              label='Designation'
+              id='controlled-select'
+              value={Alldata.designation?._id || Alldata.designation || ''}
+              onChange={e => setAlldata({ ...Alldata, designation: e.target.value })}
+              error={!!formErrors.designation}
+              helperText={formErrors.designation}
+            >
+              {[...new Map(designation.map(item => [item.name, item])).values()]
+                .filter(type => type.status === 'ACTIVE')
+                .map(type => (
+                  <MenuItem key={type._id} value={type._id}>
+                    {type.name}
+                  </MenuItem>
+                ))}
+            </CustomTextField>
+          </div>
+
+          <div className='m-4'>
+            <CustomTextField
+              className='my-2'
+              select
+              fullWidth
+              value={Alldata.status || ''}
+              name='status'
+              label='Status'
+              id='controlled-select'
+              slotProps={{
+                select: {
+                  onChange: getinput
+                }
+              }}
+            >
+              <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+              <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+            </CustomTextField>
+          </div>
+          {/* </Typography> */}
         </DialogContent>
         <DialogActions>
           {hasPermission('announcement:add') &&
@@ -497,133 +522,85 @@ export default function AnnouceMain() {
           </DialogCloseButton>
         </DialogTitle>
         <DialogContent>
-          <Typography>
-            {/* Remove the wrapping Typography component */}
-            {/* title */}
-            <div className='m-4'>
-              <Box component='form' noValidate autoComplete='off' className='flex gap-6 flex-wrap'>
-                <CustomTextField
-                  label='Title'
-                  name='title'
-                  value={EditData.title}
-                  error={!!formErrors.title}
-                  helperText={formErrors.title}
-                  className='w-full'
-                  onChange={getedit}
-                  id='controlled-text-field'
-                />
-              </Box>
-            </div>
 
-            {/* Rest of the form elements */}
-            {/* message */}
-
-            <div className='flex flex-col m-2'>
-              <div className='m-2'>
-                <TextField
-                  name='message'
-                  value={EditData.message}
-                  label='Message'
-                  onChange={getedit}
-                  fullWidth
-                  multiline
-                  rows={4} // Increase this for more height
-                  variant='outlined'
-                  error={!!formErrors.message}
-                  helperText={formErrors.message}
-
-                />
-              </div>
-            </div>
-
-
-
-            <div className='m-2 mx-4'>
-              <Grid item xs={12} lg={6}>
-
-                <AppReactDatepicker
-
-                  selected={EditData.expiryDatetime ? new Date(EditData.expiryDatetime) : null}
-                  id='basic-input'
-                  onChange={date => setEditData(prev => ({ ...prev, expiryDatetime: date }))}
-                  showTimeSelect
-                  placeholderText='Click to select a date'
-                  customInput={<CustomTextField label='Basic' fullWidth error={!!formErrors.expiryDatetime}
-                    helperText={formErrors.expiryDatetime} />}
-                  timeIntervals={15}
-                  minDate={new Date()}
-                />
-              </Grid>
-            </div>
-
-            <div className='flex flex-row'>
-              {/* branch */}
-
-              <div className='m-4'>
-
-                <CustomTextField
-                  className='my-2 w-52'
-                  select
-                  name='branch'
-                  label='Branch'
-                  id='controlled-select'
-                  value={EditData.branch?._id || EditData.branch || ''}
-                  onChange={e => setEditData({ ...EditData, branch: e.target.value })}
-                  error={!!formErrors.branch}
-                  helperText={formErrors.branch}
-                >
-                  {[...new Map(branch.map(item => [item.name, item])).values()]
-                    .filter(type => type.status === 'ACTIVE')
-                    .map(type => (
-                      <MenuItem key={type._id} value={type._id}>
-                        {type.name}
-                      </MenuItem>
-                    ))}
-                </CustomTextField>
-
-
-              </div>
-
-              {/* department */}
-
-              <div className='m-4'>
-                <CustomTextField
-                  className='my-2 w-52'
-                  select
-                  name='department'
-                  label='Department'
-                  id='controlled-select'
-                  value={EditData.department?._id || EditData.department || ''}
-                  onChange={e => setEditData({ ...EditData, department: e.target.value })}
-                  error={!!formErrors.department}
-                  helperText={formErrors.department}
-                >
-                  {[...new Map(department.map(item => [item.name, item])).values()]
-                    .filter(type => type.status === 'ACTIVE')
-                    .map(type => (
-                      <MenuItem key={type._id} value={type._id}>
-                        {type.name}
-                      </MenuItem>
-                    ))}
-                </CustomTextField>
-
-              </div>
-            </div>
-
-            {/* designation */}
-            <div className='mx-4'>
+          {/* title */}
+          <div className='m-4'>
+            <Box component='form' noValidate autoComplete='off' className='flex gap-6 flex-wrap'>
               <CustomTextField
+                label='Title'
+                name='title'
+                value={EditData.title}
+                error={!!formErrors.title}
+                helperText={formErrors.title}
+                className='w-full'
+                onChange={getedit}
+                id='controlled-text-field'
+              />
+            </Box>
+          </div>
+
+          {/* Rest of the form elements */}
+          {/* message */}
+
+          <div className='flex flex-col m-2'>
+            <div className='m-2'>
+              <TextField
+                name='message'
+                value={EditData.message}
+                label='Message'
+                onChange={getedit}
                 fullWidth
+                multiline
+                rows={4} // Increase this for more height
+                variant='outlined'
+                error={!!formErrors.message}
+                helperText={formErrors.message}
+
+              />
+            </div>
+          </div>
+
+
+
+          <div className='m-2 mx-4'>
+            <Grid item xs={12} lg={6}>
+
+              <AppReactDatepicker
+                selected={EditData.expiryDatetime ? new Date(EditData.expiryDatetime) : null}
+                id='basic-input'
+                onChange={date => setEditData(prev => ({ ...prev, expiryDatetime: date }))}
+                placeholderText='Click to select a date'
+                customInput={
+                  <CustomTextField
+                    label='Expiry Date'
+                    fullWidth
+                    error={!!formErrors.expiryDatetime}
+                    helperText={formErrors.expiryDatetime}
+                  />
+                }
+                minDate={new Date()}
+              />
+
+            </Grid>
+          </div>
+
+          <div className='flex flex-row'>
+            {/* branch */}
+
+            <div className='m-4'>
+
+              <CustomTextField
+                className='my-2 w-52'
                 select
-                name='designation'
-                label='Designation'
+                name='branch'
+                label='Branch'
                 id='controlled-select'
-                value={EditData.designation?._id || EditData.designation || ''}
-                onChange={e => setEditData({ ...EditData, designation: e.target.value })}
-                error={!!formErrors.designation}
-                helperText={formErrors.designation}
+                value={EditData.branch?._id || EditData.branch || ''}
+                onChange={e => setEditData({ ...EditData, branch: e.target.value })}
+                error={!!formErrors.branch}
+                helperText={formErrors.branch}
               >
-                {[...new Map(designation.map(item => [item.name, item])).values()]
+                {[...new Map(branch.map(item => [item.name, item])).values()]
                   .filter(type => type.status === 'ACTIVE')
                   .map(type => (
                     <MenuItem key={type._id} value={type._id}>
@@ -631,32 +608,83 @@ export default function AnnouceMain() {
                     </MenuItem>
                   ))}
               </CustomTextField>
+
+
             </div>
 
+            {/* department */}
 
             <div className='m-4'>
               <CustomTextField
-                className='my-2'
+                className='my-2 w-52'
                 select
-                fullWidth
-                value={EditData.status || ''}
-                name='status'
-                label='Status'
+                name='department'
+                label='Department'
                 id='controlled-select'
-
-                slotProps={{
-                  select: {
-                    onChange: getedit
-                  }
-                }}
+                value={EditData.department?._id || EditData.department || ''}
+                onChange={e => setEditData({ ...EditData, department: e.target.value })}
+                error={!!formErrors.department}
+                helperText={formErrors.department}
               >
-                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+                {[...new Map(department.map(item => [item.name, item])).values()]
+                  .filter(type => type.status === 'ACTIVE')
+                  .map(type => (
+                    <MenuItem key={type._id} value={type._id}>
+                      {type.name}
+                    </MenuItem>
+                  ))}
               </CustomTextField>
-            </div>
 
-            {/* designation */}
-          </Typography>
+            </div>
+          </div>
+
+          {/* designation */}
+          <div className='mx-4'>
+            <CustomTextField
+              fullWidth
+              select
+              name='designation'
+              label='Designation'
+              id='controlled-select'
+              value={EditData.designation?._id || EditData.designation || ''}
+              onChange={e => setEditData({ ...EditData, designation: e.target.value })}
+              error={!!formErrors.designation}
+              helperText={formErrors.designation}
+            >
+              {[...new Map(designation.map(item => [item.name, item])).values()]
+                .filter(type => type.status === 'ACTIVE')
+                .map(type => (
+                  <MenuItem key={type._id} value={type._id}>
+                    {type.name}
+                  </MenuItem>
+                ))}
+            </CustomTextField>
+          </div>
+
+
+          <div className='m-4'>
+            <CustomTextField
+              className='my-2'
+              select
+              fullWidth
+              value={EditData.status || ''}
+              name='status'
+              label='Status'
+              id='controlled-select'
+
+              slotProps={{
+                select: {
+                  onChange: getedit
+                }
+              }}
+            >
+              <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+              <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+            </CustomTextField>
+          </div>
+
+          {/* designation */}
+
         </DialogContent>
         <DialogActions>
           {hasPermission('announcement:edit') &&
@@ -689,10 +717,12 @@ export default function AnnouceMain() {
           <Grid size={{ xs: 12, md: 2 }}>
             <CustomTextField
               id='form-props-search'
-              onChange={e => GetSearch(e.target.value)}
+              onChange={handleSearch}
               name='searchvalue'
+              placeholder='Search by Title, Message, or Status'
               label='Search field'
               type='search'
+              value={searchValue}
             />
           </Grid>
         </div>

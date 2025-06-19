@@ -1,4 +1,4 @@
-import { Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material'
+import { Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TableSortLabel, TextField, Typography } from '@mui/material'
 import { Pencil, Square, Trash2 } from 'lucide-react'
 import React, { useState } from 'react'
 import tableStyles from '@core/styles/table.module.css'
@@ -9,7 +9,7 @@ import { toast } from 'react-toastify'
 import PaginationRounded from './pagination'
 import { useAuth } from '@/contexts/AuthContext'
 
-function Tab2({ getbill, statusStyles, fetchbill }) {
+function Tab2({ getbill, statusStyles, billSortConfig, handleBillSort, billSearchTerm, getFilteredAndSortedBillData, fetchbill }) {
 
 
   const { hasPermission } = useAuth();
@@ -46,7 +46,7 @@ function Tab2({ getbill, statusStyles, fetchbill }) {
   // show default Edit data in edit modal
   const editid = async updateid => {
     let result = await billRoute.getdatabyid(updateid)
-    console.log(updateid)
+    // console.log(updateid)
     console.log(result.data);
     setBillEditdata({
       billingtype: result.data.billingtype,
@@ -191,51 +191,77 @@ function Tab2({ getbill, statusStyles, fetchbill }) {
         <Table className={tableStyles.table}>
           <TableHead>
             <TableRow>
-
-              <TableCell className='p-4'>Billing Type</TableCell>
-              <TableCell className='p-2'>Status</TableCell>
+              <TableCell className='p-2'>
+                <TableSortLabel
+                  active={billSortConfig.key === 'billingtype'}
+                  direction={billSortConfig.key === 'billingtype' ? billSortConfig.direction : 'asc'}
+                  onClick={() => handleBillSort('billingtype')}
+                >
+                  Billing Type
+                </TableSortLabel>
+              </TableCell>
+              <TableCell className='p-2'>
+                <TableSortLabel
+                  active={billSortConfig.key === 'status'}
+                  direction={billSortConfig.key === 'status' ? billSortConfig.direction : 'asc'}
+                  onClick={() => handleBillSort('status')}
+                >
+                  Status
+                </TableSortLabel>
+              </TableCell>
               <TableCell className='p-2'>Action</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-
-            {paginatedData.map((item, index) =>
-
-              <TableRow key={index} className='border-b'>
-                <TableCell className='p-4 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                  <div className='font-medium'>{item.billingtype}</div>
-                </TableCell>
-
-
-                <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                  <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
-
-                </TableCell>
-
-                <TableCell className='px-4 py-2 flex items-center gap-3'>
-                  <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(() => {
-                    editid(item._id), handleBillEditOpen()
-                  })} />
-                  <Trash2 className='text-red-500 size-5 cursor-pointer hover:scale-110 transition' onClick={(() => {
-                    deleteid(item._id)
-                  })} />
+            {getFilteredAndSortedBillData().length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={3} className='text-center p-4'>
+                  <Typography variant='body2' color='textSecondary'>
+                    {billSearchTerm ? 'No results found for your search.' : 'No data available.'}
+                  </Typography>
                 </TableCell>
               </TableRow>
+            ) : (
+              getFilteredAndSortedBillData().map((item, index) => (
+                <TableRow key={index} className='border-b'>
+                  <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
+                    <div className='font-medium'>{item.billingtype}</div>
+                  </TableCell>
 
+                  <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
+                    <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
+                  </TableCell>
+
+                  <TableCell className='px-4 py-2 flex items-center gap-3'>
+                    {/* Add your edit/delete functionality here */}
+                    {hasPermission("utsav_master:edit") &&
+                      <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition'
+                        onClick={() => {
+                          editid(item._id), handleBillEditOpen()
+                        }}
+                      />
+                    }
+                    {hasPermission("utsav_master:delete") &&
+                      <Trash2 className='text-red-500 size-5 cursor-pointer hover:scale-110 transition'
+                        onClick={() => {
+                          deleteid(item._id)
+                        }}
+                      />
+                    }
+                  </TableCell>
+                </TableRow>
+              ))
             )}
-
           </TableBody>
         </Table>
       </TableContainer>
 
-      <div className='flex justify-end m-4'>
-        <PaginationRounded
-          count={Math.ceil(getbill.length / itemsPerPage)}
-          page={currentPage}
-          onChange={(event, value) => setCurrentPage(value)}
-        />
-
+      <div className='flex justify-between items-center m-4'>
+        <Typography variant='body2' color='textSecondary'>
+          Showing {getFilteredAndSortedBillData().length} results
+        </Typography>
       </div>
+
 
     </>
   )
