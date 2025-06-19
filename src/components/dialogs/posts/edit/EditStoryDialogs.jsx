@@ -106,15 +106,19 @@ const EditStory = ({ EditSelectedStory, onsuccess, getData }) => {
     }
 
     useEffect(() => {
-        GetVendar()
-    }, [query])
+        if (query?.length > 0) {
+            GetVendar();
+        }
+    }, [query]);
+
 
     useEffect(() => {
         const delayDebounce = setTimeout(() => {
-            if (query.trim() === '') {
-                setResults([])
-                return
+            if (!query || query.trim() === '') {
+                setResults([]);
+                return;
             }
+
 
             const filtered = vendorData.filter(item => {
                 return (
