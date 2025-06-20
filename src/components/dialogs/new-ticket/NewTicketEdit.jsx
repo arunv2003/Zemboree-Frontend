@@ -16,7 +16,8 @@ import {
     List,
     ListItem,
     ListItemText,
-    Autocomplete
+    Autocomplete,
+    InputAdornment
 } from '@mui/material'
 import { useState, useEffect, use } from 'react'
 import classnames from 'classnames'
@@ -35,6 +36,7 @@ import CustomerService from '@/services/customers/createService.js'
 import Image from '@/services/imageService'
 import predefinedService from '@/services/custmore-care-ticket/predefinedService'
 import CustomTextField from '@/@core/components/mui/TextField'
+import HomeBannerRoute from '@/services/utsav/banner/HomeBannerServices'
 
 const EditorToolbar = ({ editor }) => {
     if (!editor) return null
@@ -105,7 +107,6 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
 
     // Form state
     const [formData, setFormData] = useState({
-        ticketCode: 'TIC-',
         subject: '',
         customRequester: '',
         customerMobile: '',
@@ -122,7 +123,6 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
     useEffect(() => {
         if (selectedTicket) {
             setFormData({
-                ticketCode: selectedTicket.ticketCode || 'TIC-',
                 subject: selectedTicket.subject || '',
                 customRequester: selectedTicket.customRequester || '',
                 customerMobile: selectedTicket.customerMobile || '',
@@ -135,8 +135,35 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
                 attachment: selectedTicket.attachment || '',
                 status: selectedTicket.status || 'Open'
             })
+            fetchInfo(selectedTicket.customerMobile, selectedTicket.requesterType)
         }
     }, [selectedTicket])
+
+    const fetchInfo = async (searchValue, requesterType) => {
+        try {
+            let response
+            if (requesterType === 'Vendor') {
+                response = await HomeBannerRoute.getsearch({ search: searchValue })
+                const data = response.data[0]
+                console.log(data);
+                setSelected({ name: data.companyInfo.name || "Admin", businessName: data.companyInfo.companyName, city: data.locationInfo.city, pincode: data.locationInfo.pincode || '', parentId: data.vendorId })
+            } else if (requesterType === 'Customer') {
+                response = await CustomerService.getSerchUser(searchValue)
+                const data = response.data[0];
+                setSelected({ name: data.firstName + " " + data.lastName, businessName: "", city: data.city, pincode: data.pincode || '', parentId: data.userId })
+            } else if (requesterType === 'Employee') {
+                response = await getEmployeeDetailsByMobile.getEmployeeDetailsByMobile(searchValue)
+                const data = response.data[0]
+                setSelected({ name: data.name, businessName: "", city: data.address.city, pincode: data.address.pincode || '', parentId: data.employee_id })
+
+            }
+        } catch (error) {
+            console.log(error);
+
+        }
+
+    }
+
 
     const [selected, setSelected] = useState({
         name: '',
@@ -180,19 +207,41 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
     // Handle input changes
     const handleInputChange = field => e => {
         const value = e.target.value
+
+        if (field === 'requesterType') {
+            setFormData(prev => ({
+                ...prev,
+                requesterType: value,
+                customRequesterType: '',
+                customRequester: '',
+                customerMobile: '',
+                customerEmail: '',
+                cc: ''
+            }))
+
+            // Clear selected data and input search when requesterType changes
+            setSelected({
+                name: '',
+                businessName: '',
+                city: '',
+                pincode: '',
+                parentId: ''
+            })
+
+            setInputValue('')
+            setSearchData([])
+            return
+        }
+
         setFormData(prev => ({
             ...prev,
             [field]: value
         }))
 
-        // Clear error when field changes
         if (errors[field]) {
             setErrors(prev => ({ ...prev, [field]: undefined }))
         }
     }
-
-    // File upload handlers
-
     // File Upload Handler
     const handleFileUpload = async file => {
         const imageTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
@@ -352,7 +401,6 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
         }
     }
 
-
     const handleAppendContent = reply => {
         if (editor?.commands?.insertContent && reply?.name) {
             editor.commands.focus()
@@ -375,6 +423,10 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
 
     //   Api call to vendor cus emp
     const handleSearch = async searchValue => {
+        console.log("search value", searchValue);
+        console.log("formdata ", formData);
+
+
         if (!searchValue || searchValue.length < 3) {
             setSearchData([])
             return
@@ -403,24 +455,22 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
     }
     //close here
 
-
-    const [employees, setEmployees] = useState([]); // Add this line
+    const [employees, setEmployees] = useState([]) // Add this line
 
     // ... existing useEffect for fetching employees ...
     useEffect(() => {
         const fetchEmployees = async () => {
             try {
-                const response = await getEmployeeDetailsByMobile.getAll();
-                const data = Array.isArray(response.data) ? response.data : [response.data];
-                setEmployees(data); // Changed to setEmployees
+                const response = await getEmployeeDetailsByMobile.getAll()
+                const data = Array.isArray(response.data) ? response.data : [response.data]
+                setEmployees(data) // Changed to setEmployees
             } catch (error) {
-                console.error('Failed to fetch employees:', error.message);
+                console.error('Failed to fetch employees:', error.message)
             }
-        };
+        }
 
-        fetchEmployees();
-    }, []);
-
+        fetchEmployees()
+    }, [])
 
     return (
         <form onSubmit={onSubmit} className='w-full flex flex-col gap-4 mt-0'>
@@ -438,8 +488,6 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
                 <div className='flex flex-col md:flex-row gap-6 p-6'>
                     {/* Left Section */}
                     <div className='w-full md:w-2/3 space-y-4'>
-                        <TextField label='Ticket code' fullWidth value={formData.ticketCode} InputProps={{ readOnly: true }} />
-
                         <TextField
                             label='Subject*'
                             fullWidth
@@ -481,19 +529,24 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
                                 fullWidth
                                 freeSolo
                                 options={SearchData}
+                                inputValue={inputValue}
+                                onInputChange={(event, newInputValue) => {
+                                    setInputValue(newInputValue)
+                                    handleSearch(newInputValue)
+                                }}
                                 filterOptions={(options, state) => {
                                     const input = state.inputValue.toLowerCase()
                                     return options.filter(option => {
                                         if (formData.requesterType === 'Vendor') {
-                                            const companyName = option.companyInfo?.companyName?.toLowerCase() || ''
-                                            const vendorId = option.vendorId?.toLowerCase() || ''
-                                            const phoneNo = option.contactInfo?.phoneNo?.toLowerCase() || ''
+                                            const companyName = option?.companyInfo?.companyName?.toLowerCase() || ''
+                                            const vendorId = option?.vendorId?.toLowerCase() || ''
+                                            const phoneNo = option?.contactInfo?.phoneNo?.toLowerCase() || ''
                                             return companyName.includes(input) || vendorId.includes(input) || phoneNo.includes(input)
                                         } else if (formData.requesterType === 'Customer') {
-                                            const firstName = option.firstName?.toLowerCase() || ''
-                                            const lastName = option.lastName?.toLowerCase() || ''
-                                            const phone = option.phone?.toLowerCase() || ''
-                                            const email = option.email?.toLowerCase() || ''
+                                            const firstName = option?.firstName?.toLowerCase() || ''
+                                            const lastName = option?.lastName?.toLowerCase() || ''
+                                            const phone = option?.phone?.toLowerCase() || ''
+                                            const email = option?.email?.toLowerCase() || ''
                                             return (
                                                 firstName.includes(input) ||
                                                 lastName.includes(input) ||
@@ -501,136 +554,118 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
                                                 email.includes(input)
                                             )
                                         } else if (formData.requesterType === 'Employee') {
-                                            const name = option.name?.toLowerCase() || ''
-                                            const phone = option.phone?.toLowerCase() || ''
-                                            const email = option.email?.toLowerCase() || ''
+                                            const name = option?.name?.toLowerCase() || ''
+                                            const phone = option?.phone?.toLowerCase() || ''
+                                            const email = option?.email?.toLowerCase() || ''
                                             return name.includes(input) || phone.includes(input) || email.includes(input)
                                         }
-                                        return true
+                                        return false
                                     })
                                 }}
                                 getOptionLabel={option => {
+                                    if (!option) return ''
                                     if (formData.requesterType === 'Vendor') {
-                                        return `${option.companyInfo?.companyName || ''} - ${option.contactInfo?.phoneNo || ''}`
+                                        return `${option?.companyInfo?.companyName || ''} - ${option?.contactInfo?.phoneNo || ''}`
                                     } else if (formData.requesterType === 'Customer') {
-                                        return `${option.firstName || ''} ${option.lastName || ''} - ${option.phone || ''}`.trim()
+                                        return `${option?.firstName || ''} ${option?.lastName || ''} - ${option?.phone || ''}`.trim()
                                     } else if (formData.requesterType === 'Employee') {
-                                        return `${option.name || ''} - ${option.phone || ''}`
+                                        return `${option?.name || ''} - ${option?.phone || ''}`
                                     }
                                     return ''
                                 }}
-                                onInputChange={(event, newInputValue) => {
-                                    setInputValue(newInputValue)
-                                    handleSearch(newInputValue)
-                                }}
                                 onChange={async (event, newValue) => {
-                                    if (newValue && typeof newValue === 'object') {
-                                        try {
-                                            let selectedData
+                                    if (!newValue || typeof newValue !== 'object') return
 
-                                            if (formData.requesterType === 'Vendor') {
-                                                selectedData = newValue.contactInfo
-                                                setSelected({
-                                                    name: selectedData?.name || 'Admin',
-                                                    businessName: newValue?.companyInfo?.companyName || '',
-                                                    city: newValue?.locationInfo?.city || '',
-                                                    pincode: newValue?.locationInfo?.pincode || '',
-                                                    parentId: newValue?.vendorId || ''
-                                                })
-
-                                                setFormData(prev => ({
-                                                    ...prev,
-                                                    customerMobile: selectedData?.phoneNo || prev.customerMobile,
-                                                    customerEmail: selectedData?.email || prev.customerEmail,
-                                                    cc: selectedData?.email || prev.cc,
-                                                    customRequester: selectedData?.name || 'Admin'
-                                                }))
-                                            } else if (formData.requesterType === 'Customer') {
-                                                selectedData = newValue
-                                                setSelected({
-                                                    name:
-                                                        selectedData?.firstName || selectedData?.lastName
-                                                            ? `${selectedData?.firstName || ''} ${selectedData?.lastName || ''}`.trim()
-                                                            : 'Admin',
-                                                    businessName: selectedData?.companyInfo?.companyName || '',
-                                                    city: selectedData?.city || '',
-                                                    pincode: selectedData?.pincode || '',
-                                                    parentId: selectedData?.userId || ''
-                                                })
-
-                                                setFormData(prev => ({
-                                                    ...prev,
-                                                    customerMobile: selectedData?.phone || prev.customerMobile,
-                                                    customerEmail: selectedData?.email || prev.customerEmail,
-                                                    cc: selectedData?.email || prev.cc,
-                                                    customRequester:
-                                                        selectedData?.firstName || selectedData?.lastName
-                                                            ? `${selectedData?.firstName || ''} ${selectedData?.lastName || ''}`.trim()
-                                                            : prev.customRequester
-                                                }))
-                                            } else if (formData.requesterType === 'Employee') {
-                                                selectedData = newValue
-                                                setSelected({
-                                                    name: selectedData?.name || 'Admin',
-                                                    businessName: selectedData?.companyInfo?.companyName || '',
-                                                    city: selectedData?.address?.city || '',
-                                                    pincode: selectedData?.address?.pincode || '',
-                                                    parentId: selectedData?.employee_id || ''
-                                                })
-
-                                                setFormData(prev => ({
-                                                    ...prev,
-                                                    customerMobile: selectedData?.phone || prev.customerMobile,
-                                                    customerEmail: selectedData?.email || prev.customerEmail,
-                                                    cc: selectedData?.email || prev.cc,
-                                                    customRequester: selectedData?.name || prev.customRequester
-                                                }))
-                                            }
-                                        } catch (error) {
-                                            console.error('Error processing selected option:', error)
+                                    try {
+                                        if (formData.requesterType === 'Vendor') {
+                                            const contact = newValue?.contactInfo || {}
+                                            setSelected({
+                                                name: contact?.name || 'Admin',
+                                                businessName: newValue?.companyInfo?.companyName || '',
+                                                city: newValue?.locationInfo?.city || '',
+                                                pincode: newValue?.locationInfo?.pincode || '',
+                                                parentId: newValue?.vendorId || ''
+                                            })
+                                            setFormData(prev => ({
+                                                ...prev,
+                                                customerMobile: contact?.phoneNo || '',
+                                                customerEmail: contact?.email || '',
+                                                cc: contact?.email || '',
+                                                customRequester: contact?.name || 'Admin'
+                                            }))
+                                        } else if (formData.requesterType === 'Customer') {
+                                            setSelected({
+                                                name: `${newValue?.firstName || ''} ${newValue?.lastName || ''}`.trim() || 'Admin',
+                                                businessName: newValue?.companyInfo?.companyName || '',
+                                                city: newValue?.city || '',
+                                                pincode: newValue?.pincode || '',
+                                                parentId: newValue?.userId || ''
+                                            })
+                                            setFormData(prev => ({
+                                                ...prev,
+                                                customerMobile: newValue?.phone || '',
+                                                customerEmail: newValue?.email || '',
+                                                cc: newValue?.email || '',
+                                                customRequester: `${newValue?.firstName || ''} ${newValue?.lastName || ''}`.trim()
+                                            }))
+                                        } else if (formData.requesterType === 'Employee') {
+                                            setSelected({
+                                                name: newValue?.name || 'Admin',
+                                                businessName: newValue?.companyInfo?.companyName || '',
+                                                city: newValue?.address?.city || '',
+                                                pincode: newValue?.address?.pincode || '',
+                                                parentId: newValue?.employee_id || ''
+                                            })
+                                            setFormData(prev => ({
+                                                ...prev,
+                                                customerMobile: newValue?.phone || '',
+                                                customerEmail: newValue?.email || '',
+                                                cc: newValue?.email || '',
+                                                customRequester: newValue?.name || 'Admin'
+                                            }))
                                         }
+                                    } catch (err) {
+                                        console.error('Error in selecting option:', err)
                                     }
                                 }}
                                 renderInput={params => (
-                                    <CustomTextField
+                                    <TextField
                                         {...params}
-                                        label={`Search ${formData.requesterType || 'User'}`}
-                                        variant='outlined'
-                                        placeholder='Type at least 3 characters to search'
-                                        error={!!formErrors.search}
-                                        helperText={formErrors.search || `Search by name, phone, or email`}
+                                        label={`Search by name or mobile or ID (${formData.requesterType || 'N/A'})`}
+                                        helperText={!formData.requesterType ? 'Please select a requestor type first' : ''}
                                     />
                                 )}
-                                renderOption={(props, option) => (
-                                    <li {...props} key={option._id || option.userId || option.employee_id}>
-                                        {formData.requesterType === 'Vendor' && (
-                                            <div>
-                                                <div>{option.companyInfo?.companyName}</div>
-                                                <div style={{ fontSize: '0.875rem', color: 'gray' }}>
-                                                    {option.vendorId} - {option.contactInfo?.phoneNo}
-                                                </div>
-                                            </div>
-                                        )}
-                                        {formData.requesterType === 'Customer' && (
-                                            <div>
-                                                <div>
-                                                    {option.firstName} {option.lastName}
-                                                </div>
-                                                <div style={{ fontSize: '0.875rem', color: 'gray' }}>
-                                                    {option.phone} - {option.email}
-                                                </div>
-                                            </div>
-                                        )}
-                                        {formData.requesterType === 'Employee' && (
-                                            <div>
-                                                <div>{option.name}</div>
-                                                <div style={{ fontSize: '0.875rem', color: 'gray' }}>
-                                                    {option.phone} - {option.email}
-                                                </div>
-                                            </div>
-                                        )}
-                                    </li>
-                                )}
+                                renderOption={(props, option) => {
+                                    if (!option) return null
+                                    return (
+                                        <li {...props} key={option?._id || option?.vendorId || option?.userId || option?.employee_id}>
+                                            {formData.requesterType === 'Vendor' && (
+                                                <>
+                                                    <div>{option?.companyInfo?.companyName || '-'}</div>
+                                                    <small style={{ color: 'gray' }}>
+                                                        {option?.vendorId || ''} - {option?.contactInfo?.phoneNo || ''}
+                                                    </small>
+                                                </>
+                                            )}
+                                            {formData.requesterType === 'Customer' && (
+                                                <>
+                                                    <div>{`${option?.firstName || ''} ${option?.lastName || ''}`}</div>
+                                                    <small style={{ color: 'gray' }}>
+                                                        {option?.phone || ''} - {option?.email || ''}
+                                                    </small>
+                                                </>
+                                            )}
+                                            {formData.requesterType === 'Employee' && (
+                                                <>
+                                                    <div>{option?.name || '-'}</div>
+                                                    <small style={{ color: 'gray' }}>
+                                                        {option?.phone || ''} - {option?.email || ''}
+                                                    </small>
+                                                </>
+                                            )}
+                                        </li>
+                                    )
+                                }}
                                 noOptionsText={
                                     !formData.requesterType
                                         ? 'Please select a requestor type first'
@@ -640,6 +675,7 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
                                 }
                                 disabled={!formData.requesterType}
                             />
+
                         </div>
 
                         <Stack direction='row' spacing={2} alignItems='center'>
@@ -665,12 +701,19 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
                         <TextField label='Cc' fullWidth onChange={handleInputChange('cc')} />
 
                         {/* Assign To */}
+
                         <TextField
                             select
                             label='Assign to Employee'
                             fullWidth
                             value={formData.assignTo}
                             onChange={e => setFormData({ ...formData, assignTo: e.target.value })}
+                            sx={{
+                                '& .MuiSelect-select': {
+                                    textAlign: 'left',
+                                    paddingLeft: '14px'
+                                }
+                            }}
                         >
                             {employees.map(emp => (
                                 <MenuItem key={emp._id} value={emp.name}>
@@ -723,7 +766,7 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
                                 fullWidth
                                 options={results}
                                 getOptionLabel={option => option.name || ''}
-                                value={[]} // controlled to empty array so no chip stays
+                                value={[]}
                                 inputValue={searchTerm}
                                 onInputChange={(event, newInputValue, reason) => {
                                     if (reason === 'input') {
@@ -836,9 +879,9 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
                                 <Typography variant='body2' color='text.secondary' mb={3}>
                                     <strong>Name :</strong> {selected.name || 'N/A'}
                                 </Typography>
-                                <Typography variant='body2' color='text.secondary' mb={2}>
+                                {formData.requesterType === 'Vendor' && <Typography variant='body2' color='text.secondary' mb={2}>
                                     <strong>Business name :</strong> {selected.businessName || 'N/A'}
-                                </Typography>
+                                </Typography>}
                                 <Typography variant='body2' color='text.secondary' mb={2}>
                                     <strong>City :</strong> {selected.city.name || 'N/A'}
                                 </Typography>

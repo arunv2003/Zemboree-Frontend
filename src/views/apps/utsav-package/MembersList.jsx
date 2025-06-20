@@ -198,23 +198,84 @@ const MemberList = () => {
     return (
         <Card>
             <TicketStatsCards />
+
+
             <CardHeader
                 title='Members List'
+                titleTypographyProps={{
+                    sx: {
+                        fontSize: { xs: '1.1rem', sm: '1.25rem' },
+                        fontWeight: 600
+                    }
+                }}
+                sx={{
+                    flexDirection: { xs: 'column', sm: 'row' },
+                    alignItems: { xs: 'stretch', sm: 'center' },
+                    '& .MuiCardHeader-content': {
+                        width: { xs: '100%', sm: 'auto' }
+                    },
+                    '& .MuiCardHeader-action': {
+                        alignSelf: 'stretch',
+                        mt: { xs: 1, sm: 0 },
+                        ml: { xs: 0, sm: 2 },
+                        width: { xs: '100%', sm: 'auto' },
+                        minWidth: { sm: '300px' }
+                    }
+                }}
                 action={
-                    <Box sx={{ display: 'flex', gap: 2 }}>
-                        <DebouncedInput
-                            value={globalFilter ?? ''}
-                            onChange={value => setGlobalFilter(String(value))}
-                            placeholder='Search all columns...'
-                        />
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 1,
+                            width: '100%',
+                            flexDirection: { xs: 'column', sm: 'row' }
+                        }}
+                    >
+                        <Box
+                            sx={{
+                                width: '100%',
+                                maxWidth: { sm: '250px' }
+                            }}
+                        >
+                            <DebouncedInput
+                                value={globalFilter ?? ''}
+                                onChange={value => setGlobalFilter(String(value))}
+                                placeholder='Search all columns'
+                                style={{
+                                    width: '100%',
+                                    fontSize: '14px',
+                                    padding: '8px 12px',
+                                    minHeight: '40px'
+                                }}
+                            />
+                        </Box>
+
                         {hasPermission('blog_all_blogs:add') && (
-                            <Button type='button' variant='contained' sx={{ color: 'white' }} size='medium' onClick={handleAdd}>
+                            <Button
+                                type='button'
+                                variant='contained'
+                                onClick={handleAdd}
+                                sx={{
+                                    whiteSpace: 'nowrap',
+                                    px: { xs: 2, sm: 3 },
+                                    py: { xs: 1, sm: 1.5 },
+                                    width: { xs: '100%', sm: 'auto' },
+                                    minWidth: { sm: '100px' },
+                                    fontSize: { xs: '13px', sm: '14px' },
+                                    mt: { xs: 0.5, sm: 0 }
+                                }}
+                            >
                                 Add New
                             </Button>
                         )}
                     </Box>
                 }
             />
+
+
+
+
 
             <div className='overflow-x-auto'>
                 <table className={styles.table}>

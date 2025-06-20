@@ -11,6 +11,7 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import MenuItem from '@mui/material/MenuItem'
 import { toast } from 'react-toastify'
+import { useParams } from 'next/navigation'
 
 // IMPORT APIS
 import Image from '@/services/imageService'
@@ -25,7 +26,7 @@ import FileUploader from './fileUploader'
 import { Box } from '@mui/material'
 
 const initialData = {
-    businessId: '',
+    // businessId: '',
     name: '',
     status: 'INACTIVE',
     image: ''
@@ -33,42 +34,65 @@ const initialData = {
 
 const statusOptions = ['ACTIVE', 'INACTIVE']
 
-const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
+const AddProductGroup = ({ open, setOpen, data, onSuccess }) => {
+    const params = useParams()
+    const businessId = params?.id
+
     const [userData, setUserData] = useState(data || initialData)
     const [imageLoader, setimageLoader] = useState(false)
-    const [businessList, setBusinessList] = useState([])
 
-    console.log(data, "datad data data");
+    console.log(businessId, "data data");
 
     useEffect(() => {
         if (data) {
-            setUserData({ name: data?.name, image: data?.image?.url, businessId: data?.businessId?._id, status: data.status || 'INACTIVE' })
+            setUserData({
+                name: data?.name || '',
+                image: data?.image?.url || '',
+                businessId: data?.businessId?._id || businessId,
+                status: data?.status || 'INACTIVE'
+            })
         } else {
-            setUserData({ name: '', image: '', businessId: '', status: 'INACTIVE' })
+            setUserData({
+                name: '',
+                image: '',
+                status: 'INACTIVE',
+                businessId: businessId
+            })
         }
-    }, [data])
+    }, [data, businessId])
+
+
+
+    useEffect(() => {
+        console.log('Received businessId prop:', businessId)
+    }, [businessId])
+
+    console.log(userData, "uuuuuuuuuuuuuuuuuu");
+
 
     const handleClose = () => {
         setOpen(false)
-        setUserData(initialData)
+        // setUserData(initialData)
+        setUserData({ ...initialData, businessId })
     }
 
-    useEffect(() => {
-        getBusinessDropdown()
-    }, [])
+    // useEffect(() => {
+    //     getBusinessDropdown()
+    // }, [])
 
-    const getBusinessDropdown = async () => {
-        try {
-            const res = await manageBusinessService.businessDropdown();
-            setBusinessList(res?.data)
-        } catch (error) {
-            console.log(error);
-        }
-    }
+    // const getBusinessDropdown = async () => {
+    //     try {
+    //         const res = await manageBusinessService.businessDropdown();
+    //         setBusinessList(res?.data)
+    //     } catch (error) {
+    //         console.log(error);
+    //     }
+    // }
 
 
     const handleSubmit = async e => {
         e.preventDefault()
+        console.log(userData, "userData userData userData");
 
         if (!userData.image || !userData.businessId || !userData.name || !userData.status) {
             toast.error('Please fill all required fields.')
@@ -81,7 +105,9 @@ const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
             status: userData.status,
             image: userData.image
         }
-        console.log(payload, "payload payload payload");
+
+        console.log(payload, "payload payloadpayload");
+
 
         try {
             let res
@@ -123,7 +149,7 @@ const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
             <form onSubmit={handleSubmit}>
                 <DialogContent>
                     <Grid container spacing={4}>
-                        <Grid size={{ xs: 12, sm: 12 }}>
+                        {/* <Grid size={{ xs: 12, sm: 12 }}>
                             <CustomTextField
                                 select
                                 fullWidth
@@ -136,7 +162,7 @@ const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
                                     <MenuItem key={index} value={item?._id}>{item?.vendorId}</MenuItem>
                                 ))}
                             </CustomTextField>
-                        </Grid>
+                        </Grid> */}
                         <Grid size={{ xs: 12, sm: 12 }}>
                             <CustomTextField
                                 fullWidth
@@ -200,4 +226,4 @@ const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
     )
 }
 
-export default AddProductInfo
+export default AddProductGroup
