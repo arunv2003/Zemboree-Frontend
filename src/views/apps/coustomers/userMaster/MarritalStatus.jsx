@@ -28,7 +28,6 @@ import { toast } from 'react-toastify'
 import { useAuth } from '@/contexts/AuthContext'
 
 const MaritalForm = () => {
-  const [loading, setLoading] = useState(false)
   const [openInterestModal, setOpenInterestModal] = useState(false)
   const [getedData, setGetedData] = useState([])
   const {hasPermission} = useAuth()
@@ -59,7 +58,7 @@ const MaritalForm = () => {
   }, [])
 
   const onSubmit = async data => {
-    setLoading(true);
+  
   
     const formattedData = {
       ...data,
@@ -81,8 +80,6 @@ const MaritalForm = () => {
       toast.error(errorMessage);
       console.error(error);
     }
-  
-    setLoading(false);
   };
   
 
@@ -149,6 +146,15 @@ const MaritalForm = () => {
                       label='Status'
                       error={!!errors.status}
                       helperText={errors.status && 'This field is required.'}
+                      SelectProps={{
+                        displayEmpty: true,
+                        renderValue: (selected) => {
+                          if (!selected) {
+                            return <span>Select Status</span>;
+                          }
+                          return selected.charAt(0) + selected.slice(1).toLowerCase(); // Capitalize
+                        }
+                      }}
                     >
                       <MenuItem value='Active'>Active</MenuItem>
                       <MenuItem value='Inactive'>Inactive</MenuItem>
@@ -161,7 +167,7 @@ const MaritalForm = () => {
           <DialogActions>
             <Button onClick={() => setOpenInterestModal(false)}>Cancel</Button>
             <Button type='submit' variant='contained'>
-              {loading ? 'Saving...' : 'Save'}
+             Save
             </Button>
           </DialogActions>
         </form>

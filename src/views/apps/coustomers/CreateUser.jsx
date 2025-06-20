@@ -347,7 +347,7 @@ const CreateUserForm = () => {
               }
               label={
                 <div className="hidden md:block">
-                  {formData.emailVerified ? 'Verified' : 'Unverified'}
+                  {formData.emailVerified ? '✅Verified' : '❌Inverified'}
                 </div>
               }
             />
@@ -357,11 +357,15 @@ const CreateUserForm = () => {
           <Grid size={{ xs: 12, md: 3 }} className='flex  item-center justify-center gap-4'>
             <CustomTextField
               fullWidth
-              type='number'
+              type='text'
               placeholder='Enter Number'
               label='Mobile Number'
               value={formData.phone}
               onChange={e => {
+                let value = e.target.value.replace(/\D/g, ''); // Remove non-digit characters
+                if (value.length <= 10) {
+                  setFormData(prev => ({ ...prev, price: value }));
+                }
                 const val = e.target.value;
                 if (/^\d*$/.test(val) && val.length <= 10) {
                   setFormData({ ...formData, phone: val });
@@ -389,7 +393,7 @@ const CreateUserForm = () => {
               }
               label={
                 <div className="hidden md:block">
-                  {formData.phoneVerified === true ? 'Verified' : 'Unverified'}
+                  {formData.phoneVerified === true ? '✅Verified' : '❌Inverified'}
                 </div>
               }
             />
@@ -433,42 +437,72 @@ const CreateUserForm = () => {
             <CustomTextField
               select
               fullWidth
-              label='Interest'
+              label="Interest"
               value={formData.interest}
-              SelectProps={{
-                multiple: true,
-                onChange: e => setFormData({ ...formData, interest: e.target.value })
-              }}
+              onChange={e => setFormData({ ...formData, interest: e.target.value })}
               error={!!errors.interest}
               helperText={errors.interest}
+              SelectProps={{
+                multiple: true,
+                displayEmpty: true,
+                renderValue: (selected) => {
+                  if (!selected || selected.length === 0) {
+                    return <span >Select Interest</span>;
+                  }
+                  return selected
+                    .map((id) => {
+                      const item = interest.find((i) => i._id === id);
+                      return item?.name || '';
+                    })
+                    .join(', ');
+                },
+              }}
             >
-              <MenuItem value='' disabled>Select Interest</MenuItem>
               {
-                Array.isArray(interest) && interest.map((interest) => (<MenuItem key={interest._id} value={interest._id}>{interest.name}</MenuItem>))
+                Array.isArray(interest) && interest.map((int) => (
+                  <MenuItem key={int._id} value={int._id}>
+                    {int.name}
+                  </MenuItem>
+                ))
               }
-
             </CustomTextField>
+
           </Grid>
 
           <Grid size={{ xs: 12, md: 6 }}>
             <CustomTextField
               select
               fullWidth
-              label='Occupation Status'
-              placeholder="Enter  Status"
+              label="Occupation Status"
+              placeholder="Enter Status"
               value={formData.occupation}
-              onChange={e => setFormData({ ...formData, occupation: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, occupation: e.target.value })
+              }
               error={!!errors?.occupation}
               helperText={errors?.occupation}
+              SelectProps={{
+                displayEmpty: true,
+                renderValue: (selected) => {
+                  if (!selected) {
+                    return <span >Select Occupation</span>;
+                  }
+                  const selectedItem = occupation.find((item) => item._id === selected);
+                  return selectedItem ? selectedItem.name : '';
+                },
+              }}
             >
-              <MenuItem value='' disabled>Select Occupation</MenuItem>
-              {
-                Array.isArray(occupation) && occupation.map((occupation) => (
-                  <MenuItem key={occupation._id} value={occupation._id}>{occupation.name}</MenuItem>
-                ))
-              }
-
+              <MenuItem value="" disabled>
+                Select Occupation
+              </MenuItem>
+              {Array.isArray(occupation) &&
+                occupation.map((item) => (
+                  <MenuItem key={item._id} value={item._id}>
+                    {item.name}
+                  </MenuItem>
+                ))}
             </CustomTextField>
+
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
             <CustomTextField
@@ -495,6 +529,17 @@ const CreateUserForm = () => {
               }}
               error={!!errors.country}
               helperText={errors.country}
+              SelectProps={{
+                displayEmpty: true,
+                renderValue: (selected) => {
+                  if (!selected) {
+                    return <span >Select Country</span>;
+                  }
+                  const selectedItem = country.find((item) => item._id === selected);
+                  return selectedItem ? selectedItem.name : '';
+                },
+              }}
+
             >
               <MenuItem value='' disabled>Select Country</MenuItem>
               {Array.isArray(country) &&
@@ -517,6 +562,16 @@ const CreateUserForm = () => {
               }}
               error={!!errors.state}
               helperText={errors.state}
+              SelectProps={{
+                displayEmpty: true,
+                renderValue: (selected) => {
+                  if (!selected) {
+                    return <span >Select State</span>;
+                  }
+                  const selectedItem = state.find((item) => item._id === selected);
+                  return selectedItem ? selectedItem.name : '';
+                },
+              }}
             >
               <MenuItem value='' disabled>Select State</MenuItem>
               {Array.isArray(state) && state.map((item) => (
@@ -538,6 +593,17 @@ const CreateUserForm = () => {
               }}
               error={!!errors.city}
               helperText={errors.city}
+              SelectProps={{
+                displayEmpty: true,
+                renderValue: (selected) => {
+                  if (!selected) {
+                    return <span >Select City</span>;
+                  }
+                  const selectedItem = allCitys.find((item) => item._id === selected);
+                  return selectedItem ? selectedItem.name : '';
+                },
+              }}
+
             >
               <MenuItem value='' disabled>Select City</MenuItem>
               {Array.isArray(allCitys) &&
@@ -556,6 +622,16 @@ const CreateUserForm = () => {
               onChange={e => setFormData({ ...formData, area: e.target.value })}
               error={!!errors.area}
               helperText={errors.area}
+              SelectProps={{
+                displayEmpty: true,
+                renderValue: (selected) => {
+                  if (!selected) {
+                    return <span >Select Area</span>;
+                  }
+                  const selectedItem = allArea.find((item) => item._id === selected);
+                  return selectedItem ? selectedItem.name : '';
+                },
+              }}
             >
               <MenuItem value='' disabled>Select Area</MenuItem>
               {

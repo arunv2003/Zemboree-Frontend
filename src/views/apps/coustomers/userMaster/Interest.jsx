@@ -37,10 +37,9 @@ import { toast } from 'react-toastify'
 import { useAuth } from '@/contexts/AuthContext'
 
 const InterestForm = () => {
-  const [loading, setLoading] = useState(false)
   const [openInterestModal, setOpenInterestModal] = useState(false)
   const [imageLoader, setimageLoader] = useState(false)
- 
+
   const { hasPermission } = useAuth()
   const [getInterest, setgetInterest] = useState()
 
@@ -59,20 +58,20 @@ const InterestForm = () => {
 
   const getInterestdata = async () => {
     const result = await interest.getAllInterest()
-    console.log(result,'dsdsdsdsddsdsd')
+    console.log(result, 'dsdsdsdsddsdsd')
     setgetInterest(result.data)
   }
 
   useEffect(() => {
     getInterestdata()
-  },[])
+  }, [])
 
   const uploadImage = async (file) => {
     setimageLoader(false)
     const formData = new FormData()
     formData.append('image', file)
     const imageUrls = await Image.uploadImage(formData)
-   if(imageUrls?.data?.url) {
+    if (imageUrls?.data?.url) {
       setimageLoader(true)
     }
     return imageUrls?.data?.url
@@ -81,14 +80,13 @@ const InterestForm = () => {
 
 
   const onSubmit = async (data) => {
-    setLoading(true)
     try {
       let imageUrl = ''
       if (data.image) {
         imageUrl = await uploadImage(data.image)
       }
-      
-      
+
+
 
       const formData = {
         name: data.name,
@@ -109,8 +107,6 @@ const InterestForm = () => {
         error.message ||
         'Something went wrong'
       toast.error(errorMessage)
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -136,7 +132,10 @@ const InterestForm = () => {
         scroll='body'
         sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
       >
-        <DialogCloseButton onClick={() => setOpenInterestModal(false)} />
+
+        <DialogCloseButton disableRipple onClick={() => setOpenInterestModal(false)}>
+          <i className='tabler-x' />
+        </DialogCloseButton>
         <DialogTitle>Edit Interest</DialogTitle>
         <form onSubmit={handleSubmit(onSubmit)}>
           <DialogContent>
@@ -194,6 +193,15 @@ const InterestForm = () => {
                       label='Status'
                       error={!!errors.status}
                       helperText={errors.status && 'This field is required.'}
+                      SelectProps={{
+                        displayEmpty: true,
+                        renderValue: (selected) => {
+                          if (!selected) {
+                            return <span>Select Status</span>;
+                          }
+                          return selected.charAt(0) + selected.slice(1).toLowerCase(); // Capitalize
+                        }
+                      }}
                     >
                       <MenuItem value='ACTIVE'>Active</MenuItem>
                       <MenuItem value='INACTIVE'>Inactive</MenuItem>

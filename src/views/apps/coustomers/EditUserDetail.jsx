@@ -326,7 +326,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               }
               label={
                 <div className="hidden md:block">
-                  {formData.emailVarified === true ? 'Verified.' : 'InVerified.'}
+                  {formData.emailVarified === true ? '✅Verified' : '❌Inverified'}
                 </div>
               }
             />
@@ -334,11 +334,18 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
           <Grid size={{ xs: 12, md: 3 }} className='flex  item-center justify-center gap-4'>
             <CustomTextField
               fullWidth
-              type='number'
+              type='text'
               placeholder='Enter Number'
               label='Mobile Number'
               value={formData.phone}
-              onChange={e => setFormData({ ...formData, phone: e.target.value })}
+
+              onChange={e => {
+                let value = e.target.value.replace(/\D/g, ''); // Remove non-digit characters
+                if (value.length <= 10) {
+                  setFormData(prev => ({ ...prev, price: value }));
+                }
+                setFormData({ ...formData, phone: e.target.value })
+              }}
               error={!!errors.phone}
               helperText={errors.phone}
             />
@@ -352,7 +359,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               }
               label={
                 <div className="hidden md:block">
-                  {formData.numberVarified === true ? 'Verified' : 'InVerified.'}
+                  {formData.numberVarified === true ? '✅Verified' : '❌Inverified'}
                 </div>
               }
             />

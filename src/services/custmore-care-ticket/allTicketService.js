@@ -4,7 +4,6 @@ const BASE_URL = process.env.NEXT_PUBLIC_URL
 
 const allTicketService = {
     newTicketsCreate: async (requestBody) => {
-        console.log('Creating new ticket with request body:', requestBody);
         try {
             const token = sessionStorage.getItem('user_token');
 

@@ -18,22 +18,14 @@ import CouponRoute from '@/services/utsav/managecoupon/manage';
 import { toast } from 'react-toastify';
 import { useAuth } from '@/contexts/AuthContext';
 
-function AllActive({ statusStyles }) {
+function AllActive({ statusStyles, coupondata }) {
     const { hasPermission } = useAuth();
-    const [coupondata, setcoupondata] = useState([]);
+
     const [order, setOrder] = useState('asc');
     const [orderBy, setOrderBy] = useState('couponId');
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
 
-    useEffect(() => {
-        getcoupon();
-    }, []);
-
-    const getcoupon = async () => {
-        const response = await CouponRoute.getActiveCoupon();
-        setcoupondata(response.data);
-    };
 
     const deleteid = async (id) => {
         await CouponRoute.deleteData(id);
@@ -127,12 +119,12 @@ function AllActive({ statusStyles }) {
                                 </TableCell>
                                 <TableCell className='p-2 flex items-center gap-2'>
                                     {hasPermission('utsav_approval:view') && (
-                                        <Link href={`/apps/utsav/managecoupon/showcoupon/${item._id}`} passHref>
+                                        <Link href={`/en/apps/utsav/managecoupon/showcoupon/${item._id}`} passHref>
                                             <Eye className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' />
                                         </Link>)
                                     }
                                     {hasPermission('utsav_approval:edit') && (
-                                        <Link href={`/apps/utsav/approval/edit/${item._id}`} passHref>
+                                        <Link href={`/en/apps/utsav/approval/edit/${item._id}`} passHref>
                                             <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' />
                                         </Link>)
                                     }

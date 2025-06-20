@@ -103,12 +103,14 @@ const UpdateBlog = () => {
   const [productKeywords, setProductKeywords] = useState([])
   const [seoKeywords, setSeoKeywords] = useState([])
   const [files, setFiles] = useState('')
+  const [originalImage, setOriginalImage] = useState('')
   const [blogTagList, setBlogTagList] = useState([])
   const [blogCategoryList, setBlogCategoryList] = useState([])
 
   const handleSend = () => {
     router.push(`/en/apps/blogs/blog-list`)
   }
+
   const {
     control,
     handleSubmit,
@@ -162,7 +164,10 @@ const UpdateBlog = () => {
         setValue('category', blog.category || '')
         setValue('Tags', blog.tags?.map(tag => tag) || [])
         setValue('status', blog.status || '')
+
+        setOriginalImage(blog.image)
         setFiles(blog.image)
+
         setProductKeywords(blog.blogKeywords || [])
         setSeoKeywords(blog.seoKeywords || [])
         editor.commands.setContent(blog.description || '')
@@ -175,7 +180,6 @@ const UpdateBlog = () => {
     fetchData()
   }, [editor])
 
-
   const onSubmit = async data => {
     try {
       const formData = new FormData()
@@ -185,18 +189,17 @@ const UpdateBlog = () => {
       formData.append('metaDescription', data.metaDescription)
       formData.append('description', editor?.getHTML() || '')
       formData.append('category', data.category)
-
-      // if (Array.isArray(data.tags)) {
-      //   data.tags.forEach(tag => formData.append('tags', tag)) // Append each tag as a separate value
-      // }
       formData.append('tags', JSON.stringify(data.Tags))
       formData.append('blogKeywords', JSON.stringify(productKeywords))
       formData.append('seoKeywords', JSON.stringify(seoKeywords))
       formData.append('status', data.status)
 
-      if (files.length && typeof files[0] !== 'string') {
+      if (files && typeof files === 'object' && files.name) {
+        formData.append('image', files)
+      } else if (Array.isArray(files) && files.length > 0 && typeof files[0] === 'object') {
         formData.append('image', files[0])
       }
+
 
       const res = await blogService.updateBlog(id, formData)
       toast.success(res?.data?.message || 'Blog updated successfully!')
@@ -208,9 +211,23 @@ const UpdateBlog = () => {
 
   const { getRootProps, getInputProps } = useDropzone({
     onDrop: acceptedFiles => {
-      setFiles(acceptedFiles.map(file => Object.assign(file)))
+      if (acceptedFiles.length > 0) {
+        // Store the new file object directly, not in an array
+        setFiles(acceptedFiles[0])
+      }
     }
   })
+
+  // Function to get image source for display
+  const getImageSrc = () => {
+    if (typeof files === 'string') {
+      return `http://localhost:8000/${files}`;
+    } else if (files instanceof File) {
+      return URL.createObjectURL(files);
+    }
+    return null;
+  };
+
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className='flex gap-4'>
@@ -250,7 +267,7 @@ const UpdateBlog = () => {
                     fullWidth
                     label='Category'
                     size='small'
-                    value={field.value || ''} // <-- This ensures correct selection
+                    value={field.value || ''}
                     onChange={field.onChange}
                     error={!!errors.category}
                     helperText={errors.category?.message}
@@ -259,7 +276,7 @@ const UpdateBlog = () => {
                       Select Category
                     </MenuItem>
                     {blogCategoryList.map(cat => (
-                      <MenuItem selected={cat._id === getValue("category")} key={cat._id} value={cat._id}>
+                      <MenuItem selected={cat._id === getValue('category')} key={cat._id} value={cat._id}>
                         {cat.name}
                       </MenuItem>
                     ))}
@@ -304,12 +321,9 @@ const UpdateBlog = () => {
 
             {/* Image Upload */}
             <Grid item xs={12}>
-              <Typography className='mb-1'>
-                Image Upload <span className='text-red-600'>*</span>
-              </Typography>
+              <Typography className='mb-1'>Image Upload</Typography>
               <Card className='p-0 border shadow-none'>
-                {/* <Image src={`http://localhost:8000/${files}`} width={50} height={50} /> */}
-                <img className='mt-4 ml-44 rounded-md h-40' src={`http://localhost:8000/${files}`} alt='' />
+                {getImageSrc() && <img className='mt-4 ml-44 rounded-md h-40' src={originalImage} alt='Blog Image' />}
                 <ImageFile onFileChange={setFiles} />
               </Card>
             </Grid>
@@ -368,7 +382,12 @@ const UpdateBlog = () => {
                   }
                 }}
                 renderInput={params => (
-                  <CustomTextField {...params} fullWidth label='Product Keywords' placeholder='Fashion, Trending' />
+                  <CustomTextField
+                    {...params}
+                    fullWidth
+                    label='Product Keywords (Press Enter To Add More Key Words)'
+                    placeholder='Add  Keywords'
+                  />
                 )}
               />
             </Grid>
@@ -380,15 +399,8 @@ const UpdateBlog = () => {
                 control={control}
                 rules={{ required: 'Status is required' }}
                 render={({ field }) => (
-                  <TextField
-                    {...field}
-                    select
-                    fullWidth
-                    label='Status'
-                    size='small'
-                  >
+                  <TextField {...field} disabled select fullWidth label='Status' size='small'>
                     <MenuItem value='PENDING'>Pending</MenuItem>
-                    <MenuItem value='INACTIVE'>Inactive</MenuItem>
                   </TextField>
                 )}
               />
@@ -400,7 +412,6 @@ const UpdateBlog = () => {
                 <Button type='submit' variant='contained' sx={{ color: 'white' }}>
                   Update
                 </Button>
-
               </Box>
             </Grid>
           </Grid>
@@ -451,7 +462,12 @@ const UpdateBlog = () => {
                   }
                 }}
                 renderInput={params => (
-                  <CustomTextField {...params} fullWidth label='SEO Keywords' placeholder='Marketing, Growth' />
+                  <CustomTextField
+                    {...params}
+                    fullWidth
+                    label='SEO Keywords (Press Enter To Add More Key Words)'
+                    placeholder='Add Keywords'
+                  />
                 )}
               />
             </Grid>
