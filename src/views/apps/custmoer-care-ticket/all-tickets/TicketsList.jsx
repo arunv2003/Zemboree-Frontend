@@ -132,20 +132,12 @@ const TicketList = ({ onTicketChange }) => {
             columnHelper.accessor('createdAt', {
                 header: 'Date Created',
                 cell: info =>
-                    new Date(info.getValue()).toLocaleDateString('en-GB', {
-                        day: '2-digit',
-                        month: 'long',
-                        year: 'numeric'
-                    })
+                    new Date(info.getValue()).toLocaleDateString()
             }),
-            columnHelper.accessor('lastReply', {
+            columnHelper.accessor('updatedAt', {
                 header: 'Last Reply',
                 cell: info =>
-                    new Date(info.getValue()).toLocaleDateString('en-GB', {
-                        day: '2-digit',
-                        month: 'long',
-                        year: 'numeric'
-                    })
+                    new Date(info.getValue()).toLocaleDateString()
             }),
             columnHelper.accessor('assignTo', { header: 'Assign To', cell: info => info.getValue() }),
             columnHelper.accessor('priority', { header: 'Priority', cell: info => info.getValue() }),

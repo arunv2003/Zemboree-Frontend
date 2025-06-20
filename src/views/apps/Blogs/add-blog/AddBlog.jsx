@@ -125,7 +125,6 @@ const AddBlog = () => {
       Placeholder.configure({ placeholder: 'Write something here...' }),
       TextAlign.configure({ types: ['heading', 'paragraph'] })
     ],
-    content: '<p>Write here...</p>',
     autofocus: true
   })
 
@@ -163,7 +162,6 @@ const AddBlog = () => {
 
 
       if (files.length) {
-        // console.log(files[0]?.url, 'ffffffffffffffffffffff')
         formData.append('image', files[0]?.url)
       }
 
@@ -350,8 +348,8 @@ const AddBlog = () => {
                   <CustomTextField
                     {...params}
                     fullWidth
-                    label='Product Keywords'
-                    placeholder='Fashion, Trending'
+                    label='Product Keywords (Press Enter To Add More Key Words)'
+                    placeholder='Add  Keywords'
                   />
                 )}
               />
@@ -413,7 +411,7 @@ const AddBlog = () => {
                     {...field}
                     fullWidth
                     label='Meta Title'
-                    placeholder='Meta Title'
+                    placeholder='Meta Title '
                     error={!!errors.metaTitle}
                     helperText={errors.metaTitle?.message}
                   />
@@ -444,8 +442,8 @@ const AddBlog = () => {
                   <CustomTextField
                     {...params}
                     fullWidth
-                    label='SEO Keywords'
-                    placeholder='Fashion, Trending'
+                    label='SEO Keywords (Press Enter To Add More Key Words)'
+                    placeholder='Add Keywords'
                   />
                 )}
               />

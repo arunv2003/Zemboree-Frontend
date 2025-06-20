@@ -6,8 +6,7 @@ import Grid from '@mui/material/Grid'
 import { useState, useEffect } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import CustomTextField from '@/@core/components/mui/TextField'
-
-// import userService from '@/services/user/userService'
+import createUtsavService from '@/services/utsav-packages/createUtsavService'
 
 import { useRouter } from 'next/navigation'
 import { toast } from 'react-toastify'
@@ -21,6 +20,16 @@ const CreateOrder = () => {
     const [discountCode, setDiscountCode] = useState('')
     const [isDiscountApplied, setIsDiscountApplied] = useState(false)
 
+    // Function to calculate expire date (current date + 15 days)
+    const calculateExpireDate = (currentDate) => {
+        const date = new Date(currentDate)
+        date.setDate(date.getDate() + 15)
+        return date.toISOString().split('T')[0]
+    }
+
+    const currentDate = new Date().toISOString().split('T')[0]
+    const defaultExpireDate = calculateExpireDate(currentDate)
+
     const {
         control,
         handleSubmit,
@@ -32,8 +41,8 @@ const CreateOrder = () => {
         defaultValues: {
             selectedUser: '',
             selectedPackage: '',
-            currentDate: new Date().toISOString().split('T')[0],
-            expireDate: '',
+            currentDate: currentDate,
+            expireDate: defaultExpireDate,
             totalAmount: 700,
             discountCode: '',
             payableAmount: 700,
@@ -43,7 +52,15 @@ const CreateOrder = () => {
     })
 
     const selectedPackage = watch('selectedPackage')
+    const watchedCurrentDate = watch('currentDate')
 
+    // Update expire date when current date changes
+    useEffect(() => {
+        if (watchedCurrentDate) {
+            const newExpireDate = calculateExpireDate(watchedCurrentDate)
+            setValue('expireDate', newExpireDate)
+        }
+    }, [watchedCurrentDate, setValue])
 
     // Update total amount and payable amount when package changes
     useEffect(() => {
@@ -69,7 +86,6 @@ const CreateOrder = () => {
     }, [selectedPackage, packageList, isDiscountApplied, discountCode, setValue])
 
     const calculateDiscountedAmount = (amount, code) => {
-
         if (code === 'SAVE10') {
             return amount * 0.9
         } else if (code === 'SAVE20') {
@@ -103,17 +119,43 @@ const CreateOrder = () => {
             formData.append('paymentStatus', data.paymentStatus)
             formData.append('orderCreatedBy', data.orderCreatedBy)
 
-            const response = await orderService.createOrder(formData)
-            toast.success(response.message || 'Order created successfully')
+            const response = await createUtsavService.createUtsav(formData)
+
+            toast.success(response?.message || 'Order created successfully')
+
             reset()
             setDiscountCode('')
             setTotalAmount(700)
+
             setPayableAmount(700)
             setIsDiscountApplied(false)
-            router.push(`/en/apps/orders/order-list`)
+
+            router.push('/en/apps/orders/order-list')
         } catch (error) {
-            toast.error(error.message || 'Failed to create order')
+            toast.error(error?.message || 'Failed to create order')
         }
+    }
+
+    const handleReset = () => {
+        const newCurrentDate = new Date().toISOString().split('T')[0]
+        const newExpireDate = calculateExpireDate(newCurrentDate)
+
+        reset({
+            selectedUser: '',
+            selectedPackage: '',
+            currentDate: newCurrentDate,
+            expireDate: newExpireDate,
+            totalAmount: 700,
+            discountCode: '',
+            payableAmount: 700,
+            paymentStatus: 'Pending',
+            orderCreatedBy: ''
+        })
+
+        setDiscountCode('')
+        setTotalAmount(700)
+        setPayableAmount(700)
+        setIsDiscountApplied(false)
     }
 
     return (
@@ -127,23 +169,15 @@ const CreateOrder = () => {
                             <Controller
                                 name='selectedUser'
                                 control={control}
-                                rules={{ required: 'User selection is required' }}
+                                rules={{ required: 'User is required' }}
                                 render={({ field }) => (
                                     <TextField
                                         {...field}
-                                        select
                                         fullWidth
-                                        label='Choose User'
+                                        label='Search User by mobile, id or email'
                                         error={!!errors.selectedUser}
                                         helperText={errors.selectedUser?.message}
-                                    >
-                                        <MenuItem value='' disabled>Select a user</MenuItem>
-                                        {userList.map((user) => (
-                                            <MenuItem key={user.id} value={user.id}>
-                                                {user.name || user.email}
-                                            </MenuItem>
-                                        ))}
-                                    </TextField>
+                                    />
                                 )}
                             />
                         </Grid>
@@ -163,8 +197,10 @@ const CreateOrder = () => {
                                         error={!!errors.selectedPackage}
                                         helperText={errors.selectedPackage?.message}
                                     >
-                                        <MenuItem value='' disabled>Select a package</MenuItem>
-                                        {packageList.map((pkg) => (
+                                        <MenuItem value='' disabled>
+                                            Select a package
+                                        </MenuItem>
+                                        {packageList.map(pkg => (
                                             <MenuItem key={pkg.id} value={pkg.id}>
                                                 {pkg.name} - ${pkg.price}
                                             </MenuItem>
@@ -186,7 +222,6 @@ const CreateOrder = () => {
                                         label='Current Date'
                                         type='date'
                                         InputLabelProps={{ shrink: true }}
-                                        disabled
                                     />
                                 )}
                             />
@@ -200,11 +235,12 @@ const CreateOrder = () => {
                                     <CustomTextField
                                         {...field}
                                         fullWidth
-                                        label='Expire Date'
+                                        label='Expire Date (Auto: +15 days)'
                                         type='date'
                                         InputLabelProps={{ shrink: true }}
                                         error={!!errors.expireDate}
-                                        helperText={errors.expireDate?.message}
+                                        helperText={errors.expireDate?.message || 'Automatically calculated as Current Date + 15 days'}
+                                        disabled
                                     />
                                 )}
                             />
@@ -239,7 +275,7 @@ const CreateOrder = () => {
                                 fullWidth
                                 label='Discount Code'
                                 value={discountCode}
-                                onChange={(e) => setDiscountCode(e.target.value)}
+                                onChange={e => setDiscountCode(e.target.value)}
                                 placeholder='Enter discount code'
                             />
                         </Grid>
@@ -247,9 +283,13 @@ const CreateOrder = () => {
                             <Button
                                 variant='contained'
                                 fullWidth
-                                sx={{ height: '56px' }}
                                 onClick={handleApplyDiscount}
                                 disabled={!discountCode.trim()}
+                                sx={{
+                                    height: '45px',
+                                    fontSize: { xs: '12px', sm: '10px' },
+                                    mt: 3
+                                }}
                             >
                                 APPLY
                             </Button>
@@ -283,13 +323,7 @@ const CreateOrder = () => {
                                 name='paymentStatus'
                                 control={control}
                                 render={({ field }) => (
-                                    <TextField
-                                        {...field}
-                                        select
-                                        fullWidth
-                                        label='Payment Status'
-                                        disabled
-                                    >
+                                    <TextField {...field} select fullWidth label='Payment Status' disabled>
                                         <MenuItem value='Pending'>Pending</MenuItem>
                                         <MenuItem value='Completed'>Completed</MenuItem>
                                         <MenuItem value='Failed'>Failed</MenuItem>
@@ -324,13 +358,7 @@ const CreateOrder = () => {
                                 <Button
                                     variant='outlined'
                                     size='large'
-                                    onClick={() => {
-                                        reset()
-                                        setDiscountCode('')
-                                        setTotalAmount(700)
-                                        setPayableAmount(700)
-                                        setIsDiscountApplied(false)
-                                    }}
+                                    onClick={handleReset}
                                 >
                                     Cancel
                                 </Button>

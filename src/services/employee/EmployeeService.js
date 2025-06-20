@@ -32,6 +32,16 @@ const EmployeeService = {
       
     }
   },
+  getList: async () => {
+    try {
+      const response = await axios.get(`${BASE_URL}/employeelist`)
+      // toast.success(response.data.message)
+      return response.data
+    } catch (error) {
+      console.error('Error fetching data:', error)
+      throw error
+    }
+  },
   updateEmployee: async (id, values) => {
     try {
       const response = await axios.put(`${BASE_URL}/employee/${id}`, values)

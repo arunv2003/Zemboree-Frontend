@@ -1,52 +1,67 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
     Button,
     TextField,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-    Paper,
-    Box,
     Card,
     CardHeader,
     InputAdornment,
+    Stack,
+    Box,
+    Chip,
     Dialog,
-    DialogContent,
-    DialogTitle
+    DialogTitle,
+    DialogContent
 } from '@mui/material'
-import Pagination from '@mui/material/Pagination'
 import { Search } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import predefinedService from '@/services/custmore-care-ticket/predefinedService'
 import { toast } from 'react-toastify'
-import EditPreDefine from '@/components/dialogs/preDefineDialogs/EditPreDefine'
-import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import { useAuth } from '@/contexts/AuthContext'
 
-export default function PredefinedReplyPage() {
+import {
+    useReactTable,
+    getCoreRowModel,
+    getFilteredRowModel,
+    getPaginationRowModel,
+    getSortedRowModel,
+    flexRender,
+    createColumnHelper
+} from '@tanstack/react-table'
+import { rankItem } from '@tanstack/match-sorter-utils'
+
+import styles from '@core/styles/table.module.css'
+import classnames from 'classnames'
+import ChevronRight from '@menu/svg/ChevronRight'
+import TablePagination from '@mui/material/TablePagination'
+import TablePaginationComponent from '@components/TablePaginationComponent'
+import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
+import EditPreDefine from '@/components/dialogs/preDefineDialogs/EditPreDefine'
+
+const columnHelper = createColumnHelper()
+
+const fuzzyFilter = (row, columnId, value, addMeta) => {
+    const itemRank = rankItem(row.getValue(columnId), value)
+    addMeta({ itemRank })
+    return itemRank.passed
+}
+
+const PredefinedReplyPage = () => {
     const router = useRouter()
-
     const { hasPermission } = useAuth()
-
-    const [search, setSearch] = useState('')
-    const [replies, setReplies] = useState([])
-    const [page, setPage] = useState(1)
+    const [globalFilter, setGlobalFilter] = useState('')
+    const [data, setData] = useState([])
     const [openPreDefine, setOpenPreDefine] = useState(false)
-    const [entries, setEntries] = useState(5)
-    const [data, setData] = useState(null)
 
     const fetchReplies = async () => {
         try {
-            const data = await predefinedService.getReplies()
-            const normalized = Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : []
-            setReplies(normalized)
+            const res = await predefinedService.getReplies()
+            const normalized = Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : []
+            const sorted = normalized.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+            setData(sorted)
         } catch (error) {
-            console.error('Failed to fetch replies:', error.message)
+            toast.error('Failed to fetch replies')
         }
     }
 
@@ -54,46 +69,13 @@ export default function PredefinedReplyPage() {
         fetchReplies()
     }, [])
 
-    const handlePageChange = (event, value) => {
-        setPage(value)
-    }
-
-    const handleAdd = () => {
-        router.push('/en/apps/custmore-tickets/pre-definend')
-    }
-
-    const handleEntriesChange = event => {
-        setEntries(Number(event.target.value))
-        setPage(1)
-    }
-
     const handleDelete = async id => {
-        if (!id) {
-            toast.error('Invalid ID for deletion')
-            return
-        }
-
         try {
             const res = await predefinedService.deleteReply(id)
-            toast.success(res.message || 'Reply deleted successfully')
-
-            const updatedReplies = replies.filter(reply => reply._id !== id)
-            setReplies(updatedReplies)
-
-            const filtered = search.trim()
-                ? updatedReplies.filter(reply => (reply.name || '').toLowerCase().includes(search.toLowerCase()))
-                : updatedReplies
-
-            const newPageCount = Math.ceil(filtered.length / entries)
-            if (page > newPageCount && newPageCount > 0) {
-                setPage(newPageCount)
-            } else if (newPageCount === 0) {
-                setPage(1)
-            }
+            toast.success(res.message || 'Deleted successfully')
+            fetchReplies()
         } catch (error) {
-            console.error('Delete error:', error)
-            const errorMsg = error.response?.data?.message || error.message || 'Failed to delete reply'
-            toast.error(errorMsg)
+            toast.error('Delete failed')
         }
     }
 
@@ -102,106 +84,191 @@ export default function PredefinedReplyPage() {
         setOpenPreDefine(true)
     }
 
-    // Filter and sort replies safely by createdAt (newest first)
-    const filteredReplies = (
-        search.trim() ? replies.filter(reply => (reply.name || '').toLowerCase().includes(search.toLowerCase())) : replies
-    ).sort((a, b) => {
-        const dateA = new Date(a.createdAt)
-        const dateB = new Date(b.createdAt)
+    const handleAdd = () => {
+        router.push('/en/apps/custmore-tickets/pre-definend')
+    }
 
-        const timeA = isNaN(dateA.getTime()) ? 0 : dateA.getTime()
-        const timeB = isNaN(dateB.getTime()) ? 0 : dateB.getTime()
+    const columns = useMemo(
+        () => [
+            columnHelper.accessor('name', {
+                header: 'PREDIFINED REPLY NAME',
+                cell: info => info.getValue()
+            }),
+            columnHelper.display({
+                id: 'actions',
+                header: 'ACTIONS',
+                cell: ({ row }) => (
+                    <div className='flex justify-right gap-2'>
+                        {hasPermission('support_system_predefined_reply:edit') && (
+                            <Button size='small' onClick={() => handleEdit(row.original)}>
+                                <i className='tabler-edit' />
+                            </Button>
+                        )}
+                        {hasPermission('support_system_predefined_reply:delete') && (
+                            <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
+                                <i className='tabler-trash' />
+                            </Button>
+                        )}
+                    </div>
+                )
+            })
+        ],
+        []
+    )
 
-        // Show newest first (descending order)
-        return timeB - timeA
+    const table = useReactTable({
+        data,
+        columns,
+        state: { globalFilter },
+        onGlobalFilterChange: setGlobalFilter,
+        globalFilterFn: fuzzyFilter,
+        getCoreRowModel: getCoreRowModel(),
+        getFilteredRowModel: getFilteredRowModel(),
+        getSortedRowModel: getSortedRowModel(),
+        getPaginationRowModel: getPaginationRowModel()
     })
 
-    const paginatedReplies = filteredReplies.slice((page - 1) * entries, page * entries)
-
-    const pageCount = Math.ceil(filteredReplies.length / entries) || 1
-
     return (
-        <Card className='shadow-none'>
-            <TableContainer component={Paper} elevation={0} sx={{ boxShadow: 'none' }}>
-                <div className='flex gap-2 mt-6' style={{ borderBottom: '1px solid #e0e0e0', paddingBottom: '20px' }}>
-                    <CardHeader className='py-2' title='Predefined Reply' />
-                    <TextField
-                        sx={{ marginLeft: 'auto', marginRight: '5px', padding: '3px' }}
-                        size='small'
-                        placeholder='Search'
-                        value={search}
-                        onChange={e => {
-                            setSearch(e.target.value)
-                            setPage(1)
-                        }}
-                        InputProps={{
-                            startAdornment: (
-                                <InputAdornment position='start'>
-                                    <Search />
-                                </InputAdornment>
-                            )
-                        }}
-                    />
-                    <Button onClick={handleAdd} variant='contained' size='small'>
-                        NEW PREDEFINED REPLY
-                    </Button>
-                </div>
-
-                <Table>
-                    <TableHead>
-                        <TableRow size='small' sx={{ '& td, & th': { padding: '15px 10px', fontSize: '14px' } }}>
-                            <TableCell>PREDIFINED REPLY NAME</TableCell>
-                            <TableCell align='right' style={{ paddingRight: 44 }}>
-                                ACTIONS
-                            </TableCell>
-                        </TableRow>
-                    </TableHead>
-                    <TableBody>
-                        {paginatedReplies.length > 0 ? (
-                            paginatedReplies.map(reply => (
-                                <TableRow key={reply._id} size='small' sx={{ '& td, & th': { padding: '8px 12px', fontSize: '14px' } }}>
-                                    <TableCell>{reply.name}</TableCell>
-                                    <TableCell align='right'>
-                                        {hasPermission('support_system_predefined_reply:edit') && (
-                                            <Button size='small' onClick={() => handleEdit(reply)}>
-                                                <i className='tabler-edit' />
-                                            </Button>
-                                        )}
-                                        {hasPermission('support_system_predefined_reply:delete') && (
-                                            <Button size='small' color='error' onClick={() => handleDelete(reply._id)}>
-                                                <i className='tabler-trash' />
-                                            </Button>
-                                        )}
-                                    </TableCell>
-                                </TableRow>
-                            ))
-                        ) : (
-                            <TableRow>
-                                <TableCell colSpan={2} align='center'>
-                                    No replies found.
-                                </TableCell>
-                            </TableRow>
-                        )}
-                    </TableBody>
-                </Table>
-            </TableContainer>
-
-            <Box display='flex' justifyContent='end' mt={4}>
-                <Pagination count={pageCount} page={page} onChange={handlePageChange} color='primary' />
+        <div>
+            <Box
+                sx={{
+                    borderBottom: '1px solid #e0e0e0',
+                    pb: 2,
+                    mt: 3,
+                    px: 2
+                }}
+            >
+                <Stack
+                    direction={{ xs: 'column', sm: 'row' }}
+                    spacing={2}
+                    alignItems='center'
+                    justifyContent='space-between'
+                    flexWrap='wrap'
+                >
+                    <CardHeader className='!p-0' title='Predefined Reply' />
+                    <Stack
+                        direction={{ xs: 'column', sm: 'row' }}
+                        spacing={1}
+                        alignItems='center'
+                        justifyContent='flex-end'
+                        width={{ xs: '100%', sm: 'auto' }}
+                    >
+                        <TextField
+                            size='small'
+                            placeholder='Search'
+                            value={globalFilter}
+                            onChange={e => setGlobalFilter(e.target.value)}
+                            sx={{ minWidth: 200 }}
+                            InputProps={{
+                                startAdornment: (
+                                    <InputAdornment position='start'>
+                                        <Search />
+                                    </InputAdornment>
+                                )
+                            }}
+                        />
+                        <Button onClick={handleAdd} variant='contained' size='medium' >
+                            NEW PREDEFINED REPLY
+                        </Button>
+                    </Stack>
+                </Stack>
             </Box>
 
-            <Dialog open={openPreDefine} maxWidth='sm' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
+            {/* Table */}
+            <div className='overflow-x-auto'>
+                <table className={styles.table}>
+                    <thead>
+                        {table.getHeaderGroups().map(headerGroup => (
+                            <tr key={headerGroup.id}>
+                                {headerGroup.headers.map(header => (
+                                    <th key={header.id}>
+                                        {header.isPlaceholder ? null : (
+                                            <div
+                                                className={classnames({
+                                                    'flex items-center': header.column.getIsSorted(),
+                                                    'cursor-pointer select-none': header.column.getCanSort()
+                                                })}
+                                                onClick={header.column.getToggleSortingHandler()}
+                                            >
+                                                {flexRender(header.column.columnDef.header, header.getContext())}
+                                                {header.column.getIsSorted() && (
+                                                    <>
+                                                        {header.column.getIsSorted() === 'asc' && (
+                                                            <ChevronRight fontSize='1.25rem' className='-rotate-90' />
+                                                        )}
+                                                        {header.column.getIsSorted() === 'desc' && (
+                                                            <ChevronRight fontSize='1.25rem' className='rotate-90' />
+                                                        )}
+                                                    </>
+                                                )}
+                                            </div>
+                                        )}
+                                    </th>
+                                ))}
+                            </tr>
+                        ))}
+                    </thead>
+                    <tbody>
+                        {table.getRowModel().rows.length ? (
+                            table.getRowModel().rows.map(row => (
+                                <tr key={row.id}>
+                                    {row.getVisibleCells().map(cell => (
+                                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                                    ))}
+                                </tr>
+                            ))
+                        ) : (
+                            <tr>
+                                <td colSpan={columns.length} className='text-center'>
+                                    No replies found.
+                                </td>
+                            </tr>
+                        )}
+                    </tbody>
+                </table>
+            </div>
+
+            <TablePagination
+                component={() => <TablePaginationComponent table={table} />}
+                count={table.getFilteredRowModel().rows.length}
+                rowsPerPage={table.getState().pagination.pageSize}
+                page={table.getState().pagination.pageIndex}
+                onPageChange={(_, page) => {
+                    table.setPageIndex(page)
+                }}
+            />
+
+            {/* modal */}
+            <Dialog
+                open={openPreDefine}
+                maxWidth='sm'
+                scroll='body'
+                sx={{
+                    '& .MuiDialog-paper': {
+                        overflow: 'visible',
+                        boxShadow: 'none' // <-- removes box shadow
+                    }
+                }}
+            >
                 <DialogCloseButton onClick={() => setOpenPreDefine(false)} disableRipple>
                     <i className='tabler-x' />
                 </DialogCloseButton>
+
                 <DialogTitle variant='h4' sx={{ paddingBottom: 0 }} className='ml-2'>
                     Edit Predefined Reply
                 </DialogTitle>
 
                 <DialogContent>
-                    <EditPreDefine data={data} setOpenPreDefine={setOpenPreDefine} fetchReplies={fetchReplies} />
+                    <EditPreDefine
+                        data={data}
+                        setOpenPreDefine={setOpenPreDefine}
+                        fetchReplies={fetchReplies}
+                    />
                 </DialogContent>
             </Dialog>
-        </Card>
+
+        </div>
     )
 }
+
+export default PredefinedReplyPage

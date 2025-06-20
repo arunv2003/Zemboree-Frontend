@@ -4,7 +4,15 @@ import React, { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useRouter } from 'next/navigation'
 
-import { Button, Card, MenuItem, Typography, Box } from '@mui/material'
+import {
+    Button,
+    Card,
+    MenuItem,
+    Typography,
+    Box,
+    Grid,
+    Container
+} from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 
 const CouponType = () => {
@@ -16,9 +24,7 @@ const CouponType = () => {
         handleSubmit,
         formState: { errors, isValid },
         reset
-    } = useForm({
-        mode: 'onChange'
-    })
+    } = useForm({ mode: 'onChange' })
 
     const onSubmit = async data => {
         const formData = new FormData()
@@ -32,10 +38,6 @@ const CouponType = () => {
         })
 
         try {
-            console.log('Form Submitted:', data)
-            // Replace with API call
-            // await axios.post('/api/packages', formData)
-
             reset()
             setFiles([])
         } catch (error) {
@@ -44,48 +46,49 @@ const CouponType = () => {
     }
 
     return (
-        <div className='min-h-screen'>
-            {/* Header with Title Only */}
-            <Card sx={{ m: 3, p: 3 }}>
-                <Typography variant='h6' fontWeight={600}>
-                    Add New Coupon
+        <Container maxWidth='sm' sx={{ mt: 4, mb: 4 }}>
+            <Card sx={{ p: 3 }}>
+                <Typography variant='h6' fontWeight={600} sx={{ mb: 6 }}>
+                    Add New Voucher
                 </Typography>
-                <div className='p-6'>
-                    <form onSubmit={handleSubmit(onSubmit)} className=' mx-auto'>
-                        <Card sx={{ p: 3, boxShadow: 'none' }}>
-                            <div className='grid grid-cols-1 lg:grid-cols-3 gap-8'>
-                                <div className='lg:col-span-2'>
 
-                                    <div className='mt-6 flex items-center gap-6'>
-                                        <CustomTextField
-                                            select
-                                            label='Choose Coupon Type'
-                                            {...register('couponType')}
-                                            sx={{ minWidth: 550 }}
-                                        >
-                                            <MenuItem value='DISCOUNT10'>DISCOUNT10</MenuItem>
-                                            <MenuItem value='SAVE20'>SAVE20</MenuItem>
-                                            <MenuItem value='OFFER30'>OFFER30</MenuItem>
-                                            <MenuItem value='NONE'>None</MenuItem>
-                                        </CustomTextField>
+                <form onSubmit={handleSubmit(onSubmit)}>
+                    <Grid container spacing={2} alignItems='center'>
+                        <Grid item xs={8}>
+                            <CustomTextField
+                                fullWidth
+                                select
+                                label='Choose Voucher Type'
+                                {...register('couponType')}
+                                sx={{ height: '100%' }}
+                            >
+                                <MenuItem value='DISCOUNT10'>DISCOUNT10</MenuItem>
+                                <MenuItem value='SAVE20'>SAVE20</MenuItem>
+                                <MenuItem value='OFFER30'>OFFER30</MenuItem>
+                                <MenuItem value='NONE'>None</MenuItem>
+                            </CustomTextField>
+                        </Grid>
 
-                                        <Box sx={{ display: 'flex', justifyContent: 'flex-start', mt: '15px' }}>
-                                            <Button
-                                                variant='contained'
-                                                onClick={handleSubmit(onSubmit)}
-                                                disabled={!isValid}
-                                            >
-                                                Add Coupon
-                                            </Button>
-                                        </Box>
-                                    </div>
-                                </div>
-                            </div>
-                        </Card>
-                    </form>
-                </div>
+                        <Grid item xs={4} sx={{ display: 'flex', alignItems: 'center' }}>
+                            <Button
+                                variant='contained'
+                                type='submit'
+                                disabled={!isValid}
+                                sx={{
+                                    whiteSpace: 'nowrap',
+                                    height: '38px',
+                                    marginTop: '12px',
+                                    minWidth: '100%',
+                                }}
+                            >
+                                Add Voucher
+                            </Button>
+                        </Grid>
+                    </Grid>
+                </form>
+
             </Card>
-        </div>
+        </Container>
     )
 }
 

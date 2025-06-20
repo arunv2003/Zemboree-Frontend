@@ -190,16 +190,14 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           {hasPermission("support_system_all_tickets:view") && <MenuItem href={`/${locale}/apps/custmore-tickets/tickets-card`}>
             {"All Ticket"}
           </MenuItem>}
-          {hasPermission("support_system_new_tickets:view") && <MenuItem href={`/${locale}/apps/custmore-tickets/new-ticket`}>
-            {"New Tickets"}
-          </MenuItem>}
+
         </SubMenu>}
         {/* Custmore Care Tickets End Here */}
 
         {/* Utsav package start */}
         <SubMenu label='Utsav Package' icon={<i className='tabler-package' />}>
           <SubMenu label='Master'>
-            <MenuItem href={`/${locale}/apps/utsav-package/coupan-type`}>Coupan Type</MenuItem>
+            <MenuItem href={`/${locale}/apps/utsav-package/coupan-type`}>Voucher Type</MenuItem>
           </SubMenu>
 
           <MenuItem href={`/${locale}/apps/utsav-package/utsav-packages`}>Utsav Package List</MenuItem>

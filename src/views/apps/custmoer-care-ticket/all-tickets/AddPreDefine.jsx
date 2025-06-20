@@ -115,9 +115,7 @@ const NewTicket = () => {
                     <Grid container spacing={6}>
                         {/* Content */}
                         <Grid size={{ xs: 12 }}>
-                            <Typography>
-                                <Button>PREDEFINED REPLY NAME</Button>
-                            </Typography>
+
                             <Card className=' border shadow-none w-full'>
                                 <CardContent className='p-0'>
                                     <EditorToolbar editor={editor} />
