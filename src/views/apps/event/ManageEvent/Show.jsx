@@ -31,16 +31,13 @@ const Show = () => {
         if (response.success === true) {
             const data = response?.data;
 
-            // Convert string dates to Date objects
             if (data.dateType === 'single') {
-                data.startDateTime =  new Date(data.startDateTime);
-                data.endDateTime = new Date(data.endDateTime) ;
+                data.startDateTime = [new Date(data.startDateTime)]
+                data.endDateTime = [new Date(data.endDateTime)]
             } else {
-                // For multiple dates
-                data.startDateTime = data.startDateTime.map(date => new Date(date));
-                data.endDateTime = data.endDateTime.map(date => new Date(date));
+                data.startDateTime = data.startDateTime.map(date => new Date(date))
+                data.endDateTime = data.endDateTime.map(date => new Date(date))
             }
-
             setFormData(data);
         }
     }

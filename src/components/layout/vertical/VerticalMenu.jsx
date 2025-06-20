@@ -169,7 +169,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {'Tag'}
             </MenuItem>
           </SubMenu>}
-          {hasPermission("blog_all_blogs:view") && <MenuItem  href={`/${locale}/apps/blogs/blog-list`}>
+          {hasPermission("blog_all_blogs:view") && <MenuItem href={`/${locale}/apps/blogs/blog-list`}>
             {'Blog List'}
           </MenuItem>}
           {hasPermission("blog_approve:view") && <MenuItem href={`/${locale}/apps/blogs/approve-blogs`}>{"Approve"}</MenuItem>}

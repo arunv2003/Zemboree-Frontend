@@ -248,7 +248,7 @@ function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
                     </TableCell>
                     <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
                       {item.status === "ACTIVE" ? (
-                        <Link href={`/apps/utsav/managecoupon/redeemhistory/${item._id}`} passHref>
+                        <Link href={`/en/apps/utsav/managecoupon/redeemhistory/${item._id}`} passHref>
                           <Button
                             variant="contained"
                             disabled={new Date(item.expiryDate) < new Date()}
