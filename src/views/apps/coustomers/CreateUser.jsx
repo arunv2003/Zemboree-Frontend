@@ -81,6 +81,7 @@ const CreateUserForm = () => {
   const emailVerified = (data) => {
     setFormData(prev => ({ ...prev, emailVerified: data }))
   }
+  console.log(formData,'formDataformData')
 
   const [isEmailOtpModalOpen, setEmailOtpModalOpen] = useState(false)
 
@@ -99,9 +100,12 @@ const CreateUserForm = () => {
       name: formData.firstName
     }
 
-    const response = await EmailOtpService.sendOtp(data)
+    const response = await CreateUser.checkEmail(data)
     toast.success(response.message)
-    setEmailOtpModalOpen(true)
+    console.log(response)
+    if (response?.success ==  true) {
+      setEmailOtpModalOpen(true)
+    }
   }
 
   const handleEmailCloseOtpModal = () => {
@@ -109,9 +113,12 @@ const CreateUserForm = () => {
   }
 
   const handleMobileOpenOtpModal = async () => {
-    const result = await SMS.sendOtp(formData.phone)
+    const result = await CreateUser.checkPhone(formData?.phone)
     toast.success(result.message)
-    setMobileOtpModalOpen(true)
+    if (result?.data.type == "success") {
+      setMobileOtpModalOpen(true)
+    }
+
   }
   const handleMobileCloseOtpModal = () => {
     setMobileOtpModalOpen(false)
@@ -140,7 +147,7 @@ const CreateUserForm = () => {
   const [allCitys, setcityes] = useState()
   const [allArea, setAllArea] = useState()
   const [maritalStatus, setMaritalStatus] = useState()
-  const [interest, setInterest] = useState()
+  const [interest, setInterest] = useState([])
   const [occupation, setoccupation] = useState()
   const [getGender, setgetGender] = useState()
   const [imageLoader, setimageLoader] = useState(false)
@@ -337,39 +344,30 @@ const CreateUserForm = () => {
 
           </Grid>
           <Grid size={{ xs: 12, md: 3 }} className='h-10  flex gap-10 item-center '>
-            <Button className='bg-[#7367E9] text-white w-60 h-10 mt-4' disabled={formData.emailVerified === true} onClick={() => handleEmailOpenOtpModal()}>
+            <Button className='bg-[#7367E9] text-white w-55 h-10 mt-4' disabled={formData.emailVerified === true} onClick={() => handleEmailOpenOtpModal()}>
               Send OTP
             </Button>
-            <FormControlLabel
-              className="mt-5"
-              control={
-                <Switch checked={formData.emailVerified === true} />
-              }
-              label={
-                <div className="hidden md:block">
-                  {formData.emailVerified ? '✅Verified' : '❌Inverified'}
-                </div>
-              }
-            />
-
+            <Typography className={`${formData?.emailVerified ? "text-green-600" : "text-red-600"} mt-5`}>
+              {formData?.emailVerified ? '✅ Verified' : '❌ Unverified'}
+            </Typography>
 
           </Grid>
-          <Grid size={{ xs: 12, md: 3 }} className='flex  item-center justify-center gap-4'>
+          <Grid item xs={12} md={3} className='flex items-center justify-center gap-4'>
             <CustomTextField
               fullWidth
-              type='text'
               placeholder='Enter Number'
               label='Mobile Number'
               value={formData.phone}
               onChange={e => {
-                let value = e.target.value.replace(/\D/g, ''); // Remove non-digit characters
-                if (value.length <= 10) {
-                  setFormData(prev => ({ ...prev, price: value }));
-                }
-                const val = e.target.value;
-                if (/^\d*$/.test(val) && val.length <= 10) {
-                  setFormData({ ...formData, phone: val });
-                  if (val.length > 0 && val.length < 10) {
+                const rawVal = e.target.value;
+                const digitsOnly = rawVal.replace(/\D/g, '');
+
+                // Limit to 10 digits
+                if (digitsOnly.length <= 10) {
+                  setFormData(prev => ({ ...prev, phone: digitsOnly }));
+
+                  // Validation
+                  if (digitsOnly.length > 0 && digitsOnly.length < 10) {
                     setErrors(prev => ({ ...prev, phone: 'Mobile number must be 10 digits' }));
                   } else {
                     setErrors(prev => ({ ...prev, phone: '' }));
@@ -382,21 +380,12 @@ const CreateUserForm = () => {
             />
           </Grid>
 
+
           <Grid size={{ xs: 12, md: 3 }} className='h-10  flex gap-10 item-center '>
-            <Button className='bg-[#7367E9] text-white w-60 h-10 mt-4' disabled={formData.phoneVerified === true} onClick={() => handleMobileOpenOtpModal()}>Send OTP</Button>
-            <FormControlLabel
-              className="mt-5"
-              control={
-                <Switch
-                  checked={formData.phoneVerified === true} // ✅ Correct key
-                />
-              }
-              label={
-                <div className="hidden md:block">
-                  {formData.phoneVerified === true ? '✅Verified' : '❌Inverified'}
-                </div>
-              }
-            />
+            <Button className='bg-[#7367E9] text-white w-55 h-10 mt-4' disabled={formData.phoneVerified === true} onClick={() => handleMobileOpenOtpModal()}>Send OTP</Button>
+            <Typography className={`${formData?.phoneVerified ? "text-green-600" : "text-red-600"} mt-5`}>
+              {formData?.phoneVerified ? '✅ Verified' : '❌ Unverified'}
+            </Typography>
 
           </Grid>
 

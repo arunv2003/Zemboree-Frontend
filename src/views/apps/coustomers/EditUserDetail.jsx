@@ -316,20 +316,12 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
             />
           </Grid>
           <Grid size={{ xs: 12, md: 3 }} className='h-10  flex gap-10 item-center '>
-            <Button className='bg-[#7367E9] text-white w-60 h-10 mt-4' onClick={() => handleEmailOpenOtpModal()}>
+            <Button className='bg-[#7367E9] text-white w-55 h-10 mt-4' onClick={() => handleEmailOpenOtpModal()}>
               Send OTP
             </Button>
-            <FormControlLabel
-              className="mt-5"
-              control={
-                <Switch checked={formData.emailVarified === true} />
-              }
-              label={
-                <div className="hidden md:block">
-                  {formData.emailVarified === true ? '✅Verified' : '❌Inverified'}
-                </div>
-              }
-            />
+            <Typography className={`${formData?.emailVarified ? "text-green-600" : "text-red-600"} mt-5`}>
+              {formData?.emailVarified ? '✅ Verified' : '❌ Unverified'}
+            </Typography>
           </Grid>
           <Grid size={{ xs: 12, md: 3 }} className='flex  item-center justify-center gap-4'>
             <CustomTextField
@@ -351,18 +343,10 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
             />
           </Grid>
           <Grid size={{ xs: 12, md: 3 }} className='h-10  flex gap-10 item-center ' >
-            <Button className='bg-[#7367E9] text-white w-60 h-10 mt-4' onClick={() => handleMobileOpenOtpModal()}>Send OTP</Button>
-            <FormControlLabel
-              className="mt-5"
-              control={
-                <Switch checked={formData.numberVarified === true} />
-              }
-              label={
-                <div className="hidden md:block">
-                  {formData.numberVarified === true ? '✅Verified' : '❌Inverified'}
-                </div>
-              }
-            />
+            <Button className='bg-[#7367E9] text-white w-55 h-10 mt-4' onClick={() => handleMobileOpenOtpModal()}>Send OTP</Button>
+            <Typography className={`${formData?.numberVarified ? "text-green-600" : "text-red-600"} mt-5`}>
+              {formData?.numberVarified ? '✅ Verified' : '❌ Unverified'}
+            </Typography>
           </Grid>
 
           <Grid size={{ xs: 12, md: 6 }}>
@@ -453,7 +437,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               fullWidth
               label='Country'
               value={formData.country}
-               className='text-start'
+              className='text-start'
               onChange={e => setFormData({ ...formData, country: e.target.value })}
               error={!!errors.country}
               helperText={errors.country}
@@ -473,7 +457,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               fullWidth
               label='State'
               value={formData.state}
-               className='text-start'
+              className='text-start'
               onChange={e => setFormData({ ...formData, state: e.target.value })}
               error={!!errors.state}
               helperText={errors.state}
@@ -491,7 +475,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               select
               fullWidth
               label='City'
-               className='text-start'
+              className='text-start'
               value={formData.city}
               onChange={e => setFormData({ ...formData, city: e.target.value })}
               error={!!errors.city}
@@ -513,7 +497,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               select
               fullWidth
               label='Area'
-               className='text-start'
+              className='text-start'
               value={formData.area}
               onChange={e => setFormData({ ...formData, area: e.target.value })}
               error={!!errors.area}
