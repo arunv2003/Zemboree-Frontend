@@ -250,6 +250,10 @@ function Showcoupon() {
                       <p className='m-2'>
                         <span className='font-bold mx-2'>Discount Type:</span> {showcoupon.discountType}
                       </p>
+                      <p className='m-2'>
+                        <span className='font-bold mx-2'>
+                          {(showcoupon?.percentage) ? "Percentage Value:" : "Discount Value:"}</span> {(showcoupon?.fixedvalue) || (`${showcoupon?.percentage}%`) || ""}
+                      </p>
                     </Typography>
                   </TabPanel>
                   {/* Redeem */}

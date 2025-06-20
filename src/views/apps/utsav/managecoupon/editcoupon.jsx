@@ -34,6 +34,7 @@ import CityService from '@/services/location/city.service'
 import countryService from '@/services/location/country.services'
 import areaService from '@/services/location/area.services'
 import { useAuth } from '@/contexts/AuthContext'
+import Link from '@/components/Link'
 
 const AddcouponModal = () => {
   const { hasPermission } = useAuth();
@@ -233,7 +234,7 @@ const AddcouponModal = () => {
     editid()
   }, [])
 
-  console.log(addcoupondata)
+  // console.log(addcoupondata)
 
   // post coupon
   const SubmitCoupon = async () => {
@@ -317,9 +318,7 @@ const AddcouponModal = () => {
                   name='business_id'
                   className='w-96'
                   label='Business ID'
-                  // value={addcoupondata.BusinessId || ''}
-                  //  value={Billdata.billingtype || ''}
-                  //   fullWidth
+                  value={addcoupondata?.BusinessId?.vendorId || ''}
                   multiline
                   rows={1} // Increase this for more height
                   variant='outlined'
@@ -775,9 +774,11 @@ const AddcouponModal = () => {
             Update Coupon
           </Button>)}
 
-          <Button onClick={''} className='m-2' variant='tonal' color='secondary'>
-            Cancel
-          </Button>
+          <Link href={'/en/apps/utsav/managecoupon'}>
+            <Button className='m-2' variant='tonal' color='secondary'>
+              Cancel
+            </Button>
+          </Link>
         </div>
       </div >
     </>

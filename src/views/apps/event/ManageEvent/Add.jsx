@@ -57,7 +57,7 @@ function Add() {
         artists: [],
         thumbnail: '',
         gallery_image: [],
-        status: 'ACTIVE',
+        status: 'PENDING',
         languages: [],
         latitude: '26.8381000',
         longitude: '80.9346001',
@@ -1237,14 +1237,14 @@ function Add() {
                             select
                             className='w-96'
                             name='status'
-                            label='Status'
+                            label='Approval Status'
                             value={formData.status || ''}
                             onChange={handleInputChange}
                             error={!!formErrors.status}
                             helperText={formErrors.status}
                         >
-                            <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-                            <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+                            <MenuItem value='PENDING'>PENDING</MenuItem>
+                            {/* <MenuItem value='INACTIVE'>INACTIVE</MenuItem> */}
                         </CustomTextField>
                     </div>
 

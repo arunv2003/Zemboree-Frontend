@@ -226,29 +226,29 @@ function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
                 paginatedData.map((item, index) => (
                   <TableRow key={index} className='border-b'>
                     <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                      <div className='font-medium'>{item.couponId}</div>
+                      <div className='font-medium'>{item?.couponId}</div>
                     </TableCell>
                     <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                      <div className='font-medium'>{item.title}</div>
+                      <div className='font-medium'>{item?.title}</div>
                     </TableCell>
                     <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                      <div className='font-medium'>{item.BusinessName}</div>
+                      <div className='font-medium'>{item?.BusinessName}</div>
                     </TableCell>
                     <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                      <div className='font-medium'>{item.vouchertype?.vouchertype}</div>
+                      <div className='font-medium'>{item?.vouchertype?.vouchertype}</div>
                     </TableCell>
                     <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                      <div className='font-medium'>{expiryDateFun(item.createdAt)}</div>
+                      <div className='font-medium'>{expiryDateFun(item?.createdAt)}</div>
                     </TableCell>
                     <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                      <div className='font-medium'>{expiryDateFun(item.expiryDate)}</div>
+                      <div className='font-medium'>{expiryDateFun(item?.expiryDate)}</div>
                     </TableCell>
                     <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                      <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
+                      <Chip label={item.status} color={statusStyles[item?.status]} variant='tonal' />
                     </TableCell>
                     <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
                       {item.status === "ACTIVE" ? (
-                        <Link href={`/apps/utsav/managecoupon/redeemhistory/${item._id}`} passHref>
+                        <Link href={`/en/apps/utsav/managecoupon/redeemhistory/${item._id}`} passHref>
                           <Button
                             variant="contained"
                             disabled={new Date(item.expiryDate) < new Date()}
