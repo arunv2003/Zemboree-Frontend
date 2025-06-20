@@ -113,6 +113,15 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         </SubMenu >
         {/* End Product Sidebar */}
 
+        {/* Start Manage Approval Sidebar */}
+        <SubMenu label={'Manage Approval'} icon={<i className='tabler-box' />}>
+          <MenuItem href={`/${locale}/apps/approval/listing-approval`}>Business Listing Approval</MenuItem>
+          <MenuItem href={`/${locale}/apps/approval/image-approval`}>Business Image Approval</MenuItem>
+          <MenuItem href={`/${locale}/apps/approval/review-approval`}>Business Review Approval</MenuItem>
+          <MenuItem href={`/${locale}/apps/approval/product-approval`}>Business Product Approval</MenuItem>
+        </SubMenu >
+        {/* End Manage Approval Sidebar */}
+
         {/* START BUSINESS ENQUIRY SIDEBAR */}
         <SubMenu label={'Business Enquiry'} icon={<i className='tabler-businessplan' />}>
           <MenuItem href={`/${locale}/apps/enquiry`}>All Enquiries</MenuItem>

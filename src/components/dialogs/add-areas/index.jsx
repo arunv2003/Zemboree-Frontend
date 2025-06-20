@@ -13,10 +13,12 @@ import DialogActions from '@mui/material/DialogActions'
 import MenuItem from '@mui/material/MenuItem'
 import InputAdornment from '@mui/material/InputAdornment'
 import IconButton from '@mui/material/IconButton'
+import Script from 'next/script'
 
 // Component Imports
 import DialogCloseButton from '../DialogCloseButton'
 import CustomTextField from '@core/components/mui/TextField'
+import GoogleMapLocation from "../add-country/googleLocation"
 
 // Services
 import countryService from '@/services/location/country.services'
@@ -34,7 +36,9 @@ const initialData = {
   city: '',
   name: '',
   status: 'INACTIVE',
-  image: ''
+  image: '',
+  latitude: '',
+  longitude: ''
 }
 
 const statusOptions = ['ACTIVE', 'INACTIVE']
@@ -61,7 +65,9 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
         city: data.city?._id || data.city || '',
         name: data.name || '',
         status: data.status || 'INACTIVE',
-        image: data.image || ''
+        image: data.image || '',
+        latitude: data.latitude || '',
+        longitude: data.longitude || ''
       })
       setOriginalImage(data.image || '')
       setFileName(data.image ? 'Current image' : '')
@@ -91,14 +97,6 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
     setIsEditMode(false)
     if (fileInputRef.current) fileInputRef.current.value = null
   }
-
-  // const handleFileUpload = event => {
-  //   const selectedFile = event.target.files?.[0]
-  //   if (selectedFile) {
-  //     setFileName(selectedFile.name)
-  //     setFile(selectedFile)
-  //   }
-  // }
 
   const handleFileUpload = async (e) => {
     try {
@@ -188,7 +186,9 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
       city: userData.city,
       name: userData.name,
       status: userData.status,
-      image: userData.image || ''
+      image: userData.image || '',
+      latitude: userData.latitude || '',
+      longitude: userData.longitude || ''
     }
 
     try {
@@ -204,171 +204,185 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
       handleClose()
     } catch (err) {
       console.error(err)
-      toast.error(`Failed to ${isEditMode ? 'update' : 'add'} area.`)
+      toast.error(err.response?.data?.message || `Failed to ${isEditMode ? 'update' : 'add'} area.`)
+      handleClose()
     }
   }
 
   return (
-    <Dialog
-      fullWidth
-      open={open}
-      onClose={handleClose}
-      maxWidth='md'
-      scroll='body'
-      sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
-    >
-      <DialogCloseButton onClick={handleClose}>
-        <i className='tabler-x' />
-      </DialogCloseButton>
-      <DialogTitle variant='h4' className='flex flex-col gap-2 text-center sm:pbs-6 sm:pbe-6 sm:pli-16'>
-        {isEditMode ? 'Update Area Information' : 'Add Area Information'}
-      </DialogTitle>
-      <form onSubmit={handleSubmit}>
-        <DialogContent className='overflow-visible pbs-0 sm:pli-16'>
-          <Grid container spacing={5}>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <CustomTextField
-                select
-                fullWidth
-                label='Country'
-                value={userData.country}
-                onChange={e => {
-                  const countryId = e.target.value
-                  setUserData({ ...userData, country: countryId, state: '', city: '' })
-                  getStates(countryId)
-                  setCityList([])
-                }}
-                disabled={isEditMode} // Disable country selection in edit mode
-              >
-                <MenuItem value='' disabled>
-                  Select Country
-                </MenuItem>
-                {countryList.map(item => (
-                  <MenuItem key={item._id} value={item._id}>
-                    {item.name}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <CustomTextField
-                select
-                fullWidth
-                label='State'
-                value={userData.state}
-                onChange={e => {
-                  const stateId = e.target.value
-                  setUserData({ ...userData, state: stateId, city: '' })
-                  getCities(stateId)
-                }}
-                disabled={isEditMode} // Disable state selection in edit mode
-              >
-                <MenuItem value='' disabled>
-                  Select State
-                </MenuItem>
-                {stateList.map(item => (
-                  <MenuItem key={item._id} value={item._id}>
-                    {item.name}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <CustomTextField
-                select
-                fullWidth
-                label='City'
-                value={userData.city}
-                onChange={e => setUserData({ ...userData, city: e.target.value })}
-                disabled={isEditMode} // Disable city selection in edit mode
-              >
-                <MenuItem value='' disabled>
-                  Select City
-                </MenuItem>
-                {cityList.map(item => (
-                  <MenuItem key={item._id} value={item._id}>
-                    {item.name}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <CustomTextField
-                fullWidth
-                label='Area Name'
-                placeholder='Enter Area Name'
-                value={userData.name}
-                onChange={e => setUserData({ ...userData, name: e.target.value })}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <CustomTextField
-                select
-                fullWidth
-                label='Status'
-                value={userData.status}
-                onChange={e => setUserData({ ...userData, status: e.target.value })}
-              >
-                {statusOptions.map(option => (
-                  <MenuItem key={option} value={option}>
-                    {option}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <div className='flex items-end gap-4'>
+    <>
+      <Script
+        src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&libraries=places`}
+        strategy='afterInteractive'
+        onLoad={() => setIsMapLoaded(true)}
+      />
+
+      <Dialog
+        fullWidth
+        open={open}
+        onClose={handleClose}
+        maxWidth='md'
+        scroll='body'
+        sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+      >
+        <DialogCloseButton onClick={handleClose}>
+          <i className='tabler-x' />
+        </DialogCloseButton>
+        <DialogTitle variant='h4' className='flex flex-col gap-2 text-center sm:pbs-6 sm:pbe-6 sm:pli-16'>
+          {isEditMode ? 'Update Area Information' : 'Add Area Information'}
+        </DialogTitle>
+        <form onSubmit={handleSubmit}>
+          <DialogContent className='overflow-visible pbs-0 sm:pli-16'>
+            <Grid container spacing={5}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <CustomTextField
-                  label='Area Logo'
-                  placeholder='No file chosen'
-                  value={fileName}
-                  className='flex-auto'
-                  slotProps={{
-                    input: {
-                      readOnly: true,
-                      endAdornment: fileName && (
-                        <InputAdornment position='end'>
-                          <IconButton
-                            size='small'
-                            edge='end'
-                            onClick={() => {
-                              setFileName('')
-                              setFile(null)
-                              if (fileInputRef.current) fileInputRef.current.value = null
-                            }}
-                          >
-                            <i className='tabler-x' />
-                          </IconButton>
-                        </InputAdornment>
-                      )
-                    }
+                  select
+                  fullWidth
+                  label='Country'
+                  value={userData.country}
+                  onChange={e => {
+                    const countryId = e.target.value
+                    setUserData({ ...userData, country: countryId, state: '', city: '' })
+                    getStates(countryId)
+                    setCityList([])
                   }}
+                  disabled={isEditMode} // Disable country selection in edit mode
+                >
+                  <MenuItem value='' disabled>
+                    Select Country
+                  </MenuItem>
+                  {countryList.map(item => (
+                    <MenuItem key={item._id} value={item._id}>
+                      {item.name}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <CustomTextField
+                  select
+                  fullWidth
+                  label='State'
+                  value={userData.state}
+                  onChange={e => {
+                    const stateId = e.target.value
+                    setUserData({ ...userData, state: stateId, city: '' })
+                    getCities(stateId)
+                  }}
+                  disabled={isEditMode} // Disable state selection in edit mode
+                >
+                  <MenuItem value='' disabled>
+                    Select State
+                  </MenuItem>
+                  {stateList.map(item => (
+                    <MenuItem key={item._id} value={item._id}>
+                      {item.name}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <CustomTextField
+                  select
+                  fullWidth
+                  label='City'
+                  value={userData.city}
+                  onChange={e => setUserData({ ...userData, city: e.target.value })}
+                  disabled={isEditMode} // Disable city selection in edit mode
+                >
+                  <MenuItem value='' disabled>
+                    Select City
+                  </MenuItem>
+                  {cityList.map(item => (
+                    <MenuItem key={item._id} value={item._id}>
+                      {item.name}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <CustomTextField
+                  fullWidth
+                  disabled
+                  label='Area Name'
+                  placeholder='Enter Area Name'
+                  value={userData.name}
+                  onChange={e => setUserData({ ...userData, name: e.target.value })}
                 />
-                <Button component='label' variant='tonal' className='min-is-fit'>
-                  Choose
-                  <input hidden type='file' onChange={handleFileUpload} ref={fileInputRef} />
-                </Button>
-              </div>
-              {isEditMode && originalImage && !file && (
-                <div className='mt-2 text-sm text-textSecondary'>
-                  Current image will be retained if no new file is selected
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <CustomTextField
+                  select
+                  fullWidth
+                  label='Status'
+                  value={userData.status}
+                  onChange={e => setUserData({ ...userData, status: e.target.value })}
+                >
+                  {statusOptions.map(option => (
+                    <MenuItem key={option} value={option}>
+                      {option}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <div className='flex items-end gap-4'>
+                  <CustomTextField
+                    label='Area Logo'
+                    placeholder='No file chosen'
+                    value={fileName}
+                    className='flex-auto'
+                    slotProps={{
+                      input: {
+                        readOnly: true,
+                        endAdornment: fileName && (
+                          <InputAdornment position='end'>
+                            <IconButton
+                              size='small'
+                              edge='end'
+                              onClick={() => {
+                                setFileName('')
+                                setFile(null)
+                                if (fileInputRef.current) fileInputRef.current.value = null
+                              }}
+                            >
+                              <i className='tabler-x' />
+                            </IconButton>
+                          </InputAdornment>
+                        )
+                      }
+                    }}
+                  />
+                  <Button component='label' variant='tonal' className='min-is-fit'>
+                    Choose
+                    <input hidden type='file' onChange={handleFileUpload} ref={fileInputRef} />
+                  </Button>
                 </div>
-              )}
+                {isEditMode && originalImage && !file && (
+                  <div className='mt-2 text-sm text-textSecondary'>
+                    Current image will be retained if no new file is selected
+                  </div>
+                )}
+              </Grid>
             </Grid>
-          </Grid>
-        </DialogContent>
-        <DialogActions className='justify-center pbs-0 sm:pbe-16 sm:pli-16'>
-          {!imageLoader && (
-            <Button variant='contained' type='submit'>
-              Submit
+          </DialogContent>
+          <DialogContent className='overflow-visible sm:pli-16'>
+            <GoogleMapLocation userData={userData} setUserData={setUserData} />
+          </DialogContent>
+
+          <DialogActions className='justify-center pbs-0 sm:pbe-16 sm:pli-16'>
+            {!imageLoader && (
+              <Button variant='contained' type='submit'>
+                Submit
+              </Button>
+            )}
+            <Button variant='tonal' color='secondary' onClick={handleClose}>
+              Cancel
             </Button>
-          )}
-          <Button variant='tonal' color='secondary' onClick={handleClose}>
-            Cancel
-          </Button>
-        </DialogActions>
-      </form>
-    </Dialog>
+          </DialogActions>
+        </form>
+      </Dialog>
+    </>
   )
 }
 
