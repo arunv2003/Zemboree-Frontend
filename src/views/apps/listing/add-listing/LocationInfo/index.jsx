@@ -157,9 +157,6 @@ const LocationInfo = ({ nextHandle }) => {
               <Button variant='contained' color='primary' onClick={handleSubmit}>
                 Save
               </Button>
-              {/* {warning && (
-                <Typography color='error'>When Click on Next Button without save, then show warning message</Typography>
-              )} */}
             </div>
           </Grid>
         </Grid>

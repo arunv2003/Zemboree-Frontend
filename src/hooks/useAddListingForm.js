@@ -147,10 +147,18 @@ const initImageData = {
 
 const initGoogleMapData = {
   latitude: '',
-  longitude: ''
+  longitude: '',
+  google_map_url: ''
 }
 
-const initSocialLinksData = [{ platform: 'email', url: '' }]
+const initSocialLinksData = [
+  { platform: 'facebook', url: '' },
+  { platform: 'twitter', url: '' },
+  { platform: 'instagram', url: '' },
+  { platform: 'linkedIn', url: '' },
+  { platform: 'youTube', url: '' },
+  { platform: 'pinterest', url: '' }
+];
 
 const initPasswordData = {
   currentPassword: '',
@@ -199,8 +207,8 @@ export const AddListingProvider = ({ onSuccess, children }) => {
   const [googleMapData, setGoogleMapData] = useState(initGoogleMapData)
   const [googleMapErrors, setGoogleMapErrors] = useState(initGoogleMapData)
 
-  const [socialLinksData, setSocialLinksData] = useState(initSocialLinksData)
-  const [socialLinksErrors, setSocialLinksErrors] = useState([])
+  const [socialLinksData, setSocialLinksData] = useState(initSocialLinksData);
+  const [socialLinksErrors, setSocialLinksErrors] = useState([]);
 
   const [passwordData, setPasswordData] = useState(initPasswordData)
   const [passwordErrors, setPasswordErrors] = useState(initPasswordData)
@@ -792,52 +800,22 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     }
   }
 
-  const addSocialLink = () => {
-    setSocialLinksData([...socialLinksData, { platform: 'email', url: '' }])
-  }
+  // const addSocialLink = () => {
+  //   setSocialLinksData([...socialLinksData, { platform: 'email', url: '' }])
+  // }
 
-  const removeSocialLink = index => {
-    const updated = [...socialLinksData]
+  // const removeSocialLink = index => {
+  //   const updated = [...socialLinksData]
 
-    updated.splice(index, 1)
-    setSocialLinksData(updated)
+  //   updated.splice(index, 1)
+  //   setSocialLinksData(updated)
 
-    // Also update errors array
-    const newErrors = [...socialLinksErrors]
+  //   // Also update errors array
+  //   const newErrors = [...socialLinksErrors]
 
-    newErrors.splice(index, 1)
-    setSocialLinksErrors(newErrors)
-  }
-
-  // Generate preview for logo
-  // const logoPreview = useMemo(() => {
-  //   if (!logo || typeof logo === 'string') return logo;
-  //   return URL.createObjectURL(logo);
-  // }, [logo]);
-
-  // // Generate preview for cover image
-  // const coverImagePreview = useMemo(() => {
-  //   if (!coverImage || typeof coverImage === 'string') return coverImage;
-  //   return URL.createObjectURL(coverImage);
-  // }, [coverImage]);
-
-  // // Generate previews for business images
-  // const businessImagePreviews = useMemo(() => {
-  //   return businessImages.map((file) => {
-  //     if (typeof file === 'string') return file;
-  //     return URL.createObjectURL(file);
-  //   });
-  // }, [businessImages]);
-
-  // Cleanup object URLs on unmount
-  // useEffect(() => {
-  //   return () => {
-  //     businessImagePreviews.forEach((url) => URL.revokeObjectURL(url));
-  //     if (logoPreview && typeof logoPreview !== 'string') URL.revokeObjectURL(logoPreview);
-  //     if (coverImagePreview && typeof coverImagePreview !== 'string') URL.revokeObjectURL(coverImagePreview);
-  //   };
-  // }, [businessImagePreviews, logoPreview, coverImagePreview]);
-
+  //   newErrors.splice(index, 1)
+  //   setSocialLinksErrors(newErrors)
+  // }
 
   const resetForm = () => {
     setFormData(initialFormData)
@@ -923,14 +901,11 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     }
   }
 
-  const handleGoogleMapChange = field => e => {
-    const value = e.target.value
-
-    setGoogleMapData(prev => ({ [field]: value }))
-
-    if (googleMapErrors[field]) {
-      setGoogleMapErrors(prev => ({ [field]: '' }))
-    }
+  const handleGoogleMapChange = (newData) => {
+    setGoogleMapData((prev) => ({
+      ...prev,
+      ...newData
+    }))
   }
 
   const handlePasswordChange = field => e => {
@@ -1044,8 +1019,8 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     socialLinksData,
     socialLinksErrors,
     handleSocialLinkChange,
-    addSocialLink,
-    removeSocialLink,
+    // addSocialLink,
+    // removeSocialLink,
     validateSocialLinks,
 
     passwordData,

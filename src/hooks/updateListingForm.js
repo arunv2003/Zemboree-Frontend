@@ -80,7 +80,7 @@ const initialFormData = {
     weekDays: [],
     keywords: [],
     googleLocation: {
-        lattitute: '',
+        latitude: '',
         longitude: ''
     },
     socialLinks: [{ platform: 'email', url: '' }],
@@ -91,7 +91,7 @@ const initialFormData = {
     ],
     logo: '',
     coverImage: '',
-    lattitute: '',
+    latitude: '',
     longitude: '',
     passwordData: {
         currentPassword: '',
@@ -145,7 +145,7 @@ const initImageData = {
 }
 
 const initGoogleMapData = {
-    lattitute: '',
+    latitude: '',
     longitude: ''
 }
 
@@ -169,6 +169,19 @@ const getInitialErrors = fields => {
 
 const UpdateListingFormContext = createContext()
 
+const transformBusinessHoursToTimings = (businessHoursArray = []) => {
+    const timings = {}
+    businessHoursArray.forEach(({ day, openTime, closeTime, isOpen24Hours, isClosed }) => {
+        timings[day] = {
+            open: openTime || '09:00',
+            close: closeTime || '17:00',
+            is24Hours: isOpen24Hours || false,
+            isClosed: isClosed || false
+        }
+    })
+    return timings
+}
+
 export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
     const [formData, setFormData] = useState(initialData || initialFormData)
     const [errors, setErrors] = useState(getInitialErrors(initialFormData))
@@ -185,10 +198,22 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
     const [locationFormData, setLocationFormData] = useState(initialData?.locationFormData || initLocationFormData)
     const [locationErrors, setLocationErrors] = useState(getInitialErrors(initialData.locationFormData || initLocationFormData))
 
-    const [timingFormData, setTimingFormData] = useState(initialData.timingFormData || initTimingFormData)
+    // const [timingFormData, setTimingFormData] = useState(initialData.timingFormData || initTimingFormData);
+
+    const [timingFormData, setTimingFormData] = useState(() => ({
+        displayHours: initialData.displayHours ?? true,
+        timings: transformBusinessHoursToTimings(initialData.businessHours || []),
+        payments: initialData.paymentOptions?.methods || [],
+        bankerName: initialData.bankerName || ''
+    }))
+
     const [timingErrors, setTimingErrors] = useState(getInitialErrors(initialData.timingFormData || initTimingFormData))
 
-    const [keywordsFormData, setKeywordsFormData] = useState(initialData.keywordsFormData || initKeywordsFormData)
+    // const [keywordsFormData, setKeywordsFormData] = useState(initialData.keywordsFormData || initKeywordsFormData)
+    const [keywordsFormData, setKeywordsFormData] = useState({
+        keywords: initialData.keywordsFormData || [],
+    });
+
     const [keywordsErrors, setKeywordsErrors] = useState(getInitialErrors(initialData.keywordsFormData || initKeywordsFormData))
 
     const [imageData, setImageData] = useState(initialData.imageData || initImageData)
@@ -215,7 +240,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
     const [isCitiesLoading, setIsCitiesLoading] = useState(false)
     const [isAreasLoading, setIsAreasLoading] = useState(false)
     const [bankerName, setBankerName] = useState([])
-    console.log(initialData, "initialData under the hook");
+    // console.log(initialData, "update initial data hook");
 
     const allData = {
         companyFormData,
@@ -234,6 +259,8 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         coverImage: imageData.coverImage,
         passwordData,
     }
+    console.log(allData, "allData allData allData");
+
 
     useEffect(() => {
         getBusinessNature()
@@ -246,6 +273,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         getAreas()
         getBankerName()
     }, [])
+
 
     // Start Getting data From services
     const getBusinessNature = async () => {
@@ -528,20 +556,20 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
             valid = false
         }
 
-        if (timingFormData.displayHours) {
-            // Validate timings if displayHours is true
-            for (const day of weekDays) {
-                const dayTiming = timingFormData.timings[day]
+        // if (timingFormData.displayHours) {
+        //     // Validate timings if displayHours is true
+        //     for (const day of weekDays) {
+        //         const dayTiming = timingFormData.timings[day]
 
-                if (!dayTiming.isClosed && !dayTiming.is24Hours) {
-                    if (!dayTiming.open || !dayTiming.close) {
-                        newErrors.timings = 'Please set opening and closing times'
-                        valid = false
-                        break
-                    }
-                }
-            }
-        }
+        //         if (!dayTiming.isClosed && !dayTiming.is24Hours) {
+        //             if (!dayTiming.open || !dayTiming.close) {
+        //                 newErrors.timings = 'Please set opening and closing times'
+        //                 valid = false
+        //                 break
+        //             }
+        //         }
+        //     }
+        // }
 
         if (timingFormData.payments.length === 0) {
             newErrors.payments = 'At least one payment method is required'
@@ -596,8 +624,8 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         const newErrors = getInitialErrors(initGoogleMapData)
         let valid = true
 
-        if (!googleMapData.lattitute.trim()) {
-            newErrors.lattitute = 'Lattitute is required'
+        if (!googleMapData.latitude.trim()) {
+            newErrors.latitude = 'latitude is required'
             valid = false
         }
 
@@ -685,19 +713,19 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         let valid = true
         const newErrors = []
 
-        socialLinksData.forEach((link, index) => {
-            newErrors[index] = { url: '' }
+        // socialLinksData.forEach((link, index) => {
+        //     newErrors[index] = { url: '' }
 
-            if (!link.url.trim()) {
-                newErrors[index].url = 'URL is required'
-                valid = false
-            } else if (!isValidUrl(link.url)) {
-                newErrors[index].url = 'Please enter a valid URL'
-                valid = false
-            }
-        })
+        //     if (!link.url.trim()) {
+        //         newErrors[index].url = 'URL is required'
+        //         valid = false
+        //     } else if (!isValidUrl(link.url)) {
+        //         newErrors[index].url = 'Please enter a valid URL'
+        //         valid = false
+        //     }
+        // })
 
-        setSocialLinksErrors(newErrors)
+        // setSocialLinksErrors(newErrors)
 
         return valid
     }

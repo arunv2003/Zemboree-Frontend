@@ -76,7 +76,7 @@ const OtpVerification = ({ label, placeholder, value, onChange, type = '', error
       </Grid>
 
       {!otpSent && (
-        <Grid size={{ xs: 12, sm: 3 }} sx={{ my: 5 }}>
+        <Grid size={{ xs: 12, sm: 2 }} sx={{ mt: 5 }}>
           <Button fullWidth variant='contained' onClick={handleSendOtp}>
             Send OTP
           </Button>
@@ -90,7 +90,7 @@ const OtpVerification = ({ label, placeholder, value, onChange, type = '', error
               onChange={e => setOtp(e.target.value)}
             />
           </Grid>
-          <Grid size={{ xs: 12, sm: 2 }} sx={{ my: 5 }}>
+          <Grid size={{ xs: 12, sm: 2 }} sx={{ mt: 5 }}>
             <Button fullWidth variant='contained' onClick={handleVerifyOtp}>
               Verify
             </Button>

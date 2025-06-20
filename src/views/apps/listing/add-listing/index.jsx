@@ -38,35 +38,14 @@ const AddListing = ({ tabContentList }) => {
       <Grid container spacing={6}>
         <Grid size={{ xs: 12 }}>
           <CustomTabList onChange={handleChange} variant='scrollable' pill='true'>
-            <Tab
-              label='Company Detail'
-              icon={<i className='tabler-users' />}
-              iconPosition='start'
-              value='companyDetail'
-            />
-            <Tab
-              label='Personalized Url'
-              icon={<i className='tabler-link' />}
-              iconPosition='start'
-              value='personalizedUrl'
-            />
-            <Tab
-              label='Location Info'
-              icon={<i className='tabler-current-location' />}
-              iconPosition='start'
-              value='locationInfo'
-            />
-            <Tab
-              label='Timing & Payment'
-              icon={<i className='tabler-building-bank' />}
-              iconPosition='start'
-              value='timingPayment'
-            />
+            <Tab label='Company Detail' icon={<i className='tabler-users' />} iconPosition='start' value='companyDetail' />
+            <Tab label='Personalized Url' icon={<i className='tabler-link' />} iconPosition='start' value='personalizedUrl' />
+            <Tab label='Location Info' icon={<i className='tabler-current-location' />} iconPosition='start' value='locationInfo' />
+            <Tab label='Timing & Payment' icon={<i className='tabler-building-bank' />} iconPosition='start' value='timingPayment' />
             <Tab label='Keywords' icon={<i className='tabler-building-bank' />} iconPosition='start' value='keywords' />
             <Tab label='Images' icon={<i className='tabler-photo' />} iconPosition='start' value='images' />
             <Tab label='Google Map' icon={<i className='tabler-gps' />} iconPosition='start' value='googleMap' />
             <Tab label='Social Links' icon={<i className='tabler-share' />} iconPosition='start' value='socialLinks' />
-            {/* <Tab label='Security' icon={<i className='tabler-info-circle' />} iconPosition='start' value='security' /> */}
           </CustomTabList>
         </Grid>
         <Grid size={{ xs: 12 }}>
@@ -74,26 +53,6 @@ const AddListing = ({ tabContentList }) => {
             {tabContentList[activeTab]}
           </TabPanel>
         </Grid>
-        {/* <Grid item xs={12}>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 4 }}>
-            <Button
-              variant='contained'
-              color='secondary'
-              onClick={handlePrev}
-              disabled={isFirstTab}
-              sx={{ minWidth: 120 }}
-            >
-              Previous
-            </Button>
-            <Button
-              variant='contained'
-              onClick={handleNext}
-              sx={{ minWidth: 120 }}
-            >
-              {isLastTab ? 'Submit' : 'Next'}
-            </Button>
-          </Box>
-        </Grid> */}
       </Grid>
     </TabContext>
   )

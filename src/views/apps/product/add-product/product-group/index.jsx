@@ -3,8 +3,6 @@
 // React Imports
 import { useEffect, useMemo, useState } from 'react'
 
-import { useParams } from 'next/navigation'
-
 // MUI Imports
 import Card from '@mui/material/Card'
 import Button from '@mui/material/Button'
@@ -13,7 +11,7 @@ import TablePagination from '@mui/material/TablePagination'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
 import Chip from '@mui/material/Chip'
-import { useRouter } from 'next/navigation'
+import { useRouter, useParams } from 'next/navigation'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -80,6 +78,10 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 const columnHelper = createColumnHelper()
 
 const ProductGroupTable = () => {
+
+    const params = useParams() // Get URL params
+    const businessId = params?.id // Extract id parameter
+
     const router = useRouter()
     const [open, setOpen] = useState(false)
     const [editData, setEditData] = useState(null)
@@ -91,10 +93,10 @@ const ProductGroupTable = () => {
 
     useEffect(() => {
         handleGet()
-    }, [])
+    }, [businessId])
 
     const handleGet = async () => {
-        const res = await productGroupService.getAllProductGroup()
+        const res = await productGroupService.getGroupByVendorId(businessId)
         setData(res?.data)
     }
 
@@ -161,18 +163,6 @@ const ProductGroupTable = () => {
                         <div className='flex flex-col items-start'>
                             <Typography className='font-medium' color='text.primary'>
                                 {row.original.status}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('Vendor Id', {
-                header: 'vendorId',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col items-start'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row?.original?.businessId?.vendorId}
                             </Typography>
                         </div>
                     </div>
