@@ -8,32 +8,24 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 // MUI Imports
 import Button from '@mui/material/Button'
 
-import DialogCloseButton from '@components/dialogs/DialogCloseButton'
-import { Checkbox, FormControl, FormGroup, FormLabel, InputAdornment, MenuItem, TextField } from '@mui/material'
+
+import { Checkbox, FormControl, FormGroup, FormLabel, Grid, InputAdornment, MenuItem, TextField } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
-import Grid from '@mui/material/Grid2'
+// import Grid from '@mui/material/Grid2'
 import { IconButton, Box } from '@mui/material'
 import { Plus, Trash2 } from 'lucide-react'
 import voucherRoute from '@/services/utsav/voucher'
 import categoryRoute from '@/services/utsav/category'
 import CouponRoute from '@/services/utsav/managecoupon/manage'
-import Divider from '@mui/material/Divider'
 
-// Third-party imports
-import { useEditor, EditorContent } from '@tiptap/react'
-import { StarterKit } from '@tiptap/starter-kit'
-import { Underline } from '@tiptap/extension-underline'
-import { Placeholder } from '@tiptap/extension-placeholder'
-import { TextAlign } from '@tiptap/extension-text-align'
-import CustomIconButton from '@core/components/mui/IconButton'
+
+
 import { toast } from 'react-toastify'
 import { redirect, useParams } from 'next/navigation'
-import stateService from '@/services/location/state.services'
-import CityService from '@/services/location/city.service'
-import countryService from '@/services/location/country.services'
-import areaService from '@/services/location/area.services'
+
 import { useAuth } from '@/contexts/AuthContext'
+import Link from '@/components/Link'
 
 const ApprovalEdit = () => {
     const [voucherTypes, setVoucherTypes] = useState([])
@@ -114,7 +106,7 @@ const ApprovalEdit = () => {
     // fetch category
     const getcategorydata = async () => {
         const response = await categoryRoute.getcategory()
-        console.log(response.data)
+        // console.log(response.data)
         setcategoryTypes(response.data)
     }
 
@@ -263,7 +255,7 @@ const ApprovalEdit = () => {
     }, [])
 
 
-    console.log(addcoupondata)
+    // console.log(addcoupondata)
 
     // post coupon
     const SubmitCoupon = async () => {
@@ -347,8 +339,8 @@ const ApprovalEdit = () => {
                                     name='business_id'
                                     className='w-96'
                                     label='Business ID'
-                                    onChange={''}
-                                    //  value={Billdata.billingtype || ''}
+
+                                    value={addcoupondata?.BusinessId?.vendorId || ''}
                                     //   fullWidth
                                     multiline
                                     rows={1} // Increase this for more height
@@ -801,9 +793,11 @@ const ApprovalEdit = () => {
                             Update Coupon
                         </Button>
                     }
-                    <Button onClick={'/apps/utsav/approval'} className='m-2' variant='tonal' color='secondary'>
-                        Cancel
-                    </Button>
+                    <Link href={'/en/apps/utsav/approval'}>
+                        <Button className='m-2' variant='tonal' color='secondary'>
+                            Cancel
+                        </Button>
+                    </Link>
                 </div>
             </div>
         </>

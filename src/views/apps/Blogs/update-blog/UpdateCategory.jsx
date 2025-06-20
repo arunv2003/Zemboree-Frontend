@@ -7,11 +7,11 @@ import { Card, CardHeader, CardContent, Typography, Grid, List, ListItem, Avatar
 
 import { useDropzone } from 'react-dropzone'
 
-import { useEditor, EditorContent } from '@tiptap/react';
-import { StarterKit } from '@tiptap/starter-kit';
-import { Underline } from '@tiptap/extension-underline';
-import { Placeholder } from '@tiptap/extension-placeholder';
-import { TextAlign } from '@tiptap/extension-text-align';
+import { useEditor, EditorContent } from '@tiptap/react'
+import { StarterKit } from '@tiptap/starter-kit'
+import { Underline } from '@tiptap/extension-underline'
+import { Placeholder } from '@tiptap/extension-placeholder'
+import { TextAlign } from '@tiptap/extension-text-align'
 
 import '@/libs/styles/tiptapEditor.css'
 import CustomTextField from '@/@core/components/mui/TextField'
@@ -55,47 +55,49 @@ export default function UpdateCategory({ categoryId, onClose, onSuccess, categor
                 formData.append('image', acceptedFiles[0])
                 try {
                     const res = await Image.uploadImage(formData)
-                    console.log(res, "uploaded image url")
-                    setUploadedImageUrl(res.data.url); // save the uploaded URL
+
+                    setUploadedImageUrl(res.data.url)
                     setFiles(acceptedFiles)
-                    // keep accepted files array for display
+
                     toast.success('Image uploaded successfully!')
                 } catch (error) {
                     toast.error('Image upload failed')
-                    console.error(error)
                 }
             }
         }
     })
 
-
-    const filteredTags = tags.filter(
-        tag => tag.name.toLowerCase().includes(search.toLowerCase()) || tag.id.toString().includes(search)
-    )
-    console.log(uploadedImageUrl, "uploadedImageUrl uploadedImageUrl");
-
     const handleSubmit = async () => {
-        console.log("submitting");
-
         const newErrors = {
-            sortingNo: sortingNo ? '' : 'Sorting No is required',
+            sortingNo: sortingNo ? '' : 'Sorting Number is required',
             categoryName: categoryName ? '' : 'Category Name is required',
             status: status ? '' : 'Status is required'
         }
-
         setErrors(newErrors)
+        if (newErrors.sortingNo || newErrors.categoryName || newErrors.status) {
+            return
+        }
 
         const data = {
-            sortingNo,
+            sortingNo: parseInt(sortingNo, 10),
             categoryName,
             status,
-            image: uploadedImageUrl,
+            image: uploadedImageUrl
         }
-        const result = await blogCategoryService.updateCategory(categoryId, data)
 
-        toast.success(result.message)
-        onSuccess()
-        onClose(false)
+        try {
+            const result = await blogCategoryService.updateCategory(categoryId, data)
+            toast.success(result?.message || 'Category updated successfully!')
+            onSuccess?.()
+            onClose?.(false)
+        } catch (error) {
+            if (error?.response?.status === 400) {
+                toast.error(error?.response?.data?.message || 'Sorting Number already in use.')
+            } else {
+                toast.error('Failed to update category')
+            }
+            console.error(error)
+        }
     }
 
     return (
@@ -129,7 +131,6 @@ export default function UpdateCategory({ categoryId, onClose, onSuccess, categor
                                     fullWidth
                                     label='Name *'
                                     size='small'
-
                                     value={categoryName}
                                     onChange={e => {
                                         setCategoryName(e.target.value)

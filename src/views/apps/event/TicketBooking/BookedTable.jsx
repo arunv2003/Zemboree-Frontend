@@ -248,7 +248,7 @@ function BookedTable({ quizType, Eventid }) {
                                 <TableCell className='p-2'>
 
                                     {hasPermission('event_event_management:view') && (
-                                        <Link href={`/apps/event/allTickets/detail/${row._id}`}>
+                                        <Link href={`/en/apps/event/allTickets/detail/${row._id}`}>
                                             <Eye className='text-gray-600 mx-2 size-5 cursor-pointer hover:scale-110 transition' />
                                         </Link>
                                     )}

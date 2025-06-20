@@ -108,10 +108,19 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
         {/* Start Product Sidebar */}
         <SubMenu label={'Product & Group'} icon={<i className='tabler-box' />}>
-          <MenuItem href={`/${locale}/apps/product/update-product`}>Update Product</MenuItem>
-          <MenuItem href={`/${locale}/apps/product/add-product`}>Manage Product & Group</MenuItem>
+          <MenuItem href={`/${locale}/apps/product/update-product`}>Add / Update Product</MenuItem>
+          {/* <MenuItem href={`/${locale}/apps/product/add-product`}>Manage Product & Group</MenuItem> */}
         </SubMenu >
         {/* End Product Sidebar */}
+
+        {/* Start Manage Approval Sidebar */}
+        <SubMenu label={'Manage Approval'} icon={<i className='tabler-box' />}>
+          <MenuItem href={`/${locale}/apps/approval/listing-approval`}>Business Listing Approval</MenuItem>
+          <MenuItem href={`/${locale}/apps/approval/image-approval`}>Business Image Approval</MenuItem>
+          <MenuItem href={`/${locale}/apps/approval/review-approval`}>Business Review Approval</MenuItem>
+          <MenuItem href={`/${locale}/apps/approval/product-approval`}>Business Product Approval</MenuItem>
+        </SubMenu >
+        {/* End Manage Approval Sidebar */}
 
         {/* START BUSINESS ENQUIRY SIDEBAR */}
         <SubMenu label={'Business Enquiry'} icon={<i className='tabler-businessplan' />}>
@@ -169,7 +178,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {'Tag'}
             </MenuItem>
           </SubMenu>}
-          {hasPermission("blog_all_blogs:view") && <MenuItem  href={`/${locale}/apps/blogs/blog-list`}>
+          {hasPermission("blog_all_blogs:view") && <MenuItem href={`/${locale}/apps/blogs/blog-list`}>
             {'Blog List'}
           </MenuItem>}
           {hasPermission("blog_approve:view") && <MenuItem href={`/${locale}/apps/blogs/approve-blogs`}>{"Approve"}</MenuItem>}
@@ -190,16 +199,14 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           {hasPermission("support_system_all_tickets:view") && <MenuItem href={`/${locale}/apps/custmore-tickets/tickets-card`}>
             {"All Ticket"}
           </MenuItem>}
-          {hasPermission("support_system_new_tickets:view") && <MenuItem href={`/${locale}/apps/custmore-tickets/new-ticket`}>
-            {"New Tickets"}
-          </MenuItem>}
+
         </SubMenu>}
         {/* Custmore Care Tickets End Here */}
 
         {/* Utsav package start */}
         <SubMenu label='Utsav Package' icon={<i className='tabler-package' />}>
           <SubMenu label='Master'>
-            <MenuItem href={`/${locale}/apps/utsav-package/coupan-type`}>Coupan Type</MenuItem>
+            <MenuItem href={`/${locale}/apps/utsav-package/coupan-type`}>Voucher Type</MenuItem>
           </SubMenu>
 
           <MenuItem href={`/${locale}/apps/utsav-package/utsav-packages`}>Utsav Package List</MenuItem>

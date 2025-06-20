@@ -1,62 +1,61 @@
 'use client'
+
 import React, { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
-import { Button, Card, MenuItem, Typography } from '@mui/material'
+import { Button, Card, MenuItem } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
+import createPackage from '@/services/utsav-packages/utsavPackageService'
 import FileUploaderMultiple from '../Blogs/add-blog/image'
 
 const AddNewPackageForm = () => {
     const router = useRouter()
-    const [files, setFiles] = useState([])
+    const [files, setFiles] = useState([]);
 
+    // Initialize react-hook-form
     const {
         register,
         handleSubmit,
-        formState: { errors, isValid },
-        reset
-    } = useForm({
-        mode: 'onChange'
-    })
+        formState: { errors, isValid }
+    } = useForm({ mode: 'onChange' });
 
     const handleBack = () => {
-        router.push(`/en/apps/utsav-package/utsav-packages`)
+        router.push('/en/apps/utsav-package/utsav-packages')
     }
 
-    const onSubmit = async data => {
-        const formData = new FormData()
+    const onSubmit = async (data) => {
+        const formData = new FormData();
 
+        // First, append files
         if (files.length) {
-            formData.append('image', files[0]?.file)
+            formData.append('image', files[0]?.file);
         }
 
+        // Then, append all fields from `data`
         Object.entries(data).forEach(([key, value]) => {
-            formData.append(key, value)
-        })
+            formData.append(key, value);
+        });
 
         try {
-            console.log('Form Submitted:', data)
-            // Replace with API call
-            // await axios.post('/api/packages', formData)
+            const res = await createPackage.createPackage(formData);
 
-            reset()
-            setFiles([])
+
+            setFiles([]);
+
+            router.push('/en/apps/utsav-package/utsav-packages')
         } catch (error) {
-            console.error('Submit error:', error)
+            console.error('Submit error!', error)
         }
     }
 
     return (
         <div className='min-h-screen '>
             {/* Header */}
-            <div className='bg-white border-b px-6 py-4'>
+            <div className='border-b px-6 py-4'>
                 <div className='flex items-center justify-between'>
-                    <h1 className='text-xl font-medium text-gray-900'>Add New Package</h1>
-                    <Button
-                        onClick={handleBack}
-                        className='flex items-center gap-2 px-4 py-2 text-gray-600 hover:text-gray-800 border border-gray-300 rounded-md hover:bg-gray-50'
-                    >
+                    <h1 className='text-xl font-medium'>Add New Package</h1>
+                    <Button onClick={handleBack} className='flex items-center gap-2 px-4 py-2 rounded-md' variant='outlined'>
                         <ArrowLeft className='w-4 h-4' />
                         Back
                     </Button>
@@ -69,17 +68,9 @@ const AddNewPackageForm = () => {
                     <div className='grid grid-cols-1 lg:grid-cols-3 gap-8'>
                         {/* Left Column - Image Upload */}
                         <div className='lg:col-span-1'>
-                            <Card className='p-6  shadow-sm'>
+                            <Card className='p-6 shadow-sm'>
                                 <div className='flex flex-col items-center'>
-                                    <FileUploaderMultiple
-                                        files={files}
-                                        setFiles={setFiles}
-                                        maxFiles={1}
-                                        maxSize={5} // Max size in MB
-                                    />
-                                    <Typography variant='body2' className='mt-4 text-gray-600 text-center'>
-
-                                    </Typography>
+                                    <FileUploaderMultiple files={files} setFiles={setFiles} maxFiles={1} maxSize={5} />
                                 </div>
                             </Card>
                         </div>
@@ -98,7 +89,6 @@ const AddNewPackageForm = () => {
                                 />
 
                                 {/* Package ID */}
-
                                 <CustomTextField width='full' label='Package Id (For In App Purchase)' {...register('packageId')} />
 
                                 {/* Choose Coupon Type */}
