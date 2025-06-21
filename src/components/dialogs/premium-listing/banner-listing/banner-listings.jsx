@@ -13,15 +13,11 @@ export default function MultiTabForm() {
   // Form state for all tabs with proper initialization
   const [formData, setFormData] = useState({
     basicDetails: {
-      vendorId: '',
-      validity: '',
-      publishDate: "",
-      image: "",
-      expireDate: ""
+      vendorId: '', validity: '', publishDate: "", image: "", expireDate: ""
     },
     keywords: { keywords: [] }, // Properly initialized
-    location: { city: '', country: '' },
-    amount: { price: '', discount: '' },
+    location: { displayLocation: '', selectedAreas: [], selectedCities: [], selectedCity: '', selectedState: '' },
+    amount: { TAX18: '', Subtotal: '', RoundOFF: '', EstimateTotal: '' },
   });
   console.log(formData.keywords.keywords.length);
 
@@ -29,8 +25,6 @@ export default function MultiTabForm() {
   console.log(formData, 'aasasadadad')
 
   const [businessKeyword, setBusinessKeyword] = useState();
-
-
 
   // Handler for basic details
   const handleBasicDetails = (basicDetailsData) => {
@@ -51,17 +45,33 @@ export default function MultiTabForm() {
     }));
   }
 
+  const GetLocution = async (LocutionData) => {
+    setFormData((prev) => ({
+      ...prev,
+      location: LocutionData
+    }))
+
+  }
+
 
   const getKeyKeyword = (keywords) => {
     setBusinessKeyword(keywords)
   };
-  
+
 
   // Robust validation functions
   const isBasicDetailsValid = () => {
-    const { vendorId, validity, publishDate, expireDate } = formData.basicDetails || {};
-    return vendorId && validity && publishDate && expireDate;
+    const { vendorId, validity, perDayPrice, image } = formData.basicDetails || {};
+    return vendorId && validity && perDayPrice && image;
   };
+
+
+  const getPrice = (priceDetail) => {
+    setFormData((prev) => ({
+      ...prev,
+      amount: priceDetail
+    }))
+  }
 
 
 
@@ -71,13 +81,13 @@ export default function MultiTabForm() {
   };
 
   const isLocationValid = () => {
-    const { city, country } = formData.location || {};
-    return city && country;
+    const { displayLocation, selectedAreas, selectedCities, selectedCity } = formData.location || {};
+    return displayLocation && selectedAreas && selectedCities, selectedCity;
   };
 
   const isAmountValid = () => {
-    const { price } = formData.amount || {};
-    return price;
+    const { TAX18, Subtotal, RoundOFF, EstimateTotal } = formData.amount || {};
+    return TAX18 && Subtotal && RoundOFF && EstimateTotal;
   };
 
   // Tab disable logic with proper checks
@@ -122,9 +132,9 @@ export default function MultiTabForm() {
       default: currentTabValid = false;
     }
 
-    if (!currentTabValid) {
-      return;
-    }
+    // if (!currentTabValid) {
+    //   return;
+    // }
 
     if (tabIndex < 3) {
       setTabIndex(tabIndex + 1);
@@ -135,12 +145,12 @@ export default function MultiTabForm() {
   };
 
   // Previous button handler
-  const handlePreviousClick = (e) => {
-    e.preventDefault();
-    if (tabIndex > 0) {
-      setTabIndex(tabIndex - 1);
-    }
-  };
+  // const handlePreviousClick = (e) => {
+  //   e.preventDefault();
+  //   if (tabIndex > 0) {
+  //     setTabIndex(tabIndex - 1);
+  //   }
+  // };
 
 
 
@@ -216,11 +226,14 @@ export default function MultiTabForm() {
         {tabIndex === 2 && (
           <LocationSelection
             data={formData.location}
+            GetLocution={GetLocution}
             onChange={handleChange('location')}
           />
         )}
         {tabIndex === 3 && (
           <BannerListingInvoice
+            formData={formData}
+            getPrice={getPrice}
             data={formData.amount}
             onChange={handleChange('amount')}
           />

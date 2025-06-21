@@ -17,12 +17,13 @@ import KeywordService from '@/services/keywords/createKeywordService';
 import { toast } from 'react-toastify';
 import PackageService from '@/services/premium-listing/package.service';
 
-const AddPackageListing = ({ onsuccess,getPackage }) => {
+const AddPackageListing = ({ onsuccess, getPackage }) => {
     const [formData, setFormData] = useState({
         name: '',
         status: 'ACTIVE',
         description: '',
-        price: ''
+        price: '',
+        valideDate: ''
     });
 
     const [errors, setErrors] = useState({
@@ -37,7 +38,8 @@ const AddPackageListing = ({ onsuccess,getPackage }) => {
             name: formData.name ? '' : 'Package name is required',
             status: formData.status ? '' : 'Status is required',
             description: formData.description ? '' : 'Description is required',
-            price: formData.price ? '' : 'Price is required'
+            price: formData.price ? '' : 'Price is required',
+            valideDate: formData.valideDate ? '' : "Validity Date required"
         };
 
         setErrors(newErrors);
@@ -123,6 +125,25 @@ const AddPackageListing = ({ onsuccess,getPackage }) => {
                             error={!!errors.price}
                             helperText={errors.price}
                         />
+                    </Grid>
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <CustomTextField
+                            fullWidth
+                            type="text"
+                            label="Validity Days"
+                            placeholder="Enter Days"
+                            value={formData.valideDate}
+                            onChange={(e) => {
+                                let value = e.target.value.replace(/\D/g, ''); // remove non-digits
+                                if (value.length <= 10) {
+                                    setFormData(prev => ({ ...prev, valideDate: value })); // use cleaned value here
+                                }
+                            }}
+                            error={!!errors.valideDate}
+                            helperText={errors.valideDate}
+                        />
+
+
                     </Grid>
 
                 </Grid>
