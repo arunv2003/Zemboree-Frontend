@@ -90,7 +90,7 @@ const CustomerDetails = ({ customerData, user }) => {
               <Typography color="text.primary" className="font-medium">
                 Email
               </Typography>
-              <Typography className="text-right text-sm text-gray-800">
+              <Typography className="text-right text-sm ">
                 {user?.email}
               </Typography>
             </div>
