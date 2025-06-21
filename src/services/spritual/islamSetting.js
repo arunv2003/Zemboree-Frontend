@@ -6,7 +6,7 @@ const BASE_URL = `${process.env.NEXT_PUBLIC_URL}/spritual/islam`
 const token = sessionStorage.getItem('user_token')
 const headers = {
     Authorization: `Bearer ${token}`,
-    'Content-Type': 'multipart/form-data'
+    'Content-Type': 'application/json'
 }
 axios.defaults.headers.common['Authorization'] = headers.Authorization
 
@@ -31,6 +31,8 @@ const IslamSettingService = {
         }
     },
     updateSettings: async (data) => {
+        console.log('Updating settings with data:', data);
+        
         try {
             const response = await axios.put(`${BASE_URL}/settings`, data)
             toast.success('Settings updated successfully')

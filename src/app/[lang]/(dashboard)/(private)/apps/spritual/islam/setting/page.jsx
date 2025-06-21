@@ -1,8 +1,8 @@
+import IslamSetting from "@/views/apps/spritual/islam/setting"
+
 const IslamSettings = () => {
   return (
-    <div>
-      <h1>Islam Settings</h1>
-    </div>
+    <IslamSetting />
   )
 }
 

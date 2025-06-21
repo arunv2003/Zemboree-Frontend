@@ -6,10 +6,8 @@ import FileUploader from './components/FileUploader'
 import ImageService from '@/services/imageService'
 import CustomTextField from '@/@core/components/mui/TextField'
 import CouponRoute from '@/services/utsav/managecoupon/manage'
-import { set } from 'date-fns'
-import hinduSettingService from '@/services/spritual/hinduSetting'
-import MusicPlayerSlider from '../../components/MusicPlayer'
 import { useAuth } from '@/contexts/AuthContext'
+import IslamSettingService from '@/services/spritual/islamSetting'
 
 const IslamSetting = () => {
     const {hasPermission} = useAuth()
@@ -38,13 +36,11 @@ const IslamSetting = () => {
 
     const fetchSettings = async () => {
         try {
-            const response = await hinduSettingService.get()
+            const response = await IslamSettingService.getSettings()
             console.log('Fetched settings:', response);
 
             if (response) {
                 const { _id, updatedAt, updatedBy, createdBy, createdAt, updatedByModel , _v, ...rest } = response.data
-                
-                //remove  _id , updatedAt, createdAt from settings
                 setSettings(rest)
             }
         } catch (error) {
@@ -102,6 +98,10 @@ const IslamSetting = () => {
     const renderImageFields = (section, dataKey) =>
         ['web_image', 'mobile_image'].map(type => {
             const fieldKey = dataKey ? `${section}_${dataKey}_${type}` : `${section}_${type}`;
+            console.log(section)
+            console.log(dataKey);
+            
+            
             return (
                 <Grid item xs={6} key={fieldKey}>
                     <FileUploader
@@ -134,7 +134,7 @@ const IslamSetting = () => {
             // Add your submit logic here, e.g., send `settings` data to backend API
 
             console.log('Submitting settings:', settings)
-            await hinduSettingService.update(settings)
+            await IslamSettingService.updateSettings(settings)
             // await api.submitSettings(settings)
         } catch (error) {
             console.error('Submit error:', error)
@@ -161,30 +161,22 @@ const IslamSetting = () => {
     return (
         <Grid container spacing={4}>
             <Grid item xs={12}>
-                <Typography variant="h4">Hindu Settings</Typography>
+                <Typography variant="h4">Islam Settings</Typography>
             </Grid>
 
             {/* Home Section */}
             <Grid item xs={12}>
                 <Card className="p-4">
-                    <Typography variant="h6">Home</Typography>
+                    <Typography variant="h6">Home Page</Typography>
                     <Grid container spacing={2}>
-                        {renderImageFields('home')}
+                        {renderImageFields('home_page')}
                     </Grid>
                 </Card>
             </Grid>
 
-            {/* Hinduism Page */}
-            <Grid item xs={12}>
-                <Card className="p-4">
-                    <Typography variant="h6">Hinduism Page</Typography>
-                    <Grid container spacing={2}>
-                        {renderImageFields('hinduism_page')}
-                    </Grid>
-                </Card>
-            </Grid>
 
             {/* Featured Sections */}
+            <Typography variant="h6">Featured Sections</Typography>
             {Object.keys(settings.featured).map(key => (
                 <Grid item xs={12} key={key}>
                     <Card className="p-4">
@@ -198,7 +190,8 @@ const IslamSetting = () => {
 
             
             {/* Additional Pages */}
-            {['mandir_page', 'aarti_chalisa', 'dharmik_gyaan', 'festival'].map((section) => (
+            
+            {['donation'].map((section) => (
                 <Grid item xs={12} key={section}>
                     <Card className="p-4">
                         <Typography variant="h6">{section.replaceAll('_', ' ').toUpperCase()}</Typography>
@@ -206,6 +199,13 @@ const IslamSetting = () => {
                             {renderImageFields(section)}
                         </Grid>
                     </Card>
+                    <CustomTextField
+                        label="Link"
+                        value={settings[section].link || ''}
+                        onChange={(e) => handleSimpleImageChange(section, 'link', e.target.value)}
+                        fullWidth
+                        margin="normal"
+                    />
                 </Grid>
             ))}
 

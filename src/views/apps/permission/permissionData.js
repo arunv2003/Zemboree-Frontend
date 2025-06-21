@@ -64,7 +64,8 @@ export const MODULES = [
       { name: "islam_dua", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "islam_dikhras", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "islam_allah_name", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "islam_setting", permissions: ['view', 'edit'] }
+      { name: "islam_setting", permissions: ['view', 'edit'] },
+      { name: "islam_mosque", permissions: ['view', 'add', 'edit', 'delete'] },
     ]
   },
 
