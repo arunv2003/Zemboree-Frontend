@@ -11,54 +11,11 @@ import {
 } from '@mui/material'
 import { useTempleContext } from '@/contexts/TempleFormContext'
 import CustomTextField from '@/@core/components/mui/TextField'
+import { input } from '@material-tailwind/react'
 
-const GoogleMapLocation = ({ nextHandle }) => {
-  // const {
-  //   handleGoogleMapChange,
-  //   googleMapData,
-  //   googleMapErrors,
-  //   validateGoogleMap,
-  //   handleChange
-  // } = useTempleContext()
-  const [googleMapData, setGoogleMapData] = useState({
-    latitude: '',
-    longitude: '',
-    google_map_url: ''
-  })
-  const [googleMapErrors, setGoogleMapErrors] = useState({
-    latitude: '',
-    longitude: ''
-  })
-
-  const validateGoogleMap = (field, value) => {
-    if (field === 'latitude' || field === 'longitude') {
-      const numValue = parseFloat(value)
-      if (isNaN(numValue) || numValue < -90 || numValue > 90) {
-        return `${field.charAt(0).toUpperCase() + field.slice(1)} must be a valid number between -90 and 90`
-      }
-      return ''
-    }
-    return ''
-  }
-
-  const handleChange = (field) => (event) => {
-    const { value } = event.target
-    setGoogleMapData(prev => ({ ...prev, [field]: value }))
-    if (field === 'latitude' || field === 'longitude') {
-      const error = validateGoogleMap(field, value)
-      setGoogleMapErrors(prev => ({ ...prev, [field]: error }))
-    }
-  }
+const GoogleMapLocation = ({ address, coordinates, handleChange, errors }) => {
 
 
-  const handleGoogleMapChange = (field) => (event) => {
-    const { value } = event.target
-    // Validate the input value
-    if (validateGoogleMap(field, value)) {
-      // If valid, update the context
-      handleChange(field)(event)
-    }
-  }
 
   const mapRef = useRef(null)
   const markerRef = useRef(null)
@@ -83,13 +40,9 @@ const GoogleMapLocation = ({ nextHandle }) => {
   }
 
 
-  const generateGoogleMapsUrl = (lat, lng) => `https://www.google.com/maps?q=${lat},${lng}`
-
   const updateLocation = (latitude, longitude) => {
-    handleGoogleMapChange('latitude')({ target: { value: latitude } })
-    handleGoogleMapChange('longitude')({ target: { value: longitude } })
-    const googleMapsUrl = generateGoogleMapsUrl(latitude, longitude)
-    handleChange('google_map_url')({ target: { value: googleMapsUrl } })
+    handleChange('latitude', latitude)
+    handleChange('longitude', longitude)
 
     const newPosition = new window.google.maps.LatLng(latitude, longitude)
     if (markerRef.current) {
@@ -109,6 +62,7 @@ const GoogleMapLocation = ({ nextHandle }) => {
         const address = await reverseGeocode(lat, lng)
         if (inputRef.current) {
           inputRef.current.value = address
+          handleChange('address', address)
         }
       } catch (error) {
         console.error('Failed to get address:', error)
@@ -125,8 +79,8 @@ const GoogleMapLocation = ({ nextHandle }) => {
     if (!isMapLoaded || typeof window.google === 'undefined') return
 
     const center = {
-      lat: parseFloat(googleMapData.latitude) || 40.7128,
-      lng: parseFloat(googleMapData.longitude) || -74.006
+      lat: parseFloat(coordinates.latitude) || 40.7128,
+      lng: parseFloat(coordinates.longitude) || -74.006
     }
 
     const map = new window.google.maps.Map(mapRef.current, {
@@ -159,25 +113,36 @@ const GoogleMapLocation = ({ nextHandle }) => {
     // Initialize Places Autocomplete
     if (inputRef.current) {
       autocompleteRef.current = new window.google.maps.places.Autocomplete(inputRef.current, {
-        componentRestrictions: { country: 'in' } // Restrict search to India
+        componentRestrictions: { country: 'in' }
       })
-      autocompleteRef.current.setFields(['geometry'])
+      autocompleteRef.current.setFields(['geometry', 'formatted_address'])
+
       autocompleteRef.current.addListener('place_changed', () => {
         const place = autocompleteRef.current.getPlace()
-        if (place.geometry) {
+
+        if (place && place.geometry) {
           const lat = place.geometry.location.lat().toFixed(6)
           const lng = place.geometry.location.lng().toFixed(6)
           updateLocation(lat, lng)
+
+          const formattedAddress = place.formatted_address || inputRef.current?.value
+          console.log('Selected Address:', formattedAddress)
+          console.log('Place Details:', place)
+
+          if (formattedAddress) {
+            handleChange('address', formattedAddress)
+          }
         }
       })
+
     }
   }, [isMapLoaded])
 
   useEffect(() => {
     if (!isMapLoaded || !markerRef.current || typeof window.google === 'undefined') return;
 
-    const lat = parseFloat(googleMapData.latitude)
-    const lng = parseFloat(googleMapData.longitude)
+    const lat = parseFloat(coordinates.latitude)
+    const lng = parseFloat(coordinates.longitude)
 
     if (isNaN(lat) || isNaN(lng)) return;
 
@@ -188,7 +153,7 @@ const GoogleMapLocation = ({ nextHandle }) => {
 
     // Smoothly pan the map
     markerRef.current.getMap().panTo(newPosition)
-  }, [googleMapData.latitude, googleMapData.longitude, isMapLoaded])
+  }, [coordinates.latitude, coordinates.longitude, isMapLoaded])
 
   return (
     <>
@@ -198,8 +163,19 @@ const GoogleMapLocation = ({ nextHandle }) => {
         onLoad={() => setIsMapLoaded(true)}
       />
 
-      <Paper elevation={2} sx={{ p: 3, mt: 2 }}>
-        <Stack spacing={3} className='flex md:flex-row flex-col'>
+      <Paper elevation={2} sx={{ p: 0, mt: 2 }} >
+        <CustomTextField
+          inputRef={inputRef}
+          value={address}
+          onChange={e => handleChange('address', e.target.value)}
+          label='Search Location'
+          placeholder='Enter a place name or address'
+          fullWidth
+          className='mb-4'
+          error={!!errors.address}
+          helperText={errors.address}
+        />
+        <Stack spacing={3} className='flex md:flex-row flex-col m-2'>
           {/* Google Map */}
           <Box
             ref={mapRef}
@@ -210,34 +186,27 @@ const GoogleMapLocation = ({ nextHandle }) => {
               border: '1px solid #ccc',
             }}
           />
-
           {/* Location Fields */}
           <Stack spacing={2} width={{ xs: '100%', sm: '50%' }} className='md:ml-5'>
             <CustomTextField
-              inputRef={inputRef}
-              label='Search Location'
-              placeholder='Enter a place name or address'
-              fullWidth
-            />
-            <CustomTextField
               label='Latitude'
               disabled
-              value={googleMapData.latitude}
-              error={!!googleMapErrors.latitude}
-              helperText={googleMapErrors.latitude}
+              value={coordinates.latitude}
+              error={!!errors.latitude}
+              helperText={errors.latitude}
               placeholder='Not Available'
               fullWidth
             />
             <CustomTextField
               label='Longitude'
               disabled
-              value={googleMapData.longitude}
-              error={!!googleMapErrors.longitude}
-              helperText={googleMapErrors.longitude}
+              value={coordinates.longitude}
+              error={!!errors.longitude}
+              helperText={errors.longitude}
               placeholder='Not Available'
               fullWidth
             />
-            <Button variant='contained'  onClick={handleUseCurrentLocation}>
+            <Button variant='contained' onClick={handleUseCurrentLocation}>
               Use Current Location
             </Button>
           </Stack>

@@ -64,7 +64,7 @@ const RowItem = ({ label, value, isLast = false }) => {
   )
 }
 
-const IslamAllahViewModal = ({ open, setOpen, data }) => {
+const IslamMosqueViewModal = ({ open, setOpen, data }) => {
   const theme = useTheme()
   const handleClose = () => setOpen(false)
 
@@ -112,7 +112,7 @@ const IslamAllahViewModal = ({ open, setOpen, data }) => {
           pb: 3,
         }}
       >
-        Allah Name Details
+        Mosque Details
       </DialogTitle>
 
       <DialogContent sx={{ px: 0, pb: 4 }}>
@@ -123,48 +123,17 @@ const IslamAllahViewModal = ({ open, setOpen, data }) => {
 
           }}
         >
-          <RowItem label='Allah Name (English)' value={data?.name_english} />
-          <RowItem label='Allah Name (Arabic)' value={data?.name_arabic} />
-          {/* <RowItem label='Allah Name (Arabic)' value={<div
-            dangerouslySetInnerHTML={{ __html: formattedData.name_arabic }}
-            style={{ direction: 'rtl', textAlign: 'right', lineHeight: '2' }}
-          />} /> */}
-
-          <RowItem
-            label='Meaning'
-            value={data?.meaning || 'N/A'}
-          />
+          <RowItem label='Mosque Name' value={data?.name || 'N/A'} />
 
 
-          <RowItem label='Benefits' value={data?.benefits || 'N/A'} />
 
-          {/* Status Row */}
-          <Grid container spacing={2} alignItems='center' sx={{ py: 2, px: 3 }}>
-            <Grid item xs={12} sm={4}>
-              <Typography
-                variant='subtitle2'
-                sx={{
-                  color: theme.palette.text.secondary,
-                  fontWeight: 500
-                }}
-              >
-                Sorting No
-              </Typography>
-            </Grid>
-            <Grid item xs={12} sm={8}>
-              <Chip
-                label={data?.sorting_no || 'N/A'}
-                color={statusColors[data?.status] || 'default'}
-                variant='filled'
-                size='small'
-                sx={{
-                  fontWeight: 500,
-                  textTransform: 'capitalize',
-                  px: 1
-                }}
-              />
-            </Grid>
-          </Grid>
+          <RowItem label='Area' value={data?.area || 'N/A'} />
+          <RowItem label='City' value={data?.city.name || 'N/A'} />
+          <RowItem label='State' value={data?.state.name || 'N/A'} />
+          <RowItem label='Country' value={data?.country.name || 'N/A'} />
+          <RowItem label='Address' value={data?.address || 'N/A'} />
+          <RowItem label='Coordinates' value={`Latitude: ${data?.coordinates.latitude || 'N/A'}, Longitude: ${data?.coordinates.longitude || 'N/A'}`} />
+
           <Divider sx={{ my: 0 }} />
 
 
@@ -191,4 +160,4 @@ const IslamAllahViewModal = ({ open, setOpen, data }) => {
   )
 }
 
-export default IslamAllahViewModal
+export default IslamMosqueViewModal

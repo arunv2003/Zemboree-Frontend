@@ -1,3 +1,5 @@
+'use client'
+
 // MUI Imports
 import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
@@ -10,25 +12,60 @@ import CustomTextField from '@core/components/mui/TextField'
 import DialogCloseButton from '../DialogCloseButton'
 import { useEffect, useState } from 'react'
 import GoogleMapLocation from '@/views/apps/spritual/islam/mosque/components/GoogleMapLocation'
+import countryService from '@/services/location/country.services'
+import { MenuItem } from '@mui/material'
+import stateService from '@/services/location/state.services'
+import CityService from '@/services/location/city.service'
 
 
 const AddContent = ({ open, handleClose, handleAdd, title, loading }) => {
-    const [data, setData] = useState({ name_arabic:'', name_english:'', meaning:'' , benefits:'', sorting_no:'' })
-    const [errors, setErrors] = useState({ sorting_no: '', name_arabic: '', name_english: '', meaning: '', benefits: '' })
+    const [data, setData] = useState({ name: '', area: '', city: '', state: '', country: "", coordinates: { latitude: '', longitude: '' }, address: '' })
+    const [errors, setErrors] = useState({ name: '', area: '', city: '', state: '', country: '', latitude: '', longitude: '', address: '' })
+    const [countryList, setCountryList] = useState([])
+    const [stateList, setStateList] = useState([])
+    const [cityList, setCityList] = useState([])
+
+    const getCountry = async () => {
+        const result = await countryService.getCountries()
+        setCountryList(result.data)
+    }
+
+    const getStatesbyId = async (CountryId) => {
+        const result = await stateService.getStateById(CountryId)
+        setStateList(result.data)
+    }
+    const getCityByStateId = async (stateId) => {
+        const result = await CityService.getCityById(stateId)
+        setCityList(result.data)
+    }
+
+    useEffect(() => {
+        getCountry()
+    }, [])
+
 
 
     const handleChange = (name, value) => {
-        setData({ ...data, [name]: value })
-        setErrors(prev => ({ ...prev, [name]: '' })) // clear error
+        if (name === 'latitude' || name === 'longitude') {
+            setData(prev => ({ ...prev, coordinates: { ...prev.coordinates, [name]: value } }))
+            setErrors(prev => ({ ...prev, [name]: '' }))
+            return;
+        }
+        //make sure doest not update coordinates
+        setData(prev => ({ ...prev, [name]: value }))
+        setErrors(prev => ({ ...prev, [name]: '' }))
     }
 
     const validate = () => {
         const newErrors = {}
-        if (!data.sorting_no) newErrors.sorting_no = `Sorting number is required`
-        if (!data.name_arabic) newErrors.name_arabic = 'Name (Arabic) is required'
-        if (!data.name_english) newErrors.name_english = 'Name (English) is required'
-        if (!data.meaning) newErrors.meaning = 'Meaning is required'
-        if (!data.benefits) newErrors.benefits = 'Benefits are required'
+        if (!data.name) newErrors.name = `Name is required`
+        if (!data.area) newErrors.area = 'Area is required'
+        if (!data.city) newErrors.city = 'City is required'
+        if (!data.state) newErrors.state = 'State is required'
+        if (!data.country) newErrors.country = 'Country is required'
+        if (!data.coordinates.latitude) newErrors.latitude = 'Latitude is required'
+        if (!data.coordinates.longitude) newErrors.longitude = 'Longitude is required'
+        if (!data.address) newErrors.address = 'Address is required'
         setErrors(newErrors)
         return Object.keys(newErrors).length === 0
     }
@@ -42,7 +79,6 @@ const AddContent = ({ open, handleClose, handleAdd, title, loading }) => {
             handleAdd(data)
         }
     }
-    console.log('AddContent data:', data);
 
 
     return (
@@ -50,68 +86,113 @@ const AddContent = ({ open, handleClose, handleAdd, title, loading }) => {
             <DialogContent className=' px-4 pt-0 sm:px-6 scrollable-content'>
                 <CustomTextField
                     fullWidth
-                    label={"Sorting Number"}
+                    label={"Name"}
                     variant='outlined'
-                    value={data.sorting_no}
-                    type='number'
-                    onChange={e => handleChange('sorting_no', e.target.value)}
-                    placeholder={`Enter Sorting Number`}
+                    value={data.name}
+                    onChange={e => handleChange('name', e.target.value)}
+                    placeholder={`Enter Name`}
                     className='mb-4'
-                    error={!!errors.sorting_no}
-                    helperText={errors.sorting_no}
+                    error={!!errors.name}
+                    helperText={errors.name}
                 />
                 <CustomTextField
                     fullWidth
-                    label={'Name (Arabic)'}
+                    label={'Area'}
                     variant='outlined'
-                    value={data.name_arabic}
-                    onChange={e => handleChange('name_arabic', e.target.value)}
-                    placeholder={`Enter Name (Arabic)`}
+                    value={data.area}
+                    onChange={e => handleChange('area', e.target.value)}
+                    placeholder={`Enter Area`}
                     className='mb-4'
-                    error={!!errors.name_arabic}
-                    helperText={errors.name_arabic}
+                    error={!!errors.area}
+                    helperText={errors.area}
                 />
                 <CustomTextField
+                    select
                     fullWidth
-                    label={'Name (English)'}
-                    variant='outlined'
-                    value={data.name_english}
-                    onChange={e => handleChange('name_english', e.target.value)}
-                    placeholder={`Enter Name (English)`}
+                    label="Country"
+                    required
+                    value={data.country}
+                    onChange={e => { handleChange('country', e.target.value); getStatesbyId(e.target.value); }}
+                    error={!!errors.country}
+                    helperText={errors.country}
                     className='mb-4'
-                    error={!!errors.name_english}
-                    helperText={errors.name_english}
-                />
-                
+                    slotProps={{
+                        select: {
+                            displayEmpty: true,
+                            renderValue: selected => {
+                                if (selected === '') {
+                                    return <p>Select Country</p>
+                                }
+                                const selectedItem = countryList.find(item => item._id === selected)
+                                return selectedItem ? selectedItem.name : ''
+                            }
+                        }
+                    }}
+                >
+                    {Array.isArray(countryList) &&
+                        countryList.map((item) => (
+                            <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                        ))}
+                </CustomTextField>
                 <CustomTextField
+                    select
                     fullWidth
-                    label={'Meaning'}
-                    variant='outlined'
-                    value={data.meaning}
-                    onChange={e => handleChange('meaning', e.target.value)}
-                    placeholder={`Enter Meaning`}
+                    label="State"
+                    value={data.state}
+                    required
+                    onChange={e => { handleChange('state', e.target.value); getCityByStateId(e.target.value); }}
+                    error={!!errors.state}
                     className='mb-4'
-                    multiline
-                    rows={4}
-                    error={!!errors.meaning}
-                    helperText={errors.meaning}
-                />
+                    helperText={errors.state}
+                    slotProps={{
+                        select: {
+                            displayEmpty: true,
+                            renderValue: selected => {
+                                if (selected === '') {
+                                    return <p>Select State</p>
+                                }
+                                const selectedItem = stateList.find(item => item._id === selected)
+                                return selectedItem ? selectedItem.name : ''
+                            }
+                        }
+                    }}
+                >
+                    {Array.isArray(stateList) &&
+                        stateList.map((item) => (
+                            <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                        ))}
+                </CustomTextField>
                 <CustomTextField
+                    select
                     fullWidth
-                    label={'Benefits'}
-                    variant='outlined'
-                    value={data.benefits}
-                    onChange={e => handleChange('benefits', e.target.value)}
-                    placeholder={`Enter Benefits`}
+                    label="City"
+                    required
+                    value={data.city}
+                    onChange={e => handleChange('city', e.target.value)}
+                    error={!!errors.city}
                     className='mb-4'
-                    multiline
-                    rows={4}
-                    error={!!errors.benefits}
-                    helperText={errors.benefits}
-                />
-                <GoogleMapLocation />
+                    helperText={errors.city}
+                    slotProps={{
+                        select: {
+                            displayEmpty: true,
+                            renderValue: selected => {
+                                if (selected === '') {
+                                    return <p>Select City</p>
+                                }
+                                const selectedItem = cityList.find(item => item._id === selected)
+                                return selectedItem ? selectedItem.name : ''
+                            }
+                        }
+                    }}
+                >
+                    {Array.isArray(cityList) &&
+                        cityList.map((item) => (
+                            <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                        ))}
+                </CustomTextField>
+                <GoogleMapLocation errors={errors} address={data.address} coordinates={data.coordinates} handleChange={handleChange} />
 
-            </DialogContent>
+            </DialogContent >
             <DialogActions className='flex flex-col sm:flex-row sm:justify-end gap-3 px-4 pb-4 sm:px-6 sm:pb-6'>
                 <Button type='submit' variant='contained' onClick={handleSubmit} disabled={loading}>
                     Create
@@ -126,100 +207,178 @@ const AddContent = ({ open, handleClose, handleAdd, title, loading }) => {
 
 const EditContent = ({ handleClose, editData, handleUpdate, title, open }) => {
     console.log('EditContent editData:', editData);
-     const [data, setData] = useState({ sorting_no: editData.sorting_no, name_arabic: editData.name_arabic, name_english: editData.name_english, meaning: editData.meaning, benefits: editData.benefits })
-    const [errors, setErrors] = useState({ sorting_no: '', name_arabic: '', name_english: '', meaning: '', benefits: '' })
+    const [data, setData] = useState({ name: editData.name, area: editData.area, city: editData.city._id, state: editData.state._id, country: editData.country._id, coordinates: { latitude: editData.coordinates.latitude, longitude: editData.coordinates.longitude }, address: editData.address })
+    const [errors, setErrors] = useState({ name: '', area: '', city: '', state: '', country: '', latitude: '', longitude: '', address: '' })
+    const [countryList, setCountryList] = useState([])
+    const [stateList, setStateList] = useState([])
+    const [cityList, setCityList] = useState([])
+
+    const getCountry = async () => {
+        const result = await countryService.getCountries()
+        setCountryList(result.data)
+    }
+
+    const getStatesbyId = async (CountryId) => {
+        const result = await stateService.getStateById(CountryId)
+        setStateList(result.data)
+    }
+    const getCityByStateId = async (stateId) => {
+        const result = await CityService.getCityById(stateId)
+        setCityList(result.data)
+    }
+
+    useEffect(() => {
+        getCountry()
+        getStatesbyId(editData.country._id)
+        getCityByStateId(editData.state._id)
+    }, [])
 
 
 
     const handleChange = (name, value) => {
-        setData({ ...data, [name]: value })
-        setErrors(prev => ({ ...prev, [name]: '' })) // clear error
+        if (name === 'latitude' || name === 'longitude') {
+            setData(prev => ({ ...prev, coordinates: { ...prev.coordinates, [name]: value } }))
+            setErrors(prev => ({ ...prev, [name]: '' }))
+            return;
+        }
+        //make sure doest not update coordinates
+        setData(prev => ({ ...prev, [name]: value }))
+        setErrors(prev => ({ ...prev, [name]: '' }))
     }
 
     const validate = () => {
         const newErrors = {}
-        if (!data.sorting_no) newErrors.sorting_no = `Sorting number is required`
-        if (!data.name_arabic) newErrors.name_arabic = 'Name (Arabic) is required'
-        if (!data.name_english) newErrors.name_english = 'Name (English) is required'
-        if (!data.meaning) newErrors.meaning = 'Meaning is required'
-        if (!data.benefits) newErrors.benefits = 'Benefits are required'
+        if (!data.name) newErrors.name = `Name is required`
+        if (!data.area) newErrors.area = 'Area is required'
+        if (!data.city) newErrors.city = 'City is required'
+        if (!data.state) newErrors.state = 'State is required'
+        if (!data.country) newErrors.country = 'Country is required'
+        if (!data.coordinates.latitude) newErrors.latitude = 'Latitude is required'
+        if (!data.coordinates.longitude) newErrors.longitude = 'Longitude is required'
+        if (!data.address) newErrors.address = 'Address is required'
         setErrors(newErrors)
         return Object.keys(newErrors).length === 0
     }
 
-
     const handleSubmit = () => {
+        console.log(validate());
         if (validate()) {
-            console.log('Updating data:', data);
+            console.log('Submitting data:', data);
             handleUpdate(data)
-
         }
     }
 
+
     return (
         <>
-            <DialogContent className='scrollable-content px-4 pt-0 sm:px-6'>
+            <DialogContent className=' px-4 pt-0 sm:px-6 scrollable-content'>
                 <CustomTextField
                     fullWidth
-                    label={"Sorting Number"}
+                    label={"Name"}
                     variant='outlined'
-                    value={data.sorting_no}
-                    type='number'
-                    onChange={e => handleChange('sorting_no', e.target.value)}
-                    placeholder={`Enter Sorting Number`}
+                    value={data.name}
+                    onChange={e => handleChange('name', e.target.value)}
+                    placeholder={`Enter Name`}
                     className='mb-4'
-                    error={!!errors.sorting_no}
-                    helperText={errors.sorting_no}
+                    error={!!errors.name}
+                    helperText={errors.name}
                 />
                 <CustomTextField
                     fullWidth
-                    label={'Name (Arabic)'}
+                    label={'Area'}
                     variant='outlined'
-                    value={data.name_arabic}
-                    onChange={e => handleChange('name_arabic', e.target.value)}
-                    placeholder={`Enter Name (Arabic)`}
+                    value={data.area}
+                    onChange={e => handleChange('area', e.target.value)}
+                    placeholder={`Enter Area`}
                     className='mb-4'
-                    error={!!errors.name_arabic}
-                    helperText={errors.name_arabic}
+                    error={!!errors.area}
+                    helperText={errors.area}
                 />
                 <CustomTextField
+                    select
                     fullWidth
-                    label={'Name (English)'}
-                    variant='outlined'
-                    value={data.name_english}
-                    onChange={e => handleChange('name_english', e.target.value)}
-                    placeholder={`Enter Name (English)`}
+                    label="Country"
+                    required
+                    value={data.country}
+                    onChange={e => { handleChange('country', e.target.value); getStatesbyId(e.target.value); }}
+                    error={!!errors.country}
+                    helperText={errors.country}
                     className='mb-4'
-                    error={!!errors.name_english}
-                    helperText={errors.name_english}
-                />
-                
+                    slotProps={{
+                        select: {
+                            displayEmpty: true,
+                            renderValue: selected => {
+                                if (selected === '') {
+                                    return <p>Select Country</p>
+                                }
+                                const selectedItem = countryList.find(item => item._id === selected)
+                                return selectedItem ? selectedItem.name : ''
+                            }
+                        }
+                    }}
+                >
+                    {Array.isArray(countryList) &&
+                        countryList.map((item) => (
+                            <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                        ))}
+                </CustomTextField>
                 <CustomTextField
+                    select
                     fullWidth
-                    label={'Meaning'}
-                    variant='outlined'
-                    value={data.meaning}
-                    onChange={e => handleChange('meaning', e.target.value)}
-                    placeholder={`Enter Meaning`}
+                    label="State"
+                    value={data.state}
+                    required
+                    onChange={e => { handleChange('state', e.target.value); getCityByStateId(e.target.value); }}
+                    error={!!errors.state}
                     className='mb-4'
-                    multiline
-                    rows={4}
-                    error={!!errors.meaning}
-                    helperText={errors.meaning}
-                />
+                    helperText={errors.state}
+                    slotProps={{
+                        select: {
+                            displayEmpty: true,
+                            renderValue: selected => {
+                                if (selected === '') {
+                                    return <p>Select State</p>
+                                }
+                                const selectedItem = stateList.find(item => item._id === selected)
+                                return selectedItem ? selectedItem.name : ''
+                            }
+                        }
+                    }}
+                >
+                    {Array.isArray(stateList) &&
+                        stateList.map((item) => (
+                            <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                        ))}
+                </CustomTextField>
                 <CustomTextField
+                    select
                     fullWidth
-                    label={'Benefits'}
-                    variant='outlined'
-                    value={data.benefits}
-                    onChange={e => handleChange('benefits', e.target.value)}
-                    placeholder={`Enter Benefits`}
+                    label="City"
+                    required
+                    value={data.city}
+                    onChange={e => handleChange('city', e.target.value)}
+                    error={!!errors.city}
                     className='mb-4'
-                    multiline
-                    rows={4}
-                    error={!!errors.benefits}
-                    helperText={errors.benefits}
-                />
+                    helperText={errors.city}
+                    slotProps={{
+                        select: {
+                            displayEmpty: true,
+                            renderValue: selected => {
+                                if (selected === '') {
+                                    return <p>Select City</p>
+                                }
+                                const selectedItem = cityList.find(item => item._id === selected)
+                                return selectedItem ? selectedItem.name : ''
+                            }
+                        }
+                    }}
+                >
+                    {Array.isArray(cityList) &&
+                        cityList.map((item) => (
+                            <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                        ))}
+                </CustomTextField>
+                <GoogleMapLocation errors={errors} address={data.address} coordinates={data.coordinates} handleChange={handleChange} />
 
             </DialogContent>
             <DialogActions className='flex flex-col sm:flex-row sm:justify-end gap-3 px-4 pb-4 sm:px-6 sm:pb-6'>
@@ -244,6 +403,7 @@ const IslamMosqueModal = ({ open, data, handleUpdate, handleAdd, handleClose, ti
             open={open}
             onClose={handleClose}
             closeAfterTransition={false}
+            maxWidth='md'
             sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
         >
             <DialogCloseButton onClick={handleClose} disableRipple>

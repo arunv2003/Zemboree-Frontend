@@ -43,6 +43,7 @@ import AllahNameModal from '@/components/dialogs/islam-allah-name'
 import IslamAllahViewModal from '@/components/dialogs/islam-allah-name/viewModal'
 import IslamMosqueService from '@/services/spritual/islamMosque'
 import IslamMosqueModal from '@/components/dialogs/islam-mosque'
+import IslamMosqueViewModal from '@/components/dialogs/islam-mosque/viewModal'
 
 
 
@@ -320,8 +321,8 @@ const MosqueList = () => {
                         />
                     </Card>
                 )}
-                <IslamMosqueModal open={open} data={editValue} handleUpdate={handleUpdate} handleAdd={handleAdd} handleClose={() => setOpen(false)} title={'Allah Name'} />
-                <IslamAllahViewModal open={viewOpen} data={editValue} setOpen={() => setViewOpen(false)} />
+                <IslamMosqueModal open={open} data={editValue} handleUpdate={handleUpdate} handleAdd={handleAdd} handleClose={() => setOpen(false)} title={'Mosque'} />
+                <IslamMosqueViewModal open={viewOpen} data={editValue} setOpen={() => setViewOpen(false)} />
             </Grid>
         </Grid>
     )
