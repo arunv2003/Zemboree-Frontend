@@ -34,6 +34,7 @@ import { Chip } from '@mui/material'
 import AddDocumentType from '@components/dialogs/add-documentType'
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
+import { useAuth } from '@/contexts/AuthContext'
 
 // Import Services
 import kycTypeService from '@/services/business/kycType.service'
@@ -92,6 +93,7 @@ const DocumentTypeTable = () => {
   const [rowSelection, setRowSelection] = useState({})
   const [data, setData] = useState([])
   const [globalFilter, setGlobalFilter] = useState('')
+  const { hasPermission } = useAuth()
 
   const handleEditNature = data => {
     setEditData(data)
@@ -161,12 +163,14 @@ const DocumentTypeTable = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <IconButton onClick={() => handleEditNature(row.original)}>
-              <i className='tabler-edit text-textSecondary' />
-            </IconButton>
-            <IconButton onClick={() => handleDeleteNature(row.original._id)}>
-              <i className='tabler-trash text-textSecondary' />
-            </IconButton>
+            {hasPermission("listing_master:edit") &&
+              <IconButton onClick={() => handleEditNature(row.original)}>
+                <i className='tabler-edit text-textSecondary' />
+              </IconButton>}
+            {hasPermission("listing_master:edit") &&
+              <IconButton onClick={() => handleDeleteNature(row.original._id)}>
+                <i className='tabler-trash text-textSecondary' />
+              </IconButton>}
           </div>
         ),
         enableSorting: false
@@ -226,15 +230,17 @@ const DocumentTypeTable = () => {
               <MenuItem value='15'>15</MenuItem>
               <MenuItem value='25'>25</MenuItem>
             </CustomTextField>
-            <Button
-              variant='contained'
-              onClick={() => {
-                setEditData(null) // ensure it's clear for "Add"
-                setOpen(true)
-              }}
-            >
-              Add Document Type
-            </Button>
+            {hasPermission("listing_master:add") &&
+              <Button
+                variant='contained'
+                onClick={() => {
+                  setEditData(null) // ensure it's clear for "Add"
+                  setOpen(true)
+                }}
+              >
+                Add Document Type
+              </Button>
+            }
             {/* <OpenDialogOnElementClick element={Button} elementProps={buttonProps} dialog={AddDocumentType} /> */}
           </div>
         </div>

@@ -18,6 +18,7 @@ import Rating from '@mui/material/Rating'
 import TablePagination from '@mui/material/TablePagination'
 import Typography from '@mui/material/Typography'
 import Grid from '@mui/material/Grid2'
+import { useAuth } from '@/contexts/AuthContext'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -101,6 +102,7 @@ const UpdateListingTable = ({ reviewsData }) => {
   const [selectedState, setSelectedState] = useState('')
   const [selectedCity, setSelectedCity] = useState('')
   const [selectedArea, setSelectedArea] = useState('')
+  const { hasPermission } = useAuth()
 
   // Hooks
   const { lang: locale } = useParams()
@@ -459,10 +461,13 @@ const UpdateListingTable = ({ reviewsData }) => {
       columnHelper.accessor('actions', {
         header: 'Actions',
         cell: ({ row }) => (
+
           <div className='flex items-center'>
-            <Button fullWidth variant='contained' color='primary' onClick={() => handleEditListing(row.original._id)}>
-              Manage Listing
-            </Button>
+            {hasPermission("listing_update_listing:edit") &&
+              <Button fullWidth variant='contained' color='primary' onClick={() => handleEditListing(row.original._id)}>
+                Manage Listing
+              </Button>
+            }
           </div>
         ),
         enableSorting: false

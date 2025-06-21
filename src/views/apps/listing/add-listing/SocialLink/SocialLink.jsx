@@ -5,6 +5,7 @@ import { useAddListingFormContext } from "@/hooks/useAddListingForm"
 import manageBusinessService from '@/services/business/manageBusiness.service'
 import { toast } from 'react-toastify'
 import { useRouter } from 'next/navigation'
+import { useAuth } from '@/contexts/AuthContext'
 
 const SOCIAL_OPTIONS = [
   { label: 'Facebook', value: 'facebook', icon: 'tabler-brand-facebook' },
@@ -16,6 +17,10 @@ const SOCIAL_OPTIONS = [
 ]
 
 export default function SocialLinksForm({ nextHandle }) {
+
+
+  const { hasPermission } = useAuth()
+
   const {
     socialLinksData,
     socialLinksErrors,
@@ -91,12 +96,13 @@ export default function SocialLinksForm({ nextHandle }) {
           </Stack>
         )
       })}
-
-      <Box mt={5}>
-        <Button variant='contained' color='primary' onClick={handleSubmit}>
-          Save Business
-        </Button>
-      </Box>
+      {hasPermission("listing_add_listing:add") &&
+        <Box mt={5}>
+          <Button variant='contained' color='primary' onClick={handleSubmit}>
+            Save Business
+          </Button>
+        </Box>
+      }
     </Box>
   )
 }
