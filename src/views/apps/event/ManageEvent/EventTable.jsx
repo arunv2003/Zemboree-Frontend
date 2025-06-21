@@ -478,9 +478,7 @@ function EventTable({ quizType, setQuizType, getEventData }) {
                                         <Button>All Booked Tickets</Button>
                                     </Link>
 
-                                    <Link href={`/en/apps/event/coupon/${row._id}`} >
-                                        <Button>Coupons</Button>
-                                    </Link>
+
 
 
                                     <Link href={`/en/apps/event/ticketSetting/${row._id}`} >

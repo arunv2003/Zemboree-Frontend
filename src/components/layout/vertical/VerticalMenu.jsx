@@ -328,7 +328,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {/* utsav */}
 
 
-        {(hasPermission("utsav_master:view") || hasPermission("utsav_manage_utsav:view") || hasPermission("utsav_vendor_wise_utsav:view") || hasPermission("utsav_approval:view") || hasPermission("utsav_banner:view") || hasPermission("utsav_promotional_banner:view")) &&
+        {(hasPermission("utsav_master:view") || hasPermission("utsav_manage_utsav:view") || hasPermission("utsav_vendor_wise_utsav:view") || hasPermission("utsav_approval:view") || hasPermission("utsav_banner:view") || hasPermission("utsav_promotional_banner:view")) && (
           <SubMenu label='Utsav' icon={<TbTicket size={20} />}>
             {hasPermission("utsav_master:view") && <MenuItem href={`/${locale}/apps/utsav/master`}>Master</MenuItem>}
             {hasPermission("utsav_manage_utsav:view") && <MenuItem href={`/${locale}/apps/utsav/managecoupon`}>Manage Utsav</MenuItem>}
@@ -346,10 +346,10 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
 
             </SubMenu>}
-
           </SubMenu>
+        )
         }
-        {/* </SubMenu> */}
+
 
         {/* Newsletter Subscription */}
 
@@ -441,6 +441,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/category`}>Categories</MenuItem>}
             {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/artist`}>Artist</MenuItem>}
             {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/language`}>Language</MenuItem>}
+            {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/coupon`}>Coupon</MenuItem>}
 
           </SubMenu>
 

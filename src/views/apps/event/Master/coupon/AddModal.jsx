@@ -1,6 +1,6 @@
 'use client'
 // React Imports
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // MUI Imports
 import Button from '@mui/material/Button'
@@ -12,7 +12,7 @@ import DialogActions from '@mui/material/DialogActions'
 
 import DialogCloseButton from '@components/dialogs/DialogCloseButton'
 import CustomTextField from '@/@core/components/mui/TextField'
-import { MenuItem } from '@mui/material'
+import { Autocomplete, MenuItem } from '@mui/material'
 import Image from "@/services/imageService"
 import { toast } from 'react-toastify'
 import Grid from '@mui/material/Grid2'
@@ -20,19 +20,22 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { add } from 'date-fns'
 import { Add } from '@mui/icons-material'
 import EventCouponService from '@/services/event/coupon/eventCouponService'
+import EventService from '@/services/event/event_mgmt/event'
 
 // import eventRoute from '@/services/event/eventServices'
 
 // import Quiztype from '../quiztype/quiztype'
 
-const AddModal = ({ open, handleClose, handleClickOpen, Event, getdata }) => {
+const AddModal = ({ open, handleClose, handleClickOpen, getdata, event }) => {
     const [date, setDate] = useState(new Date())
     const [Adddata, setAdddata] = useState({
-        event: Event,
-        name: "",
-        code: "",
-        discount: "",
-        status: "INACTIVE",
+        event: '',
+        name: '',
+        code: '',
+        startDate: '',
+        endDate: '',
+        discount: '',
+        status: 'INACTIVE',
 
     });
     const [formErrors, setFormErrors] = useState({})
@@ -47,7 +50,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, Event, getdata }) => {
         if (!data.couponType) errors.couponType = 'Coupon Type is required'
         if (!data.startDate) errors.startDate = 'Start Date is required'
         if (!data.endDate) errors.endDate = 'End Date is required'
-
+        if (!data.event) errors.event = "Event is required"
 
         return errors
     }
@@ -69,6 +72,17 @@ const AddModal = ({ open, handleClose, handleClickOpen, Event, getdata }) => {
     };
 
 
+    useEffect(() => {
+        setAdddata({
+            event: '',
+            name: '',
+            code: '',
+            startDate: '',
+            endDate: '',
+            discount: '',
+            status: 'INACTIVE',
+        })
+    }, [open])
 
 
     // handle submit
@@ -98,6 +112,11 @@ const AddModal = ({ open, handleClose, handleClickOpen, Event, getdata }) => {
         }
     }
     // console.log(Adddata, "Adddata")
+
+
+    const [inputValueArtist, setInputValueArtist] = useState('')
+
+
 
     return (
         <>
@@ -199,21 +218,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, Event, getdata }) => {
                         </CustomTextField>
                     </div>
 
-                    <div className='m-2'>
-                        <CustomTextField
-                            select
-                            className='w-96'
-                            name='status'
-                            label='Status'
-                            value={Adddata.status}
-                            onChange={handleChange}
-                            error={!!formErrors.status}
-                            helperText={formErrors.status}
-                        >
-                            <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-                            <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
-                        </CustomTextField>
-                    </div>
+
 
 
                     <Grid size={{ xs: 12, md: 4 }}>
@@ -246,6 +251,67 @@ const AddModal = ({ open, handleClose, handleClickOpen, Event, getdata }) => {
 
                     </Grid>
 
+                    <Autocomplete
+                        options={event.filter(artist => typeof artist?.event_title === 'string')}
+                        className="w-96 mx-2"
+                        value={event.find(artist => artist._id === Adddata.event) || null}
+                        inputValue={inputValueArtist}
+                        onInputChange={(event, newInputValue, reason) => {
+                            if (reason !== 'reset') {
+                                setInputValueArtist(newInputValue)
+                            }
+                        }}
+                        onChange={(e, newValue) =>
+                            setAdddata((prev) => ({
+                                ...prev,
+                                event: newValue?._id || '',
+                            }))
+                        }
+                        getOptionLabel={(option) => option?.event_title || ''}
+                        isOptionEqualToValue={(option, value) => option._id === value._id}
+                        filterOptions={(options, { inputValue }) => {
+                            if (inputValue.length < 3) return []
+                            const searchValue = inputValue.toLowerCase()
+                            return options.filter((option) =>
+                                option?.event_title.toLowerCase().includes(searchValue)
+                            )
+                        }}
+                        noOptionsText={
+                            inputValueArtist.length < 3
+                                ? 'Type at least 3 characters to search'
+                                : 'No options found'
+                        }
+                        renderInput={(params) => (
+                            <CustomTextField
+                                {...params}
+                                label="Event"
+                                variant="outlined"
+                                fullWidth
+                                placeholder="Type at least 3 characters..."
+                                error={!!formErrors.event}
+                                helperText={formErrors.event}
+                            />
+                        )}
+                    />
+
+
+
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            select
+                            className='w-96'
+                            name='status'
+                            label='Status'
+                            value={Adddata.status}
+                            onChange={handleChange}
+                            error={!!formErrors.status}
+                            helperText={formErrors.status}
+                        >
+                            <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                            <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+                        </CustomTextField>
+                    </div>
                 </DialogContent>
                 <DialogActions>
                     <Button onClick={handleSubmit} variant='contained'>

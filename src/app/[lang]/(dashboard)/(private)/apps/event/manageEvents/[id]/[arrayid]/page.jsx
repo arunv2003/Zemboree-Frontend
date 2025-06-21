@@ -1,12 +1,13 @@
 import { ProtectedRoute } from '@/utils/ProtectedRoute'
-import CouponMain from '@/views/apps/event/coupon/CouponMain'
+import CheckIn from '@/views/apps/event/AttendeesCheckin/CheckIn'
 import React from 'react'
 
 function page() {
     return (
         <div>
             <ProtectedRoute permission={"event_manageEvents:view"}>
-                <CouponMain />
+
+                <CheckIn />
             </ProtectedRoute>
         </div>
     )
