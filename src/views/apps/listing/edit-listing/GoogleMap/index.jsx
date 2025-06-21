@@ -148,19 +148,19 @@ const GoogleMapLocation = ({ nextHandle }) => {
             {/* Latitude and Longitude */}
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
               <TextField
-                label='Latitude'
+                label=''
                 value={googleMapData.latitude || ''}
                 disabled
                 error={!!googleMapErrors.latitude}
-                helperText={googleMapErrors.latitude}
+                // helperText={googleMapErrors.latitude}
                 fullWidth
               />
               <TextField
-                label='Longitude'
+                label=''
                 value={googleMapData.longitude || ''}
                 disabled
                 error={!!googleMapErrors.longitude}
-                helperText={googleMapErrors.longitude}
+                // helperText={googleMapErrors.longitude}
                 fullWidth
               />
             </Stack>

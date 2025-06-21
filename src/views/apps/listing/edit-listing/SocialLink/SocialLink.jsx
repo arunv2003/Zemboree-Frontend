@@ -22,7 +22,7 @@ export default function SocialLinksForm() {
 
   const {
     setSocialLinksData,
-    validateSocialLinks,
+    // validateSocialLinks,
     allData
   } = useUpdateListingFormContext()
   const router = useRouter()
@@ -45,8 +45,8 @@ export default function SocialLinksForm() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const isValid = validateSocialLinks();
-    if (!isValid) return;
+    // const isValid = validateSocialLinks();
+    // if (!isValid) return;
 
     try {
       const socialLinksData = links.reduce((acc, link) => {

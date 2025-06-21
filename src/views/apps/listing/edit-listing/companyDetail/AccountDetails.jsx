@@ -210,8 +210,6 @@ const FormLayoutsSeparator = () => {
                 placeholder='johnDoe '
                 value={companyFormData.companyWebsite}
                 onChange={handleCompanyChange('companyWebsite')}
-                error={!!companyErrors.companyWebsite}
-                helperText={companyErrors.companyWebsite}
               />
             </Grid>
             <Grid size={{ xs: 12 }}>
@@ -235,7 +233,7 @@ const FormLayoutsSeparator = () => {
                 2. CONTACT INFORMATION
               </Typography>
             </Grid>
-            <Grid size={{ xs: 12, sm: 4 }}>
+            {/* <Grid size={{ xs: 12, sm: 4 }}>
               <CustomTextField
                 fullWidth
                 label='Home Landline'
@@ -250,7 +248,7 @@ const FormLayoutsSeparator = () => {
                 error={!!contactErrors.homeLandline}
                 helperText={contactErrors.homeLandline}
               />
-            </Grid>
+            </Grid> */}
             <Grid size={{ xs: 12, sm: 4 }}>
               <CustomTextField
                 fullWidth
@@ -298,13 +296,13 @@ const FormLayoutsSeparator = () => {
             </Grid>
             <Grid size={{ xs: 12 }}>
               <OtpVerification
-                label='Mobile Number 1'
-                placeholder='Enter Number 1'
+                label='Primary Number'
+                placeholder='Enter Primary Number'
                 type='mobile'
                 name='phoneNo'
                 value={contactFormData.phoneNo}
                 onChange={(e) => {
-                  const value = e.target.value.replace(/\D/g, ''); // remove non-digits
+                  const value = e.target.value.replace(/\D/g, '');
                   if (value.length <= 10) {
                     handleContactChange('phoneNo')({ target: { value } });
                   }
@@ -317,13 +315,13 @@ const FormLayoutsSeparator = () => {
             </Grid>
             <Grid size={{ xs: 12 }}>
               <OtpVerification
-                label='Mobile Number 2'
-                placeholder='Enter Number 2'
+                label='Alternate Number'
+                placeholder='Enter Alternate Number'
                 name='alternateNo'
                 type='mobile'
                 value={contactFormData.alternateNo}
                 onChange={(e) => {
-                  const value = e.target.value.replace(/\D/g, ''); // remove non-digits
+                  const value = e.target.value.replace(/\D/g, '');
                   if (value.length <= 10) {
                     handleContactChange('alternateNo')({ target: { value } });
                   }

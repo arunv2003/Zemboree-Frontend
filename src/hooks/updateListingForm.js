@@ -42,9 +42,9 @@ const initialFormData = {
     businessSubCategory: '',
     employeeNumber: '',
     businessLegal: '',
-    companyWebsite: '',
+    // companyWebsite: '',
     aboutUs: '',
-    homeLandline: '',
+    // homeLandline: '',
     officeLandline: '',
     tollFreeNumber: '',
     email: '',
@@ -109,11 +109,11 @@ const initCompanyFormData = {
     businessSubCategory: '',
     employeeNumber: '',
     businessLegal: '',
-    companyWebsite: '',
+    // companyWebsite: '',
     aboutUs: ''
 }
 const initContactFormData = {
-    homeLandline: '',
+    // homeLandline: '',
     officeLandline: '',
     tollFreeNumber: '',
     email: '',
@@ -223,7 +223,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
     const [googleMapErrors, setGoogleMapErrors] = useState(initialData.googleMapData || initGoogleMapData)
 
     const [socialLinksData, setSocialLinksData] = useState(initialData.socialLinksData || initSocialLinksData)
-    const [socialLinksErrors, setSocialLinksErrors] = useState([])
+    // const [socialLinksErrors, setSocialLinksErrors] = useState([])
 
     const [passwordData, setPasswordData] = useState(initPasswordData)
     const [passwordErrors, setPasswordErrors] = useState(initPasswordData)
@@ -464,10 +464,10 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
             valid = false
         }
 
-        if (!companyFormData.companyWebsite.trim()) {
-            newErrors.companyWebsite = 'Website Url is required'
-            valid = false
-        }
+        // if (!companyFormData.companyWebsite.trim()) {
+        //     newErrors.companyWebsite = 'Website Url is required'
+        //     valid = false
+        // }
 
         if (!companyFormData.aboutUs.trim()) {
             newErrors.aboutUs = 'About us is required'
@@ -709,26 +709,26 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         })
     }
 
-    const validateSocialLinks = () => {
-        let valid = true
-        const newErrors = []
+    // const validateSocialLinks = () => {
+    //     let valid = true
+    //     const newErrors = []
 
-        // socialLinksData.forEach((link, index) => {
-        //     newErrors[index] = { url: '' }
+    //     socialLinksData.forEach((link, index) => {
+    //         newErrors[index] = { url: '' }
 
-        //     if (!link.url.trim()) {
-        //         newErrors[index].url = 'URL is required'
-        //         valid = false
-        //     } else if (!isValidUrl(link.url)) {
-        //         newErrors[index].url = 'Please enter a valid URL'
-        //         valid = false
-        //     }
-        // })
+    //         if (!link.url.trim()) {
+    //             newErrors[index].url = 'URL is required'
+    //             valid = false
+    //         } else if (!isValidUrl(link.url)) {
+    //             newErrors[index].url = 'Please enter a valid URL'
+    //             valid = false
+    //         }
+    //     })
 
-        // setSocialLinksErrors(newErrors)
+    //     setSocialLinksErrors(newErrors)
 
-        return valid
-    }
+    //     return valid
+    // }
 
     const isValidUrl = url => {
         try {
@@ -748,12 +748,12 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         setSocialLinksData(updated)
 
         // Clear error if it exists
-        if (socialLinksErrors[index]?.[field]) {
-            const newErrors = [...socialLinksErrors]
+        // if (socialLinksErrors[index]?.[field]) {
+        //     const newErrors = [...socialLinksErrors]
 
-            newErrors[index] = { ...newErrors[index], [field]: '' }
-            setSocialLinksErrors(newErrors)
-        }
+        //     newErrors[index] = { ...newErrors[index], [field]: '' }
+        //     setSocialLinksErrors(newErrors)
+        // }
     }
 
     const addSocialLink = () => {
@@ -767,10 +767,10 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         setSocialLinksData(updated)
 
         // Also update errors array
-        const newErrors = [...socialLinksErrors]
+        // const newErrors = [...socialLinksErrors]
 
-        newErrors.splice(index, 1)
-        setSocialLinksErrors(newErrors)
+        // newErrors.splice(index, 1)
+        // setSocialLinksErrors(newErrors)
     }
 
     const handleCompanyChange = field => e => {
@@ -967,11 +967,11 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         validateGoogleMap,
 
         socialLinksData,
-        socialLinksErrors,
+        // socialLinksErrors,
         handleSocialLinkChange,
         addSocialLink,
         removeSocialLink,
-        validateSocialLinks,
+        // validateSocialLinks,
 
         passwordData,
         passwordErrors,

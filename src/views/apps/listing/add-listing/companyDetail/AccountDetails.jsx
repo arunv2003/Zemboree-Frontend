@@ -35,7 +35,6 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
     legalStatus,
     employeeNumber,
     category,
-    handleReset
   } = useAddListingFormContext()
 
   const handleSubmit = (e) => {
@@ -96,7 +95,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
             <Grid size={{ xs: 12, sm: 6 }}>
               <CustomTextField
                 fullWidth
-                label='Company Name'
+                label='Company Name *'
                 placeholder='johnDoe'
                 name='companyName'
                 value={companyFormData.companyName}
@@ -109,8 +108,8 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
               <CustomTextField
                 fullWidth
                 type='text'
-                name='establishYear'
-                label='Year Of Establishment'
+                name='establishYear  *'
+                label={<>Year Of Establishment <span style={{ color: 'red' }}>*</span> </>}
                 value={companyFormData.establishYear}
                 onChange={handleCompanyChange('establishYear')}
                 error={!!companyErrors.establishYear}
@@ -223,8 +222,6 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 placeholder='johnDoe '
                 value={companyFormData.companyWebsite}
                 onChange={handleCompanyChange('companyWebsite')}
-                error={!!companyErrors.companyWebsite}
-                helperText={companyErrors.companyWebsite}
               />
             </Grid>
             <Grid size={{ xs: 12 }}>
@@ -248,7 +245,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 2. CONTACT INFORMATION
               </Typography>
             </Grid>
-            <Grid size={{ xs: 12, sm: 4 }}>
+            {/* <Grid size={{ xs: 12, sm: 4 }}>
               <CustomTextField
                 fullWidth
                 label='Home Landline'
@@ -263,7 +260,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 error={!!contactErrors.homeLandline}
                 helperText={contactErrors.homeLandline}
               />
-            </Grid>
+            </Grid> */}
             <Grid size={{ xs: 12, sm: 4 }}>
               <CustomTextField
                 fullWidth
@@ -306,12 +303,13 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 onChange={handleContactChange('email')}
                 error={!!contactErrors.email}
                 helperText={contactErrors.email}
+                onVerified={(field) => setContactVerified(field, true)}
               />
             </Grid>
             <Grid size={{ xs: 12 }}>
               <OtpVerification
-                label='Mobile Number 1'
-                placeholder='Enter Number 1'
+                label='Primary Number'
+                placeholder='Enter primary number'
                 name='phoneNo'
                 type='mobile'
                 value={contactFormData.phoneNo}
@@ -324,12 +322,13 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
 
                 error={!!contactErrors.phoneNo}
                 helperText={contactErrors.phoneNo}
+                onVerified={(field) => setContactVerified(field, true)}
               />
             </Grid>
             <Grid size={{ xs: 12 }}>
               <OtpVerification
-                label='Mobile Number 2'
-                placeholder='Enter Number 2'
+                label='Alternate Number'
+                placeholder='Enter alternate number'
                 name='alternateNo'
                 type='mobile'
                 value={contactFormData.alternateNo}
@@ -341,6 +340,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 }}
                 error={!!contactErrors.alternateNo}
                 helperText={contactErrors.alternateNo}
+                onVerified={(field) => setContactVerified(field, true)}
               />
             </Grid>
           </Grid>
