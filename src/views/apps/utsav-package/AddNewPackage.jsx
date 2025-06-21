@@ -6,51 +6,59 @@ import { useRouter } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 import { Button, Card, MenuItem } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
-import createPackage from '@/services/utsav-packages/utsavPackageService'
+import createPackageService from '@/services/utsav-packages/utsavPackageService'
 import FileUploaderMultiple from '../Blogs/add-blog/image'
 
 const AddNewPackageForm = () => {
     const router = useRouter()
-    const [files, setFiles] = useState([]);
+    const [files, setFiles] = useState([])
 
-    // Initialize react-hook-form
     const {
         register,
         handleSubmit,
         formState: { errors, isValid }
-    } = useForm({ mode: 'onChange' });
+    } = useForm({ mode: 'onChange' })
 
     const handleBack = () => {
         router.push('/en/apps/utsav-package/utsav-packages')
     }
 
-    const onSubmit = async (data) => {
-        const formData = new FormData();
+    const onSubmit = async data => {
+        console.log('Form data:', data)
 
-        // First, append files
+        const formData = new FormData()
+
+        // Append form fields
+        formData.append('title', data.title)
+        formData.append('packageId', data.packageId || '')
+        formData.append('chooseCoupanType', data.chooseCoupanType || '')
+        formData.append('noOfRedeemLimit', data.noOfRedeemLimit || '')
+        formData.append('price', data.price)
+        formData.append('packageValiditydays', data.validity || '')
+
+        // Append image
         if (files.length) {
-            formData.append('image', files[0]?.file);
+            formData.append('image', files[0]?.file)
         }
 
-        // Then, append all fields from `data`
-        Object.entries(data).forEach(([key, value]) => {
-            formData.append(key, value);
-        });
+        // Log FormData values
+        console.log('FormData entries:')
+        for (let [key, value] of formData.entries()) {
+            console.log(`${key}:`, value)
+        }
 
         try {
-            const res = await createPackage.createPackage(formData);
-
-
-            setFiles([]);
-
+            await createPackageService.createPackage(formData)
+            setFiles([])
             router.push('/en/apps/utsav-package/utsav-packages')
         } catch (error) {
             console.error('Submit error!', error)
         }
     }
 
+
     return (
-        <div className='min-h-screen '>
+        <div className='min-h-screen'>
             {/* Header */}
             <div className='border-b px-6 py-4'>
                 <div className='flex items-center justify-between'>
@@ -78,7 +86,6 @@ const AddNewPackageForm = () => {
                         {/* Right Column - Form Fields */}
                         <div className='lg:col-span-2'>
                             <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
-                                {/* Title */}
                                 <CustomTextField
                                     width='full'
                                     label='Title'
@@ -88,10 +95,12 @@ const AddNewPackageForm = () => {
                                     helperText={errors.title?.message}
                                 />
 
-                                {/* Package ID */}
-                                <CustomTextField width='full' label='Package Id (For In App Purchase)' {...register('packageId')} />
+                                <CustomTextField
+                                    width='full'
+                                    label='Package Id (For In App Purchase)'
+                                    {...register('packageId')}
+                                />
 
-                                {/* Choose Coupon Type */}
                                 <CustomTextField select label='Choose Coupon Type' {...register('couponType')}>
                                     <MenuItem value='DISCOUNT10'>DISCOUNT10</MenuItem>
                                     <MenuItem value='SAVE20'>SAVE20</MenuItem>
@@ -99,10 +108,12 @@ const AddNewPackageForm = () => {
                                     <MenuItem value='NONE'>None</MenuItem>
                                 </CustomTextField>
 
-                                {/* No. of Redeem Limit */}
-                                <CustomTextField label='No. of Redeem Limit' type='number' {...register('redeemLimit')} />
+                                <CustomTextField
+                                    label='No. of Redeem Limit'
+                                    type='number'
+                                    {...register('redeemLimit')}
+                                />
 
-                                {/* Price */}
                                 <CustomTextField
                                     label='Price'
                                     type='number'
@@ -113,8 +124,11 @@ const AddNewPackageForm = () => {
                                     helperText={errors.price?.message}
                                 />
 
-                                {/* Package Validity */}
-                                <CustomTextField label='Package Validity (Days)' type='number' {...register('validity')} />
+                                <CustomTextField
+                                    label='Package Validity (Days)'
+                                    type='number'
+                                    {...register('validity')}
+                                />
                             </div>
                         </div>
                     </div>

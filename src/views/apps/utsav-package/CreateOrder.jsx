@@ -23,7 +23,7 @@ const CreateOrder = () => {
     // Function to calculate expire date (current date + 15 days)
     const calculateExpireDate = (currentDate) => {
         const date = new Date(currentDate)
-        date.setDate(date.getDate() + 15)
+        date.setDate(date.getDate() + 2)
         return date.toISOString().split('T')[0]
     }
 
@@ -235,11 +235,11 @@ const CreateOrder = () => {
                                     <CustomTextField
                                         {...field}
                                         fullWidth
-                                        label='Expire Date (Auto: +15 days)'
+                                        label='Expire Date (Auto: +2 days)'
                                         type='date'
                                         InputLabelProps={{ shrink: true }}
                                         error={!!errors.expireDate}
-                                        helperText={errors.expireDate?.message || 'Automatically calculated as Current Date + 15 days'}
+                                        helperText={errors.expireDate?.message || 'Automatically calculated as Current Date + 2 days'}
                                         disabled
                                     />
                                 )}
@@ -286,9 +286,9 @@ const CreateOrder = () => {
                                 onClick={handleApplyDiscount}
                                 disabled={!discountCode.trim()}
                                 sx={{
-                                    height: '45px',
-                                    fontSize: { xs: '12px', sm: '10px' },
-                                    mt: 3
+                                    height: '40px',
+
+                                    mt: 4
                                 }}
                             >
                                 APPLY

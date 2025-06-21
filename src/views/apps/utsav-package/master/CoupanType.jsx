@@ -48,19 +48,19 @@ const CouponType = () => {
     return (
         <Container maxWidth='sm' sx={{ mt: 4, mb: 4 }}>
             <Card sx={{ p: 3 }}>
-                <Typography variant='h6' fontWeight={600} sx={{ mb: 6 }}>
-                    Add New Voucher
+                <Typography variant='h6' fontWeight={600} sx={{ mb: 6 }} >
+                    Add New Voucher Type
                 </Typography>
 
                 <form onSubmit={handleSubmit(onSubmit)}>
                     <Grid container spacing={2} alignItems='center'>
-                        <Grid item xs={8}>
+                        {/* Dropdown */}
+                        <Grid item xs={12} sm={8}>
                             <CustomTextField
                                 fullWidth
                                 select
-                                label='Choose Voucher Type'
+                                label='Enter Voucher Type'
                                 {...register('couponType')}
-                                sx={{ height: '100%' }}
                             >
                                 <MenuItem value='DISCOUNT10'>DISCOUNT10</MenuItem>
                                 <MenuItem value='SAVE20'>SAVE20</MenuItem>
@@ -69,26 +69,31 @@ const CouponType = () => {
                             </CustomTextField>
                         </Grid>
 
-                        <Grid item xs={4} sx={{ display: 'flex', alignItems: 'center' }}>
-                            <Button
-                                variant='contained'
-                                type='submit'
-                                disabled={!isValid}
-                                sx={{
-                                    whiteSpace: 'nowrap',
-                                    height: '38px',
-                                    marginTop: '12px',
-                                    minWidth: '100%',
-                                }}
-                            >
-                                Add Voucher
-                            </Button>
+                        {/* Button */}
+                        <Grid item xs={12} sm={4}>
+                            <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                                <Button
+                                    variant='contained'
+                                    type='submit'
+                                    disabled={!isValid}
+                                    sx={{
+                                        height: '40px',
+                                        minWidth: '100%',
+                                        whiteSpace: 'nowrap',
+                                        mt: 4
+
+                                    }}
+                                >
+                                    Add Voucher Type
+                                </Button>
+                            </Box>
                         </Grid>
                     </Grid>
                 </form>
-
             </Card>
         </Container>
+
+
     )
 }
 

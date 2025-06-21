@@ -248,13 +248,14 @@ const TicketList = ({ onTicketChange }) => {
                             placeholder="Start typing to search..."
                         // style={{ flex: 1, minWidth: 100 }}
                         />
-                        <Button
-                            variant="contained"
-                            sx={{ color: 'white', whiteSpace: 'nowrap' }}
-                            onClick={() => router.push('/en/apps/custmore-tickets/new-ticket')}
-                        >
-                            NEW TICKET
-                        </Button>
+                        {hasPermission('support_system_all_tickets:add') &&
+                            <Button
+                                variant="contained"
+                                sx={{ color: 'white', whiteSpace: 'nowrap' }}
+                                onClick={() => router.push('/en/apps/custmore-tickets/new-ticket')}
+                            >
+                                NEW TICKET
+                            </Button>}
                     </Box>
                 </Box>
 

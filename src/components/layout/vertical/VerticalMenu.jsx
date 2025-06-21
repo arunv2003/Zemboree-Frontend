@@ -169,7 +169,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {'Tag'}
             </MenuItem>
           </SubMenu>}
-          {hasPermission("blog_all_blogs:view") && <MenuItem  href={`/${locale}/apps/blogs/blog-list`}>
+          {hasPermission("blog_all_blogs:view") && <MenuItem href={`/${locale}/apps/blogs/blog-list`}>
             {'Blog List'}
           </MenuItem>}
           {hasPermission("blog_approve:view") && <MenuItem href={`/${locale}/apps/blogs/approve-blogs`}>{"Approve"}</MenuItem>}
@@ -179,7 +179,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
         {/* Custmore Care Tickets Start Here */}
 
-        {(hasPermission("support_system_master:view") || hasPermission("support_system_all_tickets:view") || hasPermission("support_system_new_tickets:view") || hasPermission("support_system_my_tickets:view") || hasPermission("support_system_predefined_reply:view")) && <SubMenu label="Support System" icon={<i className='tabler-headset' />} >
+        {(hasPermission("support_system_master:view") || hasPermission("support_system_all_tickets:view")) && <SubMenu label="Support System" icon={<i className='tabler-headset' />} >
 
           {hasPermission("support_system_master:view") &&
             <SubMenu label='Master'>

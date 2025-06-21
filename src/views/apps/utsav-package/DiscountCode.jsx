@@ -190,7 +190,7 @@ const CouponDiscount = () => {
                 <Card sx={{ p: 4 }}>
                     <CardHeader
                         title={
-                            <Typography variant='h6' fontWeight={600}>
+                            <Typography variant='h4' fontWeight={500} font='bold' marginBottom={5}>
                                 Add Discount Code For Package
                             </Typography>
                         }

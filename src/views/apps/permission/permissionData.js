@@ -93,10 +93,9 @@ export const MODULES = [
     submodules: [
       { name: "all_tickets", permissions: ['view', 'add', 'edit', 'delete', 'global_view'] },
       { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "new_tickets", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "predefined_reply", permissions: ['view', 'add', 'edit', 'delete'] },
     ]
   },
+
   {
     name: 'product',
     submodules: [
@@ -114,17 +113,17 @@ export const MODULES = [
       { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] }
     ]
   },
-  {
-    name: 'utsav_package',
-    submodules: [
-      { name: "utsav_packages", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "coupan_type", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "discount_code", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "create_order", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "all_order", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "members_list", permissions: ['view', 'add', 'edit', 'delete'] }
-    ]
-  }
+  // {
+  //   name: 'utsav_package',
+  //   submodules: [
+  //     { name: "utsav_packages", permissions: ['view', 'add', 'edit', 'delete'] },
+  //     { name: "coupan_type", permissions: ['view', 'add', 'edit', 'delete'] },
+  //     { name: "discount_code", permissions: ['view', 'add', 'edit', 'delete'] },
+  //     { name: "create_order", permissions: ['view', 'add', 'edit', 'delete'] },
+  //     { name: "all_order", permissions: ['view', 'add', 'edit', 'delete'] },
+  //     { name: "members_list", permissions: ['view', 'add', 'edit', 'delete'] }
+  //   ]
+  // }
 
   // utsav module
   , {

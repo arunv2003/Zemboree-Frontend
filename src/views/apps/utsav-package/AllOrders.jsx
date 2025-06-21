@@ -230,55 +230,39 @@ const AllOrders = () => {
                     pt: 4
                 }}
             >
-                <Box
-                    sx={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        flexWrap: 'wrap',
-                        gap: 2,
-                        mb: 2
-                    }}
-                >
-                    <Typography variant='h6' sx={{ whiteSpace: 'nowrap' }}>
-                        Orders List
-                    </Typography>
+                <Typography variant='h6' sx={{ whiteSpace: 'nowrap' }}>
+                    Orders List
+                </Typography>
 
-                    <Box
-                        sx={{
-                            display: 'flex',
-                            gap: 2,
-                            alignItems: 'center',
-                            flexShrink: 0
+                <Box sx={{ display: 'flex', gap: 2, alignItems: 'start' }}>
+                    <DebouncedInput
+                        value={globalFilter ?? ''}
+                        onChange={value => setGlobalFilter(String(value))}
+                        placeholder='Search all columns...'
+                        style={{
+                            minWidth: '200px',
+                            width: '200px'
                         }}
-                    >
-                        <DebouncedInput
-                            value={globalFilter ?? ''}
-                            onChange={value => setGlobalFilter(String(value))}
-                            placeholder='Search all columns...'
-                            style={{
-                                minWidth: '200px',
-                                width: '200px'
+                    />
+                    {hasPermission('blog_all_blogs:add') && (
+                        <Button
+                            type='button'
+                            variant='contained'
+                            sx={{
+                                color: 'white',
+                                whiteSpace: 'nowrap',
+                                minWidth: 'auto'
                             }}
-                        />
-                        {hasPermission('blog_all_blogs:add') && (
-                            <Button
-                                type='button'
-                                variant='contained'
-                                sx={{
-                                    color: 'white',
-                                    whiteSpace: 'nowrap',
-                                    minWidth: 'auto'
-                                }}
-                                size='medium'
-                                onClick={handleAdd}
-                            >
-                                Add New
-                            </Button>
-                        )}
-                    </Box>
+                            size='medium'
+                            onClick={handleAdd}
+                        >
+                            Add New
+                        </Button>
+                    )}
                 </Box>
             </Box>
+
+
 
             {/* Space between header and table */}
             <Box sx={{ mt: 4 }} />

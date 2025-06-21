@@ -1,17 +1,16 @@
 'use client'
 
-// React Imports
 import { useEffect, useMemo, useState } from 'react'
-
-// MUI Imports
-import Card from '@mui/material/Card'
-import CardHeader from '@mui/material/CardHeader'
-import TablePagination from '@mui/material/TablePagination'
-import Chip from '@mui/material/Chip'
-
+import {
+    Card,
+    CardHeader,
+    TablePagination,
+    Chip,
+    Button,
+    Typography,
+    Box
+} from '@mui/material'
 import { useRouter } from 'next/navigation'
-
-// Third-party Imports
 import classnames from 'classnames'
 import {
     useReactTable,
@@ -23,28 +22,14 @@ import {
     createColumnHelper
 } from '@tanstack/react-table'
 import { rankItem } from '@tanstack/match-sorter-utils'
-
-// Component Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
-
-// Icon Imports
 import ChevronRight from '@menu/svg/ChevronRight'
-
-// Style Imports
 import styles from '@core/styles/table.module.css'
-
-// Data Imports
-
-import { Box, color } from '@mui/system'
-
-// Api Calls
-
-import { Button, Typography } from '@mui/material'
 import { toast } from 'react-toastify'
 import { useAuth } from '@/contexts/AuthContext'
+import createUtsavPackage from '@/services/utsav-packages/utsavPackageService'
 
-// Column Definitions
 const columnHelper = createColumnHelper()
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -53,7 +38,6 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 
-// Debounced input for global search
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
     const [value, setValue] = useState(initialValue)
 
@@ -81,34 +65,13 @@ const UttsavPackage = () => {
     const router = useRouter()
     const { hasPermission } = useAuth()
 
-    useEffect(() => {
-        blogList()
-    }, [])
-
     const [globalFilter, setGlobalFilter] = useState('')
     const [data, setData] = useState([])
-
-    // Fetching blog list and sorting by createdAt
-    const blogList = async () => {
-        // const res = await blogService.getBlog()
-        // console.log(res.data)
-        // const sortedData = res.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-        // setData(sortedData)
-    }
-
-    const handleDelete = async id => {
-        // try {
-        //     const res = await blogService.deleteBlog(id)
-        //     toast.success(res.message || 'Blog deleted successfully')
-        //     blogList()
-        // } catch (error) {
-        //     toast.error('Failed to delete blog')
-        // }
-    }
 
     const handleAdd = () => {
         router.push(`/en/apps/utsav-package/add-new`)
     }
+
 
     const columns = useMemo(
         () => [
@@ -134,15 +97,14 @@ const UttsavPackage = () => {
                 cell: info => info.getValue(),
                 header: 'IMAGE'
             }),
-            columnHelper.accessor('COUPAN TO VOUCHER', {
+            columnHelper.accessor('VOUCHER', {
                 cell: info => info.getValue(),
-                header: 'COUPAN TO VOUCHER'
+                header: 'VOUCHER'
             }),
             columnHelper.accessor('PRICE', {
                 header: 'PRICE',
-                cell: info => { }
+                cell: info => info.getValue()
             }),
-
             columnHelper.accessor('PACKAGE ID', {
                 header: 'PACKAGE ID',
                 cell: info => {
@@ -154,13 +116,11 @@ const UttsavPackage = () => {
                     })
                 }
             }),
-
             columnHelper.accessor('status', {
                 header: 'Status',
                 cell: ({ row }) => {
                     const status = row.original.status
                     const statusData = productStatusObj[status]
-
                     return statusData ? (
                         <Chip label={statusData.title} variant='tonal' color={statusData.color} size='small' />
                     ) : (
@@ -175,7 +135,11 @@ const UttsavPackage = () => {
                         {hasPermission('blog_all_blogs:edit') && (
                             <Button
                                 size='small'
-                                onClick={row.original.status !== 'ACTIVE' ? () => handleEdit(row.original._id) : undefined}
+                                onClick={
+                                    row.original.status !== 'ACTIVE'
+                                        ? () => handleEdit(row.original._id)
+                                        : undefined
+                                }
                                 disabled={row.original.status === 'ACTIVE'}
                             >
                                 <i className='tabler-edit' />
@@ -188,7 +152,6 @@ const UttsavPackage = () => {
                         )}
                     </div>
                 ),
-
                 enableSorting: false
             })
         ],
@@ -227,7 +190,7 @@ const UttsavPackage = () => {
                     >
                         <DebouncedInput
                             value={globalFilter ?? ''}
-                            onChange={(value) => setGlobalFilter(String(value))}
+                            onChange={value => setGlobalFilter(String(value))}
                             placeholder='Search all columns...'
                             sx={{
                                 width: { xs: '100%', sm: 'auto' },
@@ -253,8 +216,6 @@ const UttsavPackage = () => {
                     </Box>
                 }
             />
-
-
 
             <div className='overflow-x-auto'>
                 <table className={styles.table}>
@@ -304,6 +265,7 @@ const UttsavPackage = () => {
                     )}
                 </table>
             </div>
+
             <TablePagination
                 component={() => <TablePaginationComponent table={table} />}
                 count={table.getFilteredRowModel().rows.length}

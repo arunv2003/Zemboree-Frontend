@@ -98,8 +98,6 @@ const EditorToolbar = ({ editor }) => {
 }
 
 const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
-    console.log('Selected Ticket:', selectedTicket) // Debugging line to check selectedTicket
-
     const router = useRouter()
     const [loading, setLoading] = useState(false)
     const [SearchData, setSearchData] = useState([])
@@ -145,25 +143,37 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
             if (requesterType === 'Vendor') {
                 response = await HomeBannerRoute.getsearch({ search: searchValue })
                 const data = response.data[0]
-                console.log(data);
-                setSelected({ name: data.companyInfo.name || "Admin", businessName: data.companyInfo.companyName, city: data.locationInfo.city, pincode: data.locationInfo.pincode || '', parentId: data.vendorId })
+
+                setSelected({
+                    name: data.companyInfo.name || 'Admin',
+                    businessName: data.companyInfo.companyName,
+                    city: data.locationInfo.city,
+                    pincode: data.locationInfo.pincode || '',
+                    parentId: data.vendorId
+                })
             } else if (requesterType === 'Customer') {
                 response = await CustomerService.getSerchUser(searchValue)
-                const data = response.data[0];
-                setSelected({ name: data.firstName + " " + data.lastName, businessName: "", city: data.city, pincode: data.pincode || '', parentId: data.userId })
+                const data = response.data[0]
+                setSelected({
+                    name: data.firstName + ' ' + data.lastName,
+                    businessName: '',
+                    city: data.city,
+                    pincode: data.pincode || '',
+                    parentId: data.userId
+                })
             } else if (requesterType === 'Employee') {
                 response = await getEmployeeDetailsByMobile.getEmployeeDetailsByMobile(searchValue)
                 const data = response.data[0]
-                setSelected({ name: data.name, businessName: "", city: data.address.city, pincode: data.address.pincode || '', parentId: data.employee_id })
-
+                setSelected({
+                    name: data.name,
+                    businessName: '',
+                    city: data.address.city,
+                    pincode: data.address.pincode || '',
+                    parentId: data.employee_id
+                })
             }
-        } catch (error) {
-            console.log(error);
-
-        }
-
+        } catch (error) { }
     }
-
 
     const [selected, setSelected] = useState({
         name: '',
@@ -204,7 +214,7 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
         content: selectedTicket?.description || ''
     })
 
-    // Handle input changes
+
     const handleInputChange = field => e => {
         const value = e.target.value
 
@@ -219,7 +229,7 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
                 cc: ''
             }))
 
-            // Clear selected data and input search when requesterType changes
+
             setSelected({
                 name: '',
                 businessName: '',
@@ -304,7 +314,6 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
             newErrors.customerEmail = 'Enter a valid email address'
         }
         if (formData.cc && !emailRegex.test(formData.cc)) {
-            newErrors.cc = 'Enter a valid email address'
         }
         if (!editor?.getHTML().trim()) newErrors.editor = 'Content is required'
         if (formData.requesterType === 'Other' && !formData.customRequesterType) {
@@ -348,7 +357,6 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
             setSelectedReply(null)
             setMessage('')
 
-            console.log('Response:', response) // Debugging line to check response
             toast.success(response.message)
             handleSend()
         } catch (error) {
@@ -385,7 +393,6 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
 
         try {
             const response = await predefinedService.searchPredefinedReply(value)
-            console.log('Search response:', response)
 
             let normalizedResults = []
             if (Array.isArray(response)) {
@@ -419,14 +426,8 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
     useEffect(() => {
         fetchReplies()
     }, [])
-    //close here
 
-    //   Api call to vendor cus emp
     const handleSearch = async searchValue => {
-        console.log("search value", searchValue);
-        console.log("formdata ", formData);
-
-
         if (!searchValue || searchValue.length < 3) {
             setSearchData([])
             return
@@ -435,17 +436,17 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
         try {
             let response
 
-            // Search based on requester type
+
             if (formData.requesterType === 'Vendor') {
                 response = await HomeBannerRoute.getsearch({ search: searchValue })
                 setSearchData(Array.isArray(response.data) ? response.data : [response.data])
             } else if (formData.requesterType === 'Customer') {
-                // Assuming you have a search method for customers
+
 
                 response = await CustomerService.getSerchUser(searchValue)
                 setSearchData(Array.isArray(response.data) ? response.data : [response.data])
             } else if (formData.requesterType === 'Employee') {
-                // Assuming you have a search method for employees
+
                 response = await getEmployeeDetailsByMobile.getEmployeeDetailsByMobile(searchValue)
                 setSearchData(Array.isArray(response.data) ? response.data : [response.data])
             }
@@ -453,17 +454,17 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
             setSearchData([])
         }
     }
-    //close here
 
-    const [employees, setEmployees] = useState([]) // Add this line
 
-    // ... existing useEffect for fetching employees ...
+    const [employees, setEmployees] = useState([])
+
     useEffect(() => {
         const fetchEmployees = async () => {
             try {
-                const response = await getEmployeeDetailsByMobile.getAll()
+                
+                 const response = await allTicketService.getEmployeeList()
                 const data = Array.isArray(response.data) ? response.data : [response.data]
-                setEmployees(data) // Changed to setEmployees
+                setEmployees(data)
             } catch (error) {
                 console.error('Failed to fetch employees:', error.message)
             }
@@ -474,6 +475,7 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
 
     return (
         <form onSubmit={onSubmit} className='w-full flex flex-col gap-4 mt-0'>
+
             <Card className='w-full h-full flex flex-col shadow-none'>
                 <CardHeader
                     title={selectedTicket ? 'Edit Ticket' : 'New Ticket'}
@@ -675,7 +677,6 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
                                 }
                                 disabled={!formData.requesterType}
                             />
-
                         </div>
 
                         <Stack direction='row' spacing={2} alignItems='center'>
@@ -879,9 +880,11 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
                                 <Typography variant='body2' color='text.secondary' mb={3}>
                                     <strong>Name :</strong> {selected.name || 'N/A'}
                                 </Typography>
-                                {formData.requesterType === 'Vendor' && <Typography variant='body2' color='text.secondary' mb={2}>
-                                    <strong>Business name :</strong> {selected.businessName || 'N/A'}
-                                </Typography>}
+                                {formData.requesterType === 'Vendor' && (
+                                    <Typography variant='body2' color='text.secondary' mb={2}>
+                                        <strong>Business name :</strong> {selected.businessName || 'N/A'}
+                                    </Typography>
+                                )}
                                 <Typography variant='body2' color='text.secondary' mb={2}>
                                     <strong>City :</strong> {selected.city.name || 'N/A'}
                                 </Typography>
