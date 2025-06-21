@@ -21,11 +21,9 @@ const AddContent = ({ handleClose, handleAddBug, activeCategories }) => {
     bugCategory: '',
     screenShot: ''
   })
-  console.log('bugData', bugData);
 
 
   const handleChange = (field, value) => {
-    console.log('field', field, 'value', value);
 
     setBugData(prev => ({ ...prev, [field]: value }))
     // clear error if any
@@ -106,8 +104,8 @@ const AddContent = ({ handleClose, handleAddBug, activeCategories }) => {
                 if (selected === '') {
                   return <p>Select Category</p>
                 }
-                const selectedItem = activeCategories.find(item => item._id === selected._id)
-                return selectedItem ? selectedItem.name : ''
+                const selectedItem = activeCategories.find(item => item.id === selected)
+                return selectedItem ? selectedItem.name : 'Select Category'
               }
             }
           }}
@@ -200,7 +198,6 @@ const EditContent = ({ handleClose, handleUpdate, data, activeCategories }) => {
     if (!editData.category) errors.category = 'Bug category is required'
     if (!editData.status) errors.status = 'Status is required'
     setErrors(errors)
-    console.log('Validation errors:', errors);
 
     return Object.keys(errors).length === 0
   }
@@ -217,7 +214,6 @@ const EditContent = ({ handleClose, handleUpdate, data, activeCategories }) => {
     }
   }, [data])
 
-  console.log('editData', editData);
 
 
   const handleChange = (field, value) => {

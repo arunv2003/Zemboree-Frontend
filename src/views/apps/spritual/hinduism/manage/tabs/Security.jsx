@@ -17,6 +17,7 @@ import { useTempleContext } from '@/contexts/TempleFormContext'
 import OtpVerificationModal from './sections/component/OTP'
 import EmailOtpService from '@/services/otp/EmailOtp'
 import OtpService from '@/services/otp/SendOtp'
+import HinduService from '@/services/spritual/hinduService'
 
 const Security = ({ nextHandle, handleCancel }) => {
   const {
@@ -45,7 +46,7 @@ const Security = ({ nextHandle, handleCancel }) => {
 
   const handleSendOTP = async (type) => {
     if (type === 'email') {
-      await EmailOtpService.sendOtp({ email: securityFormData.email, name:"Gahram User" })
+      await HinduService.sendEMailOTP({ email: securityFormData.email, name:"Gahram User" })
     } else {
       await OtpService.sendOtp(securityFormData.phoneNumber)
     }
