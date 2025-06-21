@@ -45,14 +45,8 @@ import OptionMenu from '@core/components/option-menu'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import services
-import countryService from '@/services/location/country.services'
-import stateService from '@/services/location/state.services'
-import CityService from '@/services/location/city.service'
 import areaService from '@/services/location/area.services'
-
-
-// Util Imports
-import { getLocalizedUrl } from '@/utils/i18n'
+import { useAuth } from '@/contexts/AuthContext'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'

@@ -15,6 +15,7 @@ import Chip from '@mui/material/Chip'
 import MenuItem from '@mui/material/MenuItem'
 import TablePagination from '@mui/material/TablePagination'
 import Typography from '@mui/material/Typography'
+import { useAuth } from '@/contexts/AuthContext'
 
 import manageBusinessService from '@/services/business/manageBusiness.service'
 
@@ -101,6 +102,7 @@ const ListingApprovalTable = () => {
   const [globalFilter, setGlobalFilter] = useState('')
   const [showData, setShowData] = useState(null)
   const [open, setOpen] = useState(false)
+  const { hasPermission } = useAuth()
 
   useEffect(() => {
     getAllBusiness();
@@ -339,12 +341,14 @@ const ListingApprovalTable = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <IconButton onClick={() => handleViewBusiness(row.original)}>
-              <i className='tabler-binoculars' />
-            </IconButton>
-            <IconButton onClick={() => handleDeleteBusiness(row.original._id)}>
-              <i className='tabler-trash text-textSecondary' />
-            </IconButton>
+            {hasPermission("listing_all_listing:edit") &&
+              <IconButton onClick={() => handleViewBusiness(row.original)}>
+                <i className='tabler-binoculars' />
+              </IconButton>}
+            {hasPermission("listing_all_listing:delete") &&
+              <IconButton onClick={() => handleDeleteBusiness(row.original._id)}>
+                <i className='tabler-trash text-textSecondary' />
+              </IconButton>}
           </div>
         ),
         enableSorting: false

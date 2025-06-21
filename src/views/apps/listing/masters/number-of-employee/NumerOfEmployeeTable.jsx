@@ -11,6 +11,7 @@ import IconButton from '@mui/material/IconButton'
 import TablePagination from '@mui/material/TablePagination'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
+import { useAuth } from '@/contexts/AuthContext'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -40,7 +41,6 @@ import employeeNoService from '@/services/business/employeeNo.service'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
-import OpenDialogOnElementClick from '@components/dialogs/OpenDialogOnElementClick'
 import { toast } from 'react-toastify'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -90,6 +90,7 @@ const NumerOfEmployeeTable = () => {
   const [rowSelection, setRowSelection] = useState({})
   const [data, setData] = useState([])
   const [globalFilter, setGlobalFilter] = useState('')
+  const { hasPermission } = useAuth()
 
   const handleEditEmployee = data => {
     setEditData(data)
@@ -160,12 +161,14 @@ const NumerOfEmployeeTable = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <IconButton onClick={() => handleEditEmployee(row.original)}>
-              <i className='tabler-edit text-textSecondary' />
-            </IconButton>
-            <IconButton onClick={() => handleDeleteEmployee(row.original._id)}>
-              <i className='tabler-trash text-textSecondary' />
-            </IconButton>
+            {hasPermission("listing_master:edit") &&
+              <IconButton onClick={() => handleEditEmployee(row.original)}>
+                <i className='tabler-edit text-textSecondary' />
+              </IconButton>}
+            {hasPermission("listing_master:delete") &&
+              <IconButton onClick={() => handleDeleteEmployee(row.original._id)}>
+                <i className='tabler-trash text-textSecondary' />
+              </IconButton>}
           </div>
         ),
         enableSorting: false
@@ -224,15 +227,17 @@ const NumerOfEmployeeTable = () => {
               <MenuItem value='15'>15</MenuItem>
               <MenuItem value='25'>25</MenuItem>
             </CustomTextField>
-            <Button
-              variant='contained'
-              onClick={() => {
-                setEditData(null) // ensure it's clear for "Add"
-                setOpen(true)
-              }}
-            >
-              Add Number Of Employee
-            </Button>
+            {hasPermission("listing_master:add") &&
+              <Button
+                variant='contained'
+                onClick={() => {
+                  setEditData(null)
+                  setOpen(true)
+                }}
+              >
+                Add Number Of Employee
+              </Button>
+            }
           </div>
         </div>
         <div className='overflow-x-auto'>

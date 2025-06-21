@@ -39,6 +39,7 @@ import businessNatureService from '@/services/business/businessNature.service'
 import tableStyles from '@core/styles/table.module.css'
 import AddBusinessNature from '@components/dialogs/add-businessNature'
 import { toast } from 'react-toastify'
+import { useAuth } from '@/contexts/AuthContext'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -83,6 +84,7 @@ const statusObj = {
 const BusinessNatureTable = () => {
   const [open, setOpen] = useState(false)
   const [editData, setEditData] = useState(null)
+  const { hasPermission } = useAuth()
 
   const handleEditNature = data => {
     setEditData(data)
@@ -160,12 +162,14 @@ const BusinessNatureTable = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <IconButton onClick={() => handleEditNature(row.original)}>
-              <i className='tabler-edit text-textSecondary' />
-            </IconButton>
-            <IconButton onClick={() => handleDeleteNature(row.original._id)}>
-              <i className='tabler-trash text-textSecondary' />
-            </IconButton>
+            {hasPermission("listing_master:edit") &&
+              <IconButton onClick={() => handleEditNature(row.original)}>
+                <i className='tabler-edit text-textSecondary' />
+              </IconButton>}
+            {hasPermission("listing_master:delete") &&
+              <IconButton onClick={() => handleDeleteNature(row.original._id)}>
+                <i className='tabler-trash text-textSecondary' />
+              </IconButton>}
           </div>
         ),
         enableSorting: false
@@ -225,15 +229,17 @@ const BusinessNatureTable = () => {
               <MenuItem value='15'>15</MenuItem>
               <MenuItem value='25'>25</MenuItem>
             </CustomTextField>
-            <Button
-              variant='contained'
-              onClick={() => {
-                setEditData(null) // ensure it's clear for "Add"
-                setOpen(true)
-              }}
-            >
-              Add Business Nature
-            </Button>
+            {hasPermission("listing_master:add") &&
+              <Button
+                variant='contained'
+                onClick={() => {
+                  setEditData(null) // ensure it's clear for "Add"
+                  setOpen(true)
+                }}
+              >
+                Add Business Nature
+              </Button>
+            }
           </div>
         </div>
         <div className='overflow-x-auto'>
