@@ -242,6 +242,7 @@ const ProductListTable = () => {
               onClick={() => {
                 setEditModalMode('edit')
                 setEditSelectedUser(row.original)
+                getusers()
                 setEditModalOpen(true)
               }}
             >
@@ -413,7 +414,7 @@ const ProductListTable = () => {
         }}
       />
 
-      <Dialog fullWidth open={modalOpen} maxWidth='lg' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
+      <Dialog fullWidth open={modalOpen} maxWidth='exlg' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
         <DialogCloseButton onClick={() => setModalOpen(false)} disableRipple>
           <i className='tabler-x' />
         </DialogCloseButton>
@@ -422,7 +423,7 @@ const ProductListTable = () => {
         </DialogTitle>
       </Dialog>
 
-      <Dialog fullWidth open={EditModalOpen} maxWidth='lg' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
+      <Dialog fullWidth open={EditModalOpen} maxWidth='exlg' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
         <DialogCloseButton onClick={() => setEditModalOpen(false)} disableRipple>
           <i className='tabler-x' />
         </DialogCloseButton>

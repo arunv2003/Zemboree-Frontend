@@ -15,25 +15,10 @@ import { toast } from 'react-toastify'
 import { useAuth } from '@/contexts/AuthContext'
 
 
-function PendingTable({ statusStyles }) {
+function PendingTable({ statusStyles, coupondata }) {
 
     const { hasPermission } = useAuth();
-    const [coupondata, setcoupondata] = useState([]);
 
-
-    // fetch coupon
-
-    const getcoupon = async () => {
-
-        const response = await CouponRoute.getPendingCoupon();
-        // console.log(response.data);
-        setcoupondata(response.data);
-
-    }
-
-    useEffect(() => {
-        getcoupon()
-    }, []);
 
     const deleteid = async id => {
         let response = await CouponRoute.deleteData(id)

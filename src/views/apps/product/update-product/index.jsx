@@ -1,7 +1,6 @@
 'use client'
 
 // React Imports
-import { toast } from 'react-toastify'
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
@@ -43,11 +42,12 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import { Box, CardContent, IconButton, TextField } from '@mui/material'
-
+import { toast } from 'react-toastify'
 import manageBusinessService from '@/services/business/manageBusiness.service'
-import productService from '@/services/product/product'
-import AddProductInfo from '@/components/dialogs/add-product'
-import { useAuth } from '@/contexts/AuthContext'
+import countryService from '@/services/location/country.services'
+import stateService from '@/services/location/state.services'
+import cityService from '@/services/location/city.service'
+import areaService from '@/services/location/area.services'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
     // Rank the item
@@ -85,137 +85,248 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 // Column Definitions
 const columnHelper = createColumnHelper()
 
-const UpdateListingTable = () => {
-
+const UpdateProductTable = ({ reviewsData }) => {
     const router = useRouter()
-    const [name, setName] = useState("");
-    const [business, setBusiness] = useState(null);
-    const [error, setError] = useState("");
-    const [status, setStatus] = useState('All')
+    const [phone, setPhone] = useState("")
     const [rowSelection, setRowSelection] = useState({})
     const [allData, setAllData] = useState([])
     const [data, setData] = useState(allData)
     const [globalFilter, setGlobalFilter] = useState('')
-    const [open, setOpen] = useState(false)
-    const [editData, setEditData] = useState(null)
-    const { hasPermission } = useAuth()
+    const [countryList, setCountryList] = useState([])
+    const [stateList, setStateList] = useState([])
+    const [cityList, setCityList] = useState([])
+    const [areaList, setAreaList] = useState([])
 
-    // const handleSearch = async () => {
-
-    //     setError("");
-    //     setAllData([]);
-    //     setData([]);
-
-    //     if (!name?.trim()) {
-    //         toast.error("Please enter a name");
-    //         return;
-    //     }
-
-    //     try {
-    //         const res = await productService.getProductByName(name);
-
-    //         if (res.success === true && res.data) {
-    //             const businessArray = Array.isArray(res.data) ? res.data : [res.data];
-    //             setAllData(businessArray);
-    //             setData(businessArray);
-    //         } else {
-    //             toast.error(res.message || "No product found");
-    //         }
-    //     } catch (error) {
-    //         const errorMessage = error.response?.data?.message || error.message || "Something went wrong";
-    //         toast.error(errorMessage);
-    //     }
-    // };
-
-    useEffect(() => {
-        const fetchData = async () => {
-            if (!name?.trim()) {
-                setAllData([]);
-                setData([]);
-                return;
-            }
-
-            try {
-                const res = await productService.getProductByName(name);
-
-                if (res.success === true && res.data.length > 0) {
-                    setAllData(res.data);
-                    setData(res.data);
-                }
-
-            } catch (error) {
-                const errorMessage = error.response?.data?.message || error.message || "Something went wrong";
-                // toast.error(errorMessage);
-            }
-        };
-
-        fetchData();
-    }, [name]);
-
-    const handleEditProduct = data => {
-        setEditData(data)
-        setOpen(true)
-    }
-
-    const handleGetProduct = async () => {
-        const res = await productService.getAllProduct()
-        setData(res?.data)
-    }
+    const [selectedCountry, setSelectedCountry] = useState('')
+    const [selectedState, setSelectedState] = useState('')
+    const [selectedCity, setSelectedCity] = useState('')
+    const [selectedArea, setSelectedArea] = useState('')
 
     // Hooks
     const { lang: locale } = useParams()
 
+    // Fetch country data on mount
+    useEffect(() => {
+        const fetchCountries = async () => {
+            try {
+                const res = await countryService.getCountries()
+                if (res?.data) {
+                    setCountryList(res.data)
+                }
+            } catch (error) {
+                console.error('Failed to fetch countries:', error)
+            }
+        }
+
+        fetchCountries()
+    }, [])
+
+    // Fetch states when country changes
+    useEffect(() => {
+        const fetchStates = async () => {
+            if (!selectedCountry) {
+                setStateList([])
+                setSelectedState('')
+                return
+            }
+
+            try {
+                const res = await stateService.getStateById(selectedCountry)
+                if (res?.data) {
+                    setStateList(res.data)
+                }
+            } catch (error) {
+                console.error('Failed to fetch states:', error)
+            }
+        }
+
+        fetchStates()
+    }, [selectedCountry])
+
+    // Fetch cities when state changes
+    useEffect(() => {
+        const fetchCities = async () => {
+            if (!selectedState) {
+                setCityList([])
+                setSelectedCity('')
+                return
+            }
+
+            try {
+                const res = await cityService.getCityById(selectedState)
+                if (res?.data) {
+                    setCityList(res.data)
+                }
+            } catch (error) {
+                console.error('Failed to fetch cities:', error)
+            }
+        }
+
+        fetchCities()
+    }, [selectedState])
+
+    // Fetch areas when city changes
+    useEffect(() => {
+        const fetchAreas = async () => {
+            if (!selectedCity) {
+                setAreaList([])
+                setSelectedArea('')
+                return
+            }
+
+            try {
+                const res = await areaService.getAreaById(selectedCity)
+                if (res?.data) {
+                    setAreaList(res.data)
+                }
+            } catch (error) {
+                console.error('Failed to fetch areas:', error)
+            }
+        }
+
+        fetchAreas()
+    }, [selectedCity])
+
+    const handleCountryChange = (e) => {
+        setSelectedCountry(e.target.value)
+        setSelectedState('')
+        setSelectedCity('')
+        setSelectedArea('')
+    }
+
+    const handleStateChange = (e) => {
+        setSelectedState(e.target.value)
+        setSelectedCity('')
+        setSelectedArea('')
+    }
+
+    const handleCityChange = (e) => {
+        setSelectedCity(e.target.value)
+        setSelectedArea('')
+    }
+
+    const handleAreaChange = (e) => {
+        setSelectedArea(e.target.value)
+    }
+
+    const handlePhoneSearch = async () => {
+        if (!phone) {
+            toast.error("Please Enter Phone")
+            return
+        }
+
+        try {
+            const res = await manageBusinessService.getBusinessByNumber(phone)
+            if (res?.data) {
+                const businessArray = [res.data]
+                setAllData(businessArray)
+                setData(businessArray)
+            } else {
+                setAllData([])
+                setData([])
+                toast.info("No business found with this phone number")
+            }
+        } catch (error) {
+            const errorMessage = error.response?.data?.message || error.message || "Something went wrong"
+            toast.error(errorMessage)
+        }
+    }
+
+    const handleLocationSearch = async () => {
+        try {
+            let queryParams = {}
+
+            if (selectedCountry) queryParams.country = selectedCountry
+            if (selectedState) queryParams.state = selectedState
+            if (selectedCity) queryParams.city = selectedCity
+            if (selectedArea) queryParams.area = selectedArea
+
+            if (Object.keys(queryParams).length === 0) {
+                toast.error("Please select at least one location filter")
+                return
+            }
+
+            const res = await manageBusinessService.getBusinessByLocation(queryParams)
+            if (res?.data?.length > 0) {
+                setAllData(res.data)
+                setData(res.data)
+            } else {
+                setAllData([])
+                setData([])
+                toast.info("No businesses found in the selected location")
+            }
+        } catch (error) {
+            const errorMessage = error.response?.data?.message || error.message || "Something went wrong"
+            toast.error(errorMessage)
+        }
+    }
+
+    const handleEditListing = id => {
+        router.push(`/apps/product/add-product/${id}`)
+    }
+
     const columns = useMemo(
         () => [
-
             columnHelper.accessor('vendorId', {
-                header: 'Business Id',
+                header: 'Vendor Id',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-4'>
                         <div className='flex flex-col items-start'>
-                            <Typography variant='body2'>{row?.original?.businessId?.vendorId || ' '}</Typography>
+                            <Typography variant='body2'>{row.original.vendorId}</Typography>
                         </div>
                     </div>
                 )
             }),
-
-            columnHelper.accessor('name', {
-                header: 'Product Name',
+            columnHelper.accessor('businessName', {
+                header: 'Business Name',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-4'>
                         <div className='flex flex-col items-start'>
-                            <Typography variant='body2'>{row?.original?.name}</Typography>
+                            <Typography variant='body2'>{row.original?.companyInfo?.companyName}</Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('actualPrice', {
-                header: 'Actual Price',
+            columnHelper.accessor('phoneNo', {
+                header: 'Mobile',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-4'>
                         <div className='flex flex-col items-start'>
-                            <Typography variant='body2'>{row?.original?.actualPrice}</Typography>
+                            <Typography variant='body2'>{row.original?.contactInfo?.phoneNo}</Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('offerPrice', {
-                header: 'Offer Price',
+            columnHelper.accessor('city', {
+                header: 'City',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-4'>
                         <div className='flex flex-col items-start'>
-                            <Typography variant='body2'>{row?.original?.offerPrice}</Typography>
+                            <Typography variant='body2'>{row.original.locationInfo?.city?.name}</Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('image', {
-                header: 'Product Image',
+            columnHelper.accessor('area', {
+                header: 'Area',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-4'>
                         <div className='flex flex-col items-start'>
-                            <Typography variant='body2'>{'100'}</Typography>
+                            <Typography variant='body2'>{row.original.locationInfo?.area?.name} </Typography>
                         </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('status', {
+                header: 'Status',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <Chip
+                            label={row.original.status}
+                            variant='tonal'
+                            color={row.original.status === 'Published' ? 'success' : 'warning'}
+                            size='small'
+                        />
                     </div>
                 )
             }),
@@ -223,10 +334,9 @@ const UpdateListingTable = () => {
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex items-center'>
-                        {hasPermission("product_update_product:add") &&
-                            <Button sm variant='contained' color='primary' onClick={() => handleEditProduct(row.original)}>
-                                Manage Product
-                            </Button>}
+                        <Button fullWidth variant='contained' color='primary' onClick={() => handleEditListing(row.original._id)}>
+                            Manage Products
+                        </Button>
                     </div>
                 ),
                 enableSorting: false
@@ -251,8 +361,7 @@ const UpdateListingTable = () => {
                 pageSize: 10
             }
         },
-        enableRowSelection: true, //enable row selection for all rows
-        // enableRowSelection: row => row.original.age > 18, // or enable row selection conditionally per row
+        enableRowSelection: true,
         globalFilterFn: fuzzyFilter,
         onRowSelectionChange: setRowSelection,
         getCoreRowModel: getCoreRowModel(),
@@ -265,115 +374,130 @@ const UpdateListingTable = () => {
         getFacetedMinMaxValues: getFacetedMinMaxValues()
     })
 
-    // useEffect(() => {
-    //   const filteredData = allData?.filter(review => {
-    //     if (status !== 'All' && review.status !== status) return false
-    //     return true
-    //   })
-
-    //   setData(filteredData)
-    // }, [status, allData, setData])
-
     return (
         <>
             <Card>
                 <CardContent>
                     <Typography variant='h4' gutterBottom align='center' className='py-4'>
-                        Manage Product
+                        Search Vendors
                     </Typography>
-                    {/* <Grid container spacing={4} sx={{ my: 5 }}>
+                    <Grid container spacing={4} sx={{ my: 5 }}>
                         <Grid size={{ xs: 12, md: 1 }}></Grid>
                         <Grid size={{ xs: 12, md: 2 }}>
                             <CustomTextField
                                 select
                                 fullWidth
-                                id='select-role'
-                                value={''}
-                                onChange={e => setRole(e.target.value)}
-                                slotProps={{
-                                    select: { displayEmpty: true }
-                                }}
+                                id='country'
+                                value={selectedCountry}
+                                onChange={handleCountryChange}
+                                slotProps={{ select: { displayEmpty: true } }}
                             >
                                 <MenuItem value=''>Select Country</MenuItem>
-                                <MenuItem value='admin'>Admin</MenuItem>
-                                <MenuItem value='author'>Author</MenuItem>
+                                {countryList.map(country => (
+                                    <MenuItem key={country._id} value={country._id}>
+                                        {country.name}
+                                    </MenuItem>
+                                ))}
                             </CustomTextField>
                         </Grid>
+
                         <Grid size={{ xs: 12, md: 2 }}>
                             <CustomTextField
                                 select
                                 fullWidth
-                                id='select-plan'
-                                value={''}
-                                //   onChange={e => setPlan(e.target.value)}
+                                id='state'
+                                value={selectedState}
+                                onChange={handleStateChange}
+                                disabled={!selectedCountry}
                                 slotProps={{
                                     select: { displayEmpty: true }
                                 }}
                             >
                                 <MenuItem value=''>Select State</MenuItem>
-                                <MenuItem value='basic'>Basic</MenuItem>
-                                <MenuItem value='company'>Company</MenuItem>
-                                <MenuItem value='enterprise'>Enterprise</MenuItem>
-                                <MenuItem value='team'>Team</MenuItem>
+                                {stateList.map(state => (
+                                    <MenuItem key={state._id} value={state._id}>
+                                        {state.name}
+                                    </MenuItem>
+                                ))}
                             </CustomTextField>
                         </Grid>
                         <Grid size={{ xs: 12, md: 2 }}>
                             <CustomTextField
                                 select
                                 fullWidth
-                                id='select-status'
-                                value={''}
-                                //   onChange={e => setStatus(e.target.value)}
+                                id='city'
+                                value={selectedCity}
+                                onChange={handleCityChange}
+                                disabled={!selectedState}
                                 slotProps={{
                                     select: { displayEmpty: true }
                                 }}
                             >
                                 <MenuItem value=''>Select City</MenuItem>
-                                <MenuItem value='pending'>Pending</MenuItem>
-                                <MenuItem value='active'>Active</MenuItem>
-                                <MenuItem value='inactive'>Inactive</MenuItem>
+                                {cityList.map(city => (
+                                    <MenuItem key={city._id} value={city._id}>
+                                        {city.name}
+                                    </MenuItem>
+                                ))}
                             </CustomTextField>
                         </Grid>
                         <Grid size={{ xs: 12, md: 2 }}>
                             <CustomTextField
                                 select
                                 fullWidth
-                                id='select-status'
-                                value={''}
-                                //   onChange={e => setStatus(e.target.value)}
+                                id='area'
+                                value={selectedArea}
+                                onChange={handleAreaChange}
+                                disabled={!selectedCity}
                                 slotProps={{
                                     select: { displayEmpty: true }
                                 }}
                             >
                                 <MenuItem value=''>Select Area</MenuItem>
-                                <MenuItem value='pending'>Pending</MenuItem>
-                                <MenuItem value='active'>Active</MenuItem>
-                                <MenuItem value='inactive'>Inactive</MenuItem>
+                                {areaList.map(area => (
+                                    <MenuItem key={area._id} value={area._id}>
+                                        {area.name}
+                                    </MenuItem>
+                                ))}
                             </CustomTextField>
                         </Grid>
                         <Grid size={{ xs: 12, md: 2 }} display='flex' alignItems='center'>
-                            <Button fullWidth variant='contained' color='primary'>
-                                Search Product
+                            <Button
+                                fullWidth
+                                variant='contained'
+                                color='primary'
+                                onClick={handleLocationSearch}
+                                disabled={!selectedCountry && !selectedState && !selectedCity && !selectedArea}
+                            >
+                                Search Business
                             </Button>
                         </Grid>
                     </Grid>
                     <Typography align='center' sx={{ my: 5 }}>
                         OR
-                    </Typography> */}
+                    </Typography>
                     <Grid container spacing={2} justifyContent='center'>
-                        <Grid item xs={12} md={4}>
-                            <DebouncedInput
-                                // label="Search Product"
-                                variant="outlined"
-                                placeholder="Search Product ..."
+                        <Grid size={{ xs: 12, md: 3 }}>
+                            <CustomTextField
                                 fullWidth
-                                value={name}
-                                onChange={value => setName(value)}
-                                debounce={500}
+                                label='Mobile Number'
+                                value={phone}
+                                variant='outlined'
+                                onChange={(e) => setPhone(e.target.value)}
                             />
                         </Grid>
+                        <Grid size={{ xs: 12, md: 2 }} display='flex' alignItems='center' className='pt-4'>
+                            <Button
+                                fullWidth
+                                variant='contained'
+                                color='primary'
+                                onClick={handlePhoneSearch}
+                                disabled={!phone}
+                            >
+                                Search Business
+                            </Button>
+                        </Grid>
                     </Grid>
-
                 </CardContent>
 
                 <div className='overflow-x-auto py-5'>
@@ -441,9 +565,8 @@ const UpdateListingTable = () => {
                     }}
                 />
             </Card>
-            <AddProductInfo open={open} setOpen={setOpen} data={editData} onSuccess={handleGetProduct} />
         </>
     )
 }
 
-export default UpdateListingTable
+export default UpdateProductTable

@@ -44,15 +44,17 @@ const ColumnVisibility = ({ genderData = [], onSuccess }) => {
   const { hasPermission } = useAuth();
 
   useEffect(() => {
-    setData(genderData)
+    if (JSON.stringify(data) !== JSON.stringify(genderData)) {
+      setData(genderData)
+    }
   }, [genderData])
 
 
- const productStatusObj = {
+  const productStatusObj = {
     // PENDING: { title: 'Pending', color: 'warning' },
     ACTIVE: { title: 'Active', color: 'success' },
     INACTIVE: { title: 'Inactive', color: 'error' },
-}
+  }
 
   const [columnVisibility, setColumnVisibility] = useState({})
   const [editRow, setEditRow] = useState({
@@ -108,23 +110,23 @@ const ColumnVisibility = ({ genderData = [], onSuccess }) => {
       cell: info => info.getValue()
     }),
     columnHelper.accessor('status', {
-        header: 'Status',
-        cell: ({ row }) => {
-          const statusValue = row.original.status;
-          const status = statusValue ? productStatusObj[statusValue] : null;
+      header: 'Status',
+      cell: ({ row }) => {
+        const statusValue = row.original.status;
+        const status = statusValue ? productStatusObj[statusValue] : null;
 
-          if (!status) return null; // or return some default component
+        if (!status) return null; // or return some default component
 
-          return (
-            <Chip
-              label={status.title}
-              variant='tonal'
-              color={status.color}
-              size='small'
-            />
-          )
-        }
-      }),
+        return (
+          <Chip
+            label={status.title}
+            variant='tonal'
+            color={status.color}
+            size='small'
+          />
+        )
+      }
+    }),
     columnHelper.display({
       id: 'action',
       header: 'Action',

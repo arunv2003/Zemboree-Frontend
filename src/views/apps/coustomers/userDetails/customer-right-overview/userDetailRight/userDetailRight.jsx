@@ -52,108 +52,77 @@ const CustomerDetails = ({ customerData, selectedUser }) => {
             </div>
           </div>
         </div> */}
-        <div className='flex flex-col gap-4'>
-          <Typography variant='h5'>All Details</Typography>
+        <div className="flex flex-col gap-4">
+          <Typography variant="h5">All Details</Typography>
           <Divider />
-          <div className='flex flex-col gap-2'>
-            <div className='flex justify-between items-center px-10'>
-              <Typography color='text.primary' className='font-medium'>
-                Created At:
-              </Typography>
-              <Typography>{selectedUser?.createdAt &&
-                  new Date(selectedUser.createdAt).toLocaleDateString()}</Typography>
-            </div>
-            <div className='flex justify-between items-center px-10'>
-              <Typography color='text.primary' className='font-medium'>
-                Updated At:
-              </Typography>
-              <Typography>{selectedUser?.updatedAt &&
-                  new Date(selectedUser.updatedAt).toLocaleDateString()}</Typography>
-            </div>
-            <div className='flex justify-between items-center px-10'>
-              <Typography color='text.primary' className='font-medium'>
-                Country:
-              </Typography>
-              <Typography>{selectedUser?.country?.name}</Typography>
-            </div>
-            <div className='flex justify-between items-center px-10'>
-              <Typography color='text.primary' className='font-medium'>
-                State :
-              </Typography>
-              <Typography>{selectedUser?.state?.name}</Typography>
-            </div>
-            <div className='flex justify-between items-center px-10'>
-              <Typography color='text.primary' className='font-medium'>
-                City :
-              </Typography>
-              <Typography>{selectedUser?.city?.name}</Typography>
-            </div>
-            <div className='flex justify-between items-center px-10'>
-              <Typography color='text.primary' className='font-medium'>
-                Area :
-              </Typography>
-              <Typography>{selectedUser?.area?.name}</Typography>
-            </div>
-            <div className='flex justify-between items-center px-10'>
-              <Typography color='text.primary' className='font-medium'>
-                Gender :
-              </Typography>
-              <Typography>{selectedUser?.gender?.name}</Typography>
-            </div>
-            <div className="flex justify-between items-center px-10">
-              <Typography color="text.primary" className="font-medium">
-                Date of Birth:
-              </Typography>
-              <Typography>
-                {selectedUser?.dathOfBirth &&
-                  new Date(selectedUser.dathOfBirth).toLocaleDateString()}
-              </Typography>
-            </div>
-            <div className='flex justify-between items-center px-10'>
-              <Typography color='text.primary' className='font-medium'>
-                User Type :
-              </Typography>
-              <Typography>{selectedUser?.type &&
-                selectedUser?.type.charAt(0).toUpperCase() +
-                selectedUser?.type.slice(1).toLowerCase()}</Typography>
-            </div>
-            <div className='flex justify-between items-center px-10'>
-              <Typography color='text.primary' className='font-medium'>
-                maritalStatus:
-              </Typography>
-              <Typography >{selectedUser?.maritalStatus?.name &&
-                selectedUser?.maritalStatus?.name.charAt(0).toUpperCase() +
-                selectedUser?.maritalStatus?.name.slice(1).toLowerCase()}</Typography>
-            </div>
-            <div className='flex justify-between items-center px-10'>
-              <Typography color='text.primary' className='font-medium'>
-                Occupation:
-              </Typography>
-              <Typography >{selectedUser?.occupation?.name &&
-                selectedUser?.occupation?.name.charAt(0).toUpperCase() +
-                selectedUser?.occupation?.name.slice(1).toLowerCase()}</Typography>
-            </div>
-            <div className='flex justify-between items-center px-10'>
-              <Typography color='text.primary' className='font-medium'>
+          <div className="flex flex-col gap-4">
+            {[
+              {
+                label: 'User Id',
+                value:
+                  selectedUser?.userId &&
+                  selectedUser.userId.charAt(0).toUpperCase() + selectedUser.userId.slice(1).toLowerCase(),
+              },
+              { label: 'Created At', value: selectedUser?.createdAt && new Date(selectedUser.createdAt).toLocaleDateString() },
+              { label: 'Updated At', value: selectedUser?.updatedAt && new Date(selectedUser.updatedAt).toLocaleDateString() },
+              { label: 'Country', value: selectedUser?.country?.name },
+              { label: 'State', value: selectedUser?.state?.name },
+              { label: 'City', value: selectedUser?.city?.name },
+              { label: 'Area', value: selectedUser?.area?.name },
+              { label: 'Gender', value: selectedUser?.gender?.name },
+              { label: 'Date of Birth', value: selectedUser?.dathOfBirth && new Date(selectedUser.dathOfBirth).toLocaleDateString() },
+
+
+              {
+                label: 'Marital Status',
+                value:
+                  selectedUser?.maritalStatus?.name &&
+                  selectedUser?.maritalStatus?.name.charAt(0).toUpperCase() +
+                  selectedUser?.maritalStatus?.name.slice(1).toLowerCase(),
+              },
+              {
+                label: 'Occupation',
+                value:
+                  selectedUser?.occupation?.name &&
+                  selectedUser?.occupation?.name.charAt(0).toUpperCase() +
+                  selectedUser?.occupation?.name.slice(1).toLowerCase(),
+              },
+              {
+                label: 'Referral Code',
+                value: selectedUser?.referralCode,
+              },
+            ].map(({ label, value }) => (
+              <div
+                key={label}
+                className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1 sm:gap-4 px-4 sm:px-6 md:px-10"
+              >
+                <Typography color="text.primary" className="font-medium min-w-[120px] text-start">
+                  {label}:
+                </Typography>
+                <Typography className="text-sm break-words">{value || '-'}</Typography>
+              </div>
+            ))}
+
+            {/* Interest Section */}
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 px-4 sm:px-6 md:px-10">
+              <Typography color="text.primary" className="font-medium min-w-[120px] text-start">
                 Interest:
               </Typography>
-              <Typography className="flex flex-wrap items-center gap-2 ">
-                {selectedUser?.interest?.map((item, index) => (
-                  <span key={index} className=" text-sm px-2 py-1  rounded">
-                    {item.name}
-                  </span>
-                ))}
-              </Typography>
-            </div>
-
-            <div className='flex justify-between items-center px-10'>
-              <Typography color='text.primary' className='font-medium'>
-              Referral code :
-              </Typography>
-              <Typography>{selectedUser?.referralCode}</Typography>
+              <div className="flex flex-wrap gap-2">
+                {selectedUser?.interest?.length > 0 ? (
+                  selectedUser.interest.map((item, index) => (
+                    <span key={index} className="text-sm px-2 py-1">
+                      {item.name}
+                    </span>
+                  ))
+                ) : (
+                  <Typography className="text-sm">-</Typography>
+                )}
+              </div>
             </div>
           </div>
         </div>
+
         <OpenDialogOnElementClick element={Button} elementProps={buttonProps} dialog={EditUserInfo} />
       </CardContent>
     </Card>

@@ -107,18 +107,35 @@ export const MODULES = [
   {
     name: 'product',
     submodules: [
-      { name: "update_product", permissions: ['edit'] },
-      { name: 'manage_product_group', permissions: ['add', 'edit', 'delete'] },
+      { name: "update_product", permissions: ['view', 'edit'] },
+      { name: 'manage_product_group', permissions: ['view', 'add', 'edit', 'delete'] },
     ]
   },
   {
     name: 'listing',
     submodules: [
-      { name: 'all_listing', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: 'update_listing', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: 'add_listing', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: 'listing_approval', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'all_listing', permissions: ['view', 'add', 'delete', 'edit'] },
+      { name: 'update_listing', permissions: ['view', 'edit', 'delete'] },
+      // { name: 'add_listing', permissions: ['view', 'add'] },
+      // { name: 'listing_approval', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] }
+    ]
+  },
+  {
+    name: 'approval',
+    submodules: [
+      { name: 'listing_approval', permissions: ['view', 'edit'] },
+      { name: 'image_approval', permissions: ['view', 'edit'] },
+      { name: 'product_approval', permissions: ['view', 'edit'] },
+      { name: 'review_approval', permissions: ['view', 'edit'] },
+    ]
+  },
+  {
+    name: 'enquiry',
+    submodules: [
+      { name: 'all_enquiry', permissions: ['view'] },
+      { name: 'enq_distribution', permissions: ['view'] },
+      { name: 'conf_distribution', permissions: ['view'] },
     ]
   },
   {
@@ -169,11 +186,12 @@ export const MODULES = [
     ]
   },
 
+  // event module
   {
     name: 'event', submodules: [
       { name: 'dashboard', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'masters', permissions: ['view', 'add', 'edit', 'delete'] },
-
+      { name: "manageEvents", permissions: ['view', 'add', 'edit', 'delete'] },
 
     ]
   },

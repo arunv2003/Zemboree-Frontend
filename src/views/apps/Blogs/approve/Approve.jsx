@@ -229,21 +229,49 @@ const BlogApprove = () => {
     return (
         <Card>
             <CardHeader
-                title='Approve Blog'
-                action={
-                    <Box sx={{ display: 'flex', gap: 2 }}>
-                        <DebouncedInput
-                            value={globalFilter ?? ''}
-                            onChange={value => setGlobalFilter(String(value))}
-                            placeholder='Search blogs...'
-                            size='small'
-                        />
-                        {hasPermission("blog_all_approve:search") && <Button variant='contained' sx={{ color: 'white' }}>
-                            Search
-                        </Button>}
+                title={
+                    <Box
+                        display="flex"
+                        flexDirection={{ xs: 'column', sm: 'row' }}
+                        alignItems={{ xs: 'flex-start', sm: 'center' }}
+                        justifyContent="space-between"
+                        gap={2}
+                        width="100%"
+                        flexWrap="wrap"
+                    >
+                        <Typography variant="h6" fontWeight={600}>
+                            Approve Blog
+                        </Typography>
+
+                        <Box
+                            sx={{
+                                display: 'flex',
+                                flexDirection: { xs: 'column', sm: 'row' },
+                                gap: 2,
+                                width: { xs: '100%', sm: 'auto' }
+                            }}
+                        >
+                            <DebouncedInput
+                                value={globalFilter ?? ''}
+                                onChange={value => setGlobalFilter(String(value))}
+                                placeholder='Search blogs...'
+                                size='small'
+                                sx={{ width: { xs: '100%', sm: '300px' } }}
+                            />
+
+                            {hasPermission("blog_all_approve:search") && (
+                                <Button
+                                    variant='contained'
+                                    sx={{ color: 'white', width: { xs: '100%', sm: 'auto' } }}
+                                >
+                                    Search
+                                </Button>
+                            )}
+                        </Box>
                     </Box>
                 }
             />
+
 
             <div className='overflow-x-auto'>
                 <Tabs

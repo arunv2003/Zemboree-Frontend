@@ -11,6 +11,7 @@ import IconButton from '@mui/material/IconButton'
 import TablePagination from '@mui/material/TablePagination'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
+import { useAuth } from '@/contexts/AuthContext'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -95,6 +96,7 @@ const GstTurnoverTable = () => {
   const [rowSelection, setRowSelection] = useState({})
   const [data, setData] = useState([])
   const [globalFilter, setGlobalFilter] = useState('')
+  const { hasPermission } = useAuth()
 
   const handleEditGst = data => {
     setEditData(data)
@@ -119,28 +121,6 @@ const GstTurnoverTable = () => {
 
   const columns = useMemo(
     () => [
-      // {
-      //   id: 'select',
-      //   header: ({ table }) => (
-      //     <Checkbox
-      //       {...{
-      //         checked: table.getIsAllRowsSelected(),
-      //         indeterminate: table.getIsSomeRowsSelected(),
-      //         onChange: table.getToggleAllRowsSelectedHandler()
-      //       }}
-      //     />
-      //   ),
-      //   cell: ({ row }) => (
-      //     <Checkbox
-      //       {...{
-      //         checked: row.getIsSelected(),
-      //         disabled: !row.getCanSelect(),
-      //         indeterminate: row.getIsSomeSelected(),
-      //         onChange: row.getToggleSelectedHandler()
-      //       }}
-      //     />
-      //   )
-      // },
       columnHelper.display({
         id: 'index',
         header: 'Id',
@@ -186,12 +166,14 @@ const GstTurnoverTable = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <IconButton onClick={() => handleEditGst(row.original)}>
-              <i className='tabler-edit text-textSecondary' />
-            </IconButton>
-            <IconButton onClick={() => handleDeleteGst(row.original._id)}>
-              <i className='tabler-trash text-textSecondary' />
-            </IconButton>
+            {hasPermission("listing_master:edit") &&
+              <IconButton onClick={() => handleEditGst(row.original)}>
+                <i className='tabler-edit text-textSecondary' />
+              </IconButton>}
+            {hasPermission("listing_master:delete") &&
+              <IconButton onClick={() => handleDeleteGst(row.original._id)}>
+                <i className='tabler-trash text-textSecondary' />
+              </IconButton>}
           </div>
         ),
         enableSorting: false
@@ -251,15 +233,14 @@ const GstTurnoverTable = () => {
               <MenuItem value='15'>15</MenuItem>
               <MenuItem value='25'>25</MenuItem>
             </CustomTextField>
-            <Button
-              variant='contained'
-              onClick={() => {
+            {hasPermission("listing_master:add") &&
+              <Button variant='contained' onClick={() => {
                 setEditData(null) // ensure it's clear for "Add"
                 setOpen(true)
               }}
-            >
-              Add GST Turnover
-            </Button>
+              >
+                Add GST Turnover
+              </Button>}
           </div>
         </div>
         <div className='overflow-x-auto'>

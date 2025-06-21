@@ -15,10 +15,11 @@ import { useAccordion } from '@material-tailwind/react'
 import { useAuth } from '@/contexts/AuthContext'
 
 function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
-  const [Search, setsearch] = useState({});
-  const [order, setOrder] = useState('asc');
-  const [orderBy, setOrderBy] = useState('couponId');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [order, setOrder] = useState('desc');
+  const [orderBy, setOrderBy] = useState('createdAt');
   const { hasPermission } = useAuth();
+
   // Sorting function
   const handleRequestSort = (property) => {
     const isAsc = orderBy === property && order === 'asc';
@@ -26,9 +27,30 @@ function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
     setOrderBy(property);
   };
 
-  // Sort data
+  // Search function - filters data based on search term
+  const filteredData = React.useMemo(() => {
+    // Ensure coupondata is an array
+    const dataArray = Array.isArray(coupondata) ? coupondata : [];
+
+    if (!searchTerm.trim()) {
+      return dataArray;
+    }
+
+    const searchLower = searchTerm.toLowerCase().trim();
+    return dataArray.filter((item) => {
+      return (
+        item.couponId?.toLowerCase().includes(searchLower) ||
+        item.title?.toLowerCase().includes(searchLower) ||
+        item.BusinessName?.toLowerCase().includes(searchLower) ||
+        item.vouchertype?.vouchertype?.toLowerCase().includes(searchLower) ||
+        item.status?.toLowerCase().includes(searchLower)
+      );
+    });
+  }, [coupondata, searchTerm]);
+
+  // Sort filtered data
   const sortedData = React.useMemo(() => {
-    return [...coupondata].sort((a, b) => {
+    return [...filteredData].sort((a, b) => {
       if (a[orderBy] < b[orderBy]) {
         return order === 'asc' ? -1 : 1;
       }
@@ -37,36 +59,12 @@ function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
       }
       return 0;
     });
-  }, [coupondata, order, orderBy]);
+  }, [filteredData, order, orderBy]);
 
-  const onsearch = async (e) => {
-    setsearch({ [e.target.name]: e.target.value });
-    // console.log(Search)
-  }
-
-  const Searchfun = async () => {
-    const searchValue = Search?.search?.trim();
-
-    try {
-      let res;
-
-      if (searchValue) {
-        // Search mode
-        res = await CouponRoute.getsearch(Search);
-      } else {
-        // Reset to full list when input is cleared
-        res = await CouponRoute.getCoupon();
-      }
-
-      setcoupondata(res.data);
-    } catch (error) {
-      console.error(error);
-    }
+  const handleSearch = (e) => {
+    setSearchTerm(e.target.value);
+    setCurrentPage(1); // Reset to first page when searching
   };
-
-  useEffect(() => {
-    Searchfun()
-  }, [Search]);
 
   // delete voucher
   const deleteid = async id => {
@@ -95,29 +93,56 @@ function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
     .reverse()
     .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
-  // console.log(paginatedData, "hiii");
+  // Calculate total pages based on filtered data
+  const totalPages = Math.ceil(sortedData.length / itemsPerPage);
+
   return (
     <>
       <div className='shadow p-4'>
         <div className='flex justify-between'>
           <div className='flex m-2'>
-            <Grid size={{ xs: 12, md: 2 }}>
+            <Grid size={{ xs: 12, md: 4 }}>
               <CustomTextField
                 name="search"
                 id='form-props-search'
-                label='Search field'
-                onChange={onsearch}
-                type='search' />
+                label='Search coupons...'
+                value={searchTerm}
+                onChange={handleSearch}
+                type='search'
+                placeholder='Search by ID, Title, Business Name, Category, or Status'
+              />
             </Grid>
           </div>
           <div className='flex justify-end m-5'>
-            <Link href="/apps/utsav/managecoupon/addcoupon" passHref>
+            <Link href="/en/apps/utsav/managecoupon/addcoupon" passHref>
               <Button variant="contained">
                 Add Utsav
               </Button>
             </Link>
           </div>
         </div>
+
+        {/* Show search results info */}
+        {searchTerm && (
+          <div className='mb-4 px-2'>
+            <span className='text-sm text-gray-600'>
+              {filteredData.length > 0
+                ? `Found ${filteredData.length} result${filteredData.length !== 1 ? 's' : ''} for "${searchTerm}"`
+                : `No results found for "${searchTerm}"`
+              }
+            </span>
+            {searchTerm && (
+              <Button
+                size="small"
+                onClick={() => setSearchTerm('')}
+                className='ml-2 text-xs'
+              >
+                Clear search
+              </Button>
+            )}
+          </div>
+        )}
+
         <TableContainer>
           <Table className={tableStyles.table}>
             <TableHead>
@@ -197,101 +222,113 @@ function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
               </TableRow>
             </TableHead>
             <TableBody>
-              {paginatedData.map((item, index) => (
-                <TableRow key={index} className='border-b'>
-                  <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                    <div className='font-medium'>{item.couponId}</div>
-                  </TableCell>
-                  <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                    <div className='font-medium'>{item.title}</div>
-                  </TableCell>
-                  <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                    <div className='font-medium'>{item.BusinessName}</div>
-                  </TableCell>
-                  <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                    <div className='font-medium'>{item.vouchertype?.vouchertype}</div>
-                  </TableCell>
-                  <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                    <div className='font-medium'>{expiryDateFun(item.createdAt)}</div>
-                  </TableCell>
-                  <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                    <div className='font-medium'>{expiryDateFun(item.expiryDate)}</div>
-                  </TableCell>
-                  <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                    <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
-                  </TableCell>
-                  <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                    {item.status === "ACTIVE" ? (
-                      <Link href={`/apps/utsav/managecoupon/redeemhistory/${item._id}`} passHref>
+              {paginatedData.length > 0 ? (
+                paginatedData.map((item, index) => (
+                  <TableRow key={index} className='border-b'>
+                    <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
+                      <div className='font-medium'>{item?.couponId}</div>
+                    </TableCell>
+                    <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
+                      <div className='font-medium'>{item?.title}</div>
+                    </TableCell>
+                    <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
+                      <div className='font-medium'>{item?.BusinessName}</div>
+                    </TableCell>
+                    <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
+                      <div className='font-medium'>{item?.vouchertype?.vouchertype}</div>
+                    </TableCell>
+                    <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
+                      <div className='font-medium'>{expiryDateFun(item?.createdAt)}</div>
+                    </TableCell>
+                    <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
+                      <div className='font-medium'>{expiryDateFun(item?.expiryDate)}</div>
+                    </TableCell>
+                    <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
+                      <Chip label={item.status} color={statusStyles[item?.status]} variant='tonal' />
+                    </TableCell>
+                    <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
+                      {item.status === "ACTIVE" ? (
+                        <Link href={`/en/apps/utsav/managecoupon/redeemhistory/${item._id}`} passHref>
+                          <Button
+                            variant="contained"
+                            disabled={new Date(item.expiryDate) < new Date()}
+                          >
+                            Redeem
+                          </Button>
+                        </Link>
+                      ) : <Link >
                         <Button
                           variant="contained"
-                          disabled={new Date(item.expiryDate) < new Date()}
+                          disabled
                         >
                           Redeem
                         </Button>
-                      </Link>
-                    ) : <Link >
-                      <Button
-                        variant="contained"
-                        disabled
-                      >
-                        Redeem
-                      </Button>
-                    </Link>}
-                  </TableCell>
-                  <TableCell className='px-4 py-2 flex items-center gap-3'>
-                    {hasPermission("utsav_manage_utsav:view") && <Link href={`/apps/utsav/managecoupon/showcoupon/${item._id}`} passHref>
-                      <Eye className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' />
-                    </Link>}
+                      </Link>}
+                    </TableCell>
+                    <TableCell className='px-4 py-2 flex items-center gap-3'>
+                      {hasPermission("utsav_manage_utsav:view") && <Link href={`/en/apps/utsav/managecoupon/showcoupon/${item._id}`} passHref>
+                        <Eye className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' />
+                      </Link>}
 
-                    {hasPermission("utsav_manage_utsav:edit") && (
-                      (item.status !== "ACTIVE" || item.status === "PENDING" || item.status === "EXPIRED") ? (
-                        <Link href={`/apps/utsav/managecoupon/edit/${item._id}`} passHref>
-                          <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' />
-                        </Link>
-                      ) : (
-                        <span className='cursor-not-allowed'>
-                          <Pencil className='text-gray-600 size-5' />
-                        </span>
-                      )
-                    )}
+                      {hasPermission("utsav_manage_utsav:edit") && (
+                        (item.status !== "ACTIVE" || item.status === "PENDING" || item.status === "EXPIRED") ? (
+                          <Link href={`/en/apps/utsav/managecoupon/edit/${item._id}`} passHref>
+                            <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' />
+                          </Link>
+                        ) : (
+                          <span className='cursor-not-allowed'>
+                            <Pencil className='text-gray-600 size-5' />
+                          </span>
+                        )
+                      )}
 
-                    {/* {(!item.status === "ACTIVE" || item.status === "PENDING") ? <Link href={`/apps/utsav/managecoupon/edit/${item._id}`} passHref>
-                      <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' />
-                    </Link> : <Link passHref disabled>
-                      <Pencil className='text-gray-600 size-5 cursor-pointer hover:scale-110 transition' />
-                    </Link>} */}
-
-                    {hasPermission("utsav_manage_utsav:delete") && (
-                      (item.status !== "ACTIVE" || item.status === "PENDING" || item.status === "EXPIRED") ? (
-                        <Trash2
-                          className='text-red-500 size-5 cursor-pointer mb-2 hover:scale-110 transition'
-                          onClick={() => deleteid(item._id)}
-                        />
-                      ) : (
-                        <span className='cursor-not-allowed'>
-                          <Trash2 className='text-gray-600 size-5 hover:scale-110 transition' />
-                        </span>
-                      )
-                    )}
-
+                      {hasPermission("utsav_manage_utsav:delete") && (
+                        (item.status !== "ACTIVE" || item.status === "PENDING" || item.status === "EXPIRED") ? (
+                          <Trash2
+                            className='text-red-500 size-5 cursor-pointer mb-2 hover:scale-110 transition'
+                            onClick={() => deleteid(item._id)}
+                          />
+                        ) : (
+                          <span className='cursor-not-allowed'>
+                            <Trash2 className='text-gray-600 size-5 hover:scale-110 transition' />
+                          </span>
+                        )
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={9} className='text-center py-8'>
+                    <div className='text-gray-500'>
+                      {searchTerm ? 'No coupons found matching your search.' : 'No coupons available.'}
+                    </div>
                   </TableCell>
                 </TableRow>
-              ))}
+              )}
             </TableBody>
           </Table>
         </TableContainer>
+
         <div className='flex justify-between items-center m-4'>
           <div className='text-sm text-gray-600'>
-            Showing {(currentPage - 1) * itemsPerPage + 1}–{Math.min(currentPage * itemsPerPage, coupondata.length)} of {coupondata.length} entries
+            {paginatedData.length > 0 ? (
+              <>Showing {(currentPage - 1) * itemsPerPage + 1}–{Math.min(currentPage * itemsPerPage, sortedData.length)} of {sortedData.length} entries</>
+            ) : (
+              <>No entries to show</>
+            )}
+            {searchTerm && (
+              <span className='text-gray-500'> (filtered from {Array.isArray(coupondata) ? coupondata.length : 0} total entries)</span>
+            )}
           </div>
-          <PaginationRounded
-            count={Math.ceil(coupondata.length / itemsPerPage)}
-            page={currentPage}
-            onChange={(event, value) => setCurrentPage(value)}
-          />
+          {totalPages > 1 && (
+            <PaginationRounded
+              count={totalPages}
+              page={currentPage}
+              onChange={(event, value) => setCurrentPage(value)}
+            />
+          )}
         </div>
-
       </div>
     </>
   )

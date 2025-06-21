@@ -66,11 +66,6 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
       setIsSubCategoriesLoading(true)
       const res = await subCategoryService.getByCategoryId(categoryId)
       console.log(res.data, "sub sub sub sub")
-      // Ensure we always get an array, even if response is empty/null/undefined
-      // const subCategoriesData = Array.isArray(res.data)
-      //   ? res.data
-      //   : []
-
       setSubCategories(res.data)
     } catch (error) {
       console.error('Failed to fetch subcategories:', error)
@@ -353,16 +348,8 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
         <Divider />
         <CardActions>
           <Button type='submit' variant='contained' className='mie-2'>
-            Save
+            Next
           </Button>
-          {/* <Button
-            type='reset'
-            variant='tonal'
-            color='secondary'
-            onClick={handleReset}
-          >
-            Reset
-          </Button> */}
         </CardActions>
       </form>
     </Card>

@@ -32,7 +32,7 @@ import RadioGroup from '@mui/material/RadioGroup'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Switch from '@mui/material/Switch'
 import EmailOtpService from '@/services/otp/EmailOtp'
-
+import { useRouter } from 'next/navigation'
 // Third-party Imports
 import { toast } from 'react-toastify'
 
@@ -72,7 +72,7 @@ const CreateUserForm = () => {
     referralCode: '',
     status: 'ACTIVE'
   })
-
+  const router = useRouter()
 
   const mobileVerified = (data) => {
     setFormData(prev => ({ ...prev, phoneVerified: data }))
@@ -81,6 +81,7 @@ const CreateUserForm = () => {
   const emailVerified = (data) => {
     setFormData(prev => ({ ...prev, emailVerified: data }))
   }
+  console.log(formData,'formDataformData')
 
   const [isEmailOtpModalOpen, setEmailOtpModalOpen] = useState(false)
 
@@ -99,9 +100,12 @@ const CreateUserForm = () => {
       name: formData.firstName
     }
 
-    const response = await EmailOtpService.sendOtp(data)
+    const response = await CreateUser.checkEmail(data)
     toast.success(response.message)
-    setEmailOtpModalOpen(true)
+    console.log(response)
+    if (response?.success ==  true) {
+      setEmailOtpModalOpen(true)
+    }
   }
 
   const handleEmailCloseOtpModal = () => {
@@ -109,9 +113,12 @@ const CreateUserForm = () => {
   }
 
   const handleMobileOpenOtpModal = async () => {
-    const result = await SMS.sendOtp(formData.phone)
+    const result = await CreateUser.checkPhone(formData?.phone)
     toast.success(result.message)
-    setMobileOtpModalOpen(true)
+    if (result?.data.type == "success") {
+      setMobileOtpModalOpen(true)
+    }
+
   }
   const handleMobileCloseOtpModal = () => {
     setMobileOtpModalOpen(false)
@@ -140,7 +147,7 @@ const CreateUserForm = () => {
   const [allCitys, setcityes] = useState()
   const [allArea, setAllArea] = useState()
   const [maritalStatus, setMaritalStatus] = useState()
-  const [interest, setInterest] = useState()
+  const [interest, setInterest] = useState([])
   const [occupation, setoccupation] = useState()
   const [getGender, setgetGender] = useState()
   const [imageLoader, setimageLoader] = useState(false)
@@ -179,7 +186,6 @@ const CreateUserForm = () => {
 
   const getmaritalStatus = async () => {
     const result = await MaritalStatus.getMaritalStatus()
-
     setMaritalStatus(result.data)
   }
 
@@ -241,14 +247,7 @@ const CreateUserForm = () => {
     }
 
   }
-  // const Slot = props => {
-  //   return (
-  //     <div className={classnames(styles.slot, { [styles.slotActive]: props.isActive })}>
-  //       {props.char !== null && <div>{props.char}</div>}
-  //       {props.hasFakeCaret && <FakeCaret />}
-  //     </div>
-  //   )
-  // }
+
 
   const handleResetImage = () => {
     setFormData(prev => ({ ...prev, imgSrc: '/images/avatars/1.png', imageFile: null }))
@@ -285,6 +284,7 @@ const CreateUserForm = () => {
       try {
         const result = await CreateUser.createUser(formData)
         toast.success(result.message)
+        router.push(`/apps/coustomers/alluser`)
       } catch (error) {
 
         const errorMessage =
@@ -344,35 +344,30 @@ const CreateUserForm = () => {
 
           </Grid>
           <Grid size={{ xs: 12, md: 3 }} className='h-10  flex gap-10 item-center '>
-            <Button className='bg-[#7367E9] text-white w-60 h-10 mt-4' disabled={formData.emailVerified === true} onClick={() => handleEmailOpenOtpModal()}>
+            <Button className='bg-[#7367E9] text-white w-55 h-10 mt-4' disabled={formData.emailVerified === true} onClick={() => handleEmailOpenOtpModal()}>
               Send OTP
             </Button>
-            <FormControlLabel
-              className="mt-5"
-              control={
-                <Switch checked={formData.emailVerified === true} />
-              }
-              label={
-                <div className="hidden md:block">
-                  {formData.emailVerified ? 'Verified' : 'Unverified'}
-                </div>
-              }
-            />
-
+            <Typography className={`${formData?.emailVerified ? "text-green-600" : "text-red-600"} mt-5`}>
+              {formData?.emailVerified ? '✅ Verified' : '❌ Unverified'}
+            </Typography>
 
           </Grid>
-          <Grid size={{ xs: 12, md: 3 }} className='flex  item-center justify-center gap-4'>
+          <Grid item xs={12} md={3} className='flex items-center justify-center gap-4'>
             <CustomTextField
               fullWidth
-              type='number'
               placeholder='Enter Number'
               label='Mobile Number'
               value={formData.phone}
               onChange={e => {
-                const val = e.target.value;
-                if (/^\d*$/.test(val) && val.length <= 10) {
-                  setFormData({ ...formData, phone: val });
-                  if (val.length > 0 && val.length < 10) {
+                const rawVal = e.target.value;
+                const digitsOnly = rawVal.replace(/\D/g, '');
+
+                // Limit to 10 digits
+                if (digitsOnly.length <= 10) {
+                  setFormData(prev => ({ ...prev, phone: digitsOnly }));
+
+                  // Validation
+                  if (digitsOnly.length > 0 && digitsOnly.length < 10) {
                     setErrors(prev => ({ ...prev, phone: 'Mobile number must be 10 digits' }));
                   } else {
                     setErrors(prev => ({ ...prev, phone: '' }));
@@ -385,21 +380,12 @@ const CreateUserForm = () => {
             />
           </Grid>
 
+
           <Grid size={{ xs: 12, md: 3 }} className='h-10  flex gap-10 item-center '>
-            <Button className='bg-[#7367E9] text-white w-60 h-10 mt-4' disabled={formData.phoneVerified === true} onClick={() => handleMobileOpenOtpModal()}>Send OTP</Button>
-            <FormControlLabel
-              className="mt-5"
-              control={
-                <Switch
-                  checked={formData.phoneVerified === true} // ✅ Correct key
-                />
-              }
-              label={
-                <div className="hidden md:block">
-                  {formData.phoneVerified === true ? 'Verified' : 'Unverified'}
-                </div>
-              }
-            />
+            <Button className='bg-[#7367E9] text-white w-55 h-10 mt-4' disabled={formData.phoneVerified === true} onClick={() => handleMobileOpenOtpModal()}>Send OTP</Button>
+            <Typography className={`${formData?.phoneVerified ? "text-green-600" : "text-red-600"} mt-5`}>
+              {formData?.phoneVerified ? '✅ Verified' : '❌ Unverified'}
+            </Typography>
 
           </Grid>
 
@@ -440,48 +426,78 @@ const CreateUserForm = () => {
             <CustomTextField
               select
               fullWidth
-              label='Interest'
+              label="Interest"
               value={formData.interest}
-              SelectProps={{
-                multiple: true,
-                onChange: e => setFormData({ ...formData, interest: e.target.value })
-              }}
+              onChange={e => setFormData({ ...formData, interest: e.target.value })}
               error={!!errors.interest}
               helperText={errors.interest}
+              SelectProps={{
+                multiple: true,
+                displayEmpty: true,
+                renderValue: (selected) => {
+                  if (!selected || selected.length === 0) {
+                    return <span >Select Interest</span>;
+                  }
+                  return selected
+                    .map((id) => {
+                      const item = interest.find((i) => i._id === id);
+                      return item?.name || '';
+                    })
+                    .join(', ');
+                },
+              }}
             >
-              <MenuItem value='' disabled>Select Interest</MenuItem>
               {
-                Array.isArray(interest) && interest.map((interest) => (<MenuItem key={interest._id} value={interest._id}>{interest.name}</MenuItem>))
+                Array.isArray(interest) && interest.map((int) => (
+                  <MenuItem key={int._id} value={int._id}>
+                    {int.name}
+                  </MenuItem>
+                ))
               }
-
             </CustomTextField>
+
           </Grid>
 
           <Grid size={{ xs: 12, md: 6 }}>
             <CustomTextField
               select
               fullWidth
-              label='Occupation Status'
-              placeholder="Enter  Status"
+              label="Occupation Status"
+              placeholder="Enter Status"
               value={formData.occupation}
-              onChange={e => setFormData({ ...formData, occupation: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, occupation: e.target.value })
+              }
               error={!!errors?.occupation}
               helperText={errors?.occupation}
+              SelectProps={{
+                displayEmpty: true,
+                renderValue: (selected) => {
+                  if (!selected) {
+                    return <span >Select Occupation</span>;
+                  }
+                  const selectedItem = occupation.find((item) => item._id === selected);
+                  return selectedItem ? selectedItem.name : '';
+                },
+              }}
             >
-              <MenuItem value='' disabled>Select Occupation</MenuItem>
-              {
-                Array.isArray(occupation) && occupation.map((occupation) => (
-                  <MenuItem key={occupation._id} value={occupation._id}>{occupation.name}</MenuItem>
-                ))
-              }
-
+              <MenuItem value="" disabled>
+                Select Occupation
+              </MenuItem>
+              {Array.isArray(occupation) &&
+                occupation.map((item) => (
+                  <MenuItem key={item._id} value={item._id}>
+                    {item.name}
+                  </MenuItem>
+                ))}
             </CustomTextField>
+
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
             <CustomTextField
               type='date'
               fullWidth
-              label='Date'
+              label='Date Of Birth'
               value={formData.dathOfBirth}
               onChange={e => setFormData({ ...formData, dathOfBirth: e.target.value })}
               InputLabelProps={{ shrink: true }}
@@ -502,6 +518,17 @@ const CreateUserForm = () => {
               }}
               error={!!errors.country}
               helperText={errors.country}
+              SelectProps={{
+                displayEmpty: true,
+                renderValue: (selected) => {
+                  if (!selected) {
+                    return <span >Select Country</span>;
+                  }
+                  const selectedItem = country.find((item) => item._id === selected);
+                  return selectedItem ? selectedItem.name : '';
+                },
+              }}
+
             >
               <MenuItem value='' disabled>Select Country</MenuItem>
               {Array.isArray(country) &&
@@ -524,6 +551,16 @@ const CreateUserForm = () => {
               }}
               error={!!errors.state}
               helperText={errors.state}
+              SelectProps={{
+                displayEmpty: true,
+                renderValue: (selected) => {
+                  if (!selected) {
+                    return <span >Select State</span>;
+                  }
+                  const selectedItem = state.find((item) => item._id === selected);
+                  return selectedItem ? selectedItem.name : '';
+                },
+              }}
             >
               <MenuItem value='' disabled>Select State</MenuItem>
               {Array.isArray(state) && state.map((item) => (
@@ -545,6 +582,17 @@ const CreateUserForm = () => {
               }}
               error={!!errors.city}
               helperText={errors.city}
+              SelectProps={{
+                displayEmpty: true,
+                renderValue: (selected) => {
+                  if (!selected) {
+                    return <span >Select City</span>;
+                  }
+                  const selectedItem = allCitys.find((item) => item._id === selected);
+                  return selectedItem ? selectedItem.name : '';
+                },
+              }}
+
             >
               <MenuItem value='' disabled>Select City</MenuItem>
               {Array.isArray(allCitys) &&
@@ -563,6 +611,16 @@ const CreateUserForm = () => {
               onChange={e => setFormData({ ...formData, area: e.target.value })}
               error={!!errors.area}
               helperText={errors.area}
+              SelectProps={{
+                displayEmpty: true,
+                renderValue: (selected) => {
+                  if (!selected) {
+                    return <span >Select Area</span>;
+                  }
+                  const selectedItem = allArea.find((item) => item._id === selected);
+                  return selectedItem ? selectedItem.name : '';
+                },
+              }}
             >
               <MenuItem value='' disabled>Select Area</MenuItem>
               {
@@ -588,8 +646,8 @@ const CreateUserForm = () => {
                   className="rounded object-cover"
                   src={formData.imgSrc}
                   alt="Profile"
-                  onLoad={() => setImageLoader(false)}
-                  onError={() => setImageLoader(false)}
+                  onLoad={() => setimageLoader(false)}
+                  onError={() => setimageLoader(false)}
                 />
               </div>
 

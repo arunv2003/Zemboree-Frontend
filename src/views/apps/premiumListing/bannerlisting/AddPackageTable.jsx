@@ -135,6 +135,15 @@ const PackageTable = () => {
                     </Typography>
                 )
             }),
+            columnHelper.accessor('valideDate', {
+                header: 'Validity Date',
+                cell: ({ row }) => (
+                    <Typography className='font-medium' color='text.primary'>
+                        {row.original?.valideDate} Days
+
+                    </Typography>
+                )
+            }),
             columnHelper.accessor('status', {
                 header: 'Status',
                 cell: ({ row }) => {

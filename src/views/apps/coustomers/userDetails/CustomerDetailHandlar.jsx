@@ -23,7 +23,7 @@ const CustomerDetailHeader = ({ customerId, singleuser }) => {
       <div className='flex flex-col items-start gap-1'>
         <Typography variant='h4'>{`User Detail`} </Typography>
         <Typography> 
-          {`User Id : ${singleuser?._id}`}
+          {`User Id : ${singleuser?.userId}`}
         </Typography>
       </div>
       {/* <OpenDialogOnElementClick

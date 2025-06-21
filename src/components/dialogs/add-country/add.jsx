@@ -13,20 +13,25 @@ import MenuItem from '@mui/material/MenuItem'
 import InputAdornment from '@mui/material/InputAdornment'
 import IconButton from '@mui/material/IconButton'
 import { toast } from 'react-toastify'
+import Script from 'next/script'
 
 // IMPORT APIS
 import countryService from '@/services/location/country.services'
 import Image from '@/services/imageService'
+import GoogleMapLocation from "./googleLocation"
 
 // Component Imports
 import DialogCloseButton from '../DialogCloseButton'
 import CustomTextField from '@core/components/mui/TextField'
+import { TextField, Box } from '@mui/material'
 
 const initialData = {
   countryCode: '',
   name: '',
   status: 'INACTIVE',
-  image: ''
+  image: '',
+  latitude: '',
+  longitude: ''
 }
 
 const statusOptions = ['ACTIVE', 'INACTIVE']
@@ -38,12 +43,18 @@ const AddCountryInfo = ({ open, setOpen, data, onSuccess }) => {
   const fileInputRef = useRef(null)
   const [imageLoader, setimageLoader] = useState(false)
 
-
   useEffect(() => {
     if (data) {
-      setUserData({ countryCode: data.countryCode || '', name: data.name || '', image: data.image || '', status: data.status || 'INACTIVE' })
+      setUserData({
+        countryCode: data.countryCode || '',
+        name: data.name || '',
+        image: data.image || '',
+        status: data.status || 'INACTIVE',
+        latitude: data.latitude || '',
+        longitude: data.longitude || ''
+      })
     } else {
-      setUserData({ countryCode: '', name: '', image: '', status: 'INACTIVE' })
+      setUserData(initialData)
     }
   }, [data])
 
@@ -54,21 +65,9 @@ const AddCountryInfo = ({ open, setOpen, data, onSuccess }) => {
     setFile(null)
   }
 
-  // const handleFileUpload = e => {
-  //   const selectedFile = e.target.files?.[0]
-  //   if (selectedFile) {
-  //     setFile(selectedFile)
-  //     setFileName(selectedFile.name)
-  //   } else {
-  //     setFile(null)
-  //     setFileName('')
-  //   }
-  // }
-
   const handleFileUpload = async (e) => {
     try {
       setimageLoader(true)
-
       const selectedFile = e.target.files?.[0]
       if (!selectedFile) {
         setFile(null)
@@ -101,13 +100,11 @@ const AddCountryInfo = ({ open, setOpen, data, onSuccess }) => {
     }
   }
 
-
   const handleRemoveFile = () => {
     setFile(null)
     setFileName('')
     if (fileInputRef.current) fileInputRef.current.value = null
   }
-
 
   const handleSubmit = async e => {
     e.preventDefault()
@@ -121,7 +118,9 @@ const AddCountryInfo = ({ open, setOpen, data, onSuccess }) => {
       name: userData.name,
       countryCode: userData.countryCode,
       status: userData.status,
-      image: userData.image || ''
+      image: userData.image || '',
+      latitude: userData.latitude || '',
+      longitude: userData.longitude || ''
     }
 
     try {
@@ -136,8 +135,6 @@ const AddCountryInfo = ({ open, setOpen, data, onSuccess }) => {
         toast.success(`Country ${data ? 'updated' : 'created'} successfully.`)
         onSuccess?.()
         handleClose()
-      } else {
-        throw new Error('Unexpected response')
       }
     } catch (err) {
       console.error(err)
@@ -145,101 +142,174 @@ const AddCountryInfo = ({ open, setOpen, data, onSuccess }) => {
     }
   }
 
-
   return (
-    <Dialog
-      fullWidth
-      open={open}
-      onClose={handleClose}
-      maxWidth='md'
-      scroll='body'
-      sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
-    >
-      <DialogCloseButton onClick={handleClose} disableRipple>
-        <i className='tabler-x' />
-      </DialogCloseButton>
-      <DialogTitle variant='h4' className='text-center'>
-        Add Country Information
-      </DialogTitle>
-      <form onSubmit={handleSubmit}>
-        <DialogContent>
-          <Grid container spacing={4}>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <CustomTextField
-                fullWidth
-                label='Country Code*'
-                placeholder='Enter Country Code'
-                value={userData.countryCode}
-                onChange={e => setUserData({ ...userData, countryCode: e.target.value })}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <CustomTextField
-                fullWidth
-                label='Country Name *'
-                placeholder='Enter Country Name'
-                value={userData.name}
-                onChange={e => setUserData({ ...userData, name: e.target.value })}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <CustomTextField
-                select
-                fullWidth
-                label='Status*'
-                value={userData.status}
-                onChange={e => setUserData({ ...userData, status: e.target.value })}
-              >
-                <MenuItem value='' disabled>
-                  Select Status
-                </MenuItem>
-                {statusOptions.map(status => (
-                  <MenuItem key={status} value={status}>
-                    {status}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <div className='flex items-end gap-4'>
+    <>
+      <Script
+        src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&libraries=places`}
+        strategy='afterInteractive'
+        onLoad={() => setIsMapLoaded(true)}
+      />
+      <Dialog
+        fullWidth
+        open={open}
+        onClose={handleClose}
+        maxWidth='md'
+        scroll='body'
+        sx={{
+          '& .MuiDialog-paper': {
+            overflow: 'visible',
+            '& .pac-container': {
+              zIndex: 1300
+            }
+          }
+        }}
+      >
+        <DialogCloseButton onClick={handleClose} disableRipple>
+          <i className='tabler-x' />
+        </DialogCloseButton>
+        <DialogTitle variant='h4' className='text-center'>
+          Add Country Information
+        </DialogTitle>
+        <form onSubmit={handleSubmit}>
+          <DialogContent className='overflow-visible pbs-0 sm:pli-16'>
+            <Grid container spacing={5}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <CustomTextField
-                  label='Country Image*'
-                  type='text'
-                  placeholder='No file chosen'
-                  value={fileName}
-                  className='flex-auto'
-                  InputProps={{
-                    readOnly: true,
-                    endAdornment: fileName && (
-                      <InputAdornment position='end'>
-                        <IconButton size='small' edge='end' onClick={handleRemoveFile}>
-                          <i className='tabler-x' />
-                        </IconButton>
-                      </InputAdornment>
-                    )
+                  fullWidth
+                  label='Country Code*'
+                  placeholder='Enter Country Code'
+                  value={userData.countryCode}
+                  onChange={e => setUserData({ ...userData, countryCode: e.target.value })}
+                />
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <CustomTextField
+                  fullWidth
+                  label='Country Name *'
+                  placeholder='Enter Country Name'
+                  value={userData.name}
+                  disabled
+                  onChange={e => setUserData({ ...userData, name: e.target.value })}
+                />
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <CustomTextField
+                  select
+                  fullWidth
+                  label='Status*'
+                  value={userData.status}
+                  onChange={e => setUserData({ ...userData, status: e.target.value })}
+                >
+                  <MenuItem value='' disabled>
+                    Select Status
+                  </MenuItem>
+                  {statusOptions.map(status => (
+                    <MenuItem key={status} value={status}>
+                      {status}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <div className='flex items-end gap-4'>
+                  <CustomTextField
+                    label='Country Image*'
+                    type='text'
+                    placeholder='No file chosen'
+                    value={fileName}
+                    className='flex-auto'
+                    InputProps={{
+                      readOnly: true,
+                      endAdornment: fileName && (
+                        <InputAdornment position='end'>
+                          <IconButton size='small' edge='end' onClick={handleRemoveFile}>
+                            <i className='tabler-x' />
+                          </IconButton>
+                        </InputAdornment>
+                      )
+                    }}
+                  />
+
+                  <Button component='label' variant='tonal'>
+                    Choose
+                    <input hidden type='file' onChange={handleFileUpload} ref={fileInputRef} />
+                  </Button>
+                </div>
+              </Grid>
+            </Grid>
+          </DialogContent>
+          <DialogContent className='overflow-visible sm:pli-16'>
+            <GoogleMapLocation userData={userData} setUserData={setUserData} />
+          </DialogContent>
+
+          {/* <DialogContent>
+            <Grid container spacing={4}>
+              <Grid size={{ xs: 12 }}>
+                <TextField
+                  inputRef={inputRef}
+                  label='Search Location'
+                  placeholder='Enter a place name or address'
+                  fullWidth
+                  sx={{
+                    '& .pac-container': {
+                      zIndex: 1300
+                    }
                   }}
                 />
-
-                <Button component='label' variant='tonal'>
-                  Choose
-                  <input hidden type='file' onChange={handleFileUpload} ref={fileInputRef} />
+              </Grid>
+              <Grid size={{ xs: 12 }}>
+                <div
+                  ref={mapRef}
+                  style={{
+                    height: open ? '150px' : '0',
+                    width: '100%',
+                    borderRadius: 8,
+                    border: '1px solid #ccc',
+                    visibility: open ? 'visible' : 'hidden'
+                  }}
+                />
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextField
+                  label='Latitude'
+                  value={userData.latitude || ''}
+                  disabled
+                  fullWidth
+                />
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextField
+                  label='Longitude'
+                  value={userData.longitude || ''}
+                  disabled
+                  fullWidth
+                />
+              </Grid>
+              <Grid size={{ xs: 12 }}>
+                <Button
+                  variant='outlined'
+                  onClick={handleUseCurrentLocation}
+                  disabled={!isMapLoaded}
+                >
+                  Use Current Location
                 </Button>
-              </div>
+              </Grid>
             </Grid>
-          </Grid>
-        </DialogContent>
-        <DialogActions className='justify-center'>
-          {!imageLoader && (
-            <Button variant='contained' type='submit'>
-              Submit
+          </DialogContent> */}
+
+          <DialogActions className='justify-center'>
+            {!imageLoader && (
+              <Button variant='contained' type='submit'>
+                Submit
+              </Button>
+            )}
+            <Button variant='tonal' color='secondary' onClick={handleClose}>
+              Cancel
             </Button>
-          )}
-          <Button variant='tonal' color='secondary' onClick={handleClose}>
-            Cancel
-          </Button>
-        </DialogActions>
-      </form>
-    </Dialog>
+          </DialogActions>
+        </form>
+      </Dialog>
+    </>
   )
 }
 

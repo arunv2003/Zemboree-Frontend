@@ -46,6 +46,7 @@ import CustomAvatar from '@core/components/mui/Avatar'
 import CustomTextField from '@core/components/mui/TextField'
 import OptionMenu from '@core/components/option-menu'
 import TablePaginationComponent from '@components/TablePaginationComponent'
+import { useAuth } from '@/contexts/AuthContext'
 
 // Util Imports
 import { getLocalizedUrl } from '@/utils/i18n'
@@ -128,6 +129,7 @@ const CitiesListTable = () => {
   const [data, setData] = useState([])
   const [filteredData, setFilteredData] = useState(data)
   const [globalFilter, setGlobalFilter] = useState('')
+  const { hasPermission } = useAuth()
 
   // Hooks
   const { lang: locale } = useParams()
@@ -187,18 +189,14 @@ const CitiesListTable = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            {/* <Button color='success' href={getLocalizedUrl('/apps/listing/masters/location/areas', locale)}>
-              Add Area
-            </Button> */}
-            {/* <IconButton onClick={() => handleView(row)}>
-              <i className='tabler-eye' />
-            </IconButton> */}
-            <IconButton onClick={() => handleEditCity(row.original._id)}>
-              <i className='tabler-edit' />
-            </IconButton>
-            <IconButton onClick={() => handleDelete(row.original._id)}>
-              <i className='tabler-trash text-textSecondary' />
-            </IconButton>
+            {hasPermission("listing_master:edit") &&
+              <IconButton onClick={() => handleEditCity(row.original._id)}>
+                <i className='tabler-edit' />
+              </IconButton>}
+            {hasPermission("listing_master:delete") &&
+              <IconButton onClick={() => handleDelete(row.original._id)}>
+                <i className='tabler-trash text-textSecondary' />
+              </IconButton>}
           </div>
         ),
         enableSorting: false
@@ -274,12 +272,13 @@ const CitiesListTable = () => {
             >
               Export
             </Button>
-            <OpenDialogOnElementClick
-              element={Button}
-              elementProps={buttonProps}
-              dialog={AddCities}
-              dialogProps={{ onSuccess: handleGet }}
-            />
+            {hasPermission("listing_master:add") &&
+              <OpenDialogOnElementClick
+                element={Button}
+                elementProps={buttonProps}
+                dialog={AddCities}
+                dialogProps={{ onSuccess: handleGet }}
+              />}
           </div>
         </div>
         <div className='overflow-x-auto'>

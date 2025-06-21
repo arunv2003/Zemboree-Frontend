@@ -123,6 +123,16 @@ export default function ImportKeyword() {
               setFormData({ ...formData, category: selectedCategory })
               getSubCategories(selectedCategory)
             }}
+            SelectProps={{
+                  displayEmpty: true,
+                  renderValue: (selected) => {
+                    if (!selected) {
+                      return <span >Select Category</span>;
+                    }
+                    const selectedItem = category.find((item) => item._id === selected);
+                    return selectedItem ? selectedItem.name : '';
+                  },
+                }}
           >
             <MenuItem value="" disabled>
               Select Category
@@ -144,6 +154,16 @@ export default function ImportKeyword() {
             onChange={(e) =>
               setFormData({ ...formData, subcategory: e.target.value })
             }
+            SelectProps={{
+                  displayEmpty: true,
+                  renderValue: (selected) => {
+                    if (!selected) {
+                      return <span >Select Sub Category</span>;
+                    }
+                    const selectedItem = subcategory.find((item) => item._id === selected);
+                    return selectedItem ? selectedItem.name : '';
+                  },
+                }}
           >
             <MenuItem value="" disabled>
               Select Subcategory

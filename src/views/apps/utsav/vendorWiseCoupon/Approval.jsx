@@ -5,6 +5,7 @@ function Approval() {
     return (
         <>
             <ApprovalTable />
+            
         </>
     )
 }

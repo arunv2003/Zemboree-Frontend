@@ -35,6 +35,7 @@ import {
 import stateService from '@/services/location/state.services'
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
+import { useAuth } from '@/contexts/AuthContext'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -93,6 +94,7 @@ const StateListTable = ({ productData }) => {
   const [data, setData] = useState(productData || [])
   const [filteredData, setFilteredData] = useState(data)
   const [globalFilter, setGlobalFilter] = useState('')
+  const { hasPermission } = useAuth()
 
   // Hooks
   const { lang: locale } = useParams()
@@ -158,15 +160,14 @@ const StateListTable = ({ productData }) => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            {/* <IconButton onClick={() => handleView(row)}>
-              <i className='tabler-eye' />
-            </IconButton> */}
-            <IconButton onClick={() => handleEditState(row.original._id)}>
-              <i className='tabler-edit' />
-            </IconButton>
-            <IconButton onClick={() => handleDelete(row.original._id)}>
-              <i className='tabler-trash text-textSecondary' />
-            </IconButton>
+            {hasPermission("listing_master:edit") &&
+              <IconButton onClick={() => handleEditState(row.original._id)}>
+                <i className='tabler-edit' />
+              </IconButton>}
+            {hasPermission("listing_master:delete") &&
+              <IconButton onClick={() => handleDelete(row.original._id)}>
+                <i className='tabler-trash text-textSecondary' />
+              </IconButton>}
           </div>
         ),
         enableSorting: false
@@ -242,12 +243,13 @@ const StateListTable = ({ productData }) => {
             >
               Export
             </Button>
-            <OpenDialogOnElementClick
-              element={Button}
-              elementProps={buttonProps}
-              dialog={AddStates}
-              dialogProps={{ onSuccess: handleGet }}
-            />
+            {hasPermission("listing_master:add") &&
+              <OpenDialogOnElementClick
+                element={Button}
+                elementProps={buttonProps}
+                dialog={AddStates}
+                dialogProps={{ onSuccess: handleGet }}
+              />}
           </div>
         </div>
         <div className='overflow-x-auto'>

@@ -220,7 +220,7 @@ const AddcouponModal = () => {
       if (response.success) {
         toast.success('Coupon Added Successfully')
         // Use window.location or Next.js router for navigation
-        window.location.href = '/apps/utsav/managecoupon'
+        window.location.href = '/en/apps/utsav/managecoupon'
       } else {
         toast.error(response.message || 'Failed to add coupon')
       }
@@ -309,7 +309,7 @@ const AddcouponModal = () => {
                     <CustomTextField
                       {...params}
                       className='w-96'
-                      label="Search Business"
+                      label="Search By Name, Mobile Number or ID"
                       variant="outlined"
                       placeholder="Type at least 3 characters"
                       error={!!formErrors.BusinessId}
@@ -377,7 +377,7 @@ const AddcouponModal = () => {
                 <CustomTextField
                   className='w-96'
                   name='title'
-                  label='Utsav Name'
+                  label='Utsav Voucher Name'
                   onChange={onAddcoupon}
                   multiline
                   rows={1}
@@ -453,6 +453,7 @@ const AddcouponModal = () => {
                 id='basic-input'
                 name='expiryDate'
                 minDate={new Date(new Date().setHours(0, 0, 0, 0))}
+                dateFormat="dd-MM-yyyy"
                 onChange={date => {
                   setDate(date)
                   setaddcoupondata(prev => ({
@@ -499,7 +500,7 @@ const AddcouponModal = () => {
                 value={addcoupondata.totaluserAvail || ''}
                 type='number'
                 className='w-96'
-                label='Total Issued Utsav'
+                label='Total Issue Utsav Voucher'
                 onChange={onAddcoupon}
                 inputProps={{ min: 0, inputMode: 'numeric', pattern: '[0-9]*' }}
                 error={!!formErrors.totaluserAvail}
@@ -521,7 +522,7 @@ const AddcouponModal = () => {
                 value={addcoupondata.user_assigned || ''}
                 type='number'
                 className='w-96'
-                label='How Many Utsav Per User Assigned'
+                label='How Many Utsav Voucher Per User Assigned'
                 onChange={onAddcoupon}
                 inputProps={{ min: 0, inputMode: 'numeric', pattern: '[0-9]*' }}
                 error={!!formErrors.user_assigned}
@@ -595,7 +596,7 @@ const AddcouponModal = () => {
               fullWidth
               name='terms'
               value={addcoupondata.terms || ''}
-              label='Terms and conditions of this Utsav Coupon'
+              label='Terms and conditions of this Utsav Voucher'
               onChange={onAddcoupon}
               multiline
               rows={5}

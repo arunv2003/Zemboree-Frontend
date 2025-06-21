@@ -1,69 +1,110 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Card, CardContent, Typography, Button, Table, TableBody, TableCell, TableRow, TableHead, Divider, FormControlLabel, Checkbox } from '@mui/material';
 import { Grid } from '@mui/system';
+import { CheckIcon } from 'lucide-react';
+const BannerListingInvoice = ({ formData, getPrice }) => {
+    const packageName = formData?.basicDetails.bannerPackage
+    const price = Number(formData?.basicDetails?.perDayPrice) || 0;
+    const days = Number(formData?.basicDetails?.validity) || 0;
+    const totalPrice = price * days;
+    const totalPriceWithGST = totalPrice * 1.18;
+    // Round to 2 decimal places (optional, for currency)
+    const roundedTotal = Math.round(totalPriceWithGST * 100) / 100;
+    const displayRoundedTotal = roundedTotal.toFixed(2);
+    const originalPrice = totalPrice;
+    const gstPercentage = 18;
+    const gstAmount = ((originalPrice * gstPercentage) / 100).toFixed(2)
 
-const BannerListingInvoice = () => {
-    const packages = [
-        { name: 'Feature Package', perDay: 5.00, days: 365, price: 1825 },
-        { name: 'Ultimate Package', perDay: 10.00, days: 365, price: 3650 }
-    ];
 
-    const subtotal = 3650;
-    const tax = 492.75;
-    const total = 6460;
+
+    let roundUpAmmount = roundedTotal
+
+    const [isChecked, setIsChecked] = useState(false);
+    const formatted = Number(gstAmount).toFixed(2); // Guarantees "111.60", "5.00", etc.
+    const decimalPart = formatted.split('.')[1];
+    // const decimalPart = gstAmount.toString().split('.')[1] || '00';
+
+    if (decimalPart >= 6) {
+        roundUpAmmount = Math.ceil(roundUpAmmount).toFixed(2) || '00'
+    } else {
+
+        roundUpAmmount = Math.floor(roundUpAmmount).toFixed(2) || '00'
+    }
+
+
+    const [priceData, setPriceData] = useState({
+        TAX18: gstAmount || '',
+        Subtotal: displayRoundedTotal || '',
+        RoundOFF: decimalPart,
+        EstimateTotal: roundUpAmmount || ''
+    })
+
+    useEffect(() => {
+        getPrice(priceData)
+    }, [])
+
+    // console.log(roundedTotal)
+    // console.log(originalPrice)
+    // console.log(gstAmount)
+    // console.log(decimalPart)
+    // console.log(roundUpAmmount)
+
+
+    const handleToggle = () => {
+        setIsChecked(!isChecked);
+        // Add invoice generation logic when toggled ON
+        if (!isChecked) {
+            console.log('Invoice generation initiated');
+            // Your API call or logic here
+        }
+    };
+
 
     return (
         <div className="p-4 max-w-4xl mx-auto">
             <Card elevation={3} className="mb-6 shadow-none">
                 <CardContent>
-                    <Typography variant="h5" component="h1" className="font-bold mb-4">
-                        Banner Listing ID: BAN-12578
-                    </Typography>
-
-                    <Divider className="my-4" />
-
                     <Table className="mb-6">
                         <TableHead>
                             <TableRow>
                                 <TableCell className="font-bold">Package Name</TableCell>
-                                <TableCell className="font-bold">Description</TableCell>
                                 <TableCell className="font-bold" align="right">Per Day Value</TableCell>
                                 <TableCell className="font-bold" align="right">Total Days</TableCell>
                                 <TableCell className="font-bold" align="right">Price</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                            {packages.map((pkg, index) => (
-                                <TableRow key={index}>
-                                    <TableCell>{pkg.name}</TableCell>
-                                    <TableCell></TableCell>
-                                    <TableCell align="right">${pkg.perDay.toFixed(2)}</TableCell>
-                                    <TableCell align="right">{pkg.days}</TableCell>
-                                    <TableCell align="right">${pkg.price.toFixed(2)}</TableCell>
-                                </TableRow>
-                            ))}
+
+                            <TableRow >
+                                <TableCell>{packageName}</TableCell>
+                                <TableCell align="right">₹ {price}</TableCell>
+                                <TableCell align="right">{days} days</TableCell>
+                                <TableCell align="right">₹ {totalPrice}</TableCell>
+                            </TableRow>
+
                         </TableBody>
                     </Table>
 
-                    <Grid container spacing={2} className="mb-4">
-                        <Grid size={{ xs: 12, md: 6 }}></Grid>
+                    <Grid container spacing={2} className="mb-4 flex justify-end">
+                        {/* <Grid size={{ xs: 12, md: 6 }}></Grid> */}
                         <Grid size={{ xs: 12, md: 6 }}>
-                            <div className="flex justify-between mb-2">
-                                <Typography>Subtotal</Typography>
-                                <Typography>${subtotal.toFixed(2)}</Typography>
-                            </div>
+
                             <div className="flex justify-between mb-2">
                                 <Typography>TAX 18%</Typography>
-                                <Typography>${tax.toFixed(2)}</Typography>
+                                <Typography>₹ {gstAmount}</Typography>
+                            </div>
+                            <div className="flex justify-between mb-2">
+                                <Typography>Subtotal</Typography>
+                                <Typography>₹ {displayRoundedTotal}</Typography>
                             </div>
                             <Divider className="my-2" />
                             <div className="flex justify-between mb-2 font-bold">
-                                <Typography>Estimate Total (mr)</Typography>
-                                <Typography>${total.toFixed(2)}</Typography>
+                                <Typography>Round OFF</Typography>
+                                <Typography>₹ 0.{decimalPart}</Typography>
                             </div>
                             <div className="flex justify-between mb-4">
-                                <Typography>Round OFF</Typography>
-                                <Typography>${total.toFixed(2)}</Typography>
+                                <Typography>Estimate Total (mr)</Typography>
+                                <Typography>₹ {roundUpAmmount}</Typography>
                             </div>
                         </Grid>
                     </Grid>
@@ -72,27 +113,19 @@ const BannerListingInvoice = () => {
 
                     <Grid container spacing={2} justifyContent="flex-end">
                         <Grid item>
-                            <FormControlLabel
-                                control={
-                                    <Checkbox
-                                        defaultChecked
-                                        color="primary"
-                                        sx={{ '& .MuiSvgIcon-root': { fontSize: 20 } }}
-                                    />
-                                }
-                                label={
-                                    <Button color="primary">
-                                        Generate Invoice
-                                    </Button>
-                                }
-                                labelPlacement="start"
+                            <Button
+                                variant={isChecked ? 'contained' : 'outlined'}
+                                color="primary"
+                                startIcon={isChecked ? <CheckIcon /> : null}
+                                onClick={handleToggle}
                                 sx={{
-                                    margin: 0,
-                                    '& .MuiFormControlLabel-label': {
-                                        margin: 0
-                                    }
+                                    textTransform: 'none',
+                                    transition: 'all 0.3s ease',
+                                    fontWeight: isChecked ? 'bold' : 'normal'
                                 }}
-                            />
+                            >
+                                {isChecked ? 'Invoice Ready' : 'Generate Invoice'}
+                            </Button>
                         </Grid>
                     </Grid>
                 </CardContent>

@@ -1,28 +1,32 @@
 'use client'
 import React, { useState } from 'react'
-import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material'
+import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Avatar, Chip } from '@mui/material'
 import tableStyles from '@core/styles/table.module.css'
 import PaginationRounded from '../../announce/list/pagination'
-import { Pencil } from 'lucide-react'
+import { Eye, Pencil, Trash2 } from 'lucide-react'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { toast } from 'react-toastify'
 import Image from '@/services/imageService'
 import { useAuth } from '@/contexts/AuthContext'
+import Link from '@/components/Link'
+import EventService from '@/services/event/event_mgmt/event'
+import AttendeesModal from './AttendeesModal'
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
-function EventTable({ handleClickOpen }) {
+
+
+const statusColor = {
+    ACTIVE: 'success',
+    INACTIVE: 'error',
+    PENDING: 'warning',
+    REJECTED: 'error',
+    APPROVED: 'success'
+}
+
+function EventTable({ quizType, setQuizType, getEventData }) {
     const { hasPermission } = useAuth();
-    const [quizType, setQuizType] = useState([{
-        id: 1,
-        categoryName: "Sample Category",
-        image: "sample.jpg",
-        isPremium: false,
-        coins: 10,
-        totalQuestion: 5,
-        createdAt: new Date().toISOString()
-    }])
 
     const [EditData, setEditData] = useState({
         id: '',
@@ -30,8 +34,18 @@ function EventTable({ handleClickOpen }) {
         categoryName: '',
         slug: '',
         status: 'ACTIVE',
-        createdAt: new Date().toISOString()
+
     });
+
+
+    // States
+    const [Eventid, seteventid] = useState("");
+    const [open, setOpen] = useState(false)
+    const handleClickOpen = (id) => {
+        setOpen(true)
+        seteventid(id);
+    }
+    const handleClose = () => setOpen(false)
 
     const [currentPage, setCurrentPage] = useState(1)
     const [rowsPerPage, setRowsPerPage] = useState(10)
@@ -47,7 +61,7 @@ function EventTable({ handleClickOpen }) {
             status: row.status || 'ACTIVE',
             createdAt: row.createdAt || new Date().toISOString()
         })
-        setEditOpen(true)
+        // setEditOpen(true)
     }
 
     const handleEditClose = () => {
@@ -59,7 +73,7 @@ function EventTable({ handleClickOpen }) {
             categoryName: '',
             slug: '',
             status: 'ACTIVE',
-            createdAt: new Date().toISOString()
+
         })
     }
 
@@ -178,8 +192,22 @@ function EventTable({ handleClickOpen }) {
         }
     }
 
+    const handleDelete = async (id) => {
+        const response = await EventService.deleteData(id)
+        if (response.success === true) {
+            toast.success(response?.message);
+            getEventData()
+        } else {
+            toast.error(response?.response?.data?.message)
+        }
+    }
+
     return (
         <div>
+
+            <AttendeesModal open={open} handleClickOpen={handleClickOpen} Eventid={Eventid} handleClose={handleClose} />
+
+
             <Dialog
                 onClose={handleEditClose}
                 aria-labelledby='customized-dialog-title'
@@ -296,7 +324,7 @@ function EventTable({ handleClickOpen }) {
                             {EditData.id ? 'Save changes' : 'Add Category'}
                         </Button>
                     )}
-                    <Button onClick={handleEditClose} variant='tonal' color='secondary'>
+                    <Button onClick={(() => handleClickOpen(row?._id))} variant='tonal' color='secondary'>
                         Close
                     </Button>
                 </DialogActions>
@@ -305,7 +333,7 @@ function EventTable({ handleClickOpen }) {
             {/* table */}
             <TableContainer className='shadow p-6'>
                 <div className='flex justify-between items-center mb-4'>
-                    <h3 className='mb-4'>Quiz Zone</h3>
+                    <h3 className='mb-4'>Manage Events</h3>
                     <div className='flex items-center gap-2 mx-4'>
                         <Typography variant='body2'>Rows per page:</Typography>
                         <FormControl size='small' variant='standard'>
@@ -322,17 +350,9 @@ function EventTable({ handleClickOpen }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Button variant='contained' onClick={() => {
-                            setEditData({
-                                id: '',
-                                sort_id: '',
-                                categoryName: '',
-                                slug: '',
-                                status: 'ACTIVE',
-                                createdAt: new Date().toISOString()
-                            })
-                            setEditOpen(true)
-                        }}>Add Category</Button>
+                        <Link href='/en/apps/event/manageEvents/add' className='cursor-pointer'>
+                            <Button variant='contained'>Add Event</Button>
+                        </Link>
                     </div>
                 </div>
                 <Table className={tableStyles.table}>
@@ -350,9 +370,9 @@ function EventTable({ handleClickOpen }) {
 
                             <TableCell className='p-2'>
                                 <TableSortLabel
-                                    active={orderBy === 'title'}
-                                    direction={orderBy === 'title' ? order : 'desc'}
-                                    onClick={() => handleRequestSort('title')}
+                                    active={orderBy === 'event_title'}
+                                    direction={orderBy === 'event_title' ? order : 'desc'}
+                                    onClick={() => handleRequestSort('event_title')}
                                 >
                                     Title
                                 </TableSortLabel>
@@ -388,13 +408,25 @@ function EventTable({ handleClickOpen }) {
                                 </TableSortLabel>
                             </TableCell>
 
+
+
                             <TableCell className='p-2'>
                                 <TableSortLabel
-                                    active={orderBy === 'totalQuestion'}
-                                    direction={orderBy === 'totalQuestion' ? order : 'desc'}
-                                    onClick={() => handleRequestSort('totalQuestion')}
+                                    active={orderBy === 'status'}
+                                    direction={orderBy === 'status' ? order : 'desc'}
+                                    onClick={() => handleRequestSort('status')}
                                 >
-                                    Total Question
+                                    Approval Status
+                                </TableSortLabel>
+                            </TableCell>
+
+                            <TableCell className='p-2'>
+                                <TableSortLabel
+                                    active={orderBy === 'is_feature'}
+                                    direction={orderBy === 'is_feature' ? order : 'desc'}
+                                    onClick={() => handleRequestSort('is_feature')}
+                                >
+                                    Is Featured
                                 </TableSortLabel>
                             </TableCell>
 
@@ -403,20 +435,65 @@ function EventTable({ handleClickOpen }) {
                     </TableHead>
                     <TableBody>
                         {paginatedData.map((row) => (
-                            <TableRow key={row.id} className='border-b'>
+                            <TableRow key={row._id} className='border-b'>
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                    <div className='font-medium'>{row.id}</div>
+                                    <div className='font-medium'>
+                                        <Avatar src={row?.thumbnail} />
+                                    </div>
                                 </TableCell>
-                                <TableCell className='p-2'>{row.categoryName}</TableCell>
-                                <TableCell className='p-2'>{row.image}</TableCell>
-                                <TableCell className='p-2'>{row.isPremium ? 'Yes' : 'No'}</TableCell>
-                                <TableCell className='p-2'>{row.coins}</TableCell>
-                                <TableCell className='p-2'>{row.totalQuestion}</TableCell>
+                                <TableCell className='p-2'>{row?.event_title}</TableCell>
+                                <TableCell className='p-2'>{row?.event_category?.categoryname}</TableCell>
+                                <TableCell className='p-2'>{row?.organizer?.companyInfo?.companyName}</TableCell>
+                                <TableCell className='p-2'>{row?.sales}</TableCell>
+
                                 <TableCell className='p-2'>
-                                    <Pencil
-                                        onClick={() => handleEditOpen(row)}
-                                        className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
-                                    />
+                                    <Chip label={row?.status} variant='tonal' color={statusColor[row?.status]} />
+                                </TableCell>
+                                <TableCell className='p-2'>{row?.is_feature}</TableCell>
+                                <TableCell className='p-2'>
+                                    {hasPermission('event_event_management:edit') &&
+                                        <Link href={`/en/apps/event/manageEvents/edit/${row._id}`} className='cursor-pointer'>
+                                            <Pencil
+                                                onClick={() => handleEditOpen(row)}
+                                                className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                                            />
+                                        </Link>
+                                    }
+
+                                    {hasPermission('event_event_management:view') &&
+                                        <Link href={`/en/apps/event/manageEvents/show/${row._id}`} className='cursor-pointer'>
+                                            <Eye
+                                                className='text-green-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                                            />
+                                        </Link>
+                                    }
+                                    {hasPermission('event_event_management:delete') &&
+                                        <Trash2
+                                            onClick={() => handleDelete(row._id)}
+                                            className='text-red-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                                        />
+                                    }
+
+                                    <Link href={`/en/apps/event/allTickets/${row._id}`} >
+                                        <Button>All Booked Tickets</Button>
+                                    </Link>
+
+                                    <Link href={`/en/apps/event/coupon/${row._id}`} >
+                                        <Button>Coupons</Button>
+                                    </Link>
+
+
+                                    <Link href={`/en/apps/event/ticketSetting/${row._id}`} >
+                                        <Button>Ticket Setting</Button>
+                                    </Link>
+                                    <Link href={`/en/apps/event/ticketPrice/${row._id}`} >
+                                        <Button>Ticket</Button>
+                                    </Link>
+
+                                    {/*  */}
+
+                                    <Button onClick={(() => { handleClickOpen(row._id) })}>Attendees Check In</Button>
+
                                 </TableCell>
                             </TableRow>
                         ))}

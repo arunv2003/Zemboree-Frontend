@@ -31,7 +31,7 @@ const CustomerDetails = ({ customerData, user }) => {
           <div className='flex flex-col items-center gap-4'>
 
             <CustomAvatar
-              src={user?.image||'/images/avatars/1.png'} 
+              src={user?.image || '/images/avatars/1.png'}
               variant="rounded"
               alt="Customer Avatar"
               size={120}
@@ -42,7 +42,7 @@ const CustomerDetails = ({ customerData, user }) => {
             <div className='flex flex-col items-center text-center'>
               <Typography variant='h5'>{user?.firstName} {user?.lastName}</Typography>
 
-              <Typography>Customer ID   {user?._id}</Typography>
+              <Typography>Customer ID:  {user?.userId}</Typography>
             </div>
           </div>
           <div className='flex items-center justify-around gap-4 flex-wrap is-full'>
@@ -61,7 +61,7 @@ const CustomerDetails = ({ customerData, user }) => {
               </CustomAvatar>
               <div>
                 {/* <Typography variant='h5'>${customerData?.totalSpent}</Typography> */}
-                <Typography>Points</Typography>
+                <Typography>Totale coins: {user?.coins}</Typography>
               </div>
             </div>
           </div>
@@ -86,18 +86,28 @@ const CustomerDetails = ({ customerData, user }) => {
               </Typography>
             </div>
 
-            <div className="flex justify-between items-center">
+            <div className="flex justify-between items-center mb-2">
               <Typography color="text.primary" className="font-medium">
                 Email
               </Typography>
-              <Typography className="text-right">{user?.email}</Typography>
+              <Typography className="text-right text-sm ">
+                {user?.email}
+              </Typography>
             </div>
+
             <div className="flex justify-between items-center">
               <Typography color="text.primary" className="font-medium">
                 Email Verified
               </Typography>
-              <Switch checked={Boolean(user?.emailVerified)} disabled color="success" />
+
+              <div className="flex items-center gap-2 text-sm">
+                {/* <Switch checked={Boolean(user?.emailVerified)} disabled color="success" /> */}
+                <Typography className={user?.phoneVerified ? "text-green-600" : "text-red-600"}>
+                  {user?.emailVerified ? "✅ Verified" : "❌ Inverified"}
+                </Typography>
+              </div>
             </div>
+
 
             <div className="flex justify-between items-center">
               <Typography color="text.primary" className="font-medium">
@@ -110,8 +120,15 @@ const CustomerDetails = ({ customerData, user }) => {
               <Typography color="text.primary" className="font-medium">
                 Phone Verified
               </Typography>
-              <Switch checked={Boolean(user?.emailVerified)} disabled color="success" />
+
+              <div className="flex items-center gap-2">
+                {/* <Switch checked={Boolean(user?.phoneVerified)} disabled color="success" /> */}
+                <Typography className={user?.phoneVerified ? "text-green-600" : "text-red-600"}>
+                  {user?.phoneVerified ? '✅ Verified' : '❌ Inverified'}
+                </Typography>
+              </div>
             </div>
+
 
 
             <div className="flex justify-between items-center">
@@ -120,16 +137,16 @@ const CustomerDetails = ({ customerData, user }) => {
               </Typography>
               <Typography
                 className={`px-2 py-1 rounded text-center ${user?.status === 'ACTIVE'
-                    ? 'bg-[#d1fae5] text-[#10b981]'
-                    : 'bg-[#fee2e2] text-[#ef4444]'
+                  ? 'bg-[#d1fae5] text-[#10b981]'
+                  : 'bg-[#fee2e2] text-[#ef4444]'
                   }`}
               >
                 {user?.status}
               </Typography>
             </div>
-            </div>
           </div>
-          <OpenDialogOnElementClick element={Button} elementProps={buttonProps} dialog={EditUserInfo} />
+        </div>
+        <OpenDialogOnElementClick element={Button} elementProps={buttonProps} dialog={EditUserInfo} />
       </CardContent>
     </Card>
   )
