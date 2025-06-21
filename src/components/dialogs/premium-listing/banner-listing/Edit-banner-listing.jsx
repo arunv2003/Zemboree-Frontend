@@ -18,7 +18,8 @@ const EditPackageListing = ({ onsuccess, getPackage, EditSelectedPackage }) => {
         name: '',
         status: 'ACTIVE',
         description: '',
-        price: ''
+        price: '',
+        valideDate: ''
     });
     useEffect(() => {
         if (EditSelectedPackage) {
@@ -26,7 +27,8 @@ const EditPackageListing = ({ onsuccess, getPackage, EditSelectedPackage }) => {
                 name: EditSelectedPackage.name || '',
                 status: EditSelectedPackage.status || 'ACTIVE',
                 description: EditSelectedPackage.description || '',
-                price: EditSelectedPackage.price?.toString() || ''
+                price: EditSelectedPackage.price?.toString() || '',
+                valideDate:EditSelectedPackage.valideDate||''
             });
         }
     }, [EditSelectedPackage]);
@@ -42,7 +44,8 @@ const EditPackageListing = ({ onsuccess, getPackage, EditSelectedPackage }) => {
             name: formData.name ? '' : 'Package name is required',
             status: formData.status ? '' : 'Status is required',
             description: formData.description ? '' : 'Description is required',
-            price: formData.price ? '' : 'Price is required'
+            price: formData.price ? '' : 'Price is required',
+            valideDate:formData.valideDate?'':"Validity Date required"
         };
 
         setErrors(newErrors);
@@ -136,6 +139,24 @@ const EditPackageListing = ({ onsuccess, getPackage, EditSelectedPackage }) => {
                             error={!!errors.price}
                             helperText={errors.price}
                         />
+                    </Grid>
+                    <Grid size={{ xs: 12, md: 6 }}>
+                     <CustomTextField
+                            fullWidth
+                            type="text"
+                            label="Validity Days"
+                            placeholder="Enter Days"
+                            value={formData.valideDate}
+                            onChange={(e) => {
+                                let value = e.target.value.replace(/\D/g, ''); // remove non-digits
+                                if (value.length <= 10) {
+                                    setFormData(prev => ({ ...prev, valideDate: value })); // use cleaned value here
+                                }
+                            }}
+                            error={!!errors.valideDate}
+                            helperText={errors.valideDate}
+                        />
+
                     </Grid>
 
                 </Grid>
