@@ -178,7 +178,7 @@ const CountryListTable = () => {
               <IconButton onClick={() => handleEditCountry(row.original)}>
                 <i className='tabler-edit' />
               </IconButton>}
-            {hasPermission("listing_master:edit") &&
+            {hasPermission("listing_master:delete") &&
               <IconButton onClick={() => handleDelete(row.original._id)}>
                 <i className='tabler-trash text-textSecondary' />
               </IconButton>}

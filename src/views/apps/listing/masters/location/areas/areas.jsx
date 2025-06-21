@@ -67,7 +67,6 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
 }
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
-  // States
   const [value, setValue] = useState(initialValue)
 
   useEffect(() => {
@@ -79,20 +78,9 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
     }, debounce)
 
     return () => clearTimeout(timeout)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value])
 
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
-}
-
-// Vars
-const productCategoryObj = {
-  Accessories: { icon: 'tabler-headphones', color: 'error' },
-  'Home Decor': { icon: 'tabler-smart-home', color: 'info' },
-  Electronics: { icon: 'tabler-device-laptop', color: 'primary' },
-  Shoes: { icon: 'tabler-shoe', color: 'success' },
-  Office: { icon: 'tabler-briefcase', color: 'warning' },
-  Games: { icon: 'tabler-device-gamepad-2', color: 'secondary' }
 }
 
 const productStatusObj = {
@@ -100,7 +88,6 @@ const productStatusObj = {
   ACTIVE: { title: 'ACTIVE', color: 'success' }
 }
 
-// Column Definitions
 const columnHelper = createColumnHelper()
 
 const AreasListTable = () => {
@@ -134,6 +121,7 @@ const AreasListTable = () => {
   const [data, setData] = useState([])
   const [filteredData, setFilteredData] = useState(data)
   const [globalFilter, setGlobalFilter] = useState('')
+  const { hasPermission } = useAuth()
 
   // Hooks
   const { lang: locale } = useParams()
@@ -167,15 +155,14 @@ const AreasListTable = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            {/* <IconButton onClick={() => handleEditCategory(row)}>
-              <i className='tabler-eye' />
-            </IconButton> */}
-            <IconButton onClick={() => handleEditArea(row.original._id)}>
-              <i className='tabler-edit' />
-            </IconButton>
-            <IconButton onClick={() => handleDelete(row.original._id)}>
-              <i className='tabler-trash text-textSecondary' />
-            </IconButton>
+            {hasPermission("listing_master:edit") &&
+              <IconButton onClick={() => handleEditArea(row.original._id)}>
+                <i className='tabler-edit' />
+              </IconButton>}
+            {hasPermission("listing_master:delete") &&
+              <IconButton onClick={() => handleDelete(row.original._id)}>
+                <i className='tabler-trash text-textSecondary' />
+              </IconButton>}
           </div>
         ),
         enableSorting: false
@@ -251,12 +238,13 @@ const AreasListTable = () => {
             >
               Export
             </Button>
-            <OpenDialogOnElementClick
-              element={Button}
-              elementProps={buttonProps}
-              dialog={AddAreas}
-              dialogProps={{ onSuccess: handleGet }}
-            />
+            {hasPermission("listing_master:edit") &&
+              <OpenDialogOnElementClick
+                element={Button}
+                elementProps={buttonProps}
+                dialog={AddAreas}
+                dialogProps={{ onSuccess: handleGet }}
+              />}
           </div>
         </div>
         <div className='overflow-x-auto'>
