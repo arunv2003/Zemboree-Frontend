@@ -9,7 +9,6 @@ import PerfectScrollbar from 'react-perfect-scrollbar'
 
 // Component Imports
 import { Menu, SubMenu, MenuItem, MenuSection } from '@menu/vertical-menu'
-import CustomChip from '@core/components/mui/Chip'
 
 // import { GenerateVerticalMenu } from '@components/GenerateMenu'
 // Hook Imports
@@ -24,10 +23,6 @@ import menuItemStyles from '@core/styles/vertical/menuItemStyles'
 import menuSectionStyles from '@core/styles/vertical/menuSectionStyles'
 import { useAuth } from '@/contexts/AuthContext'
 
-import Accordion from '@mui/material/Accordion'
-import Typography from '@mui/material/Typography'
-import AccordionSummary from '@mui/material/AccordionSummary'
-import AccordionDetails from '@mui/material/AccordionDetails'
 
 const RenderExpandIcon = ({ open, transitionDuration }) => (
   <StyledVerticalNavExpandIcon open={open} transitionDuration={transitionDuration}>
@@ -243,7 +238,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
 
         {/* start spiritual menu */}
-        {(hasPermission("spiritual_hinduism_manage_temple:view") || hasPermission("spiritual_hinduism_manage_content:view") || hasPermission("spiritual_hinduism_festival:view") || hasPermission("spiritual_hinduism_live_darshan:view") || hasPermission("spiritual_hinduism_setting:view") || hasPermission("spiritual_islam_prayer_times:view") || hasPermission("spiritual_islam_reciter_list:view") || hasPermission("spiritual_islam_quran_chapters:view")) && <SubMenu label={'Spiritual'} icon={<i className='tabler-users' />}>
+        {(hasPermission("spiritual_hinduism_manage_temple:view") || hasPermission("spiritual_hinduism_manage_content:view") || hasPermission("spiritual_hinduism_festival:view") || hasPermission("spiritual_hinduism_live_darshan:view") || hasPermission("spiritual_hinduism_setting:view") || hasPermission("spiritual_islam_prayer_times:view") || hasPermission("spiritual_islam_reciter_list:view") || hasPermission("spiritual_islam_quran_chapters:view") || hasPermission("spiritual_islam_dua:view") || hasPermission("spiritual_islam_dua_category:view") || hasPermission("spiritual_islam_dikhras:view") || hasPermission("spiritual_islam_allah_name:view") || hasPermission("spiritual_islam_setting:view") || hasPermission("spiritual_islam_mosque:view") || hasPermission("spiritual_sikh_manage:view")) && <SubMenu label={'Spiritual'} icon={<i className='tabler-users' />}>
           {(hasPermission("spiritual_hinduism_manage_temple:view") || hasPermission("spiritual_hinduism_manage_content:view") || hasPermission("spiritual_hinduism_festival:view") || hasPermission("spiritual_hinduism_live_darshan:view") || hasPermission("spiritual_hinduism_setting:view")) && <SubMenu label={'Hinduism'} >
             {hasPermission("spiritual_hinduism_manage_temple:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/manage`}>{'Manage Temple'}</MenuItem>}
             {hasPermission("spiritual_hinduism_manage_content:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Manage Content'}</MenuItem>}
@@ -251,13 +246,26 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             {hasPermission("spiritual_hinduism_live_darshan:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/livedarshan`}>{'Live Darshan'}</MenuItem>}
             {hasPermission("spiritual_hinduism_setting:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/setting`}>{'Setting'}</MenuItem>}
           </SubMenu>}
-          {(hasPermission("spiritual_islam_prayer_times:view") || hasPermission("spiritual_islam_reciter_list:view") || hasPermission("spiritual_islam_quran_chapters:view")) && <SubMenu label={"Islam"} >
+          {(hasPermission("spiritual_islam_prayer_times:view") || hasPermission("spiritual_islam_reciter_list:view") || hasPermission("spiritual_islam_quran_chapters:view") || hasPermission("spiritual_islam_dua:view") || hasPermission("spiritual_islam_dua_category:view") || hasPermission("spiritual_islam_dikhras:view") || hasPermission("spiritual_islam_allah_name:view") || hasPermission("spiritual_islam_setting:view") || hasPermission("spiritual_islam_mosque:view")) && <SubMenu label={"Islam"} >
             {hasPermission("spiritual_islam_prayer_times:view") && <MenuItem href={`/${locale}/apps/spritual/islam/prayer`}>{'Prayer Times'}</MenuItem>}
             {hasPermission("spiritual_islam_reciter_list:view") && <MenuItem href={`/${locale}/apps/spritual/islam/reciter`}>{'Reciter List'}</MenuItem>}
             {hasPermission("spiritual_islam_quran_chapters:view") && <MenuItem href={`/${locale}/apps/spritual/islam/quran-chapter`}>{'Quran Chapters'}</MenuItem>}
+            {(hasPermission("spiritual_islam_dua:view") || hasPermission("spiritual_islam_dua_category:view")) && <SubMenu label={'Dua'}>
+              {hasPermission("spiritual_islam_dua:view") && <MenuItem href={`/${locale}/apps/spritual/islam/dua`}>{'Dua'}</MenuItem>}
+              {hasPermission("spiritual_islam_dua_category:view") && <MenuItem href={`/${locale}/apps/spritual/islam/dua/category`}>{'Dua Category'}</MenuItem>}
+            </SubMenu>}
+            {hasPermission("spiritual_islam_dikhras:view") && <MenuItem href={`/${locale}/apps/spritual/islam/dikhras`}>{'Dikhra'}</MenuItem>}
+            {hasPermission("spiritual_islam_allah_name:view") && <MenuItem href={`/${locale}/apps/spritual/islam/allah-name`}>{'Allah Name'}</MenuItem>}
+            {hasPermission("spiritual_islam_mosque:view") && <MenuItem href={`/${locale}/apps/spritual/islam/mosque`}>{'Mosque'}</MenuItem>}
+            {hasPermission("spiritual_islam_setting:view") && <MenuItem href={`/${locale}/apps/spritual/islam/setting`}>{'Setting'}</MenuItem>}
           </SubMenu>}
-          {/* <SubMenu label={'Ismlam'} href={`/${locale}/apps/spritual/masters`}></SubMenu>
-          <SubMenu label={'Sikh'} href={`/${locale}/apps/spritual/masters`}></SubMenu> */}
+          {hasPermission("spiritual_sikh_manage:view") && <SubMenu label={'Sikhism'}>
+            {hasPermission("spiritual_sikh_manage:view") && <MenuItem href={`/${locale}/apps/spritual/sikh/manage`}>{'Manage Sikh'}</MenuItem>}
+            {hasPermission("spiritual_sikh_manage_content:view") && <MenuItem href={`/${locale}/apps/spritual/sikh/content`}>{'Manage Content'}</MenuItem>}
+            {hasPermission("spiritual_sikh_festival:view") && <MenuItem href={`/${locale}/apps/spritual/sikh/festival`}>{'Festivals'}</MenuItem>}
+            {hasPermission("spiritual_sikh_live_darshan:view") && <MenuItem href={`/${locale}/apps/spritual/sikh/livedarshan`}>{'Live Darshan'}</MenuItem>}
+            {hasPermission("spiritual_sikh_setting:view") && <MenuItem href={`/${locale}/apps/spritual/sikh/setting`}>{'Setting'}</MenuItem>}
+          </SubMenu>}
         </SubMenu>}
         {/* end spritual menu */}
 
@@ -271,17 +279,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         </SubMenu>}
 
 
-        {/* Dasbord */}
-
-        {/* <SubMenu label={'Happening'} icon={<i className='tabler-social' />}>
-          <MenuItem icon={<i className='tabler-home' />}>
-            Dashboard
-          </MenuItem>
-          <MenuItem href={`/${locale}/apps/utsav/approval`}>
-            Approval
-          </MenuItem>
-
- {/* announcement */}
+        {/* announcement */}
 
         {hasPermission("announce:view") &&
           <MenuItem

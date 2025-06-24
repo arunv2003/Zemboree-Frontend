@@ -59,6 +59,16 @@ export const MODULES = [
       { name: "islam_prayer_times", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "islam_reciter_list", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "islam_quran_chapters", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "islam_dua_category", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "islam_dua", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "islam_dua", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "islam_dikhras", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "islam_allah_name", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "islam_setting", permissions: ['view', 'edit'] },
+      { name: "islam_mosque", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "sikh_manage_gurudwara", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "sikh_manage_content", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "sikhism_setting", permissions: ['view', 'add', 'edit', 'delete'] },
     ]
   },
 
