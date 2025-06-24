@@ -1,30 +1,51 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Tabs, Tab, Box, Button, Card, Tooltip } from '@mui/material';
-import BasicDetail from './basic-detail';
-import KeywordListing from './Keyword';
-import LocationSelection from './Location';
-import BannerListingInvoice from './Amount';
+import BannerSevice from '@/services/premium-listing/banner.service'
+import { toast } from 'react-toastify';
+import EditKeywordManager from './Keyword';
+import EditLocationSelection from './Location';
+import EditBannerListingInvoice from './amount';
+import EditBasicDetail from './basic-details';
+import { set } from 'date-fns';
 
-export default function MultiTabForm() {
+export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
   const [tabIndex, setTabIndex] = useState(0);
 
+  console.log(banner?.basicDetails, 'aaaaaaaaaaaaaaaaaaaaaaaaaaa')
   // Form state for all tabs with proper initialization
   const [formData, setFormData] = useState({
     basicDetails: {
-      vendorId: '', validity: '', publishDate: "", image: "", expireDate: ""
+      vendorId: '', validity: '', publishDate: "", image: "", expireDate: "", bannerPackage: ""
     },
+    status: "PENDING",
     keywords: { keywords: [] }, // Properly initialized
     location: { displayLocation: '', selectedAreas: [], selectedCities: [], selectedCity: '', selectedState: '' },
     amount: { TAX18: '', Subtotal: '', RoundOFF: '', EstimateTotal: '' },
   });
-  console.log(formData.keywords.keywords.length);
-
-
-  console.log(formData, 'aasasadadad')
-
   const [businessKeyword, setBusinessKeyword] = useState();
+
+  useEffect(() => {
+    if (banner?.basicDetails) {
+      setFormData((prev) => ({
+        ...prev,
+        basicDetails: {
+          ...prev.basicDetails,
+          bannerPackage: banner?.basicDetails?.bannerPackage || '',
+          vendorId: banner?.basicDetails?.vendorId || '',
+          validity: banner?.basicDetails?.validity || '',
+          publishDate: banner?.basicDetails?.publishDate || '',
+          image: banner?.basicDetails?.image || '',
+          expireDate: banner?.basicDetails?.expireDate || ''
+        },
+      }));
+    }
+  }, [banner]);
+
+
+  console.log(formData, 'formDataaaaaaa')
+
 
   // Handler for basic details
   const handleBasicDetails = (basicDetailsData) => {
@@ -39,11 +60,14 @@ export default function MultiTabForm() {
 
   // Safe handler for keywords
   const handleKeyword = async (keywords) => {
+    const keywordNames = keywords.map((element) => element?.name);
+
     setFormData((prev) => ({
       ...prev,
-      keywords: { keywords }, // <- directly set to the new array
+      keywords: keywordNames, // Storing an array of names
     }));
-  }
+  };
+
 
   const GetLocution = async (LocutionData) => {
     setFormData((prev) => ({
@@ -76,13 +100,13 @@ export default function MultiTabForm() {
 
 
   const isKeywordsValid = () => {
-    const keywords = formData.keywords?.keywords;
+    const keywords = formData.keywords;
     return Array.isArray(keywords) && keywords.length > 0;
   };
 
   const isLocationValid = () => {
     const { displayLocation, selectedAreas, selectedCities, selectedCity } = formData.location || {};
-    return displayLocation && selectedAreas && selectedCities, selectedCity;
+    return displayLocation;
   };
 
   const isAmountValid = () => {
@@ -120,7 +144,7 @@ export default function MultiTabForm() {
   };
 
   // Next button handler with validation
-  const handleNextClick = (e) => {
+  const handleNextClick = async (e) => {
     e.preventDefault();
 
     let currentTabValid = false;
@@ -131,28 +155,15 @@ export default function MultiTabForm() {
       case 3: currentTabValid = isAmountValid(); break;
       default: currentTabValid = false;
     }
-
-    // if (!currentTabValid) {
-    //   return;
-    // }
-
     if (tabIndex < 3) {
       setTabIndex(tabIndex + 1);
     } else {
-      console.log('Form submission data:', formData);
-      alert('Form submitted successfully!');
+      const result = await BannerSevice.createBanner(formData)
+      setModalOpen(false)
+      toast.success(result?.message)
+      getBanner()
     }
   };
-
-  // Previous button handler
-  // const handlePreviousClick = (e) => {
-  //   e.preventDefault();
-  //   if (tabIndex > 0) {
-  //     setTabIndex(tabIndex - 1);
-  //   }
-  // };
-
-
 
   return (
     <Card className="shadow-none p-4">
@@ -208,7 +219,7 @@ export default function MultiTabForm() {
 
       <form>
         {tabIndex === 0 && (
-          <BasicDetail
+          <EditBasicDetail
             data={formData.basicDetails}
             onChange={handleChange('basicDetails')}
             besicFormData={handleBasicDetails}
@@ -216,7 +227,7 @@ export default function MultiTabForm() {
           />
         )}
         {tabIndex === 1 && (
-          <KeywordListing
+          <EditKeywordManager
             data={formData.keywords}
             onChange={handleChange('keywords')}
             businessKeyword={businessKeyword}
@@ -224,14 +235,14 @@ export default function MultiTabForm() {
           />
         )}
         {tabIndex === 2 && (
-          <LocationSelection
+          <EditLocationSelection
             data={formData.location}
             GetLocution={GetLocution}
             onChange={handleChange('location')}
           />
         )}
         {tabIndex === 3 && (
-          <BannerListingInvoice
+          <EditBannerListingInvoice
             formData={formData}
             getPrice={getPrice}
             data={formData.amount}

@@ -102,14 +102,11 @@ const LocationSelection = ({ GetLocution }) => {
 
               getCitys(state);
             }
-          } else {
-            console.error('Geocoding failed due to:', status);
           }
         });
       },
       (error) => {
         toast.error(error.message || 'Something went wrong');
-        console.error('Geolocation error:', error);
       }
     );
   };
@@ -126,6 +123,7 @@ const LocationSelection = ({ GetLocution }) => {
 
   const handleStateArea = async (stateId) => {
     const stateArea = await City.getCityById(stateId);
+    console.log(stateArea);
     setStateCitys(stateArea.data);
   };
 
@@ -238,8 +236,8 @@ const LocationSelection = ({ GetLocution }) => {
                           <Grid item xs={12} md={6} key={city._id}>
                             <MenuItem>
                               <Checkbox
-                                checked={selectedCities.includes(area._id)}
-                                onChange={() => handleCityToggle(area._id)}
+                                checked={selectedAreas.includes(area._id)}
+                                onChange={() => handleAreaToggle(area._id)}
                               />
                               {area.name}
                             </MenuItem>

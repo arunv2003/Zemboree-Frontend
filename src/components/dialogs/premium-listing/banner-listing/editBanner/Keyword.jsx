@@ -16,7 +16,8 @@ import CloseIcon from '@mui/icons-material/Close';
 import Keywords from "@/services/keywords/createKeywordService"
 import { Grid } from '@mui/system';
 
-const KeywordManager = ({ businessKeyword, handleKeyword, keywords }) => {
+const EditKeywordManager = ({ businessKeyword, handleKeyword, keywords }) => {
+  console.log(businessKeyword,'businessKeywordbusinessKeyword')
   const [localBusinessKeyword, setLocalBusinessKeyword] = useState([]);
   const [allKeyword, setAllKeywordRaw] = useState([]);
   const [localAllKeyword, setLocalAllKeyword] = useState([]);
@@ -123,7 +124,7 @@ const KeywordManager = ({ businessKeyword, handleKeyword, keywords }) => {
     loadKeywords();
   }, [businessKeyword, allKeyword]);
 
-
+  console.log(localAllKeyword, 'loddd')
   const handleKeywordToggle = (keyword) => {
     setSelectedKeywords(prev =>
       prev.some(k => k.id === keyword.id)
@@ -137,7 +138,7 @@ const KeywordManager = ({ businessKeyword, handleKeyword, keywords }) => {
       ...prev,
       ...selectedKeywords.filter(
         selected => !prev.some(added =>
-          added.name.toLowerCase() === selected.name.toLowerCase()
+          added._id === selected._id
         )
       )
     ]);
@@ -162,8 +163,9 @@ const KeywordManager = ({ businessKeyword, handleKeyword, keywords }) => {
     );
 
     return [...businessKeywordsToShow, ...searchResults];
-  }, [searchTerm, localBusinessKeyword, localAllKeyword ,keywords]);
+  }, [searchTerm, localBusinessKeyword, localAllKeyword, keywords]);
 
+  console.log(filteredKeywords, 'filteredKeywords')
   if (loading) {
     return (
       <Box display="flex" justifyContent="center" alignItems="center" minHeight="200px">
@@ -219,7 +221,7 @@ const KeywordManager = ({ businessKeyword, handleKeyword, keywords }) => {
                           color="primary"
                         />
                         <Typography className="flex-grow">
-                          {keyword.name}
+                          {keyword?.name}
                           {/* <span className="text-gray-500">({keyword.count})</span> */}
                           {keyword.isBusinessKeyword ? (
                             <span className="ml-2 text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
@@ -323,4 +325,4 @@ const KeywordManager = ({ businessKeyword, handleKeyword, keywords }) => {
   );
 };
 
-export default KeywordManager;
+export default EditKeywordManager;
