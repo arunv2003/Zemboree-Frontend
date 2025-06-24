@@ -69,6 +69,14 @@ export const MODULES = [
       { name: "sikh_manage_gurudwara", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "sikh_manage_content", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "sikhism_setting", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "sikhism_festival", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "sikhism_live_darshan", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "sikhism_manage_gurudwara", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "jain_manage_content", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "jain_festival", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "jain_live_darshan", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "jain_setting", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "jain_manage_temple", permissions: ['view', 'add', 'edit', 'delete'] }
     ]
   },
 
