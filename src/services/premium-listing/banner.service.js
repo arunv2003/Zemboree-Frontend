@@ -65,6 +65,20 @@ const bannerService = {
             toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
+    },
+    updateBanner:async(bannerId,data)=>{
+        console.log(bannerId),
+        console.log(data)
+         try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+            };
+            const response = await axios.put(`${BASE_URL}/admin/banner/update/${bannerId}`,data, { headers })
+            return response.data
+        } catch (error) {
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
     }
 
 

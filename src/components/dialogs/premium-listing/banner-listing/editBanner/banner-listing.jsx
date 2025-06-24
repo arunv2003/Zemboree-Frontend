@@ -181,7 +181,7 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
     if (tabIndex < 3) {
       setTabIndex(tabIndex + 1);
     } else {
-      const result = await BannerSevice.createBanner(formData)
+      const result = await BannerSevice.updateBanner(banner?._id, formData);
       setModalOpen(false)
       toast.success(result?.message)
       getBanner()
@@ -200,6 +200,9 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
     }
 
   }, [banner?.location]);
+
+
+  console.log("formData", formData);
 
   return (
     <Card className="shadow-none p-4">

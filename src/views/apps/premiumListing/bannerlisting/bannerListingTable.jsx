@@ -436,7 +436,7 @@ const BannerListingTable = () => {
                     <i className='tabler-x' />
                 </DialogCloseButton>
                 <DialogTitle variant='h4' className='flex gap-2 flex-col text-center  sm:pbe-6 sm:pli-16'>
-                    <EditMultiTabForm  banner={EditSelectedPackage} />
+                    <EditMultiTabForm  banner={EditSelectedPackage} setModalOpen={setEditModalOpen} getBanner={getBanner}/>
                 </DialogTitle>
             </Dialog>
         </Card>
