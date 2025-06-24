@@ -266,6 +266,13 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             {hasPermission("spiritual_sikh_live_darshan:view") && <MenuItem href={`/${locale}/apps/spritual/sikh/livedarshan`}>{'Live Darshan'}</MenuItem>}
             {hasPermission("spiritual_sikh_setting:view") && <MenuItem href={`/${locale}/apps/spritual/sikh/setting`}>{'Setting'}</MenuItem>}
           </SubMenu>}
+          {hasPermission("spiritual_jain_manage:view") && <SubMenu label={'Jainism'}>
+            {hasPermission("spiritual_jain_manage:view") && <MenuItem href={`/${locale}/apps/spritual/jain/manage`}>{'Manage Jain'}</MenuItem>}
+            {hasPermission("spiritual_jain_manage_content:view") && <MenuItem href={`/${locale}/apps/spritual/jain/content`}>{'Manage Content'}</MenuItem>}
+            {hasPermission("spiritual_jain_festival:view") && <MenuItem href={`/${locale}/apps/spritual/jain/festival`}>{'Festivals'}</MenuItem>}
+            {hasPermission("spiritual_jain_live_darshan:view") && <MenuItem href={`/${locale}/apps/spritual/jain/livedarshan`}>{'Live Darshan'}</MenuItem>}
+            {hasPermission("spiritual_jain_setting:view") && <MenuItem href={`/${locale}/apps/spritual/jain/setting`}>{'Setting'}</MenuItem>}
+          </SubMenu>}
         </SubMenu>}
         {/* end spritual menu */}
 

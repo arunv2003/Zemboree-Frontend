@@ -38,7 +38,7 @@ const initSecurityFormData = {
     password: '',
     confirmPassword: '',
     loginAccess: true,
-    attendance_type: 'mannual',
+    attendance_type: 'manual',
 };
 
 const initBankFormData = {
@@ -446,7 +446,7 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
             password: '',
             confirmPassword: '',
             loginAccess: data.user_id?.loginAccess || false,
-            attendance_type: data?.attendance_type || 'mannual'
+            attendance_type: data?.attendance_type || 'manual'
         })
         setBankFormData({
             accountNumber: data.bankDetails?.accountNumber || '',

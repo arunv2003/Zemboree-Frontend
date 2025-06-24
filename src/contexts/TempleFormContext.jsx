@@ -519,6 +519,7 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
             security: false,
         })
         resetForm() // Reset the form after submission
+        onSuccess && onSuccess()
         router.push("/en/apps/spritual/hinduism/manage")
     }
     console.log("goofle map data", googleMapData);

@@ -48,7 +48,10 @@ const SocialMedia = ({ nextHandle, handleCancel }) => {
                             InputProps={{
                                 startAdornment: (
                                     <InputAdornment position="start">
-                                        <YouTube color="error" />
+                                        <YouTube color="error" sx={{ mr: 1 }} />
+                                        <Typography variant="body2" color="text.secondary">
+                                            youtube.com/
+                                        </Typography>
                                     </InputAdornment>
                                 )
                             }}
@@ -67,7 +70,10 @@ const SocialMedia = ({ nextHandle, handleCancel }) => {
                             InputProps={{
                                 startAdornment: (
                                     <InputAdornment position="start">
-                                        <Facebook color="primary" />
+                                        <Facebook color="primary"  sx={{ mr: 1 }} />
+                                        <Typography variant="body2" color="text.secondary">
+                                            facebook.com/
+                                        </Typography>
                                     </InputAdornment>
                                 )
                             }}
@@ -86,7 +92,10 @@ const SocialMedia = ({ nextHandle, handleCancel }) => {
                             InputProps={{
                                 startAdornment: (
                                     <InputAdornment position="start">
-                                        <Instagram sx={{ color: '#E1306C' }} />
+                                        <Instagram sx={{ color: '#E1306C', mr: 1 }} />
+                                        <Typography variant="body2" color="text.secondary">
+                                            instagram.com/
+                                        </Typography>
                                     </InputAdornment>
                                 )
                             }}
@@ -105,7 +114,10 @@ const SocialMedia = ({ nextHandle, handleCancel }) => {
                             InputProps={{
                                 startAdornment: (
                                     <InputAdornment position="start">
-                                        <LinkedIn sx={{ color: '#0077B5' }} />
+                                        <LinkedIn sx={{ color: '#0077B5', mr: 1 }} />
+                                        <Typography variant="body2" color="text.secondary">
+                                            linkedin.com/
+                                        </Typography>
                                     </InputAdornment>
                                 )
                             }}
