@@ -179,7 +179,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
         {/* Custmore Care Tickets Start Here */}
 
-        {(hasPermission("support_system_master:view") || hasPermission("support_system_all_tickets:view")) && <SubMenu label="Support System" icon={<i className='tabler-headset' />} >
+        {(hasPermission("support_system_master:view") || hasPermission("support_system_all_tickets:view")) && <SubMenu label="Customer Care" icon={<i className='tabler-headset' />} >
 
           {hasPermission("support_system_master:view") &&
             <SubMenu label='Master'>
