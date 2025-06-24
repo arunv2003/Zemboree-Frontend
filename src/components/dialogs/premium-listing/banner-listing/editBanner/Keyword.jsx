@@ -16,8 +16,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import Keywords from "@/services/keywords/createKeywordService"
 import { Grid } from '@mui/system';
 
-const EditKeywordManager = ({ businessKeyword, handleKeyword, keywords }) => {
-  console.log(businessKeyword,'businessKeywordbusinessKeyword')
+const EditKeywordManager = ({ businessKeyword, handleKeyword, keywords, data }) => {
   const [localBusinessKeyword, setLocalBusinessKeyword] = useState([]);
   const [allKeyword, setAllKeywordRaw] = useState([]);
   const [localAllKeyword, setLocalAllKeyword] = useState([]);
@@ -26,7 +25,7 @@ const EditKeywordManager = ({ businessKeyword, handleKeyword, keywords }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [keyword, setKyeword] = useState()
+  const [keyword, setKyeword] = useState([])
 
   useEffect(() => {
     if (keywords) {
@@ -34,19 +33,27 @@ const EditKeywordManager = ({ businessKeyword, handleKeyword, keywords }) => {
     }
   }, [keywords])
 
+
+  useEffect(() => {
+    if (data?.keywords) {
+      const transformedKeywords = transformKeywords(data.keywords);
+      setLocalBusinessKeyword(transformedKeywords);
+      setAddedKeywords(transformedKeywords);
+    }
+  }, [data?.keywords])
+
   // setKyeword(keywords)
 
+  // Transform raw keyword data into proper format
   // Transform raw keyword data into proper format
   const transformKeywords = (rawData) => {
     try {
       if (!rawData) return [];
 
-      // If already in correct format
       if (Array.isArray(rawData) && rawData.every(item => typeof item === 'object' && item.name)) {
         return rawData;
       }
 
-      // If it's a string
       if (typeof rawData === 'string') {
         return rawData
           .split(/[»‘',"*\]\[\s]+/)
@@ -59,7 +66,6 @@ const EditKeywordManager = ({ businessKeyword, handleKeyword, keywords }) => {
           }));
       }
 
-      // If array of strings
       if (Array.isArray(rawData)) {
         return rawData.map((item, index) => ({
           id: `business-${index + 1}`,
@@ -76,6 +82,7 @@ const EditKeywordManager = ({ businessKeyword, handleKeyword, keywords }) => {
       return [];
     }
   };
+
 
 
   const fetchAllKeywords = async () => {
@@ -134,20 +141,30 @@ const EditKeywordManager = ({ businessKeyword, handleKeyword, keywords }) => {
   };
 
   const handleAddKeywords = () => {
-    setAddedKeywords(prev => [
-      ...prev,
-      ...selectedKeywords.filter(
-        selected => !prev.some(added =>
-          added._id === selected._id
+  setAddedKeywords(prev => [
+    ...prev,
+    ...selectedKeywords.filter(
+      selected =>
+        !prev.some(
+          added =>
+            (added._id && selected._id && added._id === selected._id) ||
+            added.id === selected.id ||
+            added.name.toLowerCase() === selected.name.toLowerCase()
         )
-      )
-    ]);
-    setSelectedKeywords([]);
-  };
+    )
+  ]);
+  setSelectedKeywords([]);
+};
+
 
   const handleSave = () => {
     handleKeyword(addedKeywords)
   };
+  const handleRemoveKeyword = (keyword) => {
+    setAddedKeywords(prev => prev.filter(k => k.id !== keyword.id));
+    setSelectedKeywords(prev => prev.filter(k => k.id !== keyword.id));
+  };
+
 
   // Combine business keywords with search results from all keywords
   const filteredKeywords = useMemo(() => {

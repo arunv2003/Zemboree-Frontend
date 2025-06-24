@@ -12,19 +12,25 @@ import { set } from 'date-fns';
 
 export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
   const [tabIndex, setTabIndex] = useState(0);
-
-  console.log(banner?.basicDetails, 'aaaaaaaaaaaaaaaaaaaaaaaaaaa')
+    const [businessKeyword, setBusinessKeyword] = useState();
   // Form state for all tabs with proper initialization
   const [formData, setFormData] = useState({
     basicDetails: {
-      vendorId: '', validity: '', publishDate: "", image: "", expireDate: "", bannerPackage: ""
+      vendorId: '', validity: '', publishDate: "", image: "", perDayPrice: "", bannerPackage: ""
     },
     status: "PENDING",
     keywords: { keywords: [] }, // Properly initialized
     location: { displayLocation: '', selectedAreas: [], selectedCities: [], selectedCity: '', selectedState: '' },
     amount: { TAX18: '', Subtotal: '', RoundOFF: '', EstimateTotal: '' },
   });
-  const [businessKeyword, setBusinessKeyword] = useState();
+
+  const [location, setLocation] = useState({
+    displayLocation: '',
+    selectedAreas: [],
+    selectedCities: [],
+    selectedCity: '',
+    selectedState: ''
+  });
 
   useEffect(() => {
     if (banner?.basicDetails) {
@@ -37,14 +43,29 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
           validity: banner?.basicDetails?.validity || '',
           publishDate: banner?.basicDetails?.publishDate || '',
           image: banner?.basicDetails?.image || '',
-          expireDate: banner?.basicDetails?.expireDate || ''
+          perDayPrice: banner?.basicDetails?.perDayPrice || ''
         },
       }));
     }
+    if (banner?.keywords) {
+      setFormData(prev => ({
+        ...prev,
+        keywords: banner.keywords.map(element => element)
+      }));
+    }
+    if (banner?.amount) {
+      setFormData((prev) => ({
+        ...prev,
+        amount: {
+          ...prev.amount,
+          TAX18: banner?.amount?.TAX18 || '',
+          Subtotal: banner?.amount?.Subtotal || '',
+          RoundOFF: banner?.amount?.RoundOFF || '',
+          EstimateTotal: banner?.amount?.EstimateTotal || ''
+        },
+      }))
+    }
   }, [banner]);
-
-
-  console.log(formData, 'formDataaaaaaa')
 
 
   // Handler for basic details
@@ -122,6 +143,8 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
       case 3: return !isBasicDetailsValid() || !isKeywordsValid() || !isLocationValid();
       default: return false;
     }
+
+
   };
 
   // Safe tab change handler
@@ -158,12 +181,28 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
     if (tabIndex < 3) {
       setTabIndex(tabIndex + 1);
     } else {
-      const result = await BannerSevice.createBanner(formData)
+      const result = await BannerSevice.updateBanner(banner?._id, formData);
       setModalOpen(false)
       toast.success(result?.message)
       getBanner()
     }
   };
+
+  useEffect(() => {
+    if (banner?.location) {
+      setLocation({
+        displayLocation: banner?.location?.displayLocation || '',
+        selectedAreas: banner?.location?.selectedAreas || [],
+        selectedCities: banner?.location?.selectedCities || [],
+        selectedCity: banner?.location?.selectedCity || '',
+        selectedState: banner?.location?.selectedState || ''
+      });
+    }
+
+  }, [banner?.location]);
+
+
+  console.log("formData", formData);
 
   return (
     <Card className="shadow-none p-4">
@@ -228,19 +267,21 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
         )}
         {tabIndex === 1 && (
           <EditKeywordManager
-            data={formData.keywords}
+            data={formData}
             onChange={handleChange('keywords')}
             businessKeyword={businessKeyword}
             handleKeyword={handleKeyword}
           />
         )}
+        
         {tabIndex === 2 && (
           <EditLocationSelection
-            data={formData.location}
+            data={location}
             GetLocution={GetLocution}
             onChange={handleChange('location')}
           />
         )}
+
         {tabIndex === 3 && (
           <EditBannerListingInvoice
             formData={formData}

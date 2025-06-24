@@ -539,6 +539,12 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             </SubMenu>
             <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/add-banner`}>All Banners Listings</MenuItem>
           </SubMenu>
+
+          <SubMenu label={'Approval'}>
+             <MenuItem>Paid Listing </MenuItem>
+             <MenuItem>Fiexd Listing</MenuItem>
+             <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/banner-approvel`}>Banner Listing</MenuItem>
+            </SubMenu>
         </SubMenu>
 
 
