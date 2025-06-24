@@ -17,7 +17,8 @@ import { parseISO, isValid, intervalToDuration, addMonths, format, addDays } fro
 import CustomTextField from '@core/components/mui/TextField'
 import ImageCloud from '@/services/imageService'
 
-const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword }) => {
+const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword ,data }) => {
+    console.log(data, 'dataaaaaaaxxxxxxxxxxxxxxxxxxxx')
     const [formData, setFormData] = useState({
         vendorId: '',
         bannerPackage: '',
@@ -62,7 +63,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword }) => {
                 setShowDropdown(false)
             }
         } catch (error) {
-            console.error('Vendor search error:', error)
+            toast.error('Failed to fetch search results')
             setSearchResults([])
             setShowDropdown(false)
         }
@@ -106,7 +107,6 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword }) => {
                 image: Image.data.url
             }))
         } catch (error) {
-            console.error('Image upload error:', error)
             toast.error('Failed to upload image')
         } finally {
             setUrlLoding(false)
@@ -215,7 +215,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword }) => {
         <Card className='shadow-none'>
             <CardContent>
                 <Grid container spacing={6}>
-                    <Grid size={{xs:12,md:12}}>
+                    <Grid size={{ xs: 12, md: 12 }}>
                         <CustomTextField
                             fullWidth
                             label="Enter Parent ID or Mobile Number"
@@ -273,38 +273,38 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword }) => {
 
                     {showInfo && (
                         <Card className='w-full p-10 flex flex-col'>
-                            <Grid size={{xs:12,md:6}}>
+                            <Grid size={{ xs: 12, md: 6 }}>
                                 <Divider className='my-6' />
                                 <Typography variant='h6' className='mb-4'>Display Info</Typography>
                             </Grid>
 
                             <Grid container spacing={2}>
-                                <Grid size={{xs:12,md:6}}className='flex justify-between'>
+                                <Grid size={{ xs: 12, md: 6 }} className='flex justify-between'>
                                     <Typography variant="subtitle2" className='font-bold'>Vendor ID</Typography>
                                     <Typography variant="body1">{formData.vendorId}</Typography>
                                 </Grid>
 
-                                <Grid size={{xs:12,md:6}} className='flex justify-between'>
+                                <Grid size={{ xs: 12, md: 6 }} className='flex justify-between'>
                                     <Typography variant="subtitle2" className='font-bold'>Mobile</Typography>
                                     <Typography variant="body1">{formData.phoneNo}</Typography>
                                 </Grid>
 
-                                <Grid  size={{xs:12,md:6}} className='flex justify-between'>
+                                <Grid size={{ xs: 12, md: 6 }} className='flex justify-between'>
                                     <Typography variant="subtitle2" className='font-bold'>Business Name</Typography>
                                     <Typography variant="body1">{formData.companyName}</Typography>
                                 </Grid>
 
-                                <Grid  size={{xs:12,md:6}} className='flex justify-between'>
+                                <Grid size={{ xs: 12, md: 6 }} className='flex justify-between'>
                                     <Typography variant="subtitle2" className='font-bold'>Email ID</Typography>
                                     <Typography variant="body1">{formData.email}</Typography>
                                 </Grid>
 
-                                <Grid  size={{xs:12,md:6}} className='flex justify-between'>
+                                <Grid size={{ xs: 12, md: 6 }} className='flex justify-between'>
                                     <Typography variant="subtitle2" className='font-bold'>Meta Category</Typography>
                                     <Typography variant="body1">{formData.metaCategory}</Typography>
                                 </Grid>
 
-                                <Grid  size={{xs:12,md:6}} className='flex justify-between'>
+                                <Grid size={{ xs: 12, md: 6 }} className='flex justify-between'>
                                     <Typography variant="subtitle2" className='font-bold'>Business Status</Typography>
                                     <Typography variant="body1">{formData.businessStatus}</Typography>
                                 </Grid>
@@ -312,7 +312,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword }) => {
                         </Card>
                     )}
 
-                    <Grid size={{xs:12,md:6}}>
+                    <Grid size={{ xs: 12, md: 6 }}>
                         <CustomTextField
                             className="text-start"
                             select
@@ -336,7 +336,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword }) => {
                         </CustomTextField>
                     </Grid>
 
-                    <Grid size={{xs:12,md:6}}>
+                    <Grid size={{ xs: 12, md: 6 }}>
                         <CustomTextField
                             fullWidth
                             label="Per Day Price"
@@ -348,7 +348,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword }) => {
                         />
                     </Grid>
 
-                    <Grid size={{xs:12,md:6}}>
+                    <Grid size={{ xs: 12, md: 6 }}>
                         <CustomTextField
                             fullWidth
                             label="Validity"
@@ -357,7 +357,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword }) => {
                         />
                     </Grid>
 
-                    <Grid size={{xs:12,md:6}}>
+                    <Grid size={{ xs: 12, md: 6 }}>
                         <Box className="flex items-center gap-4">
                             <Button
                                 variant="outlined"
@@ -416,7 +416,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword }) => {
                         )}
                     </Grid>
 
-                    <Grid size={{xs:12,md:12}}>
+                    <Grid size={{ xs: 12, md: 12 }}>
                         <Button
                             variant="contained"
                             color="primary"
@@ -432,4 +432,4 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword }) => {
     )
 }
 
-export default BasicDetail
+export default EditBasicDetail
