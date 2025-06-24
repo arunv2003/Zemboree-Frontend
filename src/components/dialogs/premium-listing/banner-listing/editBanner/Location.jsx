@@ -1,4 +1,4 @@
-'use client'
+'use client';
 
 import React, { useEffect, useState } from 'react';
 import {
@@ -25,46 +25,65 @@ import City from '@/services/location/city.service';
 import State from '@/services/location/state.services';
 import { Grid } from '@mui/system';
 
-const EditLocationSelection = ({ GetLocution }) => {
+const EditLocationSelection = ({ GetLocution, data }) => {
   const [displayLocation, setDisplayLocation] = useState('');
   const [selectedAreas, setSelectedAreas] = useState([]);
   const [selectedCities, setSelectedCities] = useState([]);
-
   const [formData, setFormData] = useState({
     displayLocation: '',
     selectedCity: '',
     selectedState: '',
     selectedAreas: [],
-    selectedCities: []
+    selectedCities: [],
   });
-
-
-
-  useEffect(() => {
-    if (formData) {
-      GetLocution(formData);
-    }
-  }, [formData]);
-
-
-
-
-
 
   const [city, setCitys] = useState([]);
   const [localAreas, setLocalArea] = useState([]);
   const [cities, setStateCitys] = useState([]);
   const [states, setStates] = useState([]);
 
-  const handleAreaToggle = (area) => {
-    const newSelectedAreas = selectedAreas.includes(area)
-      ? selectedAreas.filter((a) => a !== area)
-      : [...selectedAreas, area];
+  // Normalize incoming props
+  useEffect(() => {
+    if (data) {
+      const normalizedSelectedCities = data.selectedCities?.map(c => c._id || c) || [];
+      const normalizedSelectedAreas = data.selectedAreas?.map(a => a._id || a) || [];
+
+      setFormData({
+        displayLocation: data.displayLocation || '',
+        selectedCity: data.selectedCity?._id || '',
+        selectedState: data.selectedState?._id || '',
+        selectedAreas: normalizedSelectedAreas,
+        selectedCities: normalizedSelectedCities,
+      });
+       if (data.displayLocation === 'local' && data.selectedCity) {
+      // You MUST load city list from state before assigning selectedCity
+      getCitys(data.selectedState || 'Uttar Pradesh').then(() => {
+        handleArea(data.selectedCity._id || data.selectedCity);
+      });
+    }
+
+      setDisplayLocation(data.displayLocation || '');
+      setSelectedAreas(normalizedSelectedAreas);
+      setSelectedCities(normalizedSelectedCities);
+    }
+  }, [data]);
+
+  // Send form data up
+  useEffect(() => {
+    if (formData) {
+      GetLocution(formData);
+    }
+  }, [formData]);
+
+  const handleAreaToggle = (areaId) => {
+    const newSelectedAreas = selectedAreas.includes(areaId)
+      ? selectedAreas.filter((a) => a !== areaId)
+      : [...selectedAreas, areaId];
 
     setSelectedAreas(newSelectedAreas);
     setFormData((prev) => ({
       ...prev,
-      selectedAreas: newSelectedAreas
+      selectedAreas: newSelectedAreas,
     }));
   };
 
@@ -76,7 +95,7 @@ const EditLocationSelection = ({ GetLocution }) => {
     setSelectedCities(newSelectedCities);
     setFormData((prev) => ({
       ...prev,
-      selectedCities: newSelectedCities
+      selectedCities: newSelectedCities,
     }));
   };
 
@@ -99,7 +118,6 @@ const EditLocationSelection = ({ GetLocution }) => {
               const state = results[0].address_components.find((item) =>
                 item.types.includes('administrative_area_level_1')
               )?.long_name;
-
               getCitys(state);
             }
           }
@@ -123,19 +141,23 @@ const EditLocationSelection = ({ GetLocution }) => {
 
   const handleStateArea = async (stateId) => {
     const stateArea = await City.getCityById(stateId);
-    selectedAreas(stateArea.data);
+    setStateCitys(stateArea.data);
   };
 
   const handleNational = async () => {
     const result = await State.getIndiaState();
     setStates(result?.data);
   };
+  useEffect(() => {
+    if (formData.displayLocation === 'national' && formData.selectedState) {
+      handleStateArea(formData.selectedState);
+    }
+  }, [formData.displayLocation, formData.selectedState]);
 
   const handleLocationChange = (e) => {
     const value = e.target.value;
     setDisplayLocation(value);
 
-    // Reset everything on switch
     setSelectedAreas([]);
     setSelectedCities([]);
     setLocalArea([]);
@@ -148,10 +170,9 @@ const EditLocationSelection = ({ GetLocution }) => {
       selectedCity: '',
       selectedState: '',
       selectedAreas: [],
-      selectedCities: []
+      selectedCities: [],
     });
 
-    // Fetch location-specific data
     if (value === 'local') currentLocation();
     else if (value === 'national') handleNational();
   };
@@ -159,6 +180,20 @@ const EditLocationSelection = ({ GetLocution }) => {
   const handleSubmit = () => {
     GetLocution(formData);
   };
+
+ 
+  useEffect(() => {
+    if (formData.displayLocation === 'local' && formData.selectedCity) {
+      handleArea(formData.selectedCity);
+    }
+  }, [formData.displayLocation, formData.selectedCity]);
+
+
+  useEffect(() => {
+    if (formData.displayLocation === 'national' && states.length === 0) {
+      handleNational();
+    }
+  }, [formData.displayLocation]);
 
   return (
     <Card className="max-w-4xl mx-auto my-6 shadow-none">
@@ -184,7 +219,6 @@ const EditLocationSelection = ({ GetLocution }) => {
             </Card>
           </Grid>
 
-          {/* Local City Selection */}
           {displayLocation === 'local' && (
             <Grid size={{ xs: 12, md: 6 }}>
               <Card variant="outlined">
@@ -193,17 +227,21 @@ const EditLocationSelection = ({ GetLocution }) => {
                   <CustomTextField
                     select
                     fullWidth
-                    value={formData.selectedCity}
+                    value={
+                      city.find((c) => c._id === formData.selectedCity)
+                        ? formData.selectedCity
+                        : ''
+                    }
                     onChange={(e) => {
                       setFormData({
                         ...formData,
-                        selectedCity: e.target.value
+                        selectedCity: e.target.value,
                       });
                       handleArea(e.target.value);
                     }}
                     SelectProps={{
                       displayEmpty: true,
-                      renderValue: formData.selectedCity !== '' ? undefined : () => 'Select a City'
+                      renderValue: formData.selectedCity !== '' ? undefined : () => 'Select a City',
                     }}
                   >
                     <MenuItem value="" disabled>
@@ -215,12 +253,12 @@ const EditLocationSelection = ({ GetLocution }) => {
                       </MenuItem>
                     ))}
                   </CustomTextField>
+
                 </CardContent>
               </Card>
             </Grid>
           )}
 
-          {/* Local Area Selection */}
           {displayLocation === 'local' && localAreas.length > 0 && (
             <Grid size={{ xs: 12, md: 12 }}>
               <Card variant="outlined">
@@ -231,17 +269,13 @@ const EditLocationSelection = ({ GetLocution }) => {
                   <Grid container spacing={1} mt={1}>
                     {localAreas.map((area) => (
                       <Grid size={{ xs: 12, md: 6 }} key={area._id}>
-                        {/* <MenuItem > */}
-                          <Grid item xs={12} md={6} key={city._id}>
-                            <MenuItem>
-                              <Checkbox
-                                checked={selectedAreas.includes(area._id)}
-                                onChange={() => handleAreaToggle(area._id)}
-                              />
-                              {area.name}
-                            </MenuItem>
-                          </Grid>
-                        {/* </MenuItem> */}
+                        <MenuItem>
+                          <Checkbox
+                            checked={selectedAreas.includes(area._id)}
+                            onChange={() => handleAreaToggle(area._id)}
+                          />
+                          {area.name}
+                        </MenuItem>
                       </Grid>
                     ))}
                   </Grid>
@@ -250,7 +284,6 @@ const EditLocationSelection = ({ GetLocution }) => {
             </Grid>
           )}
 
-          {/* National State Selection */}
           {displayLocation === 'national' && (
             <Grid size={{ xs: 12, md: 6 }}>
               <Card variant="outlined">
@@ -261,18 +294,22 @@ const EditLocationSelection = ({ GetLocution }) => {
                   <CustomTextField
                     select
                     fullWidth
-                    value={formData.selectedState}
+                    value={
+                      states.find((s) => s._id === formData.selectedState)
+                        ? formData.selectedState
+                        : ''
+                    }
                     onChange={(e) => {
                       const selectedValue = e.target.value;
                       setFormData({
                         ...formData,
-                        selectedState: selectedValue
+                        selectedState: selectedValue,
                       });
                       handleStateArea(selectedValue);
                     }}
                     SelectProps={{
                       displayEmpty: true,
-                      renderValue: formData.selectedState !== '' ? undefined : () => 'Select a State'
+                      renderValue: formData.selectedState !== '' ? undefined : () => 'Select a State',
                     }}
                   >
                     <MenuItem value="" disabled>
@@ -284,12 +321,12 @@ const EditLocationSelection = ({ GetLocution }) => {
                       </MenuItem>
                     ))}
                   </CustomTextField>
+
                 </CardContent>
               </Card>
             </Grid>
           )}
 
-          {/* National City Selection */}
           {displayLocation === 'national' && cities.length > 0 && (
             <Grid size={{ xs: 12, md: 12 }}>
               <Card variant="outlined">
@@ -300,17 +337,13 @@ const EditLocationSelection = ({ GetLocution }) => {
                   <Grid container spacing={1} mt={1}>
                     {cities.map((city) => (
                       <Grid size={{ xs: 12, md: 6 }} key={city._id}>
-                        {/* <MenuItem > */}
-                        <Grid item xs={12} md={6} key={city._id}>
-                          <MenuItem>
-                            <Checkbox
-                              checked={selectedCities.includes(city._id)}
-                              onChange={() => handleCityToggle(city._id)}
-                            />
-                            {city.name}
-                          </MenuItem>
-                        </Grid>
-                        {/* </MenuItem> */}
+                        <MenuItem>
+                          <Checkbox
+                            checked={selectedCities.includes(city._id)}
+                            onChange={() => handleCityToggle(city._id)}
+                          />
+                          {city.name}
+                        </MenuItem>
                       </Grid>
                     ))}
                   </Grid>
@@ -319,7 +352,7 @@ const EditLocationSelection = ({ GetLocution }) => {
             </Grid>
           )}
 
-          <Grid size={{ xs: 12, md: 12 }}>
+          <Grid size={{ xs: 12, md: 12 }} >
             <Divider className="my-4" />
             <Button variant="contained" color="primary" onClick={handleSubmit}>
               Save

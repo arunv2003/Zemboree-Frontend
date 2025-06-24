@@ -17,8 +17,7 @@ import { parseISO, isValid, intervalToDuration, addMonths, format, addDays } fro
 import CustomTextField from '@core/components/mui/TextField'
 import ImageCloud from '@/services/imageService'
 
-const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword ,data }) => {
-    console.log(data, 'dataaaaaaaxxxxxxxxxxxxxxxxxxxx')
+const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data }) => {
     const [formData, setFormData] = useState({
         vendorId: '',
         bannerPackage: '',
@@ -34,6 +33,24 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword ,data }) => {
         perDayPrice: '',
         image: ""
     })
+
+    useEffect(() => {
+        if (data) {
+            setFormData({
+                vendorId: data?.vendorId || '',
+                bannerPackage: data?.bannerPackage || '',
+                perDayPrice: data?.perDayPrice || '',
+                publishDate: data?.publishDate ? format(parseISO(data.publishDate), 'yyyy-MM') : format(new Date(), 'yyyy-MM'),
+                validity: data?.validity || '',
+                image: data?.image || '',
+            })
+            setShowInfo(true)
+            setImage(data?.image || null)
+        }
+    }, [data])
+
+
+
     const [image, setImage] = useState(null)
     const [urlLoading, setUrlLoding] = useState(false)
     const [searchResults, setSearchResults] = useState([])
@@ -68,6 +85,10 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword ,data }) => {
             setShowDropdown(false)
         }
     }, 500)
+
+    useEffect(() => {
+        debouncedSearch(formData.vendorId)
+    }, [formData.vendorId])
 
     const validateForm = () => {
         const newErrors = {}
@@ -273,7 +294,7 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword ,data }) => {
 
                     {showInfo && (
                         <Card className='w-full p-10 flex flex-col'>
-                            <Grid size={{ xs: 12, md: 6 }}>
+                            <Grid size={{ xs: 12, md: 12 }}>
                                 <Divider className='my-6' />
                                 <Typography variant='h6' className='mb-4'>Display Info</Typography>
                             </Grid>
@@ -340,12 +361,13 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword ,data }) => {
                         <CustomTextField
                             fullWidth
                             label="Per Day Price"
-                            value={formData.perDayPrice}
+                            value={formData.perDayPrice ? `₹ ${formData.perDayPrice}` : ''}
                             onChange={e => handleChange('perDayPrice', e.target.value)}
-                            type="number"
+                            type="text"
                             disabled
-                            inputProps={{ min: 0 }}
                         />
+
+
                     </Grid>
 
                     <Grid size={{ xs: 12, md: 6 }}>
@@ -389,10 +411,11 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword ,data }) => {
                                         sx={{ width: 80, height: 80 }}
                                     >
                                         <img
-                                            src={URL.createObjectURL(image)}
+                                            src={image instanceof File ? URL.createObjectURL(image) : image || formData.image}
                                             alt="Preview"
                                             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                                         />
+
                                     </Box>
                                     <IconButton
                                         size="small"
