@@ -231,15 +231,17 @@ const BusinessLegalTable = () => {
               <MenuItem value='15'>15</MenuItem>
               <MenuItem value='25'>25</MenuItem>
             </CustomTextField>
-            <Button
-              variant='contained'
-              onClick={() => {
-                setEditData(null) // ensure it's clear for "Add"
-                setOpen(true)
-              }}
-            >
-              Add Business Legal Status
-            </Button>
+            {hasPermission("listing_master:add") &&
+              <Button
+                variant='contained'
+                onClick={() => {
+                  setEditData(null) // ensure it's clear for "Add"
+                  setOpen(true)
+                }}
+              >
+                Add Business Legal Status
+              </Button>
+            }
             {/* <OpenDialogOnElementClick element={Button} elementProps={buttonProps} dialog={AddBusinessLegal} /> */}
           </div>
         </div>

@@ -72,8 +72,8 @@ const userRegister = {
 
     } catch (error) {
 
-      console.error("API Error:", error.response?.data || error.message);
-      throw error;
+      console.log(error)
+      toast.error(error?.response?.data?.message)
 
     }
   },
@@ -105,8 +105,8 @@ const userRegister = {
       console.log(response.data);
       return response.data;
     } catch (error) {
-      console.error("API Error:", error.response?.data || error.message);
-      throw error;
+      console.log(error)
+      toast.error(error?.response?.data?.message)
     }
   },
 
@@ -122,10 +122,41 @@ const userRegister = {
       return response.data
 
     } catch (error) {
-      console.error("API Error:", error.response?.data || error.message);
-      throw error;
+      console.log(error)
+      toast.error(error?.response?.data?.message)
     }
 
+  },
+  checkPhone: async (phoneNumber) => {
+    const phone = {
+      phone: phoneNumber
+    }
+    const token = sessionStorage.getItem("user_token");
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        // Do NOT set "Content-Type" manually when sending FormData
+      };
+      const response = await axios.post(`${BASE_URL}/create-new-user/check-phone`, phone, { headers })
+      return response.data
+    } catch (error) {
+      console.log(error)
+      toast.error(error?.response?.data?.message)
+    }
+  },
+  checkEmail: async (data) => {
+    const token = sessionStorage.getItem("user_token");
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        // Do NOT set "Content-Type" manually when sending FormData
+      };
+      const response = await axios.post(`${BASE_URL}/create-new-user/check-email`, data, { headers })
+      return response.data
+    } catch (error) {
+      console.log(error)
+      toast.error(error?.response?.data?.message)
+    }
   }
 
 }

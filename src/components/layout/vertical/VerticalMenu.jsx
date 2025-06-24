@@ -9,7 +9,6 @@ import PerfectScrollbar from 'react-perfect-scrollbar'
 
 // Component Imports
 import { Menu, SubMenu, MenuItem, MenuSection } from '@menu/vertical-menu'
-import CustomChip from '@core/components/mui/Chip'
 
 // import { GenerateVerticalMenu } from '@components/GenerateMenu'
 // Hook Imports
@@ -24,10 +23,6 @@ import menuItemStyles from '@core/styles/vertical/menuItemStyles'
 import menuSectionStyles from '@core/styles/vertical/menuSectionStyles'
 import { useAuth } from '@/contexts/AuthContext'
 
-import Accordion from '@mui/material/Accordion'
-import Typography from '@mui/material/Typography'
-import AccordionSummary from '@mui/material/AccordionSummary'
-import AccordionDetails from '@mui/material/AccordionDetails'
 
 const RenderExpandIcon = ({ open, transitionDuration }) => (
   <StyledVerticalNavExpandIcon open={open} transitionDuration={transitionDuration}>
@@ -77,87 +72,65 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {/*  End Dashboard side bar */}
 
         {/* Start Listing Sidebar */}
-        <SubMenu label='Listing' icon={<i className='tabler-shopping-cart' />}>
-          <MenuItem href={`/${locale}/apps/listing/all-listing`}>All Listing</MenuItem>
-          <MenuItem href={`/${locale}/apps/listing/update-listing`}>Update Listing</MenuItem>
-          <MenuItem href={`/${locale}/apps/listing/add-listing`}>Add Listing</MenuItem>
 
-          <SubMenu label='Masters'>
-            {hasPermission("location_master:view") && <SubMenu label='Location'>
-              <MenuItem href={`/${locale}/apps/listing/masters/location`}>Country List</MenuItem>
-              <MenuItem href={`/${locale}/apps/listing/masters/location/states`}>State List</MenuItem>
-              <MenuItem href={`/${locale}/apps/listing/masters/location/cities`}>City List</MenuItem>
-              <MenuItem href={`/${locale}/apps/listing/masters/location/areas`}>Area List</MenuItem>
-            </SubMenu>}
-
-            <SubMenu label='Business Category'>
-              <MenuItem href={`/${locale}/apps/listing/masters/view-category`}>Category List</MenuItem>
-              <MenuItem href={`/${locale}/apps/listing/masters/view-subcategory`}>Sub Category List</MenuItem>
-            </SubMenu>
-            <MenuItem href={`/${locale}/apps/listing/masters/business-nature`}>Nature Of Business</MenuItem>
-            <MenuItem href={`/${locale}/apps/listing/masters/business-legal`}>Business Legal Status</MenuItem>
-            <MenuItem href={`/${locale}/apps/listing/masters/document-kyc`}>KYC Document Type</MenuItem>
-            <MenuItem href={`/${locale}/apps/listing/masters/number-of-employee`}>Number Of Employee</MenuItem>
-            <MenuItem href={`/${locale}/apps/listing/masters/banker-name`}>Banker Name</MenuItem>
-            <MenuItem href={`/${locale}/apps/listing/masters/gst-turnover`}>Business GST Turnover</MenuItem>
+        {(hasPermission("listing_all_listing:view") || hasPermission("listing_update_listing:view") || hasPermission("listing_all_listing:add") || hasPermission("listing_listing_approval:view") || hasPermission("listing_master:view")) &&
+          <SubMenu label='Listing' icon={<i className='tabler-shopping-cart' />}>
+            {hasPermission("listing_all_listing:view") && <MenuItem href={`/${locale}/apps/listing/all-listing`}>All Listing</MenuItem>}
+            {hasPermission("listing_update_listing:view") && <MenuItem href={`/${locale}/apps/listing/update-listing`}>Update Listing</MenuItem>}
+            {hasPermission("listing_all_listing:add") && <MenuItem href={`/${locale}/apps/listing/add-listing`}>Add Listing</MenuItem>}
+            {hasPermission("listing_master:view") &&
+              <SubMenu label='Masters'>
+                <SubMenu label='Location'>
+                  <MenuItem href={`/${locale}/apps/listing/masters/location`}>Country List</MenuItem>
+                  <MenuItem href={`/${locale}/apps/listing/masters/location/states`}>State List</MenuItem>
+                  <MenuItem href={`/${locale}/apps/listing/masters/location/cities`}>City List</MenuItem>
+                  <MenuItem href={`/${locale}/apps/listing/masters/location/areas`}>Area List</MenuItem>
+                </SubMenu>
+                <SubMenu label='Business Category'>
+                  <MenuItem href={`/${locale}/apps/listing/masters/view-category`}>Category List</MenuItem>
+                  <MenuItem href={`/${locale}/apps/listing/masters/view-subcategory`}>Sub Category List</MenuItem>
+                </SubMenu>
+                <MenuItem href={`/${locale}/apps/listing/masters/business-nature`}>Nature Of Business</MenuItem>
+                <MenuItem href={`/${locale}/apps/listing/masters/business-legal`}>Business Legal Status</MenuItem>
+                <MenuItem href={`/${locale}/apps/listing/masters/document-kyc`}>KYC Document Type</MenuItem>
+                <MenuItem href={`/${locale}/apps/listing/masters/number-of-employee`}>Number Of Employee</MenuItem>
+                <MenuItem href={`/${locale}/apps/listing/masters/banker-name`}>Banker Name</MenuItem>
+                <MenuItem href={`/${locale}/apps/listing/masters/gst-turnover`}>Business GST Turnover</MenuItem>
+              </SubMenu>
+            }
+            {/* <MenuItem href={`/${locale}/apps/listing/listing-approval`}>Listing Approval</MenuItem> */}
           </SubMenu>
-
-          <MenuItem href={`/${locale}/apps/listing/listing-approval`}>Listing Approval</MenuItem>
-        </SubMenu>
+        }
         {/* End Listing Sidebar */}
 
         {/* Start Product Sidebar */}
-        <SubMenu label={'Product & Group'} icon={<i className='tabler-box' />}>
-          <MenuItem href={`/${locale}/apps/product/update-product`}>Update Product</MenuItem>
-          <MenuItem href={`/${locale}/apps/product/add-product`}>Manage Product & Group</MenuItem>
-        </SubMenu >
+        {(hasPermission("product_update_product:view")) &&
+          <SubMenu label={'Product & Group'} icon={<i className='tabler-box' />}>
+            <MenuItem href={`/${locale}/apps/product/update-product`}>Add / Update Product</MenuItem>
+          </SubMenu >
+        }
         {/* End Product Sidebar */}
 
-        {/* START BUSINESS ENQUIRY SIDEBAR */}
-        <SubMenu label={'Business Enquiry'} icon={<i className='tabler-businessplan' />}>
-          <MenuItem href={`/${locale}/apps/enquiry`}>All Enquiries</MenuItem>
-          <MenuItem href={`#`}>Enquiry Distribution</MenuItem>
-          <MenuItem href={`#`}>Distribution Config</MenuItem>
-        </SubMenu >
-        {/* END BUSINESS ENQUIRY SIDEBAR */}
+        {/* Start Manage Approval Sidebar */}
+        {(hasPermission("approval_listing_approval:view") || hasPermission("approval_image_approval:view") || hasPermission("approval_product_approval:view") || hasPermission("approval_review_approval:view")) &&
+          <SubMenu label={'Manage Approval'} icon={<i className='tabler-box' />}>
+            {(hasPermission("approval_listing_approval:view")) && <MenuItem href={`/${locale}/apps/approval/listing-approval`}>Business Listing Approval</MenuItem>}
+            {(hasPermission("approval_image_approval:view")) && <MenuItem href={`/${locale}/apps/approval/image-approval`}>Business Image Approval</MenuItem>}
+            {(hasPermission("approval_review_approval:view")) && <MenuItem href={`/${locale}/apps/approval/review-approval`}>Business Review Approval</MenuItem>}
+            {(hasPermission("approval_product_approval:view")) && <MenuItem href={`/${locale}/apps/approval/product-approval`}>Business Product Approval</MenuItem>}
+          </SubMenu >
+        }
+        {/* End Manage Approval Sidebar */}
 
-        {/*  Start Ecommerce side bar */}
-        {/* <SubMenu label={dictionary['navigation'].eCommerce} icon={<i className='tabler-shopping-cart' />}>
-       
-          <SubMenu label={dictionary['navigation'].products}>
-            <MenuItem href={`/${locale}/apps/ecommerce/products/list`}>{dictionary['navigation'].list}</MenuItem>
-            <MenuItem href={`/${locale}/apps/ecommerce/products/add`}>{dictionary['navigation'].add}</MenuItem>
-            <MenuItem href={`/${locale}/apps/ecommerce/products/category`}>
-              {dictionary['navigation'].category}
-            </MenuItem>
-          </SubMenu>
-          <SubMenu label={dictionary['navigation'].orders}>
-            <MenuItem href={`/${locale}/apps/ecommerce/orders/list`}>{dictionary['navigation'].list}</MenuItem>
-            <MenuItem
-              href={`/${locale}/apps/ecommerce/orders/details/5434`}
-              exactMatch={false}
-              activeUrl='/apps/ecommerce/orders/details'
-            >
-              {dictionary['navigation'].details}
-            </MenuItem>
-          </SubMenu>
-          <SubMenu label={dictionary['navigation'].customers}>
-            <MenuItem href={`/${locale}/apps/ecommerce/customers/list`}>{dictionary['navigation'].list}</MenuItem>
-            <MenuItem
-              href={`/${locale}/apps/ecommerce/customers/details/879861`}
-              exactMatch={false}
-              activeUrl='/apps/ecommerce/customers/details'
-            >
-              {dictionary['navigation'].details}
-            </MenuItem>
-          </SubMenu>
-          <MenuItem href={`/${locale}/apps/ecommerce/manage-reviews`}>
-            {dictionary['navigation'].manageReviews}
-          </MenuItem>
-          <MenuItem href={`/${locale}/apps/ecommerce/referrals`}>{dictionary['navigation'].referrals}</MenuItem>
-          <MenuItem href={`/${locale}/apps/ecommerce/settings`}>{dictionary['navigation'].settings}</MenuItem>
-        </SubMenu> */}
-        {/*  End Ecommerce side bar */}
+        {/* START BUSINESS ENQUIRY SIDEBAR */}
+        {(hasPermission("enquiry_all_enquiry:view") || hasPermission("enquiry_enq_distribution:view") || hasPermission("enquiry_conf_distribution:view")) &&
+          <SubMenu label={'Business Enquiry'} icon={<i className='tabler-businessplan' />}>
+            {(hasPermission("enquiry_all_enquiry:view")) && <MenuItem href={`/${locale}/apps/enquiry`}>All Enquiries</MenuItem>}
+            {(hasPermission("enquiry_enq_distribution:view")) && <MenuItem href={`#`}>Enquiry Distribution</MenuItem>}
+            {(hasPermission("enquiry_conf_distribution:view")) && <MenuItem href={`#`}>Distribution Config</MenuItem>}
+          </SubMenu >
+        }
+        {/* END BUSINESS ENQUIRY SIDEBAR */}
 
         {/* Start Blog Page */}
         {(hasPermission("blog_master:view") || hasPermission("blog_all_blogs:view") || hasPermission("blog_approve:view")) && <SubMenu label='Blog' icon={<i className='tabler-notes' />}>
@@ -265,7 +238,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
 
         {/* start spiritual menu */}
-        {(hasPermission("spiritual_hinduism_manage_temple:view") || hasPermission("spiritual_hinduism_manage_content:view") || hasPermission("spiritual_hinduism_festival:view") || hasPermission("spiritual_hinduism_live_darshan:view") || hasPermission("spiritual_hinduism_setting:view") || hasPermission("spiritual_islam_prayer_times:view") || hasPermission("spiritual_islam_reciter_list:view") || hasPermission("spiritual_islam_quran_chapters:view")) && <SubMenu label={'Spiritual'} icon={<i className='tabler-users' />}>
+        {(hasPermission("spiritual_hinduism_manage_temple:view") || hasPermission("spiritual_hinduism_manage_content:view") || hasPermission("spiritual_hinduism_festival:view") || hasPermission("spiritual_hinduism_live_darshan:view") || hasPermission("spiritual_hinduism_setting:view") || hasPermission("spiritual_islam_prayer_times:view") || hasPermission("spiritual_islam_reciter_list:view") || hasPermission("spiritual_islam_quran_chapters:view") || hasPermission("spiritual_islam_dua:view") || hasPermission("spiritual_islam_dua_category:view") || hasPermission("spiritual_islam_dikhras:view") || hasPermission("spiritual_islam_allah_name:view") || hasPermission("spiritual_islam_setting:view") || hasPermission("spiritual_islam_mosque:view") || hasPermission("spiritual_sikh_manage:view")) && <SubMenu label={'Spiritual'} icon={<i className='tabler-users' />}>
           {(hasPermission("spiritual_hinduism_manage_temple:view") || hasPermission("spiritual_hinduism_manage_content:view") || hasPermission("spiritual_hinduism_festival:view") || hasPermission("spiritual_hinduism_live_darshan:view") || hasPermission("spiritual_hinduism_setting:view")) && <SubMenu label={'Hinduism'} >
             {hasPermission("spiritual_hinduism_manage_temple:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/manage`}>{'Manage Temple'}</MenuItem>}
             {hasPermission("spiritual_hinduism_manage_content:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Manage Content'}</MenuItem>}
@@ -273,13 +246,26 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             {hasPermission("spiritual_hinduism_live_darshan:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/livedarshan`}>{'Live Darshan'}</MenuItem>}
             {hasPermission("spiritual_hinduism_setting:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/setting`}>{'Setting'}</MenuItem>}
           </SubMenu>}
-          {(hasPermission("spiritual_islam_prayer_times:view") || hasPermission("spiritual_islam_reciter_list:view") || hasPermission("spiritual_islam_quran_chapters:view")) && <SubMenu label={"Islam"} >
+          {(hasPermission("spiritual_islam_prayer_times:view") || hasPermission("spiritual_islam_reciter_list:view") || hasPermission("spiritual_islam_quran_chapters:view") || hasPermission("spiritual_islam_dua:view") || hasPermission("spiritual_islam_dua_category:view") || hasPermission("spiritual_islam_dikhras:view") || hasPermission("spiritual_islam_allah_name:view") || hasPermission("spiritual_islam_setting:view") || hasPermission("spiritual_islam_mosque:view")) && <SubMenu label={"Islam"} >
             {hasPermission("spiritual_islam_prayer_times:view") && <MenuItem href={`/${locale}/apps/spritual/islam/prayer`}>{'Prayer Times'}</MenuItem>}
             {hasPermission("spiritual_islam_reciter_list:view") && <MenuItem href={`/${locale}/apps/spritual/islam/reciter`}>{'Reciter List'}</MenuItem>}
             {hasPermission("spiritual_islam_quran_chapters:view") && <MenuItem href={`/${locale}/apps/spritual/islam/quran-chapter`}>{'Quran Chapters'}</MenuItem>}
+            {(hasPermission("spiritual_islam_dua:view") || hasPermission("spiritual_islam_dua_category:view")) && <SubMenu label={'Dua'}>
+              {hasPermission("spiritual_islam_dua:view") && <MenuItem href={`/${locale}/apps/spritual/islam/dua`}>{'Dua'}</MenuItem>}
+              {hasPermission("spiritual_islam_dua_category:view") && <MenuItem href={`/${locale}/apps/spritual/islam/dua/category`}>{'Dua Category'}</MenuItem>}
+            </SubMenu>}
+            {hasPermission("spiritual_islam_dikhras:view") && <MenuItem href={`/${locale}/apps/spritual/islam/dikhras`}>{'Dikhra'}</MenuItem>}
+            {hasPermission("spiritual_islam_allah_name:view") && <MenuItem href={`/${locale}/apps/spritual/islam/allah-name`}>{'Allah Name'}</MenuItem>}
+            {hasPermission("spiritual_islam_mosque:view") && <MenuItem href={`/${locale}/apps/spritual/islam/mosque`}>{'Mosque'}</MenuItem>}
+            {hasPermission("spiritual_islam_setting:view") && <MenuItem href={`/${locale}/apps/spritual/islam/setting`}>{'Setting'}</MenuItem>}
           </SubMenu>}
-          {/* <SubMenu label={'Ismlam'} href={`/${locale}/apps/spritual/masters`}></SubMenu>
-          <SubMenu label={'Sikh'} href={`/${locale}/apps/spritual/masters`}></SubMenu> */}
+          {hasPermission("spiritual_sikh_manage:view") && <SubMenu label={'Sikhism'}>
+            {hasPermission("spiritual_sikh_manage:view") && <MenuItem href={`/${locale}/apps/spritual/sikh/manage`}>{'Manage Sikh'}</MenuItem>}
+            {hasPermission("spiritual_sikh_manage_content:view") && <MenuItem href={`/${locale}/apps/spritual/sikh/content`}>{'Manage Content'}</MenuItem>}
+            {hasPermission("spiritual_sikh_festival:view") && <MenuItem href={`/${locale}/apps/spritual/sikh/festival`}>{'Festivals'}</MenuItem>}
+            {hasPermission("spiritual_sikh_live_darshan:view") && <MenuItem href={`/${locale}/apps/spritual/sikh/livedarshan`}>{'Live Darshan'}</MenuItem>}
+            {hasPermission("spiritual_sikh_setting:view") && <MenuItem href={`/${locale}/apps/spritual/sikh/setting`}>{'Setting'}</MenuItem>}
+          </SubMenu>}
         </SubMenu>}
         {/* end spritual menu */}
 
@@ -293,17 +279,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         </SubMenu>}
 
 
-        {/* Dasbord */}
-
-        {/* <SubMenu label={'Happening'} icon={<i className='tabler-social' />}>
-          <MenuItem icon={<i className='tabler-home' />}>
-            Dashboard
-          </MenuItem>
-          <MenuItem href={`/${locale}/apps/utsav/approval`}>
-            Approval
-          </MenuItem>
-
- {/* announcement */}
+        {/* announcement */}
 
         {hasPermission("announce:view") &&
           <MenuItem
@@ -359,8 +335,6 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
         {(hasPermission("quiz_zone:view") || hasPermission("quiz_dailyquiz:view") || hasPermission("quiz_contest:view") || hasPermission("quiz_funAndLearn:view") || hasPermission("quiz_guesstheword:view") || hasPermission("quiz_trueAndFalse:view") || hasPermission("quiz_leaderboard:view") || hasPermission("quiz_coin_plan:view") || hasPermission("quiz_notification:view") || hasPermission("quiz_user_details:view") || hasPermission("quiz_in_app_purchase:view") || hasPermission("quiz_activity_tracker:view")) && <SubMenu label='Quiz' icon={<TbTicket size={20} />}>
           {hasPermission("quiz_quiz_type:view") && <MenuItem href={`/${locale}/apps/quiz/quiztype`}>Quiz Type</MenuItem>}
-
-
           <SubMenu label='Quiz Zone' icon={<TbTicket size={20} />}        >
             {hasPermission("quiz_zone:view") && <MenuItem href={`/${locale}/apps/quiz/quizzone`}>Category</MenuItem>}
             {hasPermission("quiz_zone:view") && <MenuItem href={`/${locale}/apps/quiz/quizzone/subCategory`}>Sub Category</MenuItem>}

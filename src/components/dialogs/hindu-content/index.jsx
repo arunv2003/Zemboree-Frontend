@@ -29,7 +29,7 @@ const HinduContentModal = ({ open, data, handleClose, title }) => {
     >
       <DialogTitle sx={{ pb: 1, position: 'relative', pr: 5 }}>
         <Typography variant="h6" fontWeight={600} component="div" color="text.primary">
-          Hindu Content Details
+          Content Details
         </Typography>
         <IconButton
           onClick={handleClose}

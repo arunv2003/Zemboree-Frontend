@@ -145,7 +145,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
                 setImage({ icon: null })
             }
         } catch (error) {
-            toast.error("Failed to add banner")
+            toast.error("Failed to add")
             console.error(error)
         }
     }

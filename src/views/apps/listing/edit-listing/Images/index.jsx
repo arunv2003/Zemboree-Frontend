@@ -2,10 +2,18 @@
 
 import React, { useState } from 'react'
 import { Box, Button, Typography, IconButton, Card, CardMedia, CardActions, CardContent, Paper } from '@mui/material'
+import { useUpdateListingFormContext } from '@/hooks/updateListingForm'
 
 import Grid from '@mui/material/Grid2'
 
 function BusinessImagesUpload() {
+
+  const {
+    imageData,
+    setImageData,
+    handleImageChange,
+  } = useUpdateListingFormContext()
+
   const [businessImages, setBusinessImages] = useState([])
   const [logo, setLogo] = useState(null)
   const [coverImage, setCoverImage] = useState(null)
@@ -141,6 +149,80 @@ function BusinessImagesUpload() {
           </Paper>
         </Grid>
       </Grid>
+      {/* Existing Uploaded Images Preview */}
+      <Box mt={5}>
+        <Typography variant='h6' gutterBottom>
+          Uploaded Images
+        </Typography>
+
+        {/* Preview Section */}
+        <Box mt={5}>
+          <Grid container spacing={3}>
+            {/* Logo Preview */}
+            {imageData.logo && (
+              <Grid xs={12} sm={6} md={4}>
+                <Paper elevation={3} sx={{ p: 2 }}>
+                  <Typography fontWeight={600} mb={1}>
+                    Logo
+                  </Typography>
+                  <Card sx={{ maxWidth: 150 }}>
+                    <CardMedia
+                      component='img'
+                      height='80'
+                      image={imageData.logo}
+                      sx={{ objectFit: 'contain' }}
+                    />
+                  </Card>
+                </Paper>
+              </Grid>
+            )}
+
+            {/* Cover Image Preview */}
+            {imageData.coverImage && (
+              <Grid xs={12} sm={6} md={4}>
+                <Paper elevation={3} sx={{ p: 2 }}>
+                  <Typography fontWeight={600} mb={1}>
+                    Cover Image
+                  </Typography>
+                  <Card sx={{ maxWidth: 150 }}>
+                    <CardMedia
+                      component='img'
+                      height='80'
+                      image={imageData.coverImage}
+                      sx={{ objectFit: 'contain' }}
+                    />
+                  </Card>
+                </Paper>
+              </Grid>
+            )}
+
+            {/* Business Images Preview */}
+            {Array.isArray(imageData.businessImages?.[0]) && (
+              <Grid xs={12}>
+                <Paper elevation={3} sx={{ p: 2 }}>
+                  <Typography fontWeight={600} mb={2}>
+                    Business Images
+                  </Typography>
+                  <Box display='flex' flexWrap='wrap' gap={2}>
+                    {imageData.businessImages[0].map((img, index) => (
+                      <Card key={index} sx={{ width: 120 }}>
+                        <CardMedia
+                          component='img'
+                          height='80'
+                          image={img.url}
+                          sx={{ objectFit: 'contain' }}
+                        />
+                      </Card>
+                    ))}
+                  </Box>
+                </Paper>
+              </Grid>
+            )}
+          </Grid>
+        </Box>
+
+      </Box>
+
 
       <Box mt={4}>
         <Button variant='contained' color='primary'>

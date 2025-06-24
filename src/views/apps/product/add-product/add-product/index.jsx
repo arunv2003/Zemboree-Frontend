@@ -42,7 +42,6 @@ import { useAuth } from '@/contexts/AuthContext'
 import tableStyles from '@core/styles/table.module.css'
 import { toast } from 'react-toastify'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
-import { use } from 'react'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value)
@@ -78,6 +77,10 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 const columnHelper = createColumnHelper()
 
 const AddProductTable = () => {
+
+    const params = useParams() // Get URL params
+    const businessId = params?.id // Extract id parameter
+
     const router = useRouter()
     const [open, setOpen] = useState(false)
     const [editData, setEditData] = useState(null)
@@ -89,10 +92,10 @@ const AddProductTable = () => {
 
     useEffect(() => {
         handleGetProduct()
-    }, [])
+    }, [businessId])
 
     const handleGetProduct = async () => {
-        const res = await productService.getAllProduct()
+        const res = await productService.getAllProductByBusiness(businessId)
         setData(res?.data)
     }
 
@@ -164,13 +167,13 @@ const AddProductTable = () => {
                     </div>
                 )
             }),
-            columnHelper.accessor('Vendor Id', {
-                header: 'vendorId',
+            columnHelper.accessor('Stock Status', {
+                header: 'stock',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col items-start'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row?.original?.businessId?.vendorId}
+                                {row?.original?.stock}
                             </Typography>
                         </div>
                     </div>
@@ -331,7 +334,7 @@ const AddProductTable = () => {
                     }}
                 />
             </Card>
-            <AddProduct open={open} setOpen={setOpen} data={editData} onSuccess={handleGetProduct} />
+            <AddProduct open={open} businessId={businessId} setOpen={setOpen} data={editData} onSuccess={handleGetProduct} />
         </>
     )
 }

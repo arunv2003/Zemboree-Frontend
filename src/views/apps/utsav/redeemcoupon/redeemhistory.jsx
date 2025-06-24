@@ -113,9 +113,9 @@ function Redeemhistory() {
             console.log(error, 'njdjndnj')
         }
 
-        
+
     };
-   
+
 
 
     const handleOpenConfirm = () => setOpenConfirm(true);
@@ -174,32 +174,36 @@ function Redeemhistory() {
             <div className="flex flex-row justify-between">
                 <div className="flex flex-col m-2">
 
-
                     <Autocomplete
                         className="m-2 w-96"
                         options={
-                            inputValue.length >= 3
-                                ? AllUser.filter((user) =>
-                                    user.phone?.toString().includes(inputValue) ||
-                                    user.email?.toString().includes(inputValue)
-                                )
+                            inputValue.trim().length >= 3
+                                ? AllUser.filter((user) => {
+                                    const phone = user.phone?.toString().toLowerCase() || ''
+                                    const email = user.email?.toString().toLowerCase() || ''
+                                    const userId = user.userId?.toString().toLowerCase() || ''
+                                    const query = inputValue.toLowerCase().trim()
+
+                                    return (
+                                        phone.includes(query) ||
+                                        email.includes(query) ||
+                                        userId.includes(query)
+                                    )
+                                })
                                 : []
                         }
-                        getOptionLabel={(option) => `${option.phone} - ${option.email}`}
+                        getOptionLabel={(option) => `${option.phone} - ${option.email} - ${option.userId}`}
                         onChange={(event, newValue) => {
-                            if (newValue) {
-                                setsendCode({ ...sendCode, customerId: newValue._id });
-                            } else {
-                                setsendCode({ ...sendCode, customerId: '' });
-                            }
+                            setsendCode({ ...sendCode, customerId: newValue?._id || '' })
                         }}
                         inputValue={inputValue}
                         onInputChange={(event, newInputValue) => {
-                            setInputValue(newInputValue);
+                            setInputValue(newInputValue)
                         }}
                         renderInput={(params) => (
-                            <TextField {...params} label="Search by Customer Mobile" variant="outlined" />
+                            <TextField {...params} label="Search User by Mobile, ID or Email" variant="outlined" />
                         )}
+                        noOptionsText={inputValue.length < 3 ? 'Type at least 3 characters' : 'No users found'}
                     />
 
 

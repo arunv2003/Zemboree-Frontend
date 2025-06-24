@@ -11,6 +11,7 @@ import Image from '@/services/imageService'
 import { useAuth } from '@/contexts/AuthContext'
 import Link from '@/components/Link'
 import EventService from '@/services/event/event_mgmt/event'
+import AttendeesModal from './AttendeesModal'
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
@@ -24,17 +25,8 @@ const statusColor = {
     APPROVED: 'success'
 }
 
-function EventTable({ handleClickOpen, quizType, setQuizType, getEventData }) {
+function EventTable({ quizType, setQuizType, getEventData }) {
     const { hasPermission } = useAuth();
-    // const [quizType, setQuizType] = useState([{
-    //     id: 1,
-    //     categoryName: "Sample Category",
-    //     image: "sample.jpg",
-    //     isPremium: false,
-    //     coins: 10,
-    //     totalQuestion: 5,
-    //     createdAt: new Date().toISOString()
-    // }])
 
     const [EditData, setEditData] = useState({
         id: '',
@@ -44,6 +36,16 @@ function EventTable({ handleClickOpen, quizType, setQuizType, getEventData }) {
         status: 'ACTIVE',
 
     });
+
+
+    // States
+    const [Eventid, seteventid] = useState("");
+    const [open, setOpen] = useState(false)
+    const handleClickOpen = (id) => {
+        setOpen(true)
+        seteventid(id);
+    }
+    const handleClose = () => setOpen(false)
 
     const [currentPage, setCurrentPage] = useState(1)
     const [rowsPerPage, setRowsPerPage] = useState(10)
@@ -202,6 +204,10 @@ function EventTable({ handleClickOpen, quizType, setQuizType, getEventData }) {
 
     return (
         <div>
+
+            <AttendeesModal open={open} handleClickOpen={handleClickOpen} Eventid={Eventid} handleClose={handleClose} />
+
+
             <Dialog
                 onClose={handleEditClose}
                 aria-labelledby='customized-dialog-title'
@@ -318,7 +324,7 @@ function EventTable({ handleClickOpen, quizType, setQuizType, getEventData }) {
                             {EditData.id ? 'Save changes' : 'Add Category'}
                         </Button>
                     )}
-                    <Button onClick={handleEditClose} variant='tonal' color='secondary'>
+                    <Button onClick={(() => handleClickOpen(row?._id))} variant='tonal' color='secondary'>
                         Close
                     </Button>
                 </DialogActions>
@@ -344,7 +350,7 @@ function EventTable({ handleClickOpen, quizType, setQuizType, getEventData }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Link href='/apps/event/manageEvents/add' className='cursor-pointer'>
+                        <Link href='/en/apps/event/manageEvents/add' className='cursor-pointer'>
                             <Button variant='contained'>Add Event</Button>
                         </Link>
                     </div>
@@ -402,15 +408,7 @@ function EventTable({ handleClickOpen, quizType, setQuizType, getEventData }) {
                                 </TableSortLabel>
                             </TableCell>
 
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'approval_status'}
-                                    direction={orderBy === 'approval_status' ? order : 'desc'}
-                                    onClick={() => handleRequestSort('approval_status')}
-                                >
-                                    Approval Status
-                                </TableSortLabel>
-                            </TableCell>
+
 
                             <TableCell className='p-2'>
                                 <TableSortLabel
@@ -418,7 +416,7 @@ function EventTable({ handleClickOpen, quizType, setQuizType, getEventData }) {
                                     direction={orderBy === 'status' ? order : 'desc'}
                                     onClick={() => handleRequestSort('status')}
                                 >
-                                    Event Status
+                                    Approval Status
                                 </TableSortLabel>
                             </TableCell>
 
@@ -447,14 +445,14 @@ function EventTable({ handleClickOpen, quizType, setQuizType, getEventData }) {
                                 <TableCell className='p-2'>{row?.event_category?.categoryname}</TableCell>
                                 <TableCell className='p-2'>{row?.organizer?.companyInfo?.companyName}</TableCell>
                                 <TableCell className='p-2'>{row?.sales}</TableCell>
-                                <TableCell className='p-2'>{row?.approval_status}</TableCell>
+
                                 <TableCell className='p-2'>
                                     <Chip label={row?.status} variant='tonal' color={statusColor[row?.status]} />
                                 </TableCell>
                                 <TableCell className='p-2'>{row?.is_feature}</TableCell>
                                 <TableCell className='p-2'>
                                     {hasPermission('event_event_management:edit') &&
-                                        <Link href={`/apps/event/manageEvents/edit/${row._id}`} className='cursor-pointer'>
+                                        <Link href={`/en/apps/event/manageEvents/edit/${row._id}`} className='cursor-pointer'>
                                             <Pencil
                                                 onClick={() => handleEditOpen(row)}
                                                 className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
@@ -463,7 +461,7 @@ function EventTable({ handleClickOpen, quizType, setQuizType, getEventData }) {
                                     }
 
                                     {hasPermission('event_event_management:view') &&
-                                        <Link href={`/apps/event/manageEvents/show/${row._id}`} className='cursor-pointer'>
+                                        <Link href={`/en/apps/event/manageEvents/show/${row._id}`} className='cursor-pointer'>
                                             <Eye
                                                 className='text-green-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
                                             />
@@ -491,6 +489,11 @@ function EventTable({ handleClickOpen, quizType, setQuizType, getEventData }) {
                                     <Link href={`/en/apps/event/ticketPrice/${row._id}`} >
                                         <Button>Ticket</Button>
                                     </Link>
+
+                                    {/*  */}
+
+                                    <Button onClick={(() => { handleClickOpen(row._id) })}>Attendees Check In</Button>
+
                                 </TableCell>
                             </TableRow>
                         ))}

@@ -31,13 +31,11 @@ import {
   getSortedRowModel
 } from '@tanstack/react-table'
 
-// Component Imports
-// import TableFilters from './TableFilters'
-import CustomAvatar from '@core/components/mui/Avatar'
+
 import CustomTextField from '@core/components/mui/TextField'
-import OptionMenu from '@core/components/option-menu'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import countryService from '@/services/location/country.services'
+import { useAuth } from '@/contexts/AuthContext'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -90,6 +88,7 @@ const CountryListTable = () => {
   const [data, setData] = useState([])
   const [filteredData, setFilteredData] = useState(data)
   const [globalFilter, setGlobalFilter] = useState('')
+  const { hasPermission } = useAuth()
 
   const handleDelete = async id => {
     const data = await countryService.deleteCountry(id)
@@ -175,15 +174,14 @@ const CountryListTable = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            {/* <IconButton onClick={() => handleView(row)}>
-              <i className='tabler-eye' />
-            </IconButton> */}
-            <IconButton onClick={() => handleEditCountry(row.original)}>
-              <i className='tabler-edit' />
-            </IconButton>
-            <IconButton onClick={() => handleDelete(row.original._id)}>
-              <i className='tabler-trash text-textSecondary' />
-            </IconButton>
+            {hasPermission("listing_master:edit") &&
+              <IconButton onClick={() => handleEditCountry(row.original)}>
+                <i className='tabler-edit' />
+              </IconButton>}
+            {hasPermission("listing_master:delete") &&
+              <IconButton onClick={() => handleDelete(row.original._id)}>
+                <i className='tabler-trash text-textSecondary' />
+              </IconButton>}
           </div>
         ),
         enableSorting: false
@@ -259,12 +257,14 @@ const CountryListTable = () => {
             >
               Export
             </Button>
-            <OpenDialogOnElementClick
-              element={Button}
-              elementProps={buttonProps}
-              dialog={AddCountry}
-              dialogProps={{ onSuccess: handleGet }}
-            />
+            {hasPermission("listing_master:add") &&
+              <OpenDialogOnElementClick
+                element={Button}
+                elementProps={buttonProps}
+                dialog={AddCountry}
+                dialogProps={{ onSuccess: handleGet }}
+              />
+            }
           </div>
         </div>
         <div className='overflow-x-auto'>

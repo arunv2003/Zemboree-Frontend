@@ -221,14 +221,14 @@ const HinduismFestival = ({ handleAddEmployee }) => {
               }}
               className='text-blue-600 tabler-eye text-xl cursor-pointer'
             ></button> */}
-            {hasPermission('hinduism_festival:edit') && <button onClick={() => {
+            {hasPermission('spiritual_hinduism_festival:edit') && <button onClick={() => {
               setEditValue(row.original)
               setOpen(true)
             }}
 
               className='text-blue-600  tabler-edit text-xl cursor-pointer'
             ></button>}
-            {hasPermission('hinduism_festival:delete') && <button
+            {hasPermission('spiritual_hinduism_festival:delete') && <button
             onClick={() => handleDelete(row.original._id)}
               className='text-red-500 tabler-trash text-xl cursor-pointer'
             ></button>}
@@ -305,7 +305,7 @@ const HinduismFestival = ({ handleAddEmployee }) => {
                   placeholder='Search Festival...'
                   className='max-sm:is-full'
                 />
-                {hasPermission('hinduism_festival:add') && <Button variant='contained' onClick={() => {setOpen(true); setEditValue(null)}}>
+                {hasPermission('spiritual_hinduism_festival:add') && <Button variant='contained' onClick={() => {setOpen(true); setEditValue(null)}}>
                   Add Festival
                 </Button>}
               </div>

@@ -23,12 +23,12 @@ import Image from '@/services/imageService'
 import FunCategoryRoute from '@/services/quiz/funAndLearn/CategoryService'
 
 const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
-    
+
     const [Adddata, setAdddata] = useState({
         status: "INACTIVE",
         isPremium: false,
         coins: '',
-     
+
         categoryName: '',
         slug: '',
         icon: '',
@@ -38,7 +38,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
 
     const validateFields = (data) => {
         let errors = {}
-      
+
         if (!data.categoryName) errors.categoryName = 'Category Name is required'
         if (!data.slug) errors.slug = 'Status is required'
         if (!data.icon) errors.icon = 'Icon is required'
@@ -131,7 +131,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
                 setImage({ icon: null })
             }
         } catch (error) {
-            toast.error("Failed to add banner")
+            toast.error("Failed to add")
             console.error(error)
         }
     }
@@ -157,7 +157,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
                 </DialogTitle>
                 <DialogContent>
                     <Typography>
-                       
+
                         <div className='m-2'>
                             <CustomTextField
                                 className='w-96'

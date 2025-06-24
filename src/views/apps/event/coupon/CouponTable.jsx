@@ -11,6 +11,7 @@ import Image from '@/services/imageService'
 import { useAuth } from '@/contexts/AuthContext'
 import { Grid } from '@mui/system'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import EventCouponService from '@/services/event/coupon/eventCouponService'
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
@@ -20,7 +21,7 @@ const styleStatus = {
     INACTIVE: "error"
 }
 
-function CouponTable({ handleClickOpen, quizType }) {
+function CouponTable({ handleClickOpen, quizType, getdata }) {
     const { hasPermission } = useAuth();
 
 
@@ -40,11 +41,15 @@ function CouponTable({ handleClickOpen, quizType }) {
     const [Editopen, setEditOpen] = useState(false)
     const handleEditOpen = (row) => {
         setEditData({
-            id: row._id,
-            name: row.name || '',
-            code: row.code || '',
-            discount: row.discount || '',
-            status: row.status || 'INACTIVE',
+            id: row?._id,
+            name: row?.name || '',
+            code: row?.code || '',
+            discount: row?.discount || '',
+            status: row?.status || 'INACTIVE',
+            couponlimit: row?.couponlimit || "",
+            couponType: row?.couponType || "",
+            startDate: new Date(row?.startDate),
+            endDate: new Date(row?.endDate)
 
         })
         setEditOpen(true)
@@ -59,7 +64,10 @@ function CouponTable({ handleClickOpen, quizType }) {
             code: '',
             discount: '',
             status: 'INACTIVE',
-
+            couponlimit: "",
+            couponType: "",
+            startDate: '',
+            endDate: ''
         })
     }
 
@@ -144,28 +152,43 @@ function CouponTable({ handleClickOpen, quizType }) {
         }
 
         try {
-            // For demo purposes - in a real app, you would call your API here
-            if (EditData.id) {
-                // Update existing item
-                setQuizType(prev => prev.map(item =>
-                    item.id === EditData.id ? EditData : item
-                ))
-            } else {
-                // Add new item (with new ID and current timestamp)
-                const newItem = {
-                    ...EditData,
-                    id: Math.max(...quizType.map(item => item.id)) + 1,
-                    createdAt: new Date().toISOString()
-                }
-                setQuizType(prev => [newItem, ...prev]) // Add to beginning of array
+
+            const response = await EventCouponService.putData(EditData.id, EditData);
+            if (response.success === true) {
+                toast.success(response?.message);
+                getdata()
+                handleEditClose()
+                return
             }
 
-            toast.success(EditData.id ? 'Category updated successfully' : 'Category added successfully')
-            handleEditClose()
+            if (response?.response?.data?.success === false) {
+                toast.error(response?.response?.data?.message)
+            }
         } catch (error) {
-            toast.error(EditData.id ? "Failed to update category" : "Failed to add category")
-            console.error(error)
+            toast.error("Failed To Edit")
         }
+
+    }
+
+
+    const DeleteReq = async (id) => {
+        try {
+
+            const response = await EventCouponService.deleteData(id);
+            if (response.success === true) {
+                toast.success(response?.message);
+                getdata()
+                handleEditClose()
+                return
+            }
+
+            if (response?.response?.data?.success === false) {
+                toast.error(response?.response?.data?.message)
+            }
+        } catch (error) {
+            toast.error("Failed To Delete")
+        }
+
     }
 
     return (
@@ -424,7 +447,9 @@ function CouponTable({ handleClickOpen, quizType }) {
                                         onClick={() => handleEditOpen(row)}
                                         className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
                                     />
-                                    <Trash2 className='text-red-500 mx-2 size-5 cursor-pointer hover:scale-110 transition' />
+                                    <Trash2 className='text-red-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                                        onClick={() => DeleteReq(row?._id)}
+                                    />
                                 </TableCell>
                             </TableRow>
                         ))}

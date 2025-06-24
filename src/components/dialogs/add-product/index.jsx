@@ -11,6 +11,7 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import MenuItem from '@mui/material/MenuItem'
 import { toast } from 'react-toastify'
+import { useParams } from 'next/navigation'
 
 // IMPORT APIS
 // import Image from '@/services/imageService'
@@ -25,21 +26,25 @@ import CustomTextField from '@core/components/mui/TextField'
 import FileUploaderMultiple from './fileUploaderMultiple'
 import { Box } from '@mui/material'
 
-const initialData = {
-    businessId: '',
-    groupId: '',
-    name: '',
-    stock: '',
-    actualPrice: '',
-    offerPrice: '',
-    description: '',
-    status: 'INACTIVE',
-    images: ''
-}
-
 const statusOptions = ['ACTIVE', 'INACTIVE']
 
 const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
+
+    const params = useParams()
+    const businessId = params?.id
+
+    const initialData = {
+        businessId: businessId,
+        groupId: '',
+        name: '',
+        stock: '',
+        actualPrice: '',
+        offerPrice: '',
+        description: '',
+        status: 'INACTIVE',
+        images: ''
+    }
+
     const [userData, setUserData] = useState(data || initialData)
     const [imageLoader, setimageLoader] = useState(false)
     const [businessList, setBusinessList] = useState([])
@@ -54,14 +59,14 @@ const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
                     actualPrice: data?.actualPrice,
                     offerPrice: data?.offerPrice,
                     images: data?.images?.map(img => img.url) || [],
-                    businessId: data?.businessId?._id,
+                    businessId: data?.businessId?._id || businessId,
                     groupId: data?.productGroupId?._id,
                     description: data?.description,
                     status: data.status || 'INACTIVE'
                 })
-            getGroupList(data?.businessId?._id)
+            getGroupList(data?.businessId?._id || businessId)
         } else {
-            setUserData({ name: '', stock: '', actualPrice: '', offerPrice: '', images: [], businessId: '', groupId: '', description: '', status: 'INACTIVE' })
+            setUserData({ name: '', stock: '', actualPrice: '', offerPrice: '', images: [], businessId: businessId, groupId: '', description: '', status: 'INACTIVE' })
         }
     }, [data])
 
@@ -71,29 +76,24 @@ const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
     }
 
     useEffect(() => {
-        getBusinessDropdown()
-    }, [])
-
-    const getBusinessDropdown = async () => {
-        try {
-            const res = await manageBusinessService.businessDropdown();
-            setBusinessList(res?.data)
-        } catch (error) {
-            console.log(error);
-        }
-    }
+        getGroupList(businessId)
+        console.log("dsdsdsdsdsdsdsdsds")
+    }, [businessId])
 
     const getGroupList = async (businessId) => {
         try {
             const res = await productGroupService.getGroupByVendorId(businessId)
+
             setGroupList(res?.data)
         } catch (error) {
             console.log("error", error)
         }
     }
+    // console.log(payload, "ppppppppppppppp");
 
     const handleSubmit = async e => {
         e.preventDefault()
+        console.log(userData, "uuuuuuuuuu");
 
         if (!userData.groupId || !userData.businessId || !userData.name || !userData.stock || !userData.actualPrice || !userData.offerPrice) {
             toast.error('Please fill all required fields.')
@@ -111,6 +111,7 @@ const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
             images: userData.images,
             status: userData.status,
         }
+        console.log(payload, "payloadpayloadpayload");
 
         try {
             let res
@@ -156,25 +157,6 @@ const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
                             <CustomTextField
                                 select
                                 fullWidth
-                                label='Select Vendor*'
-                                value={userData.businessId}
-                                // onChange={e => setUserData({ ...userData, businessId: e.target.value })}
-                                onChange={(e) => {
-                                    const selectedBusinessId = e.target.value
-                                    setUserData({ ...userData, businessId: selectedBusinessId })
-                                    getGroupList(selectedBusinessId)
-                                }}
-                            >
-                                <MenuItem value='disabled'>Select Vendor</MenuItem>
-                                {businessList && businessList.map((item, index) => (
-                                    <MenuItem key={index} value={item?._id}>{item?.vendorId}</MenuItem>
-                                ))}
-                            </CustomTextField>
-                        </Grid>
-                        <Grid size={{ xs: 12, sm: 6 }}>
-                            <CustomTextField
-                                select
-                                fullWidth
                                 label='Select Product Group*'
                                 value={userData.groupId}
                                 onChange={e => setUserData({ ...userData, groupId: e.target.value })}
@@ -196,12 +178,17 @@ const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
                         </Grid>
                         <Grid size={{ xs: 12, sm: 6 }}>
                             <CustomTextField
+                                select
                                 fullWidth
-                                label='Product Stock*'
+                                label='Stock Status*'
                                 placeholder='Enter Product Stock'
                                 value={userData.stock}
                                 onChange={e => setUserData({ ...userData, stock: e.target.value })}
-                            />
+                            >
+                                <MenuItem value='disabled'>Stock Status</MenuItem>
+                                <MenuItem defaultValue={'AVAILABLE'} value='AVAILABLE'>Available</MenuItem>
+                                <MenuItem value='OUT OF STOCK'>Out Of Stock</MenuItem>
+                            </CustomTextField>
                         </Grid>
                         <Grid size={{ xs: 12, sm: 6 }}>
                             <CustomTextField

@@ -45,7 +45,7 @@ function ApprovalTable() {
 
     // fetch coupon
 
-    const getcoupondata = async () => {
+    const getcoupon = async () => {
 
         const response = await CouponRoute.getCoupon();
         // console.log(response.data);
@@ -54,7 +54,7 @@ function ApprovalTable() {
     }
 
     useEffect(() => {
-        getcoupondata()
+        getcoupon()
     }, []);
 
 

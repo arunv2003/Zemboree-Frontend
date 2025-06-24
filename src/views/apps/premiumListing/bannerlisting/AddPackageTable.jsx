@@ -43,8 +43,8 @@ import AllPackage from '@/services/premium-listing/package.service'
 import dayjs from 'dayjs'
 import { toast } from 'react-toastify'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
-import AddPackageListing from '@/components/dialogs/premium-listing/banner-listing/add-package-listing'
-import EditPackageListing from '@/components/dialogs/premium-listing/banner-listing/Edit-banner-listing'
+import AddPackageListing from '@/components/dialogs/premium-listing/banner-listing/master/add-package-listing'
+import EditPackageListing from '@/components/dialogs/premium-listing/banner-listing/master/Edit-banner-listing'
 
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -131,6 +131,15 @@ const PackageTable = () => {
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
                         {row.original?.price}
+
+                    </Typography>
+                )
+            }),
+            columnHelper.accessor('valideDate', {
+                header: 'Validity Date',
+                cell: ({ row }) => (
+                    <Typography className='font-medium' color='text.primary'>
+                        {row.original?.valideDate} Days
 
                     </Typography>
                 )
@@ -356,7 +365,7 @@ const PackageTable = () => {
                     <i className='tabler-x' />
                 </DialogCloseButton>
                 <DialogTitle variant='h4' className='flex gap-2 flex-col text-center  sm:pbe-6 sm:pli-16'>
-                    <EditPackageListing   onsuccess={setEditModalOpen} getPackage={getPackage} EditSelectedPackage={EditSelectedPackage} />
+                    <EditPackageListing onsuccess={setEditModalOpen} getPackage={getPackage} EditSelectedPackage={EditSelectedPackage} />
                 </DialogTitle>
             </Dialog>
         </Card>

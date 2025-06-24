@@ -15,6 +15,7 @@ import Chip from '@mui/material/Chip'
 import MenuItem from '@mui/material/MenuItem'
 import TablePagination from '@mui/material/TablePagination'
 import Typography from '@mui/material/Typography'
+import { useAuth } from '@/contexts/AuthContext'
 
 import manageBusinessService from '@/services/business/manageBusiness.service'
 
@@ -45,6 +46,7 @@ import { getLocalizedUrl } from '@/utils/i18n'
 import tableStyles from '@core/styles/table.module.css'
 import { IconButton } from '@mui/material'
 import { toast } from 'react-toastify'
+import ViewBusinessDetail from '@/components/dialogs/view-business/index.jsx'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   const searchValue = value.toLowerCase();
@@ -98,6 +100,9 @@ const ListingApprovalTable = () => {
   const [allData, setAllData] = useState([])
   const [data, setData] = useState(allData)
   const [globalFilter, setGlobalFilter] = useState('')
+  const [showData, setShowData] = useState(null)
+  const [open, setOpen] = useState(false)
+  const { hasPermission } = useAuth()
 
   useEffect(() => {
     getAllBusiness();
@@ -130,6 +135,11 @@ const ListingApprovalTable = () => {
     } else {
       toast.error('Something Went Wrong')
     }
+  }
+
+  const handleViewBusiness = data => {
+    setShowData(data)
+    setOpen(true)
   }
 
   // Hooks
@@ -331,9 +341,14 @@ const ListingApprovalTable = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <IconButton onClick={() => handleDeleteBusiness(row.original._id)}>
-              <i className='tabler-trash text-textSecondary' />
-            </IconButton>
+            {hasPermission("listing_all_listing:edit") &&
+              <IconButton onClick={() => handleViewBusiness(row.original)}>
+                <i className='tabler-binoculars' />
+              </IconButton>}
+            {hasPermission("listing_all_listing:delete") &&
+              <IconButton onClick={() => handleDeleteBusiness(row.original._id)}>
+                <i className='tabler-trash text-textSecondary' />
+              </IconButton>}
           </div>
         ),
         enableSorting: false
@@ -489,6 +504,7 @@ const ListingApprovalTable = () => {
           }}
         />
       </Card>
+      <ViewBusinessDetail open={open} setOpen={setOpen} data={showData} />
     </>
   )
 }

@@ -57,6 +57,12 @@ const CustomerDetails = ({ customerData, selectedUser }) => {
           <Divider />
           <div className="flex flex-col gap-4">
             {[
+              {
+                label: 'User Id',
+                value:
+                  selectedUser?.userId &&
+                  selectedUser.userId.charAt(0).toUpperCase() + selectedUser.userId.slice(1).toLowerCase(),
+              },
               { label: 'Created At', value: selectedUser?.createdAt && new Date(selectedUser.createdAt).toLocaleDateString() },
               { label: 'Updated At', value: selectedUser?.updatedAt && new Date(selectedUser.updatedAt).toLocaleDateString() },
               { label: 'Country', value: selectedUser?.country?.name },
@@ -65,12 +71,7 @@ const CustomerDetails = ({ customerData, selectedUser }) => {
               { label: 'Area', value: selectedUser?.area?.name },
               { label: 'Gender', value: selectedUser?.gender?.name },
               { label: 'Date of Birth', value: selectedUser?.dathOfBirth && new Date(selectedUser.dathOfBirth).toLocaleDateString() },
-              {
-                label: 'User Id',
-                value:
-                  selectedUser?.userId &&
-                  selectedUser.userId.charAt(0).toUpperCase() + selectedUser.userId.slice(1).toLowerCase(),
-              },
+
 
               {
                 label: 'Marital Status',
@@ -110,7 +111,7 @@ const CustomerDetails = ({ customerData, selectedUser }) => {
               <div className="flex flex-wrap gap-2">
                 {selectedUser?.interest?.length > 0 ? (
                   selectedUser.interest.map((item, index) => (
-                    <span key={index} className="text-sm px-2 py-1 text-gray-600">
+                    <span key={index} className="text-sm px-2 py-1">
                       {item.name}
                     </span>
                   ))

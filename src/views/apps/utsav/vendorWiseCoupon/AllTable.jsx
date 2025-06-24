@@ -20,7 +20,7 @@ function AllTableAprovaldata({ statusStyles }) {
     const [coupondata, setcoupondata] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [order, setOrder] = useState('desc');
-    const [orderBy, setOrderBy] = useState('couponId');
+    const [orderBy, setOrderBy] = useState('createdAt');
 
     // Sorting function
     const handleRequestSort = (property) => {
@@ -98,7 +98,7 @@ function AllTableAprovaldata({ statusStyles }) {
     const itemsPerPage = 10;
 
     const paginatedData = filteredAndSortedData
-        .reverse()
+
         .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
     const handleSearchChange = (e) => {
@@ -237,7 +237,7 @@ function AllTableAprovaldata({ statusStyles }) {
                                             {hasPermission('utsav_approval:view') &&
 
 
-                                                <Link href={`/apps/utsav/managecoupon/showcoupon/${item._id}`} passHref>
+                                                <Link href={`/en/apps/utsav/managecoupon/showcoupon/${item._id}`} passHref>
                                                     <Eye className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' />
                                                 </Link>
                                             }
@@ -246,7 +246,7 @@ function AllTableAprovaldata({ statusStyles }) {
 
                                             {hasPermission('utsav_approval:edit') &&
 
-                                                <Link href={`/apps/utsav/approval/edit/${item._id}`} passHref>
+                                                <Link href={`/en/apps/utsav/approval/edit/${item._id}`} passHref>
                                                     <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' />
                                                 </Link>
                                             }

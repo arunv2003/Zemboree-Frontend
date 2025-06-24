@@ -25,9 +25,10 @@ import EventCouponService from '@/services/event/coupon/eventCouponService'
 
 // import Quiztype from '../quiztype/quiztype'
 
-const AddModal = ({ open, handleClose, handleClickOpen, getdata }) => {
+const AddModal = ({ open, handleClose, handleClickOpen, Event, getdata }) => {
     const [date, setDate] = useState(new Date())
     const [Adddata, setAdddata] = useState({
+        event: Event,
         name: "",
         code: "",
         discount: "",
@@ -86,13 +87,17 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata }) => {
                 toast.success(response.message)
                 getdata()
                 handleClose()
+                return
+            }
+            if (response?.response?.data?.success === false) {
+                toast.error(response?.response?.data?.message)
             }
         } catch (error) {
             toast.error("Failed to add coupon")
             console.error(error)
         }
     }
-    console.log(Adddata, "Adddata")
+    // console.log(Adddata, "Adddata")
 
     return (
         <>
