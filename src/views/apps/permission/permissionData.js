@@ -66,6 +66,9 @@ export const MODULES = [
       { name: "islam_allah_name", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "islam_setting", permissions: ['view', 'edit'] },
       { name: "islam_mosque", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "sikh_manage_gurudwara", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "sikh_manage_content", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "sikhism_setting", permissions: ['view', 'add', 'edit', 'delete'] },
     ]
   },
 

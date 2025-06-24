@@ -425,6 +425,15 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
         }
         )
 
+        setTempleTabManager({
+            overview: true,
+            timing: false,
+            socialmedia: false,
+            gallery: false,
+            donation: false,
+            security: false
+        })
+
         setEmailVerified(data.user_id.emailVerified)
         setMobileVerified(data.user_id.phoneVerified)
 

@@ -455,6 +455,15 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
             bankName: data.bankDetails?.bankName || '',
             branchName: data.bankDetails?.branchName || ''
         })
+        // tab management state
+        setTabManagement({
+            General: {
+                basic: true,
+                security: true,
+                document: true,
+                bank: true
+            }
+        })
         if (data.address?.country) {
             await getStatesbyId(data.address?.country?._id); // await to ensure state list is populated
         }
