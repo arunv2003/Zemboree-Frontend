@@ -114,7 +114,7 @@ const EditStory = ({ EditSelectedStory, onsuccess, getData }) => {
 
     useEffect(() => {
         const delayDebounce = setTimeout(() => {
-            if (!query || query.trim() === '') {
+            if (!query || query?.trim() === '') {
                 setResults([]);
                 return;
             }

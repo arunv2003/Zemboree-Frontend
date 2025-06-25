@@ -47,6 +47,7 @@ import Viewpolls from '@/components/dialogs/posts/ViewPolls'
 import getAllreaction from '@/services/posts/reaction.service'
 import dayjs from 'dayjs'
 import { toast } from 'react-toastify'
+import { useAuth } from '@/contexts/AuthContext'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value)
@@ -83,7 +84,7 @@ const PollsListTable = () => {
     useEffect(() => {
         getReaction()
     }, [])
-
+const { hasPermission } = useAuth()
     const getReaction = async () => {
         const res = await getAllreaction.getReactions()
         setData(res.data)
@@ -157,7 +158,7 @@ const PollsListTable = () => {
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-2'>
-                        <IconButton
+                       {hasPermission("happening_manage:edit")&& <IconButton
                             onClick={() => {
                                 setEditModalMode('edit')
                                 setEditSelectedPost(row.original)
@@ -167,12 +168,12 @@ const PollsListTable = () => {
                             <Tooltip title="Edit" placement="top-end">
                                 <i className='tabler-edit text-blue-600 text-2xl cursor-pointer' />
                             </Tooltip>
-                        </IconButton>
-                        <IconButton onClick={() => handleDelete(row.original._id)}>
+                        </IconButton>}
+                        {hasPermission("happening_manage:delete")&&<IconButton onClick={() => handleDelete(row.original._id)}>
                             <Tooltip title="Disable" placement="top-end">
                                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
                             </Tooltip>
-                        </IconButton>
+                        </IconButton>}
                     </div>
                 ),
                 enableSorting: false
@@ -227,13 +228,13 @@ const PollsListTable = () => {
                         <MenuItem value='50'>50</MenuItem>
                     </CustomTextField>
                     <Grid container xs={8} className='flex items-center justify-between px-5'>
-                        <Button
+                       {hasPermission("happening_manage:add")&& <Button
                             variant='contained'
                             className=' px-10'
                             onClick={() => setModalOpen(true)}
                         >
                             Add Reaction
-                        </Button>
+                        </Button>}
                     </Grid>
                 </div>
             </div>

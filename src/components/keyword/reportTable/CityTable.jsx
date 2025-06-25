@@ -60,8 +60,8 @@ const CityTable = ({ keywordDataState,onSuccess }) => {
   const columns = useMemo(() => {
     const columnHelper = createColumnHelper()
     return [
-      columnHelper.accessor('state', {
-        header: 'State',
+      columnHelper.accessor('city', {
+        header: 'City',
         cell: ({ row }) => {
           const keyword = row.original?.city || 'N/A'
           return (
