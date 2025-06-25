@@ -453,7 +453,12 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
                 latitude: data.location.latitude,
                 longitude: data.location.longitude
             })
-        setSocialMediaData(data.social_links)
+        setSocialMediaData({
+            facebook: data.social_links.facebook.split('/').pop(),
+            linkedIn: data.social_links.linkedIn.split('/').pop(),
+            instagram: data.social_links.instagram.split('/').pop(),
+            youtube: data.social_links.youtube.split('/').pop()
+        })
         setSecurityFormData({
             email: data.user_id.email,
             phoneNumber: data.user_id.phone,
@@ -519,6 +524,7 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
             security: false,
         })
         resetForm() // Reset the form after submission
+        onSuccess && onSuccess()
         router.push("/en/apps/spritual/hinduism/manage")
     }
     console.log("goofle map data", googleMapData);

@@ -97,7 +97,7 @@ const SikhismManage = ({ handleAddEmployee }) => {
   const fetchData = async () => {
     try {
       setLoading(true)
-      const response = await SikhService.getAllGurudwaras()
+      const response = await SikhService.getAllGurudwaras ()
       
 
       console.log(response)
@@ -115,10 +115,10 @@ const SikhismManage = ({ handleAddEmployee }) => {
 
   const handleDelete = async (id) => {
     try {
-      await SikhService.deleteTemple(id)
+      await SikhService.deleteGurudwara(id)
       fetchData()
     } catch (error) {
-      console.error('Error deleting temple:', error)
+      console.error('Error deleting gurudwara:', error)
     }
   }
 

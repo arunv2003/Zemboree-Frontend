@@ -42,13 +42,16 @@ const SocialMedia = ({ nextHandle, handleCancel }) => {
                             fullWidth
                             label="YouTube"
                             name="youtube"
-                            placeholder="Enter YouTube URL"
+                            placeholder="Enter YouTube Username"
                             value={socialMediaData.youtube || ''}
                             onChange={handleSocialMediaChange('youtube')}
                             InputProps={{
                                 startAdornment: (
                                     <InputAdornment position="start">
-                                        <YouTube color="error" />
+                                        <YouTube color="error" sx={{ mr: 1 }} />
+                                        <Typography variant="body2" color="text.secondary">
+                                            youtube.com/
+                                        </Typography>
                                     </InputAdornment>
                                 )
                             }}
@@ -61,13 +64,16 @@ const SocialMedia = ({ nextHandle, handleCancel }) => {
                             fullWidth
                             label="Facebook"
                             name="facebook"
-                            placeholder="Enter Facebook URL"
+                            placeholder="Enter Facebook Username"
                             value={socialMediaData.facebook || ''}
                             onChange={handleSocialMediaChange('facebook')}
                             InputProps={{
                                 startAdornment: (
                                     <InputAdornment position="start">
-                                        <Facebook color="primary" />
+                                        <Facebook color="primary" sx={{ mr: 1 }} />
+                                        <Typography variant="body2" color="text.secondary">
+                                            facebook.com/
+                                        </Typography>
                                     </InputAdornment>
                                 )
                             }}
@@ -80,32 +86,39 @@ const SocialMedia = ({ nextHandle, handleCancel }) => {
                             fullWidth
                             label="Instagram"
                             name="instagram"
-                            placeholder="Enter Instagram URL"
+                            placeholder="Enter Instagram Username"
                             value={socialMediaData.instagram || ''}
                             onChange={handleSocialMediaChange('instagram')}
                             InputProps={{
                                 startAdornment: (
                                     <InputAdornment position="start">
-                                        <Instagram sx={{ color: '#E1306C' }} />
+                                        <Instagram sx={{ color: '#E1306C', mr: 1 }} />
+                                        <Typography variant="body2" color="text.secondary">
+                                            instagram.com/
+                                        </Typography>
                                     </InputAdornment>
                                 )
                             }}
                             error={!!socialMediaErrors.instagram}
                             helperText={socialMediaErrors.instagram}
                         />
+
                     </Grid>
                     <Grid item xs={12} sm={6}>
                         <CustomTextField
                             fullWidth
                             label="LinkedIn"
                             name="linkedin"
-                            placeholder="Enter LinkedIn URL"
+                            placeholder="Enter LinkedIn Username"
                             value={socialMediaData.linkedIn || ''}
                             onChange={handleSocialMediaChange('linkedIn')}
                             InputProps={{
                                 startAdornment: (
                                     <InputAdornment position="start">
-                                        <LinkedIn sx={{ color: '#0077B5' }} />
+                                        <LinkedIn sx={{ color: '#0077B5', mr: 1 }} />
+                                        <Typography variant="body2" color="text.secondary">
+                                            linkedin.com/in/
+                                        </Typography>
                                     </InputAdornment>
                                 )
                             }}

@@ -238,7 +238,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
 
         {/* start spiritual menu */}
-        {(hasPermission("spiritual_hinduism_manage_temple:view") || hasPermission("spiritual_hinduism_manage_content:view") || hasPermission("spiritual_hinduism_festival:view") || hasPermission("spiritual_hinduism_live_darshan:view") || hasPermission("spiritual_hinduism_setting:view") || hasPermission("spiritual_islam_prayer_times:view") || hasPermission("spiritual_islam_reciter_list:view") || hasPermission("spiritual_islam_quran_chapters:view") || hasPermission("spiritual_islam_dua:view") || hasPermission("spiritual_islam_dua_category:view") || hasPermission("spiritual_islam_dikhras:view") || hasPermission("spiritual_islam_allah_name:view") || hasPermission("spiritual_islam_setting:view") || hasPermission("spiritual_islam_mosque:view") || hasPermission("spiritual_sikh_manage:view")) && <SubMenu label={'Spiritual'} icon={<i className='tabler-users' />}>
+        {(hasPermission("spiritual_hinduism_manage_temple:view") || hasPermission("spiritual_hinduism_manage_content:view") || hasPermission("spiritual_hinduism_festival:view") || hasPermission("spiritual_hinduism_live_darshan:view") || hasPermission("spiritual_hinduism_setting:view") || hasPermission("spiritual_islam_prayer_times:view") || hasPermission("spiritual_islam_reciter_list:view") || hasPermission("spiritual_islam_quran_chapters:view") || hasPermission("spiritual_islam_dua:view") || hasPermission("spiritual_islam_dua_category:view") || hasPermission("spiritual_islam_dikhras:view") || hasPermission("spiritual_islam_allah_name:view") || hasPermission("spiritual_islam_setting:view") || hasPermission("spiritual_islam_mosque:view") || hasPermission("spiritual_sikh_manage_gurudwara:view") || hasPermission("spiritual_buddha_manage_temple:view") || hasPermission("spiritual_buddha_manage_content:view") || hasPermission("spiritual_buddha_festival:view") || hasPermission("spiritual_buddha_live_darshan:view") || hasPermission("spiritual_buddha_setting:view") || hasPermission("spiritual_jain_manage_temple:view") || hasPermission("spiritual_jain_manage_content:view") || hasPermission("spiritual_jain_festival:view") || hasPermission("spiritual_jain_live_darshan:view") || hasPermission("spiritual_jain_setting:view") || hasPermission("spiritual_christ_manage_church:view") || hasPermission("spiritual_christ_manage_content:view") || hasPermission("spiritual_christ_festival:view") || hasPermission("spiritual_christ_live_darshan:view") || hasPermission("spiritual_christ_setting:view")) && <SubMenu label={'Spiritual'} icon={<i className='tabler-users' />}>
           {(hasPermission("spiritual_hinduism_manage_temple:view") || hasPermission("spiritual_hinduism_manage_content:view") || hasPermission("spiritual_hinduism_festival:view") || hasPermission("spiritual_hinduism_live_darshan:view") || hasPermission("spiritual_hinduism_setting:view")) && <SubMenu label={'Hinduism'} >
             {hasPermission("spiritual_hinduism_manage_temple:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/manage`}>{'Manage Temple'}</MenuItem>}
             {hasPermission("spiritual_hinduism_manage_content:view") && <MenuItem href={`/${locale}/apps/spritual/hinduism/content`}>{'Manage Content'}</MenuItem>}
@@ -259,12 +259,33 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             {hasPermission("spiritual_islam_mosque:view") && <MenuItem href={`/${locale}/apps/spritual/islam/mosque`}>{'Mosque'}</MenuItem>}
             {hasPermission("spiritual_islam_setting:view") && <MenuItem href={`/${locale}/apps/spritual/islam/setting`}>{'Setting'}</MenuItem>}
           </SubMenu>}
-          {hasPermission("spiritual_sikh_manage:view") && <SubMenu label={'Sikhism'}>
+          {(hasPermission("spiritual_sikh_manage_gurudwara:view") || hasPermission("spiritual_sikh_manage_content:view") || hasPermission("spiritual_sikh_festival:view") || hasPermission("spiritual_sikh_live_darshan:view") || hasPermission("spiritual_sikh_setting:view")) && <SubMenu label={'Sikhism'}>
             {hasPermission("spiritual_sikh_manage:view") && <MenuItem href={`/${locale}/apps/spritual/sikh/manage`}>{'Manage Sikh'}</MenuItem>}
             {hasPermission("spiritual_sikh_manage_content:view") && <MenuItem href={`/${locale}/apps/spritual/sikh/content`}>{'Manage Content'}</MenuItem>}
             {hasPermission("spiritual_sikh_festival:view") && <MenuItem href={`/${locale}/apps/spritual/sikh/festival`}>{'Festivals'}</MenuItem>}
             {hasPermission("spiritual_sikh_live_darshan:view") && <MenuItem href={`/${locale}/apps/spritual/sikh/livedarshan`}>{'Live Darshan'}</MenuItem>}
             {hasPermission("spiritual_sikh_setting:view") && <MenuItem href={`/${locale}/apps/spritual/sikh/setting`}>{'Setting'}</MenuItem>}
+          </SubMenu>}
+          {(hasPermission("spiritual_jain_manage_temple:view") || hasPermission("spiritual_jain_manage_content:view") || hasPermission("spiritual_jain_festival:view") || hasPermission("spiritual_jain_live_darshan:view") || hasPermission("spiritual_jain_setting:view")) && <SubMenu label={'Jainism'}>
+            {hasPermission("spiritual_jain_manage_temple:view") && <MenuItem href={`/${locale}/apps/spritual/jain/manage`}>{'Manage Jain'}</MenuItem>}
+            {hasPermission("spiritual_jain_manage_content:view") && <MenuItem href={`/${locale}/apps/spritual/jain/content`}>{'Manage Content'}</MenuItem>}
+            {hasPermission("spiritual_jain_festival:view") && <MenuItem href={`/${locale}/apps/spritual/jain/festival`}>{'Festivals'}</MenuItem>}
+            {hasPermission("spiritual_jain_live_darshan:view") && <MenuItem href={`/${locale}/apps/spritual/jain/livedarshan`}>{'Live Darshan'}</MenuItem>}
+            {hasPermission("spiritual_jain_setting:view") && <MenuItem href={`/${locale}/apps/spritual/jain/setting`}>{'Setting'}</MenuItem>}
+          </SubMenu>}
+          {(hasPermission("spiritual_buddha_manage_temple:view") || hasPermission("spiritual_buddha_manage_content:view") || hasPermission("spiritual_buddha_festival:view") || hasPermission("spiritual_buddha_live_darshan:view") || hasPermission("spiritual_buddha_setting:view")) && <SubMenu label={'Buddhism'}>
+            {hasPermission("spiritual_buddha_manage_temple:view") && <MenuItem href={`/${locale}/apps/spritual/buddha/manage`}>{'Manage Temple'}</MenuItem>}
+            {hasPermission("spiritual_buddha_manage_content:view") && <MenuItem href={`/${locale}/apps/spritual/buddha/content`}>{'Manage Content'}</MenuItem>}
+            {hasPermission("spiritual_buddha_festival:view") && <MenuItem href={`/${locale}/apps/spritual/buddha/festival`}>{'Festivals'}</MenuItem>}
+            {hasPermission("spiritual_buddha_live_darshan:view") && <MenuItem href={`/${locale}/apps/spritual/buddha/livedarshan`}>{'Live Darshan'}</MenuItem>}
+            {hasPermission("spiritual_buddha_setting:view") && <MenuItem href={`/${locale}/apps/spritual/buddha/setting`}>{'Setting'}</MenuItem>}
+          </SubMenu>}
+          {(hasPermission("spiritual_christ_manage_church:view") || hasPermission("spiritual_christ_manage_content:view") || hasPermission("spiritual_christ_festival:view") || hasPermission("spiritual_christ_live_darshan:view") || hasPermission("spiritual_christ_setting:view")) && <SubMenu label={'Christianity'}>
+            {hasPermission("spiritual_christ_manage_church:view") && <MenuItem href={`/${locale}/apps/spritual/christ/manage`}>{'Manage Church'}</MenuItem>}
+            {hasPermission("spiritual_christ_manage_content:view") && <MenuItem href={`/${locale}/apps/spritual/christ/content`}>{'Manage Content'}</MenuItem>}
+            {hasPermission("spiritual_christ_festival:view") && <MenuItem href={`/${locale}/apps/spritual/christ/festival`}>{'Festivals'}</MenuItem>}
+            {hasPermission("spiritual_christ_live_darshan:view") && <MenuItem href={`/${locale}/apps/spritual/christ/livedarshan`}>{'Live Darshan'}</MenuItem>}
+            {hasPermission("spiritual_christ_setting:view") && <MenuItem href={`/${locale}/apps/spritual/christ/setting`}>{'Setting'}</MenuItem>}
           </SubMenu>}
         </SubMenu>}
         {/* end spritual menu */}

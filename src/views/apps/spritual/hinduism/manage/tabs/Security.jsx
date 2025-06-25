@@ -48,7 +48,7 @@ const Security = ({ nextHandle, handleCancel }) => {
     if (type === 'email') {
       await HinduService.sendEMailOTP({ email: securityFormData.email, name:"Gahram User" })
     } else {
-      await OtpService.sendOtp(securityFormData.phoneNumber)
+      await HinduService.sendMobileOTP(securityFormData.phoneNumber)
     }
     setOtpModal({ open: true, type })
   }
@@ -66,7 +66,7 @@ const Security = ({ nextHandle, handleCancel }) => {
     // Call your verification service here
     console.log(`Verifying OTP for ${type}: ${otp}`)
     if (type === 'email') {
-      const res = await EmailOtpService.verifyOtp({ otp, email: securityFormData.email })
+      const res = await HinduService.verifyEmailOTP({ otp, email: securityFormData.email })
       console.log("email otp verification response", res);
       if (res.statusCode === 200) {
         setEmailVerified(true)
@@ -76,7 +76,7 @@ const Security = ({ nextHandle, handleCancel }) => {
       setOtpErrorMessage(res.message)
       setEmailVerified(res.statusCode === 200)
     } else {
-      const res = await OtpService.verifyOtp( securityFormData.phoneNumber, otp )
+      const res = await HinduService.verifyMobileOTP({ mobile: securityFormData.phoneNumber, otp })
       console.log("mobile otp verification response", res);
       if (res.statusCode === 200) {
         setMobileVerified(true)
@@ -185,6 +185,18 @@ const Security = ({ nextHandle, handleCancel }) => {
             </Box>
           </Grid>
 
+          <Grid item xs={12} sm={6} md={4}>
+            <CustomTextField select fullWidth label='Status' defaultValue={securityFormData.status}>
+              <MenuItem value='PENDING'>Pending</MenuItem>
+              <MenuItem value='ACTIVE' disabled={!isEditMode}>
+                Active
+              </MenuItem>
+              <MenuItem value='INACTIVE' disabled={!isEditMode}>
+                Inactive
+              </MenuItem>
+            </CustomTextField>
+          </Grid>
+
           {/* Password */}
           <Grid item xs={12} sm={6} md={4}>
             <CustomTextField
@@ -270,17 +282,7 @@ const Security = ({ nextHandle, handleCancel }) => {
           </Grid>
 
           {/* Status */}
-          <Grid item xs={12} sm={6} md={4}>
-            <CustomTextField select fullWidth label='Status' defaultValue={securityFormData.status}>
-              <MenuItem value='PENDING'>Pending</MenuItem>
-              <MenuItem value='ACTIVE' disabled={!isEditMode}>
-                Active
-              </MenuItem>
-              <MenuItem value='INACTIVE' disabled={!isEditMode}>
-                Inactive
-              </MenuItem>
-            </CustomTextField>
-          </Grid>
+          
         </Grid>
 
         {/* OTP Modal */}

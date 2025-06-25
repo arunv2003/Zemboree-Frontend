@@ -207,7 +207,7 @@ const ManageContent = () => {
         cell: ({ row }) => (
           <div className='flex gap-2'>
             
-            {hasPermission('spiritual_hinduism_manage_content:edit') && <button onClick={() => router.push(`/apps/spritual/hinduism/content/${row.original._id}`)}
+            {hasPermission('spiritual_hinduism_manage_content:edit') && <button onClick={() => router.push(`/en/apps/spritual/hinduism/content/${row.original._id}`)}
               className='text-blue-600  tabler-edit text-xl cursor-pointer'
             ></button>}
             {hasPermission('spiritual_hinduism_manage_content:view') && <button onClick={() => {
@@ -291,7 +291,7 @@ const ManageContent = () => {
                   onChange={value => setGlobalFilter(String(value))}
                   placeholder='Search Content...'
                 />
-                {hasPermission('spiritual_hinduism_manage_content:add') && <Button variant='contained' onClick={() => router.push('/apps/spritual/hinduism/content/new')}>
+                {hasPermission('spiritual_hinduism_manage_content:add') && <Button variant='contained' onClick={() => router.push('/en/apps/spritual/hinduism/content/new')}>
                   Add Content
                 </Button>}
               </div>
