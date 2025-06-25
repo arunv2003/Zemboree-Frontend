@@ -61,6 +61,50 @@ const HinduService = {
             throw error
         }
     },
+    sendMobileOTP: async (mobile) => {
+        try {
+            const response = await axios.post(`${BASE_URL}/send-otp`, { mobile })
+            toast.success(response.data.message)
+            return response.data
+        } catch (error) {
+            toast.error(error.response?.data?.message || 'Error sending OTP')
+            console.error('Error fetching data:', error)
+            throw error
+        }
+    },
+    verifyMobileOTP: async (mobile, otp) => {
+        try {
+            const response = await axios.post(`${BASE_URL}/verify-otp`, { mobile, otp })
+            toast.success(response.data.message)
+            return response.data
+        } catch (error) {
+            toast.error(error.response?.data?.message || 'Error verifying OTP')
+            console.error('Error fetching data:', error)
+            throw error
+        }
+    },
+    sendEMailOTP: async ({email , name}) => {
+        try {
+            const response = await axios.post(`${BASE_URL}/email-otp`, { email , name })
+            toast.success(response.data.message)
+            return response.data
+        } catch (error) {
+            toast.error(error.response?.data?.message || 'Error sending email OTP')
+            console.error('Error fetching data:', error)
+            throw error
+        }
+    },
+    verifyEmailOTP: async (email, otp) => {
+        try {
+            const response = await axios.post(`${BASE_URL}/verify-email-otp`, { email, otp })
+            toast.success(response.data.message)
+            return response.data
+        } catch (error) {
+            toast.error(error.response?.data?.message || 'Error verifying email OTP')
+            console.error('Error fetching data:', error)
+            throw error
+        }
+    }
 }
 
 export default HinduService

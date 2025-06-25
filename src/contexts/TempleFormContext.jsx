@@ -425,6 +425,15 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
         }
         )
 
+        setTempleTabManager({
+            overview: true,
+            timing: false,
+            socialmedia: false,
+            gallery: false,
+            donation: false,
+            security: false
+        })
+
         setEmailVerified(data.user_id.emailVerified)
         setMobileVerified(data.user_id.phoneVerified)
 
@@ -510,6 +519,7 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
             security: false,
         })
         resetForm() // Reset the form after submission
+        onSuccess && onSuccess()
         router.push("/en/apps/spritual/hinduism/manage")
     }
     console.log("goofle map data", googleMapData);

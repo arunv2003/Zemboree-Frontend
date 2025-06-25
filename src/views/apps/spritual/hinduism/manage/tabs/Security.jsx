@@ -17,6 +17,7 @@ import { useTempleContext } from '@/contexts/TempleFormContext'
 import OtpVerificationModal from './sections/component/OTP'
 import EmailOtpService from '@/services/otp/EmailOtp'
 import OtpService from '@/services/otp/SendOtp'
+import HinduService from '@/services/spritual/hinduService'
 
 const Security = ({ nextHandle, handleCancel }) => {
   const {
@@ -45,9 +46,9 @@ const Security = ({ nextHandle, handleCancel }) => {
 
   const handleSendOTP = async (type) => {
     if (type === 'email') {
-      await EmailOtpService.sendOtp({ email: securityFormData.email, name:"Gahram User" })
+      await HinduService.sendEMailOTP({ email: securityFormData.email, name:"Gahram User" })
     } else {
-      await OtpService.sendOtp(securityFormData.phoneNumber)
+      await HinduService.sendMobileOTP(securityFormData.phoneNumber)
     }
     setOtpModal({ open: true, type })
   }
@@ -65,7 +66,7 @@ const Security = ({ nextHandle, handleCancel }) => {
     // Call your verification service here
     console.log(`Verifying OTP for ${type}: ${otp}`)
     if (type === 'email') {
-      const res = await EmailOtpService.verifyOtp({ otp, email: securityFormData.email })
+      const res = await HinduService.verifyEmailOTP({ otp, email: securityFormData.email })
       console.log("email otp verification response", res);
       if (res.statusCode === 200) {
         setEmailVerified(true)
@@ -75,7 +76,7 @@ const Security = ({ nextHandle, handleCancel }) => {
       setOtpErrorMessage(res.message)
       setEmailVerified(res.statusCode === 200)
     } else {
-      const res = await OtpService.verifyOtp( securityFormData.phoneNumber, otp )
+      const res = await HinduService.verifyMobileOTP( securityFormData.phoneNumber, otp )
       console.log("mobile otp verification response", res);
       if (res.statusCode === 200) {
         setMobileVerified(true)

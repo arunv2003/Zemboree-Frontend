@@ -127,13 +127,13 @@ const ListTable = () => {
           const description = row.original.description;
           const lastSpace = description.substring(0, 40).lastIndexOf(' ');
           const cutPoint = lastSpace > 0 ? lastSpace : 40;
-          return <Typography>{description.substring(0, cutPoint)}...</Typography>;
+          return <Typography>{description.substring(0, cutPoint) || 'N/A'}...</Typography>;
         }
       }),
       columnHelper.accessor('categoryName', {
         header: 'Category',
         filterFn: 'fuzzy',
-        cell: ({ row }) => <Typography>{row.original.categoryName}</Typography>
+        cell: ({ row }) => <Typography>{row.original.categoryName || "N/A"}</Typography>
       }),
 
       columnHelper.accessor('status', {
@@ -150,7 +150,7 @@ const ListTable = () => {
       }),
       columnHelper.accessor('createdBy', {
         header: 'Created By',
-        cell: ({ row }) => <Typography>{row.original.createdBy.email}</Typography>
+        cell: ({ row }) => <Typography>{row.original.createdBy?.email || "N/A"}</Typography>
       }),
       columnHelper.accessor('createdAt', {
         header: 'Created At',

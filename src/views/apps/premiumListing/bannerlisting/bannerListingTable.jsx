@@ -39,13 +39,17 @@ import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import TablePagination from '@mui/material/TablePagination'
 import tableStyles from '@core/styles/table.module.css'
-import AllPackage from '@/services/premium-listing/package.service'
+import AllBanner from '@/services/premium-listing/banner.service'
 import dayjs from 'dayjs'
 import { toast } from 'react-toastify'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
-import EditPackageListing from '@/components/dialogs/premium-listing/banner-listing/Edit-banner-listing'
+import EditPackageListing from '@/components/dialogs/premium-listing/banner-listing/master/Edit-banner-listing'
 // import AddPackageListing from '@/components/dialogs/premium-listing/banner-listing/add-banner-listing'
-import AddBannerListing from '@/components/dialogs/premium-listing/banner-listing/banner-listings'
+import AddBannerListing from '@/components/dialogs/premium-listing/banner-listing/banner/banner-listings'
+import BannerListingDetail from '@/components/dialogs/premium-listing/banner-listing/banner/Banner-listing-Details'
+import MultiTabForm from '@/components/dialogs/premium-listing/banner-listing/banner/banner-listings'
+import Banner from "@/services/premium-listing/banner.service"
+import EditMultiTabForm from '@/components/dialogs/premium-listing/banner-listing/editBanner/banner-listing'
 
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -80,36 +84,67 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const BannerListingTable = () => {
-    useEffect(() => {
-        getPackage()
-    }, [])
-
-    const getPackage = async () => {
-        const res = await AllPackage.getAllPackage()
-        console.log(res.data)
-        setData(res.data)
-    }
-
-    const handleDelete = async (packageId) => {
-        const result = await AllPackage.deletePackage(packageId)
-        toast.success(result.message)
-        getPackage()
-    }
-
-    const handleUpdate = async (id) => {
-
-    }
 
     const [rowSelection, setRowSelection] = useState({})
     const [data, setData] = useState([])
     const [globalFilter, setGlobalFilter] = useState('')
     const [modalOpen, setModalOpen] = useState(false)
+    const [modalDetail, setModelDetail] = useState(false)
     const [modalMode, setModalMode] = useState('view')
     const [selectedUser, setSelectedUser] = useState(null)
-
+    const [statusFilter, setStatusFilter] = useState('ALL')
     const [EditModalOpen, setEditModalOpen] = useState(false)
     const [EditModalMode, setEditModalMode] = useState('edit')
     const [EditSelectedPackage, setEditSelectedPackage] = useState(null)
+    const [bannerId, setBannerId] = useState(null)
+    const [bannerData, setBannerData] = useState()
+
+    useEffect(() => {
+        getBanner()
+    }, [])
+
+    const getBanner = async () => {
+        const res = await AllBanner.getAllBanner()
+        setData(res.data)
+    }
+    const handleDetail = async (packageId) => {
+        setModelDetail(true)
+        setBannerId(packageId)
+    }
+
+    const handleDelete = async (packageId) => {
+        const result = await Banner.deleteBanner(packageId)
+        toast.success(result.message)
+         getBanner()
+    }
+
+    const filteredData = useMemo(() => {
+        if (statusFilter === 'ALL') return data
+        if (statusFilter === 'PENDING') return data.filter(item => item.status === 'PENDING')
+        if (statusFilter === 'ACTIVE') return data.filter(item => item.status === 'ACTIVE')
+        if (statusFilter === 'EXPIRE') return data.filter(item => item.status === 'EXPIRE')
+        return data
+    }, [data, statusFilter])
+
+
+
+    useEffect(() => {
+        setBannerData(EditSelectedPackage?._id)
+    }, [EditSelectedPackage])
+
+
+    const getSingleBanner = async (bannerId) => {
+        const result = await Banner.getSingleBanner(bannerId);
+        setBannerData(result.data || [])
+    }
+    useEffect(() => {
+        if (EditSelectedPackage?._id) {
+            const bannerId = EditSelectedPackage?._id
+            getSingleBanner(bannerId);
+
+        }
+    }, [EditSelectedPackage?._id])
+
 
 
 
@@ -117,22 +152,41 @@ const BannerListingTable = () => {
         const columnHelper = createColumnHelper()
 
         return [
-
-            columnHelper.accessor('name', {
-                header: 'PACKAGE NAME',
+            columnHelper.accessor('basicDetails', {
+                header: 'Business Id',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original?.name}
+                        {row.original?.basicDetails?.vendorId}
 
                     </Typography>
                 )
             }),
-            columnHelper.accessor('price', {
-                header: 'PER Day Price',
+            columnHelper.accessor('basicDetails', {
+                header: 'Business Name',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original?.price}
+                        {row.original?.basicDetails?.companyName}
 
+                    </Typography>
+                )
+            }),
+            columnHelper.accessor('basicDetails', {
+                header: 'PACKAGE NAME',
+                cell: ({ row }) => (
+                    <Typography className='font-medium' color='text.primary'>
+                        {row.original?.basicDetails?.bannerPackage}
+
+                    </Typography>
+                )
+            }),
+
+
+            columnHelper.accessor('basicDetails', {
+                header: 'Create Date',
+                cell: ({ row }) => (
+                    <Typography className='font-medium' color='text.primary'>
+
+                        {dayjs(row.original?.basicDetails?.publishDate).format('DD MMM YYYY, hh:mm A')}
                     </Typography>
                 )
             }),
@@ -141,9 +195,7 @@ const BannerListingTable = () => {
                 cell: ({ row }) => {
                     const statusValue = row.original.status;
                     const status = statusValue ? productStatusObj[statusValue] : null;
-
                     if (!status) return null; // or return some default component
-
                     return (
                         <Chip
                             label={status.title}
@@ -159,6 +211,11 @@ const BannerListingTable = () => {
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-2' >
+                        <IconButton onClick={() => handleDetail(row.original._id)}>
+                            <Tooltip title="View" placement="top-end">
+                                <i className='tabler-eye text-green-500 text-2xl cursor-pointer' />
+                            </Tooltip>
+                        </IconButton>
                         <IconButton
                             onClick={() => {
                                 setEditModalMode('edit')
@@ -176,7 +233,6 @@ const BannerListingTable = () => {
                             <Tooltip title="Delete" placement="top-end">
                                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
                             </Tooltip>
-
                         </IconButton>
                     </div>
                 ),
@@ -186,7 +242,7 @@ const BannerListingTable = () => {
     }, [])
 
     const table = useReactTable({
-        data,
+        data: filteredData,
         columns,
         filterFns: { fuzzy: fuzzyFilter },
         state: { rowSelection, globalFilter },
@@ -239,6 +295,7 @@ const BannerListingTable = () => {
 
     return (
         <Card className='shadow-none '>
+
             <div className='flex flex-wrap justify-between gap-4 p-6'>
                 <div className='flex flex-wrap items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
                     <CardHeader title='Banner Listing' />
@@ -280,7 +337,20 @@ const BannerListingTable = () => {
 
 
             <div className='overflow-x-auto'>
+                <Tabs
+                    value={statusFilter}
+                    onChange={(event, newValue) => setStatusFilter(newValue)}
+                    // className="px-6 mb-4"
+                    textColor="primary"
+                    indicatorColor="primary"
+                >
+                    <Tab label="All" value="ALL" />
+                    <Tab label="Active" value="ACTIVE" />
+                    <Tab label="Pending" value="PENDING" />
+                    <Tab label="Expired" value="EXPIRE" />
+                </Tabs>
                 <table className={tableStyles.table}>
+
                     <thead>
                         {table.getHeaderGroups().map(headerGroup => (
                             <tr key={headerGroup._id}>
@@ -342,12 +412,21 @@ const BannerListingTable = () => {
                 }}
             />
 
+            <Dialog fullWidth open={modalDetail} maxWidth='lg' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
+                <DialogCloseButton onClick={() => setModelDetail(false)} disableRipple>
+                    <i className='tabler-x' />
+                </DialogCloseButton >
+                <DialogTitle variant='h4' className='flex gap-2 flex-col text-center '>
+                    <BannerListingDetail banner={bannerId} />
+                </DialogTitle>
+            </Dialog>
+
             <Dialog fullWidth open={modalOpen} maxWidth='md' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
                 <DialogCloseButton onClick={() => setModalOpen(false)} disableRipple>
                     <i className='tabler-x' />
-                </DialogCloseButton>
+                </DialogCloseButton >
                 <DialogTitle variant='h4' className='flex gap-2 flex-col text-center '>
-                    <AddBannerListing/>
+                    <AddBannerListing setModalOpen={setModalOpen} getBanner={getBanner} />
                 </DialogTitle>
             </Dialog>
 
@@ -357,7 +436,7 @@ const BannerListingTable = () => {
                     <i className='tabler-x' />
                 </DialogCloseButton>
                 <DialogTitle variant='h4' className='flex gap-2 flex-col text-center  sm:pbe-6 sm:pli-16'>
-                    <EditPackageListing   onsuccess={setEditModalOpen} getPackage={getPackage} EditSelectedPackage={EditSelectedPackage} />
+                    <EditMultiTabForm  banner={EditSelectedPackage} setModalOpen={setEditModalOpen} getBanner={getBanner}/>
                 </DialogTitle>
             </Dialog>
         </Card>

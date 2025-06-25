@@ -34,7 +34,7 @@ const initSecurityFormData = {
     password: '',
     confirmPassword: '',
     login_access: true,
-    attendance_type: 'mannual',
+    attendance_type: 'manual',
 }
 
 

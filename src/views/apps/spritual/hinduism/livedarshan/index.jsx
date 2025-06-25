@@ -218,7 +218,7 @@ const LiveDarshan = ({ handleAddEmployee }) => {
 
               className='text-blue-600  tabler-edit text-xl cursor-pointer'
             ></button>}
-            {hasPermission('hinduism_live_darshan:delete') && <button onClick={() => handleDelete(row.original._id)}
+            {hasPermission('spiritual_hinduism_live_darshan:delete') && <button onClick={() => handleDelete(row.original._id)}
               className='text-red-500 tabler-trash text-xl cursor-pointer'
             ></button>}
           </div>
@@ -294,7 +294,7 @@ const LiveDarshan = ({ handleAddEmployee }) => {
                   placeholder='Search Festival...'
                   className='max-sm:is-full'
                 />
-                {hasPermission('hinduism_live_darshan:add') && <Button variant='contained' onClick={() => {setOpen(true); setEditValue(null)}}>
+                {hasPermission('spiritual_hinduism_live_darshan:add') && <Button variant='contained' onClick={() => {setOpen(true); setEditValue(null)}}>
                   Add Live Darshan
                 </Button>}
               </div>

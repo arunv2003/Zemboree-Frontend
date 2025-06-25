@@ -227,9 +227,9 @@ const CategoryTable = () => {
                 placeholder='Search Category...'
                 className='max-sm:is-full'
               />
-              <Button variant='contained' onClick={() => { setOpen(true); setEditValue(null) }}>
+              {hasPermission("bug_category:add") && <Button variant='contained' onClick={() => { setOpen(true); setEditValue(null) }}>
                 Add Category
-              </Button>
+              </Button>}
             </div>
           </CardContent>
           <div className='overflow-x-auto'>
