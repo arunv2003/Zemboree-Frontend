@@ -45,8 +45,8 @@ const ViewBusinessDetail = ({ open, setOpen, data }) => {
 
             <DialogContent dividers>
                 <Tabs value={activeTab} onChange={handleTabChange} variant='scrollable' scrollButtons='auto'>
-                    <Tab label='Basic Info' />
-                    <Tab label='Company Info' />
+                    {/* <Tab label='Basic Info' /> */}
+                    <Tab label='Company Details' />
                     <Tab label='Contact Info' />
                     <Tab label='Location' />
                     <Tab label='Timing & Payment' />
@@ -56,7 +56,7 @@ const ViewBusinessDetail = ({ open, setOpen, data }) => {
 
                 <Box sx={{ mt: 3 }}>
                     {/* Basic Info Tab */}
-                    {activeTab === 0 && (
+                    {/* {activeTab === 0 && (
                         <Grid container spacing={2}>
                             <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
                                 <Typography className='font-bold' variant='body1' color='text.secondary'>Vendor ID:</Typography>
@@ -83,11 +83,15 @@ const ViewBusinessDetail = ({ open, setOpen, data }) => {
                                 <Typography variant='body2'>{data?.updatedAt ? new Date(data.updatedAt).toLocaleString() : 'N/A'}</Typography>
                             </Grid>
                         </Grid>
-                    )}
+                    )} */}
 
-                    {/* Company Info Tab */}
-                    {activeTab === 1 && data?.companyInfo && (
+                    {activeTab === 0 && data?.companyInfo && data?.contactInfo && (
                         <Grid container spacing={2}>
+                            {/* Company Info Section */}
+                            <Grid size={{ xs: 12 }}>
+                                <Typography variant='h6' className='font-bold py-2' color='primary'>Company Information</Typography>
+                            </Grid>
+
                             <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
                                 <Typography className='font-bold' variant='body1' color='text.secondary'>Company Name:</Typography>
                                 <Typography variant='body2'>{data.companyInfo.companyName || 'N/A'}</Typography>
@@ -114,26 +118,31 @@ const ViewBusinessDetail = ({ open, setOpen, data }) => {
                             </Grid>
                             <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
                                 <Typography className='font-bold' variant='body1' color='text.secondary'>Number Of Employee:</Typography>
-                                <Typography variant='body2'>{data.companyInfo.businessSubCategory?.name || 'N/A'}</Typography>
+                                <Typography variant='body2'>{data.companyInfo.numberOfEmployee || 'N/A'}</Typography>
                             </Grid>
                             <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
                                 <Typography className='font-bold' variant='body1' color='text.secondary'>Business Legal Status:</Typography>
-                                <Typography variant='body2'>{data.companyInfo.businessSubCategory?.name || 'N/A'}</Typography>
+                                <Typography variant='body2'>{data.companyInfo.businessLegalStatus || 'N/A'}</Typography>
                             </Grid>
                             <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
                                 <Typography className='font-bold' variant='body1' color='text.secondary'>Company Website:</Typography>
-                                <Typography variant='body2'>{data.companyInfo.businessSubCategory?.name || 'N/A'}</Typography>
+                                <Typography variant='body2'>{data.companyInfo.companyWebsite || 'N/A'}</Typography>
                             </Grid>
-                            <Grid size={{ xs: 12, md: 12 }} className='flex gap-2 items-center'>
+                            <Grid size={{ xs: 12, }} className='flex gap-2 items-center'>
                                 <Typography className='font-bold' variant='body1' color='text.secondary'>About Us:</Typography>
-                                <Typography variant='body2'>{data.companyInfo.businessSubCategory?.name || 'N/A'}</Typography>
+                                <Typography variant='body2'>{data.companyInfo.aboutUs || 'N/A'}</Typography>
                             </Grid>
-                        </Grid>
-                    )}
 
-                    {/* Contact Info Tab */}
-                    {activeTab === 2 && data?.contactInfo && (
-                        <Grid container spacing={2}>
+                            {/* Divider between sections */}
+                            <Grid size={{ xs: 12 }}>
+                                <Divider sx={{ my: 2 }} />
+                            </Grid>
+
+                            {/* Contact Info Section */}
+                            <Grid size={{ xs: 12 }}>
+                                <Typography variant='h6' className='font-bold py-2' color='primary'>Contact Information</Typography>
+                            </Grid>
+
                             <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
                                 <Typography className='font-bold' variant='body1' color='text.secondary'>Phone Number:</Typography>
                                 <Typography variant='body2'>{data.contactInfo.phoneNo || 'N/A'}</Typography>
@@ -154,11 +163,24 @@ const ViewBusinessDetail = ({ open, setOpen, data }) => {
                                 <Typography className='font-bold' variant='body1' color='text.secondary'>Toll Free Number:</Typography>
                                 <Typography variant='body2'>{data.contactInfo.tollFreeNumber || 'N/A'}</Typography>
                             </Grid>
+
+                            <Grid size={{ xs: 12 }}>
+                                <Divider sx={{ my: 2 }} />
+                            </Grid>
+
+                            <Grid size={{ xs: 12 }}>
+                                <Typography variant='h6' className='font-bold py-2' color='primary'>Personalized URL</Typography>
+                            </Grid>
+                            <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
+                                <Typography className='font-bold' variant='body1' color='text.secondary'>URL:</Typography>
+                                <Typography variant='body2'>{data?.url || 'N/A'}</Typography>
+                            </Grid>
                         </Grid>
                     )}
 
+
                     {/* Contact Info Tab */}
-                    {activeTab === 3 && data?.locationInfo && (
+                    {activeTab === 1 && data?.locationInfo && (
                         <Grid container spacing={2} direction='column'>
 
                             {/* Section: Location Info */}
@@ -233,7 +255,7 @@ const ViewBusinessDetail = ({ open, setOpen, data }) => {
 
 
                     {/* Business Hours */}
-                    {activeTab === 4 && data?.businessHours && (
+                    {activeTab === 2 && data?.businessHours && (
                         <Grid container spacing={2} direction="column">
 
                             <Grid item xs={12}>
@@ -287,7 +309,7 @@ const ViewBusinessDetail = ({ open, setOpen, data }) => {
                     )}
 
                     {/* Media Tab */}
-                    {activeTab === 5 && (
+                    {activeTab === 3 && (
                         <Grid container spacing={2}>
                             <Grid size={{ xs: 12, md: 6 }}>
                                 <div className='flex gap-2 items-center'>
@@ -331,7 +353,7 @@ const ViewBusinessDetail = ({ open, setOpen, data }) => {
                         </Grid>
                     )}
 
-                    {activeTab === 6 && (
+                    {activeTab === 4 && (
                         <Grid container spacing={2} direction="column">
                             {/* Social Media Links */}
                             {data.socialMediaLinks?.map((link, index) => (

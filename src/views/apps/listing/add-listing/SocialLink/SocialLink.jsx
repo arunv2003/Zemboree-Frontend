@@ -24,17 +24,13 @@ export default function SocialLinksForm({ nextHandle }) {
 
   const {
     socialLinksData,
-    // socialLinksErrors,
     handleSocialLinkChange,
-    // validateSocialLinks,
     allData
   } = useAddListingFormContext()
   const router = useRouter()
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    // const isValid = validateSocialLinks()
-    // if (!isValid) return
 
     try {
       const payload = {

@@ -10,11 +10,8 @@ import Button from '@mui/material/Button'
 import Divider from '@mui/material/Divider'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
-import CardHeader from '@mui/material/CardHeader'
 import CardContent from '@mui/material/CardContent'
 import CardActions from '@mui/material/CardActions'
-import InputAdornment from '@mui/material/InputAdornment'
-import IconButton from '@mui/material/IconButton'
 import subCategoryService from '@/services/category/subCategory.service'
 
 import { useUpdateListingFormContext } from '@/hooks/updateListingForm'
@@ -23,8 +20,7 @@ import { useUpdateListingFormContext } from '@/hooks/updateListingForm'
 import CustomTextField from '@core/components/mui/TextField'
 import OtpVerification from './OtpVerification'
 
-const FormLayoutsSeparator = () => {
-
+const FormLayoutsSeparator = ({ fetchedContactInfo }) => { // Assuming fetchedContactInfo is passed as a prop
   const [subCategories, setSubCategories] = useState([])
   const [isSubCategoriesLoading, setIsSubCategoriesLoading] = useState(false)
 
@@ -35,12 +31,10 @@ const FormLayoutsSeparator = () => {
     contactErrors,
     handleCompanyChange,
     handleContactChange,
-    validateCompany,
     businessNature,
     legalStatus,
     employeeNumber,
     category,
-    handleReset
   } = useUpdateListingFormContext()
 
   const handleCategoryChange = async (e) => {
@@ -55,7 +49,6 @@ const FormLayoutsSeparator = () => {
     setIsSubCategoriesLoading(false)
   }
 
-
   useEffect(() => {
     const fetchSubCategories = async () => {
       if (!companyFormData.businessCategory) return
@@ -68,8 +61,6 @@ const FormLayoutsSeparator = () => {
 
     fetchSubCategories()
   }, [companyFormData.businessCategory])
-
-
 
   return (
     <Card>
@@ -207,7 +198,7 @@ const FormLayoutsSeparator = () => {
               <CustomTextField
                 fullWidth
                 label='Company Website'
-                placeholder='johnDoe '
+                placeholder='Ex: https://www.website.com '
                 value={companyFormData.companyWebsite}
                 onChange={handleCompanyChange('companyWebsite')}
               />
@@ -233,27 +224,11 @@ const FormLayoutsSeparator = () => {
                 2. CONTACT INFORMATION
               </Typography>
             </Grid>
-            {/* <Grid size={{ xs: 12, sm: 4 }}>
-              <CustomTextField
-                fullWidth
-                label='Home Landline'
-                placeholder='Enter Home Landline '
-                value={contactFormData.homeLandline}
-                onChange={(e) => {
-                  const value = e.target.value.replace(/\D/g, ''); // remove non-digits
-                  if (value.length <= 10) {
-                    handleContactChange('homeLandline')({ target: { value } });
-                  }
-                }}
-                error={!!contactErrors.homeLandline}
-                helperText={contactErrors.homeLandline}
-              />
-            </Grid> */}
             <Grid size={{ xs: 12, sm: 4 }}>
               <CustomTextField
                 fullWidth
                 label='Office Landline'
-                placeholder='Enter Office Landline '
+                placeholder='Ex: 6767xxxxxx'
                 value={contactFormData.officeLandline}
                 onChange={(e) => {
                   const value = e.target.value.replace(/\D/g, ''); // remove non-digits
@@ -269,7 +244,7 @@ const FormLayoutsSeparator = () => {
               <CustomTextField
                 fullWidth
                 label='Toll Free Number'
-                placeholder='Enter Toll Free Number '
+                placeholder='Ex: 7878xxxxxx'
                 value={contactFormData.tollFreeNumber}
                 onChange={(e) => {
                   const value = e.target.value.replace(/\D/g, ''); // remove non-digits
@@ -283,21 +258,21 @@ const FormLayoutsSeparator = () => {
             </Grid>
             <Grid size={{ xs: 12 }}>
               <OtpVerification
-                label='Email Verificationn'
-                placeholder='Enter Email'
+                label='Email Verification'
+                placeholder='Ex: test@gmail.com'
                 type='email'
                 name='email'
                 value={contactFormData.email}
                 onChange={handleContactChange('email')}
-                error={!!contactErrors.email}
-                helperText={contactErrors.email}
-                disabled
+                error={!!companyErrors.email}
+                helperText={companyErrors.email}
+                initialVerifiedStatus={contactFormData?.isEmailVerify} // Pass the verification status
               />
             </Grid>
             <Grid size={{ xs: 12 }}>
               <OtpVerification
                 label='Primary Number'
-                placeholder='Enter Primary Number'
+                placeholder='Ex: 7878xxxxxx'
                 type='mobile'
                 name='phoneNo'
                 value={contactFormData.phoneNo}
@@ -307,28 +282,28 @@ const FormLayoutsSeparator = () => {
                     handleContactChange('phoneNo')({ target: { value } });
                   }
                 }}
-
-                error={!!contactErrors.phoneNo}
-                helperText={contactErrors.phoneNo}
-                disabled
+                error={!!companyErrors.phoneNo}
+                helperText={companyErrors.phoneNo}
+                initialVerifiedStatus={contactFormData?.isPhoneVerify} // Pass the verification status
               />
             </Grid>
             <Grid size={{ xs: 12 }}>
               <OtpVerification
                 label='Alternate Number'
-                placeholder='Enter Alternate Number'
+                placeholder='Ex: 7878xxxxxx'
                 name='alternateNo'
-                type='mobile'
+                type='text'
                 value={contactFormData.alternateNo}
-                onChange={(e) => {
-                  const value = e.target.value.replace(/\D/g, '');
-                  if (value.length <= 10) {
-                    handleContactChange('alternateNo')({ target: { value } });
-                  }
-                }}
+                onChange={handleContactChange('alternateNo')}
+                // onChange={(e) => {
+                //   const value = e.target.value.replace(/\D/g, '');
+                //   if (value.length <= 10) {
+                //     handleContactChange('alternateNo')({ target: { value } });
+                //   }
+                // }}
                 error={!!contactErrors.alternateNo}
                 helperText={contactErrors.alternateNo}
-                disabled
+                initialVerifiedStatus={contactFormData?.isAlternateVerify} // Pass the verification status
               />
             </Grid>
           </Grid>

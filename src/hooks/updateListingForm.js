@@ -42,6 +42,9 @@ const initialFormData = {
     businessSubCategory: '',
     employeeNumber: '',
     businessLegal: '',
+    isEmailVerify: false,
+    isPhoneVerify: false,
+    isAlternateVerify: false,
     // companyWebsite: '',
     aboutUs: '',
     // homeLandline: '',
@@ -118,7 +121,9 @@ const initContactFormData = {
     tollFreeNumber: '',
     email: '',
     phoneNo: '',
-    alternateNo: ''
+    alternateNo: '',
+    isEmailVerify: false,
+    isPhoneVerify: false
 }
 
 const initUrlFormData = {
@@ -786,12 +791,25 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
     const handleContactChange = field => e => {
         const value = e.target.value
 
-        setContactFormData(prev => ({ ...prev, [field]: value }))
+        setContactFormData(prev => {
+            const newState = { ...prev };
+            newState[field] = value;
+
+            if (field === 'email') {
+                newState.isEmailVerify = false;
+            } else if (field === 'phoneNo') {
+                newState.isPhoneVerify = false;
+            } else if (field === 'alternateNo') {
+                newState.isAlternateVerify = false;
+            }
+
+            return newState;
+        });
 
         if (contactErrors[field]) {
-            setContactErrors(prev => ({ ...prev, [field]: '' }))
+            setContactErrors(prev => ({ ...prev, [field]: '' }));
         }
-    }
+    };
 
     const handleUrlChange = field => e => {
         const value = e.target.value

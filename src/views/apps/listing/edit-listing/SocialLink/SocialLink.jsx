@@ -1,85 +1,86 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Box, Button, IconButton, MenuItem, Select, TextField, Typography, Stack } from '@mui/material'
+import { Box, Button, TextField, Typography, Stack, InputAdornment } from '@mui/material'
 import { useUpdateListingFormContext } from '@/hooks/updateListingForm'
 import manageBusinessService from '@/services/business/manageBusiness.service'
 import { toast } from 'react-toastify'
 import { useRouter, useParams } from 'next/navigation'
 
 const SOCIAL_OPTIONS = [
-  { label: 'Email', value: 'email' },
-  { label: 'Facebook', value: 'facebook' },
-  { label: 'Twitter', value: 'twitter' },
-  { label: 'Linked In', value: 'linkedIn' }
-]
+  { label: 'Facebook', value: 'facebook', icon: 'tabler-brand-facebook', placeholder: 'your_user_name' },
+  { label: 'Twitter', value: 'twitter', icon: 'tabler-brand-twitter', placeholder: 'your_user_name' },
+  { label: 'Instagram', value: 'instagram', icon: 'tabler-brand-instagram', placeholder: 'your_user_name' },
+  { label: 'Linked In', value: 'linkedIn', icon: 'tabler-brand-linkedin', placeholder: 'your_user_name' },
+  { label: 'YouTube', value: 'youTube', icon: 'tabler-brand-youtube', placeholder: 'your_channel_id_or_username' },
+  { label: 'Pinterest', value: 'pinterest', icon: 'tabler-brand-pinterest', placeholder: 'your_user_name' }
+];
+
+const BASE_URL_MAP = {
+  facebook: 'https://facebook.com/',
+  twitter: 'https://x.com/',
+  instagram: 'https://instagram.com/',
+  linkedIn: 'https://linkedin.com/',
+  youTube: 'https://www.youtube.com/',
+  pinterest: 'https://pinterest.com/'
+};
 
 export default function SocialLinksForm() {
-  const params = useParams() // Get URL params
-  const businessId = params?.id // Extract id parameter
-  const [links, setLinks] = useState([{ icon: 'email', url: '' }])
+  const params = useParams()
+  const businessId = params?.id
   const [isUpdating, setIsUpdating] = useState(!!businessId)
 
   const {
-    setSocialLinksData,
-    // validateSocialLinks,
-    allData
+    socialLinksData, // This is the array: [{ platform, url, _id }, ...]
+    handleSocialLinkChange, // Function from context: (index, field, value) => void
+    allData, // Contains all form data including the socialLinksData
   } = useUpdateListingFormContext()
   const router = useRouter()
 
-  // Initialize form with existing data if editing
+  // State to hold the displayed usernames (derived from socialLinksData)
+  const [displayedUsernames, setDisplayedUsernames] = useState({});
+
+  // Effect to initialize displayedUsernames when socialLinksData from context changes
   useEffect(() => {
-    if (businessId && allData?.socialLinksData) {
-      const socialLinks = allData.socialLinksData
-      const formattedLinks = Object.entries(socialLinks)
-        .filter(([key, value]) => value && SOCIAL_OPTIONS.some(opt => opt.value === key))
-        .map(([key, value]) => ({ icon: key, url: value }))
+    const newDisplayedUsernames = {};
+    SOCIAL_OPTIONS.forEach(option => {
+      const existingLink = socialLinksData.find(link => link.platform === option.value);
+      // Ensure existingLink?.url is a string before attempting operations
+      const fullUrl = existingLink?.url || ''; // Safe access, defaults to empty string
+      const baseUrl = BASE_URL_MAP[option.value] || 'https://';
 
-      if (formattedLinks.length > 0) {
-        setLinks(formattedLinks)
-      }
-    }
-  }, [businessId, allData?.socialLinksData])
+      const username = fullUrl.startsWith(baseUrl) ? fullUrl.replace(baseUrl, '') : fullUrl;
+      newDisplayedUsernames[option.value] = username;
+    });
+    setDisplayedUsernames(newDisplayedUsernames);
+  }, [socialLinksData]);
 
-  // Rest of your component remains the same...
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // const isValid = validateSocialLinks();
-    // if (!isValid) return;
-
     try {
-      const socialLinksData = links.reduce((acc, link) => {
-        if (link.url.trim()) {
-          acc[link.icon] = link.url.trim()
-        }
-        return acc
-      }, {})
-
-      // setSocialLinksData(socialLinksData)
+      // Corrected filter condition:
+      // Ensure link.url is not null or undefined before calling .trim()
+      const finalSocialLinksData = socialLinksData
+        .filter(link => link.url != null && link.url.trim() !== '')
+        .map(link => ({
+          platform: link.platform,
+          url: link.url.trim(),
+          // Do NOT include _id if your backend creates/manages it automatically on update.
+          // If your backend *requires* _id for updating existing links, you would include it:
+          // _id: link._id // Add this line if _id is required for updates
+        }));
 
       const payload = {
-        companyFormData: allData.companyFormData,
-        contactFormData: allData.contactFormData,
-        locationFormData: allData.locationFormData,
-        url: allData.url,
-        displayHours: allData.displayHours,
-        businessHours: allData.businessHours,
-        paymentOptions: allData.paymentOptions,
-        bankerName: allData.bankerName,
-        keywordsFormData: allData.keywordsFormData,
-        googleMapData: allData.googleMapData,
-        socialLinksData: socialLinksData,
-        logo: allData.logo,
-        coverImage: allData.coverImage,
-        businessImages: allData.businessImages
+        ...allData,
+        socialLinksData: finalSocialLinksData,
       };
 
       let res;
       if (businessId) {
         res = await manageBusinessService.updateBusiness(businessId, payload);
       } else {
-        res = await manageBusinessService.createBusiness(payload);
+        res = await manageBusinessService.addBusiness(payload);
       }
 
       if (res.statusCode === 200 || res.statusCode === 201) {
@@ -95,21 +96,26 @@ export default function SocialLinksForm() {
     }
   };
 
-  const handleChange = (index, field, value) => {
-    const updated = [...links]
-    updated[index][field] = value
-    setLinks(updated)
-  }
+  const handleDisplayedUsernameChange = (platformValue, newUsername) => {
+    const baseUrl = BASE_URL_MAP[platformValue] || 'https://';
+    const newFullUrl = newUsername ? `${baseUrl}${newUsername}` : '';
 
-  const addLink = () => {
-    setLinks([...links, { icon: 'email', url: '' }])
-  }
+    const indexToUpdate = socialLinksData.findIndex(link => link.platform === platformValue);
 
-  const removeLink = index => {
-    const updated = [...links]
-    updated.splice(index, 1)
-    setLinks(updated)
-  }
+    if (indexToUpdate !== -1) {
+      handleSocialLinkChange(indexToUpdate, 'url', newFullUrl);
+    } else {
+      console.warn(`Attempted to update a social platform (${platformValue}) not found in socialLinksData.`);
+      // If you want to dynamically add a new platform if not found,
+      // you would call an addSocialLink function from context here.
+      // E.g., addSocialLink({ platform: platformValue, url: newFullUrl, _id: '' });
+    }
+
+    setDisplayedUsernames(prev => ({
+      ...prev,
+      [platformValue]: newUsername,
+    }));
+  };
 
   return (
     <Box p={2} border='1px solid #ccc' borderRadius={2}>
@@ -117,47 +123,41 @@ export default function SocialLinksForm() {
         Social Links
       </Typography>
 
-      {links.map((link, index) => (
-        <Stack key={index} direction='row' spacing={2} alignItems='center' mb={1}>
-          <Select
-            value={link.icon}
-            onChange={e => handleChange(index, 'icon', e.target.value)}
-            size='small'
-            sx={{ width: 120 }}
-          >
-            {SOCIAL_OPTIONS.map(option => (
-              <MenuItem key={option.value} value={option.value}>
-                <Stack direction='row' alignItems='center' spacing={1}>
-                  {/* {iconMap[option.value]} */}
-                  <span>{option.label}</span>
-                </Stack>
-              </MenuItem>
-            ))}
-          </Select>
+      {SOCIAL_OPTIONS.map((option) => {
+        const iconClass = option.icon || 'tabler-link';
+        const baseUrl = BASE_URL_MAP[option.value] || 'https://';
+        const currentUsername = displayedUsernames[option.value] || '';
 
-          <TextField
-            fullWidth
-            size='small'
-            placeholder='Enter URL'
-            value={link.url}
-            onChange={e => handleChange(index, 'url', e.target.value)}
-          />
+        return (
+          <Stack key={option.value} direction='row' spacing={2} alignItems='center' mb={1}>
+            <Box width={40} display='flex' justifyContent='center' alignItems='center'>
+              <i className={`${iconClass} text-xl`} />
+            </Box>
 
-          <IconButton onClick={addLink} color='success'>
-            <i className='tabler-plus text-textSecondary' />
-          </IconButton>
+            <TextField
+              fullWidth
+              size='small'
+              // label={option.label}
+              placeholder={option.placeholder || 'Enter username or full URL'}
+              value={currentUsername}
+              onChange={(e) => handleDisplayedUsernameChange(option.value, e.target.value)}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    {baseUrl}
+                  </InputAdornment>
+                ),
+              }}
+            />
+          </Stack>
+        );
+      })}
 
-          <IconButton onClick={() => removeLink(index)} color='error' disabled={links.length <= 1}>
-            <i className='tabler-trash text-textSecondary' />
-          </IconButton>
-        </Stack>
-      ))}
-
-      <Box mt={2}>
+      <Box mt={5}>
         <Button variant='contained' color='primary' onClick={handleSubmit}>
-          {isUpdating ? 'Update Listing' : 'Create Listing'}
+          {isUpdating ? 'Update Listing' : 'Save Business'}
         </Button>
       </Box>
     </Box>
-  )
+  );
 }
