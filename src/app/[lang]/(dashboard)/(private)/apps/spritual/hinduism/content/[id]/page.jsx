@@ -8,7 +8,7 @@ import { ProtectedRoute } from '@/utils/ProtectedRoute'
 
 const page = () => {
     return (
-       <ProtectedRoute permission={"hinduism_manage_content:edit"} >
+       <ProtectedRoute permission={"spiritual_hinduism_manage_content:edit"} >
             <HinduContentEdit />
         </ProtectedRoute>
     )

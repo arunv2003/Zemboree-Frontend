@@ -400,7 +400,7 @@ const HinduSetting = () => {
 
             {/* Submit Button */}
             <Grid item xs={12}>
-                {hasPermission('hinduism_setting:add') && <Button
+                {hasPermission('spiritual_hinduism_setting:add') && <Button
                     variant="contained"
                     color="primary"
                     fullWidth

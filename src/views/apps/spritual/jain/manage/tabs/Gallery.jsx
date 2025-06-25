@@ -22,7 +22,7 @@ import ImageService from '@/services/imageService'
 import { useJainism } from '@/contexts/JainFormContext'
 
 const ImageUploadSection = ({ title, images, setImages, type, error_message }) => {
-  const { tempImageIds, setTempImageIds, setGalleryErrors ,resetForm  } = useJainism()
+  const { tempImageIds, setTempImageIds, setGalleryErrors, resetForm } = useJainism()
   const [loading, setLoading] = useState(false)
 
   const handleImageUpload = async (e) => {
@@ -32,15 +32,17 @@ const ImageUploadSection = ({ title, images, setImages, type, error_message }) =
     try {
       setLoading(true)
       const formData = new FormData()
-      formData.append('image', files[0])
-      const uploaded = await ImageService.uploadImage(formData)
+      files.forEach(file => {
+        formData.append('images', file)
+      })
+      const uploaded = await ImageService.uploadMultipleImage(formData)
 
-      const imageUrl = uploaded.data.url
-      const imageId = uploaded.data.public_id
+      const imageUrls = uploaded.data.map(item => item.url)
+      const imageIds = uploaded.data.map(item => item.public_id)
 
-      setTempImageIds(prev => [...prev, imageId])
+      setTempImageIds(prev => [...prev, ...imageIds])
       setGalleryErrors(prev => ({ ...prev, [type]: '' }))
-      setImages(prev => [...prev, imageUrl])
+      setImages(prev => [...prev, ...imageUrls])
     } catch (err) {
       console.error('Upload failed:', err)
     } finally {
@@ -145,7 +147,7 @@ const ImageUploadSection = ({ title, images, setImages, type, error_message }) =
 const Gallery = ({ nextHandle, handleCancel }) => {
   const {
     bannerImages, setBannerImages,
-    galleryImages, setGalleryImages, validateGalleryImages, galleryErrors, setGalleryErrors , setTempleTabManager } = useJainism()
+    galleryImages, setGalleryImages, validateGalleryImages, galleryErrors, setGalleryErrors, setTempleTabManager } = useJainism()
 
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -155,7 +157,7 @@ const Gallery = ({ nextHandle, handleCancel }) => {
     }
     const isValid = validateGalleryImages(formData)
     console.log("errror", galleryErrors);
-    
+
     if (!isValid) {
       console.log('Validation failed')
       return

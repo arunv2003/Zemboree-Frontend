@@ -76,7 +76,7 @@ const Security = ({ nextHandle, handleCancel }) => {
       setOtpErrorMessage(res.message)
       setEmailVerified(res.statusCode === 200)
     } else {
-      const res = await HinduService.verifyMobileOTP( securityFormData.phoneNumber, otp )
+      const res = await HinduService.verifyMobileOTP({ mobile: securityFormData.phoneNumber, otp })
       console.log("mobile otp verification response", res);
       if (res.statusCode === 200) {
         setMobileVerified(true)
@@ -185,6 +185,18 @@ const Security = ({ nextHandle, handleCancel }) => {
             </Box>
           </Grid>
 
+          <Grid item xs={12} sm={6} md={4}>
+            <CustomTextField select fullWidth label='Status' defaultValue={securityFormData.status}>
+              <MenuItem value='PENDING'>Pending</MenuItem>
+              <MenuItem value='ACTIVE' disabled={!isEditMode}>
+                Active
+              </MenuItem>
+              <MenuItem value='INACTIVE' disabled={!isEditMode}>
+                Inactive
+              </MenuItem>
+            </CustomTextField>
+          </Grid>
+
           {/* Password */}
           <Grid item xs={12} sm={6} md={4}>
             <CustomTextField
@@ -270,17 +282,7 @@ const Security = ({ nextHandle, handleCancel }) => {
           </Grid>
 
           {/* Status */}
-          <Grid item xs={12} sm={6} md={4}>
-            <CustomTextField select fullWidth label='Status' defaultValue={securityFormData.status}>
-              <MenuItem value='PENDING'>Pending</MenuItem>
-              <MenuItem value='ACTIVE' disabled={!isEditMode}>
-                Active
-              </MenuItem>
-              <MenuItem value='INACTIVE' disabled={!isEditMode}>
-                Inactive
-              </MenuItem>
-            </CustomTextField>
-          </Grid>
+          
         </Grid>
 
         {/* OTP Modal */}
