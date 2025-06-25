@@ -81,7 +81,12 @@ export const MODULES = [
       { name: "buddhism_festival", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "buddhism_live_darshan", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "buddhism_setting", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "buddhism_manage_temple", permissions: ['view', 'add', 'edit', 'delete'] }
+      { name: "buddhism_manage_temple", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "christ_manage_church", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "christ_festival", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "christ_live_darshan", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "christ_setting", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "christ_manage_content", permissions: ['view', 'add', 'edit', 'delete'] }
 
     ]
   },

@@ -38,6 +38,7 @@ import IslamPrayerModal from '@/components/dialogs/islam-prayer'
 // Services & Auth
 import islamPrayerService from '@/services/spritual/islamPrayer'
 import { useAuth } from '@/contexts/AuthContext'
+import IslamPrayerAddModal from '@/components/dialogs/islam-prayer/new'
 
 // Column Helper
 const columnHelper = createColumnHelper()
@@ -62,6 +63,7 @@ const PrayerTimes = () => {
     const { hasPermission } = useAuth()
     const [loading, setLoading] = useState(true)
     const [open, setOpen] = useState(false)
+    const [addOpen, setAddOpen] = useState(false)
     const [data, setData] = useState([])
     const [editValue, setEditValue] = useState(null)
     const [globalFilter, setGlobalFilter] = useState('')
@@ -156,7 +158,16 @@ const PrayerTimes = () => {
             header: 'Actions',
             cell: ({ row }) => (
                 <div className='flex gap-2'>
-                    {hasPermission('hinduism_festival:edit') && (
+                    {hasPermission('spiritual_islam_prayer_times:add') && (
+                        <button
+                            onClick={() => {
+                                setEditValue(row.original)
+                                setAddOpen(true)
+                            }}
+                            className='text-blue-600 tabler-circle-plus text-xl cursor-pointer'
+                        ></button>
+                    )}
+                    {hasPermission('spiritual_islam_prayer_times:edit') && (
                         <button
                             onClick={() => {
                                 setEditValue(row.original)
@@ -165,7 +176,7 @@ const PrayerTimes = () => {
                             className='text-blue-600 tabler-edit text-xl cursor-pointer'
                         ></button>
                     )}
-                    {hasPermission('hinduism_festival:delete') && (
+                    {hasPermission('spiritual_islam_prayer_times:delete') && (
                         <button
                             onClick={() => handleDelete(row.original._id)}
                             className='text-red-500 tabler-trash text-xl cursor-pointer'
@@ -266,7 +277,7 @@ const PrayerTimes = () => {
                                 onChange={value => setGlobalFilter(String(value))}
                                 placeholder='Search prayer time...'
                             />
-                            {hasPermission('hinduism_festival:add') && (
+                            {hasPermission('spiritual_islam_prayer_times:add') && (
                                 <Button variant='contained' onClick={() => {setOpen(true); setEditValue(null)}}>
                                     Add Prayer Time
                                 </Button>
@@ -338,6 +349,15 @@ const PrayerTimes = () => {
                     handleUpdate={handleUpdate}
                     handleAdd={handleAdd}
                     handleClose={() => setOpen(false)}
+                    title='Prayer Time'
+                />
+                <IslamPrayerAddModal
+                    open={addOpen}
+                    setOpen={setAddOpen}
+                    data={editValue}
+                    handleUpdate={handleUpdate}
+                    handleAdd={handleAdd}
+                    handleClose={() => setAddOpen(false)}
                     title='Prayer Time'
                 />
             </Grid>

@@ -30,7 +30,7 @@ const Security = ({ nextHandle, handleCancel }) => {
     securityErrors,
     mobileVerified, setMobileVerified,
     emailVerified, setEmailVerified,
-    handleSubmit,isEditMode, resetForm
+    handleSubmit, isEditMode, resetForm
   } = useBuddhism()
 
   const [passwordVisible, setPasswordVisible] = useState({
@@ -38,7 +38,7 @@ const Security = ({ nextHandle, handleCancel }) => {
     showConfirmPassword: false,
   })
   console.log("securityFormData", isEditMode);
-  
+
   const [otpErrorMessage, setOtpErrorMessage] = useState('')
 
 
@@ -49,7 +49,7 @@ const Security = ({ nextHandle, handleCancel }) => {
 
   const handleSendOTP = async (type) => {
     if (type === 'email') {
-      await BuddhismService.sendEmailOTP({ email: securityFormData.email, name:"Gahram User" })
+      await BuddhismService.sendEmailOTP({ email: securityFormData.email, name: "Gahram User" })
     } else {
       await BuddhismService.sendMobileOTP(securityFormData.phoneNumber)
     }
@@ -98,7 +98,7 @@ const Security = ({ nextHandle, handleCancel }) => {
           Security Details
         </Typography>
 
-          <Grid container spacing={4}>
+        <Grid container spacing={4}>
           {/* Registered Email */}
           <Grid item xs={12} sm={6} md={4}>
             <Box display='flex' flexDirection='column' gap={1}>
@@ -188,6 +188,19 @@ const Security = ({ nextHandle, handleCancel }) => {
             </Box>
           </Grid>
 
+          {/* Status */}
+          <Grid item xs={12} sm={6} md={4}>
+            <CustomTextField select fullWidth label='Status' defaultValue={securityFormData.status}>
+              <MenuItem value='PENDING'>Pending</MenuItem>
+              <MenuItem value='ACTIVE' disabled={!isEditMode}>
+                Active
+              </MenuItem>
+              <MenuItem value='INACTIVE' disabled={!isEditMode}>
+                Inactive
+              </MenuItem>
+            </CustomTextField>
+          </Grid>
+
           {/* Password */}
           <Grid item xs={12} sm={6} md={4}>
             <CustomTextField
@@ -272,18 +285,7 @@ const Security = ({ nextHandle, handleCancel }) => {
             />
           </Grid>
 
-          {/* Status */}
-          <Grid item xs={12} sm={6} md={4}>
-            <CustomTextField select fullWidth label='Status' defaultValue={securityFormData.status}>
-              <MenuItem value='PENDING'>Pending</MenuItem>
-              <MenuItem value='ACTIVE' disabled={!isEditMode}>
-                Active
-              </MenuItem>
-              <MenuItem value='INACTIVE' disabled={!isEditMode}>
-                Inactive
-              </MenuItem>
-            </CustomTextField>
-          </Grid>
+
         </Grid>
 
         {/* OTP Modal */}

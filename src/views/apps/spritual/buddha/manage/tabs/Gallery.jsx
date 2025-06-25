@@ -31,17 +31,19 @@ const ImageUploadSection = ({ title, images, setImages, type, error_message }) =
     if (!files.length) return
 
     try {
-      setLoading(true)
+       setLoading(true)
       const formData = new FormData()
-      formData.append('image', files[0])
-      const uploaded = await ImageService.uploadImage(formData)
+      files.forEach(file => {
+        formData.append('images', file)
+      })
+      const uploaded = await ImageService.uploadMultipleImage(formData)
 
-      const imageUrl = uploaded.data.url
-      const imageId = uploaded.data.public_id
+      const imageUrls = uploaded.data.map(item => item.url)
+      const imageIds = uploaded.data.map(item => item.public_id)
 
-      setTempImageIds(prev => [...prev, imageId])
+      setTempImageIds(prev => [...prev, ...imageIds])
       setGalleryErrors(prev => ({ ...prev, [type]: '' }))
-      setImages(prev => [...prev, imageUrl])
+      setImages(prev => [...prev, ...imageUrls])
     } catch (err) {
       console.error('Upload failed:', err)
     } finally {

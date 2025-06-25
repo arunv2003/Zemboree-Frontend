@@ -11,7 +11,6 @@ import {
 } from '@mui/material'
 import { useTempleContext } from '@/contexts/TempleFormContext'
 import CustomTextField from '@/@core/components/mui/TextField'
-import { useJainism } from '@/contexts/JainFormContext'
 import { useBuddhism } from '@/contexts/BuddhaFormContext'
 
 const GoogleMapLocation = ({ nextHandle }) => {
@@ -20,7 +19,8 @@ const GoogleMapLocation = ({ nextHandle }) => {
     googleMapData,
     googleMapErrors,
     validateGoogleMap,
-    handleChange
+    handleChange,
+    formData
   } = useBuddhism()
 
   const mapRef = useRef(null)
@@ -161,7 +161,14 @@ const GoogleMapLocation = ({ nextHandle }) => {
         onLoad={() => setIsMapLoaded(true)}
       />
 
-      <Paper elevation={2} sx={{ p: 3, mt: 2 }}>
+      <Paper elevation={2} sx={{  mt: 2 }}>
+        <CustomTextField
+          className='mb-4'
+          inputRef={inputRef}
+          label='Search Location'
+          placeholder='Enter a place name or address'
+          fullWidth
+        />
         <Stack spacing={3} className='flex md:flex-row flex-col'>
           {/* Google Map */}
           <Box
@@ -176,10 +183,12 @@ const GoogleMapLocation = ({ nextHandle }) => {
 
           {/* Location Fields */}
           <Stack spacing={2} width={{ xs: '100%', sm: '50%' }} className='md:ml-5'>
+
             <CustomTextField
-              inputRef={inputRef}
-              label='Search Location'
-              placeholder='Enter a place name or address'
+              label='Google map URL'
+              disabled
+              value={formData.google_map_url}
+              placeholder='Not Available'
               fullWidth
             />
             <CustomTextField
@@ -200,7 +209,7 @@ const GoogleMapLocation = ({ nextHandle }) => {
               placeholder='Not Available'
               fullWidth
             />
-            <Button variant='contained'  onClick={handleUseCurrentLocation}>
+            <Button variant='contained' onClick={handleUseCurrentLocation}>
               Use Current Location
             </Button>
           </Stack>

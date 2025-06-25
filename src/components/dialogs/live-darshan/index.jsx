@@ -14,6 +14,7 @@ import HinduService from '@/services/spritual/hinduService'
 import { set } from 'date-fns'
 import BuddhismService from '@/services/spritual/buddhaService'
 import JainService from '@/services/spritual/jainService'
+import ChristService from '@/services/spritual/christService'
 
 const AddContent = ({ handleClose, handleAdd, title ,serviceName}) => {
   const [data, setData] = useState({ embeddedLink: '', temple: '', title: '', status: 'ACTIVE' })
@@ -59,6 +60,9 @@ const AddContent = ({ handleClose, handleAdd, title ,serviceName}) => {
           break;
         case 'Sikhism':
           templeData = await SikhService.getAllTemple();
+          break;
+        case 'Christian':
+          templeData = await ChristService.getAllList();
           break;
         default:
           templeData = [];
@@ -159,7 +163,7 @@ const AddContent = ({ handleClose, handleAdd, title ,serviceName}) => {
   )
 }
 
-const EditContent = ({ handleClose, data, handleUpdate, title }) => {
+const EditContent = ({ handleClose, data, handleUpdate, title, serviceName }) => {
   const [editData, setEditData] = useState({embeddedLink: data.embeddedLink, temple: data.temple._id, title: data.title, status: data.status}) 
   const [errors, setErrors] = useState({ embeddedLink: '', temple: '', title: '' })
   const [templeData, setTempleData] = useState()
@@ -185,7 +189,25 @@ const EditContent = ({ handleClose, data, handleUpdate, title }) => {
   useEffect(() => {
     const fetchTemples = async () => {
       setLoading(true)
-      const templeData = await HinduService.getAllTemple();
+      let templeData;
+      switch (serviceName) {
+        case 'Jainism':
+          templeData = await JainService.getAllGurudwaraList();
+          break;
+        // Add cases for other services if needed
+        case 'Buddhism':
+          templeData = await BuddhismService.getAllList();
+          break;
+        case 'Sikhism':
+          templeData = await SikhService.getAllTemple();
+          break;
+        case 'Christian':
+          templeData = await ChristService.getAllList();
+          break;
+        default:
+          templeData = [];
+          break;  
+      }
       //set only name and _id from templeData
       const formattedData = templeData.data.map(temple => ({
         label: temple.name,

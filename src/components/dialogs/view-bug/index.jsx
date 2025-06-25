@@ -74,6 +74,10 @@ const ViewBugModal = ({ open, setOpen, data }) => {
                             <Typography className='font-bold' variant='body1' color='text.secondary'>Created At:</Typography>
                             <Typography variant='body2'>{data?.createdAt ? new Date(data?.createdAt).toLocaleString() : 'N/A'}</Typography>
                         </Grid>
+                        <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
+                            <Typography className='font-bold' variant='body1' color='text.secondary'>Updated At:</Typography>
+                            <Typography variant='body2'>{data?.updatedAt ? new Date(data?.updatedAt).toLocaleString() : 'N/A'}</Typography>
+                        </Grid>
                         <Grid item xs={12} className='flex gap-2 items-start'>
                             <Typography className='font-bold' variant='body1' color='text.secondary'>Details:</Typography>
                             <Typography variant='body2'>{data?.description || 'N/A'}</Typography>
@@ -81,6 +85,10 @@ const ViewBugModal = ({ open, setOpen, data }) => {
                         <Grid item xs={12} className='flex gap-2 items-start'>
                             <Typography className='font-bold' variant='body1' color='text.secondary'>Created By:</Typography>
                             <Typography variant='body2'>{data?.createdBy?.email || 'N/A'}</Typography>
+                        </Grid>
+                        <Grid item xs={12} className='flex gap-2 items-start'>
+                            <Typography className='font-bold' variant='body1' color='text.secondary'>Updated By:</Typography>
+                            <Typography variant='body2'>{data?.updatedBy?.email || 'N/A'}</Typography>
                         </Grid>
                     </Grid>
                 </Box>

@@ -82,14 +82,13 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 // Column Definitions
 const columnHelper = createColumnHelper()
 
-const HinduismFestival = ({ handleAddEmployee }) => {
+const HinduismFestival = () => {
   // States
   const [loading, setLoading] = useState(true)
   const [open, setOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
   const [editValue, setEditValue] = useState(null)
   const [data, setData] = useState(null)
-  const router = useRouter();
   const { hasPermission } = useAuth()
 
 
