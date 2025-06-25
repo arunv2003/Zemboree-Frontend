@@ -61,7 +61,7 @@ const AreaTables = ({ keywordDataState }) => {
     const columnHelper = createColumnHelper()
     return [
       columnHelper.accessor('area', {
-        header: 'State',
+        header: 'Area',
         cell: ({ row }) => {
           const keyword = row.original?.city || 'N/A'
           return (
