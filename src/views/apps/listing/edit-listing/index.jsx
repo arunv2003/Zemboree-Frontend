@@ -44,12 +44,12 @@ const EditListing = ({ tabContentList }) => {
               iconPosition='start'
               value='personalizedUrl'
             />
-            <Tab
+            {/* <Tab
               label='Location Info'
               icon={<i className='tabler-current-location' />}
               iconPosition='start'
               value='locationInfo'
-            />
+            /> */}
             <Tab
               label='Review And Rating'
               icon={<i className='tabler-star' />}

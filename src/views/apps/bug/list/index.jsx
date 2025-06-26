@@ -1,9 +1,10 @@
+'use client'
+
 // MUI Imports
 import Grid from '@mui/material/Grid2'
 import Typography from '@mui/material/Typography'
 
 // Component Imports
-import { Button } from '@mui/material'
 
 import CategoryTable from './ListTable'
 

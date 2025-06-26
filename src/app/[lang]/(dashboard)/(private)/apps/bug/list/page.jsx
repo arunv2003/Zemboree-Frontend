@@ -8,7 +8,6 @@ import ListBug from '@/views/apps/bug/list'
 const BugList = () => {
   return (
     <ProtectedRoute permission="bug_all_bugs:view">
-
       <ListBug />
     </ProtectedRoute>
   )

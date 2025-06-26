@@ -20,7 +20,7 @@ const AddListing = ({ tabContentList }) => {
   const tabOrder = [
     'companyDetail',
     'personalizedUrl',
-    'locationInfo',
+    // 'locationInfo',
     'timingPayment',
     'keywords',
     'images',
@@ -40,7 +40,7 @@ const AddListing = ({ tabContentList }) => {
           <CustomTabList onChange={handleChange} variant='scrollable' pill='true'>
             <Tab label='Company Detail' icon={<i className='tabler-users' />} iconPosition='start' value='companyDetail' />
             <Tab label='Personalized Url' icon={<i className='tabler-link' />} iconPosition='start' value='personalizedUrl' />
-            <Tab label='Location Info' icon={<i className='tabler-current-location' />} iconPosition='start' value='locationInfo' />
+            {/* <Tab label='Location Info' icon={<i className='tabler-current-location' />} iconPosition='start' value='locationInfo' /> */}
             <Tab label='Timing & Payment' icon={<i className='tabler-building-bank' />} iconPosition='start' value='timingPayment' />
             <Tab label='Keywords' icon={<i className='tabler-building-bank' />} iconPosition='start' value='keywords' />
             <Tab label='Images' icon={<i className='tabler-photo' />} iconPosition='start' value='images' />

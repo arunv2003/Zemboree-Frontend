@@ -101,7 +101,7 @@ const NewContent = () => {
         e.preventDefault()
         setData(prev => ({
             ...prev,
-            description: html 
+            description: html
         }))
         if (!validateForm()) {
             console.log('Form validation failed:', errors)
@@ -113,14 +113,15 @@ const NewContent = () => {
 
 
         console.log('Form submitted:', data)
-    
+
     }
 
     const categoryList = [
-        "aarti_chalisa",
-        "dharmik_gyaan",
-        "articles"
-    ];
+        { value: "aarti_chalisa", label: "Aarti & Chalisa" },
+        { value: "dharmik_gyaan", label: "Dharmik & Gyaan" },
+        { value: "articles", label: "Articles" }
+    ]
+
 
     return (
         <Grid className='' container>
@@ -171,16 +172,16 @@ const NewContent = () => {
                                             if (selected === '') {
                                                 return <p>Select Category</p>
                                             }
-                                            const selectedItem = categoryList.find(item => item === selected)
-                                            return selectedItem ? (selectedItem.charAt(0).toUpperCase() + selectedItem.slice(1).replace(/_/g, ' ')) : ''
+                                            const selectedItem = categoryList.find(item => item.value === selected)
+                                            return selectedItem ? (selectedItem.label) : ''
                                         }
                                     }
                                 }}
 
                             >
                                 {categoryList.map((data, index) => (
-                                    <MenuItem key={index} value={data}>
-                                        {data.charAt(0).toUpperCase() + data.slice(1).replace(/_/g, ' ')}
+                                    <MenuItem key={index} value={data.value}>
+                                        {data.label}
                                     </MenuItem>
                                 ))}
                             </CustomTextField>

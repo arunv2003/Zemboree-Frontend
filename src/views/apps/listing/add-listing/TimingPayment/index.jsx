@@ -23,6 +23,21 @@ const paymentOptions = [
   'dinersClub'
 ]
 
+const paymentOptionLabels = {
+  cash: 'Cash',
+  masterCard: 'Master Card',
+  visaCard: 'Visa Card',
+  debitCard: 'Debit Card',
+  moneyOrders: 'Money Orders',
+  cheques: 'Cheques',
+  creditCard: 'Credit Card',
+  travellersCheque: 'Travellers Cheque',
+  financing: 'Financing',
+  americanExpress: 'American Express',
+  dinersClub: 'Diners Club'
+};
+
+
 const TimingPayment = ({ nextHandle }) => {
   const {
     timingFormData,
@@ -32,7 +47,6 @@ const TimingPayment = ({ nextHandle }) => {
     validateTiming,
     bankerName
   } = useAddListingFormContext()
-  console.log(timingFormData, "timingFormData timingFormData");
 
   const handleTimeChange = (day, field, value) => {
     if (day === 'open' || day === 'close') {
@@ -181,7 +195,7 @@ const TimingPayment = ({ nextHandle }) => {
                           color="primary"
                         />
                       }
-                      label={option}
+                      label={paymentOptionLabels[option] || option}
                     />
                   </Grid>
                 ))}
