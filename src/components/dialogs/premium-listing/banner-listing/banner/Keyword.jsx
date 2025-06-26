@@ -16,8 +16,8 @@ import CloseIcon from '@mui/icons-material/Close';
 import Keywords from "@/services/keywords/createKeywordService"
 import { Grid } from '@mui/system';
 
-const KeywordManager = ({ businessKeyword, handleKeyword, keywords }) => {
-  console.log(businessKeyword,'businessKeywordbusinessKeyword')
+const KeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNextClick }) => {
+  console.log(businessKeyword, 'businessKeywordbusinessKeyword')
   const [localBusinessKeyword, setLocalBusinessKeyword] = useState([]);
   const [allKeyword, setAllKeywordRaw] = useState([]);
   const [localAllKeyword, setLocalAllKeyword] = useState([]);
@@ -149,6 +149,10 @@ const KeywordManager = ({ businessKeyword, handleKeyword, keywords }) => {
     handleKeyword(addedKeywords)
   };
 
+  const handleSaveAndNext = () => {
+    handleNextClick()
+    handleSave()
+  };
   // Combine business keywords with search results from all keywords
   const filteredKeywords = useMemo(() => {
     const businessKeywordsToShow = localBusinessKeyword;
@@ -310,9 +314,10 @@ const KeywordManager = ({ businessKeyword, handleKeyword, keywords }) => {
                     <Button
                       variant="contained"
                       size="small"
-                      onClick={handleSave}
+                      disabled={addedKeywords.length === 0}
+                      onClick={handleSaveAndNext}
                     >
-                      Save
+                      Save & Next
                     </Button>
                   )}
                 </Box>

@@ -541,7 +541,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             <SubMenu label={'Master'}>
               <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/add-package`}>Paid Package</MenuItem>
             </SubMenu>
-            <MenuItem>All Paid Listings</MenuItem>
+            <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/add-paid-listing`}>All Paid Listings</MenuItem>
           </SubMenu>
 
           <SubMenu label="Fixed Listing">
@@ -557,7 +557,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           </SubMenu>
 
           <SubMenu label={'Approval'}>
-             <MenuItem>Paid Listing </MenuItem>
+             <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/paid-listing-approvel`}>Paid Listing </MenuItem>
              <MenuItem>Fiexd Listing</MenuItem>
              <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/banner-approvel`}>Banner Listing</MenuItem>
             </SubMenu>

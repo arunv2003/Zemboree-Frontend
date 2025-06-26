@@ -17,7 +17,7 @@ import { parseISO, isValid, intervalToDuration, addMonths, format, addDays } fro
 import CustomTextField from '@core/components/mui/TextField'
 import ImageCloud from '@/services/imageService'
 
-const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword }) => {
+const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick }) => {
     const [formData, setFormData] = useState({
         vendorId: '',
         bannerPackage: '',
@@ -121,6 +121,11 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword }) => {
         } else {
             toast.error('Please fix the errors in the form')
         }
+    }
+
+    const handleSaveAndNext = () => {
+        handleNextClick()
+        handleSave()
     }
 
     const handleChange = (field, value) => {
@@ -419,10 +424,11 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword }) => {
                         <Button
                             variant="contained"
                             color="primary"
-                            disabled={urlLoading}
-                            onClick={handleSave}
+                            disabled={formData.vendorId === '' || formData.bannerPackage === '' || formData.perDayPrice === '' || !image || urlLoading || formData.validity === ''}
+
+                            onClick={handleSaveAndNext}
                         >
-                            Save
+                            Save & Next
                         </Button>
                     </Grid>
                 </Grid>

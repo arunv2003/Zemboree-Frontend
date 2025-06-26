@@ -15,7 +15,7 @@ import DialogCloseButton from '@/components/dialogs/DialogCloseButton';
 import CustomTextField from '@core/components/mui/TextField';
 import KeywordService from '@/services/keywords/createKeywordService';
 import { toast } from 'react-toastify';
-import PackageService from '@/services/premium-listing/package.service';
+import PaidPackageService from '@/services/premium-listing/paidPackage.service';
 
 const AddPaidPackageListing = ({ onsuccess, getPackage }) => {
     const [formData, setFormData] = useState({
@@ -46,11 +46,10 @@ const AddPaidPackageListing = ({ onsuccess, getPackage }) => {
 
         const hasError = Object.values(newErrors).some(error => error !== '');
         if (!hasError) {
-            console.log("formData", formData);
-            // const result = await PackageService.addPackage(formData)
-            // onsuccess(false)
-            // getPackage()
-            // toast.success(result?.message)
+            const result = await PaidPackageService.addPaidPackage(formData);
+            onsuccess(false)
+            getPackage()
+            toast.success(result?.message)
         }
         else {
             toast.error("fixed Error")

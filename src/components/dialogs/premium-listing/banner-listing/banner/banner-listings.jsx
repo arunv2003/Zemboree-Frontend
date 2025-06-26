@@ -122,8 +122,6 @@ export default function MultiTabForm({ setModalOpen, getBanner }) {
 
   // Next button handler with validation
   const handleNextClick = async (e) => {
-    e.preventDefault();
-
     let currentTabValid = false;
     switch (tabIndex) {
       case 0: currentTabValid = isBasicDetailsValid(); break;
@@ -198,6 +196,7 @@ export default function MultiTabForm({ setModalOpen, getBanner }) {
         {tabIndex === 0 && (
           <BasicDetail
             data={formData.basicDetails}
+            handleNextClick={handleNextClick}
             onChange={handleChange('basicDetails')}
             besicFormData={handleBasicDetails}
             getKeyKeyword={getKeyKeyword}
@@ -205,6 +204,7 @@ export default function MultiTabForm({ setModalOpen, getBanner }) {
         )}
         {tabIndex === 1 && (
           <KeywordListing
+            handleNextClick={handleNextClick}
             data={formData.keywords}
             onChange={handleChange('keywords')}
             businessKeyword={businessKeyword}
@@ -213,6 +213,7 @@ export default function MultiTabForm({ setModalOpen, getBanner }) {
         )}
         {tabIndex === 2 && (
           <LocationSelection
+            handleNextClick={handleNextClick}
             data={formData.location}
             GetLocution={GetLocution}
             onChange={handleChange('location')}
@@ -243,19 +244,14 @@ export default function MultiTabForm({ setModalOpen, getBanner }) {
             placement="top"
           >
             <span>
-              <Button
+              {tabIndex === 3 && <Button
                 variant="contained"
                 color="primary"
                 onClick={handleNextClick}
-                disabled={
-                  (tabIndex === 0 && !isBasicDetailsValid()) ||
-                  (tabIndex === 1 && !isKeywordsValid()) ||
-                  (tabIndex === 2 && !isLocationValid()) ||
-                  (tabIndex === 3 && !isAmountValid())
-                }
+
               >
                 {tabIndex === 3 ? 'Submit' : 'Next'}
-              </Button>
+              </Button>}
             </span>
           </Tooltip>
         </Box>
