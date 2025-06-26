@@ -57,6 +57,7 @@ import getAllPosts from '@/services/posts/post.service'
 import dayjs from 'dayjs'
 import { toast } from 'react-toastify'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
+import { useAuth } from '@/contexts/AuthContext'
 
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -94,7 +95,7 @@ const ProductListTable = () => {
     useEffect(() => {
         getusers()
     }, [])
-
+const { hasPermission } = useAuth()
     const getusers = async () => {
         const res = await getAllPosts.getAllPostedData()
         console.log(res.data)
@@ -252,7 +253,7 @@ const ProductListTable = () => {
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-2' >
-                        <IconButton
+                       {hasPermission("happening_post:edit")&&  <IconButton
                             onClick={() => {
                                 setEditModalMode('edit')
                                 setEditSelectedPost(row.original)
@@ -264,13 +265,13 @@ const ProductListTable = () => {
                                 <i className='tabler-edit text-blue-600 text-2xl cursor-pointer' />
                             </Tooltip>
 
-                        </IconButton>
-                        <IconButton onClick={() => handleDelete(row.original._id)}>
+                        </IconButton>}
+                       {hasPermission("happening_post:delete")&&  <IconButton onClick={() => handleDelete(row.original._id)}>
                             <Tooltip title="Delete" placement="top-end">
                                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
                             </Tooltip>
 
-                        </IconButton>
+                        </IconButton>}
                     </div>
                 ),
                 enableSorting: false
@@ -359,13 +360,13 @@ const ProductListTable = () => {
                     </CustomTextField>
                     <Grid container xs={8} className='flex items-center justify-between px-5'>
 
-                        <Button
+                       {hasPermission("happening_post:add")&& <Button
                             variant='outlined'
                             className='bg-[#7367F0] text-white px-10'
                             onClick={() => setModalOpen(true)}
                         >
                             Add Posts
-                        </Button>
+                        </Button>}
                     </Grid>
 
                 </div>

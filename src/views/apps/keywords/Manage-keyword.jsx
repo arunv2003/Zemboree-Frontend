@@ -29,6 +29,7 @@ import SubCategory from '@/services/category/subCategory.service'
 
 import KeywordService from '@/services/keywords/createKeywordService'
 import { toast } from 'react-toastify';
+import { useAuth } from '@/contexts/AuthContext';
 
 
 const ManageKeyword = () => {
@@ -37,7 +38,7 @@ const ManageKeyword = () => {
     subcategory: '',
     name: []
   });
-
+  const { hasPermission } = useAuth()
   //name, category, subcategory 
   const [category, setCategory] = useState()
   const [subCategory, setSubCategory] = useState()
@@ -117,13 +118,13 @@ const ManageKeyword = () => {
       <CardContent>
         <Grid container xs={12} className='flex items-center justify-between'>
           <CardHeader title='Keyword List' />
-          <Button
+          {hasPermission("keywords_manage:add") && <Button
             variant='contained'
             className=' text-white'
             onClick={() => setOpenGenderModal(true)}
           >
             Add keyword
-          </Button>
+          </Button>}
         </Grid>
       </CardContent>
 

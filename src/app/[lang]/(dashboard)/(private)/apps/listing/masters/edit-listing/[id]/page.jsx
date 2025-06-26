@@ -10,7 +10,7 @@ import EditListing from '@/views/apps/listing/edit-listing/index'
 // Dynamic imports for tabs
 const CompanyDetailTab = dynamic(() => import('@/views/apps/listing/edit-listing/companyDetail'))
 const PersonalizedUrlTab = dynamic(() => import('@/views/apps/listing/edit-listing/personalizedUrl'))
-const LocationInfoTab = dynamic(() => import('@/views/apps/listing/edit-listing/LocationInfo'))
+// const LocationInfoTab = dynamic(() => import('@/views/apps/listing/edit-listing/LocationInfo'))
 const ReviewRatingTab = dynamic(() => import('@/views/apps/listing/edit-listing/ReviewRating'))
 const TimingPaymentTab = dynamic(() => import('@/views/apps/listing/edit-listing/TimingPayment'))
 const FollowingTab = dynamic(() => import('@/views/apps/listing/edit-listing/Following'))
@@ -26,7 +26,7 @@ const SecurityMap = dynamic(() => import('@/views/apps/listing/edit-listing/Secu
 const tabContentList = {
     companyDetail: <CompanyDetailTab />,
     personalizedUrl: <PersonalizedUrlTab />,
-    locationInfo: <LocationInfoTab />,
+    // locationInfo: <LocationInfoTab />,
     reviewRating: <ReviewRatingTab />,
     timingPayment: <TimingPaymentTab />,
     following: <FollowingTab />,
@@ -68,21 +68,25 @@ const EditListingPage = ({ params }) => {
                         aboutUs: data.companyInfo?.aboutUs,
                     },
                     contactFormData: {
-                        homeLandline: data.contactInfo.homeLandline,
-                        officeLandline: data.contactInfo.officeLandline,
-                        tollFreeNumber: data.contactInfo.tollFreeNumber,
-                        email: data.contactInfo.email,
-                        phoneNo: data.contactInfo.phoneNo,
-                        alternateNo: data.contactInfo.alternateNo
+                        homeLandline: data?.contactInfo?.homeLandline,
+                        officeLandline: data?.contactInfo?.officeLandline,
+                        tollFreeNumber: data?.contactInfo?.tollFreeNumber,
+                        email: data?.contactInfo?.email,
+                        phoneNo: data?.contactInfo?.phoneNo,
+                        alternateNo: data?.contactInfo?.alternateNo,
+                        isEmailVerify: data?.contactInfo?.isEmailVerify,
+                        isPhoneVerify: data?.contactInfo?.isPhoneVerify,
+                        isAlternateVerify: data?.contactInfo?.isAlternateVerify,
+
                     },
                     urlFormData: data,
                     locationFormData: {
-                        country: data.locationInfo?.country?._id ?? '',
-                        state: data.locationInfo?.state?._id ?? '',
-                        city: data.locationInfo?.city?._id ?? '',
-                        area: data.locationInfo?.area?._id ?? '',
-                        pincode: data.locationInfo?.pincode,
-                        address: data.locationInfo?.address
+                        country: data.locationInfo?.country || '',
+                        state: data.locationInfo?.state || '',
+                        city: data.locationInfo?.city || '',
+                        area: data.locationInfo?.area || '',
+                        pincode: data.locationInfo?.pincode || '',
+                        address: data.locationInfo?.address || ''
                     },
                     displayHours: data.displayHours,
                     businessHours: data.businessHours,
@@ -109,9 +113,6 @@ const EditListingPage = ({ params }) => {
                     //     url: data.coverImage?.url
                     // }
                 }
-
-                console.log(transformedData, "kkkkkkkkkkkkk");
-
 
                 setInitialData(transformedData)
             } catch (err) {

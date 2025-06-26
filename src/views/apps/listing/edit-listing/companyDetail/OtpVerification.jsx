@@ -1,13 +1,19 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Button, Typography } from '@mui/material'
 import Grid from '@mui/material/Grid2'
 import CustomTextField from '@core/components/mui/TextField'
 
-const OtpVerification = ({ label, placeholder, value, onChange, type = 'mobile', disabled }) => {
+const OtpVerification = ({ label, placeholder, value, onChange, type = 'mobile', initialVerifiedStatus }) => {
   const [otpSent, setOtpSent] = useState(false)
   const [otp, setOtp] = useState('')
-  const [verified, setVerified] = useState(false)
+  const [verified, setVerified] = useState(initialVerifiedStatus) // Initialize with the passed status
   const [error, setError] = useState('')
+  console.log(initialVerifiedStatus, " initialVerifiedStatus initialVerifiedStatus");
+
+  // Update the verified state if initialVerifiedStatus changes (e.g., when new data is fetched)
+  useEffect(() => {
+    setVerified(initialVerifiedStatus)
+  }, [initialVerifiedStatus])
 
   const handleSendOtp = () => {
     if (type === 'mobile' && !/^\d{10}$/.test(value)) {
@@ -22,9 +28,12 @@ const OtpVerification = ({ label, placeholder, value, onChange, type = 'mobile',
     setOtpSent(true)
     setError('')
     console.log(`Sending OTP to ${type}:`, value)
+    // In a real application, you would make an API call here to send the OTP
   }
 
   const handleVerifyOtp = () => {
+    // In a real application, you would make an API call here to verify the OTP
+    // For now, using a dummy OTP '123456'
     if (otp === '123456') {
       setVerified(true)
       setError('')
@@ -41,19 +50,21 @@ const OtpVerification = ({ label, placeholder, value, onChange, type = 'mobile',
           label={label}
           value={value}
           placeholder={placeholder}
-          disabled
+          disabled={verified} // Disable input if already verified
           onChange={e => onChange(e.target.value)}
         />
       </Grid>
 
-      {!otpSent && (
-        <Grid size={{ xs: 12, sm: 2 }} sx={{ my: 5 }}>
-          <Button fullWidth variant='contained' onClick={handleSendOtp} disabled>
+      {/* Show send OTP button only if not verified */}
+      {!verified && !otpSent && (
+        <Grid size={{ xs: 12, sm: 2 }} sx={{ mt: 5 }}>
+          <Button fullWidth variant='contained' onClick={handleSendOtp}>
             Send OTP
           </Button>
         </Grid>
       )}
 
+      {/* Show OTP input and verify button if OTP sent and not yet verified */}
       {otpSent && !verified && (
         <>
           <Grid size={{ xs: 12, sm: 3 }}>
@@ -67,6 +78,7 @@ const OtpVerification = ({ label, placeholder, value, onChange, type = 'mobile',
         </>
       )}
 
+      {/* Show verified tick mark if verified */}
       {verified && (
         <Grid size={{ xs: 12, sm: 3 }} sx={{ my: 5 }}>
           <Typography color='success.main'>✅ Verified</Typography>

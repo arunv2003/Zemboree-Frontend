@@ -57,6 +57,7 @@ import getAllPolls from '@/services/posts/polls.service'
 
 import dayjs from 'dayjs'
 import { toast } from 'react-toastify'
+import { useAuth } from '@/contexts/AuthContext'
 
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -94,7 +95,7 @@ const PollsListTable = () => {
     useEffect(() => {
         getPolls()
     }, [])
-
+    const { hasPermission } = useAuth()
 
     const [singlePolls, setSinglePolls] = useState(null)
     const getPolls = async () => {
@@ -243,7 +244,7 @@ const PollsListTable = () => {
                                 <i className='tabler-eye text-green-500 text-2xl cursor-pointer' />
                             </Tooltip>
                         </IconButton>
-                        <IconButton
+                        {hasPermission("happening_polls:edit") && <IconButton
                             onClick={() => {
                                 setEditModalMode('edit')
                                 setEditSelectedPost(row.original)
@@ -256,13 +257,13 @@ const PollsListTable = () => {
                                 <i className='tabler-edit text-blue-600 text-2xl cursor-pointer' />
                             </Tooltip>
 
-                        </IconButton>
-                        <IconButton onClick={() => handleDelete(row.original._id)}>
+                        </IconButton>}
+                        {hasPermission("happening_polls:delete") && <IconButton onClick={() => handleDelete(row.original._id)}>
                             <Tooltip title="Delete" placement="top-end">
                                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
                             </Tooltip>
 
-                        </IconButton>
+                        </IconButton>}
                     </div>
                 ),
                 enableSorting: false
@@ -351,13 +352,13 @@ const PollsListTable = () => {
                     </CustomTextField>
                     <Grid container xs={8} className='flex items-center justify-between px-5'>
 
-                        <Button
+                        {hasPermission("happening_polls:add") && <Button
                             variant='contained'
                             className=' px-10'
                             onClick={() => setModalOpen(true)}
                         >
                             Add Polls
-                        </Button>
+                        </Button>}
                     </Grid>
 
                 </div>

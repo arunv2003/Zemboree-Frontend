@@ -136,7 +136,7 @@ const KeywordManager = ({ nextHandle }) => {
 
         {/* Error Message */}
         {keywordsErrors.keywords && (
-          <Typography color="error" variant="body2" sx={{ mb: 2 }}>
+          <Typography color="red" variant="body2" sx={{ mb: 2 }}>
             {keywordsErrors.keywords}
           </Typography>
         )}

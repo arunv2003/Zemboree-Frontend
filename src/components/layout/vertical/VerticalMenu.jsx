@@ -538,7 +538,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
         <SubMenu label="Premium Listing" icon={<i className="tabler-currency-rupee" size={20} />}>
           <SubMenu label="Paid Listing">
-            <SubMenu label={'Master'}></SubMenu>
+            <SubMenu label={'Master'}>
+              <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/add-package`}>Paid Package</MenuItem>
+            </SubMenu>
             <MenuItem>All Paid Listings</MenuItem>
           </SubMenu>
 
