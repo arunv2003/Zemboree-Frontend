@@ -228,6 +228,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, event }) => {
                                 setAdddata((prev) => ({ ...prev, startDate: date }))
                             }
                             id="basic-input"
+                            dateFormat="dd/MM/yyy"
                             className="m-2 w-96"
                             placeholderText="Click to select a date"
                             customInput={<CustomTextField error={!!formErrors.startDate} helperText={formErrors.startDate} label="Start Date" fullWidth />}
@@ -243,6 +244,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, event }) => {
                                 setAdddata((prev) => ({ ...prev, endDate: date }))
                             }
                             id="basic-input"
+                            dateFormat="dd/MM/yyy"
                             className="m-2 w-96"
                             placeholderText='Click to select a date'
                             customInput={<CustomTextField label='End Date' error={!!formErrors.endDate} helperText={formErrors.endDate} fullWidth />}
@@ -276,6 +278,11 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, event }) => {
                                 option?.event_title.toLowerCase().includes(searchValue)
                             )
                         }}
+                        renderOption={(props, option) => (
+                            <li {...props} key={option._id}>
+                                {option.event_title}
+                            </li>
+                        )}
                         noOptionsText={
                             inputValueArtist.length < 3
                                 ? 'Type at least 3 characters to search'

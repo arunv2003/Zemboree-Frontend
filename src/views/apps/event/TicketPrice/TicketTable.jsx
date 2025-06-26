@@ -7,218 +7,157 @@ import { Pencil, Plus, Trash2 } from 'lucide-react'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { toast } from 'react-toastify'
-import Image from '@/services/imageService'
 import { useAuth } from '@/contexts/AuthContext'
 import TicketService from '@/services/event/event_mgmt/ticketService'
 import LanguageService from '@/services/event/masters/languageService'
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
-function TicketTable({ handleClickOpen, quizType, getdata }) {
+function TicketTable({ handleClickOpen, quizType, getdata, Eventid }) {
     const { hasPermission } = useAuth();
 
     const [EditData, setEditData] = useState({
+        // Eventid: Eventid,
         price: '',
         ticket_name: '',
         description: '',
-        avail_ticket: '',
-        variation_ticket: [],
-        variation_ticket_type: [],
-        variation_name: [],
-        variation_price: [],
+        avail_ticket: 'Unlimited',
         limited_ticket: '',
         without_variation_price: '',
         language: '',
     });
 
     const [variations, setVariations] = useState([
-        { variation_name: '', variation_price: '', variation_ticket: '', variation_ticket_type: 'Unlimited' }
-    ])
-    const [currentPage, setCurrentPage] = useState(1)
-    const [rowsPerPage, setRowsPerPage] = useState(10)
+        { variation_name: '', variation_price: '', avail_ticket: 'Unlimited', limited_ticket: '' }
+    ]);
 
-    // Edit modal State
-    const [Editopen, setEditOpen] = useState(false)
+    const [currentPage, setCurrentPage] = useState(1);
+    const [rowsPerPage, setRowsPerPage] = useState(10);
+    const [Editopen, setEditOpen] = useState(false);
+    const [formErrors, setFormErrors] = useState({});
+    const [languages, setLanguages] = useState([]);
+
+    // Sorting state
+    const [orderBy, setOrderBy] = useState('createdAt');
+    const [order, setOrder] = useState('desc');
+
+    const handleRequestSort = (property) => {
+        const isAsc = orderBy === property && order === 'asc';
+        setOrder(isAsc ? 'desc' : 'asc');
+        setOrderBy(property);
+    };
+
+    const sortedData = [...quizType].sort((a, b) => {
+        if (orderBy === 'createdAt') {
+            if (order === 'desc') {
+                return new Date(b[orderBy]) - new Date(a[orderBy]);
+            } else {
+                return new Date(a[orderBy]) - new Date(b[orderBy]);
+            }
+        }
+
+        if (a[orderBy] < b[orderBy]) {
+            return order === 'asc' ? -1 : 1;
+        }
+        if (a[orderBy] > b[orderBy]) {
+            return order === 'asc' ? 1 : -1;
+        }
+        return 0;
+    });
+
+    const paginatedData = sortedData.slice(
+        (currentPage - 1) * rowsPerPage,
+        currentPage * rowsPerPage
+    );
+
+    const handleChangeRowsPerPage = (event) => {
+        setRowsPerPage(parseInt(event.target.value, 10));
+        setCurrentPage(1);
+    };
+
     const handleEditOpen = (row) => {
-        // Initialize variations based on row data
-        const initialVariations = row?.variation_name?.map((name, index) => ({
-            variation_name: name || '',
-            variation_price: row?.variation_price?.[index] || '',
-            variation_ticket: row?.variation_ticket?.[index] || '',
-            variation_ticket_type: row?.variation_ticket_type?.[index] || 'Unlimited'
-        })) || [{ variation_name: '', variation_price: '', variation_ticket: '', variation_ticket_type: 'Unlimited' }];
-
-        setVariations(initialVariations);
+        if (row.price === 'variation_wise') {
+            const initialVariations = row.variation_name.map((name, index) => ({
+                variation_name: name,
+                variation_price: row.variation_price[index],
+                avail_ticket: row.avail_ticket?.[index] || 'Unlimited',
+                limited_ticket: row.limited_ticket?.[index] || ''
+            }));
+            setVariations(initialVariations);
+        }
 
         setEditData({
-            id: row?._id,
-            price: row?.price || '',
-            ticket_name: row?.ticket_name || '',
-            description: row?.description || '',
-            avail_ticket: row?.avail_ticket || '',
-            variation_ticket: row?.variation_ticket || [],
-            variation_ticket_type: row?.variation_ticket_type || [],
-            variation_name: row?.variation_name || [],
-            variation_price: row?.variation_price || [],
-            limited_ticket: row?.limited_ticket || '',
-            without_variation_price: row?.without_variation_price || '',
-            language: row?.language || '',
+            id: row._id,
+            price: row.price,
+            ticket_name: row.ticket_name,
+            description: row.description,
+            avail_ticket: Array.isArray(row.avail_ticket) ? 'Unlimited' : row.avail_ticket || 'Unlimited',
+            limited_ticket: Array.isArray(row.limited_ticket) ? '' : row.limited_ticket || '',
+            without_variation_price: row.without_variation_price || '',
+            language: row.language,
         });
         setEditOpen(true);
-    }
+    };
 
     const handleEditClose = () => {
         setEditOpen(false);
         setFormErrors({});
         setEditData({
-            id: '',
             price: '',
             ticket_name: '',
             description: '',
-            avail_ticket: '',
-            variation_ticket: [],
-            variation_ticket_type: [],
-            variation_name: [],
-            variation_price: [],
+            avail_ticket: 'Unlimited',
             limited_ticket: '',
             without_variation_price: '',
             language: '',
         });
-        setVariations([{ variation_name: '', variation_price: '', variation_ticket: '', variation_ticket_type: 'Unlimited' }]);
-    }
-
-    // Sorting state - default to newest first
-    const [orderBy, setOrderBy] = useState('createdAt')
-    const [order, setOrder] = useState('desc')
-
-    const handleRequestSort = (property) => {
-        const isAsc = orderBy === property && order === 'asc'
-        setOrder(isAsc ? 'desc' : 'asc')
-        setOrderBy(property)
-    }
-
-    const sortedData = [...quizType].sort((a, b) => {
-        // For date fields, newest first by default
-        if (orderBy === 'createdAt' || orderBy === 'id') {
-            if (order === 'desc') {
-                return new Date(b[orderBy]) - new Date(a[orderBy])
-            } else {
-                return new Date(a[orderBy]) - new Date(b[orderBy])
-            }
-        }
-
-        // For other fields
-        if (a[orderBy] < b[orderBy]) {
-            return order === 'asc' ? -1 : 1
-        }
-        if (a[orderBy] > b[orderBy]) {
-            return order === 'asc' ? 1 : -1
-        }
-        return 0
-    })
-
-    // pagination
-    const paginatedData = sortedData.slice(
-        (currentPage - 1) * rowsPerPage,
-        currentPage * rowsPerPage
-    )
-
-    const handleChangeRowsPerPage = (event) => {
-        setRowsPerPage(parseInt(event.target.value, 10))
-        setCurrentPage(1)
-    }
-    // form error and submit
-    const [formErrors, setFormErrors] = useState({})
+        setVariations([{ variation_name: '', variation_price: '', avail_ticket: 'Unlimited', limited_ticket: '' }]);
+    };
 
     const validateFields = (data) => {
-        let errors = {}
-        if (!data.ticket_name) errors.ticket_name = 'Ticket name is required'
-        if (!data.price) errors.price = 'Price type is required'
-        if (!data.description) errors.description = 'Description is required'
-        if (!data.language) errors.language = 'Language is required'
+        let errors = {};
+        if (!data.ticket_name) errors.ticket_name = 'Ticket name is required';
+        if (!data.price) errors.price = 'Price type is required';
+        if (!data.description) errors.description = 'Description is required';
+        if (!data.language) errors.language = 'Language is required';
 
         if (data.price === 'without_variation' && !data.without_variation_price) {
-            errors.without_variation_price = 'Price is required'
+            errors.without_variation_price = 'Price is required';
         }
 
         if (data.price === 'variation_wise') {
             variations.forEach((variation, index) => {
                 if (!variation.variation_name) {
-                    errors[`variation_name_${index}`] = 'Variation name is required'
+                    errors[`variation_name_${index}`] = 'Variation name is required';
                 }
                 if (!variation.variation_price) {
-                    errors[`variation_price_${index}`] = 'Variation price is required'
+                    errors[`variation_price_${index}`] = 'Variation price is required';
                 }
-                if (variation.variation_ticket_type === 'Limited' && !variation.variation_ticket) {
-                    errors[`variation_ticket_${index}`] = 'Ticket quantity is required'
+                if (variation.avail_ticket === 'Limited' && !variation.limited_ticket) {
+                    errors[`limited_ticket_${index}`] = 'Ticket quantity is required';
                 }
-            })
+            });
         }
 
         if (data.price === 'Free' && data.avail_ticket === 'Limited' && !data.limited_ticket) {
-            errors.limited_ticket = 'Ticket quantity is required'
+            errors.limited_ticket = 'Ticket quantity is required';
         }
 
-        if (!data.language) errors.language = 'Language is required'
-
-        return errors
-    }
+        return errors;
+    };
 
     const handleChange = (e) => {
-        const { name, value } = e.target
+        const { name, value } = e.target;
         setEditData(prev => ({
             ...prev,
             [name]: value
-        }))
+        }));
         if (formErrors[name]) {
             setFormErrors(prev => ({
                 ...prev,
                 [name]: ''
-            }))
+            }));
         }
-    }
-
-    const handleSubmit = async () => {
-        const errors = validateFields(EditData)
-        if (Object.keys(errors).length > 0) {
-            setFormErrors(errors)
-            toast.error('Please fill all required fields')
-            return
-        }
-
-        try {
-            // Prepare the data to be sent
-            const ticketData = {
-                ...EditData,
-                variation_name: variations.map(v => v.variation_name),
-                variation_price: variations.map(v => v.variation_price),
-                variation_ticket: variations.map(v => v.variation_ticket),
-                variation_ticket_type: variations.map(v => v.variation_ticket_type)
-            };
-
-            if (EditData.id) {
-                // Update existing ticket
-                const response = await TicketService.putData(EditData.id, ticketData);
-                if (response.success) {
-                    toast.success('Ticket updated successfully');
-                    getdata(); // Refresh the data
-                    handleEditClose();
-                } else {
-                    toast.error(response.message || 'Failed to update ticket');
-                }
-            }
-        } catch (error) {
-            toast.error(EditData.id ? "Failed to update ticket" : "Failed to add ticket");
-            console.error(error);
-        }
-    }
-
-    const addVariation = () => {
-        const newVariations = [
-            ...variations,
-            { variation_name: '', variation_price: '', variation_ticket: '', variation_ticket_type: 'Unlimited' }
-        ];
-        setVariations(newVariations);
     };
 
     const handleChangeVariation = (index, e) => {
@@ -227,10 +166,16 @@ function TicketTable({ handleClickOpen, quizType, getdata }) {
         updated[index][name] = value;
         setVariations(updated);
 
-        // Clear error when user starts typing
         if (formErrors[`${name}_${index}`]) {
             setFormErrors(prev => ({ ...prev, [`${name}_${index}`]: '' }));
         }
+    };
+
+    const addVariation = () => {
+        setVariations([
+            ...variations,
+            { variation_name: '', variation_price: '', avail_ticket: 'Unlimited', limited_ticket: '' }
+        ]);
     };
 
     const removeVariation = (index) => {
@@ -238,16 +183,42 @@ function TicketTable({ handleClickOpen, quizType, getdata }) {
         updated.splice(index, 1);
         setVariations(updated);
 
-        // Remove any errors for this variation
         const newErrors = { ...formErrors };
-        ['variation_name', 'variation_price', 'variation_ticket', 'variation_ticket_type'].forEach(field => {
+        ['variation_name', 'variation_price', 'avail_ticket', 'limited_ticket'].forEach(field => {
             delete newErrors[`${field}_${index}`];
         });
         setFormErrors(newErrors);
     };
 
-    // language
-    const [languages, setLanguages] = useState([]);
+    const handleSubmit = async () => {
+        const errors = validateFields({ ...EditData });
+        if (Object.keys(errors).length > 0) {
+            setFormErrors(errors);
+            return;
+        }
+
+        try {
+            const payload = {
+                ...EditData,
+                ...(EditData.price === 'variation_wise' && {
+                    variation_name: variations.map(v => v.variation_name),
+                    variation_price: variations.map(v => v.variation_price),
+                    avail_ticket: variations.map(v => v.avail_ticket),
+                    limited_ticket: variations.map(v => v.limited_ticket)
+                })
+            };
+
+            const response = await TicketService.putData(EditData.id, payload);
+            if (response.success === true) {
+                toast.success(response.message);
+                getdata();
+                handleEditClose();
+            }
+        } catch (error) {
+            toast.error("Failed to update ticket");
+            console.error(error);
+        }
+    };
 
     useEffect(() => {
         const getLanguages = async () => {
@@ -255,18 +226,15 @@ function TicketTable({ handleClickOpen, quizType, getdata }) {
             if (response.success === true) {
                 setLanguages(response.data);
             }
-        }
+        };
         getLanguages();
-    }, [])
+    }, []);
 
-    // delete Ticket
     const deleteId = async (id) => {
         const response = await TicketService.deleteData(id);
         toast.success(response?.message);
         getdata();
-    }
-
-
+    };
 
     return (
         <div>
@@ -405,8 +373,8 @@ function TicketTable({ handleClickOpen, quizType, getdata }) {
                                         <RadioGroup
                                             row
                                             aria-label='variation-ticket-type'
-                                            name='variation_ticket_type'
-                                            value={item.variation_ticket_type || 'Unlimited'}
+                                            name='avail_ticket'
+                                            value={item.avail_ticket || 'Unlimited'}
                                             onChange={(e) => handleChangeVariation(index, e)}
                                         >
                                             <FormControlLabel value='Unlimited' control={<Radio size='small' />} label='Unlimited' />
@@ -414,15 +382,15 @@ function TicketTable({ handleClickOpen, quizType, getdata }) {
                                         </RadioGroup>
                                     </FormControl>
 
-                                    {item.variation_ticket_type === 'Limited' && (
+                                    {item.avail_ticket === 'Limited' && (
                                         <CustomTextField
-                                            name='variation_ticket'
+                                            name='limited_ticket'
                                             label='Ticket Quantity'
                                             onChange={(e) => handleChangeVariation(index, e)}
-                                            value={item.variation_ticket}
+                                            value={item.limited_ticket}
                                             className='w-52'
-                                            error={!!formErrors[`variation_ticket_${index}`]}
-                                            helperText={formErrors[`variation_ticket_${index}`]}
+                                            error={!!formErrors[`limited_ticket_${index}`]}
+                                            helperText={formErrors[`limited_ticket_${index}`]}
                                         />
                                     )}
 
@@ -444,48 +412,76 @@ function TicketTable({ handleClickOpen, quizType, getdata }) {
                             >
                                 Add Variation
                             </Button>
+                            {formErrors.variations && (
+                                <Typography color="error" variant="caption">{formErrors.variations}</Typography>
+                            )}
                         </div>
                     )}
 
-                    <div className='flex items-center gap-2 justify-between flex-wrap'>
+                    <div className='flex flex-col justify-between flex-wrap'>
+                        {EditData.price === 'without_variation' && (
+                            <div className='flex flex-row justify-between'>
+                                <div>
+                                    <FormControl error={!!formErrors.avail_ticket} component="fieldset" className='m-2'>
+                                        <FormLabel component="legend">Total Number of Available Tickets:</FormLabel>
+                                        <RadioGroup
+                                            row
+                                            aria-label='available-tickets'
+                                            onChange={handleChange}
+                                            name='avail_ticket'
+                                            value={EditData.avail_ticket}
+                                        >
+                                            <FormControlLabel value='Unlimited' control={<Radio size='small' />} label='Unlimited' />
+                                            <FormControlLabel value='Limited' control={<Radio />} label='Limited' />
+                                        </RadioGroup>
+                                        <FormHelperText>{formErrors.avail_ticket}</FormHelperText>
+                                    </FormControl>
+
+                                    {EditData.avail_ticket === 'Limited' && (
+                                        <CustomTextField
+                                            name='limited_ticket'
+                                            label='Ticket Quantity'
+                                            onChange={handleChange}
+                                            value={EditData.limited_ticket || ''}
+                                            className='w-52'
+                                            error={!!formErrors.limited_ticket}
+                                            helperText={formErrors.limited_ticket}
+                                        />
+                                    )}
+                                </div>
+                                <CustomTextField
+                                    name='without_variation_price'
+                                    label='Ticket Price'
+                                    onChange={handleChange}
+                                    value={EditData.without_variation_price || ''}
+                                    className='w-96 m-2'
+                                    variant='outlined'
+                                    error={!!formErrors.without_variation_price}
+                                    helperText={formErrors.without_variation_price}
+                                />
+                            </div>
+                        )}
+
                         <div className='m-2'>
                             <CustomTextField
                                 select
                                 className='w-96'
                                 name='language'
                                 label='Language'
-                                value={EditData.language || ''}
+                                value={EditData.language}
                                 onChange={handleChange}
                                 error={!!formErrors.language}
                                 helperText={formErrors.language}
                             >
                                 {languages.map((language) => (
-                                    <MenuItem key={language._id} value={language._id}>  {/* Use _id as the value */}
+                                    <MenuItem key={language._id} value={language._id}>
                                         {language.name}
                                     </MenuItem>
                                 ))}
                             </CustomTextField>
-
                         </div>
-
-                        {
-                            EditData.price === 'without_variation' && (
-                                <div>
-                                    <CustomTextField
-                                        name='without_variation_price'
-                                        label='Ticket Price'
-                                        onChange={handleChange}
-                                        value={EditData.without_variation_price || ''}
-                                        className='w-96 m-2'
-                                        variant='outlined'
-                                        error={!!formErrors.without_variation_price}
-                                        helperText={formErrors.without_variation_price}
-                                    />
-                                </div>
-                            )
-                        }
-                    </div >
-                </DialogContent >
+                    </div>
+                </DialogContent>
                 <DialogActions>
                     {hasPermission('quiz_user_details:edit') && (
                         <Button onClick={handleSubmit} variant='contained'>
@@ -496,7 +492,8 @@ function TicketTable({ handleClickOpen, quizType, getdata }) {
                         Close
                     </Button>
                 </DialogActions>
-            </Dialog >
+            </Dialog>
+
 
             {/* table */}
             < TableContainer className='shadow p-6' >

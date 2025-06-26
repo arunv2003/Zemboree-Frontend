@@ -1,47 +1,59 @@
 'use client'
 import React, { useEffect, useState } from 'react'
-
 import EntryTable from './EntryTable'
 import { useParams } from 'next/navigation'
-import EventService from '@/services/event/event_mgmt/event';
-import TicketBooking from '../TicketBooking/TicketBooking';
-import TicketService from '@/services/event/event_mgmt/ticketService';
+import EventService from '@/services/event/event_mgmt/event'
+import TicketService from '@/services/event/event_mgmt/ticketService'
 
 function CheckIn() {
-
     const { id, arrayid } = useParams()
-    const [eventData, setEventData] = useState(null)
 
-    useEffect(() => {
-        const fetchEvent = async () => {
+    const [eventData, setEventData] = useState(null)
+    const [date, setDate] = useState('')
+    const [AllTickets, setAllTickets] = useState([])
+
+    // Step 1: Fetch Event and set selected date
+    const fetchEvent = async () => {
+        try {
             const response = await EventService.getbyid(id)
-            setEventData(response?.data || null)
+            const event = response?.data || null
+            setEventData(event)
+
+            const selectedRaw = event?.startDateTime?.[arrayid]
+            if (selectedRaw) {
+                // const formattedDate = new Date(selectedRaw).toISOString().split('T')[0]
+                // setDate(formattedDate)
+                setDate(selectedRaw)
+            }
+        } catch (error) {
+            console.error('Error fetching event:', error)
+        }
+    }
+    useEffect(() => {
+
+        if (id && arrayid) fetchEvent()
+    }, [id, arrayid])
+
+    // Step 2: Fetch Tickets when `date` is ready
+    useEffect(() => {
+        const GetBookedUser = async () => {
+            try {
+                if (id && date) {
+                    const response = await TicketService.getBookedTicketByEventIdAttendees({ id, date })
+                    setAllTickets(response?.data || [])
+                }
+            } catch (error) {
+                console.error('Error fetching tickets:', error)
+            }
         }
 
         GetBookedUser()
-        fetchEvent()
-    }, [id])
+    }, [id, date])
 
-    const selectedDate =
-        eventData?.startDateTime?.[arrayid] &&
-        new Date(eventData.startDateTime[arrayid])
-
-    console.log('Selected Date:', selectedDate)
-
-
-    const [AllTickets, setAllTickets] = useState([]);
-    const GetBookedUser = async () => {
-        const response = await TicketService.getBookedTicketByEventId(id)
-        // console.log(response.data);
-        setAllTickets(response?.data);
-    }
-
-
-
-
+    console.log(date, "entry")
     return (
         <div>
-            <EntryTable eventData={eventData} AllTickets={AllTickets} arrayid={arrayid} />
+            <EntryTable fetchEvent={fetchEvent} eventData={eventData} Selecteddate={date} AllTickets={AllTickets} arrayid={arrayid} />
         </div>
     )
 }

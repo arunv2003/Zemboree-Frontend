@@ -1,9 +1,9 @@
 'use client'
 import React, { useState } from 'react'
-import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Avatar, Chip } from '@mui/material'
+import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Avatar, Chip, Menu, IconButton } from '@mui/material'
 import tableStyles from '@core/styles/table.module.css'
 import PaginationRounded from '../../announce/list/pagination'
-import { Eye, Pencil, Trash2 } from 'lucide-react'
+import { Eye, MoreVerticalIcon, Pencil, Trash2 } from 'lucide-react'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { toast } from 'react-toastify'
@@ -12,6 +12,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import Link from '@/components/Link'
 import EventService from '@/services/event/event_mgmt/event'
 import AttendeesModal from './AttendeesModal'
+import { useParams } from 'next/navigation'
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
@@ -36,6 +37,9 @@ function EventTable({ quizType, setQuizType, getEventData }) {
         status: 'ACTIVE',
 
     });
+
+    const useparams = useParams();
+    const { lang } = useparams;
 
 
     // States
@@ -76,6 +80,21 @@ function EventTable({ quizType, setQuizType, getEventData }) {
 
         })
     }
+
+    // action options
+    const [anchorEl, setAnchorEl] = useState(null)
+    const [menuOpenId, setMenuOpenId] = useState(null)
+
+    const handleMenuOpen = (event, id) => {
+        setAnchorEl(event.currentTarget)
+        setMenuOpenId(id)
+    }
+
+    const handleMenuClose = () => {
+        setAnchorEl(null)
+        setMenuOpenId(null)
+    }
+
 
     // Sorting state - default to newest first
     const [orderBy, setOrderBy] = useState('createdAt')
@@ -350,7 +369,7 @@ function EventTable({ quizType, setQuizType, getEventData }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Link href='/en/apps/event/manageEvents/add' className='cursor-pointer'>
+                        <Link href={`/${lang}/apps/event/manageEvents/add`} className='cursor-pointer'>
                             <Button variant='contained'>Add Event</Button>
                         </Link>
                     </div>
@@ -450,12 +469,12 @@ function EventTable({ quizType, setQuizType, getEventData }) {
                                     <Chip label={row?.status} variant='tonal' color={statusColor[row?.status]} />
                                 </TableCell>
                                 <TableCell className='p-2'>{row?.is_feature}</TableCell>
-                                <TableCell className='p-2'>
+                                <TableCell className='p-2 flex items-center flex-row'>
                                     {hasPermission('event_event_management:edit') &&
                                         <Link href={`/en/apps/event/manageEvents/edit/${row._id}`} className='cursor-pointer'>
                                             <Pencil
                                                 onClick={() => handleEditOpen(row)}
-                                                className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                                                className='text-blue-500 mt-1 mx-2 size-5 cursor-pointer hover:scale-110 transition'
                                             />
                                         </Link>
                                     }
@@ -463,7 +482,7 @@ function EventTable({ quizType, setQuizType, getEventData }) {
                                     {hasPermission('event_event_management:view') &&
                                         <Link href={`/en/apps/event/manageEvents/show/${row._id}`} className='cursor-pointer'>
                                             <Eye
-                                                className='text-green-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                                                className='text-blue-500 mx-2 mt-1 size-5 cursor-pointer hover:scale-110 transition'
                                             />
                                         </Link>
                                     }
@@ -473,25 +492,53 @@ function EventTable({ quizType, setQuizType, getEventData }) {
                                             className='text-red-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
                                         />
                                     }
-
+                                    {/* 
                                     <Link href={`/en/apps/event/allTickets/${row._id}`} >
                                         <Button>All Booked Tickets</Button>
                                     </Link>
 
-
-
-
-                                    <Link href={`/en/apps/event/ticketSetting/${row._id}`} >
+                                    <Link href={`/${lang}/apps/event/ticketSetting/${row._id}`} >
                                         <Button>Ticket Setting</Button>
                                     </Link>
-                                    <Link href={`/en/apps/event/ticketPrice/${row._id}`} >
-                                        <Button>Ticket</Button>
+                                    <Link href={`/${lang}/apps/event/ticketPrice/${row._id}`} >
+                                        <Button>Ticket Price</Button>
+                                    </Link>
+                                    <Link href={`/${lang}/apps/event/transaction/${row._id}`} >
+                                        <Button>Transaction</Button>
                                     </Link>
 
-                                    {/*  */}
+                                    <Button onClick={(() => { handleClickOpen(row._id) })}>Attendees Check In</Button> */}
+                                    <IconButton
+                                        aria-label="more"
+                                        aria-controls={`menu-${row._id}`}
+                                        aria-haspopup="true"
+                                        onClick={(event) => handleMenuOpen(event, row._id)}
+                                    >
+                                        <MoreVerticalIcon />
+                                    </IconButton>
 
-                                    <Button onClick={(() => { handleClickOpen(row._id) })}>Attendees Check In</Button>
-
+                                    <Menu
+                                        id={`menu-${row._id}`}
+                                        anchorEl={anchorEl}
+                                        open={menuOpenId === row._id}
+                                        onClose={handleMenuClose}
+                                    >
+                                        <MenuItem component={Link} href={`/en/apps/event/allTickets/${row._id}`}>
+                                            All Booked Tickets
+                                        </MenuItem>
+                                        <MenuItem component={Link} href={`/${lang}/apps/event/ticketSetting/${row._id}`}>
+                                            Ticket Setting
+                                        </MenuItem>
+                                        <MenuItem component={Link} href={`/${lang}/apps/event/ticketPrice/${row._id}`}>
+                                            Ticket Price
+                                        </MenuItem>
+                                        <MenuItem component={Link} href={`/${lang}/apps/event/transaction/${row._id}`}>
+                                            Transaction
+                                        </MenuItem>
+                                        <MenuItem onClick={() => { handleClickOpen(row._id); handleMenuClose() }}>
+                                            Attendees Check In
+                                        </MenuItem>
+                                    </Menu>
                                 </TableCell>
                             </TableRow>
                         ))}
@@ -508,8 +555,8 @@ function EventTable({ quizType, setQuizType, getEventData }) {
                         onChange={(event, value) => setCurrentPage(value)}
                     />
                 </div>
-            </TableContainer>
-        </div>
+            </TableContainer >
+        </div >
     )
 }
 

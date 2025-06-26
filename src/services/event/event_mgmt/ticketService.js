@@ -92,15 +92,38 @@ const TicketService = {
     },
 
 
-    getBookedTicketByEventId: async (eventId) => {
+    getBookedTicketByTicketId: async (Id) => {
         const token = sessionStorage.getItem("user_token");
         try {
             const headers = {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
             };
-            const response = await axios.get(`${BASE_URL}/event-management/booked-tickets/${eventId}`, { headers });
+            const response = await axios.get(`${BASE_URL}/event-management/booked-tickets/${Id}`, { headers });
             return response.data;
+        } catch (error) {
+            return error;
+        }
+    },
+
+    getBookedTicketByEventIdAttendees: async (data) => {
+        console.log(data)
+
+        const token = sessionStorage.getItem("user_token");
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            };
+            if (data.date) {
+                const response = await axios.post(`${BASE_URL}/event-management/booked-tickets/${data.id}`, { date: data.date }, { headers });
+                return response.data;
+
+            }
+            else {
+                const response = await axios.post(`${BASE_URL}/event-management/booked-tickets/${data.id}`, { headers });
+                return response.data;
+            }
         } catch (error) {
             return error;
         }

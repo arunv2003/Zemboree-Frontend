@@ -16,27 +16,21 @@ import CheckInTable from './CheckInTable'
 
 
 
+function EntryTable({fetchEvent, eventData, arrayid, AllTickets, Selecteddate }) {
+  // console.log(eventData?.dateStats[arrayid].booked_tickets)
+  const event = {
+    totalAttendees: eventData?.dateStats[arrayid]?.booked_tickets,
+    checkedIn: eventData?.dateStats[arrayid]?.checkedin
 
-
-
-
-
-
-// Fake realistic data
-const event = {
-  title: 'Adventure In The Jungle',
-  date: 'Sun 16 Mar 2025, 5:00 PM EDT',
-  location: 'The Big New York Theater: 57th Street 10019 New York, NY, United States',
-  image: '/images/jungle1.jpg',
-  totalAttendees: 1836,
-  checkedIn: 100
-}
-
-
-
-
-function EntryTable({ eventData, arrayid, AllTickets }) {
+  }
   const percentage = Math.round((event.checkedIn / event.totalAttendees) * 100)
+
+
+  const dateformat = (date) => {
+    const newDate = new Date(date)
+    const formatdate = newDate.toString()
+    return formatdate;
+  }
 
   return (
 
@@ -55,7 +49,7 @@ function EntryTable({ eventData, arrayid, AllTickets }) {
             </div>
             <div className='flex flex-col mx-2'>
               <p className='text-yellow-300'>{item?.event_title}</p>
-              <div><strong>When:</strong> <span>{item?.startDateTime[arrayid]}</span></div>
+              <div><strong>When:</strong> <span>{dateformat(item?.startDateTime[arrayid])}</span></div>
               <div><strong>Where:</strong> <span>{item?.address}</span></div>
             </div>
 
@@ -106,7 +100,7 @@ function EntryTable({ eventData, arrayid, AllTickets }) {
         )
       })}
 
-      <CheckInTable AllTickets={AllTickets} />
+      <CheckInTable fetchEvent={fetchEvent} AllTickets={AllTickets} Selecteddate={Selecteddate} />
 
     </div>
   )

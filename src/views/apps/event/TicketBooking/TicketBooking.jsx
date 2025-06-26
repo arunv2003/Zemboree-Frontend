@@ -17,7 +17,7 @@ function TicketBooking() {
 
 
     const getdata = async () => {
-        const response = await TicketService.getBookedTicketByEventId(id);
+        const response = await TicketService.getBookedTicketByEventIdAttendees({ id: id });
         setdata(response?.data || []);
     }
 

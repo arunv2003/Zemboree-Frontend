@@ -27,26 +27,43 @@ import { Pencil } from 'lucide-react'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import CustomTextField from '@/@core/components/mui/TextField'
 import AttendeesService from '@/services/event/event_mgmt/AttendeesService'
+import { toast } from 'react-toastify'
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
-function CheckInTable({ AllTickets }) {
+function CheckInTable({ fetchEvent, AllTickets, Selecteddate }) {
 
-    const [formData, setfromData] = useState({
+
+    console.log(Selecteddate, "snjsj")
+    const [formData, setformData] = useState({
+        date: Selecteddate,
 
     });
+    const [showdata, setshowdataid] = useState('');
+    const [HaveDoneCheckin, sethaveDoneCheckin] = useState([]);
+    const alreadyCheckedIn = HaveDoneCheckin?.reduce((acc, cur) => acc + Number(cur.quantity || 0), 0) || 0;
+    const totalBooked = Number(showdata?.quantity) || 0;
+    const maxCheckinQuantity = totalBooked - alreadyCheckedIn;
 
 
     const [currentPage, setCurrentPage] = useState(1)
     const [rowsPerPage, setRowsPerPage] = useState(10)
     const [searchText, setSearchText] = useState('')
 
+
+
+
     // Edit modal state
     const [Editopen, setEditOpen] = useState(false)
-    const [showdata, setshowdataid] = useState('');
     const handleEditOpen = (row) => {
         setEditOpen(true)
         setshowdataid(row);
+        setformData({
+            ticket: row?._id,
+            Eventid: row?.Eventid?._id,
+            date: Selecteddate,
+        })
+
 
     }
     const handleEditClose = () => setEditOpen(false)
@@ -83,9 +100,47 @@ function CheckInTable({ AllTickets }) {
 
 
 
+
     const CheckInFun = async () => {
-        // const response = await AttendeesService.Post
+        const response = await AttendeesService.Post(formData);
+        console.log(response?.data)
+        if (response?.success == true) {
+            toast.success(response?.message);
+            fetchEvent()
+            handleEditClose()
+            return
+        }
     }
+
+
+
+
+    const showCheckin = async (id) => {
+        const response = await AttendeesService.getbyid(id)
+        sethaveDoneCheckin(response.data);
+
+    }
+
+
+    // 
+    const [updateData, setupdateDate] = useState([]);
+    const updateCheckin = async (id) => {
+        const updatePayload = {
+            quantity: formData?.quantity,
+            date: Selecteddate
+        }
+        const response = await AttendeesService.putData(id, updatePayload);
+        if (response?.success == true) {
+            toast.success(response?.message);
+            handleEditClose()
+            fetchEvent()
+            return
+        }
+
+    }
+
+
+
 
     return (
         <div>
@@ -105,13 +160,15 @@ function CheckInTable({ AllTickets }) {
                     </DialogCloseButton>
                 </DialogTitle>
                 <DialogContent>
-                    {/* Replace with form */}
-                    {/* Edit content here */}
+
 
                     <div>
                         <div className='m-2'>
                             <p>User Name: {showdata?.user?.firstName} {showdata?.user?.lastName}</p>
-                            <p>Booked Tickets:{showdata?.quantity}</p>
+                            <p>Booked Tickets: {showdata?.quantity}</p>
+                            <p>Checked In: {HaveDoneCheckin?.map((item, i) => {
+                                return item?.quantity
+                            })}</p>
                         </div>
 
 
@@ -124,10 +181,18 @@ function CheckInTable({ AllTickets }) {
                             multiline
                             rows={1}
                             variant="outlined"
-                            value={formData.description || ''}
-                            onChange={""}
-                        // error={!!formErrors.description}
-                        // helperText={formErrors.description}
+                            type="number"
+                            value={formData.quantity || ''}
+                            inputProps={{
+                                min: 1,
+                                max: maxCheckinQuantity
+                            }}
+                            onChange={(e) => {
+                                const val = Number(e.target.value);
+                                if (val <= maxCheckinQuantity) {
+                                    setformData({ ...formData, quantity: val });
+                                }
+                            }}
                         />
 
                     </div>
@@ -135,8 +200,27 @@ function CheckInTable({ AllTickets }) {
                 </DialogContent>
                 <DialogActions>
                     <Button onClick={handleEditClose} variant='tonal' color='secondary'>Close</Button>
-                    <Button onClick={handleEditClose} variant='contained'>Check In</Button>
+
+                    {HaveDoneCheckin?.length === 0 ? (
+                        <Button
+                            onClick={CheckInFun}
+                            variant='contained'
+                            disabled={maxCheckinQuantity <= 0}
+                        >
+                            Check In
+                        </Button>
+                    ) : (
+                        <Button
+                            onClick={() => updateCheckin(HaveDoneCheckin[0]?._id)}
+                            variant='contained'
+                            disabled={maxCheckinQuantity <= 0}
+                        >
+                            Update Check In
+                        </Button>
+                    )}
                 </DialogActions>
+
+
             </Dialog>
 
             {/* Table Section */}
@@ -223,6 +307,8 @@ function CheckInTable({ AllTickets }) {
                                     /> */}
                                     <Button size='small' onClick={(() => {
                                         handleEditOpen(row)
+                                        showCheckin(row?._id)
+
                                     })}>Check In</Button>
                                 </TableCell>
                             </TableRow>

@@ -83,9 +83,7 @@ const AttendeesModal = ({ open, handleClose, Eventid }) => {
     }, [open])
 
 
-    const postdate = (date) => {
-        const response = AttendeesService.getdate(date)
-    }
+
 
     return (
         <>
@@ -158,9 +156,7 @@ const AttendeesModal = ({ open, handleClose, Eventid }) => {
 
                                 <div>
                                     <Link href={`/en/apps/event/manageEvents/${item._id}/${j}`}>
-                                        <Button variant='tonal' size='small' onClick={(() => {
-                                            postdate()
-                                        })}>
+                                        <Button variant='tonal' size='small'>
                                             Check In Attendees For This Event Date
                                         </Button>
                                     </Link>

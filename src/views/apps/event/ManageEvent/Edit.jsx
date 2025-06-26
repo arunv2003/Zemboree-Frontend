@@ -37,14 +37,15 @@ import areaService from '@/services/location/area.services'
 import EventService from '@/services/event/event_mgmt/event'
 import SubCategoryTable1 from '../../quiz/funAndLearn/SubCategory/SubCattegory'
 import { useParams, useRouter } from 'next/navigation'
+import GoogleMapLocation from './GoogleMapLocation'
 
 
 const categories = ['Music', 'Art', 'Technology', 'Health', 'Education']
 function Show() {
 
 
-    const { id } = useParams();
-    console.log(id)
+    const { id, approval } = useParams();
+
 
     const router = useRouter()
     const [inputValueLanguage, setInputValueLanguage] = useState('');
@@ -131,17 +132,20 @@ function Show() {
 
     const ShowData = async () => {
         const response = await EventService.getbyid(id)
-        if (response.success === true) {
+        if (response?.success === true) {
             const data = response.data;
+            if (!data) {
+                return
+            }
 
             // Convert string dates to Date objects
-            if (data.dateType === 'single') {
-                data.startDateTime = new Date(data.startDateTime);
-                data.endDateTime = new Date(data.endDateTime);
+            if (data?.dateType === 'single') {
+                data.startDateTime = new Date(data?.startDateTime);
+                data.endDateTime = new Date(data?.endDateTime);
             } else {
                 // For multiple dates
-                data.startDateTime = data.startDateTime.map(date => new Date(date));
-                data.endDateTime = data.endDateTime.map(date => new Date(date));
+                data.startDateTime = data?.startDateTime.map(date => new Date(date));
+                data.endDateTime = data?.endDateTime.map(date => new Date(date));
             }
 
             setFormData(data);
@@ -235,78 +239,7 @@ function Show() {
         })
     }
 
-    delete L.Icon.Default.prototype._getIconUrl
-    L.Icon.Default.mergeOptions({
-        iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png',
-        iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png',
-        shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png'
-    })
 
-    const LocationMarker = ({ position, setPosition }) => {
-        const map = useMapEvents({
-            click(e) {
-                setPosition(e.latlng)
-                setFormData(prev => ({
-                    ...prev,
-                    latitude: e.latlng.lat.toString(),
-                    longitude: e.latlng.lng.toString()
-                }))
-            }
-        })
-
-        return position === null ? null : (
-            <Marker position={position} />
-        )
-    }
-
-    const [searchTerm, setSearchTerm] = useState('');
-    const [suggestions, setSuggestions] = useState([]);
-    const [position, setPosition] = useState({
-        lat: parseFloat(formData.latitude),
-        lng: parseFloat(formData.longitude)
-    });
-    const timeoutRef = useRef();
-
-    const fetchSuggestions = async (query) => {
-        if (!query) {
-            setSuggestions([]);
-            return;
-        }
-        try {
-            const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${query}`);
-            const data = await res.json();
-            setSuggestions(data);
-        } catch (error) {
-            console.error('Error fetching location suggestions:', error);
-            setSuggestions([]);
-        }
-    };
-
-    useEffect(() => {
-        if (timeoutRef.current) clearTimeout(timeoutRef.current);
-        timeoutRef.current = setTimeout(() => {
-            fetchSuggestions(searchTerm);
-        }, 500);
-
-        return () => clearTimeout(timeoutRef.current);
-    }, [searchTerm]);
-
-    const handleSelectSuggestion = (event, value) => {
-        if (value) {
-            const newPosition = {
-                lat: parseFloat(value.lat),
-                lng: parseFloat(value.lon)
-            };
-            setPosition(newPosition);
-            setSearchTerm(value.display_name);
-            setFormData(prev => ({
-                ...prev,
-                latitude: value.lat,
-                longitude: value.lon,
-                address: value.display_name
-            }));
-        }
-    }
 
     // event category
     const [categories, setCategories] = useState([]);
@@ -484,8 +417,16 @@ function Show() {
         }
     }
 
+    const handleLocationSelect = (location) => {
+        setFormData({ ...formData, latitude: location.lat, longitude: location.lng, address: location.address })
+        // console.log('Latitude:', location.lat)
+        // console.log('Longitude:', location.lng)
+        // console.log('Address:', location.address)
+    }
 
-    console.log(formData, 'formData')
+
+
+
     return (
         <div className='shadow-md p-4 rounded-md'>
             <div className='text-center text-2xl font-bold'> Edit Event</div>
@@ -513,15 +454,21 @@ function Show() {
                             />
                         </Button>
                         {formData.thumbnail && (
-                            <Typography variant='body2' className=' mt-2 flex items-center gap-2 shadow  rounded-md w-fit p-2 '>
-                                <Avatar src={formData.thumbnail} />
-                                Selected: {imageName}
-                                <CloseOutlined fontSize='small' className='text-red-500 text-2xl rounded-full p-1' onClick={() => {
-                                    deleteImage()
-                                    setFormData(prev => ({ ...prev, thumbnail: '' }))
-                                    setImageName('')
-                                }} />
-                            </Typography>
+                            <Box className='mt-2 flex items-center gap-2 shadow rounded-md w-fit p-2'>
+                                <Avatar src={formData.thumbnail || ''} />
+                                <Typography variant='body2'>
+                                    Selected: {imageName || ''}
+                                </Typography>
+                                <CloseOutlined
+                                    fontSize='small'
+                                    className='text-red-500 text-2xl rounded-full p-1 cursor-pointer'
+                                    onClick={() => {
+                                        deleteImage()
+                                        setFormData(prev => ({ ...prev, thumbnail: '' }))
+                                        setImageName('')
+                                    }}
+                                />
+                            </Box>
                         )}
                         {formErrors.thumbnail && (
                             <Typography variant='body2' className='text-red-500'>
@@ -558,8 +505,8 @@ function Show() {
                             {formData.gallery_image.map((image, index) => (
                                 <div key={index} className='relative'>
                                     <Paper elevation={3} className='p-2 flex items-center'>
+                                        <Avatar src={image.url} />
                                         <Typography variant='body2' className='mr-2'>
-                                            <Avatar src={image.url} />
                                             {image.name}
                                         </Typography>
                                         <IconButton
@@ -857,58 +804,7 @@ function Show() {
                     Event Details
                 </Typography>
                 <div className='flex flex-col gap-2'>
-                    <Paper elevation={3} sx={{ p: 2 }}>
-                        <Typography variant="h6" mb={2}>Pick a Location</Typography>
-                        <Grid container spacing={2}>
-                            <Grid item xs={12}>
-                                <Autocomplete
-                                    options={suggestions}
-                                    getOptionLabel={(option) => option.display_name || ''}
-                                    onInputChange={(e, val) => setSearchTerm(val)}
-                                    onChange={handleSelectSuggestion}
-                                    renderInput={(params) => (
-                                        <TextField {...params} label="Search Location" fullWidth />
-                                    )}
-                                />
-                            </Grid>
-
-                            <Grid item xs={6}>
-                                <TextField
-                                    label="Latitude"
-                                    value={formData.latitude}
-                                    fullWidth
-                                    name='latitude'
-                                    InputProps={{ readOnly: true }}
-                                    variant="outlined"
-                                />
-                            </Grid>
-                            <Grid item xs={6}>
-                                <TextField
-                                    label="Longitude"
-                                    value={formData.longitude}
-                                    fullWidth
-                                    name='longitude'
-                                    InputProps={{ readOnly: true }}
-                                    variant="outlined"
-                                />
-                            </Grid>
-
-                            <Grid item xs={12}>
-                                {/* <MapContainer
-                                    center={[parseFloat(formData.latitude), parseFloat(formData.longitude)]}
-                                    zoom={13}
-                                    scrollWheelZoom={false}
-                                    style={{ height: 400, width: '100%' }}
-                                >
-                                    <TileLayer
-                                        attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
-                                        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                                    />
-                                    <LocationMarker position={position} setPosition={setPosition} />
-                                </MapContainer> */}
-                            </Grid>
-                        </Grid>
-                    </Paper>
+                    <GoogleMapLocation onSelect={handleLocationSelect} latitude={formData.latitude} longitude={formData.longitude} />
 
                     <div className='flex mx-2 '>
                         <CustomTextField
@@ -926,11 +822,20 @@ function Show() {
 
                         <CustomTextField
                             required
-                            className='w-96 mx-2 '
+                            className="w-96 mx-2"
                             select
-                            name='event_category'
-                            value={formData.event_category || ''}
-                            onChange={handleInputChange}
+                            name="event_category"
+                            value={formData?.event_category?._id || ''}
+                            onChange={(e) => {
+                                const selectedCategory = categories.find(cat => cat._id === e.target.value);
+                                setFormData(prev => ({
+                                    ...prev,
+                                    event_category: selectedCategory || ''
+                                }));
+                                if (formErrors.event_category) {
+                                    setFormErrors(prev => ({ ...prev, event_category: '' }));
+                                }
+                            }}
                             error={!!formErrors.event_category}
                             helperText={formErrors.event_category}
                             label="Category"
@@ -943,6 +848,7 @@ function Show() {
                                 </MenuItem>
                             ))}
                         </CustomTextField>
+
                     </div>
 
                     <div className='flex justify-between mx-2'>
@@ -1086,7 +992,7 @@ function Show() {
 
                         <Autocomplete
                             multiple
-                            options={artists}
+                            options={artists.filter(lang => lang.status === 'ACTIVE')}
                             className="w-96 mx-2"
                             value={artists.filter((artist) =>
                                 formData.artists.includes(artist._id)
@@ -1299,7 +1205,9 @@ function Show() {
                         />
                     </div>
 
-                    <div className='flex mx-2'>
+                    {/* status */}
+
+                    {(approval) ? <div className='flex mx-2'>
                         <CustomTextField
                             select
                             className='w-96'
@@ -1311,9 +1219,28 @@ function Show() {
                             helperText={formErrors.status}
                         >
                             <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-                            <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+                            <MenuItem value='PENDING'>PENDING</MenuItem>
+                            <MenuItem value='EXPIRED'>EXPIRED</MenuItem>
+                            <MenuItem value='REJECTED'>REJECTED</MenuItem>
                         </CustomTextField>
-                    </div>
+                    </div> :
+                        <div className='flex mx-2'>
+                            <CustomTextField
+                                select
+                                className='w-96'
+                                name='status'
+                                label='Status'
+                                value={formData.status || ''}
+                                onChange={handleInputChange}
+                                error={!!formErrors.status}
+                                helperText={formErrors.status}
+                                disabled
+                            >
+                                <MenuItem value='PENDING'>PENDING</MenuItem>
+
+                            </CustomTextField>
+                        </div>}
+
 
                     <div className='flex mt-2'>
                         <Button variant='contained' className=' mx-2' onClick={handleSubmit}>Save</Button>

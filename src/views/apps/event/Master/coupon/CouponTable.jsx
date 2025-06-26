@@ -303,6 +303,7 @@ function CouponTable({ handleClickOpen, quizType, getdata, event }) {
                                 setEditData((prev) => ({ ...prev, startDate: date }))
                             }
                             id="basic-input"
+                            dateFormat="dd/MM/yyy"
                             className="m-2 w-96"
                             placeholderText="Click to select a date"
                             customInput={<CustomTextField error={!!formErrors.startDate} helperText={formErrors.startDate} label="Start Date" fullWidth />}
@@ -311,6 +312,22 @@ function CouponTable({ handleClickOpen, quizType, getdata, event }) {
 
                     </Grid>
 
+                    <Grid size={{ xs: 12, md: 4 }}>
+                        <AppReactDatepicker
+                            selected={EditData?.endDate || null}
+                            onChange={(date) =>
+                                setEditData((prev) => ({ ...prev, endDate: date }))
+                            }
+                            id="basic-input"
+                            dateFormat="dd/MM/yyy"
+                            className="m-2 w-96"
+                            placeholderText='Click to select a date'
+                            customInput={<CustomTextField label='End Date' error={!!formErrors.endDate} helperText={formErrors.endDate} fullWidth />}
+                            minDate={new Date()}
+                        />
+
+                    </Grid>
+                    
                     <Autocomplete
                         options={event.filter(artist => typeof artist?.event_title === 'string')}
                         className="w-96 mx-2"
@@ -354,20 +371,6 @@ function CouponTable({ handleClickOpen, quizType, getdata, event }) {
                         )}
                     />
 
-                    <Grid size={{ xs: 12, md: 4 }}>
-                        <AppReactDatepicker
-                            selected={EditData?.endDate || null}
-                            onChange={(date) =>
-                                setEditData((prev) => ({ ...prev, endDate: date }))
-                            }
-                            id="basic-input"
-                            className="m-2 w-96"
-                            placeholderText='Click to select a date'
-                            customInput={<CustomTextField label='End Date' error={!!formErrors.endDate} helperText={formErrors.endDate} fullWidth />}
-                            minDate={new Date()}
-                        />
-
-                    </Grid>
 
 
                     <div className='m-2'>

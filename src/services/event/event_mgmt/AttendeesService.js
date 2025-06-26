@@ -1,17 +1,9 @@
 import axios from "axios";
-import { Search } from "lucide-react";
-
-import React, { useState } from 'react'
 const BASE_URL = process.env.NEXT_PUBLIC_URL;
 
-let startDate = ""
 
-// console.log(date, "sjd")
 const AttendeesService = {
 
-    getdate: async (date) => {
-        startDate = date
-    },
 
     Get: async () => {
         const token = sessionStorage.getItem("user_token");
@@ -41,8 +33,6 @@ const AttendeesService = {
 
 
             const response = await axios.post(`${BASE_URL}/event-management/check-in`, formData, { headers });
-
-
             return response.data;
 
         } catch (error) {

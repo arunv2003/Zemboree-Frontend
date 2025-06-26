@@ -9,27 +9,25 @@ import CustomTextField from '@/@core/components/mui/TextField'
 import { toast } from 'react-toastify'
 import Image from '@/services/imageService'
 import { useAuth } from '@/contexts/AuthContext'
-import Link from '@/components/Link'
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
-function AllBookingTable({ handleClickOpen, quizType }) {
+function Commission({ handleClickOpen }) {
     const { hasPermission } = useAuth();
-    // const [quizType, setQuizType] = useState([{
-    //     id: 1,
-    //     categoryName: "Sample Category",
-    //     image: "sample.jpg",
-    //     isPremium: false,
-    //     coins: 10,
-    //     totalQuestion: 5,
-    //     createdAt: new Date().toISOString()
-    // }])
 
-    // console.log(quizType, "sksk")
+    const [quizType, setQuizType] = useState([{
+        id: 1,
+        categoryName: "Sample Category",
+        image: "sample.jpg",
+        isPremium: false,
+        coins: 10,
+        totalQuestion: 5,
+        createdAt: new Date().toISOString()
+    }])
+
 
     const [currentPage, setCurrentPage] = useState(1)
     const [rowsPerPage, setRowsPerPage] = useState(10)
-
 
 
 
@@ -75,19 +73,13 @@ function AllBookingTable({ handleClickOpen, quizType }) {
     }
 
 
-
     return (
         <div>
-
-
-
-
-
 
             {/* table */}
             <TableContainer className='shadow p-6'>
                 <div className='flex justify-between items-center mb-4'>
-                    <h3 className='mb-4'>All Bookings</h3>
+                    <h3 className='mb-4'>Commission Report</h3>
                     <div className='flex items-center gap-2 mx-4'>
                         <Typography variant='body2'>Rows per page:</Typography>
                         <FormControl size='small' variant='standard'>
@@ -112,69 +104,71 @@ function AllBookingTable({ handleClickOpen, quizType }) {
                         <TableRow>
                             <TableCell className='p-2'>
                                 <TableSortLabel
-                                    active={orderBy === 'Eventid'}
-                                    direction={orderBy === 'Eventid' ? order : 'desc'}
-                                    onClick={() => handleRequestSort('Eventid')}
+                                    active={orderBy === 'id'}
+                                    direction={orderBy === 'id' ? order : 'desc'}
+                                    onClick={() => handleRequestSort('id')}
                                 >
-                                    Event
-                                </TableSortLabel>
-                            </TableCell>
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'organiser'}
-                                    direction={orderBy === 'organiser' ? order : 'desc'}
-                                    onClick={() => handleRequestSort('organiser')}
-                                >
-                                    Organiser
+                                    organizer name
                                 </TableSortLabel>
                             </TableCell>
 
                             <TableCell className='p-2'>
                                 <TableSortLabel
-                                    active={orderBy === 'booking'}
-                                    direction={orderBy === 'booking' ? order : 'desc'}
-                                    onClick={() => handleRequestSort('booking')}
+                                    active={orderBy === 'categoryName'}
+                                    direction={orderBy === 'categoryName' ? order : 'desc'}
+                                    onClick={() => handleRequestSort('categoryName')}
                                 >
-                                    No. of Booking
+                                    event name
+                                </TableSortLabel>
+                            </TableCell>
+
+
+
+                            <TableCell className='p-2'>
+                                <TableSortLabel
+                                    active={orderBy === 'isPremium'}
+                                    direction={orderBy === 'isPremium' ? order : 'desc'}
+                                    onClick={() => handleRequestSort('isPremium')}
+                                >
+                                    Commission %
                                 </TableSortLabel>
                             </TableCell>
 
                             <TableCell className='p-2'>
                                 <TableSortLabel
-                                    active={orderBy === 'updatedAt'}
-                                    direction={orderBy === 'updatedAt' ? order : 'desc'}
-                                    onClick={() => handleRequestSort('updatedAt')}
+                                    active={orderBy === 'coins'}
+                                    direction={orderBy === 'coins' ? order : 'desc'}
+                                    onClick={() => handleRequestSort('coins')}
                                 >
-                                    Last Update
+                                    sales amount
+                                </TableSortLabel>
+                            </TableCell>
+
+                            <TableCell className='p-2'>
+                                <TableSortLabel
+                                    active={orderBy === 'totalQuestion'}
+                                    direction={orderBy === 'totalQuestion' ? order : 'desc'}
+                                    onClick={() => handleRequestSort('totalQuestion')}
+                                >
+                                    Commission
                                 </TableSortLabel>
                             </TableCell>
 
 
-
-
-                            <TableCell className='p-2'>Action</TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
                         {paginatedData.map((row) => (
                             <TableRow key={row._id} className='border-b'>
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                    <div className='font-medium'>{row._id}</div>
+                                    <div className='font-medium'>{row.id}</div>
                                 </TableCell>
-                                <TableCell className='p-2'>{row?.organizer.companyInfo?.companyName}</TableCell>
+                                <TableCell className='p-2'>{row.categoryName}</TableCell>
                                 <TableCell className='p-2'>{row.image}</TableCell>
-                                <TableCell className='p-2'>{row?.updatedAt}</TableCell>
 
-                                <TableCell className='p-2 flex items-center '>
-                                    <Pencil
-                                        onClick={() => handleEditOpen(row)}
-                                        className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
-                                    />
+                                <TableCell className='p-2'>{row.coins}</TableCell>
+                                <TableCell className='p-2'>{row.totalQuestion}</TableCell>
 
-                                    <Link  >
-                                        <Button variant='tonal' size='small'>All Tickets</Button>
-                                    </Link>
-                                </TableCell>
                             </TableRow>
                         ))}
                     </TableBody>
@@ -195,4 +189,4 @@ function AllBookingTable({ handleClickOpen, quizType }) {
     )
 }
 
-export default AllBookingTable
+export default Commission
