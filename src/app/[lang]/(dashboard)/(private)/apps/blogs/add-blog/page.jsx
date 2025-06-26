@@ -1,3 +1,5 @@
+'use client'
+
 import { ProtectedRoute } from '@/utils/ProtectedRoute'
 import AddBlog from '@/views/apps/Blogs/add-blog/AddBlog'
 
