@@ -39,7 +39,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import TablePagination from '@mui/material/TablePagination'
 import tableStyles from '@core/styles/table.module.css'
-import AllPackage from '@/services/premium-listing/package.service'
+import AllPaidPackage from '@/services/premium-listing/paidPackage.service'
 import dayjs from 'dayjs'
 import { toast } from 'react-toastify'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
@@ -84,13 +84,12 @@ const PaidPackageTable = () => {
     }, [])
 
     const getPackage = async () => {
-        const res = await AllPackage.getAllPackage()
-        console.log(res.data)
+        const res = await AllPaidPackage.getAllPaidPackage()
         setData(res.data)
     }
 
     const handleDelete = async (packageId) => {
-        const result = await AllPackage.deletePackage(packageId)
+        const result = await AllPaidPackage.deletePaidPackage(packageId)
         toast.success(result.message)
         getPackage()
     }

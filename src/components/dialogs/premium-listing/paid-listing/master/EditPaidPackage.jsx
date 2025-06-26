@@ -11,7 +11,7 @@ import {
 } from '@mui/material';
 import CustomTextField from '@core/components/mui/TextField';
 import { toast } from 'react-toastify';
-import PackageService from '@/services/premium-listing/package.service';
+import PackagePaidService from '@/services/premium-listing/paidPackage.service';
 
 const EditPaidPackageListing = ({ onsuccess, getPackage, EditSelectedPackage }) => {
     const [formData, setFormData] = useState({
@@ -53,7 +53,7 @@ const EditPaidPackageListing = ({ onsuccess, getPackage, EditSelectedPackage }) 
         const hasError = Object.values(newErrors).some(error => error !== '');
         if (!hasError) {
             const packageId = EditSelectedPackage?._id
-            const result = await PackageService.updatePackage(packageId, formData)
+            const result = await PackagePaidService.updatePaidPackage(packageId, formData)
             onsuccess(false)
             getPackage()
             toast.success(result?.message)

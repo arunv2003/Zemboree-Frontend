@@ -25,7 +25,7 @@ import City from '@/services/location/city.service';
 import State from '@/services/location/state.services';
 import { Grid } from '@mui/system';
 
-const LocationSelection = ({ GetLocution }) => {
+const LocationSelection = ({ GetLocution, handleNextClick }) => {
   const [displayLocation, setDisplayLocation] = useState('');
   const [selectedAreas, setSelectedAreas] = useState([]);
   const [selectedCities, setSelectedCities] = useState([]);
@@ -161,6 +161,11 @@ const LocationSelection = ({ GetLocution }) => {
     GetLocution(formData);
   };
 
+  const handeleSaveandNext = () => {
+    handleNextClick();
+    handleSubmit()
+  }
+
   return (
     <Card className="max-w-4xl mx-auto my-6 shadow-none">
       <CardContent>
@@ -233,15 +238,15 @@ const LocationSelection = ({ GetLocution }) => {
                     {localAreas.map((area) => (
                       <Grid size={{ xs: 12, md: 6 }} key={area._id}>
                         {/* <MenuItem > */}
-                          <Grid item xs={12} md={6} key={city._id}>
-                            <MenuItem>
-                              <Checkbox
-                                checked={selectedAreas.includes(area._id)}
-                                onChange={() => handleAreaToggle(area._id)}
-                              />
-                              {area.name}
-                            </MenuItem>
-                          </Grid>
+                        <Grid item xs={12} md={6} key={city._id}>
+                          <MenuItem>
+                            <Checkbox
+                              checked={selectedAreas.includes(area._id)}
+                              onChange={() => handleAreaToggle(area._id)}
+                            />
+                            {area.name}
+                          </MenuItem>
+                        </Grid>
                         {/* </MenuItem> */}
                       </Grid>
                     ))}
@@ -322,7 +327,7 @@ const LocationSelection = ({ GetLocution }) => {
 
           <Grid size={{ xs: 12, md: 12 }}>
             <Divider className="my-4" />
-            <Button variant="contained" color="primary" onClick={handleSubmit}>
+            <Button variant="contained" color="primary" onClick={handeleSaveandNext} disabled={selectedAreas.length === 0 && selectedCities.length === 0}>
               Save
             </Button>
           </Grid>
