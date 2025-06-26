@@ -20,7 +20,7 @@ const SocialMedia = ({ nextHandle, handleCancel }) => {
 
     const handleSubmit = (e) => {
         e.preventDefault()
-        if (!validateSocialMedia()) return
+        
         setGurudwaraTabManager(prev => ({
             ...prev,
             gallery: true
