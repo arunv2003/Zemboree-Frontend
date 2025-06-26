@@ -11,16 +11,72 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import Typography from '@mui/material/Typography'
 import Divider from '@mui/material/Divider'
-import { Box, Tab, Tabs } from '@mui/material'
+import CustomTextField from '@core/components/mui/TextField'
+import { Box, Tab, Tabs, Stack, MenuItem } from '@mui/material'
+import approvalService from "@/services/approval/approval.service"
 
 // Local Component
 import DialogCloseButton from '../DialogCloseButton'
+import { toast } from 'react-toastify'
 
-const ViewBusinessDetail = ({ open, setOpen, data }) => {
+const ViewBusinessDetail = ({ open, setOpen, data, onSuccess }) => {
     const [activeTab, setActiveTab] = useState(0)
+    const [selectedStatus, setSelectedStatus] = useState('');
+
+    // Access the business ID directly from the 'data' prop
+    // The 'data' prop should contain the full business object, including its _id
+    const currentBusinessId = data?._id;
+
     const handleClose = () => {
-        setOpen(false)
+        setOpen(false);
+        setSelectedStatus(''); // Reset status when closing
     }
+
+    const statuses = [
+        { value: 'APPROVED', label: 'APPROVED' },
+        { value: 'REJECTED', label: 'REJECTED' },
+    ];
+
+    const handleStatusChange = (event) => {
+        setSelectedStatus(event.target.value);
+    };
+
+    const handleUpdateStatus = async () => {
+        console.log("clicking", currentBusinessId);
+
+        if (!currentBusinessId) {
+            toast.error('Business ID is missing. Cannot update status.');
+            return;
+        }
+
+        if (!selectedStatus) {
+            toast.error('Please select a status to update.');
+            return;
+        }
+
+        const requestBody = {
+            status: selectedStatus,
+        };
+
+        try {
+            const response = await approvalService.listingApproval(currentBusinessId, requestBody);
+
+            if (response && response.statusCode === 200) {
+                toast.success(response.message || `Status updated to ${selectedStatus} successfully!`);
+
+                // if (onStatusUpdateSuccess) {
+                //     onStatusUpdateSuccess(currentBusinessId, selectedStatus);
+                // }
+                onSuccess()
+                handleClose(); // Close the dialog on success
+            } else {
+                toast.error(response?.message || 'Failed to update status.');
+            }
+        } catch (error) {
+            console.error('Error updating business status:', error);
+            toast.error(error.response?.data?.message || 'An error occurred while updating status.');
+        }
+    };
 
     const handleTabChange = (event, newValue) => {
         setActiveTab(newValue)
@@ -47,10 +103,10 @@ const ViewBusinessDetail = ({ open, setOpen, data }) => {
                 <Tabs value={activeTab} onChange={handleTabChange} variant='scrollable' scrollButtons='auto'>
                     {/* <Tab label='Basic Info' /> */}
                     <Tab label='Company Details' />
-                    <Tab label='Contact Info' />
-                    <Tab label='Location' />
+                    <Tab label='Location Information' />
                     <Tab label='Timing & Payment' />
                     <Tab label='Business Images' />
+                    <Tab label='Keywords' />
                     <Tab label='Social Link' />
                 </Tabs>
 
@@ -118,11 +174,11 @@ const ViewBusinessDetail = ({ open, setOpen, data }) => {
                             </Grid>
                             <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
                                 <Typography className='font-bold' variant='body1' color='text.secondary'>Number Of Employee:</Typography>
-                                <Typography variant='body2'>{data.companyInfo.numberOfEmployee || 'N/A'}</Typography>
+                                <Typography variant='body2'>{data.companyInfo.employeeNumber?.name || 'N/A'}</Typography>
                             </Grid>
                             <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
                                 <Typography className='font-bold' variant='body1' color='text.secondary'>Business Legal Status:</Typography>
-                                <Typography variant='body2'>{data.companyInfo.businessLegalStatus || 'N/A'}</Typography>
+                                <Typography variant='body2'>{data.companyInfo.businessLegal?.name || 'N/A'}</Typography>
                             </Grid>
                             <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
                                 <Typography className='font-bold' variant='body1' color='text.secondary'>Company Website:</Typography>
@@ -151,10 +207,10 @@ const ViewBusinessDetail = ({ open, setOpen, data }) => {
                                 <Typography className='font-bold' variant='body1' color='text.secondary'>Email:</Typography>
                                 <Typography variant='body2'>{data.contactInfo.email || 'N/A'}</Typography>
                             </Grid>
-                            <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
+                            {/* <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
                                 <Typography className='font-bold' variant='body1' color='text.secondary'>Home Landline:</Typography>
                                 <Typography variant='body2'>{data.contactInfo.homeLandline || 'N/A'}</Typography>
-                            </Grid>
+                            </Grid> */}
                             <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
                                 <Typography className='font-bold' variant='body1' color='text.secondary'>Office Landline:</Typography>
                                 <Typography variant='body2'>{data.contactInfo.officeLandline || 'N/A'}</Typography>
@@ -173,7 +229,7 @@ const ViewBusinessDetail = ({ open, setOpen, data }) => {
                             </Grid>
                             <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
                                 <Typography className='font-bold' variant='body1' color='text.secondary'>URL:</Typography>
-                                <Typography variant='body2'>{data?.url || 'N/A'}</Typography>
+                                <Typography variant='body2'>{`https://haapeningads.com/${data?.url}` || 'N/A'}</Typography>
                             </Grid>
                         </Grid>
                     )}
@@ -191,23 +247,27 @@ const ViewBusinessDetail = ({ open, setOpen, data }) => {
                             <Grid container spacing={2} >
                                 <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
                                     <Typography className='font-bold' variant='body1' color='text.secondary'>Country:</Typography>
-                                    <Typography variant='body2'>{data.locationInfo.country?.name || 'N/A'}</Typography>
+                                    <Typography variant='body2'>{data.locationInfo.country || 'N/A'}</Typography>
                                 </Grid>
                                 <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
                                     <Typography className='font-bold' variant='body1' color='text.secondary'>State:</Typography>
-                                    <Typography variant='body2'>{data.locationInfo.state?.name || 'N/A'}</Typography>
+                                    <Typography variant='body2'>{data.locationInfo.state || 'N/A'}</Typography>
                                 </Grid>
                                 <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
                                     <Typography className='font-bold' variant='body1' color='text.secondary'>City:</Typography>
-                                    <Typography variant='body2'>{data.locationInfo.city?.name || 'N/A'}</Typography>
+                                    <Typography variant='body2'>{data.locationInfo.city || 'N/A'}</Typography>
                                 </Grid>
                                 <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
                                     <Typography className='font-bold' variant='body1' color='text.secondary'>Area:</Typography>
-                                    <Typography variant='body2'>{data.locationInfo.area?.name || 'N/A'}</Typography>
+                                    <Typography variant='body2'>{data.locationInfo.area || 'N/A'}</Typography>
                                 </Grid>
                                 <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
                                     <Typography className='font-bold' variant='body1' color='text.secondary'>Pincode:</Typography>
                                     <Typography variant='body2'>{data.locationInfo.pincode || 'N/A'}</Typography>
+                                </Grid>
+                                <Grid size={{ xs: 12, md: 12 }} className='flex gap-2 items-center'>
+                                    <Typography className='font-bold' variant='body1' color='text.secondary'>Address:</Typography>
+                                    <Typography variant='body2'>{data.locationInfo.address || 'N/A'}</Typography>
                                 </Grid>
                             </Grid>
 
@@ -218,7 +278,7 @@ const ViewBusinessDetail = ({ open, setOpen, data }) => {
 
                             {/* Section: Google Location */}
                             <Grid item xs={12}>
-                                <Typography variant='h6' gutterBottom>Google Location</Typography>
+                                <Typography variant='h6' gutterBottom>Co-ordinate</Typography>
                             </Grid>
 
                             {data.googleLocation ? (
@@ -353,17 +413,17 @@ const ViewBusinessDetail = ({ open, setOpen, data }) => {
                         </Grid>
                     )}
 
-                    {activeTab === 4 && (
+                    {activeTab === 4 && data?.keywords && (
                         <Grid container spacing={2} direction="column">
-                            {/* Social Media Links */}
-                            {data.socialMediaLinks?.map((link, index) => (
-                                <Grid ize={{ xs: 12, md: 6 }} key={link._id}>
+                            {/* Display Keywords */}
+                            {data.keywords.map((keyword, index) => ( // Changed 'link' to 'keyword'
+                                <Grid item xs={12} md={6} key={index}> {/* Changed 'ize' to 'item', added 'index' for key */}
                                     <div className='flex gap-2 items-center'>
                                         <Typography className='font-bold' variant='body1' color='text.secondary'>
-                                            {link.platform.charAt(0).toUpperCase() + link.platform.slice(1)}:
+                                            Keyword {index + 1}: {/* Labeling each keyword */}
                                         </Typography>
-                                        <Typography variant='body2' color='primary'>
-                                            <a href={link.url} target='_blank' rel='noopener noreferrer'>{link.url}</a>
+                                        <Typography variant='body2' color='text.primary'> {/* Changed color to text.primary for content */}
+                                            {keyword} {/* Directly display the keyword string */}
                                         </Typography>
                                     </div>
                                 </Grid>
@@ -371,13 +431,82 @@ const ViewBusinessDetail = ({ open, setOpen, data }) => {
                         </Grid>
                     )}
 
+                    {activeTab === 5 && data?.socialMediaLinks && (
+                        <Grid container spacing={2} direction="column">
+                            {data.socialMediaLinks.map((link) => {
+                                const platformName = link.platform ? link.platform.charAt(0).toUpperCase() + link.platform.slice(1) : 'Unknown Platform';
+                                const url = link.url || '#';
+
+                                if (!link.platform || !link.url) {
+                                    return null;
+                                }
+
+                                return (
+                                    <Grid item xs={12} md={6} key={link._id}>
+                                        <div className='flex gap-2 items-center'>
+                                            <Typography className='font-bold' variant='body1' color='text.secondary'>
+                                                {platformName}:
+                                            </Typography>
+                                            <Typography variant='body2' color='primary'>
+                                                <a href={url} target='_blank' rel='noopener noreferrer'>
+                                                    {url}
+                                                </a>
+                                            </Typography>
+                                        </div>
+                                    </Grid>
+                                );
+                            })}
+                        </Grid>
+                    )}
+
                 </Box>
             </DialogContent>
 
             <DialogActions>
-                <Button onClick={handleClose} variant='contained'>
-                    Close
-                </Button>
+                {/* Use Grid container for the main row of elements */}
+                <Grid container spacing={2} alignItems="center" justifyContent="space-between" sx={{ pt: 3, width: '100%' }}>
+                    {/* Left side: "Update Status :" label and Dropdown */}
+                    <Grid item xs={12} sm={6}> {/* Occupies 12/12 on small screens, 6/12 on sm+ */}
+                        <Stack direction="row" spacing={2} alignItems="center"> {/* Stack them horizontally */}
+                            <Typography variant='body2' color='text.primary' className='font-bold text-lg' sx={{ whiteSpace: 'nowrap' }} >
+                                Update Status :
+                            </Typography>
+                            <CustomTextField
+                                select
+                                fullWidth
+                                value={selectedStatus}
+                                onChange={handleStatusChange}
+                                SelectProps={{
+                                    displayEmpty: true,
+                                    renderValue: (selected) => (!selected ? <span>Select Status</span> : selected)
+                                }}
+                                size="small"
+                                sx={{ minWidth: 150 }}
+                            >
+                                {statuses.map((statusOption) => (
+                                    <MenuItem key={statusOption.value} value={statusOption.value}>
+                                        {statusOption.label}
+                                    </MenuItem>
+                                ))}
+                            </CustomTextField>
+                        </Stack>
+                    </Grid>
+
+                    {/* Right side: Update Status Button and Close Button */}
+                    <Grid item xs={12} sm={6} sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}> {/* Align to end */}
+                        <Button
+                            onClick={handleUpdateStatus}
+                            variant='contained'
+                            color='primary'
+                            disabled={!selectedStatus}
+                        >
+                            Update Status
+                        </Button>
+                        <Button onClick={handleClose} variant='outlined' color='secondary'>
+                            Close
+                        </Button>
+                    </Grid>
+                </Grid>
             </DialogActions>
         </Dialog >
     )

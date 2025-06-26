@@ -10,7 +10,6 @@ const manageBusinessService = {
         try {
             const headers = {
                 Authorization: `Bearer ${token}`
-                // 'Content-Type': 'application/json'
             }
 
             const response = await axios.post(`${BASE_URL}/admin-business/`, requestBody, { headers })
