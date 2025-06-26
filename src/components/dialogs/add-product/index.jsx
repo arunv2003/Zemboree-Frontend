@@ -77,7 +77,7 @@ const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
 
     useEffect(() => {
         getGroupList(businessId)
-        console.log("dsdsdsdsdsdsdsdsds")
+        // console.log("dsdsdsdsdsdsdsdsds")
     }, [businessId])
 
     const getGroupList = async (businessId) => {

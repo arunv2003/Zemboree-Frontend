@@ -19,7 +19,7 @@ const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Satur
 const initTimingFormData = {
   bankerName: '',
   displayHours: true,
-  payments: [],
+  payments: ['cash', 'cheques'],
   timings: Object.fromEntries(
     weekDays.map(day => [
       day,
@@ -43,9 +43,11 @@ const initialFormData = {
   businessSubCategory: '',
   employeeNumber: '',
   businessLegal: '',
-  companyWebsite: '',
+  isEmailVerify: false,
+  isPhoneVerify: false,
+  isAlternateVerify: false,
   aboutUs: '',
-  homeLandline: '',
+  // homeLandline: '',
   officeLandline: '',
   tollFreeNumber: '',
   email: '',
@@ -110,16 +112,18 @@ const initCompanyFormData = {
   businessSubCategory: '',
   employeeNumber: '',
   businessLegal: '',
-  companyWebsite: '',
+  // companyWebsite: '',
   aboutUs: ''
 }
 const initContactFormData = {
-  homeLandline: '',
+  // homeLandline: '',
   officeLandline: '',
   tollFreeNumber: '',
   email: '',
   phoneNo: '',
-  alternateNo: ''
+  alternateNo: '',
+  isEmailVerify: false,
+  isPhoneVerify: false
 }
 
 const initUrlFormData = {
@@ -187,7 +191,11 @@ export const AddListingProvider = ({ onSuccess, children }) => {
   const [companyErrors, setCompanyErrors] = useState(getInitialErrors(initCompanyFormData))
 
   const [contactFormData, setContactFormData] = useState(initContactFormData)
-  const [contactErrors, setContactErrors] = useState(getInitialErrors(initContactFormData))
+  const [contactErrors, setContactErrors] = useState(getInitialErrors(initContactFormData));
+
+  useEffect(() => {
+    console.log("DEBUG 1: AddListingProvider mounted. Initial contactFormData:", JSON.parse(JSON.stringify(contactFormData)));
+  }, [])
 
   const [urlFormData, setUrlFormData] = useState(initUrlFormData)
   const [urlErrors, setUrlErrors] = useState(getInitialErrors(initUrlFormData))
@@ -208,7 +216,7 @@ export const AddListingProvider = ({ onSuccess, children }) => {
   const [googleMapErrors, setGoogleMapErrors] = useState(initGoogleMapData)
 
   const [socialLinksData, setSocialLinksData] = useState(initSocialLinksData);
-  const [socialLinksErrors, setSocialLinksErrors] = useState([]);
+  // const [socialLinksErrors, setSocialLinksErrors] = useState([]);
 
   const [passwordData, setPasswordData] = useState(initPasswordData)
   const [passwordErrors, setPasswordErrors] = useState(initPasswordData)
@@ -347,6 +355,15 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     }
   }
 
+
+  const setContactVerified = (field, value) => {
+    setContactFormData(prev => ({
+      ...prev,
+      [field]: value
+    }))
+  }
+
+
   // End Services Code
 
   const validate = () => {
@@ -450,10 +467,10 @@ export const AddListingProvider = ({ onSuccess, children }) => {
       valid = false
     }
 
-    if (!companyFormData.companyWebsite.trim()) {
-      newErrors.companyWebsite = 'Website Url is required'
-      valid = false
-    }
+    // if (!companyFormData.companyWebsite.trim()) {
+    //   newErrors.companyWebsite = 'Website Url is required'
+    //   valid = false
+    // }
 
     if (!companyFormData.aboutUs.trim()) {
       newErrors.aboutUs = 'About us is required'
@@ -467,11 +484,6 @@ export const AddListingProvider = ({ onSuccess, children }) => {
 
     if (!contactFormData.phoneNo.trim()) {
       newErrors.phoneNo = 'Phone Number is required'
-      valid = false
-    }
-
-    if (!contactFormData.alternateNo.trim()) {
-      newErrors.alternateNo = 'Alternate Number is required'
       valid = false
     }
 
@@ -755,25 +767,25 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     })
   }
 
-  const validateSocialLinks = () => {
-    let valid = true
-    const newErrors = []
+  // const validateSocialLinks = () => {
+  //   let valid = true
+  //   const newErrors = []
 
-    socialLinksData.forEach((link, index) => {
-      newErrors[index] = { url: '' }
+  //   socialLinksData.forEach((link, index) => {
+  //     newErrors[index] = { url: '' }
 
-      if (!link.url.trim()) {
-        newErrors[index].url = 'URL is required'
-        valid = false
-      } else if (!isValidUrl(link.url)) {
-        newErrors[index].url = 'Please enter a valid URL'
-        valid = false
-      }
-    })
+  //     if (!link.url.trim()) {
+  //       newErrors[index].url = 'URL is required'
+  //       valid = false
+  //     } else if (!isValidUrl(link.url)) {
+  //       newErrors[index].url = 'Please enter a valid URL'
+  //       valid = false
+  //     }
+  //   })
 
-    setSocialLinksErrors(newErrors)
-    return valid
-  }
+  //   // setSocialLinksErrors(newErrors)
+  //   return valid
+  // }
 
   const isValidUrl = url => {
     try {
@@ -792,12 +804,12 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     setSocialLinksData(updated)
 
     // Clear error if it exists
-    if (socialLinksErrors[index]?.[field]) {
-      const newErrors = [...socialLinksErrors]
+    // if (socialLinksErrors[index]?.[field]) {
+    //   const newErrors = [...socialLinksErrors]
 
-      newErrors[index] = { ...newErrors[index], [field]: '' }
-      setSocialLinksErrors(newErrors)
-    }
+    //   newErrors[index] = { ...newErrors[index], [field]: '' }
+    //   setSocialLinksErrors(newErrors)
+    // }
   }
 
   // const addSocialLink = () => {
@@ -837,12 +849,31 @@ export const AddListingProvider = ({ onSuccess, children }) => {
   const handleContactChange = field => e => {
     const value = e.target.value
 
-    setContactFormData(prev => ({ ...prev, [field]: value }))
+    setContactFormData(prev => {
+      // Start with a copy of the previous state
+      const newState = { ...prev };
 
+      // Update the specific field that triggered the change
+      newState[field] = value;
+
+      // Now, handle the resetting of verification flags based on the field being changed
+      if (field === 'email') {
+        newState.isEmailVerify = false; // Reset email verification if email changes
+      } else if (field === 'phoneNo') {
+        newState.isPhoneVerify = false; // Reset phone verification if phone changes
+      } else if (field === 'alternateNo') {
+        newState.isAlternateVerify = false; // Reset alternate phone verification if alternateNo changes
+      }
+
+      // Return the updated state
+      return newState;
+    });
+
+    // Clear errors for the changed field
     if (contactErrors[field]) {
-      setContactErrors(prev => ({ ...prev, [field]: '' }))
+      setContactErrors(prev => ({ ...prev, [field]: '' }));
     }
-  }
+  };
 
   const handleUrlChange = field => e => {
     const value = e.target.value
@@ -854,23 +885,27 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     }
   }
 
-  const handleLocationChange = field => e => {
-    const value = e.target.value
+  // const handleLocationChange = field => e => {
+  //   const value = e.target.value
 
-    setLocationFormData(prev => ({ ...prev, [field]: value }))
+  //   setLocationFormData(prev => ({ ...prev, [field]: value }))
 
-    if (locationErrors[field]) {
-      setLocationErrors(prev => ({ ...prev, [field]: '' }))
-    }
+  //   if (locationErrors[field]) {
+  //     setLocationErrors(prev => ({ ...prev, [field]: '' }))
+  //   }
 
-    // Fetch dependent data when a location field changes
-    if (field === 'country') {
-      getStates(value) // value should be country ID
-    } else if (field === 'state') {
-      getCities(value) // value should be state ID
-    } else if (field === 'city') {
-      getAreas(value) // value should be city ID
-    }
+  //   // Fetch dependent data when a location field changes
+  //   if (field === 'country') {
+  //     getStates(value) // value should be country ID
+  //   } else if (field === 'state') {
+  //     getCities(value) // value should be state ID
+  //   } else if (field === 'city') {
+  //     getAreas(value) // value should be city ID
+  //   }
+  // }
+
+  const handleLocationChange = (data) => {
+    setLocationFormData(prev => ({ ...prev, ...data }))
   }
 
   const handleTimingChange = (dayOrField, field, value) => {
@@ -981,6 +1016,7 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     companyErrors,
     contactErrors,
     validateCompany,
+    setContactVerified,
 
     handleUrlChange,
     urlFormData,
@@ -1017,11 +1053,11 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     validateGoogleMap,
 
     socialLinksData,
-    socialLinksErrors,
+    // socialLinksErrors,
     handleSocialLinkChange,
     // addSocialLink,
     // removeSocialLink,
-    validateSocialLinks,
+    // validateSocialLinks,
 
     passwordData,
     passwordErrors,

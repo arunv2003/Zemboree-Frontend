@@ -35,13 +35,8 @@ import {
 } from '@tanstack/react-table'
 
 // Component Imports
-import CustomAvatar from '@core/components/mui/Avatar'
-import OptionMenu from '@core/components/option-menu'
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
-
-// Util Imports
-import { getLocalizedUrl } from '@/utils/i18n'
 import tableStyles from '@core/styles/table.module.css'
 import { IconButton } from '@mui/material'
 import { toast } from 'react-toastify'
@@ -57,7 +52,7 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
         row.original?.contactInfo?.email?.toLowerCase() || '',
         row.original?.contactInfo?.phoneNo?.toString().toLowerCase() || '',
         row.original.companyInfo?.businessCategory?.name?.toLowerCase() || '',
-        row.original.locationInfo?.city?.name?.toLowerCase() || '',
+        row.original.locationInfo?.city?.toLowerCase() || '',
         row.original.status?.toLowerCase() || ''
     ];
 
@@ -107,8 +102,9 @@ const ListingApprovalTable = () => {
     }, [])
 
     const productStatusObj = {
-        INACTIVE: { title: 'INACTIVE', color: 'warning' },
-        ACTIVE: { title: 'ACTIVE', color: 'success' }
+        APPROVED: { title: 'APPROVED', color: 'success' },
+        PENDING: { title: 'PENDING', color: 'warning' },
+        REJECTED: { title: 'REJECTED', color: 'error' },
     }
 
     const getAllBusiness = async (req, res) => {
@@ -191,7 +187,7 @@ const ListingApprovalTable = () => {
                 cell: ({ row }) => (
                     <div className='flex items-center gap-4'>
                         <div className='flex flex-col items-start'>
-                            <Typography variant='body2'>{row.original.locationInfo?.city?.name || "N/A"}</Typography>
+                            <Typography variant='body2'>{row.original.locationInfo?.city || "N/A"}</Typography>
                         </div>
                     </div>
                 )
@@ -227,14 +223,12 @@ const ListingApprovalTable = () => {
             columnHelper.accessor('status', {
                 header: 'Status',
                 cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <Chip
-                            label={row.original.status}
-                            variant='tonal'
-                            color={row.original.status === 'ACTIVE' ? 'success' : 'warning'}
-                            size='small'
-                        />
-                    </div>
+                    <Chip
+                        label={productStatusObj[row.original.status].title}
+                        variant='tonal'
+                        color={productStatusObj[row.original.status].color}
+                        size='small'
+                    />
                 )
             }),
             columnHelper.accessor('actions', {
@@ -244,9 +238,9 @@ const ListingApprovalTable = () => {
                         <IconButton onClick={() => handleViewBusiness(row.original)}>
                             <i className='tabler-binoculars' />
                         </IconButton>
-                        <IconButton onClick={() => handleDeleteBusiness(row.original._id)}>
+                        {/* <IconButton onClick={() => handleDeleteBusiness(row.original._id)}>
                             <i className='tabler-trash text-textSecondary' />
-                        </IconButton>
+                        </IconButton> */}
                     </div>
                 ),
                 enableSorting: false
@@ -316,17 +310,6 @@ const ListingApprovalTable = () => {
                             <MenuItem value='25'>25</MenuItem>
                             <MenuItem value='50'>50</MenuItem>
                         </CustomTextField>
-                        {/* <CustomTextField
-              select
-              fullWidth
-              value={status}
-              onChange={e => setStatus(e.target.value)}
-              className='is-full sm:is-[140px] flex-auto'
-            >
-              <MenuItem value='All'>All</MenuItem>
-              <MenuItem value='Published'>Published</MenuItem>
-              <MenuItem value='Pending'>Pending</MenuItem>
-            </CustomTextField> */}
                         <Button
                             variant='tonal'
                             className='max-sm:is-full'
@@ -402,7 +385,7 @@ const ListingApprovalTable = () => {
                     }}
                 />
             </Card>
-            <ViewBusinessDetail open={open} setOpen={setOpen} data={showData} />
+            <ViewBusinessDetail open={open} setOpen={setOpen} data={showData} onSuccess={getAllBusiness} />
         </>
     )
 }
