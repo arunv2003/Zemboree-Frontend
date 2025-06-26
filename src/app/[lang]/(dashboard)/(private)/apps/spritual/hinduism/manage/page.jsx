@@ -9,7 +9,7 @@ import React, { useState } from 'react'
 const page = () => {
     const [addTemple, setaddTemple] = useState(false)
     return (
-       <ProtectedRoute permission={"hinduism_manage_temple:view"} >
+       <ProtectedRoute permission={"spiritual_hinduism_manage_temple:view"} >
         <TempleFormProvider onSuccess={() => setaddTemple(false)}>
             {addTemple ? <AddTemple handleAddView={() => setaddTemple(false)} /> : <HinduismManage handleAddEmployee={() => setaddTemple(true)} />}
         </ TempleFormProvider>

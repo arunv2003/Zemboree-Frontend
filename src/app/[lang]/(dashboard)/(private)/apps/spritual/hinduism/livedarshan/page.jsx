@@ -7,7 +7,7 @@ import LiveDarshan from '@/views/apps/spritual/hinduism/livedarshan'
 
 const page = () => {
     return (
-        <ProtectedRoute permission={"hinduism_live_darshan:view"} >
+        <ProtectedRoute permission={"spiritual_hinduism_live_darshan:view"} >
             <LiveDarshan />
         </ProtectedRoute>
     )

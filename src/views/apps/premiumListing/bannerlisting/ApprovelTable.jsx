@@ -50,6 +50,7 @@ import BannerListingDetail from '@/components/dialogs/premium-listing/banner-lis
 import MultiTabForm from '@/components/dialogs/premium-listing/banner-listing/banner/banner-listings'
 import Banner from "@/services/premium-listing/banner.service"
 import EditMultiTabForm from '@/components/dialogs/premium-listing/banner-listing/editBanner/banner-listing'
+import BannerApprovel from '@/components/dialogs/premium-listing/Approvel/BannerApprovel'
 
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -61,8 +62,10 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
 }
 const productStatusObj = {
     PENDING: { title: 'Pending', color: 'warning' },
-    ACTIVE: { title: 'Active', color: 'success' },
+    APPROVED: { title: 'Active', color: 'success' },
     INACTIVE: { title: 'Inactive', color: 'error' },
+    REJECTED: { title: 'Rejected', color: 'error' },
+    EXPIRE: { title: 'Expire', color: 'error' },
 }
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
@@ -115,13 +118,14 @@ const BannerListingApprovelTable = () => {
     const handleDelete = async (packageId) => {
         const result = await Banner.deleteBanner(packageId)
         toast.success(result.message)
-         getBanner()
+        getBanner()
     }
 
     const filteredData = useMemo(() => {
         if (statusFilter === 'ALL') return data
         if (statusFilter === 'PENDING') return data.filter(item => item.status === 'PENDING')
-        if (statusFilter === 'ACTIVE') return data.filter(item => item.status === 'ACTIVE')
+        if (statusFilter === 'ACTIVE') return data.filter(item => item.status === 'APPROVED')
+        if (statusFilter === 'REJECTED') return data.filter(item => item.status === 'REJECTED')
         if (statusFilter === 'EXPIRE') return data.filter(item => item.status === 'EXPIRE')
         return data
     }, [data, statusFilter])
@@ -222,17 +226,11 @@ const BannerListingApprovelTable = () => {
                                 setEditSelectedPackage(row.original)
                                 setEditModalOpen(true)
                             }}
-                            disabled={row.original.status === 'APPROVED'}
                         >
                             <Tooltip title="Edit" placement="top-end" >
                                 <i className='tabler-edit text-blue-600 text-2xl cursor-pointer' />
                             </Tooltip>
 
-                        </IconButton>
-                        <IconButton onClick={() => handleDelete(row.original._id)}>
-                            <Tooltip title="Delete" placement="top-end">
-                                <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
-                            </Tooltip>
                         </IconButton>
                     </div>
                 ),
@@ -336,6 +334,7 @@ const BannerListingApprovelTable = () => {
                     <Tab label="All" value="ALL" />
                     <Tab label="Active" value="ACTIVE" />
                     <Tab label="Pending" value="PENDING" />
+                    <Tab label="Rejected" value="REJECTED" />
                     <Tab label="Expired" value="EXPIRE" />
                 </Tabs>
                 <table className={tableStyles.table}>
@@ -410,22 +409,13 @@ const BannerListingApprovelTable = () => {
                 </DialogTitle>
             </Dialog>
 
-            <Dialog fullWidth open={modalOpen} maxWidth='md' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
-                <DialogCloseButton onClick={() => setModalOpen(false)} disableRipple>
-                    <i className='tabler-x' />
-                </DialogCloseButton >
-                <DialogTitle variant='h4' className='flex gap-2 flex-col text-center '>
-                    <AddBannerListing setModalOpen={setModalOpen} getBanner={getBanner} />
-                </DialogTitle>
-            </Dialog>
 
-
-            <Dialog fullWidth open={EditModalOpen} maxWidth='md' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
+            <Dialog fullWidth open={EditModalOpen} maxWidth='sm' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
                 <DialogCloseButton onClick={() => setEditModalOpen(false)} disableRipple>
                     <i className='tabler-x' />
                 </DialogCloseButton>
-                <DialogTitle variant='h4' className='flex gap-2 flex-col text-center  sm:pbe-6 sm:pli-16'>
-                    <EditMultiTabForm  banner={EditSelectedPackage} setModalOpen={setEditModalOpen} getBanner={getBanner}/>
+                <DialogTitle variant='h4' className='flex gap-2 flex-col text-center   '>
+                    <BannerApprovel banner={EditSelectedPackage} setModalOpen={setEditModalOpen} getBanner={getBanner} />
                 </DialogTitle>
             </Dialog>
         </Card>

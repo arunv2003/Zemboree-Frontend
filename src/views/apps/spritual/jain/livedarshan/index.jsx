@@ -43,6 +43,7 @@ import { Chip } from '@mui/material'
 import HinduLiveDarshanService from '@/services/spritual/hinduLiveDarshan'
 import HinduLiveDarshanModal from '@/components/dialogs/hindu-live-darshan'
 import JainLiveDarshanService from '@/services/spritual/jainLiveDarshan'
+import LiveDarshanModal from '@/components/dialogs/live-darshan'
 
 // Vars
 const colors = {
@@ -362,7 +363,7 @@ const LiveDarshan = ({ handleAddEmployee }) => {
             />
           </Card>
         )}
-        <HinduLiveDarshanModal
+        <LiveDarshanModal
           open={open}
           setOpen={setOpen}
           data={editValue}
@@ -370,6 +371,7 @@ const LiveDarshan = ({ handleAddEmployee }) => {
           handleAdd={handleAdd}
           handleClose={() => setOpen(false)}
           title='Live Darshan'
+          serviceName='Jainism'
         />
       </Grid>
     </Grid>

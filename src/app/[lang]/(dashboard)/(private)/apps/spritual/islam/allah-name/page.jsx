@@ -1,8 +1,11 @@
+import { ProtectedRoute } from "@/utils/ProtectedRoute"
 import AllahNameList from "@/views/apps/spritual/islam/allahname"
 
 const AllahNamePage = () => {
   return (
-    <AllahNameList />
+    <ProtectedRoute permission={"spiritual_islam_allah_name:view"} >
+      <AllahNameList />
+    </ProtectedRoute>
   )
 }
 

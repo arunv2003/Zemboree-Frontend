@@ -1,8 +1,11 @@
+import { ProtectedRoute } from "@/utils/ProtectedRoute";
 import DuaList from "@/views/apps/spritual/islam/dua";
 
 const DuaPage = () => {
   return (
-    <DuaList />
+    <ProtectedRoute permission={"spiritual_islam_dua:view"} >
+      <DuaList />
+    </ProtectedRoute>
   )
 }
 

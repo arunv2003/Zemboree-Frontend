@@ -211,7 +211,7 @@ const LiveDarshan = ({ handleAddEmployee }) => {
         cell: ({ row }) => (
           <div className='flex gap-2'>
             
-            {hasPermission('hinduism_live_darshan:edit') && <button onClick={() => {
+            {hasPermission('spiritual_hinduism_live_darshan:edit') && <button onClick={() => {
               setEditValue(row.original)
               setOpen(true)
             }}

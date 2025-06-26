@@ -72,9 +72,9 @@ const HinduService = {
             throw error
         }
     },
-    verifyMobileOTP: async (mobile, otp) => {
+    verifyMobileOTP: async (values) => {
         try {
-            const response = await axios.post(`${BASE_URL}/verify-otp`, { mobile, otp })
+            const response = await axios.post(`${BASE_URL}/verify-otp`, { mobile: values.mobile, otp: values.otp })
             toast.success(response.data.message)
             return response.data
         } catch (error) {
@@ -83,9 +83,9 @@ const HinduService = {
             throw error
         }
     },
-    sendEMailOTP: async ({email , name}) => {
+    sendEMailOTP: async (values) => {
         try {
-            const response = await axios.post(`${BASE_URL}/email-otp`, { email , name })
+            const response = await axios.post(`${BASE_URL}/email-otp`, { email:values.email , name: values.name })
             toast.success(response.data.message)
             return response.data
         } catch (error) {
@@ -94,9 +94,9 @@ const HinduService = {
             throw error
         }
     },
-    verifyEmailOTP: async (email, otp) => {
+    verifyEmailOTP: async (values) => {
         try {
-            const response = await axios.post(`${BASE_URL}/verify-email-otp`, { email, otp })
+            const response = await axios.post(`${BASE_URL}/verify-email-otp`, { email: values.email, otp: values.otp })
             toast.success(response.data.message)
             return response.data
         } catch (error) {
