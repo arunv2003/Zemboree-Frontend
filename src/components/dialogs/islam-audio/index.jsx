@@ -132,6 +132,7 @@ const AddContent = ({ handleClose, handleAdd, title, loading }) => {
           role={undefined}
           variant="contained"
           tabIndex={-1}
+          className='mb-4'
           startIcon={<CloudUploadIcon />}
         >
           Upload files
@@ -141,6 +142,7 @@ const AddContent = ({ handleClose, handleAdd, title, loading }) => {
             onChange={e => handleChange('audio', e.target.files[0])}
           />
         </Button>
+        {data.audio instanceof File && <MusicPlayerSlider audioUrl={URL.createObjectURL(data.audio)} />}
         <CustomTextField
           fullWidth
           label={'Duration'}
@@ -271,6 +273,7 @@ const EditContent = ({ handleClose, editData, handleUpdate, title }) => {
           role={undefined}
           variant="contained"
           tabIndex={-1}
+          className='mb-4'
           startIcon={<CloudUploadIcon />}
         >
           Upload files
@@ -282,6 +285,7 @@ const EditContent = ({ handleClose, editData, handleUpdate, title }) => {
         </Button>
         {/* check data.audio is string or not */}
         {typeof data.audio === 'string' && <MusicPlayerSlider audioUrl={data.audio} />}
+        {data.audio instanceof File && <MusicPlayerSlider audioUrl={URL.createObjectURL(data.audio)} />}
         <CustomTextField
           fullWidth
           label={'Duration'}

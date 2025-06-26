@@ -330,7 +330,7 @@ const QuranChapter = () => {
                         />
                     </Card>
                 )}
-                <QuranChapterModal open={open} data={editValue} handleUpdate={handleUpdate} handleAdd={handleAdd} handleClose={() => setOpen(false)} title={'Reciter'} />
+                <QuranChapterModal open={open} data={editValue} handleUpdate={handleUpdate} handleAdd={handleAdd} handleClose={() => setOpen(false)} title={'Chapter'} />
 
             </Grid>
         </Grid>
