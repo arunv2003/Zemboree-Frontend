@@ -9,7 +9,6 @@ import { format } from 'date-fns'
 import { Grid } from '@mui/system'
 
 const PaidListingApprovel = ({ PaidListing, setModalOpen, getBanner }) => {
-    console.log(PaidListing?._id,'ddddddddddddddddddddddddddddddddd')
     const [formData, setFormData] = useState({
         status: '',
         approveDate: '',
