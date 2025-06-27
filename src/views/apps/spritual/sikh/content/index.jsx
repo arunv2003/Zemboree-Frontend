@@ -186,7 +186,7 @@ const ManageSikhContent = () => {
         cell: ({ row }) => (
           <div className='flex gap-2'>
             
-            {hasPermission('spiritual_sikh_manage_content:edit') && <button onClick={() => router.push(`/apps/spritual/sikh/content/${row.original._id}`)}
+            {hasPermission('spiritual_sikh_manage_content:edit') && <button onClick={() => router.push(`/en/apps/spritual/sikh/content/${row.original._id}`)}
               className='text-blue-600  tabler-edit text-xl cursor-pointer'
             ></button>}
             {hasPermission('spiritual_sikh_manage_content:view') && <button onClick={() => {

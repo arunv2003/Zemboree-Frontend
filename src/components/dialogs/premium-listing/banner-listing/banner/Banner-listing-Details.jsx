@@ -1,26 +1,28 @@
 import { Box, Card, CardContent, CardMedia, Divider, Typography } from "@mui/material"
 import { Grid } from "@mui/system"
 import Image from "next/image";
-import Banner from "@/services/premium-listing/banner.service"
+import PaidListing from "@/services/premium-listing/paidListing.service"
 import { useEffect, useState } from "react";
 import dayjs from 'dayjs'
 
-const BannerListingDetail = ({ banner }) => {
+const BannerListingDetail = ({ paidListingId }) => {
+    console.log(paidListingId, 'paidListingId in BannerListingDetail')
     const [bannerData, setBannerData] = useState()
     useEffect(()=>{
-        setBannerData(banner)
-    },[banner])
-    const getSingleBanner = async (bannerId) => {
-        const result = await Banner.getSingleBanner(bannerId);
+        setBannerData(paidListingId)
+    },[paidListingId])
+    const getSingleBanner = async (paidListingId) => {
+        console.log(paidListingId, 'paidListingId')
+        const result = await PaidListing.getSinglePaidListing(paidListingId)
+        console.log(result, 'resultddddddddddddddddddddddddddddddddddddddddddddd')
         setBannerData(result.data || [])
     }
     useEffect(() => {
-        if (banner) {
-            const bannerId = banner
-            getSingleBanner(bannerId);
+        if (paidListingId) {
+            getSingleBanner(paidListingId);
 
         }
-    }, [banner])
+    }, [paidListingId])
 
     return (
         <Box className="">
@@ -30,8 +32,6 @@ const BannerListingDetail = ({ banner }) => {
             <Grid container spacing={4}>
                 <Grid size={{ xs: 12, md: 12 }} md={4}>
                     <Card className="shadow-none ">
-                        <img src={bannerData?.basicDetails?.image} alt="" className="rounded-md w-full h-[300px]" />
-
                         <Divider orientation="" flexItem className="hidden sm:block" />
                         <Box className="flex flex-col md:flex-row gap-2 mt-2">
                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
@@ -44,7 +44,7 @@ const BannerListingDetail = ({ banner }) => {
                                     {"Package:"}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
-                                    {bannerData?.basicDetails?.bannerPackage || "N/A"}
+                                    {bannerData?.basicDetails?.paidListingPackage || "N/A"}
                                 </Typography>
                             </CardContent>
                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">

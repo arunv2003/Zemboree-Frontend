@@ -85,7 +85,6 @@ const PackageTable = () => {
 
     const getPackage = async () => {
         const res = await AllPackage.getAllPackage()
-        console.log(res.data)
         setData(res.data)
     }
 

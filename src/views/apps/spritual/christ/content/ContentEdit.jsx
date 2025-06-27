@@ -55,7 +55,7 @@ const ContentEdit = () => {
     })
 
     const fetchData = async () => {
-        setLoading(true)    
+        setLoading(true)
         try {
             const response = await ChristContentService.getById(id);
             const content = response.data;
@@ -69,7 +69,7 @@ const ContentEdit = () => {
             setHtml(content.description || '');
         } catch (error) {
             console.error('Error fetching content:', error);
-   
+
         } finally {
             setLoading(false)
         }
@@ -79,7 +79,7 @@ const ContentEdit = () => {
             fetchData();
         } else {
             setLoading(false);
-            
+
         }
     }, [id])
     const handleChange = (e) => {
@@ -148,10 +148,11 @@ const ContentEdit = () => {
     }
 
     const categoryList = [
-        "aarti_chalisa",
-        "dharmik_gyaan",
-        "articles"
+        { value: "aarti_chalisa", label: "Aarti & Chalisa" },
+        { value: "dharmik_gyaan", label: "Dharmik & Gyaan" },
+        { value: "articles", label: "Articles" }
     ]
+
 
     return (
         <Grid className='' container>
@@ -202,16 +203,16 @@ const ContentEdit = () => {
                                             if (selected === '') {
                                                 return <p>Select Category</p>
                                             }
-                                            const selectedItem = categoryList.find(item => item === selected)
-                                            return selectedItem ? (selectedItem.charAt(0).toUpperCase() + selectedItem.slice(1).replace(/_/g, ' ')) : ''
+                                            const selectedItem = categoryList.find(item => item.value === selected)
+                                            return selectedItem ? (selectedItem.label) : ''
                                         }
                                     }
                                 }}
 
                             >
                                 {categoryList.map((data, index) => (
-                                    <MenuItem key={index} value={data}>
-                                        {data.charAt(0).toUpperCase() + data.slice(1).replace(/_/g, ' ')}
+                                    <MenuItem key={index} value={data.value}>
+                                        {data.label}
                                     </MenuItem>
                                 ))}
                             </CustomTextField>
@@ -274,8 +275,8 @@ const ContentEdit = () => {
                             <Editor error={errors.description} htmlContent={html} setHtmlContent={setHtml} />
                             {/* position button to the right */}
 
-                            
-                             <Grid className='flex justify-end w-full '>
+
+                            <Grid className='flex justify-end w-full '>
                                 <Button className=' mt-4 sm:mt-0' disabled={imageLoading.mobile_image || imageLoading.web_image} variant='contained' color='primary' onClick={handleSubmit}>Update</Button>
                                 <Button className=' mt-4 sm:mt-0 ms-2' variant='outlined' color='secondary' onClick={() => router.push('/apps/spritual/hinduism/content')}>Cancel</Button>
                             </Grid>
