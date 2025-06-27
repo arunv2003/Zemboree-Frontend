@@ -145,7 +145,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           {hasPermission("blog_all_blogs:view") && <MenuItem href={`/${locale}/apps/blogs/blog-list`}>
             {'Blog List'}
           </MenuItem>}
-          {hasPermission("blog_approve:view") && <MenuItem href={`/${locale}/apps/blogs/approve-blogs`}>{"Approve"}</MenuItem>}
+          {hasPermission("blog_approve:view") && <MenuItem href={`/${locale}/apps/blogs/approve-blogs`}>{"Blog Approval "}</MenuItem>}
 
         </SubMenu>}
         {/* End Blog Page */}
@@ -170,15 +170,17 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {/* Utsav package start */}
         <SubMenu label='Utsav Package' icon={<i className='tabler-package' />}>
           <SubMenu label='Master'>
-            <MenuItem href={`/${locale}/apps/utsav-package/coupan-type`}>Voucher Type</MenuItem>
+            <MenuItem href={`/${locale}/apps/utsav-package/voucher-list`}>Voucher Type List</MenuItem>
           </SubMenu>
 
           <MenuItem href={`/${locale}/apps/utsav-package/utsav-packages`}>Utsav Package List</MenuItem>
+         
 
-          <MenuItem href={`/${locale}/apps/utsav-package/discount-code `}>Discount Code</MenuItem>
+          <MenuItem href={`/${locale}/apps/utsav-package/discount-code `}>Discount List</MenuItem>
           <MenuItem href={`/${locale}/apps/utsav-package/create-order`}>Create Order</MenuItem>
           <MenuItem href={`/${locale}/apps/utsav-package/all-order`}>All Orders</MenuItem>
           <MenuItem href={`/${locale}/apps/utsav-package/members-list`}>Members List</MenuItem>
+          
 
         </SubMenu>
         {/* Utsav package end */}

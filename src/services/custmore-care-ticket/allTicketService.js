@@ -22,31 +22,30 @@ const allTicketService = {
     },
 
 
-    getAllTickets: async (params = {}) => {
-        const token = sessionStorage.getItem("user_token");
+getAllTickets: async (params = {}) => {
+    const token = sessionStorage.getItem('user_token')
 
-        if (!token) {
-            throw new Error("No authentication token found");
-        }
+    if (!token) {
+        throw new Error('No authentication token found')
+    }
 
-        try {
-            const response = await axios.get(`${BASE_URL}/ticket`, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
-                params,
-            });
-
-
-            return response.data;
-        } catch (error) {
-            if (error.response?.status === 401) {
-                throw new Error("Session expired. Please log in again.");
+    try {
+        const response = await axios.get(`${BASE_URL}/ticket`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            },
+            params: {
+                ...params,
+                global_view: true 
             }
+        })
 
-            throw new Error(error.response?.data?.message || "Failed to fetch tickets.");
-        }
-    },
+    
+        return response.data
+    } catch (error) {
+        throw new Error(error.response?.data?.message || 'Failed to fetch tickets')
+    }
+},
 
     deleteTicket: async id => {
         const token = sessionStorage.getItem('user_token')

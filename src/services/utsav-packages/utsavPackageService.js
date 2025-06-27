@@ -54,18 +54,27 @@ updatePackage: async (id, requestBody) => {
   if (!token) throw new Error('No token found')
 
   try {
-    const response = await axios.put(`${BASE_URL}/admin/user-form/updatePackage/${id}`, requestBody, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json'
+    const response = await axios.put(
+      `${BASE_URL}/admin/user-form/updatePackage/${id}`,
+      requestBody,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
       }
-    })
-
+    )
     return response.data
   } catch (error) {
+    
+    console.log("Update package failed:", error.response?.data)
+
+   
     throw new Error(error.response?.data?.message || "Failed to update package")
   }
 }
+
+
 
 }
 

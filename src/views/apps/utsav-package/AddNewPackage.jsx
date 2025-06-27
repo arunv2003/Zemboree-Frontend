@@ -5,12 +5,11 @@ import { useForm } from 'react-hook-form'
 import { useRouter } from 'next/navigation'
 import { toast } from 'react-toastify'
 import { ArrowLeft } from 'lucide-react'
-import { Button, Card, Dialog, MenuItem } from '@mui/material'
+import { Button, Card, MenuItem } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import createPackageService from '@/services/utsav-packages/utsavPackageService'
 import Image from '@/services/imageService'
 import vocherType from '@/services/utsav-packages/voucherTypeService'
-
 
 const AddNewPackageForm = ({ data }) => {
   const router = useRouter()
@@ -21,7 +20,7 @@ const AddNewPackageForm = ({ data }) => {
   const [originalImage, setOriginalImage] = useState('')
   const [imageLoader, setImageLoader] = useState(false)
   const [voucherTypes, setVoucherTypes] = useState([])
- 
+
   const fileInputRef = useRef(null)
 
   const {
@@ -42,15 +41,11 @@ const AddNewPackageForm = ({ data }) => {
     status: 'DEFAULT'
   })
 
-  const handleBack = () => {
-    router.push('/en/apps/utsav-package/utsav-packages')
-  }
-
   useEffect(() => {
     const fetchVoucherTypes = async () => {
       try {
         const types = await vocherType.getVocher()
-        setVoucherTypes(types?.data)
+        setVoucherTypes(types?.data || [])
       } catch (error) {
         toast.error('Failed to load voucher types')
       }
@@ -138,7 +133,6 @@ const AddNewPackageForm = ({ data }) => {
 
   const onSubmit = async data => {
     try {
-      // 🔁 Check for duplicate voucher type
       const existingPackagesResponse = await createPackageService.getPackage()
       const existingPackages = existingPackagesResponse?.data || []
 
@@ -168,10 +162,10 @@ const AddNewPackageForm = ({ data }) => {
         : await createPackageService.createPackage(submitFormData)
 
       toast.success(isEditMode ? 'Package updated successfully' : 'Package created successfully')
-      handleBack()
+
+      router.push('/en/apps/utsav-package/utsav-packages')
     } catch (error) {
       toast.error(isEditMode ? 'Failed to update package' : 'Failed to create package')
-
     }
   }
 
@@ -181,7 +175,11 @@ const AddNewPackageForm = ({ data }) => {
       <div className='border-b px-6 py-4'>
         <div className='flex items-center justify-between'>
           <h1 className='text-xl font-medium'>{isEditMode ? 'Edit Package' : 'Add New Package'}</h1>
-          <Button onClick={handleBack} className='flex items-center gap-2 px-4 py-2' variant='outlined'>
+          <Button
+            onClick={() => router.push('/en/apps/utsav-package/utsav-packages')}
+            className='flex items-center gap-2 px-4 py-2'
+            variant='outlined'
+          >
             <ArrowLeft className='w-4 h-4' />
             Back
           </Button>
@@ -258,7 +256,11 @@ const AddNewPackageForm = ({ data }) => {
                   ))}
                 </CustomTextField>
 
-                <CustomTextField label='No. of Redeem Limit' type='number' {...register('noOfRedeemLimit')} />
+                <CustomTextField
+                  label='No. of Redeem Limit'
+                  type='number'
+                  {...register('noOfRedeemLimit')}
+                />
 
                 <CustomTextField
                   label='Price'
@@ -270,7 +272,11 @@ const AddNewPackageForm = ({ data }) => {
                   helperText={errors.price?.message}
                 />
 
-                <CustomTextField label='Package Validity (Days)' type='number' {...register('packageValiditydays')} />
+                <CustomTextField
+                  label='Package Validity (Days)'
+                  type='number'
+                  {...register('packageValiditydays')}
+                />
 
                 <CustomTextField
                   select
@@ -281,7 +287,6 @@ const AddNewPackageForm = ({ data }) => {
                   error={!!errors.status}
                   helperText={errors.status?.message}
                 >
-        
                   <MenuItem value='ACTIVE'>Active</MenuItem>
                   <MenuItem value='INACTIVE'>Inactive</MenuItem>
                 </CustomTextField>
@@ -297,8 +302,6 @@ const AddNewPackageForm = ({ data }) => {
           </div>
         </form>
       </div>
-
-      
     </div>
   )
 }

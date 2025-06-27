@@ -37,7 +37,7 @@ const CouponType = () => {
       toast.success('Voucher Type Created Successfully')
       reset()
 
-      router.push('/en/apps/utsav-package/add-new') 
+      router.push('/en/apps/utsav-package/voucher-list') 
     } catch (error) {
       console.error('Submit error:', error)
 
@@ -51,7 +51,7 @@ const CouponType = () => {
   return (
     <Container maxWidth='sm' sx={{ mt: 4, mb: 4 }}>
       <Card sx={{ p: 3 }}>
-        <Typography variant='h4' fontWeight={600} sx={{ mb: 3 }}>
+        <Typography variant='h5'  sx={{ mb: 3 }}>
           Add New Voucher Type
         </Typography>
 

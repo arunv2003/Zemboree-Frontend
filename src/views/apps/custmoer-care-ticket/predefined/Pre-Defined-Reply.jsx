@@ -11,7 +11,9 @@ import {
     Box,
     Dialog,
     DialogTitle,
-    DialogContent
+    DialogContent,
+    Typography,
+    IconButton
 } from '@mui/material'
 import { Search } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -86,33 +88,49 @@ const PredefinedReplyPage = () => {
         router.push('/en/apps/custmore-tickets/pre-definend')
     }
 
-    const columns = useMemo(
-        () => [
-            columnHelper.accessor('name', {
-                header: 'PREDIFINED REPLY NAME',
-                cell: info => info.getValue()
-            }),
-            columnHelper.display({
-                id: 'actions',
-                header: 'ACTIONS',
-                cell: ({ row }) => (
-                    <div className='flex justify-right gap-2'>
-                        {hasPermission('support_system_master:edit') && (
-                            <Button size='small' onClick={() => handleEdit(row.original)}>
-                                <i className='tabler-edit' />
-                            </Button>
-                        )}
-                        {hasPermission('support_system_master:delete') && (
-                            <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
-                                <i className='tabler-trash' />
-                            </Button>
-                        )}
-                    </div>
-                )
-            })
-        ],
-        [hasPermission]
-    )
+   const columns = useMemo(
+  () => [
+    // Left-aligned column
+    columnHelper.accessor('name', {
+      header: () => (
+        <Typography sx={{ textAlign: 'left' }} >
+          PREDIFINED REPLY NAME
+        </Typography>
+      ),
+      cell: info => (
+        <Typography sx={{ textAlign: 'left' }}>
+          {info.getValue()}
+        </Typography>
+      ),
+    }),
+
+    // Right-aligned actions column
+    columnHelper.display({
+      id: 'actions',
+      header: () => (
+        <Typography sx={{ textAlign: 'right', width: '100%' }}>
+          ACTIONS
+        </Typography>
+      ),
+      cell: ({ row }) => (
+        <div className='flex justify-end gap-2'>
+          {hasPermission('support_system_master:edit') && (
+            <IconButton size='medium' color='primary' onClick={() => handleEdit(row.original)}>
+              <i className='tabler-edit' />
+            </IconButton>
+          )}
+          {hasPermission('support_system_master:delete') && (
+            <IconButton size='medium' color='error' onClick={() => handleDelete(row.original._id)}>
+              <i className='tabler-trash' />
+            </IconButton>
+          )}
+        </div>
+      ),
+    }),
+  ],
+  [hasPermission]
+)
+
 
     const table = useReactTable({
         data,
