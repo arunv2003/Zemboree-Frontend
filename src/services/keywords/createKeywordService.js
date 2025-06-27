@@ -85,7 +85,23 @@ const KeywordService = {
             throw error
         }
 
+    },
+    getKeywordByCategoryId: async (id) => {
+
+        const token = sessionStorage.getItem('user_token')
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+            }
+
+            const response = await axios.get(`${BASE_URL}/keyword/categoty-keyword/${id}`, { headers })
+            return response.data
+        } catch (error) {
+            toast.error(error?.response?.data?.message)
+            throw error
+        }
     }
+
 }
 
 export default KeywordService
