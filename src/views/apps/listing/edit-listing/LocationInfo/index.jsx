@@ -183,7 +183,12 @@ const LocationInfo = () => {
               label='Pincode'
               fullWidth
               value={locationFormData.pincode}
-              onChange={handleLocationChange('pincode')}
+              onChange={(e) => {
+                const value = e.target.value.replace(/\D/g, '');
+                if (value.length <= 6) {
+                  handleLocationChange('pincode')({ target: { value } });
+                }
+              }}
               error={!!locationErrors.pincode}
               helperText={locationErrors.pincode}
             />

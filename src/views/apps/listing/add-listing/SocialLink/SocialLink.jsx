@@ -1,6 +1,6 @@
 'use client'
 
-import { Box, Button, TextField, Typography, Stack } from '@mui/material'
+import { Box, Button, TextField, Typography, Stack, InputAdornment } from '@mui/material'
 import { useAddListingFormContext } from "@/hooks/useAddListingForm"
 import manageBusinessService from '@/services/business/manageBusiness.service'
 import { toast } from 'react-toastify'
@@ -8,13 +8,14 @@ import { useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
 
 const SOCIAL_OPTIONS = [
-  { label: 'Facebook', value: 'facebook', icon: 'tabler-brand-facebook' },
-  { label: 'Twitter', value: 'twitter', icon: 'tabler-brand-twitter' },
-  { label: 'Instagram', value: 'instagram', icon: 'tabler-brand-instagram' },
-  { label: 'Linked In', value: 'linkedIn', icon: 'tabler-brand-linkedin' },
-  { label: 'YouTube', value: 'youTube', icon: 'tabler-brand-youtube' },
-  { label: 'Pinterest', value: 'pinterest', icon: 'tabler-brand-pinterest' }
+  { label: 'Facebook', value: 'facebook', icon: 'tabler-brand-facebook', placeholder: 'https://facebook.com/your_user_name' },
+  { label: 'Twitter', value: 'twitter', icon: 'tabler-brand-twitter', placeholder: 'https://x.com/your_user_name' },
+  { label: 'Instagram', value: 'instagram', icon: 'tabler-brand-instagram', placeholder: 'https://instagram.com/your_user_name' },
+  { label: 'Linked In', value: 'linkedIn', icon: 'tabler-brand-linkedin', placeholder: 'https://linkedin.com/your_user_name' },
+  { label: 'YouTube', value: 'youTube', icon: 'tabler-brand-youtube', placeholder: 'https://youtube.com/your_user_name' },
+  { label: 'Pinterest', value: 'pinterest', icon: 'tabler-brand-pinterest', placeholder: 'https://pinterest.com/your_user_name' }
 ]
+
 
 export default function SocialLinksForm({ nextHandle }) {
 
@@ -23,17 +24,13 @@ export default function SocialLinksForm({ nextHandle }) {
 
   const {
     socialLinksData,
-    socialLinksErrors,
     handleSocialLinkChange,
-    validateSocialLinks,
     allData
   } = useAddListingFormContext()
   const router = useRouter()
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    const isValid = validateSocialLinks()
-    if (!isValid) return
 
     try {
       const payload = {
@@ -74,28 +71,52 @@ export default function SocialLinksForm({ nextHandle }) {
       </Typography>
 
       {socialLinksData.map((link, index) => {
-        const iconClass = SOCIAL_OPTIONS.find(opt => opt.value === link.platform)?.icon || 'tabler-link'
+        const platformOption = SOCIAL_OPTIONS.find(opt => opt.value === link.platform)
+        const iconClass = platformOption?.icon || 'tabler-link'
+
+        const baseUrlMap = {
+          facebook: 'https://facebook.com/',
+          twitter: 'https://x.com/',
+          instagram: 'https://instagram.com/',
+          linkedIn: 'https://linkedin.com/',
+          youTube: 'https://youtube.com/',
+          pinterest: 'https://pinterest.com/'
+        }
+
+        const baseUrl = baseUrlMap[link.platform] || 'https://'
+
+        // Get only the username from the full URL
+        const username = link.url?.replace(baseUrl, '') || ''
+
+        const handleUsernameChange = (e) => {
+          const fullUrl = baseUrl + e.target.value
+          handleSocialLinkChange(index, 'url', fullUrl)
+        }
 
         return (
           <Stack key={index} direction='row' spacing={2} alignItems='center' mb={1}>
-            {/* Platform Icon */}
             <Box width={40} display='flex' justifyContent='center' alignItems='center'>
               <i className={`${iconClass} text-xl`} />
             </Box>
 
-            {/* URL Input */}
             <TextField
               fullWidth
               size='small'
-              placeholder={`Enter URL`}
-              value={link.url}
-              onChange={e => handleSocialLinkChange(index, 'url', e.target.value)}
-              error={!!socialLinksErrors[index]?.url}
-              helperText={socialLinksErrors[index]?.url}
+              placeholder='your_user_name'
+              value={username}
+              onChange={handleUsernameChange}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    {baseUrl}
+                  </InputAdornment>
+                )
+              }}
             />
           </Stack>
         )
       })}
+
       {hasPermission("listing_add_listing:add") &&
         <Box mt={5}>
           <Button variant='contained' color='primary' onClick={handleSubmit}>

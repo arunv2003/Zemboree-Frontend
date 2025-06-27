@@ -1,8 +1,11 @@
+import { ProtectedRoute } from "@/utils/ProtectedRoute"
 import PrayerTimes from "@/views/apps/spritual/islam/prayer"
 
 const PrayerPage = () => {
   return (
-    <PrayerTimes />
+    <ProtectedRoute permission={"spiritual_islam_prayer_times:view"} >
+      <PrayerTimes />
+    </ProtectedRoute>
   )
 }
 

@@ -1,8 +1,11 @@
+import { ProtectedRoute } from "@/utils/ProtectedRoute"
 import MosqueList from "@/views/apps/spritual/islam/mosque"
 
 const MosquePage = () => {
   return (
-    <MosqueList />
+    <ProtectedRoute permission={"spiritual_islam_mosque:view"} >
+      <MosqueList />
+    </ProtectedRoute>
   )
 }
 

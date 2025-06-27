@@ -61,8 +61,10 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
 }
 const productStatusObj = {
     PENDING: { title: 'Pending', color: 'warning' },
-    ACTIVE: { title: 'Active', color: 'success' },
+    APPROVED: { title: 'Active', color: 'success' },
     INACTIVE: { title: 'Inactive', color: 'error' },
+    EXPIRE: { title: 'Expire', color: 'error' },
+    REJECTED: { title: 'Rejected', color: 'error' }
 }
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
@@ -115,7 +117,7 @@ const BannerListingTable = () => {
     const handleDelete = async (packageId) => {
         const result = await Banner.deleteBanner(packageId)
         toast.success(result.message)
-         getBanner()
+        getBanner()
     }
 
     const filteredData = useMemo(() => {
@@ -436,7 +438,7 @@ const BannerListingTable = () => {
                     <i className='tabler-x' />
                 </DialogCloseButton>
                 <DialogTitle variant='h4' className='flex gap-2 flex-col text-center  sm:pbe-6 sm:pli-16'>
-                    <EditMultiTabForm  banner={EditSelectedPackage} setModalOpen={setEditModalOpen} getBanner={getBanner}/>
+                    <EditMultiTabForm banner={EditSelectedPackage} setModalOpen={setEditModalOpen} getBanner={getBanner} />
                 </DialogTitle>
             </Dialog>
         </Card>

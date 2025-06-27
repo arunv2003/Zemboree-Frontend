@@ -177,7 +177,7 @@ const HinduismManage = ({ handleAddEmployee }) => {
               }}
               className='text-blue-600 tabler-eye text-xl cursor-pointer'
             ></button>
-            {hasPermission('hinduism_manage_temple:edit') && <button
+            {hasPermission('spiritual_hinduism_manage_temple:edit') && <button
               onClick={() => {
                 resetForm()
                 // handleLoadData(row.original)
@@ -186,7 +186,7 @@ const HinduismManage = ({ handleAddEmployee }) => {
               }}
               className='text-blue-600  tabler-edit text-xl cursor-pointer'
             ></button>}
-            {hasPermission('hinduism_manage_temple:delete') && <button
+            {hasPermission('spiritual_hinduism_manage_temple:delete') && <button
               onClick={() => { handleDelete(row.original._id) }}
               className='text-red-500 tabler-trash text-xl cursor-pointer'
             ></button>}
@@ -263,7 +263,7 @@ const HinduismManage = ({ handleAddEmployee }) => {
                   placeholder='Search Temple...'
                   className='max-sm:is-full'
                 />
-                {hasPermission('hinduism_manage_temple:add') && <Button variant='contained' onClick={handleAddEmployee}>
+                {hasPermission('spiritual_hinduism_manage_temple:add') && <Button variant='contained' onClick={handleAddEmployee}>
                   Add Temple
                 </Button>}
               </div>

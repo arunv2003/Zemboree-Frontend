@@ -76,7 +76,7 @@ const PersonalizedUrlForm = ({ nextHandle }) => {
           <Typography>https://www.happiningads.com/</Typography>
           <TextField
             size='small'
-            placeholder='xyzcompany'
+            placeholder='Ex: /peter-parker'
             name={url}
             value={urlFormData.url}
             onChange={handleUrlChange('url')}

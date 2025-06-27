@@ -303,20 +303,7 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
 
                 {/* Google Map Section */}
                 <Grid item xs={12}>
-                    <Typography variant="subtitle1" sx={{ mb: 1 }}>
-                        Google Map Location
-                    </Typography>
-                    <CustomTextField
-                        fullWidth
-                        placeholder="Paste map embed link or coordinates"
-                         required 
-                        name="mapLocation"
-                        value={formData.google_map_url}
-                        onChange={handleChange('google_map_url')}
-                        error={!!errors.google_map_url}
-                        helperText={errors.google_map_url}
-                        disabled
-                    />
+                    
                     <Box>
                         <GoogleMapLocation />
                     </Box>

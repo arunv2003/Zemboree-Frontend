@@ -46,7 +46,7 @@ const AddContent = ({ handleClose, handleAdd, title }) => {
   useEffect(() => {
     const fetchTemples = async () => {
       setLoading(true)
-      const templeData = await HinduService.getAllTemple();
+      const templeData = await HinduService.getAllTempleList();
       //set only name and _id from templeData
       const formattedData = templeData.data.map(temple => ({
         label: temple.name,
@@ -168,7 +168,7 @@ const EditContent = ({ handleClose, data, handleUpdate, title }) => {
   useEffect(() => {
     const fetchTemples = async () => {
       setLoading(true)
-      const templeData = await HinduService.getAllTemple();
+      const templeData = await HinduService.getAllTempleList();
       //set only name and _id from templeData
       const formattedData = templeData.data.map(temple => ({
         label: temple.name,

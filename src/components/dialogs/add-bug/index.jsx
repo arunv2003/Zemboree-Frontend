@@ -1,3 +1,5 @@
+'use client'
+
 import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
@@ -10,8 +12,22 @@ import { useEffect, useState } from 'react'
 import CustomTextField from '@core/components/mui/TextField'
 import DialogCloseButton from '../DialogCloseButton'
 import BugService from '@/services/bugService'
-import { CircularProgress, Typography } from '@mui/material'
+import { CircularProgress, styled, Typography } from '@mui/material'
 import ImageService from '@/services/imageService'
+import CloudUploadIcon from '@mui/icons-material/CloudUpload'
+import { Grid } from '@mui/system'
+const VisuallyHiddenInput = styled('input')({
+    clip: 'rect(0 0 0 0)',
+    clipPath: 'inset(50%)',
+    height: 1,
+    overflow: 'hidden',
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    whiteSpace: 'nowrap',
+    width: 1,
+});
+
 
 const AddContent = ({ handleClose, handleAddBug, activeCategories }) => {
   const [bugData, setBugData] = useState({
@@ -129,7 +145,7 @@ const AddContent = ({ handleClose, handleAddBug, activeCategories }) => {
 
         <div>
           {/* <label className='block font-medium mb-1'>Screenshot</label> */}
-          <CustomTextField
+          {/* <CustomTextField
             fullWidth
             label='Upload Screenshot'
             variant='outlined'
@@ -138,45 +154,73 @@ const AddContent = ({ handleClose, handleAddBug, activeCategories }) => {
             onChange={handleScreenshotChange}
             error={!!errors.screenShot}
             helperText={errors.screenShot || ''}
-          />
-          {/* <input type='file' accept='image/*' onChange={handleScreenshotChange} /> */}
-          {/* screenshort error */}
-          {/* {errors.screenShot && (
-            <Typography variant='body2' color='error' className='mt-1'>
-              {errors.screenShot}
-            </Typography>
-          )} */}
-          {bugData.screenShot && (
-            <img src={bugData.screenShot} alt='Screenshot Preview' className='mt-2 max-h-32 rounded border' />
-          )}
-          {/* show loader */}
-          {imageLoader && (
-            <div className='flex justify-center items-center'>
-              <CircularProgress size={24} color='primary' />
+          /> */}
+
+          <Grid className='mb-4 flex flex-row justify-around flex-wrap '  >
+            {/* Mobile Image Upload */}
+            <div className="mb-4">
+              {!bugData.screenShot && !imageLoader && <Button
+                component="label"
+                role={undefined}
+                variant="contained"
+                tabIndex={-1}
+                startIcon={<CloudUploadIcon />}
+                className='mb-2'
+              >
+                Upload Screenshot
+                <VisuallyHiddenInput
+                  type="file"
+                  accept="image/*"
+                  onChange={handleScreenshotChange}
+                />
+              </Button>}
+              {bugData.screenShot && (
+                <div className="flex items-center mt-2">
+                  <img src={bugData.screenShot}  alt='Screenshot Preview' className='mt-2 max-h-32 max-w-32 rounded border'/>
+                  <Button
+                    variant="text"
+                    onClick={() => handleChange('screenShot', '')}
+                    className='ml-2 tabler-trash'
+                  >
+                  </Button>
+                </div>
+              )}
+              {errors.image && <p className="text-red-500 text-sm mt-1">{errors.image}</p>}
             </div>
-          )}
+      </Grid>
+
+      {/* {bugData.screenShot && (
+        <img src={bugData.screenShot} alt='Screenshot Preview' className='mt-2 max-h-32 rounded border' />
+        
+      )} */}
+      {/* show loader */}
+      {imageLoader && (
+        <div className='flex justify-center items-center'>
+          <CircularProgress size={24} color='primary' />
         </div>
-        <CustomTextField
-          fullWidth
-          select
-          label='Status *'
-          value={bugData.status}
-          onChange={e => handleChange('status', e.target.value)}
-          error={!!errors.status}
-          helperText={errors.status || ''}
-        >
-          <MenuItem value='ACTIVE'>Unsolved</MenuItem>
-          <MenuItem value='INACTIVE'>Solved</MenuItem>
-        </CustomTextField>
-      </DialogContent>
-      <DialogActions className='flex justify-center gap-2 p-2 m-2'>
-        <Button disabled={imageLoader} variant='contained' onClick={handleSubmit}>
-          Add Bug
-        </Button>
-        <Button variant='outlined' onClick={handleClose}>
-          Cancel
-        </Button>
-      </DialogActions>
+      )}
+    </div >
+      <CustomTextField
+        fullWidth
+        select
+        label='Status *'
+        value={bugData.status}
+        onChange={e => handleChange('status', e.target.value)}
+        error={!!errors.status}
+        helperText={errors.status || ''}
+      >
+        <MenuItem value='ACTIVE'>Unsolved</MenuItem>
+        <MenuItem value='INACTIVE'>Solved</MenuItem>
+      </CustomTextField>
+      </DialogContent >
+  <DialogActions className='flex justify-center gap-2 p-2 m-2'>
+    <Button disabled={imageLoader} variant='contained' onClick={handleSubmit}>
+      Add Bug
+    </Button>
+    <Button variant='outlined' onClick={handleClose}>
+      Cancel
+    </Button>
+  </DialogActions>
     </>
   )
 }
@@ -295,19 +339,37 @@ const EditContent = ({ handleClose, handleUpdate, data, activeCategories }) => {
         <div>
           {/* <label className='block font-medium mb-1'>Screenshot</label>
           <input type='file' accept='image/*' onChange={handleScreenshotChange} /> */}
-          <CustomTextField
-            fullWidth
-            label='Upload Screenshot'
-            variant='outlined'
-            type='file'
-            accept='image/*'
-            onChange={handleScreenshotChange}
-            error={!!errors.image}
-            helperText={errors.image || ''}
-          />
-          {editData.image && (
-            <img src={editData.image} alt='Screenshot Preview' className='mt-2 max-h-32 rounded border' />
-          )}
+          <Grid className='mb-4 flex flex-row justify-around flex-wrap '  >
+            {/* Mobile Image Upload */}
+            <div className="mb-4">
+              {!editData.image && !imageLoader && <Button
+                component="label"
+                role={undefined}
+                variant="contained"
+                tabIndex={-1}
+                startIcon={<CloudUploadIcon />}
+                className='mb-2'
+              >
+                Upload Screenshot
+                <VisuallyHiddenInput
+                  type="file"
+                  accept="image/*"
+                  onChange={handleScreenshotChange}
+                />
+              </Button>}
+              {editData.image && (
+                <div className="flex items-center mt-2">
+                  <img src={editData.image}  alt='Screenshot Preview' className='mt-2 max-h-32 max-w-32 rounded border'/>
+                  <Button
+                    variant="text"
+                    onClick={() => handleChange('image', '')}
+                    className='ml-2 tabler-trash'
+                  >
+                  </Button>
+                </div>
+              )}
+            </div>
+      </Grid>
           {/* show loader */}
           {imageLoader && (
             <div className='flex justify-center items-center'>

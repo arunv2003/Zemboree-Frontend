@@ -144,7 +144,7 @@ const SecurityForm = ({ nextHandle, handleCancel }) => {
                             error={!!securityErrors.attendance_type}
                             helperText={securityErrors.attendance_type}
                         >
-                            <MenuItem value={"mannual"} >Mannual</MenuItem>
+                            <MenuItem value={"manual"} >Manual</MenuItem>
                             <MenuItem value={"online"} >Online</MenuItem>
                         </CustomTextField>
                     </Grid>
