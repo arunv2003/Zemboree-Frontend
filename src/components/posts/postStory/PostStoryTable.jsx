@@ -58,6 +58,7 @@ import AllStory from '@/services/posts/story.service'
 import dayjs from 'dayjs'
 import { toast } from 'react-toastify'
 import EditStory from '@/components/dialogs/posts/edit/EditStoryDialogs'
+import { useAuth } from '@/contexts/AuthContext'
 
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -92,7 +93,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const PostStoryListTable = () => {
-
+    const { hasPermission } = useAuth()
 
     const getusers = async () => {
         const res = await AllStory.getStory()
@@ -230,7 +231,7 @@ const PostStoryListTable = () => {
             columnHelper.accessor('createdBy', {
                 header: 'Created By',
                 cell: ({ row }) => <Typography color='text.primary'>
-                    {`${row.original.createdBy.firstName+" "} ${row.original.createdBy.lastName}`}
+                    {`${row.original.createdBy.firstName + " "} ${row.original.createdBy.lastName}`}
                     {/* {"ssssss"} */}
                 </Typography>
             }),
@@ -248,7 +249,7 @@ const PostStoryListTable = () => {
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-2'>
-                        <IconButton
+                        {hasPermission("happening_story:edit") && <IconButton
                             onClick={() => {
                                 setEditModalMode('edit')
                                 setEditSelectedPost(row.original)
@@ -260,13 +261,13 @@ const PostStoryListTable = () => {
                                 <i className='tabler-edit text-blue-600 text-2xl cursor-pointer' />
                             </Tooltip>
 
-                        </IconButton>
-                        <IconButton onClick={() => handleDelete(row.original._id)}>
+                        </IconButton>}
+                        {hasPermission("happening_story:delete") && <IconButton onClick={() => handleDelete(row.original._id)}>
                             <Tooltip title="Delete" placement="top-end">
                                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
                             </Tooltip>
 
-                        </IconButton>
+                        </IconButton>}
                     </div>
                 ),
                 enableSorting: false
@@ -355,13 +356,13 @@ const PostStoryListTable = () => {
                     </CustomTextField>
                     <Grid container xs={8} className='flex items-center justify-between px-5'>
 
-                        <Button
+                        {hasPermission("happening_story:add") && <Button
                             variant='outlined'
                             className='bg-[#7367F0] text-white px-10'
                             onClick={() => setModalOpen(true)}
                         >
                             Add Story
-                        </Button>
+                        </Button>}
                     </Grid>
 
                 </div>

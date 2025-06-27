@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Grid, Typography, Card, Button, Autocomplete } from '@mui/material'
+import { Grid, Typography, Card, Button, Autocomplete, IconButton } from '@mui/material'
 import FileUploader from './components/FileUploader'
 import ImageService from '@/services/imageService'
 import CustomTextField from '@/@core/components/mui/TextField'
@@ -12,7 +12,7 @@ import MusicPlayerSlider from '../../components/MusicPlayer'
 import { useAuth } from '@/contexts/AuthContext'
 
 const HinduSetting = () => {
-    const {hasPermission} = useAuth()
+    const { hasPermission } = useAuth()
     const [loading, setLoading] = useState(false)
     const [imageUploading, setImageUploading] = useState(false)
     const [SearchData, setSearchData] = useState([])
@@ -43,6 +43,7 @@ const HinduSetting = () => {
         dharmik_gyaan: { ...defaultImage },
         festival: { ...defaultImage },
     })
+    const [businessDetails, setBusinessDetails] = useState([])
 
     const fetchSettings = async () => {
         try {
@@ -50,8 +51,8 @@ const HinduSetting = () => {
             console.log('Fetched settings:', response);
 
             if (response) {
-                const { _id, updatedAt, updatedBy, createdBy, createdAt, updatedByModel , _v, ...rest } = response.data
-                
+                const { _id, updatedAt, updatedBy, createdBy, createdAt, updatedByModel, _v, ...rest } = response.data
+
                 //remove  _id , updatedAt, createdAt from settings
                 setSettings(rest)
             }
@@ -233,7 +234,7 @@ const HinduSetting = () => {
                             }}
                         />
 
-                            <MusicPlayerSlider audioUrl={settings.chants[tab].audioURL} />
+                        <MusicPlayerSlider audioUrl={settings.chants[tab].audioURL} />
 
                         <Grid container spacing={2}>
                             {['web_image', 'mobile_image'].map(type => {
@@ -292,6 +293,13 @@ const HinduSetting = () => {
                                     imageUploading={isUploaderLoading(adKey)}
                                     setImageUploading={(val) => setUploaderLoading(adKey, val)}
                                     onFileSelect={async (file) => {
+                                        if (!file) {
+                                            //remove ad if no file is selected
+                                            const updatedAds = [...settings.ad_slider];
+                                            updatedAds.splice(index, 1);
+                                            setSettings(prev => ({ ...prev, ad_slider: updatedAds }));
+                                            return;
+                                        };
                                         setUploaderLoading(adKey, true);
                                         const formData = new FormData();
                                         formData.append('image', file);
@@ -302,7 +310,17 @@ const HinduSetting = () => {
                                         setUploaderLoading(adKey, false);
                                     }}
                                 />
-                                <Autocomplete
+                                {ad.businessId && <Grid className="flex items-center justify-between mt-2">
+                                    <Typography variant="body2">Business Name: {ad.businessId?.companyInfo?.companyName || businessDetails[index] || 'Unknown'}</Typography>
+                                    <IconButton onClick={() => {
+                                        const updatedAds = [...settings.ad_slider];
+                                        updatedAds[index] = { ...updatedAds[index], businessId: '' };
+                                        setSettings(prev => ({ ...prev, ad_slider: updatedAds }));
+                                    }}>
+                                        <i className="tabler-x" />
+                                    </IconButton>
+                                </Grid>}
+                                {!ad.businessId && <Autocomplete
                                     className="w-96"
                                     freeSolo
                                     options={SearchData}
@@ -334,7 +352,11 @@ const HinduSetting = () => {
                                             const updatedAds = [...settings.ad_slider]
                                             updatedAds[index].businessId = newValue._id
                                             setSettings(prev => ({ ...prev, ad_slider: updatedAds }))
-
+                                            setBusinessDetails(prev => {
+                                                const updatedDetails = [...prev]
+                                                updatedDetails[index] = newValue.companyInfo.companyName
+                                                return updatedDetails
+                                            })
 
                                         }
                                     }}
@@ -357,7 +379,7 @@ const HinduSetting = () => {
                                             ? "Type at least 3 characters to search"
                                             : "No businesses found"
                                     }
-                                />
+                                />}
                             </Grid>
                         })}
                     </Grid>
@@ -378,12 +400,12 @@ const HinduSetting = () => {
 
             {/* Submit Button */}
             <Grid item xs={12}>
-                {hasPermission('hinduism_setting:add') && <Button
+                {hasPermission('spiritual_hinduism_setting:add') && <Button
                     variant="contained"
                     color="primary"
                     fullWidth
                     onClick={handleSubmit}
-                    disabled={loading || imageUploading || Object.values(uploadingStatus).some(status => status) }
+                    disabled={loading || imageUploading || Object.values(uploadingStatus).some(status => status)}
                 >
                     {loading ? 'Submitting...' : 'Submit'}
                 </Button>}

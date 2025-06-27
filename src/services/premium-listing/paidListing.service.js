@@ -1,0 +1,67 @@
+import axios from "axios"
+import { toast } from "react-toastify"
+
+const BASE_URL = process.env.NEXT_PUBLIC_URL
+const token = sessionStorage.getItem('user_token');
+const headers = {
+    Authorization: `Bearer ${token}`,
+};
+
+const PaidListing = {
+    addPaidListing: async (data) => {
+        try {
+            const response = await axios.post(`${BASE_URL}/admin/paid-listing/create`, data, { headers })
+            return response.data
+        } catch (error) {
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+
+    },
+    getPaidListing: async () => {
+        try {
+            const response = await axios.get(`${BASE_URL}/admin/paid-listing/get`, { headers })
+            return response.data
+        } catch (error) {
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
+    getSinglePaidListing: async (paidListingId) => {
+        try {
+            const response = await axios.get(`${BASE_URL}/admin/paid-listing/get/${paidListingId}`, { headers })
+            return response.data
+        } catch (error) {
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
+    deletePaidListing: async (paidListingId) => {
+        try {
+            const response = await axios.delete(`${BASE_URL}/admin/paid-listing/delete/${paidListingId}`, { headers })
+            return response.data
+        } catch (error) {
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
+    updatePaidListing: async (paidListingId, data) => {
+        try {
+            const response = await axios.put(`${BASE_URL}/admin/paid-listing/update/${paidListingId}`, data, { headers })
+            return response.data
+        } catch (error) {
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
+    approvePaidListing: async (PaidListingId, data) => {
+        try {
+            const response = await axios.put(`${BASE_URL}/admin/paid-listing/approve/${PaidListingId}`, data, { headers })
+            return response.data
+        } catch (error) {
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    }
+}
+export default PaidListing

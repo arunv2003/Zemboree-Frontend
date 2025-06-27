@@ -7,7 +7,7 @@ import { AddListingProvider } from '@/hooks/useAddListingForm'
 
 const CompanyDetailTab = dynamic(() => import('@/views/apps/listing/add-listing/companyDetail'))
 const PersonalizedUrlTab = dynamic(() => import('@/views/apps/listing/add-listing/personalizedUrl'))
-const LocationInfoTab = dynamic(() => import('@/views/apps/listing/add-listing/LocationInfo'))
+// const LocationInfoTab = dynamic(() => import('@/views/apps/listing/add-listing/LocationInfo'))
 const TimingPaymentTab = dynamic(() => import('@/views/apps/listing/add-listing/TimingPayment'))
 const KeywordsTab = dynamic(() => import('@/views/apps/listing/add-listing/Keywords'))
 const ImagesTab = dynamic(() => import('@/views/apps/listing/add-listing/Images'))
@@ -21,7 +21,7 @@ const NotificationsTab = dynamic(() => import('@views/apps/listing/add-listing/n
 const tabContentList = () => ({
   companyDetail: <CompanyDetailTab />,
   personalizedUrl: <PersonalizedUrlTab />,
-  locationInfo: <LocationInfoTab />,
+  // locationInfo: <LocationInfoTab />,
   timingPayment: <TimingPaymentTab />,
   keywords: <KeywordsTab />,
   images: <ImagesTab />,

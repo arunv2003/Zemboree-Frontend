@@ -263,34 +263,18 @@ const UpdateListingTable = ({ reviewsData }) => {
     }
   }
 
+  const productStatusObj = {
+    APPROVED: { title: 'APPROVED', color: 'success' },
+    PENDING: { title: 'PENDING', color: 'warning' },
+    REJECTED: { title: 'REJECTED', color: 'error' },
+  }
+
   const handleEditListing = id => {
     router.push(`/en/apps/listing/masters/edit-listing/${id}`)
   }
 
   const columns = useMemo(
     () => [
-      // {
-      //   id: 'select',
-      //   header: ({ table }) => (
-      //     <Checkbox
-      //       {...{
-      //         checked: table.getIsAllRowsSelected(),
-      //         indeterminate: table.getIsSomeRowsSelected(),
-      //         onChange: table.getToggleAllRowsSelectedHandler()
-      //       }}
-      //     />
-      //   ),
-      //   cell: ({ row }) => (
-      //     <Checkbox
-      //       {...{
-      //         checked: row.getIsSelected(),
-      //         disabled: !row.getCanSelect(),
-      //         indeterminate: row.getIsSomeSelected(),
-      //         onChange: row.getToggleSelectedHandler()
-      //       }}
-      //     />
-      //   )
-      // },
       columnHelper.accessor('vendorId', {
         header: 'Vendor Id',
         cell: ({ row }) => (
@@ -448,14 +432,12 @@ const UpdateListingTable = ({ reviewsData }) => {
       columnHelper.accessor('status', {
         header: 'Status',
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <Chip
-              label={row.original.status}
-              variant='tonal'
-              color={row.original.status === 'Published' ? 'success' : 'warning'}
-              size='small'
-            />
-          </div>
+          <Chip
+            label={productStatusObj[row.original.status].title}
+            variant='tonal'
+            color={productStatusObj[row.original.status].color}
+            size='small'
+          />
         )
       }),
       columnHelper.accessor('actions', {
@@ -586,7 +568,7 @@ const UpdateListingTable = ({ reviewsData }) => {
               >
                 <MenuItem value=''>Select Area</MenuItem>
                 {areaList.map(area => (
-                  <MenuItem key={area._id} value={area._id}>
+                  <MenuItem key={area.name} value={area.name}>
                     {area.name}
                   </MenuItem>
                 ))}

@@ -14,7 +14,6 @@ const PackageService = {
             const response = await axios.post(`${BASE_URL}/admin/package/`, data, { headers })
             return response.data
         } catch (error) {
-            console.error('Error adding post:', error);
             toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
@@ -28,7 +27,6 @@ const PackageService = {
             const response = await axios.get(`${BASE_URL}/admin/package`, { headers })
             return response.data
         } catch (error) {
-            console.error('Error adding post:', error);
             toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
@@ -41,7 +39,6 @@ const PackageService = {
             const response = await axios.delete(`${BASE_URL}/admin/package/${packageId}`, { headers })
             return response.data
         } catch (error) {
-            console.error('Error adding post:', error);
             toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
@@ -54,7 +51,6 @@ const PackageService = {
               const response = await axios.put(`${BASE_URL}/admin/package/${packageId}`,formData, { headers })
             return response.data
         } catch (error) {
-            console.error('Error adding post:', error);
             toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }

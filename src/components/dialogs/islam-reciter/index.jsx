@@ -62,6 +62,7 @@ const AddContent = ({ handleClose, handleAdd, title }) => {
           label={'Position'}
           variant='outlined'
           value={data.position}
+          type='number'
           onChange={e => handleChange('position', e.target.value)}
           placeholder={`Select Position`}
           className='mb-4'
@@ -153,6 +154,7 @@ const EditContent = ({ handleClose, data, handleUpdate, title }) => {
           fullWidth
           label={'Position'}
           variant='outlined'
+          type='number'
           value={editData.position}
           onChange={e => handleChange('position', e.target.value)}
           placeholder={`Select Position`}

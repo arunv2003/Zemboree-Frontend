@@ -6,9 +6,8 @@ import React, { useState } from 'react'
 
 
 const page = () => {
-    const [addTemple, setaddTemple] = useState(false)
     return (
-        <ProtectedRoute permission={"hinduism_festival:view"} >
+        <ProtectedRoute permission={"spiritual_hinduism_festival:view"} >
             <HinduismFestival />
         </ProtectedRoute>
     )

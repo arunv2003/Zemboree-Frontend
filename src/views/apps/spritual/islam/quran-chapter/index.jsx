@@ -179,14 +179,14 @@ const QuranChapter = () => {
                 cell: ({ row }) => (
                     <div className='flex gap-2'>
                         <button onClick={() => router.push(`quran-chapter/${row.original._id}`)} className='tabler-headphones text-xl cursor-pointer'></button>
-                        {hasPermission('hinduism_festival:edit') && <button onClick={() => {
+                        {hasPermission('spiritual_islam_quran_chapters:edit') && <button onClick={() => {
                             setEditValue(row.original)
                             setOpen(true)
                         }}
 
                             className='text-blue-600  tabler-edit text-xl cursor-pointer'
                         ></button>}
-                        {hasPermission('hinduism_festival:delete') && <button
+                        {hasPermission('spiritual_islam_quran_chapters:delete') && <button
                             onClick={() => handleDelete(row.original._id)}
                             className='text-red-500 tabler-trash text-xl cursor-pointer'
                         ></button>}
@@ -263,7 +263,7 @@ const QuranChapter = () => {
                                     placeholder='Search Chapters...'
                                     className='max-sm:is-full'
                                 />
-                                {hasPermission('hinduism_festival:add') && <Button variant='contained' onClick={() => {setOpen(true); setEditValue(null)}}>
+                                {hasPermission('spiritual_islam_quran_chapters:add') && <Button variant='contained' onClick={() => {setOpen(true); setEditValue(null)}}>
                                     Add Chapter
                                 </Button>}
                             </div>
@@ -330,7 +330,7 @@ const QuranChapter = () => {
                         />
                     </Card>
                 )}
-                <QuranChapterModal open={open} data={editValue} handleUpdate={handleUpdate} handleAdd={handleAdd} handleClose={() => setOpen(false)} title={'Reciter'} />
+                <QuranChapterModal open={open} data={editValue} handleUpdate={handleUpdate} handleAdd={handleAdd} handleClose={() => setOpen(false)} title={'Chapter'} />
 
             </Grid>
         </Grid>

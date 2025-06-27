@@ -51,6 +51,7 @@ import SubCategory from '@/services/category/subCategory.service'
 import keyword from '@/services/keywords/createKeywordService'
 
 import { toast } from 'react-toastify'
+import { useAuth } from '@/contexts/AuthContext'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
@@ -79,8 +80,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const Managekeyword = ({ datas, onSuccess }) => {
-  console.log(datas, 'data')
-
+  const { hasPermission } = useAuth()
   const router = useRouter()
 
   useEffect(() => {
@@ -233,7 +233,7 @@ const Managekeyword = ({ datas, onSuccess }) => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center gap-2'>
-            <IconButton
+           {hasPermission("keywords_manage:view") &&  <IconButton
               onClick={() => {
                 setModalMode('view')
                 handleSingleKeyword(row.original)
@@ -245,8 +245,8 @@ const Managekeyword = ({ datas, onSuccess }) => {
                 <i className='tabler-hand-move text-orange-500 text-2xl cursor-pointer' />
               </Tooltip>
             </IconButton>
-
-            <IconButton
+}
+           {hasPermission("keywords_manage:add") && <IconButton
               onClick={() => {
                 setModalMode('view')
                 setSelectedUser(row)
@@ -256,8 +256,8 @@ const Managekeyword = ({ datas, onSuccess }) => {
               <Tooltip title='Add Money' placement='top-end'>
                 <i className='tabler-currency-rupee text-green-500 text-2xl cursor-pointer' />
               </Tooltip>
-            </IconButton>
-            <IconButton
+            </IconButton>}
+            {hasPermission("keywords_manage:edit") && <IconButton
               onClick={() => {
                 setEditModalMode('edit')
                 setEditSelectedUser(row.original)
@@ -267,12 +267,12 @@ const Managekeyword = ({ datas, onSuccess }) => {
               <Tooltip title='Update' placement='top-end'>
                 <i className='tabler-edit text-blue-600 text-2xl cursor-pointer' />
               </Tooltip>
-            </IconButton>
-            <IconButton onClick={() => handleDelete(row.original)}>
+            </IconButton>}
+            {hasPermission("keywords_manage:delete") &&<IconButton onClick={() => handleDelete(row.original)}>
               <Tooltip title='Delete' placement='top-end'>
                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
               </Tooltip>
-            </IconButton>
+            </IconButton>}
           </div>
         ),
         enableSorting: false

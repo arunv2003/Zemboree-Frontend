@@ -109,8 +109,9 @@ const ListingApprovalTable = () => {
   }, [])
 
   const productStatusObj = {
-    INACTIVE: { title: 'INACTIVE', color: 'warning' },
-    ACTIVE: { title: 'ACTIVE', color: 'success' }
+    APPROVED: { title: 'APPROVED', color: 'success' },
+    PENDING: { title: 'PENDING', color: 'warning' },
+    REJECTED: { title: 'REJECTED', color: 'error' },
   }
 
   const getAllBusiness = async (req, res) => {
@@ -147,28 +148,6 @@ const ListingApprovalTable = () => {
 
   const columns = useMemo(
     () => [
-      // {
-      //   id: 'select',
-      //   header: ({ table }) => (
-      //     <Checkbox
-      //       {...{
-      //         checked: table.getIsAllRowsSelected(),
-      //         indeterminate: table.getIsSomeRowsSelected(),
-      //         onChange: table.getToggleAllRowsSelectedHandler()
-      //       }}
-      //     />
-      //   ),
-      //   cell: ({ row }) => (
-      //     <Checkbox
-      //       {...{
-      //         checked: row.getIsSelected(),
-      //         disabled: !row.getCanSelect(),
-      //         indeterminate: row.getIsSomeSelected(),
-      //         onChange: row.getToggleSelectedHandler()
-      //       }}
-      //     />
-      //   )
-      // },
       columnHelper.accessor('vendorId', {
         header: 'Vendor Id',
         cell: ({ row }) => (
@@ -327,14 +306,12 @@ const ListingApprovalTable = () => {
       columnHelper.accessor('status', {
         header: 'Status',
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <Chip
-              label={row.original.status}
-              variant='tonal'
-              color={row.original.status === 'ACTIVE' ? 'success' : 'warning'}
-              size='small'
-            />
-          </div>
+          <Chip
+            label={productStatusObj[row.original.status].title}
+            variant='tonal'
+            color={productStatusObj[row.original.status].color}
+            size='small'
+          />
         )
       }),
       columnHelper.accessor('actions', {

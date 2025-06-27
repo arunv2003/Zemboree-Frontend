@@ -25,7 +25,9 @@ function BusinessImagesUpload({ nextHandle }) {
     validateImages
   } = useAddListingFormContext()
 
+
   const handleSubmit = (e) => {
+    console.log(imageErrors, "imageErrors imageErrors");
     e.preventDefault()
     const isValid = validateImages()
     if (!isValid) return
@@ -83,6 +85,11 @@ function BusinessImagesUpload({ nextHandle }) {
               Choose Files
               <input hidden multiple accept="image/*" type="file" onChange={handleBusinessImagesChange} />
             </Button>
+            {imageErrors.businessImages && (
+              <Typography variant="body2" color="red" mt={1}>
+                {imageErrors.businessImages}
+              </Typography>
+            )}
             <Box mt={2}>
               {businessImagePreviews.map((url, index) => (
                 <Card key={index} sx={{ mb: 1 }}>
@@ -116,6 +123,11 @@ function BusinessImagesUpload({ nextHandle }) {
               Choose File
               <input hidden accept="image/*" type="file" onChange={handleLogoChange} />
             </Button>
+            {imageErrors.businessImages && (
+              <Typography variant="body2" color="red" mt={1}>
+                {imageErrors.logo}
+              </Typography>
+            )}
             {logoPreview && (
               <Card sx={{ mt: 2 }}>
                 <CardMedia component="img" height="60" image={logoPreview} sx={{ objectFit: 'contain' }} />
@@ -134,6 +146,11 @@ function BusinessImagesUpload({ nextHandle }) {
               Choose File
               <input hidden accept="image/*" type="file" onChange={handleCoverImageChange} />
             </Button>
+            {imageErrors.businessImages && (
+              <Typography variant="body2" color="red" mt={1}>
+                {imageErrors.coverImage}
+              </Typography>
+            )}
             {coverImagePreview && (
               <Card sx={{ mt: 2 }}>
                 <CardMedia component="img" height="60" image={coverImagePreview} sx={{ objectFit: 'contain' }} />

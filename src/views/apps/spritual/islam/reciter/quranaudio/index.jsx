@@ -113,7 +113,7 @@ const QuranAudio = () => {
 
 
             setData(response.data)
-            setReciterName(response.data[0].reciter_id.name)
+            setReciterName(response.data[0]?.reciter_id.name)
         } catch (error) {
             console.error('Error fetching data:', error)
         } finally {
@@ -203,14 +203,14 @@ const QuranAudio = () => {
                 cell: ({ row }) => (
                     <div className='flex gap-2'>
                         {/* <button onClick={() => router.push(`reciter/${row.original._id}`)} className='tabler-headphones text-xl cursor-pointer'></button> */}
-                        {hasPermission('hinduism_festival:edit') && <button onClick={() => {
+                        {hasPermission('spiritual_islam_reciter_list:edit') && <button onClick={() => {
                             setEditValue(row.original)
                             setOpen(true)
                         }}
 
                             className='text-blue-600  tabler-edit text-xl cursor-pointer'
                         ></button>}
-                        {hasPermission('hinduism_festival:delete') && <button
+                        {hasPermission('spiritual_islam_reciter_list:delete') && <button
                             onClick={() => handleDelete(row.original._id)}
                             className='text-red-500 tabler-trash text-xl cursor-pointer'
                         ></button>}
@@ -255,7 +255,7 @@ const QuranAudio = () => {
             <div className='flex flex-col md:flex-row w-full justify-between items-center'>
                 <div>
                     <Typography variant='h4' className='mbe-1'>
-                        {reciterName}  Manage Reciters
+                        {reciterName}  Manage Audio
                     </Typography>
                 </div>
             </div>
@@ -287,7 +287,7 @@ const QuranAudio = () => {
                                     placeholder='Search Audio...'
                                     className='max-sm:is-full'
                                 />
-                                {hasPermission('hinduism_festival:add') && <Button variant='contained' onClick={() => {setOpen(true); setEditValue(null)}}>
+                                {hasPermission('spiritual_islam_reciter_list:add') && <Button variant='contained' onClick={() => {setOpen(true); setEditValue(null)}}>
                                     Add Audio
                                 </Button>}
                             </div>

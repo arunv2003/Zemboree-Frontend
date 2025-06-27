@@ -82,14 +82,13 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 // Column Definitions
 const columnHelper = createColumnHelper()
 
-const HinduismFestival = ({ handleAddEmployee }) => {
+const HinduismFestival = () => {
   // States
   const [loading, setLoading] = useState(true)
   const [open, setOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
   const [editValue, setEditValue] = useState(null)
   const [data, setData] = useState(null)
-  const router = useRouter();
   const { hasPermission } = useAuth()
 
 
@@ -221,14 +220,14 @@ const HinduismFestival = ({ handleAddEmployee }) => {
               }}
               className='text-blue-600 tabler-eye text-xl cursor-pointer'
             ></button> */}
-            {hasPermission('hinduism_festival:edit') && <button onClick={() => {
+            {hasPermission('spiritual_hinduism_festival:edit') && <button onClick={() => {
               setEditValue(row.original)
               setOpen(true)
             }}
 
               className='text-blue-600  tabler-edit text-xl cursor-pointer'
             ></button>}
-            {hasPermission('hinduism_festival:delete') && <button
+            {hasPermission('spiritual_hinduism_festival:delete') && <button
             onClick={() => handleDelete(row.original._id)}
               className='text-red-500 tabler-trash text-xl cursor-pointer'
             ></button>}
@@ -305,7 +304,7 @@ const HinduismFestival = ({ handleAddEmployee }) => {
                   placeholder='Search Festival...'
                   className='max-sm:is-full'
                 />
-                {hasPermission('hinduism_festival:add') && <Button variant='contained' onClick={() => {setOpen(true); setEditValue(null)}}>
+                {hasPermission('spiritual_hinduism_festival:add') && <Button variant='contained' onClick={() => {setOpen(true); setEditValue(null)}}>
                   Add Festival
                 </Button>}
               </div>
