@@ -230,7 +230,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 rows={4}
                 multiline
                 label='About Us'
-                placeholder='Tell, Something About Yourself'
+                placeholder='Write Something about Business and Services'
                 value={companyFormData.aboutUs}
                 onChange={handleCompanyChange('aboutUs')}
                 error={!!companyErrors.aboutUs}

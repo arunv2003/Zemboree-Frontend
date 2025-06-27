@@ -152,6 +152,16 @@ const ListingApprovalTable = () => {
                     </div>
                 )
             }),
+            columnHelper.accessor('companyCeo', {
+                header: 'Vendor Name',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-4'>
+                        <div className='flex flex-col items-start'>
+                            <Typography variant='body2'>{row.original?.companyInfo?.companyCeo}</Typography>
+                        </div>
+                    </div>
+                )
+            }),
             columnHelper.accessor('businessName', {
                 header: 'Business Name',
                 cell: ({ row }) => (
@@ -188,16 +198,6 @@ const ListingApprovalTable = () => {
                     <div className='flex items-center gap-4'>
                         <div className='flex flex-col items-start'>
                             <Typography variant='body2'>{row.original.locationInfo?.city || "N/A"}</Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('lastUpdateBy', {
-                header: 'Last Update By',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-4'>
-                        <div className='flex flex-col items-start'>
-                            <Typography variant='body2'>{'update by'}</Typography>
                         </div>
                     </div>
                 )

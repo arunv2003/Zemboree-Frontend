@@ -13,10 +13,6 @@ import MenuItem from '@mui/material/MenuItem'
 import { toast } from 'react-toastify'
 import { useParams } from 'next/navigation'
 
-// IMPORT APIS
-// import Image from '@/services/imageService'
-
-// Component Imports
 import manageBusinessService from '@/services/business/manageBusiness.service'
 import productService from "@/services/product/product"
 import productGroupService from '@/services/product/productGroup'
