@@ -125,18 +125,20 @@ const ImagesApprovalTable = () => {
     }
 
     // handleDeleteBusiness
-    const handleDeleteBusiness = async id => {
-        const res = await manageBusinessService.deleteBusinss(id)
-        if (res.statusCode == 200 || res.statusCode == 201) {
-            toast.success('Business Deleted')
-            getAllBusiness()
-        } else {
-            toast.error('Something Went Wrong')
-        }
-    }
+    // const handleDeleteBusiness = async id => {
+    //     const res = await manageBusinessService.deleteBusinss(id)
+    //     if (res.statusCode == 200 || res.statusCode == 201) {
+    //         toast.success('Business Deleted')
+    //         getAllBusiness()
+    //     } else {
+    //         toast.error('Something Went Wrong')
+    //     }
+    // }
 
-    const handleViewBusiness = data => {
-        setShowData(data)
+
+
+    const handleViewBusiness = (_id, name, images) => {
+        setShowData({ _id, name, images })
         setOpen(true)
     }
 
@@ -152,6 +154,16 @@ const ImagesApprovalTable = () => {
                         {/* <CustomAvatar src={row.original.avatar} size={34} />  */}
                         <div className='flex flex-col items-start'>
                             <Typography variant='body2'>{row.original.vendorId || "N/A"}</Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('companyCeo', {
+                header: 'Vendor Name',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-4'>
+                        <div className='flex flex-col items-start'>
+                            <Typography variant='body2'>{row.original?.companyInfo?.companyCeo}</Typography>
                         </div>
                     </div>
                 )
@@ -196,16 +208,6 @@ const ImagesApprovalTable = () => {
                     </div>
                 )
             }),
-            columnHelper.accessor('lastUpdateBy', {
-                header: 'Last Update By',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-4'>
-                        <div className='flex flex-col items-start'>
-                            <Typography variant='body2'>{'update by'}</Typography>
-                        </div>
-                    </div>
-                )
-            }),
             columnHelper.accessor('lastUpdateDate', {
                 header: 'Last Update Date',
                 sortingFn: (rowA, rowB) => {
@@ -239,7 +241,7 @@ const ImagesApprovalTable = () => {
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex items-center'>
-                        <IconButton onClick={() => handleViewBusiness(row.original._id, row.original.businessImages)}>
+                        <IconButton onClick={() => handleViewBusiness(row.original._id, row.original?.companyInfo?.companyCeo, row.original.businessImages)}>
                             <i className='tabler-binoculars' />
                         </IconButton>
                         {/* <IconButton onClick={() => handleDeleteBusiness(row.original._id)}>
