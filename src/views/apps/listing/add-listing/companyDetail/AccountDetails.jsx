@@ -37,7 +37,6 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
     category,
     setContactVerified
   } = useAddListingFormContext()
-  console.log(companyFormData, contactFormData, "dsdsdsdsdsds");
 
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -340,11 +339,11 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
           </Grid>
         </CardContent>
         <Divider />
-        <CardActions>
+        {/* <CardActions>
           <Button type='submit' variant='contained' className='mie-2'>
             Next
           </Button>
-        </CardActions>
+        </CardActions> */}
       </form>
     </Card>
   )
