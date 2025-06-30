@@ -1,95 +1,95 @@
 'use client'
 
-import React, { useState } from 'react'
+import React from 'react'
 import { useForm } from 'react-hook-form'
+import vocherType from '@/services/utsav-packages/voucherTypeService'
 import { useRouter } from 'next/navigation'
-
 import {
-    Button,
-    Card,
-    MenuItem,
-    Typography,
-    Box,
-    Grid,
-    Container
+  Button,
+  Card,
+  Typography,
+  Box,
+  Grid,
+  Container
 } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
+import { toast } from 'react-toastify'
 
 const CouponType = () => {
-    const router = useRouter()
-    const [files, setFiles] = useState([])
+  const router = useRouter()
 
-    const {
-        register,
-        handleSubmit,
-        formState: { errors, isValid },
-        reset
-    } = useForm({ mode: 'onChange' })
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isValid },
+    reset
+  } = useForm({
+    mode: 'onChange'
+  })
 
-    const onSubmit = async data => {
-        const formData = new FormData()
+  const onSubmit = async formData => {
+   
 
-        if (files.length) {
-            formData.append('image', files[0]?.file)
-        }
+    try {
+      const response = await vocherType.createVocher(formData)
+  
 
-        Object.entries(data).forEach(([key, value]) => {
-            formData.append(key, value)
-        })
+      toast.success('Voucher Type Created Successfully')
+      reset()
 
-        try {
-            reset()
-            setFiles([])
-        } catch (error) {
-            console.error('Submit error:', error)
-        }
+      router.push('/en/apps/utsav-package/voucher-list') 
+    } catch (error) {
+      console.error('Submit error:', error)
+
+      const errorMessage = error.response?.data?.message || error.message || 'Failed to create voucher type'
+      toast.error(errorMessage)
     }
+  }
 
-    return (
-        <Container maxWidth='sm' sx={{ mt: 4, mb: 4 }}>
-            <Card sx={{ p: 3 }}>
-                <Typography variant='h6' fontWeight={600} sx={{ mb: 6 }}>
-                    Add New Voucher
-                </Typography>
+ 
 
-                <form onSubmit={handleSubmit(onSubmit)}>
-                    <Grid container spacing={2} alignItems='center'>
-                        <Grid item xs={8}>
-                            <CustomTextField
-                                fullWidth
-                                select
-                                label='Choose Voucher Type'
-                                {...register('couponType')}
-                                sx={{ height: '100%' }}
-                            >
-                                <MenuItem value='DISCOUNT10'>DISCOUNT10</MenuItem>
-                                <MenuItem value='SAVE20'>SAVE20</MenuItem>
-                                <MenuItem value='OFFER30'>OFFER30</MenuItem>
-                                <MenuItem value='NONE'>None</MenuItem>
-                            </CustomTextField>
-                        </Grid>
+  return (
+    <Container maxWidth='sm' sx={{ mt: 4, mb: 4 }}>
+      <Card sx={{ p: 3 }}>
+        <Typography variant='h5'  sx={{ mb: 3 }}>
+          Add New Voucher Type
+        </Typography>
 
-                        <Grid item xs={4} sx={{ display: 'flex', alignItems: 'center' }}>
-                            <Button
-                                variant='contained'
-                                type='submit'
-                                disabled={!isValid}
-                                sx={{
-                                    whiteSpace: 'nowrap',
-                                    height: '38px',
-                                    marginTop: '12px',
-                                    minWidth: '100%',
-                                }}
-                            >
-                                Add Voucher
-                            </Button>
-                        </Grid>
-                    </Grid>
-                </form>
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <Grid container spacing={2} alignItems='center'>
+            <Grid item xs={12} sm={8}>
+              <CustomTextField
+                fullWidth
+                label='Enter Voucher Type'
+                {...register('voucherType', { required: 'Voucher type is required' })}
+                placeholder='ENTER DISCOUNT CODE'
+                error={!!errors.voucherType}
+                helperText={errors.voucherType?.message}
+              />
+            </Grid>
 
-            </Card>
-        </Container>
-    )
+            <Grid item xs={12} sm={4}>
+              <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                <Button
+                  variant='contained'
+                  type='submit'
+                  disabled={!isValid}
+                  sx={{
+                    height: '40px',
+                    minWidth: '100%',
+                    whiteSpace: 'nowrap',
+                    mt: 4
+                  }}
+                >
+                  Add Voucher Type
+                </Button>
+              </Box>
+            </Grid>
+          </Grid>
+        </form>
+      </Card>
+    </Container>
+  )
 }
 
 export default CouponType
