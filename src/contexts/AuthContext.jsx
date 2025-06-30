@@ -19,6 +19,8 @@ export const AuthProvider = ({ children }) => {
   const [permissions, setPermissions] = useState(new Set())
 
   const hasPermission = (key) => {
+    console.log("key of permission", key);
+    
     if (user?.userType === "ADMIN") {
       return true
     }

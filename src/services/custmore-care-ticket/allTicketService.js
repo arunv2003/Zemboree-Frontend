@@ -16,40 +16,36 @@ const allTicketService = {
 
             return response.data;
         } catch (error) {
-            console.error('Error creating new ticket:', error);
+
             throw error;
         }
     },
 
 
-    getAllTickets: async (params = {}) => {
-        const token = sessionStorage.getItem("user_token");
+getAllTickets: async (params = {}) => {
+    const token = sessionStorage.getItem('user_token')
 
-        if (!token) {
-            throw new Error("No authentication token found");
-        }
+    if (!token) {
+        throw new Error('No authentication token found')
+    }
 
-        try {
-            const response = await axios.get(`${BASE_URL}/ticket`, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
-                params,
-            });
-
-            console.log("Response from backend:", response.data);
-            return response.data;
-        } catch (error) {
-            if (error.response?.status === 401) {
-                throw new Error("Session expired. Please log in again.");
+    try {
+        const response = await axios.get(`${BASE_URL}/ticket`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            },
+            params: {
+                ...params,
+                global_view: true 
             }
+        })
 
-            // Optional: log full error for debugging
-            console.error("Error fetching tickets:", error);
-
-            throw new Error(error.response?.data?.message || "Failed to fetch tickets.");
-        }
-    },
+    
+        return response.data
+    } catch (error) {
+        throw new Error(error.response?.data?.message || 'Failed to fetch tickets')
+    }
+},
 
     deleteTicket: async id => {
         const token = sessionStorage.getItem('user_token')
@@ -82,7 +78,23 @@ const allTicketService = {
         } catch (error) {
             throw error;
         }
-    }
+
+    },
+
+    getEmployeeList: async () => {
+        const token = sessionStorage.getItem('user_token')
+
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+            }
+
+            const response = await axios.get(`${BASE_URL}/ticket/employee`, { headers })
+            return response.data
+        } catch (error) {
+            throw error
+        }
+    },
 
 }
 
