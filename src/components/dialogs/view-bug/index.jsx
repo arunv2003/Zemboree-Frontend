@@ -102,11 +102,11 @@ const ViewBugModal = ({ open, setOpen, data }) => {
                         </Grid>
                         <Grid item xs={12} className='flex gap-2 items-start'>
                             <Typography className='font-bold' variant='body1' color='text.secondary'>Created By:</Typography>
-                            <Typography variant='body2'>{data?.createdBy?.email || 'N/A'}</Typography>
+                            <Typography variant='body2'>{data?.createdBy?.userType === "ADMIN" ? 'ADMIN' : data?.createdBy?.userId?.employee_id || "N/A"}</Typography>
                         </Grid>
                         <Grid item xs={12} className='flex gap-2 items-start'>
                             <Typography className='font-bold' variant='body1' color='text.secondary'>Updated By:</Typography>
-                            <Typography variant='body2'>{data?.updatedBy?.email || 'N/A'}</Typography>
+                            <Typography variant='body2'>{data?.updatedBy?.userType === "ADMIN" ? 'ADMIN' : data?.updatedBy?.userId?.employee_id || "N/A"}</Typography>
                         </Grid>
                     </Grid>
                 </Box>

@@ -258,9 +258,9 @@ const MemberList = () => {
                                 onClick={handleAdd}
                                 sx={{
                                     whiteSpace: 'nowrap',
-                                    px: { xs: 2, sm: 3 },
-                                    py: { xs: 1, sm: 1.5 },
-                                    width: { xs: '100%', sm: 'auto' },
+
+
+                                    width: { xs: '90%', sm: 'auto' },
                                     minWidth: { sm: '100px' },
                                     fontSize: { xs: '13px', sm: '14px' },
                                     mt: { xs: 0.5, sm: 0 }

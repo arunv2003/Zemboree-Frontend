@@ -27,7 +27,7 @@ import { rankItem } from '@tanstack/match-sorter-utils'
 // Component Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
-import OptionMenu from '@core/components/option-menu'
+
 
 // Icon Imports
 import ChevronRight from '@menu/svg/ChevronRight'
@@ -35,17 +35,12 @@ import ChevronRight from '@menu/svg/ChevronRight'
 // Style Imports
 import styles from '@core/styles/table.module.css'
 
-// Data Imports
-import defaultData from '@/views/react-table/data'
-import { color } from '@mui/system'
 
 // Api Calls
 
 import blogService from '@/services/blog/blogservice'
 import blogTagService from '@/services/blog/blogTagService'
-// import blogCategoryService from '@/services/blog/blogCategory.service'
 
-import ImageFile from './image'
 import { Button } from '@mui/material'
 
 // Column Definitions
