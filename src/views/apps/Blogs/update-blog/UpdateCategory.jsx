@@ -101,116 +101,105 @@ export default function UpdateCategory({ categoryId, onClose, onSuccess, categor
     }
 
     return (
-        <div className=''>
-            <div className='flex gap-4 w-full '>
-                {/* Blog Category Form */}
-                <Card className='w-full shadow-none'>
-                    <CardHeader title='Edit Blog Category' />
-                    <CardContent>
-                        <Grid container spacing={4}>
-                            <Grid item xs={12} md={6}>
-                                <TextField
-                                    fullWidth
-                                    label='Sorting No *'
-                                    value={sortingNo}
-                                    type='text'
-                                    size='small'
-                                    onChange={e => {
-                                        const value = e.target.value
+       <div className='max-w-md mx-auto'>
+    <Card>
+        <CardHeader title='Edit Blog Category' />
+        <CardContent sx={{ pt: 1 }}>
+            <Grid container spacing={2}>
+                <Grid item xs={12}>
+                    <TextField
+                        fullWidth
+                        label='Sorting No *'
+                        value={sortingNo}
+                        type='text'
+                        size='small'
+                        onChange={e => {
+                            const value = e.target.value
+                            if (/^\d*$/.test(value)) {
+                                setSortingNo(e.target.value)
+                            }
+                        }}
+                        error={!!errors.sortingNo}
+                        helperText={errors.sortingNo}
+                    />
+                </Grid>
+                
+                <Grid item xs={12}>
+                    <TextField
+                        fullWidth
+                        label='Name *'
+                        size='small'
+                        value={categoryName}
+                        onChange={e => setCategoryName(e.target.value)}
+                        error={!!errors.categoryName}
+                        helperText={errors.categoryName}
+                    />
+                </Grid>
 
-                                        if (/^\d*$/.test(value)) {
-                                            setSortingNo(e.target.value)
-                                        }
-                                    }}
-                                    error={!!errors.sortingNo}
-                                    helperText={errors.sortingNo}
-                                />
-                            </Grid>
-                            <Grid item xs={12} md={6}>
-                                <TextField
-                                    fullWidth
-                                    label='Name *'
-                                    size='small'
-                                    value={categoryName}
-                                    onChange={e => {
-                                        setCategoryName(e.target.value)
-                                    }}
-                                    error={!!errors.categoryName}
-                                    helperText={errors.categoryName}
-                                />
-                            </Grid>
+                <Grid item xs={12}>
+                    <CustomTextField
+                        select
+                        fullWidth
+                        size='small'
+                        label='Status *'
+                        value={status}
+                        onChange={e => setStatus(e.target.value)}
+                        error={!!errors.status}
+                        helperText={errors.status}
+                    >
+                        <MenuItem value='INACTIVE'>Inactive</MenuItem>
+                        <MenuItem value='ACTIVE'>Active</MenuItem>
+                    </CustomTextField>
+                </Grid>
 
-                            <Grid2 container direction='column'>
-                                <Grid2 item>
-                                    <CustomTextField
-                                        select
-                                        label='Status'
-                                        value={status}
-                                        onChange={e => {
-                                            setStatus(e.target.value)
-                                        }}
-                                        error={!!errors.status}
-                                        helperText={errors.status}
-                                        sx={{ width: 260, marginLeft: 5, marginTop: 3 }}
-                                    >
-                                        {/* <MenuItem value="Published">Published</MenuItem> */}
-                                        <MenuItem value='INACTIVE'>Inactive</MenuItem>
-                                        <MenuItem value='ACTIVE'>Active</MenuItem>
-                                    </CustomTextField>
-                                </Grid2>
+                <Grid item xs={12}>
+                    <Box
+                        {...getRootProps()}
+                        sx={{
+                            border: '1px dashed #ccc',
+                            borderRadius: 1,
+                            p: 2,
+                            textAlign: 'center',
+                            cursor: 'pointer',
+                            '&:hover': { bgcolor: 'grey.50' }
+                        }}
+                    >
+                        <input {...getInputProps()} />
+                        <Avatar sx={{ width: 24, height: 24, mx: 'auto', mb: 1, bgcolor: 'grey.100' }} variant='rounded'>
+                            <i className='tabler-upload' style={{ fontSize: 14 }} />
+                        </Avatar>
+                        <Typography variant='caption' display='block'>Drag and drop image</Typography>
+                        <Typography variant='caption' color='text.secondary'>or</Typography>
+                        <Button variant='outlined' size='small' sx={{ mt: 0.5, fontSize: '0.75rem' }}>
+                            Browse
+                        </Button>
+                    </Box>
 
-                                {/* Add vertical spacing with mt */}
-                                <Grid2 item mt={14}>
-                                    <Box display='flex' gap={4} ml={5}>
-                                        <Button
-                                            variant='contained'
-                                            sx={{ color: 'white' }}
-                                            onClick={() => {
-                                                handleSubmit()
-                                            }}
-                                        >
-                                            Save
-                                        </Button>
-                                    </Box>
-                                </Grid2>
-                            </Grid2>
-                        </Grid>
-                    </CardContent>
-                </Card>
+                    {files.length > 0 && (
+                        <Box sx={{ mt: 1 }}>
+                            {files.map((file, i) => (
+                                <Typography key={i} variant='caption' display='block' color='text.secondary'>
+                                    {file.name} - {Math.round(file.size / 1024)}KB
+                                </Typography>
+                            ))}
+                        </Box>
+                    )}
+                </Grid>
 
-                {/* Upload Image Section */}
-                <Card className='shadow-none'>
-                    <CardHeader title='Upload Image' />
-                    <CardContent>
-                        <div
-                            {...getRootProps()}
-                            className='border-dashed border-2 border-gray-300 p-8 rounded-md text-center hover:bg-gray-50 transition'
-                        >
-                            <input {...getInputProps()} />
-                            <Avatar sx={{ width: 8, height: 8, mx: 'auto', mb: 2, bgcolor: 'grey.100' }} variant='rounded'>
-                                <i className='tabler tabler-upload' />
-                            </Avatar>
-                            <Typography variant='h6'>Drag and drop your image here</Typography>
-                            <Typography variant='body2' color='text.secondary'>
-                                or
-                            </Typography>
-                            <Button variant='outlined' size='small' className='mt-2'>
-                                Browse File
-                            </Button>
-                        </div>
-
-                        {files.length > 0 && (
-                            <List className='mt-4'>
-                                {files.map((file, i) => (
-                                    <ListItem key={i} disablePadding>
-                                        {file.name} - {file.size} bytes
-                                    </ListItem>
-                                ))}
-                            </List>
-                        )}
-                    </CardContent>
-                </Card>
-            </div>
-        </div>
+                <Grid item xs={12}>
+                    <Button
+                        fullWidth
+                        variant='contained'
+                        size='small'
+                        sx={{ color: 'white' }}
+                        onClick={handleSubmit}
+                    >
+                        Save
+                    </Button>
+                </Grid>
+            </Grid>
+        </CardContent>
+    </Card>
+</div>
     )
 }

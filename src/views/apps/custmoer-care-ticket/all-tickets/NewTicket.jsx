@@ -32,12 +32,14 @@ import '@/libs/styles/tiptapEditor.css'
 import { useRouter } from 'next/navigation'
 import allTicketService from '@/services/custmore-care-ticket/allTicketService'
 import { toast } from 'react-toastify'
-import manageBusinessService from '@/services/business/manageBusiness.service.js'
 import EmployeeService from '@/services/employee/EmployeeService.js'
 import CustomerService from '@/services/customers/createService.js'
 import Image from '@/services/imageService'
 import predefinedService from '@/services/custmore-care-ticket/predefinedService'
 import HomeBannerRoute from '@/services/utsav/banner/HomeBannerServices'
+
+
+
 
 
 const EditorToolbar = ({ editor }) => {
@@ -222,7 +224,7 @@ const NewTicket = () => {
   useEffect(() => {
     const fetchEmployees = async () => {
       try {
-        const response = await EmployeeService.getList()
+        const response = await allTicketService.getEmployeeList()
         const data = Array.isArray(response.data) ? response.data : [response.data]
         setEmployees(data)
       } catch (error) {

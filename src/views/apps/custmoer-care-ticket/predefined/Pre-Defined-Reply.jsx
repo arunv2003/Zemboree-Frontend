@@ -9,17 +9,17 @@ import {
     InputAdornment,
     Stack,
     Box,
-    Chip,
     Dialog,
     DialogTitle,
-    DialogContent
+    DialogContent,
+    Typography,
+    IconButton
 } from '@mui/material'
 import { Search } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import predefinedService from '@/services/custmore-care-ticket/predefinedService'
 import { toast } from 'react-toastify'
 import { useAuth } from '@/contexts/AuthContext'
-
 import {
     useReactTable,
     getCoreRowModel,
@@ -30,7 +30,6 @@ import {
     createColumnHelper
 } from '@tanstack/react-table'
 import { rankItem } from '@tanstack/match-sorter-utils'
-
 import styles from '@core/styles/table.module.css'
 import classnames from 'classnames'
 import ChevronRight from '@menu/svg/ChevronRight'
@@ -53,6 +52,7 @@ const PredefinedReplyPage = () => {
     const [globalFilter, setGlobalFilter] = useState('')
     const [data, setData] = useState([])
     const [openPreDefine, setOpenPreDefine] = useState(false)
+    const [selectedReply, setSelectedReply] = useState(null)
 
     const fetchReplies = async () => {
         try {
@@ -80,7 +80,7 @@ const PredefinedReplyPage = () => {
     }
 
     const handleEdit = reply => {
-        setData(reply)
+        setSelectedReply(reply) // ✅ FIXED: Separate selected reply
         setOpenPreDefine(true)
     }
 
@@ -88,33 +88,49 @@ const PredefinedReplyPage = () => {
         router.push('/en/apps/custmore-tickets/pre-definend')
     }
 
-    const columns = useMemo(
-        () => [
-            columnHelper.accessor('name', {
-                header: 'PREDIFINED REPLY NAME',
-                cell: info => info.getValue()
-            }),
-            columnHelper.display({
-                id: 'actions',
-                header: 'ACTIONS',
-                cell: ({ row }) => (
-                    <div className='flex justify-right gap-2'>
-                        {hasPermission('support_system_predefined_reply:edit') && (
-                            <Button size='small' onClick={() => handleEdit(row.original)}>
-                                <i className='tabler-edit' />
-                            </Button>
-                        )}
-                        {hasPermission('support_system_predefined_reply:delete') && (
-                            <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
-                                <i className='tabler-trash' />
-                            </Button>
-                        )}
-                    </div>
-                )
-            })
-        ],
-        []
-    )
+   const columns = useMemo(
+  () => [
+    // Left-aligned column
+    columnHelper.accessor('name', {
+      header: () => (
+        <Typography sx={{ textAlign: 'left' }} >
+          PREDIFINED REPLY NAME
+        </Typography>
+      ),
+      cell: info => (
+        <Typography sx={{ textAlign: 'left' }}>
+          {info.getValue()}
+        </Typography>
+      ),
+    }),
+
+    // Right-aligned actions column
+    columnHelper.display({
+      id: 'actions',
+      header: () => (
+        <Typography sx={{ textAlign: 'right', width: '100%' }}>
+          ACTIONS
+        </Typography>
+      ),
+      cell: ({ row }) => (
+        <div className='flex justify-end gap-2'>
+          {hasPermission('support_system_master:edit') && (
+            <IconButton size='medium' color='primary' onClick={() => handleEdit(row.original)}>
+              <i className='tabler-edit' />
+            </IconButton>
+          )}
+          {hasPermission('support_system_master:delete') && (
+            <IconButton size='medium' color='error' onClick={() => handleDelete(row.original._id)}>
+              <i className='tabler-trash' />
+            </IconButton>
+          )}
+        </div>
+      ),
+    }),
+  ],
+  [hasPermission]
+)
+
 
     const table = useReactTable({
         data,
@@ -130,6 +146,7 @@ const PredefinedReplyPage = () => {
 
     return (
         <div>
+            {/* Header */}
             <Box
                 sx={{
                     borderBottom: '1px solid #e0e0e0',
@@ -145,10 +162,10 @@ const PredefinedReplyPage = () => {
                     justifyContent='space-between'
                     flexWrap='wrap'
                 >
-                    <CardHeader className='!p-0' title='Predefined Reply' />
+                    <CardHeader className='p-0' title='Predefined Reply' />
                     <Stack
                         direction={{ xs: 'column', sm: 'row' }}
-                        spacing={1}
+                        spacing={2} // spacing between children
                         alignItems='center'
                         justifyContent='flex-end'
                         width={{ xs: '100%', sm: 'auto' }}
@@ -167,10 +184,11 @@ const PredefinedReplyPage = () => {
                                 )
                             }}
                         />
-                        <Button onClick={handleAdd} variant='contained' size='medium' >
+                        {hasPermission('support_system_master:add') && <Button onClick={handleAdd} variant='contained' size='medium'>
                             NEW PREDEFINED REPLY
-                        </Button>
+                        </Button>}
                     </Stack>
+
                 </Stack>
             </Box>
 
@@ -213,7 +231,9 @@ const PredefinedReplyPage = () => {
                             table.getRowModel().rows.map(row => (
                                 <tr key={row.id}>
                                     {row.getVisibleCells().map(cell => (
-                                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                                        <td key={cell.id}>
+                                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                        </td>
                                     ))}
                                 </tr>
                             ))
@@ -228,42 +248,36 @@ const PredefinedReplyPage = () => {
                 </table>
             </div>
 
+            {/* Pagination */}
             <TablePagination
                 component={() => <TablePaginationComponent table={table} />}
                 count={table.getFilteredRowModel().rows.length}
                 rowsPerPage={table.getState().pagination.pageSize}
                 page={table.getState().pagination.pageIndex}
-                onPageChange={(_, page) => {
-                    table.setPageIndex(page)
-                }}
+                onPageChange={(_, page) => table.setPageIndex(page)}
             />
 
-            {/* modal */}
+            {/* Edit Modal */}
             <Dialog
                 open={openPreDefine}
-                maxWidth='sm'
+                maxWidth='lg'
+                fullWidth
                 scroll='body'
                 sx={{
                     '& .MuiDialog-paper': {
-                        overflow: 'visible',
-                        boxShadow: 'none' // <-- removes box shadow
+                        overflow: 'visible'
                     }
                 }}
             >
-                <DialogCloseButton onClick={() => setOpenPreDefine(false)} disableRipple>
-                    <i className='tabler-x' />
-                </DialogCloseButton>
-
-                <DialogTitle variant='h4' sx={{ paddingBottom: 0 }} className='ml-2'>
-                    Edit Predefined Reply
-                </DialogTitle>
-
-                <DialogContent>
-                    <EditPreDefine
-                        data={data}
-                        setOpenPreDefine={setOpenPreDefine}
-                        fetchReplies={fetchReplies}
-                    />
+                {/* ... your header and close button ... */}
+                <DialogContent sx={{ px: 4 }}>
+                    {selectedReply && (
+                        <EditPreDefine
+                            data={selectedReply}
+                            setOpenPreDefine={setOpenPreDefine}
+                            fetchReplies={fetchReplies}
+                        />
+                    )}
                 </DialogContent>
             </Dialog>
 

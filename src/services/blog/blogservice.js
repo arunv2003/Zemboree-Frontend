@@ -18,20 +18,48 @@ const blogService = {
     }
   },
 
-  getBlog: async requestBody => {
-    const token = sessionStorage.getItem('user_token')
 
+  getBlog: async () => {
     try {
-      const headers = {
-        Authorization: `Bearer ${token}`
+      // Get token from sessionStorage
+      const token = sessionStorage.getItem('user_token');
+      
+      if (!token) {
+        throw new Error('No authentication token found');
       }
 
-      const response = await axios.get(`${BASE_URL}/blog`, { headers })
-      return response.data
+      const headers = {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      };
+
+      const response = await axios.get(`${BASE_URL}/blog`, { headers });
+      
+      // Check if response has the expected structure
+      if (response.data && response.data.data) {
+        return response.data; // Return the full response with success status
+      } else {
+        throw new Error('Invalid response structure');
+      }
     } catch (error) {
-      throw error
+      console.error('Error fetching blogs:', error);
+      
+      // Handle different types of errors
+      if (error.response) {
+        // Server responded with error status
+        const errorMessage = error.response.data?.message || 'Server error occurred';
+        throw new Error(errorMessage);
+      } else if (error.request) {
+        // Network error
+        throw new Error('Network error - please check your connection');
+      } else {
+        // Other errors
+        throw new Error(error.message || 'An unexpected error occurred');
+      }
     }
   },
+
+
 
   getSingleBlog: async id => {
     const token = sessionStorage.getItem('user_token')
