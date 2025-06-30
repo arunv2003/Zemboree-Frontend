@@ -22,7 +22,7 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
         roleList,
         isEditMode,
         resetForm,
-        tabManagement,
+        reportingToList,
         setTabManagement
     } = useEmployeeFormContext();
 
@@ -414,6 +414,35 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
                         >
                             {Array.isArray(roleList) &&
                                 roleList.map((item) => (
+                                    <MenuItem key={item._id} value={String(item._id)}>{item.name}</MenuItem>
+                                ))}
+                        </CustomTextField>
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                        <CustomTextField
+                            select
+                            required
+                            fullWidth
+                            label="Reporting To"
+                            value={formData.reportingto}
+                            onChange={e => { handleChange('reportingto')(e) }}
+                            error={!!errors.reportingto}
+                            helperText={errors.reportingto}
+                            slotProps={{
+                                select: {
+                                    displayEmpty: true,
+                                    renderValue: selected => {
+                                        if (selected === '') {
+                                            return <p>Select Reporting To</p>
+                                        }
+                                        const selectedItem = reportingToList.find(item => item._id === selected)
+                                        return selectedItem ? selectedItem.name : ''
+                                    }
+                                }
+                            }}
+                        >
+                            {Array.isArray(reportingToList) &&
+                                reportingToList.map((item) => (
                                     <MenuItem key={item._id} value={String(item._id)}>{item.name}</MenuItem>
                                 ))}
                         </CustomTextField>
