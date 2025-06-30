@@ -177,7 +177,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
          
 
           <MenuItem href={`/${locale}/apps/utsav-package/discount-code `}>Discount List</MenuItem>
-          <MenuItem href={`/${locale}/apps/utsav-package/create-order`}>Create Order</MenuItem>
+    
           <MenuItem href={`/${locale}/apps/utsav-package/all-order`}>All Orders</MenuItem>
           <MenuItem href={`/${locale}/apps/utsav-package/members-list`}>Members List</MenuItem>
           

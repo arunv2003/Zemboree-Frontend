@@ -104,7 +104,7 @@ const AllOrders = () => {
     }
 
     const handleAdd = () => {
-        router.push('/en/apps/utsav-package/add-new')
+        router.push('/en/apps/utsav-package/create-order')
     }
 
     const columns = useMemo(() => [
