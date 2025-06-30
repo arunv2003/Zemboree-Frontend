@@ -216,5 +216,12 @@ export const MODULES = [
 
     ]
   },
+  // follow up module
+  {
+    name: 'follow_up', submodules: [
+      { name: 'team', permissions: ['view','global_view'] },
+
+    ]
+  },
 
 ]
