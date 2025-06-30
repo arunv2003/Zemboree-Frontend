@@ -123,7 +123,7 @@ const BannerListingTable = () => {
     const filteredData = useMemo(() => {
         if (statusFilter === 'ALL') return data
         if (statusFilter === 'PENDING') return data.filter(item => item.status === 'PENDING')
-        if (statusFilter === 'ACTIVE') return data.filter(item => item.status === 'ACTIVE')
+        if (statusFilter === 'ACTIVE') return data.filter(item => item.status === 'APPROVED')
         if (statusFilter === 'EXPIRE') return data.filter(item => item.status === 'EXPIRE')
         return data
     }, [data, statusFilter])

@@ -116,7 +116,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           <SubMenu label={'Manage Approval'} icon={<i className='tabler-box' />}>
             {(hasPermission("approval_listing_approval:view")) && <MenuItem href={`/${locale}/apps/approval/listing-approval`}>Business Listing Approval</MenuItem>}
             {(hasPermission("approval_image_approval:view")) && <MenuItem href={`/${locale}/apps/approval/image-approval`}>Business Image Approval</MenuItem>}
-            {(hasPermission("approval_review_approval:view")) && <MenuItem href={`/${locale}/apps/approval/review-approval`}>Business Review Approval</MenuItem>}
+            {(hasPermission("approval_review_approval:view")) && <MenuItem href="#">Business Review Approval</MenuItem>}
             {(hasPermission("approval_product_approval:view")) && <MenuItem href={`/${locale}/apps/approval/product-approval`}>Business Product Approval</MenuItem>}
           </SubMenu >
         }
@@ -547,10 +547,11 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           </SubMenu>
 
           <SubMenu label="Fixed Listing">
-            <SubMenu label={'Master'}></SubMenu>
-            <MenuItem>All Fixed Listings</MenuItem>
+            <SubMenu label={'Master'}>
+               <MenuItem href={`/${locale}/apps/premium-listing/fixed-listing/add-package`}>Fixed Package</MenuItem>
+            </SubMenu>
+            <MenuItem href={`/${locale}/apps/premium-listing/fixed-listing/add-fixed-listing`}>All Fixed Listings</MenuItem>
           </SubMenu>
-
           <SubMenu label="Banner Listing">
             <SubMenu label={'Master'}>
               <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/add-package`}>Banner Package</MenuItem>

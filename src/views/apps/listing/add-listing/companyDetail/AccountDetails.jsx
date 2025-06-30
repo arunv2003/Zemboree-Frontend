@@ -37,7 +37,6 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
     category,
     setContactVerified
   } = useAddListingFormContext()
-  console.log(companyFormData, contactFormData, "dsdsdsdsdsds");
 
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -230,7 +229,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 rows={4}
                 multiline
                 label='About Us'
-                placeholder='Tell, Something About Yourself'
+                placeholder='Write Something about Business and Services'
                 value={companyFormData.aboutUs}
                 onChange={handleCompanyChange('aboutUs')}
                 error={!!companyErrors.aboutUs}
@@ -340,11 +339,11 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
           </Grid>
         </CardContent>
         <Divider />
-        <CardActions>
+        {/* <CardActions>
           <Button type='submit' variant='contained' className='mie-2'>
             Next
           </Button>
-        </CardActions>
+        </CardActions> */}
       </form>
     </Card>
   )

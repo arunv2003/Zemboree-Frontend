@@ -14,7 +14,6 @@ const BannerListingDetail = ({ paidListingId }) => {
     const getSingleBanner = async (paidListingId) => {
         console.log(paidListingId, 'paidListingId')
         const result = await PaidListing.getSinglePaidListing(paidListingId)
-        console.log(result, 'resultddddddddddddddddddddddddddddddddddddddddddddd')
         setBannerData(result.data || [])
     }
     useEffect(() => {
