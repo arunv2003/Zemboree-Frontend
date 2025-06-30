@@ -78,7 +78,7 @@ const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
 
     const getGroupList = async (businessId) => {
         try {
-            const res = await productGroupService.getGroupByVendorId(businessId)
+            const res = await productService.getActiveGroupByVendorId(businessId)
 
             setGroupList(res?.data)
         } catch (error) {

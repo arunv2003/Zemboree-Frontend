@@ -21,6 +21,7 @@ const CityService = {
     }
   },
 
+  // Function to get all cities with active status
   getCities: async () => {
     const token = sessionStorage.getItem('user_token')
 
@@ -31,6 +32,24 @@ const CityService = {
       }
 
       const response = await axios.get(`${BASE_URL}/location/city`, { headers })
+      return response.data
+    } catch (error) {
+      console.error('Error getting city:', error)
+      throw error
+    }
+  },
+
+  // Function to get all cities with active and inactive status
+  getAllCities: async () => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+
+      const response = await axios.get(`${BASE_URL}/location/all-city`, { headers })
       return response.data
     } catch (error) {
       console.error('Error getting city:', error)

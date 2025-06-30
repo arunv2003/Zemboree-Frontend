@@ -20,6 +20,7 @@ const countryService = {
     }
   },
 
+  // Function to get all countries with active status
   getCountries: async () => {
     const token = sessionStorage.getItem('user_token')
 
@@ -30,6 +31,24 @@ const countryService = {
       }
 
       const response = await axios.get(`${BASE_URL}/location/country`, { headers })
+      return response.data
+    } catch (error) {
+      console.error('Error getting country:', error)
+      throw error
+    }
+  },
+
+  // Function to get  countries with both status
+  getAllCountries: async () => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+
+      const response = await axios.get(`${BASE_URL}/location/all-country/`, { headers })
       return response.data
     } catch (error) {
       console.error('Error getting country:', error)
