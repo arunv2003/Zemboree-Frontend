@@ -1,0 +1,66 @@
+import axios from "axios"
+import { toast } from "react-toastify"
+
+const BASE_URL = process.env.NEXT_PUBLIC_URL
+const token = sessionStorage.getItem('user_token');
+const headers = {
+    Authorization: `Bearer ${token}`,
+};
+
+const fixedListing = {
+    addFixedListing: async (data) => {
+        try {
+            const response = await axios.post(`${BASE_URL}/admin/fixed-listing/create`, data, { headers })
+            return response.data
+        } catch (error) {
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
+    getFixedListing: async () => {
+        try {
+            const response = await axios.get(`${BASE_URL}/admin/fixed-listing/get`, { headers })
+            return response.data
+        } catch (error) {
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
+    getSingleFixedListing: async (id) => {
+        try {
+            const response = await axios.get(`${BASE_URL}/admin/fixed-listing/single/${id}`, { headers })
+            return response.data
+        } catch (error) {
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
+    deleteFixedListing: async (id) => {
+        try {
+            const response = await axios.delete(`${BASE_URL}/admin/fixed-listing/delete/${id}`, { headers })
+            return response.data
+        } catch (error) {
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
+    updateFixedListing: async (id, data) => {
+        try {
+            const response = await axios.put(`${BASE_URL}/admin/fixed-listing/update/${id}`, data, { headers })
+            return response.data
+        } catch (error) {
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
+    approvelFixed:async(id,data)=>{
+       try {
+            const response = await axios.put(`${BASE_URL}/admin/fixed-listing//approve-fixed/${id}`, data, { headers })
+            return response.data
+        } catch (error) {
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }  
+    }
+}
+export default fixedListing

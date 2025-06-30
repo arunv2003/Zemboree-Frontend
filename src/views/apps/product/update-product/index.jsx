@@ -302,7 +302,7 @@ const UpdateProductTable = ({ reviewsData }) => {
                 cell: ({ row }) => (
                     <div className='flex items-center gap-4'>
                         <div className='flex flex-col items-start'>
-                            <Typography variant='body2'>{row.original.locationInfo?.city?.name}</Typography>
+                            <Typography variant='body2'>{row.original.locationInfo?.city}</Typography>
                         </div>
                     </div>
                 )
@@ -312,7 +312,7 @@ const UpdateProductTable = ({ reviewsData }) => {
                 cell: ({ row }) => (
                     <div className='flex items-center gap-4'>
                         <div className='flex flex-col items-start'>
-                            <Typography variant='body2'>{row.original.locationInfo?.area?.name} </Typography>
+                            <Typography variant='body2'>{row.original.locationInfo?.area} </Typography>
                         </div>
                     </div>
                 )
@@ -455,7 +455,7 @@ const UpdateProductTable = ({ reviewsData }) => {
                             >
                                 <MenuItem value=''>Select Area</MenuItem>
                                 {areaList.map(area => (
-                                    <MenuItem key={area._id} value={area._id}>
+                                    <MenuItem key={area.name} value={area.name}>
                                         {area.name}
                                     </MenuItem>
                                 ))}
