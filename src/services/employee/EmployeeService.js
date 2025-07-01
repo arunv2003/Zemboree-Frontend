@@ -24,7 +24,6 @@ const EmployeeService = {
   getAll: async () => {
     try {
       const response = await axios.get(`${BASE_URL}/employees`)
-      // toast.success(response.data.message)
       return response.data
     } catch (error) {
       console.error('Error fetching data:', error)
@@ -35,7 +34,6 @@ const EmployeeService = {
   getList: async () => {
     try {
       const response = await axios.get(`${BASE_URL}/all`)
-      // toast.success(response.data.message)
       return response.data
     } catch (error) {
       console.error('Error fetching data:', error)
