@@ -112,7 +112,7 @@ const CitiesListTable = () => {
   }
 
   const handleGet = async () => {
-    const res = await CityService.getCities()
+    const res = await CityService.getAllCities()
     setData(res.data)
     setFilteredData(res.data)
   }

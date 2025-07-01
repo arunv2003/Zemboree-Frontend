@@ -44,7 +44,6 @@ import gstTurnoverService from '@/services/business/gstTurnover.service'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
-import OpenDialogOnElementClick from '@components/dialogs/OpenDialogOnElementClick'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -104,8 +103,7 @@ const GstTurnoverTable = () => {
   }
 
   const handleGetGst = async () => {
-    const res = await gstTurnoverService.getGstTurnovers()
-    console.log(res.data, 'res res')
+    const res = await gstTurnoverService.getAllGstTurnovers()
     setData(res.data)
   }
 

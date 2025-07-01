@@ -96,9 +96,6 @@ const StateListTable = ({ productData }) => {
   const [globalFilter, setGlobalFilter] = useState('')
   const { hasPermission } = useAuth()
 
-  // Hooks
-  const { lang: locale } = useParams()
-
   const handleDelete = async id => {
     const res = await stateService.deleteState(id)
     toast.success('State Deleted Successfully')
@@ -106,7 +103,7 @@ const StateListTable = ({ productData }) => {
   }
 
   const handleGet = async () => {
-    const res = await stateService.getStates()
+    const res = await stateService.allStateGet()
     setData(res.data)
     setFilteredData(res.data)
   }
@@ -116,6 +113,10 @@ const StateListTable = ({ productData }) => {
     setEditData(stateData.data)
     setOpen(true)
   }
+
+  useEffect(() => {
+    handleGet()
+  }, [])
 
   const columns = useMemo(
     () => [

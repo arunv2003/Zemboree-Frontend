@@ -37,6 +37,23 @@ const businessStatusService = {
     }
   },
 
+  getAllBusinessStatuss: async () => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+
+      const response = await axios.get(`${BASE_URL}/business-status/all-status`, { headers })
+      return response.data
+    } catch (error) {
+      console.error('Error getting business status:', error)
+      throw error
+    }
+  },
+
   // getBusinessStatusById: async id => {
   //   const token = sessionStorage.getItem('user_token')
 

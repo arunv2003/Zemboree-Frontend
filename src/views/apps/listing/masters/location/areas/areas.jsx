@@ -96,7 +96,7 @@ const AreasListTable = () => {
   }, [])
 
   const handleGet = async () => {
-    const res = await areaService.getAreas()
+    const res = await areaService.getAllAreas()
     setData(res.data)
     setFilteredData(res.data)
   }

@@ -98,7 +98,7 @@ const NumerOfEmployeeTable = () => {
   }
 
   const handleGetEmployee = async () => {
-    const res = await employeeNoService.getEmpoyeeNos()
+    const res = await employeeNoService.getAllEmpoyeeNos()
     console.log(res.data, 'res res')
     setData(res.data)
   }

@@ -224,11 +224,11 @@ const UpdateProductTable = ({ reviewsData }) => {
             } else {
                 setAllData([])
                 setData([])
-                toast.info("No business found with this phone number")
+                toast.info(res?.data?.errors || "Something went wrong")
             }
         } catch (error) {
             const errorMessage = error.response?.data?.message || error.message || "Something went wrong"
-            toast.error(errorMessage)
+            // toast.error(errorMessage)
         }
     }
 
@@ -253,7 +253,7 @@ const UpdateProductTable = ({ reviewsData }) => {
             } else {
                 setAllData([])
                 setData([])
-                toast.info("No businesses found in the selected location")
+                toast.info(res?.data?.errors || "Business Not Found ")
             }
         } catch (error) {
             const errorMessage = error.response?.data?.message || error.message || "Something went wrong"
@@ -262,7 +262,7 @@ const UpdateProductTable = ({ reviewsData }) => {
     }
 
     const handleEditListing = id => {
-        router.push(`/apps/product/add-product/${id}`)
+        router.push(`/en/apps/product/add-product/${id}`)
     }
 
     const columns = useMemo(

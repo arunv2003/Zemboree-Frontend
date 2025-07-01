@@ -100,7 +100,7 @@ const BusinessNatureTable = () => {
   const [globalFilter, setGlobalFilter] = useState('')
 
   const handleGetNature = async () => {
-    const res = await businessNatureService.getBusinessNatures()
+    const res = await businessNatureService.getAllBusinessNatures()
     setData(res.data)
   }
 
