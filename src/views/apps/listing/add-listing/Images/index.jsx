@@ -160,11 +160,11 @@ function BusinessImagesUpload({ nextHandle }) {
         </Grid>
       </Grid>
 
-      <Box mt={4}>
+      {/* <Box mt={4}>
         <Button variant="contained" color="primary" type="submit">
           Save
         </Button>
-      </Box>
+      </Box> */}
     </Box>
   )
 }

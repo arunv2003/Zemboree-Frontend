@@ -143,6 +143,25 @@ const productService = {
             throw error
         }
     },
+
+    // get active group of vendor
+    getActiveGroupByVendorId: async (businessId) => {
+        const token = sessionStorage.getItem('user_token')
+
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+
+            const response = await axios.get(`${BASE_URL}/admin/product/get-group/${businessId}`, { headers })
+            console.log(response.data, 'response service')
+            return response.data
+        } catch (error) {
+            console.error('Error adding bank:', error)
+            throw error
+        }
+    },
 }
 
 export default productService

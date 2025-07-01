@@ -224,11 +224,11 @@ const UpdateProductTable = ({ reviewsData }) => {
             } else {
                 setAllData([])
                 setData([])
-                toast.info("No business found with this phone number")
+                toast.info(res?.data?.errors || "Something went wrong")
             }
         } catch (error) {
             const errorMessage = error.response?.data?.message || error.message || "Something went wrong"
-            toast.error(errorMessage)
+            // toast.error(errorMessage)
         }
     }
 
@@ -253,7 +253,7 @@ const UpdateProductTable = ({ reviewsData }) => {
             } else {
                 setAllData([])
                 setData([])
-                toast.info("No businesses found in the selected location")
+                toast.info(res?.data?.errors || "Business Not Found ")
             }
         } catch (error) {
             const errorMessage = error.response?.data?.message || error.message || "Something went wrong"
@@ -262,7 +262,7 @@ const UpdateProductTable = ({ reviewsData }) => {
     }
 
     const handleEditListing = id => {
-        router.push(`/apps/product/add-product/${id}`)
+        router.push(`/en/apps/product/add-product/${id}`)
     }
 
     const columns = useMemo(
@@ -302,7 +302,7 @@ const UpdateProductTable = ({ reviewsData }) => {
                 cell: ({ row }) => (
                     <div className='flex items-center gap-4'>
                         <div className='flex flex-col items-start'>
-                            <Typography variant='body2'>{row.original.locationInfo?.city?.name}</Typography>
+                            <Typography variant='body2'>{row.original.locationInfo?.city}</Typography>
                         </div>
                     </div>
                 )
@@ -312,7 +312,7 @@ const UpdateProductTable = ({ reviewsData }) => {
                 cell: ({ row }) => (
                     <div className='flex items-center gap-4'>
                         <div className='flex flex-col items-start'>
-                            <Typography variant='body2'>{row.original.locationInfo?.area?.name} </Typography>
+                            <Typography variant='body2'>{row.original.locationInfo?.area} </Typography>
                         </div>
                     </div>
                 )
@@ -455,7 +455,7 @@ const UpdateProductTable = ({ reviewsData }) => {
                             >
                                 <MenuItem value=''>Select Area</MenuItem>
                                 {areaList.map(area => (
-                                    <MenuItem key={area._id} value={area._id}>
+                                    <MenuItem key={area.name} value={area.name}>
                                         {area.name}
                                     </MenuItem>
                                 ))}

@@ -87,9 +87,9 @@ const AddBlog = () => {
   }
 
   const handleBlogCategoryGet = async () => {
-    const res = await blogCategoryService.getBlogCategory();
-    setBlogCategoryTagList(res.data)
-  }
+  const res = await blogCategoryService.getActiveBlogCategory();
+  setBlogCategoryTagList(res.data);
+};
 
   const [productKeywords, setProductKeywords] = useState([])
   const [seoKeywords, setSeoKeywords] = useState([])

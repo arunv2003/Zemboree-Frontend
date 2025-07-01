@@ -121,10 +121,9 @@ export const MODULES = [
     submodules: [
       { name: "all_tickets", permissions: ['view', 'add', 'edit', 'delete', 'global_view'] },
       { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "new_tickets", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "predefined_reply", permissions: ['view', 'add', 'edit', 'delete'] },
     ]
   },
+
   {
     name: 'product',
     submodules: [
@@ -216,6 +215,13 @@ export const MODULES = [
       { name: "withdraw_requests", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "event_approval", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "event_report", permissions: ['view', 'add', 'edit', 'delete'] }
+
+    ]
+  },
+  // follow up module
+  {
+    name: 'follow_up', submodules: [
+      { name: 'team', permissions: ['view','global_view'] },
 
     ]
   },

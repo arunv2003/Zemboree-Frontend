@@ -31,6 +31,7 @@ const initialFormData = {
     joiningDate: '',
     role: '',
     branch: '',
+    reportingto: '',
 };
 
 const initSecurityFormData = {
@@ -98,19 +99,9 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
     const [designationList, setDesignationList] = useState([])
     const [departmentList, setDepartmentList] = useState([])
     const [branchList, setBranchList] = useState([])
+    const [reportingToList, setReportingToList] = useState([]) // Added reporting to list
 
-    const [roleList, setRoleList] = useState([{
-        _id: '1',
-        name: 'Admin'
-    },
-    {
-        _id: '2',
-        name: 'User'
-    }, {
-        _id: '3',
-        name: 'Employee'
-    }
-    ])
+    const [roleList, setRoleList] = useState([])
 
 
 
@@ -123,6 +114,7 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
         getDepartment()
         getBranch()
         getRoles()
+        getReportingTo()
     }, [])
 
     const getCountry = async () => {
@@ -136,12 +128,10 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
         setRoleList(result.data)
     }
 
-    // const getRoles = async () => {
-    //     const result = await roleService.getRoles()
-    //     console.log('Roles:', result.data);
-
-    //     setRoleList(result.data)
-    // }
+    const getReportingTo = async () => {
+        const result = await EmployeeService.getList()
+        setReportingToList(result.data)
+    }
 
     const getStatesbyId = async (CountryId) => {
         const result = await stateService.getStateById(CountryId)
@@ -265,7 +255,7 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
             valid = false
         }
 
-        const requiredFields = ['country', 'state', 'city', 'pincode', 'dob', 'designation', 'department', 'maritalStatus', 'joiningDate', 'role', 'branch']
+        const requiredFields = ['country', 'state', 'city', 'pincode', 'dob', 'designation', 'department', 'maritalStatus', 'joiningDate', 'role', 'branch', 'reportingto']
         requiredFields.forEach((field) => {
             if (!formData[field].trim()) {
                 newErrors[field] = `${field} is required`
@@ -439,6 +429,7 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
             maritalStatus: data.maritalStatus?._id || '',
             joiningDate: data.joiningDate.split('T')[0] || '',
             role: data.role || '',
+            reportingto: data.reportingto?._id || '', // Added reportingto field
             branch: data.branch?._id || '',
         })
         setSecurityFormData({
@@ -582,6 +573,7 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
         resetForm,
         tabManagement,
         setTabManagement,
+        reportingToList
     };
 
     return (

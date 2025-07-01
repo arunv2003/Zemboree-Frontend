@@ -20,6 +20,7 @@ const kycTypeService = {
     }
   },
 
+  // return only active status records
   getKycTypes: async () => {
     const token = sessionStorage.getItem('user_token')
 
@@ -37,22 +38,23 @@ const kycTypeService = {
     }
   },
 
-  //   getKycTypeById: async id => {
-  //     const token = sessionStorage.getItem('user_token')
+  // get all kyc types including inactive
+  getAllKycTypes: async () => {
+    const token = sessionStorage.getItem('user_token')
 
-  //     try {
-  //       const headers = {
-  //         Authorization: `Bearer ${token}`,
-  //         'Content-Type': 'application/json'
-  //       }
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
 
-  //       const response = await axios.get(`${BASE_URL}/business-nature/get-natureById/${id}`, { headers })
-  //       return response.data
-  //     } catch (error) {
-  //       console.error('Error getting business nature:', error)
-  //       throw error
-  //     }
-  //   },
+      const response = await axios.get(`${BASE_URL}/kyc-type/all-types`, { headers })
+      return response.data
+    } catch (error) {
+      console.error('Error getting kyc type:', error)
+      throw error
+    }
+  },
 
   updateKycType: async (kycId, requestBody) => {
     const token = sessionStorage.getItem('user_token')

@@ -101,7 +101,9 @@ const CountryListTable = () => {
   }, [])
 
   const handleGet = async () => {
-    const res = await countryService.getCountries()
+    const res = await countryService.getAllCountries()
+    console.log(res, "res eeee");
+
     setData(res.data)
     setFilteredData(res.data)
   }

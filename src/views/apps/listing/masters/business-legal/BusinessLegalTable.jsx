@@ -101,7 +101,7 @@ const BusinessLegalTable = () => {
   }
 
   const handleGetStatus = async () => {
-    const res = await businessStatusService.getBusinessStatuss()
+    const res = await businessStatusService.getAllBusinessStatuss()
     console.log(res.data, 'data data')
     setData(res.data)
   }

@@ -20,8 +20,7 @@ import {
   Stack,
   useTheme,
   useMediaQuery,
-  CircularProgress,
-  TableContainer
+  CircularProgress
 } from '@mui/material'
 import { useDropzone } from 'react-dropzone'
 import { useEditor } from '@tiptap/react'
@@ -38,6 +37,8 @@ import {
   flexRender,
   createColumnHelper
 } from '@tanstack/react-table'
+import { rankItem } from '@tanstack/match-sorter-utils'
+import classnames from 'classnames'
 import '@/libs/styles/tiptapEditor.css'
 import CustomTextField from '@/@core/components/mui/TextField'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
@@ -48,7 +49,7 @@ import { toast } from 'react-toastify'
 import { useAuth } from '@/contexts/AuthContext'
 import styles from '@core/styles/table.module.css'
 import ChevronRight from '@menu/svg/ChevronRight'
-import classnames from 'classnames'
+import TablePaginationComponent from '@components/TablePaginationComponent'
 
 const columnHelper = createColumnHelper()
 
@@ -58,20 +59,24 @@ const statusObj = {
 }
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
-  const itemRank = row.getValue(columnId).toString().toLowerCase().includes(value.toLowerCase())
+  const itemRank = rankItem(row.getValue(columnId), value)
   addMeta({ itemRank })
-  return itemRank
+  return itemRank.passed
 }
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
   const [value, setValue] = useState(initialValue)
 
-  useEffect(() => setValue(initialValue), [initialValue])
+  useEffect(() => {
+    setValue(initialValue)
+  }, [initialValue])
 
   useEffect(() => {
-    const timeout = setTimeout(() => onChange(value), debounce)
+    const timeout = setTimeout(() => {
+      onChange(value)
+    }, debounce)
     return () => clearTimeout(timeout)
-  }, [value])
+  }, [value, onChange, debounce])
 
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
@@ -99,6 +104,7 @@ export default function BlogCategoryPage() {
 
   // Loading states
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
 
   const editor = useEditor({
     extensions: [
@@ -132,6 +138,7 @@ export default function BlogCategoryPage() {
   // Fetch categories function
   const getCategories = async () => {
     try {
+      setIsLoading(true)
       const res = await blogCategoryService.getBlogCategory()
 
       // Handle different response structures
@@ -142,6 +149,8 @@ export default function BlogCategoryPage() {
       console.error('Failed to fetch categories:', error)
       toast.error('Failed to load categories')
       setData([])
+    } finally {
+      setIsLoading(false)
     }
   }
 
@@ -149,9 +158,6 @@ export default function BlogCategoryPage() {
   useEffect(() => {
     getCategories()
   }, [])
-
-  // Debug data changes
-  useEffect(() => { }, [data])
 
   // Reset form function
   const resetForm = () => {
@@ -176,13 +182,13 @@ export default function BlogCategoryPage() {
 
     if (Object.values(newErrors).some(error => error)) {
       setErrors(newErrors)
-
       return
     }
 
     // Check for duplicates
     const duplicate = data.find(d => d.name?.toLowerCase() === categoryName.toLowerCase() || d.sortingNo == sortingNo)
     if (duplicate) {
+      toast.error('Category name or sorting number already exists')
       return
     }
 
@@ -197,12 +203,9 @@ export default function BlogCategoryPage() {
     setIsSubmitting(true)
     try {
       const res = await blogCategoryService.addBlogCategory(payload)
-
       await getCategories()
-
       resetForm()
       setOpenAddCategory(false)
-
       toast.success('Category added successfully')
     } catch (error) {
       console.error('API Error:', error)
@@ -216,9 +219,7 @@ export default function BlogCategoryPage() {
   const handleDelete = async id => {
     try {
       await blogCategoryService.deleteBlogCategory(id)
-
       await getCategories()
-
       toast.success('Category deleted successfully')
     } catch (error) {
       console.error('Delete failed:', error)
@@ -250,7 +251,11 @@ export default function BlogCategoryPage() {
     () => [
       columnHelper.accessor('sortingNo', {
         header: 'Sorting No',
-        cell: info => <Typography>{info.getValue()}</Typography>
+        cell: info => (
+          <Typography className='font-medium' color='text.primary'>
+            {info.getValue()}
+          </Typography>
+        )
       }),
       columnHelper.accessor('image', {
         header: 'Image',
@@ -258,39 +263,50 @@ export default function BlogCategoryPage() {
           <img
             src={info.getValue()}
             alt='Category'
-            style={{ width: 38, height: 38, borderRadius: '10%' }}
+            style={{ width: 40, height: 40, borderRadius: '8px', objectFit: 'cover' }}
             onError={e => {
               e.target.style.display = 'none'
             }}
           />
-        )
+        ),
+        enableSorting: false
       }),
       columnHelper.accessor('name', {
         header: 'Blog Category Name',
-        cell: info => <Typography>{info.getValue()}</Typography>
+        cell: info => (
+          <Typography className='font-medium' color='text.primary'>
+            {info.getValue()}
+          </Typography>
+        )
       }),
       columnHelper.accessor('status', {
         header: 'Status',
         cell: info => {
-          const s = statusObj[info.getValue()]
-          return <Chip label={s.title} color={s.color} variant='tonal' size='small' />
+          const statusData = statusObj[info.getValue()]
+          return statusData ? (
+            <Chip label={statusData.title} variant='tonal' color={statusData.color} size='small' />
+          ) : (
+            <Chip label={info.getValue() || 'Unknown'} variant='outlined' color='default' size='small' />
+          )
         }
       }),
-      columnHelper.display({
-        id: 'actions',
+      columnHelper.accessor('actions', {
         header: 'Actions',
         cell: ({ row }) => (
-          <Box display='flex' gap={1}>
+          <div className='flex items-center'>
             {hasPermission('blog_master:edit') && (
-              <Button onClick={() => handleEdit(row.original)} size='small'>
+              <Button size='small' onClick={() => handleEdit(row.original)}>
                 <i className='tabler-edit' />
               </Button>
             )}
-            <Button onClick={() => handleDelete(row.original._id)} color='error' size='small'>
-              <i className='tabler-trash' />
-            </Button>
-          </Box>
-        )
+            {hasPermission('blog_master:delete') && (
+              <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
+                <i className='tabler-trash' />
+              </Button>
+            )}
+          </div>
+        ),
+        enableSorting: false
       })
     ],
     [hasPermission]
@@ -300,6 +316,7 @@ export default function BlogCategoryPage() {
   const table = useReactTable({
     data,
     columns,
+    filterFns: { fuzzy: fuzzyFilter },
     state: { globalFilter },
     onGlobalFilterChange: setGlobalFilter,
     globalFilterFn: fuzzyFilter,
@@ -307,109 +324,118 @@ export default function BlogCategoryPage() {
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
-    enableRowSelection: false,
-    manualPagination: false
+    initialState: {
+      sorting: [{ id: 'sortingNo', desc: false }]
+    }
   })
 
-  const theme = useTheme()
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
-
   return (
-    <Card sx={{ p: { xs: 2, sm: 4 }, boxShadow: 'none' }} >
-      <CardHeader
-        title='Blog Category'
-        sx={{
-          paddingBottom: 4,
-          flexDirection: { xs: 'column', sm: 'row' },
-          alignItems: { xs: 'flex-start', sm: 'center' },
-          gap: 2,
+    <>
+      <Card>
+        <CardHeader
+          title={
+            <Box
+              display="flex"
+              flexDirection={{ xs: 'column', sm: 'row' }}
+              alignItems={{ xs: 'flex-start', sm: 'center' }}
+              justifyContent="space-between"
+              flexWrap="wrap"
+              gap={2}
+              width="100%"
+            >
+              <Box sx={{ fontWeight: 600, fontSize: '1.25rem' }}>Blog Categories</Box>
 
-        }}
-        action={
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ width: { xs: '100%', sm: 'auto' } }}>
-            <DebouncedInput
-              value={globalFilter ?? ''}
-              onChange={(value) => setGlobalFilter(String(value))}
-              placeholder='Search category...'
-              size='small'
-              fullWidth={{ xs: true, sm: false }}
-            />
-            {hasPermission('blog_master:add') && (
-              <Button
-                variant='contained'
-                onClick={() => setOpenAddCategory(true)}
-                sx={{ color: 'white', whiteSpace: 'nowrap', width: { xs: '100%', sm: 'auto' } }}
-              >
-                Add Category
-              </Button>
-            )}
+              <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 2, width: { xs: '100%', sm: 'auto' } }}>
+                <DebouncedInput
+                  value={globalFilter ?? ''}
+                  onChange={value => setGlobalFilter(String(value))}
+                  placeholder="Search categories..."
+                  sx={{ width: { xs: '100%', sm: '300px' } }}
+                />
 
-          </Stack>
-        }
-      />
+                {hasPermission('blog_master:add') && (
+                  <Button
+                    type="button"
+                    variant="contained"
+                    sx={{ color: 'white', width: { xs: '100%', sm: 'auto' } }}
+                    size="medium"
+                    onClick={() => setOpenAddCategory(true)}
+                  >
+                    ADD CATEGORY
+                  </Button>
+                )}
+              </Box>
+            </Box>
+          }
+        />
 
-      <TableContainer sx={{ overflowX: 'auto', mb: 4 }}>
-        <table className={styles.table}>
-          <thead>
-            {table.getHeaderGroups().map(headerGroup => (
-              <tr key={headerGroup.id}>
-                {headerGroup.headers.map(header => (
-                  <th key={header.id} onClick={header.column.getToggleSortingHandler()}>
-                    <div
-                      className={classnames({
-                        'flex items-center': header.column.getIsSorted(),
-                        'cursor-pointer': header.column.getCanSort()
-                      })}
-                    >
-                      {flexRender(header.column.columnDef.header, header.getContext())}
-                      {header.column.getIsSorted() === 'asc' && <ChevronRight className='-rotate-90' />}
-                      {header.column.getIsSorted() === 'desc' && <ChevronRight className='rotate-90' />}
-                    </div>
-                  </th>
-                ))}
-              </tr>
-            ))}
-          </thead>
-          <tbody>
-            {table.getRowModel().rows.length ? (
-              table.getRowModel().rows.map(row => (
-                <tr key={row.id}>
-                  {row.getVisibleCells().map(cell => (
-                    <td key={cell.id}>
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </td>
+        <div className='overflow-x-auto'>
+          <table className={styles.table}>
+            <thead>
+              {table.getHeaderGroups().map(headerGroup => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map(header => (
+                    <th key={header.id}>
+                      {header.isPlaceholder ? null : (
+                        <div
+                          className={classnames({
+                            'flex items-center': header.column.getIsSorted(),
+                            'cursor-pointer select-none': header.column.getCanSort()
+                          })}
+                          onClick={header.column.getToggleSortingHandler()}
+                        >
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                          {{
+                            asc: <ChevronRight fontSize='1.25rem' className='-rotate-90' />,
+                            desc: <ChevronRight fontSize='1.25rem' className='rotate-90' />
+                          }[header.column.getIsSorted()] ?? null}
+                        </div>
+                      )}
+                    </th>
                   ))}
                 </tr>
-              ))
+              ))}
+            </thead>
+            {table.getFilteredRowModel().rows.length === 0 ? (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                    {isLoading ? 'Loading...' : 'No categories available'}
+                  </td>
+                </tr>
+              </tbody>
             ) : (
-              <tr>
-                <td colSpan={columns.length} className='text-center'>
-                  No data available
-                </td>
-              </tr>
+              <tbody>
+                {table.getRowModel().rows.map(row => (
+                  <tr key={row.id}>
+                    {row.getVisibleCells().map(cell => (
+                      <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
             )}
+          </table>
+        </div>
 
-          </tbody>
-        </table>
-      </TableContainer>
-
-      <TablePagination
-        component={() => null}
-        count={table.getFilteredRowModel().rows.length}
-        rowsPerPage={table.getState().pagination.pageSize}
-        page={table.getState().pagination.pageIndex}
-        onPageChange={(_, page) => table.setPageIndex(page)}
-        onRowsPerPageChange={(e) => table.setPageSize(Number(e.target.value))}
-        rowsPerPageOptions={[5, 10, 25, 50]}
-      />
+        <TablePagination
+          component={() => <TablePaginationComponent table={table} />}
+          count={table.getFilteredRowModel().rows.length}
+          rowsPerPage={table.getState().pagination.pageSize}
+          page={table.getState().pagination.pageIndex}
+          onPageChange={(_, page) => {
+            table.setPageIndex(page)
+          }}
+        />
+      </Card>
 
       {/* Update Category Dialog */}
       <Dialog
-        fullWidth
+      
         open={updateOpen}
-        maxWidth='sm'
+        maxWidth='lg'
         scroll='body'
-        sx={{ '& .MuiDialog-paper': { overflow: 'visible', boxShadow: 'none' } }}
+        sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
       >
         <DialogCloseButton onClick={() => setUpdateOpen(false)} disableRipple>
           <i className='tabler-x' />
@@ -424,124 +450,130 @@ export default function BlogCategoryPage() {
         </DialogTitle>
       </Dialog>
 
-      {/* Add Category Dialog */}
-      <Dialog
-        fullWidth
-        open={openAddCategory}
-        maxWidth='sm'
-        scroll='body'
-        sx={{ '& .MuiDialog-paper': { overflow: 'visible', boxShadow: 'none' } }}
-      >
-        <DialogCloseButton onClick={handleAddCategoryClose} disableRipple>
-          <i className='tabler-x' />
-        </DialogCloseButton>
-        <DialogTitle variant='h4'>
-          <DialogContent sx={{ overflow: 'hidden', p: 0 }}>
-            <Grid container spacing={4}>
-              <Grid item xs={12}>
-                <Card sx={{ boxShadow: 'none' }}>
-                  <CardContent>
-                    <Grid container spacing={4}>
-                      <Grid item xs={12}>
-                        <TextField
-                          fullWidth
-                          label='Sorting No *'
-                          value={sortingNo}
-                          onChange={(e) => /^\d*$/.test(e.target.value) && setSortingNo(e.target.value)}
-                          error={!!errors.sortingNo}
-                          helperText={errors.sortingNo}
-                          disabled={isSubmitting}
-                        />
-                      </Grid>
-                      <Grid item xs={12}>
-                        <TextField
-                          fullWidth
-                          label='Name *'
-                          value={categoryName}
-                          onChange={(e) => setCategoryName(e.target.value)}
-                          error={!!errors.categoryName}
-                          helperText={errors.categoryName}
-                          disabled={isSubmitting}
-                        />
-                      </Grid>
-                      <Grid item xs={12}>
-                        <CustomTextField
-                          select
-                          fullWidth
-                          label='Status *'
-                          value={status}
-                          onChange={(e) => setStatus(e.target.value)}
-                          error={!!errors.status}
-                          helperText={errors.status}
-                          disabled={isSubmitting}
-                        >
-                          <MenuItem value='INACTIVE'>Inactive</MenuItem>
-                          <MenuItem value='ACTIVE'>Active</MenuItem>
-                        </CustomTextField>
-                      </Grid>
-                      <Grid item xs={12}>
-                        <Box display='flex' flexDirection={{ xs: 'column', sm: 'row' }} gap={2}>
-                          <Button
-                            fullWidth
-                            variant='contained'
-                            onClick={handleSubmit}
-                            sx={{ color: 'white' }}
-                            disabled={isSubmitting}
-                          >
-                            {isSubmitting ? <CircularProgress size={24} color='inherit' /> : 'Save'}
-                          </Button>
-                          <Button fullWidth variant='outlined' onClick={handleAddCategoryClose} disabled={isSubmitting}>
-                            Cancel
-                          </Button>
-                        </Box>
-                      </Grid>
-                    </Grid>
-                  </CardContent>
-                </Card>
-              </Grid>
 
-              <Grid item xs={12}>
-                <Card sx={{ boxShadow: 'none' }}>
-                  <CardHeader title='Upload Image' />
-                  <CardContent>
-                    <div
-                      {...getRootProps()}
-                      style={{
-                        border: '2px dashed #ccc',
-                        padding: '32px',
-                        textAlign: 'center',
-                        borderRadius: '8px',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      <input {...getInputProps()} />
-                      <Avatar sx={{ width: 28, height: 28, mx: 'auto', mb: 2, bgcolor: 'grey.100' }} variant='rounded'>
-                        <i className='tabler tabler-upload' />
-                      </Avatar>
-                      <Typography variant='h6'>Drag and drop your image</Typography>
-                      <Typography variant='body2'>or</Typography>
-                      <Button variant='outlined' size='small' sx={{ mt: 2 }}>
-                        Browse File
-                      </Button>
-                    </div>
+{/* Add Category Dialog */}
+  <Dialog
+  fullWidth
+  open={openAddCategory}
+  maxWidth='sm'
+  scroll='body'
+  sx={{ '& .MuiDialog-paper': { overflow: 'visible', borderRadius: 3, p: 3 } }}
+>
+  <DialogCloseButton onClick={handleAddCategoryClose} disableRipple>
+    <i className='tabler-x' />
+  </DialogCloseButton>
 
-                    {uploadedImageUrl && (
-                      <Box sx={{ mt: 4, textAlign: 'center' }}>
-                        <img src={uploadedImageUrl} alt='Uploaded' style={{ maxWidth: '100%', height: 'auto', borderRadius: '8px' }} />
-                        <Typography variant='body2' mt={1}>
-                          Uploaded Image Preview
-                        </Typography>
-                      </Box>
-                    )}
+  <DialogTitle variant='h5' sx={{ px: 0 }}>
+    Add Blog Category
+  </DialogTitle>
 
-                  </CardContent>
-                </Card>
-              </Grid>
-            </Grid>
-          </DialogContent>
-        </DialogTitle>
-      </Dialog>
-    </Card>
+  <DialogContent sx={{ p: 0, pt: 2 }}>
+    <Grid container spacing={3}>
+      <Grid item xs={12}>
+        <TextField
+          fullWidth
+          label='Sorting No *'
+          value={sortingNo}
+          onChange={(e) => /^\d*$/.test(e.target.value) && setSortingNo(e.target.value)}
+          error={!!errors.sortingNo}
+          helperText={errors.sortingNo}
+          disabled={isSubmitting}
+        />
+      </Grid>
 
+      <Grid item xs={12}>
+        <TextField
+          fullWidth
+          label='Name *'
+          value={categoryName}
+          onChange={(e) => setCategoryName(e.target.value)}
+          error={!!errors.categoryName}
+          helperText={errors.categoryName}
+          disabled={isSubmitting}
+        />
+      </Grid>
+
+      <Grid item xs={12}>
+        <CustomTextField
+          select
+          fullWidth
+          label='Status *'
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+          error={!!errors.status}
+          helperText={errors.status}
+          disabled={isSubmitting}
+        >
+          <MenuItem value='INACTIVE'>Inactive</MenuItem>
+          <MenuItem value='ACTIVE'>Active</MenuItem>
+        </CustomTextField>
+      </Grid>
+
+      <Grid item xs={12}>
+        <Box
+          {...getRootProps()}
+          sx={{
+            border: '2px dashed #ccc',
+            borderRadius: 2,
+            p: 4,
+            textAlign: 'center',
+            cursor: 'pointer'
+          }}
+        >
+          <input {...getInputProps()} />
+          <Avatar sx={{ bgcolor: 'grey.100', width: 28, height: 28, mx: 'auto', mb: 1 }} variant='rounded'>
+            <i className='tabler-upload' />
+          </Avatar>
+          <Typography variant='body1'>Drag and drop your image</Typography>
+          <Typography variant='caption'>or</Typography>
+          <Button variant='outlined' size='small' sx={{ mt: 1 }}>
+            Browse File
+          </Button>
+        </Box>
+
+        {uploadedImageUrl && (
+          <Box sx={{ mt: 3, textAlign: 'center' }}>
+            <img
+              src={uploadedImageUrl}
+              alt='Uploaded'
+              style={{ maxWidth: '100%', height: 'auto', borderRadius: 8 }}
+            />
+            <Typography variant='caption' mt={1}>
+              Uploaded Image Preview
+            </Typography>
+          </Box>
+        )}
+      </Grid>
+
+      <Grid item xs={12}>
+        <Box display='flex' gap={2} flexDirection={{ xs: 'column', sm: 'row' }}>
+          <Button
+            fullWidth
+            variant='contained'
+            onClick={handleSubmit}
+            sx={{ color: 'white' }}
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? <CircularProgress size={24} color='inherit' /> : 'Save'}
+          </Button>
+          <Button
+            fullWidth
+            variant='outlined'
+            onClick={handleAddCategoryClose}
+            disabled={isSubmitting}
+          >
+            Cancel
+          </Button>
+        </Box>
+      </Grid>
+    </Grid>
+  </DialogContent>
+</Dialog>
+
+
+
+
+     
+    </>
   )
 }

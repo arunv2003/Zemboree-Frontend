@@ -20,6 +20,7 @@ const businessNatureService = {
     }
   },
 
+  // return only active status records
   getBusinessNatures: async () => {
     const token = sessionStorage.getItem('user_token')
 
@@ -30,6 +31,24 @@ const businessNatureService = {
       }
 
       const response = await axios.get(`${BASE_URL}/business-nature/`, { headers })
+      return response.data
+    } catch (error) {
+      console.error('Error getting business nature:', error)
+      throw error
+    }
+  },
+
+  // get all business natures including inactive
+  getAllBusinessNatures: async () => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+
+      const response = await axios.get(`${BASE_URL}/business-nature/all-nature`, { headers })
       return response.data
     } catch (error) {
       console.error('Error getting business nature:', error)

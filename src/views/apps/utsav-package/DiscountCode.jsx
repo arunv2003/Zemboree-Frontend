@@ -2,398 +2,363 @@
 
 import React, { useEffect, useMemo, useState } from 'react'
 import {
-    Box,
-    Button,
-    Card,
-    CardHeader,
-    CardContent,
-    Chip,
-    Typography,
-    TablePagination,
-    MenuItem,
-    useTheme
+  Box,
+  Button,
+  Card,
+  CardHeader,
+  Chip,
+  Typography,
+  TablePagination,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  MenuItem
 } from '@mui/material'
-import Grid from '@mui/material/Grid'
 import { ChevronRight } from 'lucide-react'
 import classnames from 'classnames'
-import { useForm, Controller } from 'react-hook-form'
-
+import { useRouter } from 'next/navigation'
+import { toast } from 'react-toastify'
 import {
-    useReactTable,
-    getCoreRowModel,
-    getFilteredRowModel,
-    getPaginationRowModel,
-    getSortedRowModel,
-    flexRender,
-    createColumnHelper
+  useReactTable,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  flexRender,
+  createColumnHelper
 } from '@tanstack/react-table'
-
 import { rankItem } from '@tanstack/match-sorter-utils'
+
 import TablePaginationComponent from '@/components/TablePaginationComponent'
 import CustomTextField from '@/@core/components/mui/TextField'
 import styles from '@core/styles/table.module.css'
-import { useRouter } from 'next/navigation'
+import discountCode from '@/services/utsav-packages/discountCode.service'
 
-// Dummy permissions and actions
 const hasPermission = () => true
 
-
 const productStatusObj = {
-    Publish: { title: 'Published', color: 'success' },
-    Draft: { title: 'Draft', color: 'warning' },
-    Inactive: { title: 'Inactive', color: 'default' }
+  publish: { title: 'Published', color: 'success' },
+  inactive: { title: 'Inactive', color: 'warning' },
+  active: { title: 'Active', color: 'info' }
+}
+
+const formatDateForDisplay = dateStr => {
+  if (!dateStr) return ''
+  const [year, month, day] = dateStr.split('-')
+  return `${day}-${month}-${year.slice(2)}`
 }
 
 const CouponDiscount = () => {
-    const router = useRouter()
+  const router = useRouter()
+  const [globalFilter, setGlobalFilter] = useState('')
+  const [data, setData] = useState([])
+  const [editData, setEditData] = useState(null)
+  const [openDialog, setOpenDialog] = useState(false)
 
-    const {
-        control,
-        handleSubmit,
-        setValue,
-        watch,
-        reset,
-        formState: { errors }
-    } = useForm({
-        defaultValues: {
-            couponCode: '',
-            discount: '',
-            couponType: 'Percentage',
-            expireDate: '',
-            status: 'Publish',
-            orderCreatedBy: ''
-        }
+  const fetchDiscountCodes = async () => {
+    try {
+      const res = await discountCode.getDiscount()
+      setData(Array.isArray(res.data) ? res.data : [])
+    } catch (error) {
+      toast.error('Failed to fetch discount codes')
+    }
+  }
+
+  const handleDelete = async id => {
+    try {
+      const res = await discountCode.deleteDiscount(id)
+      if (res?.status === 200 || res?.success) {
+        toast.success('Discount code deleted successfully')
+        await fetchDiscountCodes()
+      } else {
+        toast.error(res?.message || 'Failed to delete discount code')
+      }
+    } catch (error) {
+      toast.error(error?.response?.data?.message || 'Error deleting discount code')
+    }
+  }
+
+  const handleEditOpen = row => {
+    setEditData({
+      ...row,
+      date: row.date?.split('T')[0] || new Date().toISOString().split('T')[0] // yyyy-mm-dd
     })
+    setOpenDialog(true)
+  }
 
-    const [globalFilter, setGlobalFilter] = useState('')
-    const [data, setData] = useState([])
+  const handleDialogClose = () => {
+    setOpenDialog(false)
+    setEditData(null)
+  }
 
-    const onSubmit = data => {
-
-        router.push(`/en/apps/utsav-package/create-order`)
+  const handleEditSave = async () => {
+    try {
+      const payload = {
+        ...editData,
+        date: new Date(editData.date).toISOString()
+      }
+      const res = await discountCode.updateDiscount(editData._id, payload)
+      if (res?.status === 200 || res?.success) {
+        toast.success('Discount updated successfully')
+        fetchDiscountCodes()
+        handleDialogClose()
+      } else {
+        toast.error(res?.message || 'Failed to update')
+      }
+    } catch (error) {
+      toast.error(error?.response?.data?.message || 'Update error')
     }
+  }
 
-    const columnHelper = createColumnHelper()
+  useEffect(() => {
+    fetchDiscountCodes()
+  }, [])
 
-    const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
-        const [value, setValue] = useState(initialValue)
+  const columnHelper = createColumnHelper()
 
-        useEffect(() => {
-            setValue(initialValue)
-        }, [initialValue])
-
-        useEffect(() => {
-            const timeout = setTimeout(() => {
-                onChange(value)
-            }, debounce)
-
-            return () => clearTimeout(timeout)
-        }, [value, debounce, onChange])
-
-        return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
-    }
-
-    const columns = useMemo(
-        () => [
-            columnHelper.display({
-                id: 'ID',
-                header: 'ID',
-                cell: ({ table, row }) => {
-                    const pageIndex = table.getState().pagination.pageIndex
-                    const pageSize = table.getState().pagination.pageSize
-                    const rowsInPage = table.getRowModel().rows
-                    const currentRowIndex = rowsInPage.findIndex(r => r.id === row.id)
-                    const displayIndex = pageIndex * pageSize + currentRowIndex + 1
-                    return (
-                        <Typography className='font-medium' color='text.primary'>
-                            {displayIndex}
-                        </Typography>
-                    )
-                }
-            }),
-            columnHelper.accessor('CODE', {
-                cell: info => info.getValue(),
-                header: 'CODE'
-            }),
-            columnHelper.accessor('DISCOUNT', {
-                cell: info => info.getValue(),
-                header: 'DISCOUNT'
-            }),
-            columnHelper.accessor('EXPIRE DATE', {
-                header: 'EXPIRE DATE',
-                cell: info => info.getValue()
-            }),
-            columnHelper.accessor('status', {
-                header: 'Status',
-                cell: ({ row }) => {
-                    const status = row.original.status
-                    const statusData = productStatusObj[status]
-
-                    return statusData ? (
-                        <Chip label={statusData.title} variant='tonal' color={statusData.color} size='small' />
-                    ) : (
-                        <Chip label='Unknown' variant='outlined' color='default' size='small' />
-                    )
-                }
-            }),
-            columnHelper.accessor('actions', {
-                header: 'Actions',
-                cell: ({ row }) => (
-                    <Box display='flex' gap={1}>
-                        {hasPermission('edit') && (
-                            <Button
-                                size='small'
-                                onClick={row.original.status !== 'ACTIVE' ? () => handleEdit(row.original._id) : undefined}
-                                disabled={row.original.status === 'ACTIVE'}
-                            >
-                                <i className='tabler-edit' />
-                            </Button>
-                        )}
-                        {hasPermission('delete') && (
-                            <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
-                                <i className='tabler-trash' />
-                            </Button>
-                        )}
-                    </Box>
-                ),
-                enableSorting: false
-            })
-        ],
-        []
-    )
-
-    const fuzzyFilter = (row, columnId, value, addMeta) => {
-        const itemRank = rankItem(row.getValue(columnId), value)
-        addMeta({ itemRank })
-        return itemRank.passed
-    }
-
-    const table = useReactTable({
-        data,
-        columns,
-        filterFns: { fuzzy: fuzzyFilter },
-        state: { globalFilter },
-        onGlobalFilterChange: setGlobalFilter,
-        globalFilterFn: fuzzyFilter,
-        getCoreRowModel: getCoreRowModel(),
-        getFilteredRowModel: getFilteredRowModel(),
-        getSortedRowModel: getSortedRowModel(),
-        getPaginationRowModel: getPaginationRowModel(),
-        initialState: {
-            sorting: [{ id: 'createdAt', desc: true }]
-        }
+  const columns = useMemo(() => [
+    columnHelper.display({
+      id: 'ID',
+      header: 'ID',
+      cell: ({ table, row }) => {
+        const { pageIndex, pageSize } = table.getState().pagination
+        const rowsInPage = table.getRowModel().rows
+        const index = rowsInPage.findIndex(r => r.id === row.id)
+        return <Typography>{pageIndex * pageSize + index + 1}</Typography>
+      }
+    }),
+    columnHelper.accessor('couponCode', {
+      header: 'CODE',
+      cell: info => info.getValue()
+    }),
+    columnHelper.accessor('discount', {
+      header: 'DISCOUNT',
+      cell: info => info.getValue()
+    }),
+    columnHelper.accessor('voucherType', {
+      header: 'VOUCHER TYPE',
+      cell: info => info.getValue()
+    }),
+    columnHelper.accessor('date', {
+      header: 'EXPIRE DATE',
+      cell: info => formatDateForDisplay(info.getValue()?.split('T')[0])
+    }),
+    columnHelper.accessor('status', {
+      header: 'STATUS',
+      cell: ({ row }) => {
+        const status = row.original.status?.toLowerCase()
+        const statusData = productStatusObj[status]
+        return statusData ? (
+          <Chip label={statusData.title} color={statusData.color} variant='tonal' size='small' />
+        ) : (
+          <Chip label='Unknown' variant='outlined' size='small' />
+        )
+      }
+    }),
+    columnHelper.display({
+      id: 'actions',
+      header: 'ACTIONS',
+      cell: ({ row }) => (
+        <Box display='flex' gap={1}>
+          {hasPermission('edit') && (
+            <Button size='small' onClick={() => handleEditOpen(row.original)}>
+              <i className='tabler-edit' />
+            </Button>
+          )}
+          {hasPermission('delete') && (
+            <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
+              <i className='tabler-trash' />
+            </Button>
+          )}
+        </Box>
+      ),
+      enableSorting: false
     })
+  ], [])
 
-    return (
-        <div className='min-h-screen p-6 space-y-10'>
-            <form onSubmit={handleSubmit(onSubmit)}>
-                <Card sx={{ p: 4 }}>
-                    <CardHeader
-                        title={
-                            <Typography variant='h6' fontWeight={600}>
-                                Add Discount Code For Package
-                            </Typography>
-                        }
-                        action={
-                            <Button
-                                variant='contained'
-                                type='submit'
-                                marginBottom
-                            >
-                                Add Discount Code
-                            </Button>
-                        }
-                        sx={{
-                            pb: 0,
-                            '& .MuiCardHeader-action': {
-                                marginTop: { xs: 2, sm: 0 },
-                                marginBottom: { xs: 2, sm: 0 },
-                                marginLeft: { xs: 0, sm: 'auto' },
-                                alignSelf: { xs: 'flex-start', sm: 'center' }
-                            },
-                            // Stack title and button on mobile
-                            flexDirection: { xs: 'column', sm: 'row' },
-                            alignItems: { xs: 'flex-start', sm: 'center' },
-                            '& .MuiCardHeader-content': {
-                                width: { xs: '100%', sm: 'auto' }
-                            }
-                        }}
-                    />
-                    <CardContent>
-                        <Grid container spacing={4}>
-                            {/* Coupon Code */}
-                            <Grid item xs={12}>
-                                <Controller
-                                    name='couponCode'
-                                    control={control}
-                                    rules={{ required: 'Coupon code is required' }}
-                                    render={({ field }) => (
-                                        <CustomTextField
-                                            {...field}
-                                            fullWidth
-                                            label='Coupon Code'
-                                            placeholder='Enter code'
-                                            error={!!errors.couponCode}
-                                            helperText={errors.couponCode?.message}
-                                        />
-                                    )}
-                                />
-                            </Grid>
+  const fuzzyFilter = (row, columnId, value, addMeta) => {
+    const itemRank = rankItem(row.getValue(columnId), value)
+    addMeta({ itemRank })
+    return itemRank.passed
+  }
 
-                            {/* Discount */}
-                            <Grid item xs={12}>
-                                <Controller
-                                    name='discount'
-                                    control={control}
-                                    rules={{ required: 'Discount is required' }}
-                                    render={({ field }) => (
-                                        <CustomTextField
-                                            {...field}
-                                            fullWidth
-                                            label='Discount'
-                                            placeholder='Enter discount value'
-                                            error={!!errors.discount}
-                                            helperText={errors.discount?.message}
-                                        />
-                                    )}
-                                />
-                            </Grid>
+  const table = useReactTable({
+    data,
+    columns,
+    filterFns: { fuzzy: fuzzyFilter },
+    state: { globalFilter },
+    onGlobalFilterChange: setGlobalFilter,
+    globalFilterFn: fuzzyFilter,
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel()
+  })
 
-                            {/* Coupon Type */}
-                            <Grid item xs={12}>
-                                <Controller
-                                    name='couponType'
-                                    control={control}
-                                    render={({ field }) => (
-                                        <CustomTextField {...field} select fullWidth label='Coupon Type'>
-                                            <MenuItem value='Percentage'>Percentage</MenuItem>
-                                            <MenuItem value='Fixed Amount'>Fixed Amount</MenuItem>
-                                            <MenuItem value='Free Shipping'>Free Shipping</MenuItem>
-                                        </CustomTextField>
-                                    )}
-                                />
-                            </Grid>
+  const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
+    const [value, setValue] = useState(initialValue)
 
-                            {/* Expire Date */}
-                            <Grid item xs={12}>
-                                <Controller
-                                    name='expireDate'
-                                    control={control}
-                                    render={({ field }) => (
-                                        <CustomTextField
-                                            {...field}
-                                            fullWidth
-                                            label='Expire Date'
-                                            type='date'
-                                            InputLabelProps={{ shrink: true }}
-                                        />
-                                    )}
-                                />
-                            </Grid>
+    useEffect(() => {
+      setValue(initialValue)
+    }, [initialValue])
 
-                            {/* Status */}
-                            <Grid item xs={12}>
-                                <Controller
-                                    name='status'
-                                    control={control}
-                                    render={({ field }) => (
-                                        <CustomTextField {...field} select fullWidth label='Status'>
-                                            <MenuItem value='Publish'>Publish</MenuItem>
-                                            <MenuItem value='Draft'>Draft</MenuItem>
-                                            <MenuItem value='Inactive'>Inactive</MenuItem>
-                                            {/* Sir s puchna hai Status kon kon se rahe ge */}
-                                        </CustomTextField>
-                                    )}
-                                />
-                            </Grid>
-                        </Grid>
-                    </CardContent>
-                </Card>
-            </form>
+    useEffect(() => {
+      const timeout = setTimeout(() => {
+        onChange(value)
+      }, debounce)
 
-            {/* Table Section */}
-            <Card>
-                <CardHeader
-                    title='All Product Coupons'
-                    action={
-                        <Box sx={{ minWidth: { xs: '100%', sm: 250 } }}>
-                            <DebouncedInput
-                                value={globalFilter ?? ''}
-                                onChange={value => setGlobalFilter(String(value))}
-                                placeholder='Search all columns...'
+      return () => clearTimeout(timeout)
+    }, [value, debounce, onChange])
+
+    return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
+  }
+
+  return (
+    <>
+      <Card>
+        <CardHeader
+          title='Discount List'
+          action={
+            <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' }, alignItems: 'center' }}>
+              <DebouncedInput
+                value={globalFilter ?? ''}
+                onChange={value => setGlobalFilter(String(value))}
+                placeholder='Search all columns...'
+              />
+              <Button variant='contained' onClick={() => router.push('/en/apps/utsav-package/create-discount')}>
+                Add Discount
+              </Button>
+            </Box>
+          }
+        />
+        <div className='overflow-x-auto'>
+          <table className={styles.table}>
+            <thead>
+              {table.getHeaderGroups().map(headerGroup => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map(header => (
+                    <th key={header.id}>
+                      {!header.isPlaceholder && (
+                        <div
+                          className={classnames({
+                            'flex items-center': header.column.getIsSorted(),
+                            'cursor-pointer': header.column.getCanSort()
+                          })}
+                          onClick={header.column.getToggleSortingHandler()}
+                        >
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                          {header.column.getIsSorted() && (
+                            <ChevronRight
+                              className={header.column.getIsSorted() === 'asc' ? '-rotate-90' : 'rotate-90'}
                             />
-                        </Box>
-                    }
-                    sx={{
-                        // Mobile responsive styles for table header
-                        '& .MuiCardHeader-action': {
-                            marginTop: { xs: 2, sm: 0 },
-                            marginLeft: { xs: 0, sm: 'auto' },
-                            width: { xs: '100%', sm: 'auto' }
-                        },
-                        flexDirection: { xs: 'column', sm: 'row' },
-                        alignItems: { xs: 'flex-start', sm: 'center' },
-                        '& .MuiCardHeader-content': {
-                            width: { xs: '100%', sm: 'auto' }
-                        }
-                    }}
-                />
-                <div className='overflow-x-auto'>
-                    <table className={styles.table}>
-                        <thead>
-                            {table.getHeaderGroups().map(headerGroup => (
-                                <tr key={headerGroup.id}>
-                                    {headerGroup.headers.map(header => (
-                                        <th key={header.id}>
-                                            {header.isPlaceholder ? null : (
-                                                <div
-                                                    className={classnames({
-                                                        'flex items-center': header.column.getIsSorted(),
-                                                        'cursor-pointer select-none': header.column.getCanSort()
-                                                    })}
-                                                    onClick={header.column.getToggleSortingHandler()}
-                                                >
-                                                    {flexRender(header.column.columnDef.header, header.getContext())}
-                                                    {{
-                                                        asc: <ChevronRight fontSize='1.25rem' className='-rotate-90' />,
-                                                        desc: <ChevronRight fontSize='1.25rem' className='rotate-90' />
-                                                    }[header.column.getIsSorted()] ?? null}
-                                                </div>
-                                            )}
-                                        </th>
-                                    ))}
-                                </tr>
-                            ))}
-                        </thead>
-                        <tbody>
-                            {table.getFilteredRowModel().rows.length === 0 ? (
-                                <tr>
-                                    <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                                        No data available
-                                    </td>
-                                </tr>
-                            ) : (
-                                table.getRowModel().rows.map(row => (
-                                    <tr key={row.id}>
-                                        {row.getVisibleCells().map(cell => (
-                                            <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                                        ))}
-                                    </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-                <TablePagination
-                    component={() => <TablePaginationComponent table={table} />}
-                    count={table.getFilteredRowModel().rows.length}
-                    rowsPerPage={table.getState().pagination.pageSize}
-                    page={table.getState().pagination.pageIndex}
-                    onPageChange={(_, page) => table.setPageIndex(page)}
-                />
-            </Card>
+                          )}
+                        </div>
+                      )}
+                    </th>
+                  ))}
+                </tr>
+              ))}
+            </thead>
+            <tbody>
+              {table.getFilteredRowModel().rows.length === 0 ? (
+                <tr>
+                  <td colSpan={table.getAllColumns().length} className='text-center'>
+                    No data available
+                  </td>
+                </tr>
+              ) : (
+                table.getRowModel().rows.map(row => (
+                  <tr key={row.id}>
+                    {row.getVisibleCells().map(cell => (
+                      <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                    ))}
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
-    )
+        <TablePagination
+          component={() => <TablePaginationComponent table={table} />}
+          count={table.getFilteredRowModel().rows.length}
+          rowsPerPage={table.getState().pagination.pageSize}
+          page={table.getState().pagination.pageIndex}
+          onPageChange={(_, page) => table.setPageIndex(page)}
+        />
+      </Card>
+
+      {/* Edit Dialog */}
+      <Dialog open={openDialog} onClose={handleDialogClose} fullWidth maxWidth='sm'>
+        <DialogTitle>Edit Discount</DialogTitle>
+        <DialogContent>
+          <TextField
+            margin='dense'
+            label='Code'
+            fullWidth
+            value={editData?.couponCode || ''}
+            onChange={e => setEditData(prev => ({ ...prev, couponCode: e.target.value }))}
+          />
+          <TextField
+            margin='dense'
+            label='Discount'
+            fullWidth
+            type='number'
+            value={editData?.discount || ''}
+            onChange={e => setEditData(prev => ({ ...prev, discount: e.target.value }))}
+          />
+          <TextField
+            margin='dense'
+            label='Voucher Type'
+            fullWidth
+            select
+            value={editData?.voucherType || ''}
+            onChange={e => setEditData(prev => ({ ...prev, voucherType: e.target.value }))}
+          >
+           <MenuItem value='Percentage'>Percentage</MenuItem>
+           <MenuItem value='Fixed Amount'>Fixed Amount</MenuItem>
+           <MenuItem value='Free Shipping'>Free Shipping</MenuItem>
+          </TextField>
+          <TextField
+            margin='dense'
+            label='Expire Date'
+            type='date'
+            fullWidth
+            InputLabelProps={{ shrink: true }}
+            inputProps={{
+              min: new Date().toISOString().split('T')[0]
+            }}
+            value={editData?.date || ''}
+            onChange={e =>
+              setEditData(prev => ({
+                ...prev,
+                date: e.target.value // keep yyyy-mm-dd
+              }))
+            }
+          />
+          <TextField
+            margin='dense'
+            label='Status'
+            fullWidth
+            select
+            value={editData?.status || ''}
+            onChange={e => setEditData(prev => ({ ...prev, status: e.target.value }))}
+          >
+            <MenuItem value='active'>Active</MenuItem>
+            <MenuItem value='inactive'>Inactive</MenuItem>
+            <MenuItem value='publish'>Published</MenuItem>
+          </TextField>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleDialogClose}>Cancel</Button>
+          <Button variant='contained' onClick={handleEditSave}>
+            Save
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </>
+  )
 }
 
 export default CouponDiscount
