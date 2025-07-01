@@ -6,7 +6,7 @@ import React from 'react'
 function page() {
     return (
         <div>
-            <ProtectedRoute permission={"event_event_management:view"}>
+            <ProtectedRoute permission={"event_manageEvents:view"}>
                 <TicketDetail />
             </ProtectedRoute>
         </div>

@@ -22,7 +22,7 @@ const statusStyles = {
     FAILED: "warning",
 }
 
-function BookedTable({ quizType, Eventid }) {
+function BookedTable({ quizType, Eventid, lang }) {
     const { hasPermission } = useAuth();
     // const [quizType, setQuizType] = useState(quizType);
 
@@ -247,12 +247,12 @@ function BookedTable({ quizType, Eventid }) {
                                 <TableCell className='p-2'>{row?.ticket_scan_status || ''}</TableCell>
                                 <TableCell className='p-2'>
 
-                                    {hasPermission('event_event_management:view') && (
-                                        <Link href={`/en/apps/event/allTickets/detail/${row._id}`}>
+                                    {hasPermission('event_manageEvents:view') && (
+                                        <Link href={`/${lang}/apps/event/allTickets/detail/${row._id}`}>
                                             <Eye className='text-gray-600 mx-2 size-5 cursor-pointer hover:scale-110 transition' />
                                         </Link>
                                     )}
-                                    {hasPermission('event_event_management:delete') && (
+                                    {hasPermission('event_manageEvents:delete') && (
                                         <Trash2 className='text-red-500 mx-2 size-5 cursor-pointer hover:scale-110 transition' />
                                     )}
 

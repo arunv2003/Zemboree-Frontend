@@ -55,7 +55,7 @@ export const MODULES = [
       { name: "hinduism_manage_content", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "hinduism_festival", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "hinduism_live_darshan", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "hinduism_setting", permissions: ['view',  'edit', ] },
+      { name: "hinduism_setting", permissions: ['view', 'edit',] },
       { name: "islam_prayer_times", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "islam_reciter_list", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "islam_quran_chapters", permissions: ['view', 'add', 'edit', 'delete'] },
@@ -213,6 +213,9 @@ export const MODULES = [
       { name: 'dashboard', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'masters', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "manageEvents", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "withdraw_requests", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "event_approval", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "event_report", permissions: ['view', 'add', 'edit', 'delete'] }
 
     ]
   },

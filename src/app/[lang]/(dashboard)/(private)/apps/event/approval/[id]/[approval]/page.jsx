@@ -5,7 +5,7 @@ import { ProtectedRoute } from '@/utils/ProtectedRoute'
 function page() {
     return (
 
-        <ProtectedRoute permission='event_event_approval:edit' >
+        <ProtectedRoute permission={'event_event_approval:edit'} >
             <Edit />
         </ProtectedRoute>
     )

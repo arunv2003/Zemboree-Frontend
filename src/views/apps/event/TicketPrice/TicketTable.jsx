@@ -483,7 +483,7 @@ function TicketTable({ handleClickOpen, quizType, getdata, Eventid }) {
                     </div>
                 </DialogContent>
                 <DialogActions>
-                    {hasPermission('quiz_user_details:edit') && (
+                    {hasPermission('event_manageEvents:edit') && (
                         <Button onClick={handleSubmit} variant='contained'>
                             Save changes
                         </Button>
@@ -577,14 +577,19 @@ function TicketTable({ handleClickOpen, quizType, getdata, Eventid }) {
                                 </TableCell>
 
                                 <TableCell className='p-2'>
-                                    <Pencil
-                                        onClick={() => handleEditOpen(row)}
-                                        className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
-                                    />
-                                    <Trash2
-                                        onClick={() => deleteId(row._id)}
-                                        className='text-red-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
-                                    />
+                                    {hasPermission('event_manageEvents:edit') &&
+                                        <Pencil
+                                            onClick={() => handleEditOpen(row)}
+                                            className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                                        />
+                                    }
+
+                                    {hasPermission('event_manageEvents:delete') &&
+                                        <Trash2
+                                            onClick={() => deleteId(row._id)}
+                                            className='text-red-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                                        />
+                                    }
                                 </TableCell>
                             </TableRow>
                         ))}

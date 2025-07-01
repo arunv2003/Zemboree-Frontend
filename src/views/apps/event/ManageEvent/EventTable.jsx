@@ -1,6 +1,6 @@
 'use client'
 import React, { useState } from 'react'
-import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Avatar, Chip, Menu, IconButton } from '@mui/material'
+import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Avatar, Chip, Menu, IconButton, Tooltip } from '@mui/material'
 import tableStyles from '@core/styles/table.module.css'
 import PaginationRounded from '../../announce/list/pagination'
 import { Eye, MoreVerticalIcon, Pencil, Trash2 } from 'lucide-react'
@@ -30,10 +30,10 @@ function EventTable({ quizType, setQuizType, getEventData }) {
     const { hasPermission } = useAuth();
 
     const [EditData, setEditData] = useState({
-        id: '',
-        sort_id: '',
-        categoryName: '',
-        slug: '',
+        // id: '',
+        // sort_id: '',
+        // categoryName: '',
+        // slug: '',
         status: 'ACTIVE',
 
     });
@@ -470,28 +470,56 @@ function EventTable({ quizType, setQuizType, getEventData }) {
                                 </TableCell>
                                 <TableCell className='p-2'>{row?.is_feature}</TableCell>
                                 <TableCell className='p-2 flex items-center flex-row'>
-                                    {hasPermission('event_event_management:edit') &&
-                                        <Link href={`/en/apps/event/manageEvents/edit/${row._id}`} className='cursor-pointer'>
-                                            <Pencil
-                                                onClick={() => handleEditOpen(row)}
-                                                className='text-blue-500 mt-1 mx-2 size-5 cursor-pointer hover:scale-110 transition'
-                                            />
-                                        </Link>
-                                    }
+                                    {hasPermission('event_manageEvents:edit') && (
+                                        row.status !== "ACTIVE" ? (
+                                            <Link
+                                                href={`/${lang}/apps/event/manageEvents/edit/${row._id}`}
+                                                className='cursor-pointer'
+                                            >
+                                                <Pencil
+                                                    onClick={() => handleEditOpen(row)}
+                                                    className='text-blue-500 mt-1 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                                                />
+                                            </Link>
+                                        ) : (
+                                            <Tooltip title="Editing is disabled for active events">
 
-                                    {hasPermission('event_event_management:view') &&
-                                        <Link href={`/en/apps/event/manageEvents/show/${row._id}`} className='cursor-pointer'>
+                                                <Pencil
+                                                    className='text-gray-400 mt-1 mx-2 size-5 cursor-not-allowed'
+
+                                                    onClick={(e) => e.preventDefault()}
+                                                />
+                                            </Tooltip>
+                                        )
+                                    )}
+
+
+                                    {hasPermission('event_manageEvents:view') &&
+                                        <Link href={`/${lang}/apps/event/manageEvents/show/${row._id}`} className='cursor-pointer'>
                                             <Eye
                                                 className='text-blue-500 mx-2 mt-1 size-5 cursor-pointer hover:scale-110 transition'
                                             />
                                         </Link>
                                     }
-                                    {hasPermission('event_event_management:delete') &&
-                                        <Trash2
-                                            onClick={() => handleDelete(row._id)}
-                                            className='text-red-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
-                                        />
-                                    }
+                                    {hasPermission('event_manageEvents:delete') && (
+                                        row.status !== "ACTIVE" ? (
+                                            <Tooltip title="Delete Event">
+                                                <Trash2
+                                                    onClick={() => handleDelete(row._id)}
+                                                    className='text-red-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                                                />
+                                            </Tooltip>
+                                        ) : (
+                                            <Tooltip title="Deletion disabled for active events">
+                                                <span>
+                                                    <Trash2
+                                                        className='text-gray-400 mx-2 size-5 cursor-not-allowed'
+                                                        onClick={(e) => e.preventDefault()}
+                                                    />
+                                                </span>
+                                            </Tooltip>
+                                        )
+                                    )}
                                     {/* 
                                     <Link href={`/en/apps/event/allTickets/${row._id}`} >
                                         <Button>All Booked Tickets</Button>
@@ -523,21 +551,35 @@ function EventTable({ quizType, setQuizType, getEventData }) {
                                         open={menuOpenId === row._id}
                                         onClose={handleMenuClose}
                                     >
-                                        <MenuItem component={Link} href={`/en/apps/event/allTickets/${row._id}`}>
-                                            All Booked Tickets
-                                        </MenuItem>
-                                        <MenuItem component={Link} href={`/${lang}/apps/event/ticketSetting/${row._id}`}>
-                                            Ticket Setting
-                                        </MenuItem>
-                                        <MenuItem component={Link} href={`/${lang}/apps/event/ticketPrice/${row._id}`}>
-                                            Ticket Price
-                                        </MenuItem>
-                                        <MenuItem component={Link} href={`/${lang}/apps/event/transaction/${row._id}`}>
-                                            Transaction
-                                        </MenuItem>
-                                        <MenuItem onClick={() => { handleClickOpen(row._id); handleMenuClose() }}>
-                                            Attendees Check In
-                                        </MenuItem>
+
+                                        {hasPermission('event_manageEvents:view') &&
+                                            <MenuItem component={Link} href={`/${lang}/apps/event/allTickets/${row._id}`}>
+                                                All Booked Tickets
+                                            </MenuItem>
+                                        }
+                                        {hasPermission('event_manageEvents:view') &&
+                                            <MenuItem component={Link} href={`/${lang}/apps/event/ticketSetting/${row._id}`}>
+                                                Ticket Setting
+                                            </MenuItem>
+                                        }
+
+                                        {hasPermission('event_manageEvents:view') &&
+                                            <MenuItem component={Link} href={`/${lang}/apps/event/ticketPrice/${row._id}`}>
+                                                Ticket Price
+                                            </MenuItem>
+                                        }
+
+                                        {hasPermission('event_manageEvents:view') &&
+                                            <MenuItem component={Link} href={`/${lang}/apps/event/transaction/${row._id}`}>
+                                                Transaction
+                                            </MenuItem>
+                                        }
+
+                                        {hasPermission('event_manageEvents:view') &&
+                                            <MenuItem onClick={() => { handleClickOpen(row._id); handleMenuClose() }}>
+                                                Attendees Check In
+                                            </MenuItem>
+                                        }
                                     </Menu>
                                 </TableCell>
                             </TableRow>

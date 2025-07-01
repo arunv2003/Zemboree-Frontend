@@ -35,6 +35,7 @@ import EventService from '@/services/event/event_mgmt/event'
 import { useRouter } from 'next/navigation'
 import GoogleMapLocation from './GoogleMapLocation'
 import { GoogleMap } from '@react-google-maps/api'
+import { useAuth } from '@/contexts/AuthContext'
 
 // Dynamically import Google Maps components to avoid SSR issues
 const GoogleMapReact = dynamic(
@@ -46,6 +47,7 @@ const AnyReactComponent = ({ text }) => <div>{text}</div>;
 
 function Add() {
 
+    const { hasPermission } = useAuth();
 
     const router = useRouter()
     const [inputValueLanguage, setInputValueLanguage] = useState('');
@@ -1130,7 +1132,7 @@ function Add() {
                             name='commission_percentage'
                             placeholder="Enter Commission %"
                             variant="outlined"
-                            // disabled={formData.tax_percentage === '0'}
+                        // disabled={formData.tax_percentage === '0'}
                         />
                     </div>
 
@@ -1151,7 +1153,9 @@ function Add() {
                     </div>
 
                     <div className='flex mt-2'>
-                        <Button variant='contained' className=' mx-2' onClick={handleSubmit}>Add Event</Button>
+                        {hasPermission('event_manageEvents:add') &&
+                            <Button variant='contained' className=' mx-2' onClick={handleSubmit}>Add Event</Button>
+                        }
                         <Button variant='outlined' className=' mx-2'>Cancel</Button>
                     </div>
                 </div>

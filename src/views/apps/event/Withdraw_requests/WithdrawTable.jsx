@@ -1,6 +1,6 @@
 'use client'
 import React, { useEffect, useState } from 'react'
-import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Chip, Autocomplete, createFilterOptions } from '@mui/material'
+import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Chip, Autocomplete, createFilterOptions, Tooltip } from '@mui/material'
 import tableStyles from '@core/styles/table.module.css'
 import PaginationRounded from '../../announce/list/pagination'
 import { Eye, Pencil, Trash2 } from 'lucide-react'
@@ -15,7 +15,7 @@ import BannerRoute from '@/services/utsav/banner/bannerServices'
 const rowsPerPageOptions = [5, 10, 25, 50]
 
 const statusStyle = {
-    APPOROVED: "success",
+    APPROVED: "success",
     PENDING: 'error'
 }
 
@@ -24,12 +24,10 @@ function WithdrawTable({ handleClickOpen, getdata, data }) {
 
 
     const [EditData, setEditData] = useState({
-        id: '',
-        sort_id: '',
-        categoryName: '',
-        slug: '',
-        status: 'ACTIVE',
-        createdAt: new Date().toISOString()
+        status: "",
+        withdrawid: '',
+        req_amount: '',
+        organizer: ''
     });
 
     const [currentPage, setCurrentPage] = useState(1)
@@ -40,7 +38,7 @@ function WithdrawTable({ handleClickOpen, getdata, data }) {
     const handleEditOpen = (row) => {
         setEditData({
             id: row._id,
-            total_amount: row.total_amount || '',
+            // total_amount: row.total_amount || '',
             req_amount: row.req_amount,
             status: row.status || 'ACTIVE',
             organizer: row.organizer._id
@@ -53,12 +51,10 @@ function WithdrawTable({ handleClickOpen, getdata, data }) {
         setEditOpen(false)
         setFormErrors({})
         setEditData({
-            id: '',
-            sort_id: '',
-            categoryName: '',
-            slug: '',
-            status: 'ACTIVE',
-            createdAt: new Date().toISOString()
+            status: "",
+            withdrawid: '',
+            req_amount: '',
+            organizer: ''
         })
     }
 
@@ -109,7 +105,7 @@ function WithdrawTable({ handleClickOpen, getdata, data }) {
 
     const validateFields = (data) => {
         let errors = {}
-        if (!data.total_amount) errors.total_amount = 'Sorting id is required'
+        // if (!data.total_amount) errors.total_amount = 'Sorting id is required'
         if (!data.req_amount) errors.req_amount = 'Category Name is required'
         if (!data.organizer) errors.organizer = 'Organizer is required'
         if (!data.status) errors.status = 'status is required'
@@ -201,7 +197,7 @@ function WithdrawTable({ handleClickOpen, getdata, data }) {
                 </DialogTitle>
                 <DialogContent>
 
-                    <div className='m-2'>
+                    {/* <div className='m-2'>
                         <CustomTextField
                             className='w-96'
                             name='total_amount'
@@ -214,7 +210,7 @@ function WithdrawTable({ handleClickOpen, getdata, data }) {
                             error={!!formErrors.total_amount}
                             helperText={formErrors.total_amount}
                         />
-                    </div>
+                    </div> */}
                     <div className='m-2'>
                         <CustomTextField
                             className='w-96'
@@ -305,7 +301,9 @@ function WithdrawTable({ handleClickOpen, getdata, data }) {
                             error={!!formErrors.status}
                             helperText={formErrors.status}
                         >
+                            <MenuItem value='APPROVED'>APPROVED</MenuItem>
                             <MenuItem value='PENDING'>PENDING</MenuItem>
+                            <MenuItem value='REJECTED'>REJECTED</MenuItem>
 
                         </CustomTextField>
                     </div>
@@ -352,15 +350,7 @@ function WithdrawTable({ handleClickOpen, getdata, data }) {
                 <Table className={tableStyles.table}>
                     <TableHead>
                         <TableRow>
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'withdrawid'}
-                                    direction={orderBy === 'withdrawid' ? order : 'desc'}
-                                    onClick={() => handleRequestSort('withdrawid')}
-                                >
-                                    ID
-                                </TableSortLabel>
-                            </TableCell>
+
 
                             <TableCell className='p-2'>
                                 <TableSortLabel
@@ -421,7 +411,7 @@ function WithdrawTable({ handleClickOpen, getdata, data }) {
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
                                     <div className='font-medium'>{row?.withdrawid}</div>
                                 </TableCell>
-                                <TableCell className='p-2'>{row?.categoryName}</TableCell>
+
                                 <TableCell className='p-2'>{row?.organizer?.companyInfo?.companyName}</TableCell>
                                 <TableCell className='p-2'>{row?.total_amount}</TableCell>
                                 <TableCell className='p-2'>{row?.req_amount}</TableCell>
@@ -430,18 +420,49 @@ function WithdrawTable({ handleClickOpen, getdata, data }) {
 
                                 </TableCell>
                                 <TableCell className='p-2'>
-                                    <Pencil
-                                        onClick={() => handleEditOpen(row)}
-                                        className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
-                                    />
-                                    <Eye
-                                        onClick={() => handleEditOpen(row)}
-                                        className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
-                                    />
-                                    <Trash2
-                                        onClick={() => DeleteData(row?._id)}
-                                        className='text-red-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
-                                    />
+                                    {hasPermission('event_withdraw_requests:edit') && (
+                                        row.status !== 'APPROVED' ? (
+                                            <Tooltip title="Edit Withdraw Request">
+
+                                                <Pencil
+                                                    onClick={() => handleEditOpen(row)}
+                                                    className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                                                />
+                                            </Tooltip>
+                                        ) : (
+                                            <Tooltip title='Can not Edit Approved Requests'>
+
+                                                <Pencil
+                                                    className='text-gray-400 mx-2 size-5 cursor-not-allowed'
+                                                    onClick={(e) => e.preventDefault()}
+
+                                                />
+                                            </Tooltip>
+                                        )
+                                    )}
+
+                                    {hasPermission('event_withdraw_requests:view') &&
+                                        <Eye
+                                            onClick={() => handleEditOpen(row)}
+                                            className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                                        />
+                                    }
+
+                                    {hasPermission('event_withdraw_requests:delete') && (
+                                        row.status !== 'APPROVED' ? (
+                                            <Trash2
+                                                onClick={() => DeleteData(row?._id)}
+                                                className='text-red-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                                            />
+                                        ) : (
+                                            <Trash2
+                                                className='text-gray-400 mx-2 size-5 cursor-not-allowed'
+                                                onClick={(e) => e.preventDefault()} // optional
+                                                title="Deletion disabled for active requests"
+                                            />
+                                        )
+                                    )}
+
                                 </TableCell>
                             </TableRow>
                         ))}

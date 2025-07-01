@@ -21,6 +21,7 @@ import { add } from 'date-fns'
 import { Add } from '@mui/icons-material'
 import EventCouponService from '@/services/event/coupon/eventCouponService'
 import EventService from '@/services/event/event_mgmt/event'
+import { useAuth } from '@/contexts/AuthContext'
 
 // import eventRoute from '@/services/event/eventServices'
 
@@ -40,6 +41,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, event }) => {
     });
     const [formErrors, setFormErrors] = useState({})
 
+    const { hasPermission } = useAuth();
 
     const validateFields = (data) => {
         let errors = {}
@@ -321,9 +323,11 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, event }) => {
                     </div>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={handleSubmit} variant='contained'>
-                        Add Coupon
-                    </Button>
+                    {hasPermission('event_masters:add') &&
+                        <Button onClick={handleSubmit} variant='contained'>
+                            Add Coupon
+                        </Button>
+                    }
                     <Button onClick={handleClose} variant='tonal' color='secondary'>
                         Close
                     </Button>

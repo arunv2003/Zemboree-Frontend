@@ -172,9 +172,9 @@ const AttendeesModal = ({ open, handleClose, Eventid }) => {
                     <Button onClick={handleClose} variant='tonal' color='secondary'>
                         Close
                     </Button>
-                    <Button onClick={handleClose} variant='contained'>
+                    {/* <Button onClick={handleClose} variant='contained'>
                         Save changes
-                    </Button>
+                    </Button> */}
                 </DialogActions>
             </Dialog>
         </>

@@ -107,7 +107,7 @@ const TicketService = {
     },
 
     getBookedTicketByEventIdAttendees: async (data) => {
-        console.log(data)
+        // console.log(data)
 
         const token = sessionStorage.getItem("user_token");
         try {

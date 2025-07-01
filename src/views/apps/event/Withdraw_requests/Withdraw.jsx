@@ -23,7 +23,7 @@ function Withdraw() {
     return (
         <div>
 
-            <AddModal open={open} handleClose={handleClose} handleClickOpen={handleClickOpen} />
+            <AddModal open={open} handleClose={handleClose} getdata={getdata} handleClickOpen={handleClickOpen} />
             <WithdrawTable data={data} getdata={getdata} handleClickOpen={handleClickOpen} />
         </div>
     )

@@ -89,6 +89,22 @@ const AttendeesService = {
         }
     },
 
+    CommissionSearch: async (searchvalue) => {
+        const token = sessionStorage.getItem("user_token");
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                //   'Content-Type': 'application/json',
+            };
+
+            const response = await axios.post(`${BASE_URL}/event-management/commission/`, searchvalue, { headers });
+            return response.data;
+
+        } catch (error) {
+            return error;
+        }
+    },
+
 
 
 

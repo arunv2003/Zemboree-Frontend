@@ -38,6 +38,7 @@ import EventService from '@/services/event/event_mgmt/event'
 import SubCategoryTable1 from '../../quiz/funAndLearn/SubCategory/SubCattegory'
 import { useParams, useRouter } from 'next/navigation'
 import GoogleMapLocation from './GoogleMapLocation'
+import { useAuth } from '@/contexts/AuthContext'
 
 
 const categories = ['Music', 'Art', 'Technology', 'Health', 'Education']
@@ -46,7 +47,7 @@ function Show() {
 
     const { id, approval } = useParams();
 
-
+    const { hasPermission } = useAuth();
     const router = useRouter()
     const [inputValueLanguage, setInputValueLanguage] = useState('');
     const [isClient, setIsClient] = useState(false)
@@ -1243,7 +1244,9 @@ function Show() {
 
 
                     <div className='flex mt-2'>
-                        <Button variant='contained' className=' mx-2' onClick={handleSubmit}>Save</Button>
+                        {hasPermission("event_manageEvents:edit") &&
+                            <Button variant='contained' className=' mx-2' onClick={handleSubmit}>Save</Button>
+                        }
                         <Button variant='outlined' className=' mx-2'>Cancel</Button>
                     </div>
                 </div>

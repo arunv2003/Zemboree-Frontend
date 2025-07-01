@@ -1,6 +1,6 @@
 'use client'
-import React, { useState } from 'react'
-import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material'
+import React, { useEffect, useState } from 'react'
+import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, createFilterOptions, Autocomplete } from '@mui/material'
 import tableStyles from '@core/styles/table.module.css'
 import PaginationRounded from '../../announce/list/pagination'
 import { Pencil } from 'lucide-react'
@@ -9,21 +9,15 @@ import CustomTextField from '@/@core/components/mui/TextField'
 import { toast } from 'react-toastify'
 import Image from '@/services/imageService'
 import { useAuth } from '@/contexts/AuthContext'
+import BannerRoute from '@/services/utsav/banner/bannerServices'
+import AttendeesService from '@/services/event/event_mgmt/AttendeesService'
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
 function Commission({ handleClickOpen }) {
     const { hasPermission } = useAuth();
+    const [Data, setData] = useState([]);
 
-    const [quizType, setQuizType] = useState([{
-        id: 1,
-        categoryName: "Sample Category",
-        image: "sample.jpg",
-        isPremium: false,
-        coins: 10,
-        totalQuestion: 5,
-        createdAt: new Date().toISOString()
-    }])
 
 
     const [currentPage, setCurrentPage] = useState(1)
@@ -41,7 +35,7 @@ function Commission({ handleClickOpen }) {
         setOrderBy(property)
     }
 
-    const sortedData = [...quizType].sort((a, b) => {
+    const sortedData = [...Data].sort((a, b) => {
         // For date fields, newest first by default
         if (orderBy === 'createdAt' || orderBy === 'id') {
             if (order === 'desc') {
@@ -71,10 +65,114 @@ function Commission({ handleClickOpen }) {
         setRowsPerPage(parseInt(event.target.value, 10))
         setCurrentPage(1)
     }
+    // search
+    const [formData, setFormData] = useState({});
+    const [inputValue, setInputValue] = useState('');
+    const [SearchData, setSearchData] = useState([]);
+    const [searchValue, setSearchValue] = useState('');
+    console.log(formData, "dnjdjdj");
+
+    const handleSearch = async (searchValue) => {
+        if (searchValue?.length >= 3) {
+            const response = await BannerRoute.getsearch({ search: searchValue });
+            if (response.success === true) {
+                setSearchData(response.data);
+            }
+        } else {
+            setSearchData([]);
+        }
+    };
+
+    useEffect(() => { handleSearch() }, [searchValue]);
+
+    const filter = createFilterOptions();
+
+    // 
+
+    const GetData = async () => {
+        console.log(formData, "inside")
+        const response = await AttendeesService.CommissionSearch(formData);
+        setData(response?.data || []);
+    }
+
+    useEffect(() => {
+        if (formData?.organizer) {
+            GetData()
+        }
+
+    }, [formData])
+
+    const [mounted, setMounted] = useState(false);
+
+    useEffect(() => {
+        setMounted(true);
+    }, []);
+
+    if (!mounted) return null;
 
 
     return (
         <div>
+
+            <Autocomplete
+                className="w-96"
+                freeSolo
+                options={SearchData}
+                filterOptions={(options, state) => {
+                    const input = state.inputValue.toLowerCase();
+                    return options.filter((option) => {
+                        const companyName = option.companyInfo?.companyName?.toLowerCase() || '';
+                        const vendorId = option.vendorId?.toLowerCase() || '';
+                        const phoneNo = option.contactInfo?.phoneNo?.toLowerCase() || '';
+                        return (
+                            companyName.includes(input) ||
+                            vendorId.includes(input) ||
+                            phoneNo.includes(input)
+                        );
+                    });
+                }}
+                getOptionLabel={(option) =>
+                    option.companyInfo?.companyName ||
+                    option.vendorId ||
+                    option.contactInfo?.phoneNo ||
+                    ''
+                }
+                onInputChange={(event, newInputValue) => {
+                    setInputValue(newInputValue);
+                    handleSearch(newInputValue);
+                }}
+                onChange={(event, newValue) => {
+                    if (newValue && newValue._id) {
+                        setFormData(prev => ({
+                            ...prev,
+                            organizer: newValue._id
+                        }));
+                        // setFormErrors(prev => ({ ...prev, organizer: '' }));
+                    }
+                }}
+                renderInput={(params) => (
+                    <CustomTextField
+                        {...params}
+                        className='w-96 mx-4'
+                        label="Search Organizer/Vendor"
+                        variant="outlined"
+                        placeholder="Type at least 3 characters"
+
+                    />
+                )}
+                renderOption={(props, option) => (
+                    <li {...props} key={option._id}>
+                        {option.companyInfo?.companyName} - {option.vendorId} - {option.contactInfo?.phoneNo}
+                    </li>
+                )}
+                noOptionsText={
+                    inputValue.length < 3
+                        ? "Type at least 3 characters to search"
+                        : "No Organizer/Vendor found"
+                }
+            />
+
+
 
             {/* table */}
             <TableContainer className='shadow p-6'>
@@ -158,28 +256,38 @@ function Commission({ handleClickOpen }) {
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {paginatedData.map((row) => (
-                            <TableRow key={row._id} className='border-b'>
-                                <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                    <div className='font-medium'>{row.id}</div>
+                        {Data.length > 0 ? (
+                            paginatedData.map((row) => (
+                                <TableRow key={row?._id} className='border-b'>
+                                    <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                                        <div className='font-medium'>{row?.organizer?.companyInfo?.companyName}</div>
+                                    </TableCell>
+                                    <TableCell className='p-2'>{row?.event_title}</TableCell>
+                                    <TableCell className='p-2'>{row?.commission_percentage}%</TableCell>
+                                    <TableCell className='p-2'>₹ {row?.totalsellsAmount}</TableCell>
+                                    <TableCell className='p-2'>
+                                        ₹ {Intl.NumberFormat('en-IN', { minimumFractionDigits: 2 }).format(row?.totalsellsAmount * row?.commission_percentage / 100)}
+
+                                    </TableCell>
+                                </TableRow>
+                            ))
+                        ) : (
+                            <TableRow>
+                                <TableCell colSpan={5} align='center'>
+                                    No data available.
                                 </TableCell>
-                                <TableCell className='p-2'>{row.categoryName}</TableCell>
-                                <TableCell className='p-2'>{row.image}</TableCell>
-
-                                <TableCell className='p-2'>{row.coins}</TableCell>
-                                <TableCell className='p-2'>{row.totalQuestion}</TableCell>
-
                             </TableRow>
-                        ))}
+                        )}
+
                     </TableBody>
                 </Table>
 
                 <div className='flex flex-col sm:flex-row justify-between items-center m-4 gap-4'>
                     <Typography variant='body2' className='text-gray-600'>
-                        Showing {(currentPage - 1) * rowsPerPage + 1}–{Math.min(currentPage * rowsPerPage, quizType.length)} of {quizType.length} entries
+                        Showing {(currentPage - 1) * rowsPerPage + 1}–{Math.min(currentPage * rowsPerPage, Data.length)} of {Data.length} entries
                     </Typography>
                     <PaginationRounded
-                        count={Math.ceil(quizType.length / rowsPerPage)}
+                        count={Math.ceil(Data.length / rowsPerPage)}
                         page={currentPage}
                         onChange={(event, value) => setCurrentPage(value)}
                     />

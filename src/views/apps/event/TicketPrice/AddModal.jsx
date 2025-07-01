@@ -21,6 +21,7 @@ import { toast } from 'react-toastify'
 import LanguageService from '@/services/event/masters/languageService'
 import { Plus, Trash2 } from 'lucide-react'
 import TicketService from '@/services/event/event_mgmt/ticketService'
+import { useAuth } from '@/contexts/AuthContext'
 
 const AddModal = ({ open, handleClose, handleClickOpen, getdata, Eventid }) => {
     const [Adddata, setAdddata] = useState({
@@ -35,6 +36,8 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, Eventid }) => {
         without_variation_price: '',
         language: '',
     });
+
+    const { hasPermission } = useAuth();
 
     const [formErrors, setFormErrors] = useState({})
     const [image, setImage] = useState({ icon: null })
@@ -489,9 +492,11 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, Eventid }) => {
                 </div>
             </DialogContent>
             <DialogActions>
-                <Button onClick={handleSubmit} variant='contained'>
-                    Add Ticket
-                </Button>
+                {hasPermission('event_manageEvents:add') &&
+                    <Button onClick={handleSubmit} variant='contained'>
+                        Add Ticket
+                    </Button>
+                }
                 <Button onClick={handleClose} variant='tonal' color='secondary'>
                     Close
                 </Button>

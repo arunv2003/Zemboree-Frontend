@@ -92,7 +92,6 @@
     "negotiator": "1.0.0",
     "next": "15.1.2",
     "next-auth": "4.24.11",
-    "nextjs-progressbar": "^0.0.16",
     "npm": "^11.4.1",
     "papaparse": "^5.5.2",
     "qrcode.react": "^4.2.0",

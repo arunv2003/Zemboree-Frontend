@@ -16,20 +16,23 @@ import { Autocomplete, createFilterOptions, MenuItem } from '@mui/material'
 import BannerRoute from '@/services/utsav/banner/bannerServices'
 import WithdrawService from '@/services/event/event_mgmt/WithdrawService'
 import { toast } from 'react-toastify'
+import { useAuth } from '@/contexts/AuthContext'
 
 // import Quiztype from '../quiztype/quiztype'
 
-const AddModal = ({ open, handleClose, handleClickOpen }) => {
+const AddModal = ({ open, handleClose, handleClickOpen, getdata }) => {
 
     const [Adddata, setAdddata] = useState({
-        status: "INACTIVE"
+        status: "PENDING"
     });
+
+    const { hasPermission } = useAuth();
     const [formErrors, setFormErrors] = useState({})
     const [image, setImage] = useState({ status: null })
 
     const validateFields = (data) => {
         let errors = {}
-        if (!data.total_amount) errors.total_amount = 'Sorting id is required'
+        if (!data.withdrawid) errors.withdrawid = 'Withdraw id is required'
         if (!data.req_amount) errors.req_amount = 'Category Name is required'
         if (!data.organizer) errors.organizer = 'Organizer is required'
         if (!data.status) errors.status = 'status is required'
@@ -72,7 +75,13 @@ const AddModal = ({ open, handleClose, handleClickOpen }) => {
     }
 
 
-    console.log(Adddata)
+    // console.log(Adddata)
+
+    useEffect(() => {
+        setAdddata({
+            status: "PENDING"
+        });
+    }, [open]);
 
 
     // handle submit
@@ -90,6 +99,7 @@ const AddModal = ({ open, handleClose, handleClickOpen }) => {
             if (response.success === true) {
                 toast.success(response.message)
                 handleClose()
+                getdata();
             }
         } catch (error) {
             toast.error("Failed to Add")
@@ -120,15 +130,15 @@ const AddModal = ({ open, handleClose, handleClickOpen }) => {
                     <div className='m-2'>
                         <CustomTextField
                             className='w-96'
-                            name='total_amount'
-                            label='Total Amount'
+                            name='withdrawid'
+                            label='Withdraw ID'
                             onChange={handleChange}
-                            value={Adddata.total_amount || ''}
+                            value={Adddata.withdrawid || ''}
                             multiline
                             rows={1}
                             variant='outlined'
-                            error={!!formErrors.total_amount}
-                            helperText={formErrors.total_amount}
+                            error={!!formErrors.withdrawid}
+                            helperText={formErrors.withdrawid}
                         />
                     </div>
                     <div className='m-2'>
@@ -230,9 +240,11 @@ const AddModal = ({ open, handleClose, handleClickOpen }) => {
 
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={handleSubmit} variant='contained'>
-                        Add
-                    </Button>
+                    {hasPermission('event_withdraw_requests:add') &&
+                        <Button onClick={handleSubmit} variant='contained'>
+                            Add
+                        </Button>
+                    }
                     <Button onClick={handleClose} variant='tonal' color='secondary'>
                         Close
                     </Button>
