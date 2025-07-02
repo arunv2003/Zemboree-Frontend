@@ -10,8 +10,6 @@ import CustomTextField from '@core/components/mui/TextField'
 import DialogCloseButton from '../DialogCloseButton'
 import { useEffect, useState } from 'react'
 import { MenuItem } from '@mui/material'
-import HinduService from '@/services/spritual/hinduService'
-import { set } from 'date-fns'
 import BuddhismService from '@/services/spritual/buddhaService'
 import JainService from '@/services/spritual/jainService'
 import ChristService from '@/services/spritual/christService'
@@ -40,10 +38,13 @@ const AddContent = ({ handleClose, handleAdd, title ,serviceName}) => {
   }
 
   const handleSubmit = () => {
+    setLoading(true)
     if (validate()) {
       console.log('Submitting data:', data);
 
       handleAdd(data)
+    }else {
+      setLoading(false)
     }
   }
   useEffect(() => {
@@ -152,7 +153,7 @@ const AddContent = ({ handleClose, handleAdd, title ,serviceName}) => {
         </CustomTextField>
       </DialogContent>
       <DialogActions className='flex flex-col sm:flex-row sm:justify-end gap-3 px-4 pb-4 sm:px-6 sm:pb-6'>
-        <Button type='submit' variant='contained' onClick={handleSubmit}>
+        <Button disabled={loading} type='submit' variant='contained' onClick={handleSubmit}>
           Create
         </Button>
         <Button onClick={handleClose} variant='outlined'>
@@ -220,10 +221,12 @@ const EditContent = ({ handleClose, data, handleUpdate, title, serviceName }) =>
   }, [])
 
   const handleSubmit = () => {
+    setLoading(true)
     if (validate()) {
       console.log('Updating data:', editData);
       handleUpdate(editData)
-
+    }else {
+      setLoading(false)
     }
   }
 
@@ -288,7 +291,7 @@ const EditContent = ({ handleClose, data, handleUpdate, title, serviceName }) =>
         </CustomTextField>
       </DialogContent>
       <DialogActions className='flex flex-col sm:flex-row sm:justify-end gap-3 px-4 pb-4 sm:px-6 sm:pb-6'>
-        <Button variant='contained' onClick={handleSubmit}>
+        <Button disabled={loading} variant='contained' onClick={handleSubmit}>
           Update
         </Button>
         <Button variant='outlined' onClick={handleClose}>

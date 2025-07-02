@@ -150,7 +150,16 @@ const HinduismManage = ({ handleAddEmployee }) => {
         header: 'Added Date',
         cell: ({ row }) => (
           <Typography color='text.primary'>
-            {row.original.createdAt ? new Date(row.original.createdAt).toLocaleDateString() : ''}
+            {row.original.createdAt ? new Date(row.original.createdAt).toLocaleDateString('en-GB', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+              timeZone: 'Asia/Kolkata',
+              hour12: true,
+            }) : 'N/A'}
           </Typography>
         )
       }),
@@ -158,7 +167,16 @@ const HinduismManage = ({ handleAddEmployee }) => {
         header: 'Updated Date',
         cell: ({ row }) => (
           <Typography color='text.primary'>
-            {row.original.updatedAt ? new Date(row.original.updatedAt).toLocaleDateString() : ''}
+            {row.original.updatedAt ? new Date(row.original.updatedAt).toLocaleDateString('en-GB', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+              timeZone: 'Asia/Kolkata',
+              hour12: true,
+            }) : 'N/A'}
           </Typography>
         )
       }),

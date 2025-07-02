@@ -59,7 +59,7 @@ const RowItem = ({ label, value, isLast = false }) => {
           )}
         </Grid>
       </Grid>
-      {!isLast && <Divider  />}
+      {!isLast && <Divider />}
     </>
   )
 }
@@ -120,37 +120,37 @@ const IslamViewModal = ({ open, setOpen, data }) => {
           sx={{
             borderRadius: 1.5,
             overflow: 'hidden',
-            
+
           }}
         >
-          <RowItem label='Category (Arabic)' 
-          value={ <div
-                  dangerouslySetInnerHTML={{ __html: formattedData.category_id?.arabic_category_name }}
-                  style={{ direction: 'rtl', textAlign: 'right', lineHeight: '2' }}
-                />} />
+          <RowItem label='Category (Arabic)'
+            value={<div
+              dangerouslySetInnerHTML={{ __html: formattedData.category_id?.arabic_category_name }}
+              style={{ direction: 'rtl', textAlign: 'right', lineHeight: '2' }}
+            />} />
           <RowItem label='Category (English)' value={data?.category_id?.english_category_name} />
           <RowItem label='Title (English)' value={data?.dua_title_english} />
           <RowItem label='Title (Arabic)' value={data?.dua_title_arabic} />
 
-            <RowItem
-              label='Dua (Arabic)'
-              value={
-                <div
-                  dangerouslySetInnerHTML={{ __html: formattedData.arabic_dua }}
-                  style={{ direction: 'rtl', textAlign: 'right', lineHeight: '2' }}
-                />
-              }
-            />
+          <RowItem
+            label='Dua (Arabic)'
+            value={
+              <div
+                dangerouslySetInnerHTML={{ __html: formattedData.arabic_dua }}
+                style={{ direction: 'rtl', textAlign: 'right', lineHeight: '2' }}
+              />
+            }
+          />
 
-            <RowItem
-              label='Dua (English)'
-              value={
-                <div
-                  dangerouslySetInnerHTML={{ __html: formattedData.english_dua }}
-                  style={{ lineHeight: '1.8' }}
-                />
-              }
-            />
+          <RowItem
+            label='Dua (English)'
+            value={
+              <div
+                dangerouslySetInnerHTML={{ __html: formattedData.english_dua }}
+                style={{ lineHeight: '1.8' }}
+              />
+            }
+          />
 
           <RowItem label='Reference Book' value={data?.reference_book} />
 
@@ -186,21 +186,39 @@ const IslamViewModal = ({ open, setOpen, data }) => {
 
           <RowItem
             label='Created At'
-            value={data?.createdAt ? new Date(data.createdAt).toLocaleString() : 'N/A'}
+            value={data?.createdAt ? new Date(data.createdAt).toLocaleString('en-GB', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+              timeZone: 'Asia/Kolkata',
+              hour12: true,
+            }) : 'N/A'}
           />
           <RowItem
             label='Updated At'
-            value={data?.updatedAt ? new Date(data.updatedAt).toLocaleString() : 'N/A'}
+            value={data?.updatedAt ? new Date(data.updatedAt).toLocaleString('en-GB', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+              timeZone: 'Asia/Kolkata',
+              hour12: true,
+            }) : 'N/A'}
           />
-          <RowItem
+          {/* <RowItem
             label='Created By'
-            value={data?.createdBy?.email || data?.createdBy}
+            value={data.createdBy?.userType === "ADMIN" ? 'ADMIN' : data.createdBy?.userId?.employee_id || "N/A"}
           />
           <RowItem
             label='Updated By'
-            value={data?.updatedBy?.email || data?.updatedBy}
+            value={data?.updatedBy?.userType === "ADMIN" ? 'ADMIN' : data?.updatedBy?.userId?.employee_id || "N/A"}
             isLast={true}
-          />
+          /> */}
         </Box>
       </DialogContent>
     </Dialog>

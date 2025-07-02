@@ -155,13 +155,31 @@ const ListTable = () => {
       columnHelper.accessor('createdAt', {
         header: 'Created At',
         cell: ({ row }) => {
-          return <Typography>{new Date(row.original.createdAt).toLocaleString()}</Typography>
+          return <Typography>{new Date(row.original.createdAt).toLocaleString('en-GB', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            timeZone: 'Asia/Kolkata',
+            hour12: true,
+          })}</Typography>
         }
       }),
       columnHelper.accessor('updatedAt', {
         header: 'Updated At',
         cell: ({ row }) => {
-          return <Typography>{new Date(row.original.updatedAt).toLocaleString()}</Typography>
+          return <Typography>{new Date(row.original.updatedAt).toLocaleString('en-GB', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            timeZone: 'Asia/Kolkata',
+            hour12: true,
+          })}</Typography>
         }
       }),
 

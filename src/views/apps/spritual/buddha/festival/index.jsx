@@ -180,7 +180,16 @@ const Festival = ({ handleAddEmployee }) => {
         header: 'Added Date',
         cell: ({ row }) => (
           <Typography color='text.primary'>
-            {row.original.createdAt ? new Date(row.original.createdAt).toLocaleDateString() : 'N/A'}
+            {row.original.createdAt ? new Date(row.original.createdAt).toLocaleDateString('en-GB', {
+              day: '2-digit',
+              month: '2-digit',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+              timeZone: 'Asia/Kolkata',
+              hour12: true,
+            }) : 'N/A'}
           </Typography>
         )
       }),
@@ -188,17 +197,26 @@ const Festival = ({ handleAddEmployee }) => {
         header: 'Updated Date',
         cell: ({ row }) => (
           <Typography color='text.primary'>
-            {row.original.updatedAt ? new Date(row.original.updatedAt).toLocaleDateString() : 'N/A'}
+            {row.original.updatedAt ? new Date(row.original.updatedAt).toLocaleDateString('en-GB', {
+              day: '2-digit',
+              month: '2-digit',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+              timeZone: 'Asia/Kolkata',
+              hour12: true,
+            }) : 'N/A'}
           </Typography>
         )
       }),
       columnHelper.accessor('updatedBy', {
         header: 'Updated By',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.updatedBy.email || 'N/A'}</Typography>
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.updatedBy?.userType === "ADMIN" ? 'ADMIN' : row.original.updatedBy?.userId?.employee_id || "N/A"}</Typography>
       }),
       columnHelper.accessor('createdBy', {
         header: 'Added By',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.createdBy.email || 'N/A'}</Typography>
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.createdBy?.userType === "ADMIN" ? 'ADMIN' : row.original.createdBy?.userId?.employee_id || "N/A"}</Typography>
       }),
       columnHelper.accessor('Status', {
         header: 'Status',
@@ -224,7 +242,7 @@ const Festival = ({ handleAddEmployee }) => {
               className='text-blue-600  tabler-edit text-xl cursor-pointer'
             ></button>}
             {hasPermission('spiritual_buddhism_festival:delete') && <button
-            onClick={() => handleDelete(row.original._id)}
+              onClick={() => handleDelete(row.original._id)}
               className='text-red-500 tabler-trash text-xl cursor-pointer'
             ></button>}
           </div>
@@ -300,7 +318,7 @@ const Festival = ({ handleAddEmployee }) => {
                   placeholder='Search Festival...'
                   className='max-sm:is-full'
                 />
-                {hasPermission('spiritual_buddhism_festival:add') && <Button variant='contained' onClick={() => {setOpen(true); setEditValue(null)}}>
+                {hasPermission('spiritual_buddhism_festival:add') && <Button variant='contained' onClick={() => { setOpen(true); setEditValue(null) }}>
                   Add Festival
                 </Button>}
               </div>

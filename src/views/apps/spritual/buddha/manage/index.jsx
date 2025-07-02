@@ -34,16 +34,10 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import { Grid } from '@mui/system'
-// import EmployeeService from '../../../../services/employee/EmployeeService'
-import EmployeeService from '@/services/employee/EmployeeService'
-import EmployeeDataModal from '@/components/dialogs/employee-data'
-import { useEmployeeFormContext } from '@/contexts/EmployeeFormContext'
-import { useTempleContext } from '@/contexts/TempleFormContext'
-import HinduService from '@/services/spritual/hinduService'
+
 import { useRouter } from 'next/navigation'
 import TempleDataModal from '@/components/dialogs/temple-data'
 import { useAuth } from '@/contexts/AuthContext'
-import { useJainism, useJanism } from '@/contexts/JainFormContext'
 import JainService from '@/services/spritual/jainService'
 import { useBuddhism } from '@/contexts/BuddhaFormContext'
 import BuddhismService from '@/services/spritual/buddhaService'
@@ -154,7 +148,16 @@ const BuddhismManage = ({ handleAddEmployee }) => {
         header: 'Added Date',
         cell: ({ row }) => (
           <Typography color='text.primary'>
-            {row.original.createdAt ? new Date(row.original.createdAt).toLocaleDateString() : 'N/A'}
+            {row.original.createdAt ? new Date(row.original.createdAt).toLocaleDateString('en-GB', {
+              day: '2-digit',
+              month: '2-digit',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+              timeZone: 'Asia/Kolkata',
+              hour12: true,
+            }) : 'N/A'}
           </Typography>
         )
       }),
@@ -162,13 +165,26 @@ const BuddhismManage = ({ handleAddEmployee }) => {
         header: 'Updated Date',
         cell: ({ row }) => (
           <Typography color='text.primary'>
-            {row.original.updatedAt ? new Date(row.original.updatedAt).toLocaleDateString() : 'N/A'}
+            {row.original.updatedAt ? new Date(row.original.updatedAt).toLocaleDateString('en-GB', {
+              day: '2-digit',
+              month: '2-digit',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+              timeZone: 'Asia/Kolkata',
+              hour12: true,
+            }) : 'N/A'}
           </Typography>
         )
       }),
       columnHelper.accessor('updatedBy', {
         header: 'Updated By',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.updatedBy.email || 'N/A'}</Typography>
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.updatedBy?.userType === "ADMIN" ? 'ADMIN' : row.original.updatedBy?.userId?.employee_id || "N/A"}</Typography>
+      }),
+      columnHelper.accessor('createdBy', {
+        header: 'Added By',
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.createdBy?.userType === "ADMIN" ? 'ADMIN' : row.original.createdBy?.userId?.employee_id || "N/A"}</Typography>
       }),
       columnHelper.accessor('action', {
         header: 'Actions',
