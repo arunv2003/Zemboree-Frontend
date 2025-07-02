@@ -100,12 +100,14 @@ const NewContent = () => {
     }
     const handleSubmit = async (e) => {
         e.preventDefault()
+        setLoading(true)
         setData(prev => ({
             ...prev,
             description: html
         }))
         if (!validateForm()) {
             console.log('Form validation failed:', errors)
+            setLoading(false)
             return
         }
         // Submit the form data
@@ -244,7 +246,7 @@ const NewContent = () => {
 
                             <Editor error={errors.description} htmlContent={html} setHtmlContent={setHtml} />
 
-                            <Button disabled={imageLoading.mobile_image || imageLoading.web_image} variant='contained' color='primary' onClick={handleSubmit} className='mt-4 sm:mt-0'>Submit</Button>
+                            <Button disabled={imageLoading.mobile_image || imageLoading.web_image || loading} variant='contained' color='primary' onClick={handleSubmit} className='mt-4 sm:mt-0'>Submit</Button>
 
                         </CardContent>
 
