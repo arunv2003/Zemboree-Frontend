@@ -410,13 +410,13 @@ function CategoryTable({ handleClickOpen, GetCategoryFun, quizType }) {
                                                             <Chip label={row.status} color={statusStyles[row?.status]} variant='tonal' />
                                                         </TableCell>
                                                         <TableCell className='p-2'>
-                                                            {hasPermission('quiz_funAndLearn:edit') &&
+                                                            {hasPermission('event_masters:edit') &&
                                                                 <Pencil
                                                                     onClick={() => Editid(row)}
                                                                     className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
                                                                 />
                                                             }
-                                                            {hasPermission('quiz_funAndLearn:delete') &&
+                                                            {hasPermission('event_masters:delete') &&
                                                                 <Trash2
                                                                     className='text-red-600 size-5 cursor-pointer hover:scale-110 transition'
                                                                     onClick={() => deleteid(row._id)}

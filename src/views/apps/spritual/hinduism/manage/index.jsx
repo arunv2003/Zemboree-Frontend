@@ -150,7 +150,16 @@ const HinduismManage = ({ handleAddEmployee }) => {
         header: 'Added Date',
         cell: ({ row }) => (
           <Typography color='text.primary'>
-            {row.original.createdAt ? new Date(row.original.createdAt).toLocaleDateString() : ''}
+            {row.original.createdAt ? new Date(row.original.createdAt).toLocaleDateString('en-GB', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+              timeZone: 'Asia/Kolkata',
+              hour12: true,
+            }) : 'N/A'}
           </Typography>
         )
       }),
@@ -158,13 +167,26 @@ const HinduismManage = ({ handleAddEmployee }) => {
         header: 'Updated Date',
         cell: ({ row }) => (
           <Typography color='text.primary'>
-            {row.original.updatedAt ? new Date(row.original.updatedAt).toLocaleDateString() : ''}
+            {row.original.updatedAt ? new Date(row.original.updatedAt).toLocaleDateString('en-GB', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+              timeZone: 'Asia/Kolkata',
+              hour12: true,
+            }) : 'N/A'}
           </Typography>
         )
       }),
       columnHelper.accessor('updatedBy', {
         header: 'Updated By',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.updatedBy.email}</Typography>
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.updatedBy?.userType === "ADMIN" ? 'ADMIN' : row.original.updatedBy?.userId?.employee_id || "N/A"}</Typography>
+      }),
+      columnHelper.accessor('createdBy', {
+        header: 'Created By',
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.createdBy?.userType === "ADMIN" ? 'ADMIN' : row.original.createdBy?.userId?.employee_id || "N/A"}</Typography>
       }),
       columnHelper.accessor('action', {
         header: 'Actions',
@@ -175,8 +197,8 @@ const HinduismManage = ({ handleAddEmployee }) => {
                 setEditValue(row.original)
                 setOpen(true)
               }}
-              className='text-blue-600 tabler-eye text-xl cursor-pointer'
-            ></button>
+              className='tabler-eye text-xl cursor-pointer'
+            ><></></button>
             {hasPermission('spiritual_hinduism_manage_temple:edit') && <button
               onClick={() => {
                 resetForm()
@@ -184,7 +206,7 @@ const HinduismManage = ({ handleAddEmployee }) => {
                 router.push(`/en/apps/spritual/hinduism/manage/${row.original._id}`)
                 // handleAddEmployee()
               }}
-              className='text-blue-600  tabler-edit text-xl cursor-pointer'
+              className='tabler-edit text-xl cursor-pointer'
             ></button>}
             {hasPermission('spiritual_hinduism_manage_temple:delete') && <button
               onClick={() => { handleDelete(row.original._id) }}
