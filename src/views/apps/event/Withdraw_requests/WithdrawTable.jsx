@@ -342,6 +342,7 @@ function WithdrawTable({ handleClickOpen, getdata, data, getbank, getBank }) {
                         />
 
                     </div>
+
                     <div className='m-2'>
                         <CustomTextField
                             className='w-96'
