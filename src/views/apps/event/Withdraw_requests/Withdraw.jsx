@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react'
 import WithdrawTable from './WithdrawTable'
 import AddModal from './AddModal'
 import WithdrawService from '@/services/event/event_mgmt/WithdrawService'
+import bankService from '@/services/business/bank.service'
 
 function Withdraw() {
     const [open, setOpen] = useState(false)
@@ -19,12 +20,21 @@ function Withdraw() {
         getdata()
     }, []);
 
+    // bank
 
+    const [getbank, setGetbank] = useState([])
+    const getBank = async () => {
+        const response = await bankService.getAllBanks();
+        console.log(response.data, "djjd");
+        setGetbank(response.data || []);
+    }
+
+    useEffect(() => { getBank() }, [open])
     return (
         <div>
 
-            <AddModal open={open} handleClose={handleClose} getdata={getdata} handleClickOpen={handleClickOpen} />
-            <WithdrawTable data={data} getdata={getdata} handleClickOpen={handleClickOpen} />
+            <AddModal open={open} getbank={getbank} handleClose={handleClose} getdata={getdata} handleClickOpen={handleClickOpen} />
+            <WithdrawTable data={data} getbank={getbank} getBank={getBank} getdata={getdata} handleClickOpen={handleClickOpen} />
         </div>
     )
 }

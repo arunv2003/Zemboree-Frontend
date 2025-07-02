@@ -11,6 +11,8 @@ import Image from '@/services/imageService'
 import { useAuth } from '@/contexts/AuthContext'
 import WithdrawService from '@/services/event/event_mgmt/WithdrawService'
 import BannerRoute from '@/services/utsav/banner/bannerServices'
+import ShowModal from './ShowModal'
+import CustomAutocomplete from '@/@core/components/mui/Autocomplete'
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
@@ -19,8 +21,26 @@ const statusStyle = {
     PENDING: 'error'
 }
 
-function WithdrawTable({ handleClickOpen, getdata, data }) {
+function WithdrawTable({ handleClickOpen, getdata, data, getbank, getBank }) {
     const { hasPermission } = useAuth();
+
+    // show modal
+    // States
+    const [ShowData, setShowData] = useState([]);
+
+    const [Showopen, setShowOpen] = useState(false)
+    const handleShowOpen = (row) => {
+        setShowOpen(true)
+        setShowData({
+            bank: row.bank || "",
+            accountNo: row.accountNo || "",
+            ifsc: row.ifsc || '',
+            req_amount: row.req_amount || '',
+            contactNo: row.organizer.contactInfo.phoneNo || '',
+
+        })
+    }
+    const handleShowClose = () => setShowOpen(false)
 
 
     const [EditData, setEditData] = useState({
@@ -41,9 +61,15 @@ function WithdrawTable({ handleClickOpen, getdata, data }) {
             // total_amount: row.total_amount || '',
             req_amount: row.req_amount,
             status: row.status || 'ACTIVE',
-            organizer: row.organizer._id
+            organizer: row.organizer._id,
+            bank: row.bank,
+            accountNo: row.accountNo,
+            ifsc: row.ifsc,
+            repeat_accountNo: row.accountNo,
+            withdrawid: row.withdrawid || ''
 
         })
+        getBank()
         setEditOpen(true)
     }
 
@@ -105,26 +131,52 @@ function WithdrawTable({ handleClickOpen, getdata, data }) {
 
     const validateFields = (data) => {
         let errors = {}
-        // if (!data.total_amount) errors.total_amount = 'Sorting id is required'
-        if (!data.req_amount) errors.req_amount = 'Category Name is required'
+        if (!data.req_amount) errors.req_amount = 'Request Amount is required'
         if (!data.organizer) errors.organizer = 'Organizer is required'
-        if (!data.status) errors.status = 'status is required'
+        if (!data.status) errors.status = 'Status is required'
+        if (!data.bank) errors.bank = 'Bank Name is required'
+        if (!data.ifsc) errors.ifsc = 'IFSC Code is required'
+        if (!data.accountNo) errors.accountNo = 'Account No. is required'
+        if (!data.repeat_accountNo) errors.repeat_accountNo = 'Repeat Account No. is required'
+        if (data.accountNo && data.repeat_accountNo && data.accountNo !== data.repeat_accountNo)
+            errors.repeat_accountNo = 'Account No. Mismatched'
         return errors
     }
 
+
     const handleChange = (e) => {
-        const { name, value } = e.target
-        setEditData(prev => ({
-            ...prev,
-            [name]: value
-        }))
-        if (formErrors[name]) {
-            setFormErrors(prev => ({
-                ...prev,
-                [name]: ''
-            }))
-        }
-    }
+        const { name, value } = e.target;
+
+        setEditData(prev => {
+            const updatedData = { ...prev, [name]: value };
+
+            const accountNo = name === 'accountNo' ? value : updatedData.accountNo;
+            const repeat_accountNo = name === 'repeat_accountNo' ? value : updatedData.repeat_accountNo;
+
+            // Account No. mismatch check
+            if (accountNo && repeat_accountNo && accountNo !== repeat_accountNo) {
+                setFormErrors(prevErrors => ({
+                    ...prevErrors,
+                    repeat_accountNo: 'Account No. Mismatched',
+                }));
+            } else {
+                setFormErrors(prevErrors => ({
+                    ...prevErrors,
+                    repeat_accountNo: '',
+                }));
+            }
+
+            // Clear individual field error
+            if (formErrors[name]) {
+                setFormErrors(prevErrors => ({
+                    ...prevErrors,
+                    [name]: '',
+                }));
+            }
+
+            return updatedData;
+        });
+    };
 
     const handleSubmit = async () => {
         const errors = validateFields(EditData)
@@ -178,8 +230,15 @@ function WithdrawTable({ handleClickOpen, getdata, data }) {
     const filter = createFilterOptions();
 
 
+
+
+
     return (
         <div>
+
+            {/* show */}
+            < ShowModal Showopen={Showopen} ShowData={ShowData} handleShowClose={handleShowClose} handleShowOpen={handleShowOpen} />
+
             <Dialog
                 onClose={handleEditClose}
                 aria-labelledby='customized-dialog-title'
@@ -196,35 +255,6 @@ function WithdrawTable({ handleClickOpen, getdata, data }) {
                     </DialogCloseButton>
                 </DialogTitle>
                 <DialogContent>
-
-                    {/* <div className='m-2'>
-                        <CustomTextField
-                            className='w-96'
-                            name='total_amount'
-                            label='Total Amount'
-                            onChange={handleChange}
-                            value={EditData.total_amount || ''}
-                            multiline
-                            rows={1}
-                            variant='outlined'
-                            error={!!formErrors.total_amount}
-                            helperText={formErrors.total_amount}
-                        />
-                    </div> */}
-                    <div className='m-2'>
-                        <CustomTextField
-                            className='w-96'
-                            name='req_amount'
-                            label='Request Amount'
-                            onChange={handleChange}
-                            value={EditData.req_amount || ''}
-                            multiline
-                            rows={1}
-                            variant='outlined'
-                            error={!!formErrors.req_amount}
-                            helperText={formErrors.req_amount}
-                        />
-                    </div>
 
                     <div className='mx-2'>
 
@@ -289,6 +319,104 @@ function WithdrawTable({ handleClickOpen, getdata, data }) {
                     </div>
 
 
+                    <div className='m-2'>
+                        <CustomAutocomplete
+                            fullWidth
+                            options={getbank}
+                            id='autocomplete-custom'
+                            getOptionLabel={option => option.name || ''}
+                            renderInput={params => (
+                                <CustomTextField placeholder='Select Bank Name' {...params} label='Bank Name' />
+                            )}
+                            value={getbank.find(bank => bank._id === EditData.bank) || null}
+                            onChange={(event, value) => {
+                                setEditData({
+                                    ...EditData,
+                                    bank: value ? value._id : '',
+                                });
+                            }}
+                        />
+
+                    </div>
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='accountNo'
+                            label='Account No.'
+                            onChange={handleChange}
+                            value={EditData.accountNo || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.accountNo}
+                            helperText={formErrors.accountNo}
+                        />
+                    </div>
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='repeat_accountNo'
+                            label='Repeat Account No.'
+                            onChange={handleChange}
+                            value={EditData.repeat_accountNo || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.repeat_accountNo}
+                            helperText={formErrors.repeat_accountNo}
+                        />
+
+
+                    </div>
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='ifsc'
+                            label='IFSC code'
+                            onChange={handleChange}
+                            value={EditData.ifsc || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.ifsc}
+                            helperText={formErrors.ifsc}
+                        />
+                    </div>
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='req_amount'
+                            label='Request Amount'
+                            onChange={handleChange}
+                            value={EditData.req_amount || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.req_amount}
+                            helperText={formErrors.req_amount}
+                        />
+                    </div>
+
+
+                    {/* Withdraw ID */}
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='withdrawid'
+                            label='Withdraw ID'
+                            onChange={handleChange}
+                            value={EditData.withdrawid || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.withdrawid}
+                            helperText={formErrors.withdrawid}
+                        />
+                    </div>
+
 
                     <div className='m-2'>
                         <CustomTextField
@@ -311,10 +439,15 @@ function WithdrawTable({ handleClickOpen, getdata, data }) {
 
                 </DialogContent>
                 <DialogActions>
-                    {hasPermission('quiz_user_details:edit') && (
-                        <Button onClick={handleSubmit} variant='contained'>
-                            {EditData.id ? 'Save changes' : 'Add Category'}
+                    {hasPermission('event_withdraw_requests:edit') && (
+                        <Button
+                            onClick={handleSubmit}
+                            variant='contained'
+                            disabled={!!formErrors.repeat_accountNo}
+                        >
+                            Save changes
                         </Button>
+
                     )}
                     <Button onClick={handleEditClose} variant='tonal' color='secondary'>
                         Close
@@ -443,7 +576,7 @@ function WithdrawTable({ handleClickOpen, getdata, data }) {
 
                                     {hasPermission('event_withdraw_requests:view') &&
                                         <Eye
-                                            onClick={() => handleEditOpen(row)}
+                                            onClick={() => handleShowOpen(row)}
                                             className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
                                         />
                                     }

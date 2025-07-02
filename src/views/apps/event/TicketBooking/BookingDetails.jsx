@@ -67,13 +67,13 @@ const BookingDetails = () => {
                                 <Grid container spacing={1}>
                                     {[
                                         ['Booking Date', booking?.createdAt],
-                                        ['Event Start Date', booking.startDate],
-                                        ['Event End Date', booking.endDate],
+                                        ['Event Start Date', booking.Eventid.startDateTime],
+                                        ['Event End Date', booking.Eventid.endDateTime],
                                         ['Duration', booking.duration],
                                         ['Coupon Discount', booking.discount],
-                                        ['Tax (18%)', booking.tax + ' (Received by Admin)'],
+                                        // ['Tax (18%)', booking. + ' (Received by Admin)'],
                                         ['Customer Paid', booking?.cust_paid],
-                                        ['Commission (5%)', booking.commission + ' (Received by Admin)'],
+                                        // ['Commission (5%)', booking.commission + ' (Received by Admin)'],
                                         ['Received by Organization', booking.received],
                                         ['Paid Via', booking?.paid_via],
                                         ['Quantity', booking?.quantity],
