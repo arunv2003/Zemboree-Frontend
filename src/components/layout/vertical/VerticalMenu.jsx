@@ -194,12 +194,13 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {/* follow up start */}
         <SubMenu label={'Follow Up'} icon={<i className='tabler-user-check' />}>
           <MenuItem href={`/${locale}/apps/followup/master`}>Master</MenuItem>
-          <MenuItem href={`/${locale}/apps/followup/all-meetings`}>All Meeting</MenuItem>
-          <MenuItem href={`/${locale}/apps/followup/all-calls`}>All Calls</MenuItem>
+          {/* <MenuItem href={`/${locale}/apps/followup/all-meetings`}>All Meeting</MenuItem> */}
+          <MenuItem href={`/${locale}/apps/followup/teams`}>All Teams</MenuItem>
+          {/* <MenuItem href={`/${locale}/apps/followup/all-calls`}>All Calls</MenuItem>
           <MenuItem href={`/${locale}/apps/followup/scheduled-meetings`}>Scheduled Meeting</MenuItem>
           <MenuItem href={`/${locale}/apps/followup/scheduled-calls`}>Scheduled Calls</MenuItem>
           <MenuItem href={`/${locale}/apps/followup/meeting-report`}>Meeting Report</MenuItem>
-          <MenuItem href={`/${locale}/apps/followup/call-report`}>Call Report</MenuItem>
+          <MenuItem href={`/${locale}/apps/followup/call-report`}>Call Report</MenuItem> */}
         </SubMenu >
         {/* follow up end */}
 
