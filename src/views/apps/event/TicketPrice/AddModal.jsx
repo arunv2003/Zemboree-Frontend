@@ -21,6 +21,7 @@ import { toast } from 'react-toastify'
 import LanguageService from '@/services/event/masters/languageService'
 import { Plus, Trash2 } from 'lucide-react'
 import TicketService from '@/services/event/event_mgmt/ticketService'
+import { useAuth } from '@/contexts/AuthContext'
 
 const AddModal = ({ open, handleClose, handleClickOpen, getdata, Eventid }) => {
     const [Adddata, setAdddata] = useState({
@@ -28,20 +29,20 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, Eventid }) => {
         price: '',
         ticket_name: '',
         description: '',
-        avail_ticket: '',
-        variation_ticket: [],
-        variation_ticket_type: [],
+        avail_ticket: [],
         variation_name: [],
         variation_price: [],
-        limited_ticket: '',
+        limited_ticket: [],
         without_variation_price: '',
         language: '',
     });
 
+    const { hasPermission } = useAuth();
+
     const [formErrors, setFormErrors] = useState({})
     const [image, setImage] = useState({ icon: null })
     const [variations, setVariations] = useState([
-        { variation_name: '', variation_price: '', variation_ticket: '', variation_ticket_type: 'Unlimited' }
+        { variation_name: '', variation_price: '', avail_ticket: 'Unlimited', limited_ticket: '' }
     ])
 
     const validateFields = (data) => {
@@ -85,10 +86,10 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, Eventid }) => {
                     } else if (isNaN(variation.variation_price)) {
                         errors[`variation_price_${index}`] = 'Price must be a number'
                     }
-                    if (variation.variation_ticket_type === 'Limited' && !variation.variation_ticket) {
-                        errors[`variation_ticket_${index}`] = 'Ticket quantity is required'
-                    } else if (variation.variation_ticket_type === 'Limited' && isNaN(variation.variation_ticket)) {
-                        errors[`variation_ticket_${index}`] = 'Ticket quantity must be a number'
+                    if (variation.avail_ticket === 'Limited' && !variation.limited_ticket) {
+                        errors[`limited_ticket_${index}`] = 'Ticket quantity is required'
+                    } else if (variation.avail_ticket === 'Limited' && isNaN(variation.limited_ticket)) {
+                        errors[`limited_ticket_${index}`] = 'Ticket quantity must be a number'
                     }
                 })
             }
@@ -107,8 +108,8 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, Eventid }) => {
         const variationData = {
             variation_name: updated.map(v => v.variation_name),
             variation_price: updated.map(v => v.variation_price),
-            variation_ticket: updated.map(v => v.variation_ticket),
-            variation_ticket_type: updated.map(v => v.variation_ticket_type)
+            avail_ticket: updated.map(v => v.avail_ticket),
+            limited_ticket: updated.map(v => v.limited_ticket)
         };
 
         setAdddata(prev => ({
@@ -125,7 +126,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, Eventid }) => {
     const addVariation = () => {
         const newVariations = [
             ...variations,
-            { variation_name: '', variation_price: '', variation_ticket: '', variation_ticket_type: 'Unlimited' }
+            { variation_name: '', variation_price: '', avail_ticket: 'Unlimited', limited_ticket: '' }
         ];
         setVariations(newVariations);
 
@@ -134,8 +135,8 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, Eventid }) => {
             ...prev,
             variation_name: [...prev.variation_name, ''],
             variation_price: [...prev.variation_price, ''],
-            variation_ticket: [...prev.variation_ticket, ''],
-            variation_ticket_type: [...prev.variation_ticket_type, 'Unlimited']
+            avail_ticket: [...prev.avail_ticket, 'Unlimited'],
+            limited_ticket: [...prev.limited_ticket, '']
         }));
     };
 
@@ -149,13 +150,13 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, Eventid }) => {
             ...prev,
             variation_name: prev.variation_name.filter((_, i) => i !== index),
             variation_price: prev.variation_price.filter((_, i) => i !== index),
-            variation_ticket: prev.variation_ticket.filter((_, i) => i !== index),
-            variation_ticket_type: prev.variation_ticket_type.filter((_, i) => i !== index)
+            avail_ticket: prev.avail_ticket.filter((_, i) => i !== index),
+            limited_ticket: prev.limited_ticket.filter((_, i) => i !== index)
         }));
 
         // Remove any errors for this variation
         const newErrors = { ...formErrors };
-        ['variation_name', 'variation_price', 'variation_ticket', 'variation_ticket_type'].forEach(field => {
+        ['variation_name', 'variation_price', 'avail_ticket', 'limited_ticket'].forEach(field => {
             delete newErrors[`${field}_${index}`];
         });
         setFormErrors(newErrors);
@@ -178,23 +179,21 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, Eventid }) => {
         // Reset relevant fields when price changes
         setAdddata(prev => ({
             ...prev,
-            avail_ticket: '',
-            limited_ticket: '',
+            avail_ticket: [],
+            limited_ticket: [],
             without_variation_price: '',
             variation_name: [],
-            variation_price: [],
-            variation_ticket: [],
-            variation_ticket_type: []
+            variation_price: []
         }));
 
         // Reset variations if changing from variation_wise
-        setVariations([{ variation_name: '', variation_price: '', variation_ticket: '', variation_ticket_type: 'Unlimited' }]);
+        setVariations([{ variation_name: '', variation_price: '', avail_ticket: 'Unlimited', limited_ticket: '' }]);
 
         // Clear price-related errors
         setFormErrors(prev => {
             const newErrors = { ...prev };
             ['avail_ticket', 'limited_ticket', 'without_variation_price',
-                'variation_name', 'variation_price', 'variation_ticket', 'variation_ticket_type'].forEach(field => {
+                'variation_name', 'variation_price'].forEach(field => {
                     delete newErrors[field];
                 });
             return newErrors;
@@ -216,8 +215,8 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, Eventid }) => {
                 ...(Adddata.price === 'variation_wise' && {
                     variation_name: variations.map(v => v.variation_name),
                     variation_price: variations.map(v => v.variation_price),
-                    variation_ticket: variations.map(v => v.variation_ticket),
-                    variation_ticket_type: variations.map(v => v.variation_ticket_type)
+                    avail_ticket: variations.map(v => v.avail_ticket),
+                    limited_ticket: variations.map(v => v.limited_ticket)
                 })
             };
 
@@ -383,8 +382,8 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, Eventid }) => {
                                     <RadioGroup
                                         row
                                         aria-label='variation-ticket-type'
-                                        name='variation_ticket_type'
-                                        value={item.variation_ticket_type || 'Unlimited'}
+                                        name='avail_ticket'
+                                        value={item.avail_ticket || 'Unlimited'}
                                         onChange={(e) => handleChangeVariation(index, e)}
                                     >
                                         <FormControlLabel value='Unlimited' control={<Radio size='small' />} label='Unlimited' />
@@ -392,15 +391,15 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, Eventid }) => {
                                     </RadioGroup>
                                 </FormControl>
 
-                                {item.variation_ticket_type === 'Limited' && (
+                                {item.avail_ticket === 'Limited' && (
                                     <CustomTextField
-                                        name='variation_ticket'
+                                        name='limited_ticket'
                                         label='Ticket Quantity'
                                         onChange={(e) => handleChangeVariation(index, e)}
-                                        value={item.variation_ticket}
+                                        value={item.limited_ticket}
                                         className='w-52'
-                                        error={!!formErrors[`variation_ticket_${index}`]}
-                                        helperText={formErrors[`variation_ticket_${index}`]}
+                                        error={!!formErrors[`limited_ticket_${index}`]}
+                                        helperText={formErrors[`limited_ticket_${index}`]}
                                     />
                                 )}
 
@@ -428,7 +427,50 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, Eventid }) => {
                     </div>
                 )}
 
-                <div className='flex items-center gap-2 justify-between flex-wrap'>
+                <div className='flex flex-col  justify-between  flex-wrap'>
+                    {Adddata.price === 'without_variation' && (
+                        <div className='flex flex-row justify-between'>
+                            <div>
+                                <FormControl error={!!formErrors.avail_ticket} component="fieldset" className='m-2'>
+                                    <FormLabel component="legend">Total Number of Available Tickets:</FormLabel>
+                                    <RadioGroup
+                                        row
+                                        aria-label='available-tickets'
+                                        onChange={handleChange}
+                                        name='avail_ticket'
+                                        value={Adddata.avail_ticket}
+                                    >
+                                        <FormControlLabel value='Unlimited' control={<Radio size='small' />} label='Unlimited' />
+                                        <FormControlLabel value='Limited' control={<Radio />} label='Limited' />
+                                    </RadioGroup>
+                                    <FormHelperText>{formErrors.avail_ticket}</FormHelperText>
+                                </FormControl>
+
+                                {Adddata.avail_ticket === 'Limited' && (
+                                    <CustomTextField
+                                        name='limited_ticket'
+                                        label='Ticket Quantity'
+                                        onChange={handleChange}
+                                        value={Adddata.limited_ticket || ''}
+                                        className='w-52'
+                                        error={!!formErrors.limited_ticket}
+                                        helperText={formErrors.limited_ticket}
+                                    />
+                                )}
+                            </div>
+                            <CustomTextField
+                                name='without_variation_price'
+                                label='Ticket Price'
+                                onChange={handleChange}
+                                value={Adddata.without_variation_price || ''}
+                                className='w-96 m-2'
+                                variant='outlined'
+                                error={!!formErrors.without_variation_price}
+                                helperText={formErrors.without_variation_price}
+                            />
+                        </div>
+                    )}
+
                     <div className='m-2'>
                         <CustomTextField
                             select
@@ -447,29 +489,14 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, Eventid }) => {
                             ))}
                         </CustomTextField>
                     </div>
-
-                    {Adddata.price === 'without_variation' && (
-                        <div>
-                            <CustomTextField
-                                name='without_variation_price'
-                                label='Ticket Price'
-                                onChange={handleChange}
-                                value={Adddata.without_variation_price || ''}
-                                className='w-96 m-2'
-                                variant='outlined'
-                                error={!!formErrors.without_variation_price}
-                                helperText={formErrors.without_variation_price}
-                            />
-                        </div>
-                    )}
-
-
                 </div>
             </DialogContent>
             <DialogActions>
-                <Button onClick={handleSubmit} variant='contained'>
-                    Add Ticket
-                </Button>
+                {hasPermission('event_manageEvents:add') &&
+                    <Button onClick={handleSubmit} variant='contained'>
+                        Add Ticket
+                    </Button>
+                }
                 <Button onClick={handleClose} variant='tonal' color='secondary'>
                     Close
                 </Button>

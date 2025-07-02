@@ -1,4 +1,5 @@
 import axios from "axios";
+import { Search } from "lucide-react";
 
 import React from 'react'
 const BASE_URL = process.env.NEXT_PUBLIC_URL;
@@ -91,8 +92,7 @@ const EventService = {
         }
     },
 
-
-
+   
 
 
 }

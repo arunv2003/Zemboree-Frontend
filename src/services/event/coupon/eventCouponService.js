@@ -90,6 +90,21 @@ const EventCouponService = {
             return error;
         }
     },
+    SearchEvent: async (data) => {
+        const token = sessionStorage.getItem("user_token");
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            };
+
+            const response = await axios.post(`${BASE_URL}/event-coupon/search`, data, { headers });
+            return response.data;
+
+        } catch (error) {
+            return error;
+        }
+    }
 
 
 
