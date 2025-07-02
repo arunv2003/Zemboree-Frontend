@@ -251,7 +251,7 @@ const BuddhismManage = ({ handleAddEmployee }) => {
       <div className='flex flex-col md:flex-row w-full justify-between items-center'>
         <div>
           <Typography variant='h4' className='mbe-1'>
-            Manage Jainism Temple
+            Manage Buddhism Temple
           </Typography>
         </div>
       </div>

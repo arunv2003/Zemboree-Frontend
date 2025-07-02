@@ -152,6 +152,10 @@ const ListTable = () => {
         header: 'Created By',
         cell: ({ row }) => <Typography>{row.original.createdBy?.userType === "ADMIN" ? 'ADMIN' : row.original.createdBy?.userId?.employee_id || "N/A"}</Typography>
       }),
+      columnHelper.accessor('updatedBy', {
+        header: 'Updated By',
+        cell: ({ row }) => <Typography>{row.original.updatedBy?.userType === "ADMIN" ? 'ADMIN' : row.original.updatedBy?.userId?.employee_id || "N/A"}</Typography>
+      }),
       columnHelper.accessor('createdAt', {
         header: 'Created At',
         cell: ({ row }) => {
