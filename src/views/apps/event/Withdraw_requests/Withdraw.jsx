@@ -24,9 +24,11 @@ function Withdraw() {
 
     const [getbank, setGetbank] = useState([])
     const getBank = async () => {
-        const response = await bankService.getAllBanks();
-        console.log(response.data, "djjd");
-        setGetbank(response.data || []);
+        if (open) {
+            const response = await bankService.getAllBanks();
+        
+            setGetbank(response.data || []);
+        }
     }
 
     useEffect(() => { getBank() }, [open])

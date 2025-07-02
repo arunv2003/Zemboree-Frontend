@@ -322,11 +322,15 @@ function WithdrawTable({ handleClickOpen, getdata, data, getbank, getBank }) {
                     <div className='m-2'>
                         <CustomAutocomplete
                             fullWidth
-                            options={getbank}
+                            options={getbank.filter(bank => bank.status === 'ACTIVE')}
                             id='autocomplete-custom'
                             getOptionLabel={option => option.name || ''}
                             renderInput={params => (
-                                <CustomTextField placeholder='Select Bank Name' {...params} label='Bank Name' />
+                                <CustomTextField
+                                    placeholder='Select Bank Name'
+                                    {...params}
+                                    label='Bank Name'
+                                />
                             )}
                             value={getbank.find(bank => bank._id === EditData.bank) || null}
                             onChange={(event, value) => {

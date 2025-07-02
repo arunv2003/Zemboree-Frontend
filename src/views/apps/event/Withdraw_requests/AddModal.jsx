@@ -184,7 +184,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, getbank }) => {
                 <div className='m-2'>
                     <CustomAutocomplete
                         fullWidth
-                        options={getbank}
+                        options={getbank.filter(bank => bank.status === 'ACTIVE')}
                         id='autocomplete-custom'
                         getOptionLabel={option => option.name || ''}
                         renderInput={params => (
@@ -202,6 +202,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, getbank }) => {
                             setFormErrors(prev => ({ ...prev, bank: '' }))
                         }}
                     />
+
                 </div>
 
                 {/* Account No. */}
