@@ -86,7 +86,14 @@ const initialFormData = {
     latitude: '',
     longitude: ''
   },
-  socialLinks: [{ platform: 'email', url: '' }],
+  socialLinks: {
+    facebook: '',
+    twitter: '',
+    instagram: '',
+    linkedIn: '',
+    youTube: '',
+    pinterest: ''
+  },
   businessImages: [
     {
       images: ''
@@ -155,14 +162,14 @@ const initGoogleMapData = {
   google_map_url: ''
 }
 
-const initSocialLinksData = [
-  { platform: 'facebook', url: '' },
-  { platform: 'twitter', url: '' },
-  { platform: 'instagram', url: '' },
-  { platform: 'linkedIn', url: '' },
-  { platform: 'youTube', url: '' },
-  { platform: 'pinterest', url: '' }
-];
+const initSocialLinksData = {
+  facebook: '',
+  twitter: '',
+  instagram: '',
+  linkedIn: '',
+  youTube: '',
+  pinterest: ''
+}
 
 const initPasswordData = {
   currentPassword: '',
@@ -798,37 +805,12 @@ export const AddListingProvider = ({ onSuccess, children }) => {
   }
 
   // Add these handler functions
-  const handleSocialLinkChange = (index, field, value) => {
-    const updated = [...socialLinksData]
-
-    updated[index][field] = value
-    setSocialLinksData(updated)
-
-    // Clear error if it exists
-    // if (socialLinksErrors[index]?.[field]) {
-    //   const newErrors = [...socialLinksErrors]
-
-    //   newErrors[index] = { ...newErrors[index], [field]: '' }
-    //   setSocialLinksErrors(newErrors)
-    // }
-  }
-
-  // const addSocialLink = () => {
-  //   setSocialLinksData([...socialLinksData, { platform: 'email', url: '' }])
-  // }
-
-  // const removeSocialLink = index => {
-  //   const updated = [...socialLinksData]
-
-  //   updated.splice(index, 1)
-  //   setSocialLinksData(updated)
-
-  //   // Also update errors array
-  //   const newErrors = [...socialLinksErrors]
-
-  //   newErrors.splice(index, 1)
-  //   setSocialLinksErrors(newErrors)
-  // }
+  const handleSocialLinkChange = (platform, value) => {
+    setSocialLinksData(prev => ({
+      ...prev,
+      [platform]: value
+    }));
+  };
 
   const resetForm = () => {
     setFormData(initialFormData)

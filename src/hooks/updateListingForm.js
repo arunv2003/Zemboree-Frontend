@@ -86,7 +86,14 @@ const initialFormData = {
         latitude: '',
         longitude: ''
     },
-    socialLinks: [{ platform: 'email', url: '' }],
+    socialLinks: {
+        facebook: '',
+        twitter: '',
+        instagram: '',
+        linkedIn: '',
+        youTube: '',
+        pinterest: ''
+    },
     businessImages: [
         {
             images: ''
@@ -117,11 +124,11 @@ const initCompanyFormData = {
 }
 const initContactFormData = {
     // homeLandline: '',
-    officeLandline: '',
-    tollFreeNumber: '',
-    email: '',
-    phoneNo: '',
-    alternateNo: '',
+    officeLandline: '' || null,
+    tollFreeNumber: '' || null,
+    email: '' || null,
+    phoneNo: '' || null,
+    alternateNo: '' || null,
     isEmailVerify: false,
     isPhoneVerify: false
 }
@@ -154,7 +161,14 @@ const initGoogleMapData = {
     longitude: ''
 }
 
-const initSocialLinksData = [{ platform: 'email', url: '' }]
+const initSocialLinksData = {
+    facebook: '',
+    twitter: '',
+    instagram: '',
+    linkedIn: '',
+    youTube: '',
+    pinterest: ''
+}
 
 const initPasswordData = {
     currentPassword: '',
@@ -432,71 +446,140 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         return valid
     }
 
+    // const validateCompany = () => {
+    //     const newErrors = getInitialErrors(initCompanyFormData)
+    //     let valid = true
+
+    //     if (!companyFormData.companyName.trim()) {
+    //         newErrors.companyName = 'company Name is required'
+    //         valid = false
+    //     }
+
+    //     if (!companyFormData.establishYear.trim()) {
+    //         newErrors.establishYear = 'Establish Year is required'
+    //         valid = false
+    //     }
+
+    //     if (!companyFormData.companyCeo.trim()) {
+    //         newErrors.companyCeo = 'company CEO is required'
+    //         valid = false
+    //     }
+
+    //     if (!companyFormData.businessNature.trim()) {
+    //         newErrors.businessNature = 'Business Nature is required'
+    //         valid = false
+    //     }
+
+    //     if (!companyFormData.businessCategory.trim()) {
+    //         newErrors.businessCategory = 'Business Category is required'
+    //         valid = false
+    //     }
+
+    //     if (!companyFormData.businessSubCategory.trim()) {
+    //         newErrors.businessSubCategory = 'Business Sub Category is required'
+    //         valid = false
+    //     }
+
+    //     if (!companyFormData.employeeNumber.trim()) {
+    //         newErrors.employeeNumber = 'Employee Number is required'
+    //         valid = false
+    //     }
+
+    //     if (!companyFormData.businessLegal.trim()) {
+    //         newErrors.businessLegal = 'Business Legal Status is required'
+    //         valid = false
+    //     }
+
+    //     // if (!companyFormData.companyWebsite.trim()) {
+    //     //     newErrors.companyWebsite = 'Website Url is required'
+    //     //     valid = false
+    //     // }
+
+    //     if (!companyFormData.aboutUs.trim()) {
+    //         newErrors.aboutUs = 'About us is required'
+    //         valid = false
+    //     }
+
+    //     if (!contactFormData.email.trim()) {
+    //         newErrors.email = 'Email is required'
+    //         valid = false
+    //     }
+
+    //     if (!contactFormData.phoneNo.trim()) {
+    //         newErrors.phoneNo = 'Phone Number is required'
+    //         valid = false
+    //     }
+
+    //     if (!contactFormData.alternateNo.trim()) {
+    //         newErrors.alternateNo = 'Alternate Number is required'
+    //         valid = false
+    //     }
+
+    //     setCompanyErrors(newErrors)
+
+    //     return valid
+    // }
+
     const validateCompany = () => {
         const newErrors = getInitialErrors(initCompanyFormData)
         let valid = true
 
-        if (!companyFormData.companyName.trim()) {
-            newErrors.companyName = 'company Name is required'
+        if (!companyFormData.companyName || !companyFormData.companyName.trim()) {
+            newErrors.companyName = 'Company Name is required'
             valid = false
         }
 
-        if (!companyFormData.establishYear.trim()) {
+        if (!companyFormData.establishYear || !companyFormData.establishYear.trim()) {
             newErrors.establishYear = 'Establish Year is required'
             valid = false
         }
 
-        if (!companyFormData.companyCeo.trim()) {
-            newErrors.companyCeo = 'company CEO is required'
+        if (!companyFormData.companyCeo || !companyFormData.companyCeo.trim()) {
+            newErrors.companyCeo = 'Company CEO is required'
             valid = false
         }
 
-        if (!companyFormData.businessNature.trim()) {
+        if (!companyFormData.businessNature || !companyFormData.businessNature.trim()) {
             newErrors.businessNature = 'Business Nature is required'
             valid = false
         }
 
-        if (!companyFormData.businessCategory.trim()) {
+        if (!companyFormData.businessCategory || !companyFormData.businessCategory.trim()) {
             newErrors.businessCategory = 'Business Category is required'
             valid = false
         }
 
-        if (!companyFormData.businessSubCategory.trim()) {
+        if (!companyFormData.businessSubCategory || !companyFormData.businessSubCategory.trim()) {
             newErrors.businessSubCategory = 'Business Sub Category is required'
             valid = false
         }
 
-        if (!companyFormData.employeeNumber.trim()) {
+        if (!companyFormData.employeeNumber || !companyFormData.employeeNumber.trim()) {
             newErrors.employeeNumber = 'Employee Number is required'
             valid = false
         }
 
-        if (!companyFormData.businessLegal.trim()) {
+        if (!companyFormData.businessLegal || !companyFormData.businessLegal.trim()) {
             newErrors.businessLegal = 'Business Legal Status is required'
             valid = false
         }
 
-        // if (!companyFormData.companyWebsite.trim()) {
-        //     newErrors.companyWebsite = 'Website Url is required'
-        //     valid = false
-        // }
-
-        if (!companyFormData.aboutUs.trim()) {
+        if (!companyFormData.aboutUs || !companyFormData.aboutUs.trim()) {
             newErrors.aboutUs = 'About us is required'
             valid = false
         }
 
-        if (!contactFormData.email.trim()) {
+        if (!contactFormData.email || !contactFormData.email.trim()) {
             newErrors.email = 'Email is required'
             valid = false
         }
 
-        if (!contactFormData.phoneNo.trim()) {
+        if (!contactFormData.phoneNo || !contactFormData.phoneNo.trim()) {
             newErrors.phoneNo = 'Phone Number is required'
             valid = false
         }
 
-        if (!contactFormData.alternateNo.trim()) {
+        if (!contactFormData.alternateNo || !contactFormData.alternateNo.trim()) {
             newErrors.alternateNo = 'Alternate Number is required'
             valid = false
         }
@@ -506,36 +589,37 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         return valid
     }
 
+
     const validateLocation = () => {
         const newErrors = getInitialErrors(initLocationFormData)
         let valid = true
 
-        if (!locationFormData.country.trim()) {
+        if (!locationFormData.country || !locationFormData.country.trim()) {
             newErrors.country = 'Country is required'
             valid = false
         }
 
-        if (!locationFormData.state.trim()) {
+        if (!locationFormData.state || !locationFormData.state.trim()) {
             newErrors.state = 'State is required'
             valid = false
         }
 
-        if (!locationFormData.city.trim()) {
+        if (!locationFormData.city || !locationFormData.city.trim()) {
             newErrors.city = 'City is required'
             valid = false
         }
 
-        if (!locationFormData.area.trim()) {
+        if (!locationFormData.area || !locationFormData.area.trim()) {
             newErrors.area = 'Area is required'
             valid = false
         }
 
-        if (!locationFormData.pincode.trim()) {
+        if (!locationFormData.pincode || !locationFormData.pincode.trim()) {
             newErrors.pincode = 'Pincode is required'
             valid = false
         }
 
-        if (!locationFormData.address.trim()) {
+        if (!locationFormData.address || !locationFormData.address.trim()) {
             newErrors.address = 'Address is required'
             valid = false
         }
@@ -549,7 +633,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         const newErrors = getInitialErrors(initialFormData)
         let valid = true
 
-        if (!urlFormData.url.trim()) {
+        if (!urlFormData.url || !urlFormData.url.trim()) {
             newErrors.url = 'URL is required'
             valid = false
         }
@@ -563,25 +647,10 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         const newErrors = {}
         let valid = true
 
-        if (!timingFormData.bankerName.trim()) {
+        if (!timingFormData.bankerName || !timingFormData.bankerName.trim()) {
             newErrors.bankerName = 'Banker Name is required'
             valid = false
         }
-
-        // if (timingFormData.displayHours) {
-        //     // Validate timings if displayHours is true
-        //     for (const day of weekDays) {
-        //         const dayTiming = timingFormData.timings[day]
-
-        //         if (!dayTiming.isClosed && !dayTiming.is24Hours) {
-        //             if (!dayTiming.open || !dayTiming.close) {
-        //                 newErrors.timings = 'Please set opening and closing times'
-        //                 valid = false
-        //                 break
-        //             }
-        //         }
-        //     }
-        // }
 
         if (timingFormData.payments.length === 0) {
             newErrors.payments = 'At least one payment method is required'
@@ -636,12 +705,12 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         const newErrors = getInitialErrors(initGoogleMapData)
         let valid = true
 
-        if (!googleMapData.latitude.trim()) {
+        if (!googleMapData.latitude || !googleMapData.latitude.trim()) {
             newErrors.latitude = 'latitude is required'
             valid = false
         }
 
-        if (!googleMapData.longitude.trim()) {
+        if (!googleMapData.longitude || !googleMapData.longitude.trim()) {
             newErrors.longitude = 'Longitude is required'
             valid = false
         }
@@ -682,12 +751,12 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         const newErrors = { ...initPasswordData }
         let valid = true
 
-        if (!passwordData.currentPassword.trim()) {
+        if (!passwordData.currentPassword || !passwordData.currentPassword.trim()) {
             newErrors.currentPassword = 'Current password is required'
             valid = false
         }
 
-        if (!passwordData.newPassword.trim()) {
+        if (!passwordData.newPassword || !passwordData.newPassword.trim()) {
             newErrors.newPassword = 'New password is required'
             valid = false
         } else if (passwordData.newPassword.length < 8) {
@@ -721,27 +790,6 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         })
     }
 
-    // const validateSocialLinks = () => {
-    //     let valid = true
-    //     const newErrors = []
-
-    //     socialLinksData.forEach((link, index) => {
-    //         newErrors[index] = { url: '' }
-
-    //         if (!link.url.trim()) {
-    //             newErrors[index].url = 'URL is required'
-    //             valid = false
-    //         } else if (!isValidUrl(link.url)) {
-    //             newErrors[index].url = 'Please enter a valid URL'
-    //             valid = false
-    //         }
-    //     })
-
-    //     setSocialLinksErrors(newErrors)
-
-    //     return valid
-    // }
-
     const isValidUrl = url => {
         try {
             new URL(url)
@@ -753,37 +801,26 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
     }
 
     // Add these handler functions
-    const handleSocialLinkChange = (index, field, value) => {
-        const updated = [...socialLinksData]
+    const handleSocialLinkChange = (platform, value) => {
+        setSocialLinksData(prev => ({
+            ...prev,
+            [platform]: value
+        }));
+    };
 
-        updated[index][field] = value
-        setSocialLinksData(updated)
 
-        // Clear error if it exists
-        // if (socialLinksErrors[index]?.[field]) {
-        //     const newErrors = [...socialLinksErrors]
+    const resetSocialLinks = () => {
+        setSocialLinksData(initSocialLinksData);
+    };
 
-        //     newErrors[index] = { ...newErrors[index], [field]: '' }
-        //     setSocialLinksErrors(newErrors)
-        // }
-    }
 
-    const addSocialLink = () => {
-        setSocialLinksData([...socialLinksData, { platform: 'email', url: '' }])
-    }
+    const removeSocialLink = (platform) => {
+        setSocialLinksData(prev => ({
+            ...prev,
+            [platform]: ''
+        }));
+    };
 
-    const removeSocialLink = index => {
-        const updated = [...socialLinksData]
-
-        updated.splice(index, 1)
-        setSocialLinksData(updated)
-
-        // Also update errors array
-        // const newErrors = [...socialLinksErrors]
-
-        // newErrors.splice(index, 1)
-        // setSocialLinksErrors(newErrors)
-    }
 
     const handleCompanyChange = field => e => {
         const value = e.target.value
@@ -996,7 +1033,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         socialLinksData,
         // socialLinksErrors,
         handleSocialLinkChange,
-        addSocialLink,
+        // addSocialLink,
         removeSocialLink,
         // validateSocialLinks,
 

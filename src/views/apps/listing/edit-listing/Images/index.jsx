@@ -13,6 +13,7 @@ function BusinessImagesUpload() {
     setImageData,
     handleImageChange,
   } = useUpdateListingFormContext()
+  console.log(imageData, "imageData imageData imageData");
 
   const [businessImages, setBusinessImages] = useState([])
   const [logo, setLogo] = useState(null)
