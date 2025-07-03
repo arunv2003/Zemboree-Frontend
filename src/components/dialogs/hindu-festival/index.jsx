@@ -12,6 +12,7 @@ import { useState } from 'react'
 import { MenuItem } from '@mui/material'
 import FileUploader from './FileUploader'
 import ImageService from '@/services/imageService'
+import { set } from 'date-fns'
 
 const AddContent = ({ handleClose, handleAdd, title }) => {
   const [data, setData] = useState({ name: '', date: '', image: '', status: 'ACTIVE' })
@@ -35,11 +36,14 @@ const AddContent = ({ handleClose, handleAdd, title }) => {
   }
 
   const handleSubmit = () => {
+    setImageUploading(true)
     if (validate()) {
       console.log('Submitting data:', data);
-
       handleAdd(data)
+    }else {
+      setImageUploading(false)
     }
+
   }
 
   return (
@@ -104,7 +108,7 @@ const AddContent = ({ handleClose, handleAdd, title }) => {
         </CustomTextField>
       </DialogContent>
       <DialogActions className='flex flex-col sm:flex-row sm:justify-end gap-3 px-4 pb-4 sm:px-6 sm:pb-6'>
-        <Button type='submit' variant='contained' onClick={handleSubmit}>
+        <Button disabled={imageUploading} type='submit' variant='contained' onClick={handleSubmit}>
           Create
         </Button>
         <Button onClick={handleClose} variant='outlined'>
@@ -136,10 +140,12 @@ const EditContent = ({ handleClose, data, handleUpdate, title }) => {
   }
 
   const handleSubmit = () => {
+    setImageUploading(true)
     if (validate()) {
       console.log('Updating data:', editData);
       handleUpdate(editData)
-
+    }else {
+      setImageUploading(false)
     }
   }
 
@@ -206,7 +212,7 @@ const EditContent = ({ handleClose, data, handleUpdate, title }) => {
         </CustomTextField>
       </DialogContent>
       <DialogActions className='flex flex-col sm:flex-row sm:justify-end gap-3 px-4 pb-4 sm:px-6 sm:pb-6'>
-        <Button variant='contained' onClick={handleSubmit}>
+        <Button disabled={imageUploading} variant='contained' onClick={handleSubmit}>
           Update
         </Button>
         <Button variant='outlined' onClick={handleClose}>

@@ -18,6 +18,7 @@ const AddContent = ({ handleClose, handleAdd, title }) => {
   const [errors, setErrors] = useState({ embeddedLink: '', temple: '', title: '' })
   const [templeData, setTempleData] = useState()
   const [loading, setLoading] = useState(true)
+  const [submitLoading, setSubmitLoading] = useState(true)
   console.log('templeData', templeData);
 
 
@@ -37,10 +38,13 @@ const AddContent = ({ handleClose, handleAdd, title }) => {
   }
 
   const handleSubmit = () => {
+    submitLoading(true)
     if (validate()) {
       console.log('Submitting data:', data);
-
+      
       handleAdd(data)
+    }else {
+      setSubmitLoading(false)
     }
   }
   useEffect(() => {
@@ -131,7 +135,7 @@ const AddContent = ({ handleClose, handleAdd, title }) => {
         </CustomTextField>
       </DialogContent>
       <DialogActions className='flex flex-col sm:flex-row sm:justify-end gap-3 px-4 pb-4 sm:px-6 sm:pb-6'>
-        <Button type='submit' variant='contained' onClick={handleSubmit}>
+        <Button type='submit' disabled={submitLoading} variant='contained' onClick={handleSubmit}>
           Create
         </Button>
         <Button onClick={handleClose} variant='outlined'>
@@ -147,6 +151,7 @@ const EditContent = ({ handleClose, data, handleUpdate, title }) => {
   const [errors, setErrors] = useState({ embeddedLink: '', temple: '', title: '' })
   const [templeData, setTempleData] = useState()
   const [loading, setLoading] = useState(true)
+  const [submitLoading, setSubmitLoading] = useState(true)
   console.log('templeData', templeData);
 
 
@@ -181,10 +186,13 @@ const EditContent = ({ handleClose, data, handleUpdate, title }) => {
   }, [])
 
   const handleSubmit = () => {
+    setSubmitLoading(true)
     if (validate()) {
       console.log('Updating data:', editData);
       handleUpdate(editData)
 
+    }else {
+      setSubmitLoading(false)
     }
   }
 
@@ -249,7 +257,7 @@ const EditContent = ({ handleClose, data, handleUpdate, title }) => {
         </CustomTextField>
       </DialogContent>
       <DialogActions className='flex flex-col sm:flex-row sm:justify-end gap-3 px-4 pb-4 sm:px-6 sm:pb-6'>
-        <Button variant='contained' onClick={handleSubmit}>
+        <Button disabled={submitLoading} variant='contained' onClick={handleSubmit}>
           Update
         </Button>
         <Button variant='outlined' onClick={handleClose}>
