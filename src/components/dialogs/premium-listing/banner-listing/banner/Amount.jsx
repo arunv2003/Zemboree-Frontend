@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Card, CardContent, Typography, Button, Table, TableBody, TableCell, TableRow, TableHead, Divider, FormControlLabel, Checkbox } from '@mui/material';
 import { Grid } from '@mui/system';
 import { CheckIcon } from 'lucide-react';
-const BannerListingInvoice = ({ formData, getPrice }) => {
+const BannerListingInvoice = ({ formData, getPrice, handlePreviousClick }) => {
     const packageName = formData?.basicDetails.bannerPackage
     const price = Number(formData?.basicDetails?.perDayPrice) || 0;
     const days = Number(formData?.basicDetails?.validity) || 0;
@@ -48,7 +48,9 @@ const BannerListingInvoice = ({ formData, getPrice }) => {
     // console.log(gstAmount)
     // console.log(decimalPart)
     // console.log(roundUpAmmount)
-
+    const handlePriviouse = async () => {
+        handlePreviousClick()
+    }
 
     const handleToggle = () => {
         setIsChecked(!isChecked);

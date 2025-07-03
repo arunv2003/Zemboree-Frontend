@@ -142,6 +142,10 @@ export default function FixedMultiTabForm({ setModalOpen, getFixedListing }) {
     }
   };
 
+   const handlePreviousClick=async()=>{
+    setTabIndex(tabIndex-1)
+  }
+
   return (
     <Card className="shadow-none p-4">
       <Tabs
@@ -205,6 +209,7 @@ export default function FixedMultiTabForm({ setModalOpen, getFixedListing }) {
         )}
         {tabIndex === 1 && (
           <KeywordManager
+          handlePreviousClick={handlePreviousClick}
             handleNextClick={handleNextClick}
             data={formData.keywords}
             onChange={handleChange('keywords')}
@@ -229,7 +234,13 @@ export default function FixedMultiTabForm({ setModalOpen, getFixedListing }) {
           />
         )}
 
-        <Box className="mt-6 flex gap-2">
+        <Box className="mt-6 flex gap-2 justify-between">
+
+          {tabIndex === 3 && (
+            <Button variant="outlined" onClick={handlePreviousClick}>
+              Previous
+            </Button>
+          )}
           <Tooltip
             title={
               tabIndex === 0 && !isBasicDetailsValid() ? "Complete Basic Details" :

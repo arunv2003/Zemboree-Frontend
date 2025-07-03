@@ -1,4 +1,4 @@
-import FixedListingApprovelTable from "@/views/apps/premiumListing/fixedlisting/FixedListingApprovel"
+import FixedListingApprovelTable from "@/views/apps/premiumListing/fixedlisting/FixedListingApprovelTable"
 
 const FixedListingApprovel = () => {
   return (
