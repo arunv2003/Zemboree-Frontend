@@ -358,14 +358,14 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {/* Quiz */}
 
 
-        {(hasPermission("quiz_zone:view") || hasPermission("quiz_dailyquiz:view") || hasPermission("quiz_contest:view") || hasPermission("quiz_funAndLearn:view") || hasPermission("quiz_guesstheword:view") || hasPermission("quiz_trueAndFalse:view") || hasPermission("quiz_leaderboard:view") || hasPermission("quiz_coin_plan:view") || hasPermission("quiz_notification:view") || hasPermission("quiz_user_details:view") || hasPermission("quiz_in_app_purchase:view") || hasPermission("quiz_activity_tracker:view")) && <SubMenu label='Quiz' icon={<FileQuestion size={20} />}>
+        {(hasPermission("quiz_quiz_zone:view") || hasPermission("quiz_dailyquiz:view") || hasPermission("quiz_contest:view") || hasPermission("quiz_funAndLearn:view") || hasPermission("quiz_guesstheword:view") || hasPermission("quiz_trueAndFalse:view") || hasPermission("quiz_leaderboard:view") || hasPermission("quiz_coin_plan:view") || hasPermission("quiz_notification:view") || hasPermission("quiz_user_details:view") || hasPermission("quiz_in_app_purchase:view") || hasPermission("quiz_activity_tracker:view")) && <SubMenu label='Quiz' icon={<FileQuestion size={20} />}>
           {hasPermission("quiz_quiz_type:view") && <MenuItem href={`/${locale}/apps/quiz/quiztype`}>Quiz Type</MenuItem>}
           <SubMenu label='Quiz Zone' icon={<BookOpenCheck size={20} />}        >
-            {hasPermission("quiz_zone:view") && <MenuItem href={`/${locale}/apps/quiz/quizzone`}>Category</MenuItem>}
-            {hasPermission("quiz_zone:view") && <MenuItem href={`/${locale}/apps/quiz/quizzone/subCategory`}>Sub Category</MenuItem>}
-            {hasPermission("quiz_zone:view") && <MenuItem href={`/${locale}/apps/quiz/quizzone/managelevel`}>Manage Level</MenuItem>}
+            {hasPermission("quiz_quiz_zone:view") && <MenuItem href={`/${locale}/apps/quiz/quizzone`}>Category</MenuItem>}
+            {hasPermission("quiz_quiz_zone:view") && <MenuItem href={`/${locale}/apps/quiz/quizzone/subCategory`}>Sub Category</MenuItem>}
+            {hasPermission("quiz_quiz_zone:view") && <MenuItem href={`/${locale}/apps/quiz/quizzone/managelevel`}>Manage Level</MenuItem>}
 
-            {hasPermission("quiz_zone:view") &&
+            {hasPermission("quiz_quiz_zone:view") &&
               <MenuItem href={`/${locale}/apps/quiz/quizzone/question/report`}>Question Report</MenuItem>
             }
 
@@ -426,30 +426,39 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {(hasPermission("event_masters:view") || hasPermission("event_dashboard:view") || hasPermission("event_event_booking:view") || hasPermission("event_manageEvents:view")) && <SubMenu label='Event' icon={<EventIcon size={20} />}>
           {/* {hasPermission("event_dashboard:view") && <MenuItem href={`/${locale}/apps/event/dashboard`}>Dashboard</MenuItem>} */}
 
+          {hasPermission('event_masters:view') && (
 
-          <SubMenu label='Masters' icon={<ListTree size={20} />}>
-            {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/category`}>Categories</MenuItem>}
-            {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/artist`}>Artist</MenuItem>}
-            {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/language`}>Language</MenuItem>}
-            {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/coupon`}>Coupon</MenuItem>}
+            <SubMenu label='Masters' icon={<ListTree size={20} />}>
+              {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/category`}>Categories</MenuItem>}
+              {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/artist`}>Artist</MenuItem>}
+              {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/language`}>Language</MenuItem>}
+              {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/coupon`}>Coupon</MenuItem>}
 
-          </SubMenu>
+            </SubMenu>
+          )}
 
 
 
           {/* manage Events */}
-          <SubMenu label='Manage Event' icon={<CalendarDays size={20} />}>
-            {hasPermission("event_manageEvents:add") && <MenuItem href={`/${locale}/apps/event/manageEvents/add`}>Add Event</MenuItem>}
-            {hasPermission("event_manageEvents:view") && <MenuItem href={`/${locale}/apps/event/manageEvents`}>Manage Events</MenuItem>}
-            {hasPermission("event_manageEvents:view") && <MenuItem href={`/${locale}/apps/event/commission`}>Commission</MenuItem>}
-          </SubMenu>
+          {hasPermission('event_manageEvents:view') && (
+            <SubMenu label='Manage Event' icon={<CalendarDays size={20} />}>
+              {hasPermission("event_manageEvents:add") && <MenuItem href={`/${locale}/apps/event/manageEvents/add`}>Add Event</MenuItem>}
+              {hasPermission("event_manageEvents:view") && <MenuItem href={`/${locale}/apps/event/manageEvents`}>Manage Events</MenuItem>}
+              {hasPermission("event_manageEvents:view") && <MenuItem href={`/${locale}/apps/event/commission`}>Commission</MenuItem>}
+            </SubMenu>
+
+          )}
 
 
           {hasPermission("event_withdraw_requests:view") && <MenuItem href={`/${locale}/apps/event/withdraw_requests`}>Withdraw Requests</MenuItem>}
-          <SubMenu label='Event Approval' icon={<FileCheck size={20} />}>
-            {hasPermission("event_event_approval:view") && <MenuItem href={`/${locale}/apps/event/approval`}>Approval</MenuItem>}
 
-          </SubMenu>
+          {hasPermission('event_event_approval:view') && (
+
+            <SubMenu label='Event Approval' icon={<FileCheck size={20} />}>
+              {hasPermission("event_event_approval:view") && <MenuItem href={`/${locale}/apps/event/approval`}>Approval</MenuItem>}
+            </SubMenu>
+          )}
+
           {hasPermission("event_event_report:view") && <MenuItem href={`/${locale}/apps/event/eventReport`}>Console Event Report</MenuItem>}
 
 

@@ -30,7 +30,6 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
         status: "INACTIVE",
         isPremium: false,
         coins: '',
-
         categoryName: '',
         slug: '',
         icon: '',
@@ -222,7 +221,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
                                 />
                             </Button>
                             {Adddata.icon && (
-                                <Typography variant='body2' className='mt-2 text-green-700 truncate w-96 align-bottom'>
+                                <Typography component={"div"} variant='body2' className='mt-2 text-green-700 truncate w-96 align-bottom'>
                                     Selected: {Adddata.icon}
                                     <Avatar src={Adddata.icon} />
                                 </Typography>
@@ -238,7 +237,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
                     <div className='m-2'>
                         <PremiumEntry
                             isPremium={Adddata.isPremium}
-                            coins={Adddata.coins}
+                            coins={Adddata.coins || ''}
                             handleChange={handleChange}
                             handlePremiumToggle={handlePremiumToggle}
                         />
@@ -252,7 +251,9 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
                             className='w-96'
                             name='status'
                             label='Status'
-                            value={Adddata.status}
+                            value={Adddata.status ||
+                                ''
+                            }
                             onChange={handleChange}
                             error={!!formErrors.status}
                             helperText={formErrors.status}
@@ -268,7 +269,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
                 <DialogActions>
 
                     {hasPermission('quiz_trueAndFalse:add') &&
-                        <Button onClick={handleSubmit} disabled={Adddata.icon} variant='contained'>
+                        <Button onClick={handleSubmit} disabled={!Adddata.icon} variant='contained'>
                             Add Category
                         </Button>
 

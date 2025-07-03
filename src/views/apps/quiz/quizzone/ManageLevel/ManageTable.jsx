@@ -37,6 +37,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import Link from '@/components/Link'
 import EditModal from './EditModal'
 import QuizLevelRoute from '@/services/quiz/quizLevel.route'
+import { useParams } from 'next/navigation'
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
@@ -51,7 +52,7 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
     const [formErrors, setFormErrors] = useState({})
     const [image, setImage] = useState({ icon: null })
 
-
+    const { lang } = useParams();
     // Edit Question modal
 
 
@@ -324,7 +325,10 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Button variant='contained' onClick={handleClickOpen}>Add Level</Button>
+                        {hasPermission('quiz_quiz_zone:add') && (
+
+                            <Button variant='contained' onClick={handleClickOpen}>Add Level</Button>
+                        )}
                     </div>
                 </div>
                 <Table className={tableStyles.table}>
@@ -361,7 +365,7 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
                                     <Chip label={row.status} color={statusStyles[row?.status]} variant='tonal' />
                                 </TableCell>
                                 <TableCell className='p-2'>
-                                    <Link href={`/apps/quiz/quizzone/question/${row._id}`}>
+                                    <Link href={`/${lang}/apps/quiz/quizzone/question/${row._id}`}>
                                         <Eye className='text-blue-500 size-5 mx-2 cursor-pointer hover:scale-110 transition' />
                                     </Link>
                                 </TableCell>

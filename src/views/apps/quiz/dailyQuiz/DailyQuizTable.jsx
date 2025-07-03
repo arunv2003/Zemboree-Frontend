@@ -13,6 +13,7 @@ import { toast } from 'react-toastify'
 import DailyQuizRoute from '@/services/quiz/dailyQuizServices'
 import Link from '@/components/Link'
 import { useAuth } from '@/contexts/AuthContext'
+import { useParams } from 'next/navigation'
 const rowsPerPageOptions = [5, 10, 25, 50]
 
 
@@ -150,6 +151,10 @@ function DailyQuizTable({ handleClickOpen, GetDailyQuizFun, setDailyQuizData, Da
         SearchFun()
     }, [search]);
 
+
+
+    const { lang } = useParams();
+
     return (
         <div>
             <Dialog
@@ -247,7 +252,7 @@ function DailyQuizTable({ handleClickOpen, GetDailyQuizFun, setDailyQuizData, Da
 
                     </Typography>
                 </DialogContent>
-                    <DialogActions>
+                <DialogActions>
                     {hasPermission('quiz_dailyquiz:edit') &&
                         <Button onClick={handleSubmit} variant='contained'>
                             Update Daily Quiz
@@ -293,8 +298,11 @@ function DailyQuizTable({ handleClickOpen, GetDailyQuizFun, setDailyQuizData, Da
                                     </MenuItem>
                                 ))}
                             </Select>
-                        </FormControl>
-                        <Button variant='contained' onClick={handleClickOpen}>Add New</Button>
+                        </FormControl>'
+                        {hasPermission('quiz_dailyquiz:add') && (
+
+                            <Button variant='contained' onClick={handleClickOpen}>Add New</Button>
+                        )}
                     </div>
                 </div>
                 <Table className={tableStyles.table}>
@@ -361,7 +369,7 @@ function DailyQuizTable({ handleClickOpen, GetDailyQuizFun, setDailyQuizData, Da
 
                                 <TableCell className='p-2 flex items-center'>
 
-                                    <Link href={`/apps/quiz/dailyquiz/question/${row._id}`}>
+                                    <Link href={`/${lang}/apps/quiz/dailyquiz/question/${row._id}`}>
                                         <Button variant='tonal' size='small' >Add Ques</Button>
 
                                     </Link>

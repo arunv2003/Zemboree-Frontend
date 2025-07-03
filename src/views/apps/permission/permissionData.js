@@ -209,7 +209,7 @@ export const MODULES = [
   // event module
   {
     name: 'event', submodules: [
-      { name: 'dashboard', permissions: ['view', 'add', 'edit', 'delete'] },
+      // { name: 'dashboard', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'masters', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "manageEvents", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "withdraw_requests", permissions: ['view', 'add', 'edit', 'delete'] },
@@ -221,7 +221,7 @@ export const MODULES = [
   // follow up module
   {
     name: 'follow_up', submodules: [
-      { name: 'team', permissions: ['view','global_view'] },
+      { name: 'team', permissions: ['view', 'global_view'] },
 
     ]
   },

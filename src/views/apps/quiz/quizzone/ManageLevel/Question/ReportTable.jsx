@@ -8,6 +8,7 @@ import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 
 import CustomTextField from '@/@core/components/mui/TextField'
 import { toast } from 'react-toastify'
+import { useAuth } from '@/contexts/AuthContext'
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
@@ -18,6 +19,8 @@ function ReportTable({ handleClickOpen }) {
         message: "hii",
         id: "1",
     }]
+
+    const { hasPermission } = useAuth();
 
     const [EditData, setEditData] = useState({
         sort_id: '',
@@ -256,9 +259,12 @@ function ReportTable({ handleClickOpen }) {
                     <Button onClick={handleEditClose} variant='tonal' color='secondary'>
                         Close
                     </Button>
-                    <Button onClick={handleSubmit} variant='contained'>
-                        Save changes
-                    </Button>
+                    {hasPermission('quiz_quiz_zone:add') && (
+                        <Button onClick={handleSubmit} variant='contained'>
+                            Save changes
+                        </Button>
+
+                    )}
                 </DialogActions>
             </Dialog>
 

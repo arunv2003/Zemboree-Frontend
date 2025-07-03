@@ -17,7 +17,7 @@ function Main() {
 
     const GetLevelFun = async () => {
         const res = await GuesTheWordLevelRoute.Get();
-        setgetlevel(res.data);
+        setgetlevel(res?.data || []);
     }
 
     useEffect(() => {
@@ -25,7 +25,7 @@ function Main() {
     }, []);
 
 
-    console.log(getlevel, "amss")
+    // console.log(getlevel, "amss")
     return (
         <div>
 

@@ -10,6 +10,7 @@ import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { toast } from 'react-toastify'
 import Image from "@/services/imageService"
+import { useAuth } from '@/contexts/AuthContext'
 const statusStyles = {
     PENDING: 'warning',
     ACTIVE: 'success',
@@ -19,6 +20,8 @@ const statusStyles = {
 const rowsPerPageOptions = [5, 10, 25, 50]
 
 function QuizTable({ handleClickOpen, quizType, getdata }) {
+    const { hasPermission } = useAuth();
+
     const [image, setImage] = useState({ icon: null })
     const [EditData, setEditData] = useState({})
     const [Editopen, setEditOpen] = useState(false)
@@ -174,7 +177,7 @@ function QuizTable({ handleClickOpen, quizType, getdata }) {
                             </Button>
 
                             {EditData.icon &&
-                                <Typography variant='body2' className='text-green-700 my-1 truncate w-96 align-bottom'>
+                                <Typography component={'div'} variant='body2' className='text-green-700 my-1 truncate w-96 align-bottom'>
                                     Selected:   {EditData.icon} <Avatar src={EditData.icon} />
 
                                 </Typography>}
@@ -197,7 +200,7 @@ function QuizTable({ handleClickOpen, quizType, getdata }) {
                             )} */}
 
                             {formErrors.icon && (
-                                <Typography variant='body2' color='error'>
+                                <Typography component={'div'} variant='body2' color='error'>
                                     {formErrors.icon}
                                 </Typography>
                             )}
@@ -241,9 +244,12 @@ function QuizTable({ handleClickOpen, quizType, getdata }) {
                     </div>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={handleSubmit} variant='contained'>
-                        Edit Quiz Type
-                    </Button>
+                    {hasPermission('quiz_quiz_type:add') && (
+
+                        <Button onClick={handleSubmit} variant='contained'>
+                            Edit Quiz Type
+                        </Button>
+                    )}
                     <Button onClick={handleEditClose} variant='tonal' color='secondary'>
                         Cancel
                     </Button>
@@ -269,7 +275,10 @@ function QuizTable({ handleClickOpen, quizType, getdata }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Button variant='contained' onClick={handleClickOpen}>Add Quiz Type</Button>
+                        {hasPermission('quiz_quiz_type:add') && (
+
+                            <Button variant='contained' onClick={handleClickOpen}>Add Quiz Type</Button>
+                        )}
                     </div>
                 </div>
                 <Table className={tableStyles.table}>
@@ -336,10 +345,13 @@ function QuizTable({ handleClickOpen, quizType, getdata }) {
                                     <Chip label={item.status} color={statusStyles[item.status]} variant='tonal' />
                                 </TableCell>
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                                    <Pencil
-                                        onClick={() => editid(item._id)}
-                                        className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
-                                    />
+                                    {hasPermission('quiz_quiz_type:edit') && (
+
+                                        <Pencil
+                                            onClick={() => editid(item._id)}
+                                            className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                                        />
+                                    )}
                                 </TableCell>
                             </TableRow>
                         ))}

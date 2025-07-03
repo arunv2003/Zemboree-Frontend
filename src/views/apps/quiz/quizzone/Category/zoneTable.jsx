@@ -400,7 +400,10 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Button variant='contained' onClick={handleClickOpen}>Add Category</Button>
+                        {hasPermission('quiz_quiz_zone:add') && (
+
+                            <Button variant='contained' onClick={handleClickOpen}>Add Category</Button>
+                        )}
                     </div>
                 </div>
                 <DragDropContext onDragEnd={handleDragEnd}>

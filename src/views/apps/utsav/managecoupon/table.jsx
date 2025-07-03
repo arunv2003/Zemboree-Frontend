@@ -13,12 +13,14 @@ import Grid from '@mui/material/Grid2'
 import CustomTextField from '@core/components/mui/TextField'
 import { useAccordion } from '@material-tailwind/react'
 import { useAuth } from '@/contexts/AuthContext'
+import { useParams } from 'next/navigation'
 
 function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [order, setOrder] = useState('desc');
   const [orderBy, setOrderBy] = useState('createdAt');
   const { hasPermission } = useAuth();
+  // const { lang } = useParams();
 
   // Sorting function
   const handleRequestSort = (property) => {
@@ -96,6 +98,8 @@ function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
   // Calculate total pages based on filtered data
   const totalPages = Math.ceil(sortedData.length / itemsPerPage);
 
+  const { lang } = useParams();
+
   return (
     <>
       <div className='shadow p-4'>
@@ -114,11 +118,14 @@ function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
             </Grid>
           </div>
           <div className='flex justify-end m-5'>
-            <Link href="/en/apps/utsav/managecoupon/addcoupon" passHref>
-              <Button variant="contained">
-                Add Utsav
-              </Button>
-            </Link>
+            {hasPermission('utsav_manage_utsav:add') && (
+              <Link href="/${lang}/apps/utsav/managecoupon/addcoupon" passHref>
+                <Button variant="contained">
+                  Add Utsav
+                </Button>
+              </Link>
+
+            )}
           </div>
         </div>
 
@@ -248,7 +255,7 @@ function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
                     </TableCell>
                     <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
                       {item.status === "ACTIVE" ? (
-                        <Link href={`/en/apps/utsav/managecoupon/redeemhistory/${item._id}`} passHref>
+                        <Link href={`/${lang}/apps/utsav/managecoupon/redeemhistory/${item._id}`} passHref>
                           <Button
                             variant="contained"
                             disabled={new Date(item.expiryDate) < new Date()}
@@ -266,13 +273,13 @@ function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
                       </Link>}
                     </TableCell>
                     <TableCell className='px-4 py-2 flex items-center gap-3'>
-                      {hasPermission("utsav_manage_utsav:view") && <Link href={`/en/apps/utsav/managecoupon/showcoupon/${item._id}`} passHref>
+                      {hasPermission("utsav_manage_utsav:view") && <Link href={`/${lang}/apps/utsav/managecoupon/showcoupon/${item._id}`} passHref>
                         <Eye className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' />
                       </Link>}
 
                       {hasPermission("utsav_manage_utsav:edit") && (
                         (item.status !== "ACTIVE" || item.status === "PENDING" || item.status === "EXPIRED") ? (
-                          <Link href={`/en/apps/utsav/managecoupon/edit/${item._id}`} passHref>
+                          <Link href={`/${lang}/apps/utsav/managecoupon/edit/${item._id}`} passHref>
                             <Pencil className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition' />
                           </Link>
                         ) : (

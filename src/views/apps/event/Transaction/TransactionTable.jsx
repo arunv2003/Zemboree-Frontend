@@ -5,6 +5,7 @@ import tableStyles from '@core/styles/table.module.css'
 import PaginationRounded from '../../announce/list/pagination'
 import { Pencil } from 'lucide-react'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
+import { useAuth } from '@/contexts/AuthContext'
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
@@ -55,6 +56,7 @@ function TransactionTable({ handleClickOpen }) {
   }
 
   // setQuizType[{ categoryname: "hey" }]
+  const { hasPermission } = useAuth();
 
   return (
 
@@ -235,10 +237,13 @@ function TransactionTable({ handleClickOpen }) {
 
 
                 <TableCell className='p-2'>
-                  <Pencil
-                    onClick={() => handleEditOpen()}
-                    className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
-                  />
+                  {hasPermission('event_manageEvents:edit') && (
+                    <Pencil
+                      onClick={() => handleEditOpen()}
+                      className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                    />
+
+                  )}
                 </TableCell>
               </TableRow>
             ))}

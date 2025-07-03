@@ -39,6 +39,7 @@ import FunQuesService from '@/services/quiz/funAndLearn/FunQuesService'
 import FunAndLearnLevelRoute from '@/services/quiz/funAndLearn/LevelServices'
 import GuesTheWordLevelRoute from '@/services/quiz/guesstheword/LevelServices'
 import GuesTheWordQuesService from '@/services/quiz/guesstheword/GueseQuestion'
+import { useParams } from 'next/navigation'
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
@@ -222,7 +223,7 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
 
     const { hasPermission } = useAuth();
 
-
+    const { lang } = useParams();
 
 
     return (
@@ -300,7 +301,7 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
                 </DialogContent>
                 <DialogActions>
 
-                    {hasPermission('quiz_guesetheword:add') &&
+                    {hasPermission('quiz_guesstheword:add') &&
                         <Button onClick={handleSubmit} variant='contained' disabled={!options.icon}>Add Question</Button>
                     }
                     <Button onClick={handleQuesClose} variant='tonal' color='secondary'>Close</Button>
@@ -326,7 +327,10 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Button variant='contained' onClick={handleClickOpen}>Add Level</Button>
+                        {hasPermission('quiz_guesstheword:add') && (
+
+                            <Button variant='contained' onClick={handleClickOpen}>Add Level</Button>
+                        )}
                     </div>
                 </div>
                 <Table className={tableStyles.table}>
@@ -363,12 +367,15 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
                                     <Chip label={row.status} color={statusStyles[row?.status]} variant='tonal' />
                                 </TableCell>
                                 <TableCell className='p-2'>
-                                    <Link href={`/apps/quiz/guesetheword/managelevel/question/${row._id}`}>
-                                        <Eye className='text-blue-500 size-5 mx-2 cursor-pointer hover:scale-110 transition' />
-                                    </Link>
+                                    {hasPermission('quiz_guesstheword:view') && (
+
+                                        <Link href={`/${lang}/apps/quiz/guesetheword/managelevel/question/${row._id}`}>
+                                            <Eye className='text-blue-500 size-5 mx-2 cursor-pointer hover:scale-110 transition' />
+                                        </Link>
+                                    )}
                                 </TableCell>
                                 <TableCell className='p-2'>
-                                    {hasPermission('quiz_guesetheword:add') && (
+                                    {hasPermission('quiz_guesstheword:add') && (
                                         <Button variant='tonal' size='small' onClick={() => handleQuesOpen(row._id)}>Add Ques</Button>
 
                                     )}
@@ -377,14 +384,14 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
 
                                 <TableCell className='p-2 flex items-center'>
 
-                                    {hasPermission('quiz_guesetheword:edit') &&
+                                    {hasPermission('quiz_guesstheword:edit') &&
                                         <Pencil
                                             className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition mx-2'
                                             onClick={() => handlelevelEditOpen(row)} disabled={row.questionCount <= 0}
                                         />
                                     }
 
-                                    {hasPermission('quiz_guesetheword:delete') &&
+                                    {hasPermission('quiz_guesstheword:delete') &&
                                         <Trash2
                                             className='text-red-600 size-5 cursor-pointer hover:scale-110 transition'
                                             onClick={() => deleteid(row._id)} disabled={row.questionCount <= 0}

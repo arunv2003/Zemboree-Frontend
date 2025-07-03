@@ -515,7 +515,10 @@ function TicketTable({ handleClickOpen, quizType, getdata, Eventid }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Button variant='contained' onClick={handleClickOpen}>Add Ticket</Button>
+                        {hasPermission('event_manageEvents:add') && (
+
+                            <Button variant='contained' onClick={handleClickOpen}>Add Ticket</Button>
+                        )}
                     </div>
                 </div>
                 <Table className={tableStyles.table}>

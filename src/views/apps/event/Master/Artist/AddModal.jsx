@@ -130,9 +130,13 @@ const AddModal = ({ open, handleClose, getdata }) => {
                 PaperProps={{ sx: { overflow: 'visible' } }}
             >
                 <DialogTitle id='customized-dialog-title'>
-                    <Typography variant='h5' component='span'>
-                        Add Artist
-                    </Typography>
+                    {hasPermission('event_masters:add') && (
+
+                        <Typography variant='h5' component='span'>
+                            Add Artist
+                        </Typography>
+                    )}
+
                     <DialogCloseButton onClick={handleClose} disableRipple>
                         <i className='tabler-x' />
                     </DialogCloseButton>
@@ -234,9 +238,9 @@ const AddModal = ({ open, handleClose, getdata }) => {
                 </DialogContent>
                 <DialogActions>
                     {hasPermission('event_masters:add') &&
-                    <Button onClick={handleSubmit} variant='contained'>
-                        Add Artist
-                    </Button>
+                        <Button onClick={handleSubmit} variant='contained'>
+                            Add Artist
+                        </Button>
                     }
                     <Button onClick={handleClose} variant='tonal' color='secondary'>
                         Close
