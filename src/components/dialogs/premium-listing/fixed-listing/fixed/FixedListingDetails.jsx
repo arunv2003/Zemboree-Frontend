@@ -4,11 +4,11 @@ import FixedListingDetails from "@/services/premium-listing/fixedListing.service
 import { useEffect, useState } from "react";
 import dayjs from 'dayjs'
 
-const FixedListingDetail = ({ FixedListing }) => {
+const FixedListingDetail = ({fixedId}) => {
     const [FixedListingData, setFixedListingData] = useState()
     useEffect(() => {
-        setFixedListingData(FixedListing)
-    }, [FixedListing])
+        setFixedListingData(fixedId)
+    }, [fixedId])
 
 
     const getSingleFixedListing = async (FixedListingId) => {
@@ -17,10 +17,10 @@ const FixedListingDetail = ({ FixedListing }) => {
         setFixedListingData(result.data || [])
     }
     useEffect(() => {
-        if (FixedListing) {
-            getSingleFixedListing(FixedListing);
+        if (fixedId) {
+            getSingleFixedListing(fixedId);
         }
-    }, [FixedListing])
+    }, [fixedId])
 
     return (
         <Box className="">

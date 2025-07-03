@@ -550,33 +550,48 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           </SubMenu>}
 
 
-        <SubMenu label="Premium Listing" icon={<i className="tabler-currency-rupee" size={20} />}>
-          <SubMenu label="Paid Listing">
-            <SubMenu label={'Master'}>
-              <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/add-package`}>Paid Package</MenuItem>
-            </SubMenu>
-            <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/add-paid-listing`}>All Paid Listings</MenuItem>
-          </SubMenu>
+        {(hasPermission("premium_listing_paid_master:view") ||
+          hasPermission("premium_listing_paid_listing:view") ||
+          hasPermission("premium_listing_fixed_listings:view") ||
+          hasPermission("premium_listing_fixed_master:view") ||
+          hasPermission("premium_listing_banner_listings:view") ||
+          hasPermission("premium_listing_banner_master:view") ||
+          hasPermission("premium_listing_approvel_banner:view") ||
+          hasPermission("premium_listing_approvel_fixed:view,") ||
+          hasPermission("premium_listing_approvel_paid:view")) &&
 
-          <SubMenu label="Fixed Listing">
-            <SubMenu label={'Master'}>
-              <MenuItem href={`/${locale}/apps/premium-listing/fixed-listing/add-package`}>Fixed Package</MenuItem>
-            </SubMenu>
-            <MenuItem href={`/${locale}/apps/premium-listing/fixed-listing/add-fixed-listing`}>All Fixed Listings</MenuItem>
-          </SubMenu>
-          <SubMenu label="Banner Listing">
-            <SubMenu label={'Master'}>
-              <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/add-package`}>Banner Package</MenuItem>
-            </SubMenu>
-            <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/add-banner`}>All Banners Listings</MenuItem>
-          </SubMenu>
+          <SubMenu label="Premium Listing" icon={<i className="tabler-currency-rupee" size={20} />}>
 
-          <SubMenu label={'Approval'}>
-            <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/paid-listing-approvel`}>Paid Listing </MenuItem>
-            <MenuItem>Fiexd Listing</MenuItem>
-            <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/banner-approvel`}>Banner Listing</MenuItem>
-          </SubMenu>
-        </SubMenu>
+            {(hasPermission("premium_listing_paid_master:view") || hasPermission("premium_listing_paid_listing:view")) && <SubMenu label="Paid Listing">
+
+              {hasPermission("premium_listing_paid_master:view") && <SubMenu label={'Master'}>
+                <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/add-package`}>Paid Package</MenuItem>
+              </SubMenu>}
+              {hasPermission("premium_listing_paid_listing:view") && <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/add-paid-listing`}>All Paid Listings</MenuItem>}
+            </SubMenu>}
+
+            {(hasPermission("premium_listing_fixed_listings:view") || hasPermission("premium_listing_fixed_master:view")) && <SubMenu label="Fixed Listing">
+              {hasPermission("premium_listing_fixed_master:view") && <SubMenu label={'Master'}>
+                <MenuItem href={`/${locale}/apps/premium-listing/fixed-listing/add-package`}>Fixed Package</MenuItem>
+              </SubMenu>}
+              {hasPermission("premium_listing_fixed_listings:view") && <MenuItem href={`/${locale}/apps/premium-listing/fixed-listing/add-fixed-listing`}>All Fixed Listings</MenuItem>}
+            </SubMenu>}
+
+
+            {(hasPermission("premium_listing_banner_listings:view") || hasPermission("premium_listing_banner_master:view")) && <SubMenu label="Banner Listing">
+              {hasPermission("premium_listing_banner_master:view") && <SubMenu label={'Master'}>
+                <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/add-package`}>Banner Package</MenuItem>
+              </SubMenu>}
+              {hasPermission("premium_listing_banner_listings:view") && <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/add-banner`}>All Banners Listings</MenuItem>}
+            </SubMenu>}
+
+            {(hasPermission("premium_listing_approvel_banner") || hasPermission("premium_listing_approvel_fixed,") || hasPermission("premium_listing_approvel_paid:view")) && <SubMenu label={'Approval'}>
+              {hasPermission("premium_listing_approvel_paid:view") && <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/paid-listing-approvel`}>Paid Listing </MenuItem>}
+
+              {hasPermission("premium_listing_approvel_fixed:view") && <MenuItem href={`/${locale}/apps/premium-listing/fixed-listing/approvel-fixed-listing`}>Fiexd Listing</MenuItem>}
+              {hasPermission("premium_listing_approvel_banner:view") && <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/banner-approvel`}>Banner Listing</MenuItem>}
+            </SubMenu>}
+          </SubMenu>}
 
 
         {/* Posts */}

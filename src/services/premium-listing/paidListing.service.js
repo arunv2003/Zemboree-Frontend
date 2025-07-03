@@ -57,6 +57,7 @@ const PaidListing = {
     approvePaidListing: async (PaidListingId, data) => {
         try {
             const response = await axios.put(`${BASE_URL}/admin/paid-listing/approve/${PaidListingId}`, data, { headers })
+            console.log(response,'asamnjhjw swnhswnswkywhwmshws')
             return response.data
         } catch (error) {
             toast.error(error?.response?.data?.message || 'Failed to add post');

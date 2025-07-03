@@ -225,5 +225,18 @@ export const MODULES = [
 
     ]
   },
+  {
+    name: "premium_listing", submodules: [
+      {name: 'paid_master', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'paid_listing', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'fixed_master', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'fixed_listings', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'banner_master', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'banner_listings', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'approvel_paid', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'approvel_fixed', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'approvel_banner', permissions: ['view', 'add', 'edit', 'delete']},
+    ]
+  },
 
 ]

@@ -8,7 +8,7 @@ import { toast } from 'react-toastify'
 import { format } from 'date-fns'
 import { Grid } from '@mui/system'
 
-const FixedListingApprovel = ({ setModalOpen, getFixed ,FixedListing }) => {
+const FixedListingApprovel = ({ onSuccess, get, FixedListing }) => {
     const [formData, setFormData] = useState({
         status: '',
         approveDate: '',
@@ -36,32 +36,38 @@ const FixedListingApprovel = ({ setModalOpen, getFixed ,FixedListing }) => {
         const newErrors = {
             status: '',
             message: '',
-        }
+        };
 
         if (!formData.status) {
-            newErrors.status = 'Status is required'
+            newErrors.status = 'Status is required';
         }
 
         if (formData.status === 'REJECTED' && !formData.message.trim()) {
-            newErrors.message = 'Rejection message is required'
+            newErrors.message = 'Rejection message is required';
         }
 
         if (newErrors.status || newErrors.message) {
-            setErrors(newErrors)
-            return
+            setErrors(newErrors);
+            return; // 🔴 Stop form submission here if errors
         }
-        setErrors({ status: '', message: '' })
+
+        // If no errors, clear error state
+        setErrors({ status: '', message: '' });
+
         try {
-            const FixedListingId = FixedListing?._id
-            console.log(FixedListing)
-            const result = await FixedApprovel.approvelFixed(FixedListingId,formData)
-            toast.success(result?.message || 'Fixed Listing status updated successfully')
-            setModalOpen(false)
-            getFixed()
+            const FixedListingId = FixedListing?._id;
+            const result = await FixedApprovel.approvelFixed(FixedListingId, formData);
+
+            console.log(result, 'Fixed Listing Approval Result');
+
+            onSuccess(false);
+            get();
+            toast.success(result?.message || 'Fixed Listing updated successfully.');
         } catch (error) {
-            toast.error('Something went wrong while updating Fixed Listing  status.')
+            console.error(error); // helpful for debugging
+            toast.error('Something went wrong while updating Fixed Listing status.');
         }
-    }
+    };
 
     return (
         <Card className='shadow-none' sx={{ p: 2 }}>
