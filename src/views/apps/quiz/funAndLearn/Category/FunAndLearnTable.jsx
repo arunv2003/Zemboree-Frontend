@@ -380,7 +380,10 @@ function FunAndLearnTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Button variant='contained' onClick={handleClickOpen}>Add Category</Button>
+                        {hasPermission('quiz_funAndLearn:add') && (
+
+                            <Button variant='contained' onClick={handleClickOpen}>Add Category</Button>
+                        )}
                     </div>
                 </div>
                 <DragDropContext onDragEnd={handleDragEnd}>
@@ -499,8 +502,8 @@ function FunAndLearnTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                                     </TableCell>
                                                     <TableCell className='p-2'>
                                                         {hasPermission('quiz_funAndLearn:edit') &&
-                                                        <Pencil
-                                                            onClick={() => Editid(row._id)}
+                                                            <Pencil
+                                                                onClick={() => Editid(row._id)}
                                                                 className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
                                                             />
                                                         }

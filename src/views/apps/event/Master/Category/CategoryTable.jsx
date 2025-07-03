@@ -224,9 +224,11 @@ function CategoryTable({ handleClickOpen, GetCategoryFun, quizType }) {
                 PaperProps={{ sx: { overflow: 'visible' } }}
             >
                 <DialogTitle id='customized-dialog-title'>
-                    <Typography variant='h5' component='span'>
-                        Edit Category
-                    </Typography>
+                   
+                        <Typography variant='h5' component='span'>
+                            Edit Category
+                        </Typography>
+
                     <DialogCloseButton onClick={handleEditClose} disableRipple>
                         <i className='tabler-x' />
                     </DialogCloseButton>
@@ -335,7 +337,10 @@ function CategoryTable({ handleClickOpen, GetCategoryFun, quizType }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Button variant='contained' onClick={handleClickOpen}>Add Category</Button>
+                        {hasPermission('event_masters:add') && (
+
+                            <Button variant='contained' onClick={handleClickOpen}>Add Category</Button>
+                        )}
                     </div>
                 </div>
 

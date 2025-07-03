@@ -154,125 +154,125 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
                     </DialogCloseButton>
                 </DialogTitle>
                 <DialogContent>
-                    <Typography>
 
-                        <div className='m-2'>
-                            <CustomTextField
-                                className='w-96'
-                                name='title'
-                                label='Title'
-                                onChange={handleChange}
-                                value={Adddata.title || ''}
-                                multiline
-                                rows={1}
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='title'
+                            label='Title'
+                            onChange={handleChange}
+                            value={Adddata.title || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.title}
+                            helperText={formErrors.title}
+                        />
+                    </div>
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            type='Number'
+                            name='coins'
+                            label='Amount of coins'
+                            onChange={handleChange}
+                            value={Adddata.coins || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.coins}
+                            helperText={formErrors.coins}
+                        />
+                    </div>
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            type='Number'
+                            name='price'
+                            label='Price'
+                            onChange={handleChange}
+                            value={Adddata.price || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.price}
+                            helperText={formErrors.price}
+                        />
+                    </div>
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            type='Number'
+                            name='packageId'
+                            label='Package Id (For In App Purchase)'
+                            onChange={handleChange}
+                            value={Adddata.packageId || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.packageId}
+                            helperText={formErrors.packageId}
+                        />
+                    </div>
+
+                    <div className='m-2'>
+                        <label htmlFor='icon' className='text-sm'>
+                            Image
+                        </label>
+                        <div>
+                            <Button
                                 variant='outlined'
-                                error={!!formErrors.title}
-                                helperText={formErrors.title}
-                            />
-                        </div>
-                        <div className='m-2'>
-                            <CustomTextField
+                                component='label'
                                 className='w-96'
-                                type='Number'
-                                name='coins'
-                                label='Amount of coins'
-                                onChange={handleChange}
-                                value={Adddata.coins || ''}
-                                multiline
-                                rows={1}
-                                variant='outlined'
-                                error={!!formErrors.coins}
-                                helperText={formErrors.coins}
-                            />
-                        </div>
 
-                        <div className='m-2'>
-                            <CustomTextField
-                                className='w-96'
-                                type='Number'
-                                name='price'
-                                label='Price'
-                                onChange={handleChange}
-                                value={Adddata.price || ''}
-                                multiline
-                                rows={1}
-                                variant='outlined'
-                                error={!!formErrors.price}
-                                helperText={formErrors.price}
-                            />
-                        </div>
-
-                        <div className='m-2'>
-                            <CustomTextField
-                                className='w-96'
-                                type='Number'
-                                name='packageId'
-                                label='Package Id (For In App Purchase)'
-                                onChange={handleChange}
-                                value={Adddata.packageId || ''}
-                                multiline
-                                rows={1}
-                                variant='outlined'
-                                error={!!formErrors.packageId}
-                                helperText={formErrors.packageId}
-                            />
-                        </div>
-
-                        <div className='m-2'>
-                            <label htmlFor='icon' className='text-sm'>
-                                Image
-                            </label>
-                            <div>
-                                <Button
-                                    variant='outlined'
-                                    component='label'
-                                    className='w-96'
-
-                                >
-                                    Upload File
-                                    <input
-                                        type='file'
-                                        hidden
-                                        name='icon'
-                                        onChange={onchangeimage}
-                                        key={Adddata.icon ? 'file-selected' : 'file-empty'} // Add key to force re-render
-                                    />
-                                </Button>
-                                {imageFileName && (
-                                    <Typography variant='body2' className='mt-2 text-green-700 truncate w-96 align-bottom'>
-                                        Selected: {imageFileName}
-                                        <Avatar src={Adddata.icon} alt='Current' title="Please Wait Until Image is not Showing" />
-                                    </Typography>
-                                )}
-                                {formErrors.icon && (
-                                    <Typography variant='body2' color="error">
-                                        {formErrors.icon}
-                                    </Typography>
-                                )}
-                            </div>
-                        </div>
-
-
-
-
-                        <div className='m-2'>
-                            <CustomTextField
-                                select
-                                className='w-96'
-                                name='status'
-                                label='Status'
-                                value={Adddata.status}
-                                onChange={handleChange}
-                                error={!!formErrors.status}
-                                helperText={formErrors.status}
                             >
-                                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-                                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
-                            </CustomTextField>
+                                Upload File
+                                <input
+                                    type='file'
+                                    hidden
+                                    name='icon'
+                                    onChange={onchangeimage}
+                                    key={Adddata.icon ? 'file-selected' : 'file-empty'} // Add key to force re-render
+                                />
+                            </Button>
+                            {imageFileName && (
+                                <Typography variant='body2' component={'div'} className='mt-2 text-green-700 truncate w-96 align-bottom'>
+                                    Selected: {imageFileName}
+                                    <Avatar src={Adddata.icon} alt='Current' title="Please Wait Until Image is not Showing" />
+                                </Typography>
+                            )}
+                            {formErrors.icon && (
+                                <Typography variant='body2' color="error">
+                                    {formErrors.icon}
+                                </Typography>
+                            )}
                         </div>
+                    </div>
 
 
-                    </Typography>
+
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            select
+                            className='w-96'
+                            name='status'
+                            label='Status'
+                            value={Adddata.status}
+                            onChange={handleChange}
+                            error={!!formErrors.status}
+                            helperText={formErrors.status}
+                        >
+                            <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                            <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+                        </CustomTextField>
+                    </div>
+
+
+
                 </DialogContent>
                 <DialogActions>
                     {hasPermission('quiz_coin_plan:add') &&

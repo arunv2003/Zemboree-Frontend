@@ -366,7 +366,10 @@ function SubCategoryTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Button variant='contained' onClick={handleClickOpen}>Add SubCategory</Button>
+                        {hasPermission('quiz_trueAndFalse:add') && (
+
+                            <Button variant='contained' onClick={handleClickOpen}>Add SubCategory</Button>
+                        )}
                     </div>
                 </div>
                 <DragDropContext onDragEnd={handleDragEnd}>

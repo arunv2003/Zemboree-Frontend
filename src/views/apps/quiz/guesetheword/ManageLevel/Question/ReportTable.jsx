@@ -256,9 +256,12 @@ function ReportTable({ handleClickOpen }) {
                     <Button onClick={handleEditClose} variant='tonal' color='secondary'>
                         Close
                     </Button>
-                    <Button onClick={handleSubmit} variant='contained'>
-                        Save changes
-                    </Button>
+                    {hasPermission('quiz_guesstheword:edit') && (
+
+                        <Button onClick={handleSubmit} variant='contained'>
+                            Save changes
+                        </Button>
+                    )}
                 </DialogActions>
             </Dialog>
 
@@ -357,10 +360,13 @@ function ReportTable({ handleClickOpen }) {
                                 <TableCell className='p-2'>{row.coins}</TableCell>
 
                                 <TableCell className='p-2'>
-                                    <Pencil
-                                        onClick={() => handleEditOpen()}
-                                        className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
-                                    />
+                                    {hasPermission('quiz_guesstheword:edit') && (
+
+                                        <Pencil
+                                            onClick={() => handleEditOpen()}
+                                            className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                                        />
+                                    )}
                                 </TableCell>
                             </TableRow>
                         ))}

@@ -474,7 +474,7 @@ function QuesTable({ handleClickOpen }) {
                     </Button>
                     {hasPermission("quiz_funAndLearn:edit") &&
                         <Button onClick={handleSubmit} variant="contained" disabled={editData.icon}>
-                            Add Question
+                            Edit Question
                         </Button>
                     }
 
