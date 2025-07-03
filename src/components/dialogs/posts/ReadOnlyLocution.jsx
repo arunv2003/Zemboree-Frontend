@@ -13,6 +13,11 @@ import LocationOnIcon from '@mui/icons-material/LocationOn';
 import { Grid } from '@mui/system';
 import CustomTextField from '@/@core/components/mui/TextField';
 const ReadGoogleMapLocation = ({ setFormData, googleMapData, EditSelectedPost, formData, errors }) => {
+
+
+    console.log(formData,'sasasasasa')
+
+
     const mapRef = useRef(null)
     const markerRef = useRef(null)
     const autocompleteRef = useRef(null)
@@ -258,13 +263,13 @@ const ReadGoogleMapLocation = ({ setFormData, googleMapData, EditSelectedPost, f
                         <TextField
                             label='Latitude'
                             disabled
-                            value={googleMapData.latitude || ''}
+                            value={formData.latCoordinate ||formData?.latCoordinage|| ''}
                             fullWidth
                         />
                         <TextField
                             label='Longitude'
                             disabled
-                            value={googleMapData.longitude || ''}
+                            value={formData.langCoordinate ||formData?.langCoordinagee|| ''}
                             fullWidth
                         />
                         <Button variant='contained' disabled onClick={handleUseCurrentLocation}>

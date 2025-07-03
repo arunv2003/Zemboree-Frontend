@@ -19,10 +19,14 @@ const GoogleMapLocation = ({ setFormData, googleMapData, formData, errors }) => 
     const inputRef = useRef(null)
     const [isMapLoaded, setIsMapLoaded] = useState({ googleMapData })
     const [searchValue, setSearchValue] = useState(formData.locution)
-    const [predictions, setPredictions] = useState([])
 
 
-    const updateLocation = (latitude, longitude, address = '') => {
+
+    const updateLocation = (latitude, longitude, address) => {
+       
+
+       
+
         setFormData(prev => ({
             ...prev,
             latCoordinage: latitude,
@@ -37,6 +41,7 @@ const GoogleMapLocation = ({ setFormData, googleMapData, formData, errors }) => 
             markerRef.current.getMap().panTo(newPosition)
         }
     }
+    
 
     const handleUseCurrentLocation = () => {
         navigator.geolocation.getCurrentPosition(async position => {
@@ -96,9 +101,10 @@ const GoogleMapLocation = ({ setFormData, googleMapData, formData, errors }) => 
 
         // Setup Google Autocomplete
         if (inputRef.current) {
-            autocompleteRef.current = new window.google.maps.places.Autocomplete(inputRef.current, {
-                fields: ['geometry', 'formatted_address'],
-            })
+            autocompleteRef.current = new window.google.maps.places.Autocomplete(inputRef.current)
+            autocompleteRef.current.setFields(['geometry', 'formatted_address'])
+
+
 
             autocompleteRef.current.addListener('place_changed', () => {
                 const place = autocompleteRef.current.getPlace()
@@ -109,28 +115,96 @@ const GoogleMapLocation = ({ setFormData, googleMapData, formData, errors }) => 
 
                     setSearchValue(address) // Set input value
                     updateLocation(lat, lng, address)
+                } else {
+                    console.warn("No geometry found in selected place:", place)
                 }
             })
+
         }
     }, [isMapLoaded, searchValue])
 
 
+    // useEffect(() => {
+    //     if (!isMapLoaded || !markerRef.current || typeof window.google === 'undefined') return;
+
+    //     const lat = parseFloat(googleMapData.latitude)
+    //     const lng = parseFloat(googleMapData.longitude)
+
+    //     if (isNaN(lat) || isNaN(lng)) return;
+
+    //     const newPosition = new window.google.maps.LatLng(lat, lng)
+
+    //     // Move marker smoothly
+    //     markerRef.current.setPosition(newPosition)
+
+    //     // Smoothly pan the map
+    //     markerRef.current.getMap().panTo(newPosition)
+    // }, [googleMapData.latitude, googleMapData.longitude, isMapLoaded])
+
     useEffect(() => {
-        if (!isMapLoaded || !markerRef.current || typeof window.google === 'undefined') return;
+  if (!googleMapData || typeof window.google === 'undefined') return;
 
-        const lat = parseFloat(googleMapData.latitude)
-        const lng = parseFloat(googleMapData.longitude)
+  const center = {
+    lat: parseFloat(googleMapData.latitude) || 28.6139,
+    lng: parseFloat(googleMapData.longitude) || 77.2090
+  };
 
-        if (isNaN(lat) || isNaN(lng)) return;
+  const map = new window.google.maps.Map(mapRef.current, {
+    zoom: 12,
+    center
+  });
 
-        const newPosition = new window.google.maps.LatLng(lat, lng)
+  const marker = new window.google.maps.Marker({
+    position: center,
+    map,
+    draggable: true
+  });
 
-        // Move marker smoothly
-        markerRef.current.setPosition(newPosition)
+  marker.addListener('dragend', async () => {
+    const pos = marker.getPosition();
+    const lat = pos.lat().toFixed(6);
+    const lng = pos.lng().toFixed(6);
 
-        // Smoothly pan the map
-        markerRef.current.getMap().panTo(newPosition)
-    }, [googleMapData.latitude, googleMapData.longitude, isMapLoaded])
+    const geocoder = new window.google.maps.Geocoder();
+    const { results } = await geocoder.geocode({
+      location: { lat: parseFloat(lat), lng: parseFloat(lng) }
+    });
+    const address = results[0]?.formatted_address || '';
+
+    setSearchValue(address);
+    updateLocation(lat, lng, address);
+  });
+
+  markerRef.current = marker;
+
+  // 💡 Move Autocomplete setup into this safe block
+  if (inputRef.current) {
+    const autocomplete = new window.google.maps.places.Autocomplete(inputRef.current);
+    autocomplete.setFields(['geometry', 'formatted_address']);
+
+    autocomplete.addListener('place_changed', () => {
+      const place = autocomplete.getPlace();
+      console.log('Selected place:', place); // DEBUG
+
+      if (!place || !place.geometry) {
+        console.warn('Selected place has no geometry:', place);
+        return;
+      }
+
+      const lat = place.geometry.location.lat().toFixed(6);
+      const lng = place.geometry.location.lng().toFixed(6);
+      const address = place.formatted_address || '';
+
+      console.log(address,'setSearchValuesetSearchValuesetSearchValue')
+
+      setSearchValue(address);
+      updateLocation(lat, lng, address);
+    });
+
+    autocompleteRef.current = autocomplete;
+  }
+}, [googleMapData ,googleMapData.latitude, googleMapData.longitude, isMapLoaded]);
+
 
 
 
@@ -144,16 +218,16 @@ const GoogleMapLocation = ({ setFormData, googleMapData, formData, errors }) => 
 
 
         if (!value || !window.google) {
-            setPredictions([])
+
             return
         }
 
         const service = new window.google.maps.places.AutocompleteService()
         service.getPlacePredictions({ input: value }, (preds, status) => {
             if (status === window.google.maps.places.PlacesServiceStatus.OK && preds) {
-                setPredictions(preds)
+
             } else {
-                setPredictions([])
+
             }
         })
     }
@@ -169,7 +243,7 @@ const GoogleMapLocation = ({ setFormData, googleMapData, formData, errors }) => 
                 const address = place.formatted_address
 
                 setSearchValue(address)
-                setPredictions([]) // clear suggestions
+                // clear suggestions
 
                 updateLocation(lat, lng, address)
             }
@@ -200,6 +274,7 @@ const GoogleMapLocation = ({ setFormData, googleMapData, formData, errors }) => 
                                 spellCheck: false
                             }}
                         />
+
                     </Grid>
                     <Grid size={{ xs: 12, md: 6 }}>
                         <CustomTextField
@@ -212,30 +287,6 @@ const GoogleMapLocation = ({ setFormData, googleMapData, formData, errors }) => 
                             helperText={errors.locutionkm}
                         />
                     </Grid>
-
-                    {/* Show predictions in a table */}
-                    {predictions.length > 0 && (
-                        <Box sx={{ mt: 1, maxHeight: 200, overflowY: 'auto', border: '1px solid #ccc', borderRadius: 1, width: '100%' }}>
-                            <table style={{ width: '100%' }}>
-                                <tbody>
-                                    {predictions.map(pred => (
-                                        <tr
-                                            key={pred.place_id}
-                                            style={{ cursor: 'pointer' }}
-                                            onClick={() => handlePredictionClick(pred.place_id)}
-                                        >
-                                            <td style={{ padding: '8px', borderBottom: '1px solid black' }}>
-                                                <Box sx={{ display: 'flex', alignItems: 'center', fontSize: '0.75rem', textAlign: 'start' }}>
-                                                    <LocationOnIcon sx={{ marginRight: '8px', color: 'red' }} />
-                                                    {pred.description}
-                                                </Box>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </Box>
-                    )}
                 </Grid>
                 <Stack spacing={3} className='flex md:flex-row flex-col'>
                     {/* Map */}
@@ -276,3 +327,4 @@ const GoogleMapLocation = ({ setFormData, googleMapData, formData, errors }) => 
 }
 
 export default GoogleMapLocation
+

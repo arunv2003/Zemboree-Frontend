@@ -16,14 +16,15 @@ import { toast } from 'react-toastify'
 import { parseISO, isValid, intervalToDuration, addMonths, format, addDays } from 'date-fns'
 import CustomTextField from '@core/components/mui/TextField'
 
-const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick }) => {
+const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick, data }) => {
     const [formData, setFormData] = useState({
-        vendorId: '',
-        FixedListing: '',
-        perDayPrice: '',
-        publishDate: format(new Date(), 'yyyy-MM'),
-        validity: '',
+        vendorId: data.vendorId || '',
+        FixedListing: data.FixedListing || '',
+        perDayPrice: data.perDayPrice || '',
+        publishDate: format(data.publishDate || new Date(), 'yyyy-MM'),
+        validity: data.validity || '',
     })
+
     const [showInfo, setShowInfo] = useState(false)
     const [errors, setErrors] = useState({
         vendorId: '',
@@ -63,6 +64,11 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick 
             setShowDropdown(false)
         }
     }, 500)
+
+
+    useEffect(() => {
+        debouncedSearch(formData.vendorId)
+    }, [formData.vendorId])
 
     const validateForm = () => {
         const newErrors = {}

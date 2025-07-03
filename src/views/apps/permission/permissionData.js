@@ -55,7 +55,7 @@ export const MODULES = [
       { name: "hinduism_manage_content", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "hinduism_festival", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "hinduism_live_darshan", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "hinduism_setting", permissions: ['view',  'edit', ] },
+      { name: "hinduism_setting", permissions: ['view', 'edit',] },
       { name: "islam_prayer_times", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "islam_reciter_list", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "islam_quran_chapters", permissions: ['view', 'add', 'edit', 'delete'] },
@@ -214,6 +214,19 @@ export const MODULES = [
       { name: 'masters', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "manageEvents", permissions: ['view', 'add', 'edit', 'delete'] },
 
+    ]
+  },
+  {
+    name: "premium_listing", submodules: [
+      {name: 'paid_master', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'paid_listing', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'fixed_master', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'fixed_listings', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'banner_master', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'banner_listings', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'approvel_paid', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'approvel_fixed', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'approvel_banner', permissions: ['view', 'add', 'edit', 'delete']},
     ]
   },
 
