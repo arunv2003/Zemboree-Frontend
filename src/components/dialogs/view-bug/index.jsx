@@ -74,7 +74,7 @@ const ViewBugModal = ({ open, setOpen, data }) => {
                             <Typography className='font-bold' variant='body1' color='text.secondary'>Created At:</Typography>
                             <Typography variant='body2'>{data?.createdAt ? new Date(data?.createdAt).toLocaleString('en-GB', {
                                                     day: '2-digit',
-                                                    month: '2-digit',
+                                                    month: 'short',
                                                     year: 'numeric',
                                                     hour: '2-digit',
                                                     minute: '2-digit',
@@ -87,7 +87,7 @@ const ViewBugModal = ({ open, setOpen, data }) => {
                             <Typography className='font-bold' variant='body1' color='text.secondary'>Updated At:</Typography>
                             <Typography variant='body2'>{data?.updatedAt ? new Date(data?.updatedAt).toLocaleString('en-GB', {
                                                     day: '2-digit',
-                                                    month: '2-digit',
+                                                    month: 'short',
                                                     year: 'numeric',
                                                     hour: '2-digit',
                                                     minute: '2-digit',

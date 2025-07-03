@@ -1,177 +1,181 @@
 'use client'
-import React from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import {
     Box, Typography, Grid, Card, CardContent,
     Table, TableBody, TableCell, TableHead, TableRow,
     Button, Chip
 } from '@mui/material'
 import PrintIcon from '@mui/icons-material/Print'
+import TicketService from '@/services/event/event_mgmt/ticketService'
+import { useParams } from 'next/navigation'
+import { useReactToPrint } from 'react-to-print'
 
 const BookingDetails = () => {
-    const booking = {
-        id: '66d68944cd1a1',
-        event: 'Designer carrier conference',
-        bookingDate: 'Tue, Sep 03, 2024 05:57am',
-        startDate: 'Sat, Jan 17, 2026 10:18am',
-        endDate: 'Sat, Jan 17, 2026 10:18pm',
-        duration: '12h',
-        discount: '0 USD',
-        tax: '50.00 USD',
-        customerPaid: '550 USD',
-        commission: '25.00 USD',
-        received: '475 USD',
-        paidVia: 'PayPal',
-        quantity: 9,
-        paymentStatus: 'Completed',
-        scanStatus: '4/9'
+    const { id } = useParams()
+    const [booking, setBooking] = useState(null)
+
+    const printRef = useRef()
+    const reactToPrintFn = useReactToPrint({
+        contentRef: printRef
+    })
+
+    const getBookingDetails = async () => {
+        try {
+            const response = await TicketService.getBookedTicketByTicketId(id)
+            if (response.success) {
+                setBooking(response.data)
+            }
+        } catch (error) {
+            console.error("Failed to fetch booking details", error)
+        }
     }
 
-    const billing = {
-        name: 'Jone Doe',
-        email: 'user@mail.com',
-        phone: '202-555-0152',
-        address: '33 Robin Covington Road, Rockingham, NC, 28339 United States',
-        city: 'Rockingham',
-        state: 'North Carolina',
-        country: 'United States'
-    }
+    useEffect(() => {
+        if (id) getBookingDetails()
+    }, [id])
 
-    const organizer = {
-        name: 'organizer',
-        email: 'organizer@gmail.com',
-        phone: '456 178929',
-        address: 'Readsboro, North Carolina, United States',
-        city: 'Readsboro',
-        state: 'North Carolina',
-        country: 'United States'
-    }
-
-    const tickets = [
-        { name: 'Free Ticket (limited)', quantity: 1, price: '$0' },
-        { name: 'Normal Ticket', quantity: 1, price: '$100' },
-        { name: 'Normal Ticket', quantity: 1, price: '$100' },
-        { name: 'All Tickets - Economy', quantity: 1, price: '$40' },
-        { name: 'All Tickets - Economy', quantity: 1, price: '$40' },
-        { name: 'All Tickets - Business', quantity: 1, price: '$50' }
-    ]
+    if (!booking) return <Typography>Loading booking details...</Typography>
 
     return (
-        <Box p={3}>
-            <Typography variant="h5" mb={2}>
-                Booking Details
-            </Typography>
+        <div ref={printRef}>
 
-            <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-                <Typography variant="subtitle1">Booking ID: #{booking.id}</Typography>
-                <Button variant="contained" startIcon={<PrintIcon />}>
-                    Print
-                </Button>
-            </Box>
+            <Box p={3}>
+                <Typography variant="h5" mb={2} component="div">
+                    Booking Details
+                </Typography>
 
-            <Grid container spacing={2}>
-                {/* Booking Summary */}
-                <Grid item xs={12} md={6} lg={7}>
-                    <Card>
-                        <CardContent>
-                            <Typography variant="h6" gutterBottom>
-                                Event: <Button variant="text">{booking.event}</Button>
-                            </Typography>
-                            <Grid container spacing={1}>
-                                {[
-                                    ['Booking Date', booking.bookingDate],
-                                    ['Event Start Date', booking.startDate],
-                                    ['Event End Date', booking.endDate],
-                                    ['Duration', booking.duration],
-                                    ['Coupon Discount', booking.discount],
-                                    ['Tax (10%)', booking.tax + ' (Received by Admin)'],
-                                    ['Customer Paid', booking.customerPaid],
-                                    ['Commission (5%)', booking.commission + ' (Received by Admin)'],
-                                    ['Received by Organization', booking.received],
-                                    ['Paid Via', booking.paidVia],
-                                    ['Quantity', booking.quantity],
-                                    ['Payment Status', <Chip key={booking.id} label={booking.paymentStatus} color="success" size="small" />],
-                                    ['Ticket Scan Status', booking.scanStatus]
-                                ].map(([label, value], index) => (
-                                    <React.Fragment key={index}>
-                                        <Grid item xs={5}><Typography fontWeight="bold">{label} :</Typography></Grid>
-                                        <Grid item xs={7}><Typography>{value}</Typography></Grid>
-                                    </React.Fragment>
-                                ))}
+                <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+                    <Typography variant="subtitle1" component="div">
+                        Ticket ID: {booking?.ticketid || '-'}
+                    </Typography>
+
+                    <Button variant="contained" onClick={reactToPrintFn} startIcon={<PrintIcon />}>
+                        Print
+                    </Button>
+                </Box>
+
+                <Grid container spacing={2}>
+                    {/* Booking Summary */}
+                    <Grid item xs={12} md={6} lg={7}>
+                        <Card>
+                            <CardContent>
+                                {booking.event && (
+                                    <Typography variant="h6" gutterBottom component="div">
+                                        Event: <Button variant="text">{booking?.Eventid?.event_title}</Button>
+                                    </Typography>
+                                )}
+                                <Grid container spacing={1}>
+                                    {[
+                                        ['Booking Date', booking?.createdAt],
+                                        ['Event Start Date', booking.Eventid.startDateTime],
+                                        ['Event End Date', booking.Eventid.endDateTime],
+                                        ['Duration', booking.duration],
+                                        ['Coupon Discount', booking.discount],
+                                        // ['Tax (18%)', booking. + ' (Received by Admin)'],
+                                        ['Customer Paid', booking?.cust_paid],
+                                        // ['Commission (5%)', booking.commission + ' (Received by Admin)'],
+                                        ['Received by Organization', booking.received],
+                                        ['Paid Via', booking?.paid_via],
+                                        ['Quantity', booking?.quantity],
+                                        ['Payment Status', <Chip key={booking.id} label={booking?.status} color="success" size="small" />],
+                                        ['Ticket Scan Status', booking.scanStatus]
+                                    ].map(([label, value], index) => (
+                                        <React.Fragment key={index}>
+                                            <Grid item xs={5}>
+                                                <Typography fontWeight="bold" component="div">{label} :</Typography>
+                                            </Grid>
+                                            <Grid item xs={7}>
+                                                <Typography component="div">{value}</Typography>
+                                            </Grid>
+                                        </React.Fragment>
+                                    ))}
+                                </Grid>
+                            </CardContent>
+                        </Card>
+                    </Grid>
+
+                    {/* Billing + Organizer */}
+                    <Grid item xs={12} md={6} lg={5}>
+                        <Grid container spacing={2}>
+                            <Grid item xs={12}>
+                                <Card>
+                                    <CardContent>
+                                        <Typography variant="h6" gutterBottom component="div">
+                                            Billing Details
+                                        </Typography>
+                                        {[
+                                            ['Username', `${booking.user.firstName} ${booking.user.lastName}`],
+
+                                            ['Email', booking?.user?.email],
+                                            ['Phone', booking?.user?.phone],
+                                            // ['Address', billing.address],
+                                            // ['City', billing.city],
+                                            // ['State', billing.state],
+                                            // ['Country', billing.country]
+                                        ].map(([label, value], index) => (
+                                            <Typography key={index} component="div">
+                                                <strong>{label}:</strong> {value}
+                                            </Typography>
+                                        ))}
+                                    </CardContent>
+                                </Card>
                             </Grid>
-                        </CardContent>
-                    </Card>
-                </Grid>
-
-                {/* Billing + Organizer */}
-                <Grid item xs={12} md={6} lg={5}>
-                    <Grid container spacing={2}>
-                        <Grid item xs={12}>
-                            <Card>
-                                <CardContent>
-                                    <Typography variant="h6" gutterBottom>Billing Details</Typography>
-                                    {[
-                                        ['Username', billing.name],
-                                        ['Email', billing.email],
-                                        ['Phone', billing.phone],
-                                        ['Address', billing.address],
-                                        ['City', billing.city],
-                                        ['State', billing.state],
-                                        ['Country', billing.country]
-                                    ].map(([label, value], index) => (
-                                        <Typography key={index}><strong>{label}:</strong> {value}</Typography>
-                                    ))}
-                                </CardContent>
-                            </Card>
-                        </Grid>
-                        <Grid item xs={12}>
-                            <Card>
-                                <CardContent>
-                                    <Typography variant="h6" gutterBottom>Organizer Details</Typography>
-                                    {[
-                                        ['Username', organizer.name],
-                                        ['Email', organizer.email],
-                                        ['Phone', organizer.phone],
-                                        ['Address', organizer.address],
-                                        ['City', organizer.city],
-                                        ['State', organizer.state],
-                                        ['Country', organizer.country]
-                                    ].map(([label, value], index) => (
-                                        <Typography key={index}><strong>{label}:</strong> {value}</Typography>
-                                    ))}
-                                </CardContent>
-                            </Card>
+                            <Grid item xs={12}>
+                                <Card>
+                                    <CardContent>
+                                        <Typography variant="h6" gutterBottom component="div">
+                                            Organizer Details
+                                        </Typography>
+                                        {[
+                                            ['Username', booking?.Eventid?.organizer?.companyInfo?.companyName],
+                                            ['Email', booking?.Eventid?.organizer?.contactInfo?.email],
+                                            ['Phone', booking?.Eventid?.organizer?.contactInfo?.phoneNo],
+                                            ['Address', booking?.Eventid?.organizer?.locationInfo?.address],
+                                            ['City', booking?.Eventid?.organizer?.locationInfo?.city?.name],
+                                            ['State', booking?.Eventid?.organizer?.locationInfo?.state?.name],
+                                            ['Country', booking?.Eventid?.organizer?.locationInfo?.country?.name]
+                                        ].map(([label, value], index) => (
+                                            <Typography key={index} component="div">
+                                                <strong>{label}:</strong> {value}
+                                            </Typography>
+                                        ))}
+                                    </CardContent>
+                                </Card>
+                            </Grid>
                         </Grid>
                     </Grid>
                 </Grid>
-            </Grid>
 
-            {/* Tickets Table */}
-            <Box mt={4}>
-                <Typography variant="h6" gutterBottom>Tickets Info</Typography>
-                <Card>
-                    <CardContent>
-                        <Table>
-                            <TableHead>
-                                <TableRow>
-                                    <TableCell><strong>Ticket</strong></TableCell>
-                                    <TableCell><strong>Quantity</strong></TableCell>
-                                    <TableCell><strong>Price</strong></TableCell>
-                                </TableRow>
-                            </TableHead>
-                            <TableBody>
-                                {tickets.map((ticket, idx) => (
-                                    <TableRow key={idx}>
-                                        <TableCell>{ticket.name}</TableCell>
-                                        <TableCell>{ticket.quantity}</TableCell>
-                                        <TableCell>{ticket.price}</TableCell>
+                {/* Tickets Table */}
+                <Box mt={4}>
+                    <Typography variant="h6" gutterBottom component="div">
+                        Tickets Info
+                    </Typography>
+                    <Card>
+                        <CardContent>
+                            <Table>
+                                <TableHead>
+                                    <TableRow>
+                                        <TableCell><strong>Ticket</strong></TableCell>
+                                        <TableCell><strong>Quantity</strong></TableCell>
+                                        <TableCell><strong>Price</strong></TableCell>
                                     </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    </CardContent>
-                </Card>
+                                </TableHead>
+                                <TableBody>
+                                    {/* {tickets.map((ticket, idx) => ( */}
+                                    <TableRow >
+                                        <TableCell>{booking?.tickettype?.price}</TableCell>
+                                        <TableCell>{booking?.quantity}</TableCell>
+                                        <TableCell>{booking?.cust_paid}</TableCell>
+                                    </TableRow>
+                                    {/* ))} */}
+                                </TableBody>
+                            </Table>
+                        </CardContent>
+                    </Card>
+                </Box>
             </Box>
-        </Box>
+        </div>
     )
 }
 

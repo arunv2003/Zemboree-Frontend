@@ -319,7 +319,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {/* utsav */}
 
 
-        {(hasPermission("utsav_master:view") || hasPermission("utsav_manage_utsav:view") || hasPermission("utsav_vendor_wise_utsav:view") || hasPermission("utsav_approval:view") || hasPermission("utsav_banner:view") || hasPermission("utsav_promotional_banner:view")) &&
+        {(hasPermission("utsav_master:view") || hasPermission("utsav_manage_utsav:view") || hasPermission("utsav_vendor_wise_utsav:view") || hasPermission("utsav_approval:view") || hasPermission("utsav_banner:view") || hasPermission("utsav_promotional_banner:view")) && (
           <SubMenu label='Utsav' icon={<TbTicket size={20} />}>
             {hasPermission("utsav_master:view") && <MenuItem href={`/${locale}/apps/utsav/master`}>Master</MenuItem>}
             {hasPermission("utsav_manage_utsav:view") && <MenuItem href={`/${locale}/apps/utsav/managecoupon`}>Manage Utsav</MenuItem>}
@@ -337,10 +337,10 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
 
             </SubMenu>}
-
           </SubMenu>
+        )
         }
-        {/* </SubMenu> */}
+
 
         {/* Newsletter Subscription */}
 
@@ -423,13 +423,14 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
         {/* event */}
         {(hasPermission("event_masters:view") || hasPermission("event_dashboard:view") || hasPermission("event_event_booking:view") || hasPermission("event_manageEvents:view")) && <SubMenu label='Event' icon={<TbTicket size={20} />}>
-          {hasPermission("event_dashboard:view") && <MenuItem href={`/${locale}/apps/event/dashboard`}>Dashboard</MenuItem>}
+          {/* {hasPermission("event_dashboard:view") && <MenuItem href={`/${locale}/apps/event/dashboard`}>Dashboard</MenuItem>} */}
 
 
           <SubMenu label='Masters' icon={<TbTicket size={20} />}>
             {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/category`}>Categories</MenuItem>}
             {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/artist`}>Artist</MenuItem>}
             {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/language`}>Language</MenuItem>}
+            {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/coupon`}>Coupon</MenuItem>}
 
           </SubMenu>
 
@@ -439,16 +440,16 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           <SubMenu label='Manage Event' icon={<TbTicket size={20} />}>
             {hasPermission("event_manageEvents:add") && <MenuItem href={`/${locale}/apps/event/manageEvents/add`}>Add Event</MenuItem>}
             {hasPermission("event_manageEvents:view") && <MenuItem href={`/${locale}/apps/event/manageEvents`}>Manage Events</MenuItem>}
-            {hasPermission("event_manageEvents:view") && <MenuItem href={`/${locale}/apps/event/manageEvents`}>Tax & Commission</MenuItem>}
+            {hasPermission("event_manageEvents:view") && <MenuItem href={`/${locale}/apps/event/commission`}>Commission</MenuItem>}
           </SubMenu>
 
-          {/* Event Booking */}
-          <SubMenu label='Event Booking' icon={<TbTicket size={20} />}>
-            {hasPermission("event_event_booking:add") && <MenuItem href={`/${locale}/apps/event/eventBooking`}>All Bookings</MenuItem>}
-            {hasPermission("event_event_booking:view") && <MenuItem href={`/${locale}/apps/event/eventBooking`}>All Events</MenuItem>}
-            {hasPermission("event_event_booking:view") && <MenuItem href={`/${locale}/apps/event/eventBooking`}>Attendees Check In</MenuItem>}
-          </SubMenu>
 
+          {hasPermission("event_withdraw_requests:view") && <MenuItem href={`/${locale}/apps/event/withdraw_requests`}>Withdraw Requests</MenuItem>}
+          <SubMenu label='Event Approval' icon={<TbTicket size={20} />}>
+            {hasPermission("event_event_approval:view") && <MenuItem href={`/${locale}/apps/event/approval`}>Approval</MenuItem>}
+
+          </SubMenu>
+          {hasPermission("event_event_report:view") && <MenuItem href={`/${locale}/apps/event/eventReport`}>Console Event Report</MenuItem>}
 
 
 

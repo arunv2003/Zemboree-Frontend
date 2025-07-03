@@ -1,8 +1,8 @@
 'use client'
 import React, { useState } from 'react'
-import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Chip } from '@mui/material'
+import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Chip, Autocomplete } from '@mui/material'
 import tableStyles from '@core/styles/table.module.css'
-import PaginationRounded from '../../announce/list/pagination'
+import PaginationRounded from '../../../announce/list/pagination'
 import { Pencil, Trash2 } from 'lucide-react'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import CustomTextField from '@/@core/components/mui/TextField'
@@ -21,14 +21,17 @@ const styleStatus = {
     INACTIVE: "error"
 }
 
-function CouponTable({ handleClickOpen, quizType, getdata }) {
+function CouponTable({ handleClickOpen, quizType, getdata, event }) {
     const { hasPermission } = useAuth();
 
-
+    const [inputValueArtist, setInputValueArtist] = useState('')
     const [EditData, setEditData] = useState({
+        event: '',
         id: '',
         name: '',
         code: '',
+        startDate: '',
+        endDate: '',
         discount: '',
         status: 'INACTIVE',
 
@@ -67,7 +70,8 @@ function CouponTable({ handleClickOpen, quizType, getdata }) {
             couponlimit: "",
             couponType: "",
             startDate: '',
-            endDate: ''
+            endDate: '',
+
         })
     }
 
@@ -124,6 +128,7 @@ function CouponTable({ handleClickOpen, quizType, getdata }) {
         if (!data.status) errors.status = 'Status is required'
         if (!data.startDate) errors.startDate = "Start Date is required"
         if (!data.endDate) errors.endDate = "End Date is required"
+        // if (!data.event) errors.event = "Event is required"
 
 
         return errors
@@ -289,21 +294,6 @@ function CouponTable({ handleClickOpen, quizType, getdata }) {
                         </CustomTextField>
                     </div>
 
-                    <div className='m-2'>
-                        <CustomTextField
-                            select
-                            className='w-96'
-                            name='status'
-                            label='Status'
-                            value={EditData.status}
-                            onChange={handleChange}
-                            error={!!formErrors.status}
-                            helperText={formErrors.status}
-                        >
-                            <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-                            <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
-                        </CustomTextField>
-                    </div>
 
 
                     <Grid size={{ xs: 12, md: 4 }}>
@@ -313,6 +303,7 @@ function CouponTable({ handleClickOpen, quizType, getdata }) {
                                 setEditData((prev) => ({ ...prev, startDate: date }))
                             }
                             id="basic-input"
+                            dateFormat="dd/MM/yyy"
                             className="m-2 w-96"
                             placeholderText="Click to select a date"
                             customInput={<CustomTextField error={!!formErrors.startDate} helperText={formErrors.startDate} label="Start Date" fullWidth />}
@@ -328,6 +319,7 @@ function CouponTable({ handleClickOpen, quizType, getdata }) {
                                 setEditData((prev) => ({ ...prev, endDate: date }))
                             }
                             id="basic-input"
+                            dateFormat="dd/MM/yyy"
                             className="m-2 w-96"
                             placeholderText='Click to select a date'
                             customInput={<CustomTextField label='End Date' error={!!formErrors.endDate} helperText={formErrors.endDate} fullWidth />}
@@ -335,11 +327,73 @@ function CouponTable({ handleClickOpen, quizType, getdata }) {
                         />
 
                     </Grid>
+                    
+                    <Autocomplete
+                        options={event.filter(artist => typeof artist?.event_title === 'string')}
+                        className="w-96 mx-2"
+                        value={event.find(artist => artist._id === EditData.event) || null}
+                        inputValue={inputValueArtist}
+                        onInputChange={(event, newInputValue, reason) => {
+                            if (reason !== 'reset') {
+                                setInputValueArtist(newInputValue)
+                            }
+                        }}
+                        onChange={(e, newValue) =>
+                            setEditData((prev) => ({
+                                ...prev,
+                                event: newValue?._id || '',
+                            }))
+                        }
+                        getOptionLabel={(option) => option?.event_title || ''}
+                        isOptionEqualToValue={(option, value) => option._id === value._id}
+                        filterOptions={(options, { inputValue }) => {
+                            if (inputValue.length < 3) return []
+                            const searchValue = inputValue.toLowerCase()
+                            return options.filter((option) =>
+                                option?.event_title.toLowerCase().includes(searchValue)
+                            )
+                        }}
+                        noOptionsText={
+                            inputValueArtist.length < 3
+                                ? 'Type at least 3 characters to search'
+                                : 'No options found'
+                        }
+                        renderInput={(params) => (
+                            <CustomTextField
+                                {...params}
+                                label="Event"
+                                variant="outlined"
+                                fullWidth
+                                placeholder="Type at least 3 characters..."
+                                error={!!formErrors.event}
+                                helperText={formErrors.event}
+                            />
+                        )}
+                    />
+
+
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            select
+                            className='w-96'
+                            name='status'
+                            label='Status'
+                            value={EditData?.status}
+                            onChange={handleChange}
+                            error={!!formErrors.status}
+                            helperText={formErrors.status}
+                        >
+                            <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                            <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+                        </CustomTextField>
+                    </div>
+
                 </DialogContent>
                 <DialogActions>
-                    {hasPermission('quiz_user_details:edit') && (
+                    {hasPermission('event_masters:edit') && (
                         <Button onClick={handleSubmit} variant='contained'>
-                            {EditData.id ? 'Save changes' : 'Add Category'}
+                            Save changes
                         </Button>
                     )}
                     <Button onClick={handleEditClose} variant='tonal' color='secondary'>

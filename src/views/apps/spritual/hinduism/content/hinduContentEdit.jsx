@@ -127,12 +127,14 @@ const HinduContentEdit = () => {
     }
     const handleSubmit = async (e) => {
         e.preventDefault()
+        setLoading(true)
         setData(prev => ({
             ...prev,
             description: html
         }))
         if (!validateForm()) {
             console.log('Form validation failed:', errors)
+            setLoading(false)
             return
         }
         // Submit the form data
@@ -273,7 +275,7 @@ const HinduContentEdit = () => {
 
                             
                              <Grid className='flex justify-end w-full '>
-                                <Button className=' mt-4 sm:mt-0' disabled={imageLoading.mobile_image || imageLoading.web_image} variant='contained' color='primary' onClick={handleSubmit}>Update</Button>
+                                <Button className=' mt-4 sm:mt-0' disabled={imageLoading.mobile_image || imageLoading.web_image || loading} variant='contained' color='primary' onClick={handleSubmit}>Update</Button>
                                 <Button className=' mt-4 sm:mt-0 ms-2' variant='outlined' color='secondary' onClick={() => router.push('/apps/spritual/hinduism/content')}>Cancel</Button>
                             </Grid>
                         </CardContent>
