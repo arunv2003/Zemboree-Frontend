@@ -9,7 +9,7 @@ import Button from '@mui/material/Button'
 import CustomTextField from '@core/components/mui/TextField'
 import DialogCloseButton from '../DialogCloseButton'
 import { useEffect, useState } from 'react'
-import { Menu, MenuItem, styled } from '@mui/material'
+import { CircularProgress, Menu, MenuItem, styled } from '@mui/material'
 import { useParams } from 'next/navigation'
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import { Grid } from '@mui/system'
@@ -32,6 +32,7 @@ const AddContent = ({ open, handleClose, handleAdd, title, loading }) => {
     const [data, setData] = useState({ sorting_no: '', dua_title_arabic: '', dua_title_english: '', category_id: '', english_dua: '', arabic_dua: '', reference_book: '' })
     const [errors, setErrors] = useState({ sorting_no: '', dua_title_arabic: '', dua_title_english: '', category_id: '', english_dua: '', arabic_dua: '', reference_book: '' })
     const [categoryList, setCategoryList] = useState([])
+    const [submitLoading, setSubmitLoading] = useState(false)
 
     useEffect(() => {
         (async () => {
@@ -59,12 +60,15 @@ const AddContent = ({ open, handleClose, handleAdd, title, loading }) => {
     }
 
     const handleSubmit = () => {
+        setSubmitLoading(true)
         console.log(validate());
 
         if (validate()) {
             console.log('Submitting data:', data);
 
             handleAdd(data)
+        } else {
+            setSubmitLoading(false)
         }
     }
     console.log('AddContent data:', data);
@@ -165,7 +169,7 @@ const AddContent = ({ open, handleClose, handleAdd, title, loading }) => {
 
             </DialogContent>
             <DialogActions className='flex flex-col sm:flex-row sm:justify-end gap-3 px-4 pb-4 sm:px-6 sm:pb-6'>
-                <Button type='submit' variant='contained' onClick={handleSubmit} disabled={loading}>
+                <Button startIcon={submitLoading && <CircularProgress color='inherit' size={20} />} disabled={submitLoading} type='submit' variant='contained' onClick={handleSubmit}>
                     Create
                 </Button>
                 <Button onClick={handleClose} variant='outlined'>
@@ -178,10 +182,10 @@ const AddContent = ({ open, handleClose, handleAdd, title, loading }) => {
 
 const EditContent = ({ handleClose, editData, handleUpdate, title, open }) => {
     console.log('EditContent editData:', editData);
-     const [data, setData] = useState({ sorting_no: editData.sorting_no, dua_title_arabic: editData.dua_title_arabic, dua_title_english: editData.dua_title_english, category_id: editData.category_id._id, english_dua: editData.english_dua, arabic_dua: editData.arabic_dua, reference_book: editData.reference_book })
+    const [data, setData] = useState({ sorting_no: editData.sorting_no, dua_title_arabic: editData.dua_title_arabic, dua_title_english: editData.dua_title_english, category_id: editData.category_id._id, english_dua: editData.english_dua, arabic_dua: editData.arabic_dua, reference_book: editData.reference_book })
     const [errors, setErrors] = useState({ sorting_no: '', dua_title_arabic: '', dua_title_english: '', category_id: '', english_dua: '', arabic_dua: '', reference_book: '' })
     const [categoryList, setCategoryList] = useState([])
-
+    const [submitLoading, setSubmitLoading] = useState(false)
     useEffect(() => {
         (async () => {
             const response = await IslamDuaCategoryService.getAll()
@@ -209,17 +213,20 @@ const EditContent = ({ handleClose, editData, handleUpdate, title, open }) => {
 
 
     const handleSubmit = () => {
+        setSubmitLoading(true)
         if (validate()) {
             console.log('Updating data:', data);
             handleUpdate(data)
 
+        } else {
+            setSubmitLoading(false)
         }
     }
 
     return (
         <>
             <DialogContent className='scrollable-content px-4 pt-0 sm:px-6'>
-                               <CustomTextField
+                <CustomTextField
                     fullWidth
                     label={"Sorting Number"}
                     variant='outlined'
@@ -311,7 +318,7 @@ const EditContent = ({ handleClose, editData, handleUpdate, title, open }) => {
 
             </DialogContent>
             <DialogActions className='flex flex-col sm:flex-row sm:justify-end gap-3 px-4 pb-4 sm:px-6 sm:pb-6'>
-                <Button variant='contained' onClick={handleSubmit}>
+                <Button disabled={submitLoading} startIcon={submitLoading && <CircularProgress color='inherit' size={20} />} variant='contained' onClick={handleSubmit}>
                     Update
                 </Button>
                 <Button variant='outlined' onClick={handleClose}>

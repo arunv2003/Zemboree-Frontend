@@ -174,7 +174,29 @@ const AllahNameList = () => {
             }),
             columnHelper.accessor('createdAt', {
                 header: 'Created At',
-                cell: ({ row }) => <Typography color='text.primary'>{new Date(row.original.createdAt).toLocaleString()}</Typography>
+                cell: ({ row }) => <Typography color='text.primary'>{new Date(row.original.createdAt).toLocaleString('en-GB', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    timeZone: 'Asia/Kolkata',
+                    hour12: true,
+                })}</Typography>
+            }),
+            columnHelper.accessor('updatedAt', {
+                header: 'Updated At',
+                cell: ({ row }) => <Typography color='text.primary'>{new Date(row.original.updatedAt).toLocaleString('en-GB', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    timeZone: 'Asia/Kolkata',
+                    hour12: true,
+                })}</Typography>
             }),
             columnHelper.accessor('action', {
                 header: 'Actions',
@@ -265,7 +287,7 @@ const AllahNameList = () => {
                                     placeholder='Search Allah Names...'
                                     className='max-sm:is-full'
                                 />
-                                {hasPermission('spiritual_islam_allah_name:add') && <Button variant='contained' onClick={() => {setOpen(true); setEditValue(null)}}>
+                                {hasPermission('spiritual_islam_allah_name:add') && <Button variant='contained' onClick={() => { setOpen(true); setEditValue(null) }}>
                                     Add Allah Name
                                 </Button>}
                             </div>

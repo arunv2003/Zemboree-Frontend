@@ -134,7 +134,7 @@ const ManageSikhContent = () => {
 
   const columns = useMemo(
     () => [
-      
+
       columnHelper.accessor('title', {
         header: 'Title',
         cell: ({ row }) => <Typography color='text.primary'>{row.original.title}</Typography>
@@ -149,7 +149,16 @@ const ManageSikhContent = () => {
         header: 'Added Date',
         cell: ({ row }) => (
           <Typography color='text.primary'>
-            {row.original.createdAt ? new Date(row.original.createdAt).toLocaleDateString() : ''}
+            {row.original.createdAt ? new Date(row.original.createdAt).toLocaleDateString('en-GB', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+              timeZone: 'Asia/Kolkata',
+              hour12: true,
+            }) : 'N/A'}
           </Typography>
         )
       }),
@@ -157,35 +166,32 @@ const ManageSikhContent = () => {
         header: 'Updated Date',
         cell: ({ row }) => (
           <Typography color='text.primary'>
-            {row.original.updatedAt ? new Date(row.original.updatedAt).toLocaleDateString() : ''}
+            {row.original.updatedAt ? new Date(row.original.updatedAt).toLocaleDateString('en-GB', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+              timeZone: 'Asia/Kolkata',
+              hour12: true,
+            }) : 'N/A'}
           </Typography>
         )
       }),
       columnHelper.accessor('updatedBy', {
         header: 'Updated By',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.updatedBy.email}</Typography>
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.updatedBy?.userType === "ADMIN" ? 'ADMIN' : row.original.updatedBy?.userId?.employee_id || 'N/A'}</Typography>
       }),
       columnHelper.accessor('createdBy', {
         header: 'Added By',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.createdBy.email}</Typography>
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.createdBy?.userType === "ADMIN" ? 'ADMIN' : row.original.createdBy?.userId?.employee_id || 'N/A'}</Typography>
       }),
-      // columnHelper.accessor('Status', {
-      //   header: 'Status',
-      //   cell: ({ row }) => (
-      //     <Chip
-      //       variant='tonal'
-      //       label={row.original.status}
-      //       color={colors[row.original.status] || 'default'}
-      //       size='small'
-      //       className='capitalize'
-      //     />
-      //   )
-      // }),
       columnHelper.accessor('action', {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex gap-2'>
-            
+
             {hasPermission('spiritual_sikh_manage_content:edit') && <button onClick={() => router.push(`/en/apps/spritual/sikh/content/${row.original._id}`)}
               className='text-blue-600  tabler-edit text-xl cursor-pointer'
             ></button>}

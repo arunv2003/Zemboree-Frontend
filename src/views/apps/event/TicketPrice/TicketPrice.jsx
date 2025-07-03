@@ -24,7 +24,7 @@ function TicketPrice() {
         <div>
 
             <AddModal open={open} handleClose={handleClose} getdata={getdata} Eventid={id} handleClickOpen={handleClickOpen} />
-            <TicketTable handleClickOpen={handleClickOpen} getdata={getdata} quizType={TicketData} />
+            <TicketTable handleClickOpen={handleClickOpen} getdata={getdata} Eventid={id}   quizType={TicketData} />
         </div>
     )
 }

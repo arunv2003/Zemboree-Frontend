@@ -70,13 +70,13 @@ const Show = () => {
                                 <Chip label="On sale" color="success" size="small" />
                                 <Info label="Title" value={formData?.event_title} />
                                 <Info label="Organizer" value={formData?.organizer?.companyInfo?.companyName} />
-                                <Info label="Event ID" value="eb65bfa94a" />
+                                <Info label="Event ID" value={formData?.eventNo || ''} />
                                 <Info label="Creation date" value={expiryDateFun(formData?.createdAt)} />
                                 <Info label="Update date" value={expiryDateFun(formData?.updatedAt)} />
                                 {/* <Info label="Views" value={formData?.views} /> */}
-                                <Info label="Added to favorites by" value={formData?.favorites} />
+                                {/* <Info label="Added to favorites by" value={formData?.favorites} /> */}
                                 <Info label="Category" value={formData?.event_category?.categoryname} />
-                                <Info label="Audiences" value={formData?.audiences} />
+                                {/* <Info label="Audiences" value={formData?.audiences} /> */}
                                 <Info label="Country" value={formData?.country?.name} />
                                 <Info label="Youtube video" value={formData?.youtube_link} />
                                 <Info label="Publicly show attendees" value={formData?.attendees} />
@@ -104,10 +104,10 @@ const Show = () => {
 
                                 <Chip label="On sale" color="success" size="small" />
                                 <Info label="Sales" value="1122" />
-                                <Info label="Reference" value="8e96d0d94b" />
-                                <Info label="Venue" value="Art Heaven Exposition Center" />
-                                <Info label="Address" value={formData?.address} />
-                                <Info label="Tickets types" value="1" />
+                                <Info label="Reference" value="" />
+
+                                <Info label="Venue" value={formData?.address} />
+                                <Info label="Tickets types" value={formData?.ticketType} />
                             </Stack>
                         </CardContent>
                     </Card>
@@ -146,16 +146,16 @@ const Show = () => {
                             <Typography variant="h6" gutterBottom>Tickets</Typography>
                             <Divider sx={{ mb: 2 }} />
                             <Stack spacing={1}>
-                                <Info label="Name" value="General admission #8bd35dc4fb" />
+                                <Info label="Name" value="" />
                                 <Chip label="On sale" color="success" size="small" />
-                                <Info label="Sales" value="1122" />
-                                <Info label="Tickets left" value="3878" />
-                                <Info label="Quantity" value="5000" />
-                                <Info label="Price" value="$20" />
-                                <Info label="Tickets per attendee" value="1000" />
-                                <Info label="Sales start date" value="Fri 01 Mar 2024, 3:00 PM EST" />
-                                <Info label="Sales end date" value="Sat 15 Mar 2025, 5:00 PM EDT" />
-                                <Info label="Currently in cart" value="3" />
+                                <Info label="Sales" value="" />
+                                <Info label="Tickets left" value="" />
+                                <Info label="Quantity" value="" />
+                                <Info label="Price" value="" />
+                                <Info label="Tickets per attendee" value="" />
+                                <Info label="Sales start date" value="" />
+                                <Info label="Sales end date" value="" />
+                                <Info label="Currently in cart" value="" />
                             </Stack>
                         </CardContent>
                     </Card>

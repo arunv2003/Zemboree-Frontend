@@ -366,6 +366,13 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         }
     }
 
+    const setContactVerified = (field, value) => {
+        setContactFormData(prev => ({
+            ...prev,
+            [field]: value
+        }))
+    }
+
     // End Services Code
 
     const validate = () => {
@@ -954,6 +961,8 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         urlFormData,
         urlErrors,
         validateUrl,
+
+        setContactVerified,
 
         handleLocationChange,
         locationFormData,

@@ -482,9 +482,12 @@ export const AddListingProvider = ({ onSuccess, children }) => {
       valid = false
     }
 
-    if (!contactFormData.phoneNo.trim()) {
-      newErrors.phoneNo = 'Phone Number is required'
-      valid = false
+    if (!contactFormData.phoneNo || !contactFormData.phoneNo.trim()) {
+      newErrors.phoneNo = 'Phone Number is required';
+      valid = false;
+    } else if (contactFormData.isPhoneVerify === false) {
+      newErrors.phoneNo = 'First Verify Your Phone Number';
+      valid = false;
     }
 
     setCompanyErrors(newErrors)
@@ -693,8 +696,6 @@ export const AddListingProvider = ({ onSuccess, children }) => {
       console.error('Cover image upload failed', err)
     }
   }
-
-  console.log(imageData, "imageData imageData imageData");
 
 
   // const handleBusinessImagesChange = e => {

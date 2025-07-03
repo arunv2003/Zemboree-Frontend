@@ -149,7 +149,7 @@ const UpdateBlog = () => {
         const [blogRes, tagRes, catRes] = await Promise.all([
           blogService.getSingleBlog(id),
           blogTagService.getBlogTag(),
-          blogCategoryService.getBlogCategory()
+          blogCategoryService.getActiveBlogCategory()
         ])
 
         const blog = blogRes.data

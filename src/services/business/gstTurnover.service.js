@@ -20,6 +20,7 @@ const gstTurnoverService = {
     }
   },
 
+  // return only active status records
   getGstTurnovers: async () => {
     const token = sessionStorage.getItem('user_token')
 
@@ -30,6 +31,24 @@ const gstTurnoverService = {
       }
 
       const response = await axios.get(`${BASE_URL}/turnover/`, { headers })
+      return response.data
+    } catch (error) {
+      console.error('Error getting turnover:', error)
+      throw error
+    }
+  },
+
+  // get all gst turnovers including inactive
+  getAllGstTurnovers: async () => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+
+      const response = await axios.get(`${BASE_URL}/turnover/all-turnover`, { headers })
       return response.data
     } catch (error) {
       console.error('Error getting turnover:', error)

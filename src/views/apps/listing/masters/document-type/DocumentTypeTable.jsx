@@ -101,8 +101,7 @@ const DocumentTypeTable = () => {
   }
 
   const handleGetKyc = async () => {
-    const res = await kycTypeService.getKycTypes()
-    console.log(res.data, 'res res')
+    const res = await kycTypeService.getAllKycTypes()
     setData(res.data)
   }
 

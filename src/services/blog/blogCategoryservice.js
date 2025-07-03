@@ -47,6 +47,16 @@ const blogCategoryService = {
       throw error
     }
   },
+  getActiveBlogCategory: async () => {
+  const token = sessionStorage.getItem("user_token");
+  const res = await axios.get(`${BASE_URL}/blog-category/active`, {
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  });
+  return res.data;
+},
+
 
   deleteBlogCategory: async id => {
     const token = sessionStorage.getItem('user_token')

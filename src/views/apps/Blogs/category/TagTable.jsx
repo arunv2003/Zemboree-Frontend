@@ -1,70 +1,104 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useMemo } from 'react'
 import {
-  Container,
   TextField,
   Button,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Paper,
-  Box,
-  CardHeader,
   Card,
+  CardHeader,
   CardContent,
   Grid,
   Dialog,
-  DialogTitle
+  DialogTitle,
+  Box,
+  Typography,
+  Chip,
+  TablePagination,
+  IconButton
 } from '@mui/material'
 
+// Third-party Imports
+import classnames from 'classnames'
+import {
+  useReactTable,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  flexRender,
+  createColumnHelper
+} from '@tanstack/react-table'
+import { rankItem } from '@tanstack/match-sorter-utils'
+
+// Component Imports
+import TablePaginationComponent from '@components/TablePaginationComponent'
+import CustomTextField from '@core/components/mui/TextField'
+import ChevronRight from '@menu/svg/ChevronRight'
+
+// Style Imports
+import styles from '@core/styles/table.module.css'
+
+// Services
 import blogTagService from '@/services/blog/blogTagService'
 import { toast } from 'react-toastify'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import { useAuth } from '@/contexts/AuthContext'
 
+const columnHelper = createColumnHelper()
+
+const fuzzyFilter = (row, columnId, value, addMeta) => {
+  const itemRank = rankItem(row.getValue(columnId), value)
+  addMeta({ itemRank })
+  return itemRank.passed
+}
+
+const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
+  const [value, setValue] = useState(initialValue)
+
+  useEffect(() => {
+    setValue(initialValue)
+  }, [initialValue])
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      onChange(value)
+    }, debounce)
+    return () => clearTimeout(timeout)
+  }, [value, onChange, debounce])
+
+  return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
+}
+
 const BlogTagsPage = () => {
   const [openTagBlog, setTagBlog] = useState(false)
-  const [name, setName] = useState('')
-  const [search, setSearch] = useState('')
+  const [globalFilter, setGlobalFilter] = useState('')
   const [categoryName, setCategoryName] = useState('')
   const [categoryUpdateName, setCategoryUpdateName] = useState({ name: '' })
+  const [tagList, setTagList] = useState([])
+  const [errors, setErrors] = useState({ categoryName: '' })
+  const [tagIdUpdate, setTagIdUpdate] = useState(false)
+  const [tagId, setTagId] = useState()
+  const [isLoading, setIsLoading] = useState(false)
+
   const { hasPermission } = useAuth()
 
-  const [tags, setTags] = useState()
-  const [errors, setErrors] = useState({ categoryName: '' })
-  const [tagList, setTagList] = useState([])
-  const [tagIdUpdate, setTagIdUpdate] = useState()
-  const [tagId, setTagId] = useState()
-
-  const handelTag = async () => {
+  const fetchTags = async () => {
     try {
+      setIsLoading(true)
       const res = await blogTagService.getBlogTag()
-      setTagList(res.data)
+      setTagList(Array.isArray(res?.data) ? res.data : [])
     } catch (err) {
+      console.error('Failed to fetch tags:', err)
       toast.error('Failed to fetch tags')
+      setTagList([])
+    } finally {
+      setIsLoading(false)
     }
   }
 
   useEffect(() => {
-    handelTag()
-  }, []);
-
-  const handleSearch = () => {
-    if (!search.trim()) {
-      handelTag()
-    } else {
-      const filteredTags = tagList.filter(
-        tag =>
-          tag.name.toLowerCase().includes(search.toLowerCase()) ||
-          tag._id.toLowerCase().includes(search.toLowerCase())
-      )
-      setTagList(filteredTags)
-    }
-  }
+    fetchTags()
+  }, [])
 
   const handleSave = async () => {
     const trimmedName = categoryName.trim()
@@ -73,44 +107,52 @@ const BlogTagsPage = () => {
       setErrors({ categoryName: 'Tag Name is required' })
       return
     }
+
     const isDuplicate = tagList.some(tag => tag.name.toLowerCase().trim() === trimmedName.toLowerCase())
     if (isDuplicate) {
       setErrors({ categoryName: 'This tag name already exists' })
       return
     }
-    const newTag = { id: Date.now(), name: trimmedName }
+
     try {
+      const newTag = { name: trimmedName }
       const result = await blogTagService.addBlogTag(newTag)
-      setTags(result.data)
-      handelTag()
+      await fetchTags()
       toast.success(result?.message || 'Tag successfully added')
       setTagBlog(false)
       setCategoryName('')
       setErrors({ categoryName: '' })
     } catch (err) {
-      console.error(err)
+      console.error('Failed to save tag:', err)
       toast.error('Failed to save tag')
     }
   }
 
   const handleUpdate = async () => {
-    setTagIdUpdate(false)
+    const trimmedName = categoryUpdateName.name.trim()
+    
+    if (!trimmedName) {
+      toast.error('Tag name is required')
+      return
+    }
+
     const isDuplicate = tagList.some(
-      tag => tag.name.toLowerCase() === categoryUpdateName.name.toLowerCase().trim() && tag._id !== tagId
+      tag => tag.name.toLowerCase() === trimmedName.toLowerCase() && tag._id !== tagId
     )
     if (isDuplicate) {
       toast.error('Tag name already exists')
-      setTagIdUpdate(true)
       return
     }
+
     try {
-      const result = await blogTagService.updateTag(tagId, categoryUpdateName.name.trim())
-      handelTag()
+      const result = await blogTagService.updateTag(tagId, trimmedName)
+      await fetchTags()
       toast.success(result?.message || 'Tag updated successfully')
+      setTagIdUpdate(false)
+      setCategoryUpdateName({ name: '' })
     } catch (error) {
-      console.error('Update failed!', error)
+      console.error('Update failed:', error)
       toast.error('Failed to update tag')
-      setTagIdUpdate(true)
     }
   }
 
@@ -118,138 +160,188 @@ const BlogTagsPage = () => {
     try {
       const response = await blogTagService.deleteBlogTag(id)
       toast.success(response?.message || 'Tag deleted successfully')
-      handelTag()
+      await fetchTags()
     } catch (error) {
-      console.error('Delete failed!', error)
+      console.error('Delete failed:', error)
       toast.error('Failed to delete tag')
     }
   }
 
-  const handleTagBlog = () => setTagBlog(true)
+  const handleEdit = (tag) => {
+    setTagId(tag._id)
+    setTagIdUpdate(true)
+    setCategoryUpdateName({ name: tag.name })
+  }
+
+  const handleAdd = () => {
+    setTagBlog(true)
+    setCategoryName('')
+    setErrors({ categoryName: '' })
+  }
+
+  const columns = useMemo(
+  () => [
+  
+    columnHelper.accessor('name', {
+      header: () => (
+        <Typography sx={{ textAlign: 'left' }} >
+          Tag Name
+        </Typography>
+      ),
+      cell: info => (
+        <Typography sx={{ textAlign: 'left' }}>
+          {info.getValue()}
+        </Typography>
+      ),
+    }),
+
+    columnHelper.display({
+      id: 'actions',
+      header: () => (
+        <Typography sx={{ textAlign: 'right', width: '100%' }}>
+          Actions
+        </Typography>
+      ),
+      cell: ({ row }) => (
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
+         <IconButton
+  size='large'
+  color='primary'
+  onClick={() => handleEdit(row.original)}
+>
+  <i className='tabler-edit' />
+</IconButton>
+
+<IconButton
+  size='large'
+  color='error'
+  onClick={() => handleDelete(row.original._id)}
+>
+  <i className='tabler-trash' />
+</IconButton>
+
+        </Box>
+      ),
+    }),
+  ],
+  []
+)
+
+  const table = useReactTable({
+    data: tagList,
+    columns,
+    filterFns: { fuzzy: fuzzyFilter },
+    state: { globalFilter },
+    onGlobalFilterChange: setGlobalFilter,
+    globalFilterFn: fuzzyFilter,
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    initialState: {
+      sorting: [{ id: 'createdAt', desc: true }]
+    }
+  })
 
   return (
-    <Grid container direction='column' sx={{ p: { xs: 2, sm: 4 } }}>
-      <TableContainer component={Paper}>
-        <CardHeader title='Tag List' />
-
-        {/* Header Section */}
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: { xs: 'column', sm: 'row' },
-            alignItems: { xs: 'stretch', sm: 'center' },
-            justifyContent: 'space-between',
-            gap: 2,
-            pb: 3,
-            px: 2,
-            borderBottom: '1px solid #ccc'
-          }}
-        >
-          <Box sx={{ width: { xs: '100%', sm: 'auto' } }}>
-            {/* Small screens button */}
-            <Button
-              variant='contained'
-              onClick={handleTagBlog}
-              size='small'
-              sx={{ px: 2.5, py: 1, minWidth: 'auto', width: '20%', display: { xs: 'inline-flex', sm: 'none' } }}
+    <>
+      <Card>
+        <CardHeader
+          title={
+            <Box
+              display="flex"
+              flexDirection={{ xs: 'column', sm: 'row' }}
+              alignItems={{ xs: 'flex-start', sm: 'center' }}
+              justifyContent="space-between"
+              flexWrap="wrap"
+              gap={2}
+              width="100%"
             >
-              Create Tag
-            </Button>
+              <Box sx={{ fontWeight: 600, fontSize: '1.25rem' }}>Tag List</Box>
 
-            {/* Large screens button */}
-            <Button
-              variant='contained'
-              onClick={handleTagBlog}
-              size='medium'
-              sx={{ px: 2.5, py: 1, minWidth: 'auto', display: { xs: 'none', sm: 'inline-flex' } }}
-            >
-              Create Tag
-            </Button>
-          </Box>
+              <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 2, width: { xs: '50%', sm: 'auto' } }}>
+                <DebouncedInput
+                  value={globalFilter ?? ''}
+                  onChange={value => setGlobalFilter(String(value))}
+                  placeholder="Search tags..."
+                  sx={{ width: { xs: '100%', sm: '300px' } }}
+                />
 
-          {/* Search Section */}
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: 'row',
-              gap: 2,
-              flexWrap: 'wrap',
-              justifyContent: { xs: 'flex-start', sm: 'flex-end' },
-              width: { xs: '100%', sm: 'auto' }
-            }}
-          >
-            <TextField
-              size='small'
-              placeholder='Name or Code'
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              fullWidth
-              sx={{ flex: 1, minWidth: { xs: 0, sm: 200 } }}
-            />
-            <Button
-              variant='contained'
-              size='small'
-              onClick={handleSearch}
-              sx={{ px: 2.5, py: 1, minWidth: 'auto' }}
-            >
-              Search
-            </Button>
-          </Box>
-        </Box>
+                {hasPermission('blog_master:add') && (
+                  <Button
+                    type="button"
+                    variant="contained"
+                    sx={{ color: 'white', width: { xs: '100%', sm: 'auto' } }}
+                    size="medium"
+                    onClick={handleAdd}
+                  >
+                    Create Tag
+                  </Button>
+                )}
+              </Box>
+            </Box>
+          }
+        />
 
-        {/* Table Section */}
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell>NAME</TableCell>
-              <TableCell align='right'>ACTION</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {Array.isArray(tagList) && tagList.length > 0 ? (
-              tagList.map(tag => (
-                <TableRow key={tag._id}>
-                  <TableCell>{tag.name}</TableCell>
-                  <TableCell align='right'>
-                    <Box display='flex' justifyContent='flex-end' gap={1}>
-                      {hasPermission('blog_master:edit') && (
-                        <Button
-                          size='small'
-                          onClick={() => {
-                            setTagId(tag._id)
-                            setTagIdUpdate(true)
-                            setCategoryUpdateName({ name: tag.name })
-                          }}
+        <div className='overflow-x-auto'>
+          <table className={styles.table}>
+            <thead>
+              {table.getHeaderGroups().map(headerGroup => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map(header => (
+                    <th key={header.id}>
+                      {header.isPlaceholder ? null : (
+                        <div
+                          className={classnames({
+                            'flex items-center': header.column.getIsSorted(),
+                            'cursor-pointer select-none': header.column.getCanSort()
+                          })}
+                          onClick={header.column.getToggleSortingHandler()}
                         >
-                          <i className='tabler-edit' />
-                        </Button>
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                          {{
+                            asc: <ChevronRight fontSize='1.25rem' className='-rotate-90' />,
+                            desc: <ChevronRight fontSize='1.25rem' className='rotate-90' />
+                          }[header.column.getIsSorted()] ?? null}
+                        </div>
                       )}
-
-                      {hasPermission('blog_master:delete') && (
-                        <Button
-                          size='small'
-                          color='error'
-                          onClick={() => handleDelete(tag._id)}
-                        >
-                          <i className='tabler-trash' />
-                        </Button>
-                      )}
-
-                    </Box>
-                  </TableCell>
-                </TableRow>
-              ))
+                    </th>
+                  ))}
+                </tr>
+              ))}
+            </thead>
+            {table.getFilteredRowModel().rows.length === 0 ? (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                    {isLoading ? 'Loading...' : 'No tags found'}
+                  </td>
+                </tr>
+              </tbody>
             ) : (
-              <TableRow>
-                <TableCell colSpan={2} align='center' sx={{ py: 3 }}>
-                  No tags found
-                </TableCell>
-              </TableRow>
+              <tbody>
+                {table.getRowModel().rows.map(row => (
+                  <tr key={row.id}>
+                    {row.getVisibleCells().map(cell => (
+                      <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
             )}
+          </table>
+        </div>
 
-          </TableBody>
-        </Table>
-      </TableContainer>
+        <TablePagination
+          component={() => <TablePaginationComponent table={table} />}
+          count={table.getFilteredRowModel().rows.length}
+          rowsPerPage={table.getState().pagination.pageSize}
+          page={table.getState().pagination.pageIndex}
+          onPageChange={(_, page) => {
+            table.setPageIndex(page)
+          }}
+        />
+      </Card>
 
       {/* ADD Tag Dialog */}
       <Dialog
@@ -257,20 +349,20 @@ const BlogTagsPage = () => {
         open={openTagBlog}
         maxWidth='xs'
         scroll='body'
-        sx={{ '& .MuiDialog-paper': { overflow: 'visible', boxShadow: 'none' } }}
+        sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
       >
         <DialogCloseButton onClick={() => setTagBlog(false)} disableRipple>
           <i className='tabler-x' />
         </DialogCloseButton>
-        <DialogTitle variant='h4'>
+        <DialogTitle variant='h4' className='flex gap-2 flex-col text-center sm:pbe-6 sm:pli-16'>
           <Card className='shadow-none'>
-            <CardHeader title='Tag Blog' />
+            <CardHeader title='Create Tag' />
             <CardContent>
               <Grid container spacing={4}>
                 <Grid item xs={12}>
                   <TextField
                     fullWidth
-                    label='Name *'
+                    label='Tag Name *'
                     size='small'
                     value={categoryName}
                     onChange={e => setCategoryName(e.target.value)}
@@ -279,8 +371,20 @@ const BlogTagsPage = () => {
                   />
                 </Grid>
                 <Grid item xs={12}>
-                  <Box display='flex' gap={2}>
-                    <Button variant='contained' size='small' onClick={handleSave}>
+                  <Box display='flex' gap={2} justifyContent='flex-end'>
+                    <Button 
+                      variant='outlined' 
+                      size='small' 
+                      onClick={() => setTagBlog(false)}
+                    >
+                      Cancel
+                    </Button>
+                    <Button 
+                      variant='contained' 
+                      size='small' 
+                      onClick={handleSave}
+                      sx={{ color: 'white' }}
+                    >
                       Save
                     </Button>
                   </Box>
@@ -297,30 +401,40 @@ const BlogTagsPage = () => {
         open={tagIdUpdate}
         maxWidth='xs'
         scroll='body'
-        sx={{ '& .MuiDialog-paper': { overflow: 'visible', boxShadow: 'none' } }}
+        sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
       >
         <DialogCloseButton onClick={() => setTagIdUpdate(false)} disableRipple>
           <i className='tabler-x' />
         </DialogCloseButton>
-        <DialogTitle variant='h4'>
+        <DialogTitle variant='h4' className='flex gap-2 flex-col text-center sm:pbe-6 sm:pli-16'>
           <Card className='shadow-none'>
-            <CardHeader title='Update Tag Blog' />
+            <CardHeader title='Update Tag' />
             <CardContent>
               <Grid container spacing={4}>
                 <Grid item xs={12}>
                   <TextField
                     fullWidth
-                    label='Name *'
+                    label='Tag Name *'
                     size='small'
                     value={categoryUpdateName.name}
                     onChange={e => setCategoryUpdateName({ name: e.target.value })}
-                    error={!!errors.categoryName}
-                    helperText={errors.categoryName}
                   />
                 </Grid>
                 <Grid item xs={12}>
-                  <Box display='flex' gap={2}>
-                    <Button variant='contained' size='small' onClick={handleUpdate}>
+                  <Box display='flex' gap={2} justifyContent='flex-end'>
+                    <Button 
+                      variant='outlined' 
+                      size='small' 
+                      onClick={() => setTagIdUpdate(false)}
+                    >
+                      Cancel
+                    </Button>
+                    <Button 
+                      variant='contained' 
+                      size='small' 
+                      onClick={handleUpdate}
+                      sx={{ color: 'white' }}
+                    >
                       Update
                     </Button>
                   </Box>
@@ -330,7 +444,7 @@ const BlogTagsPage = () => {
           </Card>
         </DialogTitle>
       </Dialog>
-    </Grid>
+    </>
   )
 }
 

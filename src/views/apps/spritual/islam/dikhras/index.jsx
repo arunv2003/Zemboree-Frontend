@@ -167,7 +167,29 @@ const DikhrasList = () => {
             }),
             columnHelper.accessor('createdAt', {
                 header: 'Created At',
-                cell: ({ row }) => <Typography variant='body2'>{new Date(row.original.createdAt).toLocaleString()}</Typography>
+                cell: ({ row }) => <Typography variant='body2'>{new Date(row.original.createdAt).toLocaleString('en-GB', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    timeZone: 'Asia/Kolkata',
+                    hour12: true,
+                })}</Typography>
+            }),
+            columnHelper.accessor('updatedAt', {
+                header: 'Updated At',
+                cell: ({ row }) => <Typography variant='body2'>{new Date(row.original.updatedAt).toLocaleString('en-GB', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    timeZone: 'Asia/Kolkata',
+                    hour12: true,
+                })}</Typography>
             }),
             columnHelper.accessor('audio_url', {
                 header: 'Play Audio',

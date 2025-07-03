@@ -9,6 +9,7 @@ const ticketService = {
         try {
             const headers = {
                 Authorization: `Bearer ${token}`
+                
             }
 
             const response = await axios.post(`${BASE_URL}/ticket`, requestBody, { headers })

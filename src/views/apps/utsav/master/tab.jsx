@@ -615,15 +615,18 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
             </CustomTextField>
           </div>
 
+          <DialogActions>
+
+            {hasPermission("utsav_master:add") && (<Button onClick={() => SubmitBill()} variant='contained'>
+              Add Billing Type
+            </Button>)}
+
+            <Button onClick={handleBillClose} variant='tonal' color='secondary'>
+              Close
+            </Button>
+          </DialogActions>
         </DialogContent>
 
-        {hasPermission("utsav_master:add") && (<Button onClick={() => SubmitBill()} variant='contained'>
-          Add Billing Type
-        </Button>)}
-
-        <Button onClick={handleBillClose} variant='tonal' color='secondary'>
-          Close
-        </Button>
 
 
 
@@ -851,16 +854,16 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
 
                         <TableCell className='px-4 py-2 flex items-center gap-3'>
                           {hasPermission("utsav_master:edit") &&
-                          <Pencil
-                            className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition'
-                            onClick={() => { editid(item._id); handleVoucherOpen() }}
-                          />
+                            <Pencil
+                              className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition'
+                              onClick={() => { editid(item._id); handleVoucherOpen() }}
+                            />
                           }
                           {hasPermission("utsav_master:delete") &&
-                          <Trash2
-                            className='text-red-500 size-5 cursor-pointer hover:scale-110 transition'
-                            onClick={() => { deleteid(item._id) }}
-                          />
+                            <Trash2
+                              className='text-red-500 size-5 cursor-pointer hover:scale-110 transition'
+                              onClick={() => { deleteid(item._id) }}
+                            />
                           }
                         </TableCell>
                       </TableRow>

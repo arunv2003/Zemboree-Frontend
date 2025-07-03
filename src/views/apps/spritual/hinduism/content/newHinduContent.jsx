@@ -99,11 +99,13 @@ const HinduContentNew = () => {
     }
     const handleSubmit = async (e) => {
         e.preventDefault()
+        setLoading(true)
         setData(prev => ({
             ...prev,
             description: html 
         }))
         if (!validateForm()) {
+            setLoading(false)
             console.log('Form validation failed:', errors)
             return
         }
@@ -245,7 +247,7 @@ const HinduContentNew = () => {
 
                             <Editor error={errors.description} htmlContent={html} setHtmlContent={setHtml} />
 
-                            <Button disabled={imageLoading.mobile_image || imageLoading.web_image} variant='contained' color='primary' onClick={handleSubmit} className='mt-4 sm:mt-0'>Submit</Button>
+                            <Button disabled={imageLoading.mobile_image || imageLoading.web_image || loading} variant='contained' color='primary' onClick={handleSubmit} className='mt-4 sm:mt-0'>Submit</Button>
 
                         </CardContent>
 

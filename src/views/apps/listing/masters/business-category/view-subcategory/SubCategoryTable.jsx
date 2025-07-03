@@ -102,7 +102,7 @@ const SubCategoryTable = () => {
   }
 
   const handlGetSubCategory = async () => {
-    const res = await subCategoryService.getSubCategories()
+    const res = await subCategoryService.getAllSubCategory()
     setData(res.data)
   }
 

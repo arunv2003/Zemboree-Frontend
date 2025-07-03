@@ -233,9 +233,9 @@ const GoogleMapLocation = ({ nextHandle }) => {
               <Button variant='outlined' onClick={handleUseCurrentLocation}>
                 Use Current Location
               </Button>
-              <Button variant='contained' type='submit'>
+              {/* <Button variant='contained' type='submit'>
                 Save & Next
-              </Button>
+              </Button> */}
             </Stack>
           </Stack>
         </Paper>

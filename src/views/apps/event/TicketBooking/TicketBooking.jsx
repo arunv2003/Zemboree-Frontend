@@ -9,7 +9,7 @@ import { useParams } from 'next/navigation';
 function TicketBooking() {
 
 
-    const { id } = useParams();
+    const { id, lang } = useParams();
 
 
 
@@ -17,7 +17,7 @@ function TicketBooking() {
 
 
     const getdata = async () => {
-        const response = await TicketService.getBookedTicketByEventId(id);
+        const response = await TicketService.getBookedTicketByEventIdAttendees({ id: id });
         setdata(response?.data || []);
     }
 
@@ -27,7 +27,7 @@ function TicketBooking() {
 
     return (
         <div>
-            <BookedTable quizType={data} Eventid={id} />
+            <BookedTable quizType={data} lang={lang} Eventid={id} />
         </div>
     )
 }

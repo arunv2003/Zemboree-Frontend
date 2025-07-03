@@ -218,7 +218,7 @@ const AddStatesInfo = ({ open, setOpen, data, onSuccess }) => {
                 <CustomTextField
                   select
                   fullWidth
-                  label='Status*'
+                  label='Status'
                   value={userData.status || 'INACTIVE'}
                   onChange={e => setUserData({ ...userData, status: e.target.value })}
                   required
@@ -266,13 +266,11 @@ const AddStatesInfo = ({ open, setOpen, data, onSuccess }) => {
           <DialogContent className='overflow-visible sm:pli-16'>
             <GoogleMapLocation userData={userData} setUserData={setUserData} />
           </DialogContent>
-          <DialogActions className='justify-center pbs-0 sm:pbe-16 sm:pli-16'>
-            {!imageLoader && (
-              <Button variant='contained' type='submit'>
-                Submit
-              </Button>
-            )}
-            <Button variant='tonal' color='secondary' onClick={handleClose}>
+          <DialogActions className='justify-center'>
+            <Button variant='contained' type='submit' disabled={imageLoader} >
+              Submit
+            </Button>
+            <Button variant='tonal' color='secondary' onClick={handleClose} disabled={imageLoader}>
               Cancel
             </Button>
           </DialogActions>

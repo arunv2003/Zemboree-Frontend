@@ -38,6 +38,25 @@ const stateService = {
     }
   },
 
+  allStateGet: async () => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+
+      const response = await axios.get(`${BASE_URL}/location/all-state`, { headers })
+      return response.data
+    } catch (error) {
+      console.error('Error getting state:', error)
+      throw error
+    }
+  },
+
+
+
   getIndiaState: async () => {
     const token = sessionStorage.getItem('user_token')
     try {
