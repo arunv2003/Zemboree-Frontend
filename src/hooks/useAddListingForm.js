@@ -647,90 +647,137 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     return valid
   }
 
+  const [uploadingStatus, setUploadingStatus] = useState({
+    businessImages: false,
+    logo: false,
+    coverImage: false,
+  });
+
+  const [isImageUploading, setIsImageUploading] = React.useState(false);
+
+  // Inside your useAddListingFormContext or the component/hook managing these states
+  const checkOverallUploadingStatus = (currentUploadingStatus) => {
+    return Object.values(currentUploadingStatus).some(status => status === true);
+  };
+
   const handleBusinessImagesChange = async (e) => {
-    const files = Array.from(e.target.files || [])
-    const uploadedUrls = []
+    const files = Array.from(e.target.files || []);
+    const uploadedUrls = [];
+
+    // Set businessImages to true and then update global isImageUploading
+    setUploadingStatus(prev => {
+      const newState = { ...prev, businessImages: true };
+      // Set global status to true if any upload is active
+      setIsImageUploading(checkOverallUploadingStatus(newState));
+      return newState;
+    });
+    setImageErrors(prev => ({ ...prev, businessImages: '' }));
 
     for (const file of files) {
-      const formData = new FormData()
-      formData.append('image', file)
+      const formData = new FormData();
+      formData.append('image', file);
       try {
-        const res = await Image.uploadImage(formData)
-        if (res?.data?.url) uploadedUrls.push(res.data.url)
+        const res = await Image.uploadImage(formData);
+        if (res?.data?.url) uploadedUrls.push(res.data.url);
       } catch (err) {
-        console.error('Business image upload failed', err)
+        setImageErrors(prev => ({ ...prev, businessImages: 'Failed to upload one or more business images.' }));
+        console.error('Business image upload failed', err);
       }
+      // No setIsImageUploading here because multiple files might still be uploading
     }
+
+    // After all files in this batch are processed:
+    setUploadingStatus(prev => {
+      const newState = { ...prev, businessImages: false };
+      // Update global status after this specific upload is done
+      setIsImageUploading(checkOverallUploadingStatus(newState));
+      return newState;
+    });
 
     setImageData(prev => ({
       ...prev,
       businessImages: [...prev.businessImages, ...uploadedUrls]
-    }))
-  }
+    }));
+    // Removed setIsImageUploading(false) from here as it's now handled by setUploadingStatus callback
+  };
 
-  // ✅ Upload and set Logo (URL)
   const handleLogoChange = async (e) => {
-    const file = e.target.files?.[0]
-    if (!file) return
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-    const formData = new FormData()
-    formData.append('image', file)
+    // Set logo to true and then update global isImageUploading
+    setUploadingStatus(prev => {
+      const newState = { ...prev, logo: true };
+      setIsImageUploading(checkOverallUploadingStatus(newState));
+      return newState;
+    });
+    setImageErrors(prev => ({ ...prev, logo: '' }));
+
+    const formData = new FormData();
+    formData.append('image', file);
 
     try {
-      const res = await Image.uploadImage(formData)
+      const res = await Image.uploadImage(formData);
       if (res?.data?.url) {
-        setImageData(prev => ({ ...prev, logo: res.data.url }))
+        setImageData(prev => ({ ...prev, logo: res.data.url }));
       }
     } catch (err) {
-      console.error('Logo upload failed', err)
+      console.error('Logo upload failed', err);
+      setImageErrors(prev => ({ ...prev, logo: 'Failed to upload logo.' }));
+    } finally {
+      // Always update status in finally block
+      setUploadingStatus(prev => {
+        const newState = { ...prev, logo: false };
+        setIsImageUploading(checkOverallUploadingStatus(newState)); // Update global status
+        return newState;
+      });
+      // Removed setIsImageUploading(false) from here
     }
-  }
+  };
 
-  // ✅ Upload and set Cover Image (URL)
   const handleCoverImageChange = async (e) => {
-    const file = e.target.files?.[0]
-    if (!file) return
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-    const formData = new FormData()
-    formData.append('image', file)
+    // Set coverImage to true and then update global isImageUploading
+    setUploadingStatus(prev => {
+      const newState = { ...prev, coverImage: true };
+      setIsImageUploading(checkOverallUploadingStatus(newState));
+      return newState;
+    });
+    setImageErrors(prev => ({ ...prev, coverImage: '' }));
+
+    const formData = new FormData();
+    formData.append('image', file);
 
     try {
-      const res = await Image.uploadImage(formData)
+      const res = await Image.uploadImage(formData);
       if (res?.data?.url) {
-        setImageData(prev => ({ ...prev, coverImage: res.data.url }))
+        setImageData(prev => ({ ...prev, coverImage: res.data.url }));
       }
     } catch (err) {
-      console.error('Cover image upload failed', err)
+      console.error('Cover image upload failed', err);
+      setImageErrors(prev => ({ ...prev, coverImage: 'Failed to upload cover image.' }));
+    } finally {
+      // Always update status in finally block
+      setUploadingStatus(prev => {
+        const newState = { ...prev, coverImage: false };
+        setIsImageUploading(checkOverallUploadingStatus(newState)); // Update global status
+        return newState;
+      });
+      // Removed setIsImageUploading(false) from here
     }
+  };
+
+  const removeBusinessImage = index => {
+    setImageData(prev => {
+      const updated = [...prev.businessImages]
+
+      updated.splice(index, 1)
+
+      return { ...prev, businessImages: updated }
+    })
   }
-
-
-  // const handleBusinessImagesChange = e => {
-  //   if (e.target.files) {
-  //     setImageData(prev => ({
-  //       ...prev,
-  //       businessImages: [...prev.businessImages, ...Array.from(e.target.files)]
-  //     }))
-  //   }
-  // }
-
-  // const handleLogoChange = e => {
-  //   if (e.target.files && e.target.files[0]) {
-  //     setImageData(prev => ({
-  //       ...prev,
-  //       logo: e.target.files[0]
-  //     }))
-  //   }
-  // }
-
-  // const handleCoverImageChange = e => {
-  //   if (e.target.files && e.target.files[0]) {
-  //     setImageData(prev => ({
-  //       ...prev,
-  //       coverImage: e.target.files[0]
-  //     }))
-  //   }
-  // }
 
   const validatePassword = () => {
     const newErrors = { ...initPasswordData }
@@ -764,36 +811,6 @@ export const AddListingProvider = ({ onSuccess, children }) => {
 
     return valid
   }
-
-  const removeBusinessImage = index => {
-    setImageData(prev => {
-      const updated = [...prev.businessImages]
-
-      updated.splice(index, 1)
-
-      return { ...prev, businessImages: updated }
-    })
-  }
-
-  // const validateSocialLinks = () => {
-  //   let valid = true
-  //   const newErrors = []
-
-  //   socialLinksData.forEach((link, index) => {
-  //     newErrors[index] = { url: '' }
-
-  //     if (!link.url.trim()) {
-  //       newErrors[index].url = 'URL is required'
-  //       valid = false
-  //     } else if (!isValidUrl(link.url)) {
-  //       newErrors[index].url = 'Please enter a valid URL'
-  //       valid = false
-  //     }
-  //   })
-
-  //   // setSocialLinksErrors(newErrors)
-  //   return valid
-  // }
 
   const isValidUrl = url => {
     try {
@@ -1029,6 +1046,8 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     handleCoverImageChange,
     removeBusinessImage,
     validateImages,
+    isImageUploading,
+    uploadingStatus,
 
     handleGoogleMapChange,
     googleMapData,

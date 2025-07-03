@@ -221,10 +221,7 @@ function BusinessImagesUpload() {
             )}
           </Grid>
         </Box>
-
       </Box>
-
-
       <Box mt={4}>
         <Button variant='contained' color='primary'>
           Save & Next

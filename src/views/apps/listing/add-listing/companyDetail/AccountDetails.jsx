@@ -241,7 +241,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 fullWidth
                 rows={4}
                 multiline
-                label='About Us'
+                label={<>About Us <span style={{ color: 'red' }}>*</span> </>}
                 placeholder='Write Something about Business and Services'
                 value={companyFormData.aboutUs}
                 onChange={handleCompanyChange('aboutUs')}

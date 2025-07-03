@@ -722,29 +722,56 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
 
     const handleBusinessImagesChange = e => {
         if (e.target.files) {
+            const newImages = Array.from(e.target.files).map(file => ({
+                url: URL.createObjectURL(file), // Temporary URL for preview
+                fileObject: file,              // Keep the actual file for upload
+                status: "PENDING"
+            }))
+
             setImageData(prev => ({
                 ...prev,
-                businessImages: [...prev.businessImages, ...Array.from(e.target.files)]
+                businessImages: [...prev.businessImages, ...newImages]
             }))
         }
     }
 
     const handleLogoChange = e => {
         if (e.target.files && e.target.files[0]) {
+            const file = e.target.files[0]
             setImageData(prev => ({
                 ...prev,
-                logo: e.target.files[0]
+                logo: {
+                    url: URL.createObjectURL(file),
+                    fileObject: file,
+                    status: "PENDING"
+                }
             }))
         }
     }
 
     const handleCoverImageChange = e => {
         if (e.target.files && e.target.files[0]) {
+            const file = e.target.files[0]
             setImageData(prev => ({
                 ...prev,
-                coverImage: e.target.files[0]
+                coverImage: {
+                    url: URL.createObjectURL(file),
+                    fileObject: file,
+                    status: "PENDING"
+                }
             }))
         }
+    }
+
+    const removeBusinessImage = index => {
+        setImageData(prev => {
+            const newImages = [...prev.businessImages]
+            newImages.splice(index, 1)
+            return {
+                ...prev,
+                businessImages: newImages
+            }
+        })
     }
 
     const validatePassword = () => {
@@ -778,16 +805,6 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         setPasswordErrors(newErrors)
 
         return valid
-    }
-
-    const removeBusinessImage = index => {
-        setImageData(prev => {
-            const updated = [...prev.businessImages]
-
-            updated.splice(index, 1)
-
-            return { ...prev, businessImages: updated }
-        })
     }
 
     const isValidUrl = url => {
@@ -865,24 +882,13 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         }
     }
 
-    const handleLocationChange = field => e => {
-        const value = e.target.value
-
-        setLocationFormData(prev => ({ ...prev, [field]: value }))
-
-        if (locationErrors[field]) {
-            setLocationErrors(prev => ({ ...prev, [field]: '' }))
-        }
-
-        // Fetch dependent data when a location field changes
-        if (field === 'country') {
-            getStates(value) // value should be country ID
-        } else if (field === 'state') {
-            getCities(value) // value should be state ID
-        } else if (field === 'city') {
-            getAreas(value) // value should be city ID
-        }
-    }
+    const handleLocationChange = (newData) => {
+        setLocationFormData(prevData => {
+            const newState = { ...prevData, ...newData };
+            console.log("DEBUG: Context - new locationFormData state:", newState); // Log inside the context
+            return newState;
+        });
+    };
 
     const handleTimingChange = (dayOrField, field, value) => {
         setTimingFormData(prev => {
@@ -911,15 +917,9 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         }
     }
 
-    const handleGoogleMapChange = field => e => {
-        const value = e.target.value
-
-        setGoogleMapData(prev => ({ ...prev, [field]: value }))
-
-        if (googleMapErrors[field]) {
-            setGoogleMapErrors(prev => ({ ...prev, [field]: '' }))
-        }
-    }
+    const handleGoogleMapChange = (newData) => {
+        setGoogleMapData(prevData => ({ ...prevData, ...newData }));
+    };
 
     const handlePasswordChange = field => e => {
         const value = e.target.value

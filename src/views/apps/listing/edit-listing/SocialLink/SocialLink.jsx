@@ -1,13 +1,13 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Box, Button, TextField, Typography, Stack, InputAdornment } from '@mui/material'
 import { useUpdateListingFormContext } from '@/hooks/updateListingForm'
 import manageBusinessService from '@/services/business/manageBusiness.service'
 import { toast } from 'react-toastify'
 import { useRouter, useParams } from 'next/navigation'
 
-// Import Material-UI Icons
+// ... (keep your existing imports and BASE_URL_MAP)
 import FacebookIcon from '@mui/icons-material/Facebook'
 import TwitterIcon from '@mui/icons-material/Twitter'
 import InstagramIcon from '@mui/icons-material/Instagram'
@@ -24,71 +24,115 @@ const BASE_URL_MAP = {
   pinterest: 'https://pinterest.com/',
 };
 
+
 export default function SocialLinksForm() {
   const params = useParams()
   const businessId = params?.id
   const [isUpdating, setIsUpdating] = useState(!!businessId)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const {
     socialLinksData,
     handleSocialLinkChange,
     allData,
+    imageData // Get imageData from context
   } = useUpdateListingFormContext()
   const router = useRouter()
 
-  console.log(socialLinksData, "asdf dddddddddddddddddddd asdf");
-
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setIsSubmitting(true);
 
     try {
+      // Check if we have any files to upload
+      const hasNewFiles =
+        imageData.businessImages.some(img => img.fileObject) ||
+        imageData.logo?.fileObject ||
+        imageData.coverImage?.fileObject;
 
-      const payload = {
-        ...allData,
-        socialLinksData: socialLinksData,
-      };
+      if (hasNewFiles) {
+        // Handle as FormData for file uploads
+        const formData = new FormData();
 
-      console.log(payload, "payload for update");
+        // Append files
+        imageData.businessImages.forEach((img, index) => {
+          if (img.fileObject) {
+            formData.append('businessImages', img.fileObject);
+          }
+        });
 
-      let res;
-      if (businessId) {
-        res = await manageBusinessService.updateBusiness(businessId, payload);
+        if (imageData.logo?.fileObject) {
+          formData.append('logo', imageData.logo.fileObject);
+        }
+
+        if (imageData.coverImage?.fileObject) {
+          formData.append('coverImage', imageData.coverImage.fileObject);
+        }
+
+        // Append other data as JSON string
+        const jsonData = {
+          ...allData,
+          socialLinksData,
+          existingBusinessImages: imageData.businessImages
+            .filter(img => !img.fileObject && img.url)
+            .map(img => img.url),
+          existingLogo: imageData.logo?.url && !imageData.logo.fileObject
+            ? imageData.logo.url
+            : undefined,
+          existingCoverImage: imageData.coverImage?.url && !imageData.coverImage.fileObject
+            ? imageData.coverImage.url
+            : undefined
+        };
+
+        formData.append('data', JSON.stringify(jsonData));
+
+        // Send FormData
+        const res = businessId
+          ? await manageBusinessService.updateBusiness(businessId, formData, true) // true for FormData
+          : await manageBusinessService.addBusiness(formData, true);
+
+        handleResponse(res);
       } else {
-        res = await manageBusinessService.addBusiness(payload);
-      }
+        // No files - send as regular JSON
+        const payload = {
+          ...allData,
+          socialLinksData,
+          businessImages: imageData.businessImages.map(img => ({
+            url: img.url,
+            status: img.status || 'PENDING'
+          })),
+          logo: imageData.logo ? {
+            url: imageData.logo.url,
+            status: imageData.logo.status || 'PENDING'
+          } : undefined,
+          coverImage: imageData.coverImage ? {
+            url: imageData.coverImage.url,
+            status: imageData.coverImage.status || 'PENDING'
+          } : undefined
+        };
 
-      if (res.statusCode === 200 || res.statusCode === 201) {
-        toast.success(res.message);
-        router.push(`/en/apps/listing/all-listing`);
-      } else {
-        toast.error(res.message || "Something Went Wrong");
+        const res = businessId
+          ? await manageBusinessService.updateBusiness(businessId, payload)
+          : await manageBusinessService.addBusiness(payload);
+
+        handleResponse(res);
       }
     } catch (error) {
       console.error('Error:', error);
-      const errorMessage = error.response?.data?.message || error.message || "Something went wrong";
-      toast.error(errorMessage);
+      toast.error(error.response?.data?.message || error.message || "Something went wrong");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  // const handleDisplayedUsernameChange = (platformValue, newUsername) => {
-  //   const baseUrl = BASE_URL_MAP[platformValue] || 'https://';
-  //   const newFullUrl = newUsername ? `${baseUrl}${newUsername}` : '';
-
-  //   const indexToUpdate = socialLinksData.findIndex(link => link.platform === platformValue);
-
-  //   if (indexToUpdate !== -1) {
-  //     handleSocialLinkChange(indexToUpdate, 'url', newFullUrl);
-  //   } else {
-  //     if (newUsername) {
-  //       console.warn(`Platform ${platformValue} not found in context. Will be added on submit if URL is present.`);
-  //     }
-  //   }
-
-  //   setDisplayedUsernames(prev => ({
-  //     ...prev,
-  //     [platformValue]: newUsername,
-  //   }));
-  // };
+  const handleResponse = (res) => {
+    if (res.statusCode === 200 || res.statusCode === 201) {
+      toast.success(res.message);
+      router.push(`/en/apps/listing/all-listing`);
+    } else {
+      toast.error(res.message || "Something Went Wrong");
+    }
+  };
 
   return (
     <Box p={2} border='1px solid #ccc' borderRadius={2}>
@@ -201,14 +245,18 @@ export default function SocialLinksForm() {
       </Stack>
 
       <Box mt={5}>
-        <Button variant='contained' color='primary' onClick={handleSubmit}>
-          {isUpdating ? 'Update Listing' : 'Save Listing'}
+        <Button
+          variant='contained'
+          color='primary'
+          onClick={handleSubmit}
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? 'Processing...' : isUpdating ? 'Update Listing' : 'Save Listing'}
         </Button>
       </Box>
     </Box>
   );
 }
-
 
 
 // 'use client'
