@@ -55,6 +55,7 @@ import PaidListing from "@/services/premium-listing/paidListing.service"
 import PaidListingApprovel from '@/components/dialogs/premium-listing/Approvel/PaidListingApprovel'
 import FixedListingApprovel from '@/components/dialogs/premium-listing/Approvel/FixedListingApprovel'
 import FixedListing from "@/services/premium-listing/fixedListing.service"
+import FixedListingDetail from '@/components/dialogs/premium-listing/fixed-listing/fixed/FixedListingDetails'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value)
@@ -102,8 +103,10 @@ const FixedListingApprovelTable = () => {
     const [EditModalOpen, setEditModalOpen] = useState(false)
     const [EditModalMode, setEditModalMode] = useState('edit')
     const [EditSelectedPackage, setEditSelectedPackage] = useState(null)
-    const [bannerId, setBannerId] = useState(null)
+    const [fixedId, setfixedId] = useState(null)
     const [bannerData, setBannerData] = useState()
+
+    console.log(EditModalOpen,'EditModalOpenEditModalOpenEditModalOpen')
 
     useEffect(() => {
         getFixed()
@@ -115,7 +118,7 @@ const FixedListingApprovelTable = () => {
     }
     const handleDetail = async (packageId) => {
         setModelDetail(true)
-        setBannerId(packageId)
+        setfixedId(packageId)
     }
 
     const handleDelete = async (packageId) => {
@@ -140,8 +143,8 @@ const FixedListingApprovelTable = () => {
     }, [EditSelectedPackage])
 
 
-    const getSingleBanner = async (paidListingId) => {
-        const result = await PaidListing.getSinglePaidListing(paidListingId)
+    const getSingleBanner = async (fixedListingId) => {
+        const result = await FixedListing.getSingleFixedListing(fixedListingId)
         setBannerData(result.data || [])
     }
     useEffect(() => {
@@ -181,7 +184,7 @@ const FixedListingApprovelTable = () => {
                 header: 'PACKAGE NAME',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original?.basicDetails?.paidListingPackage}
+                        {row.original?.basicDetails?.FixedListing}
 
                     </Typography>
                 )
@@ -344,7 +347,7 @@ const FixedListingApprovelTable = () => {
 
                     <thead>
                         {table.getHeaderGroups().map(headerGroup => (
-                            <tr key={headerGroup._id}>
+                            <tr key={headerGroup.id}>
                                 {headerGroup.headers.map(header => (
                                     <th key={header._id}>
                                         {header.isPlaceholder ? null : (
@@ -408,7 +411,7 @@ const FixedListingApprovelTable = () => {
                     <i className='tabler-x' />
                 </DialogCloseButton >
                 <DialogTitle variant='h4' className='flex gap-2 flex-col text-center '>
-                    <BannerListingDetail banner={bannerId} />
+                    <FixedListingDetail fixedId={fixedId} />
                 </DialogTitle>
             </Dialog>
 
@@ -418,7 +421,7 @@ const FixedListingApprovelTable = () => {
                     <i className='tabler-x' />
                 </DialogCloseButton>
                 <DialogTitle variant='h4' className='flex gap-2 flex-col text-center   '>
-                    <FixedListingApprovel FixedListing={EditSelectedPackage} setModalOpen={setEditModalOpen} getFixed={getFixed} />
+                    <FixedListingApprovel FixedListing={EditSelectedPackage} onSuccess={setEditModalOpen} get={getFixed} />
                 </DialogTitle>
             </Dialog>
         </Card>

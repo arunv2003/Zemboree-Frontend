@@ -55,7 +55,8 @@ const fixedListing = {
     },
     approvelFixed:async(id,data)=>{
        try {
-            const response = await axios.put(`${BASE_URL}/admin/fixed-listing//approve-fixed/${id}`, data, { headers })
+            const response = await axios.put(`${BASE_URL}/admin/fixed-listing/approve-fixed/${id}`, data, { headers })
+            console.log(response,'reeeeeeeeeeeeeeeeeeeeeeeeeee')
             return response.data
         } catch (error) {
             toast.error(error?.response?.data?.message || 'Failed to add post');

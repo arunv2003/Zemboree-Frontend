@@ -42,10 +42,8 @@ const EditKeywordManager = ({ businessKeyword, handleKeyword, keywords, data }) 
     }
   }, [data?.keywords])
 
-  // setKyeword(keywords)
+  
 
-  // Transform raw keyword data into proper format
-  // Transform raw keyword data into proper format
   const transformKeywords = (rawData) => {
     try {
       if (!rawData) return [];
