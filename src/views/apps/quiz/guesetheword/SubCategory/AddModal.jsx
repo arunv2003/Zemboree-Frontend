@@ -249,7 +249,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
                     </Typography>
                 </DialogContent>
                 <DialogActions>
-                    {hasPermission('quiz_guesetheword:add') &&
+                    {hasPermission('quiz_guesstheword:add') &&
                         <Button onClick={handleSubmit} variant='contained'>
                             Add SubCategory
                         </Button>

@@ -299,7 +299,7 @@ function CheckInTable({ fetchEvent, AllTickets, Selecteddate }) {
                                     <div className='font-medium'>{row?.ticketid}</div>
                                 </TableCell>
                                 <TableCell className='p-2'>{row?.user?.firstName} {row?.user?.lastName} / {row?.user?.email}</TableCell>
-                                <TableCell className='p-2'>{row?.tickettype}</TableCell>
+                                <TableCell className='p-2'>{row?.tickettype?.price || ''}</TableCell>
                                 <TableCell className='p-2'>
                                     {/* <Pencil
                                         onClick={handleEditOpen}

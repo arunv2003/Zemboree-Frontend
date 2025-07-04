@@ -309,7 +309,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, level }) => {
                     </Typography>
                 </DialogContent>
                 <DialogActions>
-                    {hasPermission('quiz_quiz_contest:add') &&
+                    {hasPermission('quiz_contest:add') &&
                         <Button onClick={handleSubmit} disabled={!Adddata.icon} variant='contained'>
                             Add Question
                         </Button>

@@ -342,6 +342,7 @@ function WithdrawTable({ handleClickOpen, getdata, data, getbank, getBank }) {
                         />
 
                     </div>
+
                     <div className='m-2'>
                         <CustomTextField
                             className='w-96'
@@ -479,9 +480,12 @@ function WithdrawTable({ handleClickOpen, getdata, data, getbank, getBank }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Button variant='contained' onClick={() => {
-                            handleClickOpen()
-                        }}>Add </Button>
+                        {hasPermission('event_withdraw_requests:add') && (
+
+                            <Button variant='contained' onClick={() => {
+                                handleClickOpen()
+                            }}>Add </Button>
+                        )}
                     </div>
                 </div>
                 <Table className={tableStyles.table}>

@@ -256,9 +256,12 @@ function ReportTable({ handleClickOpen }) {
                     <Button onClick={handleEditClose} variant='tonal' color='secondary'>
                         Close
                     </Button>
-                    <Button onClick={handleSubmit} variant='contained'>
-                        Save changes
-                    </Button>
+                    {hasPermission('quiz_trueAndFalse:edit') && (
+
+                        <Button onClick={handleSubmit} variant='contained'>
+                            Save changes
+                        </Button>
+                    )}
                 </DialogActions>
             </Dialog>
 

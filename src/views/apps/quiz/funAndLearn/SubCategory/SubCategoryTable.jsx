@@ -341,7 +341,10 @@ function SubCategoryTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Button variant='contained' onClick={handleClickOpen}>Add SubCategory</Button>
+                        {hasPermission('quiz_funAndLearn:add') && (
+
+                            <Button variant='contained' onClick={handleClickOpen}>Add SubCategory</Button>
+                        )}
                     </div>
                 </div>
                 <Table className={tableStyles.table}>

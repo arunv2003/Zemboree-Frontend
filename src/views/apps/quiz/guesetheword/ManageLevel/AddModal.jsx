@@ -170,7 +170,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
                     </DialogCloseButton>
                 </DialogTitle>
                 <DialogContent>
-                    <Typography>
+                    {/* <Typography> */}
                         <div >
                             <CustomTextField
                                 className='m-2 w-96'
@@ -342,10 +342,10 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
                         </div>
 
 
-                    </Typography>
+                    {/* </Typography> */}
                 </DialogContent>
                 <DialogActions>
-                    {hasPermission('quiz_guesetheword:add') &&
+                    {hasPermission('quiz_guesstheword:add') &&
                         <Button onClick={handleSubmit} variant='contained'>
                             Add Level
                         </Button>}
