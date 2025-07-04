@@ -221,8 +221,9 @@ const KeywordManager = ({ nextHandle }) => {
                       sx={{
                         display: 'flex',
                         alignItems: 'center',
-                        bgcolor: 'primary.light',
-                        color: 'primary.contrastText',
+                        // bgcolor: 'primary.light',
+                        color: 'primary.white',
+                        border: '2px solid gray',
                         borderRadius: 4,
                         px: 2,
                         py: 0.5
@@ -234,7 +235,7 @@ const KeywordManager = ({ nextHandle }) => {
                       <IconButton
                         size="small"
                         onClick={(e) => handleRemoveKeyword(keyword, e)}
-                        sx={{ color: 'primary.contrastText' }}
+                        sx={{ color: 'primary.gray' }}
                       >
                         ×
                       </IconButton>
@@ -264,14 +265,14 @@ const KeywordManager = ({ nextHandle }) => {
           {/* <Button variant="outlined" color="secondary">
             Cancel
           </Button> */}
-          <Button
+          {/* <Button
             type="submit"
             variant="contained"
             color="primary"
             disabled={isLoading}
           >
             Save
-          </Button>
+          </Button> */}
         </Box>
       </CardContent>
     </Card>
