@@ -10,6 +10,7 @@ import stateService from '@/services/location/state.services'
 import CityService from '@/services/location/city.service'
 import areaService from '@/services/location/area.services'
 import bankService from '@/services/business/bank.service'
+import Image from '@/services/imageService'
 
 // Add these constants at the top of your useAddListingForm.js file
 const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
@@ -152,8 +153,8 @@ const initKeywordsFormData = {
 
 const initImageData = {
     businessImages: [],
-    logo: null,
-    coverImage: null
+    logo: '',
+    coverImage: ''
 }
 
 const initGoogleMapData = {
@@ -278,6 +279,11 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         coverImage: imageData.coverImage,
         passwordData,
     }
+
+    console.log(imageData.businessImages, "businessImages businessImages businessImages");
+    console.log(imageData.logo, "logo logo logo");
+    console.log(imageData.coverImage, "coverImage coverImage coverImage");
+
     console.log(allData, "allData allData allData");
 
 
@@ -720,57 +726,154 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         return valid
     }
 
-    const handleBusinessImagesChange = e => {
-        if (e.target.files) {
-            const newImages = Array.from(e.target.files).map(file => ({
-                url: URL.createObjectURL(file), // Temporary URL for preview
-                fileObject: file,              // Keep the actual file for upload
-                status: "PENDING"
-            }))
+    const [uploadingStatus, setUploadingStatus] = useState({
+        businessImages: false,
+        logo: false,
+        coverImage: false,
+    });
 
-            setImageData(prev => ({
-                ...prev,
-                businessImages: [...prev.businessImages, ...newImages]
-            }))
-        }
-    }
+    const [isImageUploading, setIsImageUploading] = React.useState(false);
 
-    const handleLogoChange = e => {
-        if (e.target.files && e.target.files[0]) {
-            const file = e.target.files[0]
-            setImageData(prev => ({
-                ...prev,
-                logo: {
-                    url: URL.createObjectURL(file),
-                    fileObject: file,
-                    status: "PENDING"
+    const checkOverallUploadingStatus = (currentUploadingStatus) => {
+        return Object.values(currentUploadingStatus).some(status => status === true);
+    };
+
+    const handleBusinessImagesChange = async (e) => {
+        const files = Array.from(e.target.files || []);
+        const uploadedItems = []; // Renamed to store objects, not just URLs
+
+        setUploadingStatus(prev => {
+            const newState = { ...prev, businessImages: true };
+            setIsImageUploading(checkOverallUploadingStatus(newState));
+            return newState;
+        });
+        setImageErrors(prev => ({ ...prev, businessImages: '' }));
+
+        for (const file of files) {
+            const formData = new FormData();
+            formData.append('image', file);
+            try {
+                const res = await Image.uploadImage(formData);
+                if (res?.data?.url) {
+                    // Store the full object (or at least url and status)
+                    // Assuming your API returns something like { url: '...', public_id: '...' }
+                    uploadedItems.push({
+                        url: res.data.url,
+                        status: "UPLOADED", // Or "SUCCESS" or just omit if only URL is needed
+                        // Add other properties from res.data if desired, e.g., public_id
+                    });
+                } else {
+                    // Handle case where URL might be missing in successful response
+                    setImageErrors(prev => ({ ...prev, businessImages: 'Uploaded, but URL missing for one image.' }));
                 }
-            }))
+            } catch (err) {
+                setImageErrors(prev => ({ ...prev, businessImages: 'Failed to upload one or more business images.' }));
+                console.error('Business image upload failed', err);
+            }
         }
-    }
 
-    const handleCoverImageChange = e => {
-        if (e.target.files && e.target.files[0]) {
-            const file = e.target.files[0]
-            setImageData(prev => ({
-                ...prev,
-                coverImage: {
-                    url: URL.createObjectURL(file),
-                    fileObject: file,
-                    status: "PENDING"
-                }
-            }))
+        setUploadingStatus(prev => {
+            const newState = { ...prev, businessImages: false };
+            setIsImageUploading(checkOverallUploadingStatus(newState));
+            return newState;
+        });
+
+        // IMPORTANT: Update setImageData with the objects containing URLs
+        setImageData(prev => ({
+            ...prev,
+            businessImages: [...prev.businessImages, ...uploadedItems]
+        }));
+    };
+
+    const handleLogoChange = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        setUploadingStatus(prev => {
+            const newState = { ...prev, logo: true };
+            setIsImageUploading(checkOverallUploadingStatus(newState));
+            return newState;
+        });
+        setImageErrors(prev => ({ ...prev, logo: '' }));
+
+        const formData = new FormData();
+        formData.append('image', file);
+
+        try {
+            const res = await Image.uploadImage(formData);
+            if (res?.data?.url) {
+                // Store the object with the URL and status
+                setImageData(prev => ({
+                    ...prev,
+                    logo: {
+                        url: res.data.url,
+                        status: "UPLOADED", // Or "SUCCESS"
+                        // Add other properties from res.data if desired
+                    }
+                }));
+            } else {
+                setImageErrors(prev => ({ ...prev, logo: 'Uploaded, but URL missing for logo.' }));
+            }
+        } catch (err) {
+            console.error('Logo upload failed', err);
+            setImageErrors(prev => ({ ...prev, logo: 'Failed to upload logo.' }));
+        } finally {
+            setUploadingStatus(prev => {
+                const newState = { ...prev, logo: false };
+                setIsImageUploading(checkOverallUploadingStatus(newState));
+                return newState;
+            });
         }
-    }
+    };
+
+    const handleCoverImageChange = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        setUploadingStatus(prev => {
+            const newState = { ...prev, coverImage: true };
+            setIsImageUploading(checkOverallUploadingStatus(newState));
+            return newState;
+        });
+        setImageErrors(prev => ({ ...prev, coverImage: '' }));
+
+        const formData = new FormData();
+        formData.append('image', file);
+
+        try {
+            const res = await Image.uploadImage(formData);
+            if (res?.data?.url) {
+                // Store the object with the URL and status
+                setImageData(prev => ({
+                    ...prev,
+                    coverImage: {
+                        url: res.data.url,
+                        status: "UPLOADED", // Or "SUCCESS"
+                        // Add other properties from res.data if desired
+                    }
+                }));
+            } else {
+                setImageErrors(prev => ({ ...prev, coverImage: 'Uploaded, but URL missing for cover image.' }));
+            }
+        } catch (err) {
+            console.error('Cover image upload failed', err);
+            setImageErrors(prev => ({ ...prev, coverImage: 'Failed to upload cover image.' }));
+        } finally {
+            setUploadingStatus(prev => {
+                const newState = { ...prev, coverImage: false };
+                setIsImageUploading(checkOverallUploadingStatus(newState));
+                return newState;
+            });
+        }
+    };
 
     const removeBusinessImage = index => {
         setImageData(prev => {
-            const newImages = [...prev.businessImages]
-            newImages.splice(index, 1)
-            return {
-                ...prev,
-                businessImages: newImages
-            }
+            const updated = [...prev.businessImages]
+
+            updated.splice(index, 1)
+
+            return { ...prev, businessImages: updated }
         })
     }
 
@@ -1024,6 +1127,8 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         handleCoverImageChange,
         removeBusinessImage,
         validateImages,
+        isImageUploading,
+        uploadingStatus,
 
         handleGoogleMapChange,
         googleMapData,

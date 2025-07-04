@@ -1,23 +1,25 @@
-'use client'
-
-import React, { useState } from 'react'
-import { Box, Button, Typography, IconButton, Card, CardMedia, CardActions, CardContent, Paper } from '@mui/material'
+import React, { useMemo, useEffect } from 'react' // <--- Add useMemo and useEffect
+import { Box, Button, Typography, IconButton, Card, CardMedia, CardActions, CardContent, Paper, CircularProgress } from '@mui/material'
 import { useUpdateListingFormContext } from '@/hooks/updateListingForm'
 
 import Grid from '@mui/material/Grid2'
 
 function BusinessImagesUpload() {
-
   const {
-    imageData,
-    setImageData,
-    handleImageChange,
+    imageData: { businessImages, logo, coverImage },
+    setImageData, // <--- Make sure setImageData is destructured from context
+    isImageUploading,
+    uploadingStatus,
+    imageErrors,
+    handleBusinessImagesChange,
+    handleLogoChange,
+    handleCoverImageChange,
+    removeBusinessImage, // <--- Make sure removeBusinessImage is destructured from context
   } = useUpdateListingFormContext()
-  console.log(imageData, "imageData imageData imageData");
 
-  const [businessImages, setBusinessImages] = useState([])
-  const [logo, setLogo] = useState(null)
-  const [coverImage, setCoverImage] = useState(null)
+  console.log(handleBusinessImagesChange, "business img change")
+  console.log(handleLogoChange, "logo change")
+  console.log(handleCoverImageChange, "cover img change")
 
   const formatSize = size => {
     if (size < 1024) return `${size} B`
@@ -25,29 +27,72 @@ function BusinessImagesUpload() {
     return `${(size / (1024 * 1024)).toFixed(1)} MB`
   }
 
-  const handleBusinessImageChange = e => {
-    if (e.target.files) {
-      setBusinessImages(prev => [...prev, ...Array.from(e.target.files)])
-    }
-  }
+  // --- ADD THESE SECTIONS ---
 
-  const handleLogoChange = e => {
-    if (e.target.files && e.target.files[0]) {
-      setLogo(e.target.files[0])
-    }
-  }
+  // Generate previews for business images
+  // ... (rest of your component) ...
 
-  const handleCoverChange = e => {
-    if (e.target.files && e.target.files[0]) {
-      setCoverImage(e.target.files[0])
-    }
-  }
+  const businessImagePreviews = useMemo(() => {
+    return businessImages.map((item) => { // Renamed 'file' to 'item' for clarity
+      if (typeof item === 'object' && item !== null && item.url) {
+        return item.url;
+      }
+      if (typeof item === 'string') {
+        return item;
+      }
+      if (item instanceof File || item instanceof Blob) {
+        return URL.createObjectURL(item);
+      }
+      return null;
+    }).filter(Boolean); // Filter out any nulls if unexpected types are encountered
+  }, [businessImages]);
 
-  const removeBusinessImage = index => {
-    const newImages = [...businessImages]
-    newImages.splice(index, 1)
-    setBusinessImages(newImages)
-  }
+
+  const logoPreview = useMemo(() => {
+    if (!logo) {
+      return null // No logo selected
+    }
+    if (typeof logo === 'object' && logo !== null && logo.url) {
+      return logo.url
+    }
+    if (typeof logo === 'string') {
+      return logo
+    }
+    if (logo instanceof File || logo instanceof Blob) {
+      return URL.createObjectURL(logo)
+    }
+    return null // Fallback for unexpected types
+  }, [logo])
+
+  const coverImagePreview = useMemo(() => {
+    if (!coverImage) {
+      return null // No cover image selected
+    }
+    if (typeof coverImage === 'object' && coverImage !== null && coverImage.url) {
+      return coverImage.url
+    }
+    if (typeof coverImage === 'string') {
+      return coverImage
+    }
+    if (coverImage instanceof File || coverImage instanceof Blob) {
+      return URL.createObjectURL(coverImage)
+    }
+    return null // Fallback for unexpected types
+  }, [coverImage])
+
+  useEffect(() => {
+    return () => {
+      businessImagePreviews.forEach(url => {
+        if (url && url.startsWith('blob:')) URL.revokeObjectURL(url)
+      })
+      if (logoPreview && logoPreview.startsWith('blob:'))
+        URL.revokeObjectURL(logoPreview)
+      if (coverImagePreview && coverImagePreview.startsWith('blob:'))
+        URL.revokeObjectURL(coverImagePreview)
+    }
+  }, [businessImagePreviews, logoPreview, coverImagePreview])
+
+  // --- END ADDED SECTIONS ---
 
   return (
     <Box p={2}>
@@ -62,27 +107,50 @@ function BusinessImagesUpload() {
             <Typography fontWeight={600} mb={1}>
               Business Images
             </Typography>
-            <Button component='label' variant='outlined' fullWidth startIcon={<span>📁</span>}>
-              Choose Files
-              <input hidden multiple accept='image/*' type='file' onChange={handleBusinessImageChange} />
+            <Button
+              component='label'
+              variant='outlined'
+              fullWidth
+              startIcon={
+                uploadingStatus.businessImages ? (
+                  <CircularProgress size={20} color='inherit' />
+                ) : (
+                  <span>📁</span>
+                )
+              }
+              disabled={uploadingStatus.businessImages}
+            >
+              {uploadingStatus.businessImages ? 'Uploading...' : 'Choose Files'}
+              <input
+                hidden
+                multiple
+                accept='image/*'
+                type='file'
+                onChange={handleBusinessImagesChange}
+                disabled={uploadingStatus.businessImages}
+              />
             </Button>
+            {imageErrors.businessImages && (
+              <Typography variant='body2' color='red' mt={1}>
+                {imageErrors.businessImages}
+              </Typography>
+            )}
+            {/* Display Business Image Previews */}
             <Box mt={2}>
-              {businessImages.map((file, index) => (
+              {businessImagePreviews.map((url, index) => (
                 <Card key={index} sx={{ mb: 1 }}>
                   <CardMedia
                     component='img'
-                    height='60'
-                    image={URL.createObjectURL(file)}
-                    alt={`Image ${index + 1}`}
-                    sx={{ objectFit: 'contain' }}
+                    height='100' // Adjust height as needed
+                    image={url}
+                    alt={`Business Image ${index + 1}`}
+                    sx={{ objectFit: 'contain' }} // Use contain to show entire image
                   />
-                  <CardContent sx={{ p: 1, pt: 0 }}>
-                    <Typography variant='caption' color='textSecondary'>
-                      {file.name} — {formatSize(file.size)}
-                    </Typography>
-                  </CardContent>
                   <CardActions sx={{ justifyContent: 'flex-end', py: 0 }}>
-                    <IconButton onClick={() => removeBusinessImage(index)}>
+                    <IconButton
+                      onClick={() => removeBusinessImage(index)}
+                      disabled={isImageUploading} // Disable removal during upload
+                    >
                       <span role='img' aria-label='delete'>
                         ❌
                       </span>
@@ -100,23 +168,44 @@ function BusinessImagesUpload() {
             <Typography fontWeight={600} mb={1}>
               Logo
             </Typography>
-            <Button component='label' variant='outlined' fullWidth startIcon={<span>📁</span>}>
-              Choose File
-              <input hidden accept='image/*' type='file' onChange={handleLogoChange} />
+            <Button
+              component='label'
+              variant='outlined'
+              fullWidth
+              startIcon={
+                uploadingStatus.logo ? (
+                  <CircularProgress size={20} color='inherit' />
+                ) : (
+                  <span>📁</span>
+                )
+              }
+              disabled={uploadingStatus.logo}
+            >
+              {uploadingStatus.logo ? 'Uploading...' : 'Choose File'}
+              <input
+                hidden
+                accept='image/*'
+                type='file'
+                onChange={handleLogoChange}
+                disabled={uploadingStatus.logo}
+              />
             </Button>
-            {logo && (
+            {imageErrors.logo && (
+              <Typography variant='body2' color='red' mt={1}>
+                {imageErrors.logo}
+              </Typography>
+            )}
+            {/* Display Logo Preview */}
+            {logoPreview && (
               <Card sx={{ mt: 2 }}>
                 <CardMedia
                   component='img'
-                  height='60'
-                  image={URL.createObjectURL(logo)}
+                  height='100' // Adjust height as needed
+                  image={logoPreview}
+                  alt='Business Logo'
                   sx={{ objectFit: 'contain' }}
                 />
-                <CardContent sx={{ p: 1, pt: 0 }}>
-                  <Typography variant='caption' color='textSecondary'>
-                    {logo.name} — {formatSize(logo.size)}
-                  </Typography>
-                </CardContent>
+                {/* No explicit remove button for single logo, handled by re-upload or separate logic */}
               </Card>
             )}
           </Paper>
@@ -128,99 +217,54 @@ function BusinessImagesUpload() {
             <Typography fontWeight={600} mb={1}>
               Cover Image
             </Typography>
-            <Button component='label' variant='outlined' fullWidth startIcon={<span>📁</span>}>
-              Choose File
-              <input hidden accept='image/*' type='file' onChange={handleCoverChange} />
+            <Button
+              component='label'
+              variant='outlined'
+              fullWidth
+              startIcon={
+                uploadingStatus.coverImage ? (
+                  <CircularProgress size={20} color='inherit' />
+                ) : (
+                  <span>📁</span>
+                )
+              }
+              disabled={uploadingStatus.coverImage}
+            >
+              {uploadingStatus.coverImage ? 'Uploading...' : 'Choose File'}
+              <input
+                hidden
+                accept='image/*'
+                type='file'
+                onChange={handleCoverImageChange}
+                disabled={uploadingStatus.coverImage}
+              />
             </Button>
-            {coverImage && (
+            {imageErrors.coverImage && (
+              <Typography variant='body2' color='red' mt={1}>
+                {imageErrors.coverImage}
+              </Typography>
+            )}
+            {/* Display Cover Image Preview */}
+            {coverImagePreview && (
               <Card sx={{ mt: 2 }}>
                 <CardMedia
                   component='img'
-                  height='60'
-                  image={URL.createObjectURL(coverImage)}
+                  height='100' // Adjust height as needed
+                  image={coverImagePreview}
+                  alt='Cover Image'
                   sx={{ objectFit: 'contain' }}
                 />
-                <CardContent sx={{ p: 1, pt: 0 }}>
-                  <Typography variant='caption' color='textSecondary'>
-                    {coverImage.name} — {formatSize(coverImage.size)}
-                  </Typography>
-                </CardContent>
+                {/* No explicit remove button for single cover image, handled by re-upload or separate logic */}
               </Card>
             )}
           </Paper>
         </Grid>
       </Grid>
-      {/* Existing Uploaded Images Preview */}
+      {/* Existing Uploaded Images Preview (No changes needed here as it's a general heading) */}
       <Box mt={5}>
         <Typography variant='h6' gutterBottom>
           Uploaded Images
         </Typography>
-
-        {/* Preview Section */}
-        <Box mt={5}>
-          <Grid container spacing={3}>
-            {/* Logo Preview */}
-            {imageData.logo && (
-              <Grid xs={12} sm={6} md={4}>
-                <Paper elevation={3} sx={{ p: 2 }}>
-                  <Typography fontWeight={600} mb={1}>
-                    Logo
-                  </Typography>
-                  <Card sx={{ maxWidth: 150 }}>
-                    <CardMedia
-                      component='img'
-                      height='80'
-                      image={imageData.logo}
-                      sx={{ objectFit: 'contain' }}
-                    />
-                  </Card>
-                </Paper>
-              </Grid>
-            )}
-
-            {/* Cover Image Preview */}
-            {imageData.coverImage && (
-              <Grid xs={12} sm={6} md={4}>
-                <Paper elevation={3} sx={{ p: 2 }}>
-                  <Typography fontWeight={600} mb={1}>
-                    Cover Image
-                  </Typography>
-                  <Card sx={{ maxWidth: 150 }}>
-                    <CardMedia
-                      component='img'
-                      height='80'
-                      image={imageData.coverImage}
-                      sx={{ objectFit: 'contain' }}
-                    />
-                  </Card>
-                </Paper>
-              </Grid>
-            )}
-
-            {/* Business Images Preview */}
-            {Array.isArray(imageData.businessImages?.[0]) && (
-              <Grid xs={12}>
-                <Paper elevation={3} sx={{ p: 2 }}>
-                  <Typography fontWeight={600} mb={2}>
-                    Business Images
-                  </Typography>
-                  <Box display='flex' flexWrap='wrap' gap={2}>
-                    {imageData.businessImages[0].map((img, index) => (
-                      <Card key={index} sx={{ width: 120 }}>
-                        <CardMedia
-                          component='img'
-                          height='80'
-                          image={img.url}
-                          sx={{ objectFit: 'contain' }}
-                        />
-                      </Card>
-                    ))}
-                  </Box>
-                </Paper>
-              </Grid>
-            )}
-          </Grid>
-        </Box>
       </Box>
       <Box mt={4}>
         <Button variant='contained' color='primary'>
@@ -232,3 +276,152 @@ function BusinessImagesUpload() {
 }
 
 export default BusinessImagesUpload
+
+
+// 'use client'
+
+// import React, { useState } from 'react'
+// import { Box, Button, Typography, IconButton, Card, CardMedia, CardActions, CardContent, Paper, CircularProgress } from '@mui/material'
+// import { useUpdateListingFormContext } from '@/hooks/updateListingForm'
+
+// import Grid from '@mui/material/Grid2'
+
+// function BusinessImagesUpload() {
+
+//   const {
+//     imageData: { businessImages, logo, coverImage },
+//     setImageData,
+//     isImageUploading, // Get the loading state from context
+//     uploadingStatus,
+//     imageErrors,
+//     handleImageChange,
+//     handleBusinessImagesChange,
+//     handleLogoChange,
+//     handleCoverImageChange,
+//     removeBusinessImage,
+//   } = useUpdateListingFormContext()
+
+//   console.log(imageData.logo);
+
+
+//   const formatSize = size => {
+//     if (size < 1024) return `${size} B`
+//     if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`
+//     return `${(size / (1024 * 1024)).toFixed(1)} MB`
+//   }
+
+//   return (
+//     <Box p={2}>
+//       <Typography variant='h6' mb={2}>
+//         Upload Images
+//       </Typography>
+
+//       <Grid container spacing={3}>
+//         {/* Business Images */}
+//         <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+//           <Paper elevation={3} sx={{ p: 2 }}>
+//             <Typography fontWeight={600} mb={1}>
+//               Business Images
+//             </Typography>
+//             <Button
+//               component="label"
+//               variant="outlined"
+//               fullWidth
+//               // Use specific loading status for this button
+//               startIcon={uploadingStatus.businessImages ? <CircularProgress size={20} color="inherit" /> : <span>📁</span>}
+//               disabled={uploadingStatus.businessImages} // Disable this button only when its own upload is active
+//             >
+//               {uploadingStatus.businessImages ? 'Uploading...' : 'Choose Files'}
+//               <input
+//                 hidden
+//                 multiple
+//                 accept="image/*"
+//                 type="file"
+//                 onChange={handleBusinessImagesChange}
+//                 disabled={uploadingStatus.businessImages} // Disable the input itself
+//               />
+//             </Button>
+//             {imageErrors.businessImages && (
+//               <Typography variant="body2" color="red" mt={1}>
+//                 {imageErrors.businessImages}
+//               </Typography>
+//             )}
+//           </Paper>
+//         </Grid>
+
+//         {/* Logo */}
+//         <Grid size={{ xs: 12, sm: 6, md: 4 }} >
+//           <Paper elevation={3} sx={{ p: 2 }}>
+//             <Typography fontWeight={600} mb={1}>
+//               Logo
+//             </Typography>
+//             <Button
+//               component="label"
+//               variant="outlined"
+//               fullWidth
+//               startIcon={uploadingStatus.logo ? <CircularProgress size={20} color="inherit" /> : <span>📁</span>}
+//               disabled={uploadingStatus.logo}
+//             >
+//               {uploadingStatus.logo ? 'Uploading...' : 'Choose File'}
+//               <input
+//                 hidden
+//                 accept="image/*"
+//                 type="file"
+//                 onChange={handleLogoChange}
+//                 disabled={uploadingStatus.logo}
+//               />
+//             </Button>
+//             {imageErrors.logo && (
+//               <Typography variant="body2" color="red" mt={1}>
+//                 {imageErrors.logo}
+//               </Typography>
+//             )}
+//           </Paper>
+//         </Grid>
+
+//         {/* Cover Image */}
+//         <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+//           <Paper elevation={3} sx={{ p: 2 }}>
+//             <Typography fontWeight={600} mb={1}>
+//               Cover Image
+//             </Typography>
+//             <Button
+//               component="label"
+//               variant="outlined"
+//               fullWidth
+//               startIcon={uploadingStatus.coverImage ? <CircularProgress size={20} color="inherit" /> : <span>📁</span>}
+//               disabled={uploadingStatus.coverImage}
+//             >
+//               {uploadingStatus.coverImage ? 'Uploading...' : 'Choose File'}
+//               <input
+//                 hidden
+//                 accept="image/*"
+//                 type="file"
+//                 onChange={handleCoverImageChange}
+//                 disabled={uploadingStatus.coverImage}
+//               />
+//             </Button>
+//             {imageErrors.coverImage && (
+//               <Typography variant="body2" color="red" mt={1}>
+//                 {imageErrors.coverImage}
+//               </Typography>
+//             )}
+//           </Paper>
+//         </Grid>
+//       </Grid>
+//       {/* Existing Uploaded Images Preview */}
+//       <Box mt={5}>
+//         <Typography variant='h6' gutterBottom>
+//           Uploaded Images
+//         </Typography>
+//       </Box>
+//       <Box mt={4}>
+//         <Button variant='contained' color='primary'>
+//           Save & Next
+//         </Button>
+//       </Box>
+//     </Box>
+//   )
+// }
+
+// export default BusinessImagesUpload
