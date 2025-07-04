@@ -73,7 +73,7 @@ const TimingPayment = ({ nextHandle }) => {
 
     console.log("Transformed Timing & Payment Data:", transformedData);
 
-    nextHandle(transformedData); // pass transformed data to parent
+    // nextHandle(transformedData); // pass transformed data to parent
   };
 
 
