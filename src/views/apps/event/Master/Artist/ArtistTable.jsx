@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react'
 import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Avatar, Chip } from '@mui/material'
 import tableStyles from '@core/styles/table.module.css'
 import PaginationRounded from '../../../announce/list/pagination'
-import { Pencil, Trash2 } from 'lucide-react'
+import { Eye, Pencil, Trash2 } from 'lucide-react'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { toast } from 'react-toastify'
@@ -185,9 +185,11 @@ function ArtistTable({ handleClickOpen, GetCategoryFun, quizType }) {
                 PaperProps={{ sx: { overflow: 'visible' } }}
             >
                 <DialogTitle id='customized-dialog-title'>
+
                     <Typography variant='h5' component='span'>
                         Edit Artist
                     </Typography>
+
                     <DialogCloseButton onClick={handleEditClose} disableRipple>
                         <i className='tabler-x' />
                     </DialogCloseButton>
@@ -314,7 +316,10 @@ function ArtistTable({ handleClickOpen, GetCategoryFun, quizType }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Button variant='contained' onClick={handleClickOpen}>Add Artist</Button>
+                        {hasPermission('event_masters:add') && (
+
+                            <Button variant='contained' onClick={handleClickOpen}>Add Artist</Button>
+                        )}
                     </div>
                 </div>
 
@@ -371,6 +376,12 @@ function ArtistTable({ handleClickOpen, GetCategoryFun, quizType }) {
                                     <Chip label={row.status} color={statusStyles[row?.status]} variant='tonal' />
                                 </TableCell>
                                 <TableCell className='p-2'>
+                                    {/* {hasPermission('event_masters:view') &&
+                                        <Eye
+                                            onClick={() => Editid(row)}
+                                            className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                                        />
+                                    } */}
                                     {hasPermission('event_masters:edit') &&
                                         <Pencil
                                             onClick={() => Editid(row)}

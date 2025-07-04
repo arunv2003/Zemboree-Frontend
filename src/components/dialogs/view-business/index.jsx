@@ -22,6 +22,7 @@ import { toast } from 'react-toastify'
 const ViewBusinessDetail = ({ open, setOpen, data, onSuccess }) => {
     const [activeTab, setActiveTab] = useState(0)
     const [selectedStatus, setSelectedStatus] = useState('');
+    console.log(data, "data data data");
 
     // Access the business ID directly from the 'data' prop
     // The 'data' prop should contain the full business object, including its _id
@@ -42,7 +43,7 @@ const ViewBusinessDetail = ({ open, setOpen, data, onSuccess }) => {
     };
 
     const handleUpdateStatus = async () => {
-        console.log("clicking", currentBusinessId);
+        // console.log("clicking", currentBusinessId);
 
         if (!currentBusinessId) {
             toast.error('Business ID is missing. Cannot update status.');
@@ -63,10 +64,6 @@ const ViewBusinessDetail = ({ open, setOpen, data, onSuccess }) => {
 
             if (response && response.statusCode === 200) {
                 toast.success(response.message || `Status updated to ${selectedStatus} successfully!`);
-
-                // if (onStatusUpdateSuccess) {
-                //     onStatusUpdateSuccess(currentBusinessId, selectedStatus);
-                // }
                 onSuccess()
                 handleClose(); // Close the dialog on success
             } else {
@@ -431,34 +428,75 @@ const ViewBusinessDetail = ({ open, setOpen, data, onSuccess }) => {
                         </Grid>
                     )}
 
-                    {activeTab === 5 && data?.socialMediaLinks && (
+                    {activeTab === 5 && data?.socialLinks && (
                         <Grid container spacing={2} direction="column">
-                            {data.socialMediaLinks.map((link) => {
-                                const platformName = link.platform ? link.platform.charAt(0).toUpperCase() + link.platform.slice(1) : 'Unknown Platform';
-                                const url = link.url || '#';
-
-                                if (!link.platform || !link.url) {
-                                    return null;
-                                }
-
-                                return (
-                                    <Grid item xs={12} md={6} key={link._id}>
-                                        <div className='flex gap-2 items-center'>
-                                            <Typography className='font-bold' variant='body1' color='text.secondary'>
-                                                {platformName}:
-                                            </Typography>
-                                            <Typography variant='body2' color='primary'>
-                                                <a href={url} target='_blank' rel='noopener noreferrer'>
-                                                    {url}
-                                                </a>
-                                            </Typography>
-                                        </div>
+                            <Grid item xs={12} md={6}>
+                                <div className='gap-2 items-center'>
+                                    <Grid className="flex gap-2" item xs={12} md={6}>
+                                        <Typography className='font-bold' variant='body1' color='text.secondary'>
+                                            Faceook :
+                                        </Typography>
+                                        <Typography variant='body2' color='primary'>
+                                            <a target='_blank' rel='noopener noreferrer'>
+                                                {` https://facebook.com/${data?.socialLinks?.facebook}`}
+                                            </a>
+                                        </Typography>
                                     </Grid>
-                                );
-                            })}
+                                    <Grid className="flex gap-2" item xs={12} md={6}>
+                                        <Typography className='font-bold' variant='body1' color='text.secondary'>
+                                            Instagram :
+                                        </Typography>
+                                        <Typography variant='body2' color='primary'>
+                                            <a target='_blank' rel='noopener noreferrer'>
+                                                {`https://facebook.com/${data?.socialLinks?.instagram}`}
+                                            </a>
+                                        </Typography>
+                                    </Grid>
+                                    <Grid className="flex gap-2" item xs={12} md={6}>
+                                        <Typography className='font-bold' variant='body1' color='text.secondary'>
+                                            LinkedIn :
+                                        </Typography>
+                                        <Typography variant='body2' color='primary'>
+                                            <a target='_blank' rel='noopener noreferrer'>
+                                                {`https://facebook.com/${data?.socialLinks?.linkedIn}`}
+                                            </a>
+                                        </Typography>
+                                    </Grid>
+                                    <Grid className="flex gap-2" item xs={12} md={6}>
+                                        <Typography className='font-bold' variant='body1' color='text.secondary'>
+                                            Twitter :
+                                        </Typography>
+                                        <Typography variant='body2' color='primary'>
+                                            <a target='_blank' rel='noopener noreferrer'>
+                                                {`https://facebook.com/${data?.socialLinks?.twitter}`}
+                                            </a>
+                                        </Typography>
+                                    </Grid>
+                                    <Grid className="flex gap-2" item xs={12} md={6}>
+                                        <Typography className='font-bold' variant='body1' color='text.secondary'>
+                                            Pinterest :
+                                        </Typography>
+                                        <Typography variant='body2' color='primary'>
+                                            <a target='_blank' rel='noopener noreferrer'>
+                                                {`https://facebook.com/${data?.socialLinks?.pinterest}`}
+                                            </a>
+                                        </Typography>
+                                    </Grid>
+                                    <Grid className="flex gap-2" item xs={12} md={6}>
+                                        <Typography className='font-bold' variant='body1' color='text.secondary'>
+                                            YouTube :
+                                        </Typography>
+                                        <Typography variant='body2' color='primary'>
+                                            <a target='_blank' rel='noopener noreferrer'>
+                                                {`https://facebook.com/${data?.socialLinks?.youTube}`}
+                                            </a>
+                                        </Typography>
+                                    </Grid>
+                                </div>
+                            </Grid>
+                            {/* ); */}
                         </Grid>
                     )}
-
                 </Box>
             </DialogContent>
 

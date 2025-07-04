@@ -156,7 +156,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
                     </DialogCloseButton>
                 </DialogTitle>
                 <DialogContent>
-                    <Typography>
+                    <Typography component={'div'}>
 
                         <div className='m-2'>
                             <CustomTextField

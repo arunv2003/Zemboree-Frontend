@@ -1,5 +1,5 @@
 'use client'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useMemo } from 'react'
 import {
     TableRow, Table, TableContainer, TableHead,
     TableCell, TableSortLabel, TableBody, Button, TextField
@@ -17,25 +17,23 @@ import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import DialogCloseButton from '@components/dialogs/DialogCloseButton'
-import * as XLSX from 'xlsx';
+import * as XLSX from 'xlsx'
 import { useAuth } from '@/contexts/AuthContext'
-function NewsTable({ handleClickOpen, NewsData, GetNewsFun, setNewsData }) {
-    const { hasPermission } = useAuth();
-    const [Editopen, setEditOpen] = useState(false)
-    const handleEditOpen = () => setEditOpen(true)
-    const handleEditClose = () => setEditOpen(false)
 
+function NewsTable({ handleClickOpen, NewsData, GetNewsFun, setNewsData }) {
+    const { hasPermission } = useAuth()
+
+    const [Editopen, setEditOpen] = useState(false)
     const [EditData, setEditData] = useState({})
-    const EditOnChange = (e) => {
-        setEditData({ ...EditData, [e.target.name]: e.target.value })
-    }
+    const [formErrors, setFormErrors] = useState({})
 
     const [currentPage, setCurrentPage] = useState(1)
     const [itemsPerPage, setItemsPerPage] = useState(10)
 
-    // Sorting state
     const [order, setOrder] = useState('asc')
     const [orderBy, setOrderBy] = useState('Newsid')
+
+    const [searchText, setSearchText] = useState('')
 
     const handleRequestSort = (property) => {
         const isAsc = orderBy === property && order === 'asc'
@@ -43,7 +41,6 @@ function NewsTable({ handleClickOpen, NewsData, GetNewsFun, setNewsData }) {
         setOrderBy(property)
     }
 
-    // Sorting function
     const stableSort = (array, comparator) => {
         const stabilizedThis = array.map((el, index) => [el, index])
         stabilizedThis.sort((a, b) => {
@@ -61,21 +58,22 @@ function NewsTable({ handleClickOpen, NewsData, GetNewsFun, setNewsData }) {
     }
 
     const descendingComparator = (a, b, orderBy) => {
-        if (b[orderBy] < a[orderBy]) {
-            return -1
-        }
-        if (b[orderBy] > a[orderBy]) {
-            return 1
-        }
+        if (b[orderBy] < a[orderBy]) return -1
+        if (b[orderBy] > a[orderBy]) return 1
         return 0
     }
 
-    const sortedData = stableSort([...NewsData], getComparator(order, orderBy))
-    const paginatedData = sortedData
-        .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
+    const handleEditOpen = () => setEditOpen(true)
+    const handleEditClose = () => setEditOpen(false)
 
+    const EditOnChange = (e) => {
+        setEditData({ ...EditData, [e.target.name]: e.target.value })
+    }
 
-    // export
+    const expiryDateFun = (ExpiryDate) => {
+        const date = new Date(ExpiryDate)
+        return date.toLocaleDateString('en-GB')
+    }
 
     const handleExport = () => {
         const exportData = NewsData.map(item => ({
@@ -83,40 +81,31 @@ function NewsTable({ handleClickOpen, NewsData, GetNewsFun, setNewsData }) {
             'Email Id': item.email,
             'Create Date': expiryDateFun(item.createdAt),
             'IP Address': item.IP
-        }));
-
-        const ws = XLSX.utils.json_to_sheet(exportData);
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "News Subscribers");
-        XLSX.writeFile(wb, "News_Subscribers.xlsx");
-    };
-
-
-    // date fun
-    const expiryDateFun = (ExpiryDate) => {
-        const date = new Date(ExpiryDate)
-        return date.toLocaleDateString('en-GB')
+        }))
+        const ws = XLSX.utils.json_to_sheet(exportData)
+        const wb = XLSX.utils.book_new()
+        XLSX.utils.book_append_sheet(wb, ws, 'News Subscribers')
+        XLSX.writeFile(wb, 'News_Subscribers.xlsx')
     }
 
     const DeleteNews = async (id) => {
         try {
             await NewsService.deleteData(id)
             GetNewsFun()
-            toast.success("Newsletter Deleted")
+            toast.success('Newsletter Deleted')
         } catch (error) {
-            toast.error("Something Went Wrong")
+            toast.error('Something Went Wrong')
         }
     }
 
-    const [formErrors, setFormErrors] = useState({})
     const validateFields = (data) => {
         let errors = {}
         if (!data.email) errors.email = 'Email is required'
         return errors
     }
 
-    const editid = async updateid => {
-        let result = await NewsService.getdatabyid(updateid)
+    const editid = async (updateid) => {
+        const result = await NewsService.getdatabyid(updateid)
         setEditData(result.data)
     }
 
@@ -131,27 +120,27 @@ function NewsTable({ handleClickOpen, NewsData, GetNewsFun, setNewsData }) {
             await NewsService.putData(EditData._id, EditData)
             handleEditClose()
             GetNewsFun()
-            toast.success("Newsletter Updated")
+            toast.success('Newsletter Updated')
         } catch (error) {
-            toast.error("Something went Wrong")
+            toast.error('Something went Wrong')
         }
     }
 
-    const [searchvalue, setsearchvalue] = useState({})
-
-    const OnChangeSearch = (e) => {
-        const { name, value } = e.target
-        setsearchvalue(prev => ({ ...prev, [name]: value }))
+    const handleSearchChange = (e) => {
+        setSearchText(e.target.value.toLowerCase())
+        setCurrentPage(1)
     }
 
-    const SearchFun = async () => {
-        const data = await NewsService.getsearch(searchvalue)
-        setNewsData(data.data)
-    }
+    const filteredData = useMemo(() => {
+        return NewsData.filter(item =>
+            (item.email || '').toLowerCase().includes(searchText) ||
+            (item.Newsid || '').toString().toLowerCase().includes(searchText) ||
+            (item.IP || '').toLowerCase().includes(searchText)
+        )
+    }, [NewsData, searchText])
 
-    useEffect(() => {
-        SearchFun()
-    }, [searchvalue])
+    const sortedData = stableSort([...filteredData], getComparator(order, orderBy))
+    const paginatedData = sortedData.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
 
     return (
         <>
@@ -189,11 +178,11 @@ function NewsTable({ handleClickOpen, NewsData, GetNewsFun, setNewsData }) {
                     </div>
                 </DialogContent>
                 <DialogActions>
-                    {hasPermission('newsletter:edit') &&
+                    {hasPermission('newsletter:edit') && (
                         <Button onClick={Submit} variant='contained'>
                             Edit News Subscriber
                         </Button>
-                    }
+                    )}
                     <Button onClick={handleEditClose} variant='tonal' color='secondary'>
                         Close
                     </Button>
@@ -206,14 +195,13 @@ function NewsTable({ handleClickOpen, NewsData, GetNewsFun, setNewsData }) {
                     <Grid size={{ xs: 12, md: 2 }}>
                         <CustomTextField
                             id='form-props-search'
-                            label='Search field'
-                            name='searchvalue'
-                            onChange={OnChangeSearch}
+                            label='Search'
+                            name='search'
                             type='search'
+                            onChange={handleSearchChange}
                         />
                     </Grid>
                     <div className='m-2'>
-                        {/* row per page */}
                         <TextField
                             select
                             size='small'
@@ -231,10 +219,11 @@ function NewsTable({ handleClickOpen, NewsData, GetNewsFun, setNewsData }) {
                             ))}
                         </TextField>
 
-                        {/* buttons */}
-                        <Button variant='contained' className='mx-2' onClick={handleClickOpen}>
-                            Add
-                        </Button>
+                        {hasPermission('newsletter:add') && (
+                            <Button variant='contained' className='mx-2' onClick={handleClickOpen}>
+                                Add
+                            </Button>
+                        )}
                         <Button
                             variant='contained'
                             className='mx-2'
@@ -282,44 +271,40 @@ function NewsTable({ handleClickOpen, NewsData, GetNewsFun, setNewsData }) {
                     <TableBody>
                         {paginatedData.map((item, index) => (
                             <TableRow key={index} className='border-b'>
-                                <TableCell className='p-2 text-ellipsis whitespace-nowrap'>
+                                <TableCell className='p-2'>
                                     <div className='font-medium'>{item.Newsid}</div>
                                 </TableCell>
-                                <TableCell className='p-2 text-ellipsis whitespace-nowrap'>
+                                <TableCell className='p-2'>
                                     <div className='font-medium'>{item.email}</div>
                                 </TableCell>
-                                <TableCell className='p-2 text-ellipsis whitespace-nowrap'>
+                                <TableCell className='p-2'>
                                     <div className='font-medium'>{expiryDateFun(item.createdAt)}</div>
                                 </TableCell>
-                                <TableCell className='p-2 text-ellipsis whitespace-nowrap'>
+                                <TableCell className='p-2'>
                                     <div className='font-medium'>{item.IP}</div>
                                 </TableCell>
                                 <TableCell className='px-4 py-2 flex items-center gap-3'>
-                                    {hasPermission('newsletter:edit') &&
+                                    {hasPermission('newsletter:edit') && (
                                         <Pencil className='text-blue-500 cursor-pointer hover:scale-110 transition' onClick={() => { editid(item._id); handleEditOpen() }} />
-                                    }
-
-                                    {hasPermission('newsletter:delete') &&
+                                    )}
+                                    {hasPermission('newsletter:delete') && (
                                         <Trash2 className='text-red-500 cursor-pointer hover:scale-110 transition' onClick={() => DeleteNews(item._id)} />
-                                    }
+                                    )}
                                 </TableCell>
                             </TableRow>
                         ))}
                     </TableBody>
                 </Table>
 
-                {/* Pagination & Rows Selector */}
                 <div className='flex justify-between items-center m-4'>
                     <div className='text-sm text-gray-600'>
-                        Showing {(currentPage - 1) * itemsPerPage + 1}–{Math.min(currentPage * itemsPerPage, NewsData.length)} of {NewsData.length} entries
+                        Showing {(currentPage - 1) * itemsPerPage + 1}–{Math.min(currentPage * itemsPerPage, filteredData.length)} of {filteredData.length} entries
                     </div>
-                    <div className='flex items-center gap-4'>
-                        <PaginationRounded
-                            count={Math.ceil(NewsData.length / itemsPerPage)}
-                            page={currentPage}
-                            onChange={(event, value) => setCurrentPage(value)}
-                        />
-                    </div>
+                    <PaginationRounded
+                        count={Math.ceil(filteredData.length / itemsPerPage)}
+                        page={currentPage}
+                        onChange={(event, value) => setCurrentPage(value)}
+                    />
                 </div>
             </TableContainer>
         </>
@@ -327,5 +312,3 @@ function NewsTable({ handleClickOpen, NewsData, GetNewsFun, setNewsData }) {
 }
 
 export default NewsTable
-
-

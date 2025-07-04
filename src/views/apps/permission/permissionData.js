@@ -209,7 +209,7 @@ export const MODULES = [
   // event module
   {
     name: 'event', submodules: [
-      { name: 'dashboard', permissions: ['view', 'add', 'edit', 'delete'] },
+      // { name: 'dashboard', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'masters', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "manageEvents", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "withdraw_requests", permissions: ['view', 'add', 'edit', 'delete'] },
@@ -221,8 +221,21 @@ export const MODULES = [
   // follow up module
   {
     name: 'follow_up', submodules: [
-      { name: 'team', permissions: ['view','global_view'] },
+      { name: 'team', permissions: ['view', 'global_view'] },
 
+    ]
+  },
+  {
+    name: "premium_listing", submodules: [
+      {name: 'paid_master', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'paid_listing', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'fixed_master', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'fixed_listings', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'banner_master', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'banner_listings', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'approvel_paid', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'approvel_fixed', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'approvel_banner', permissions: ['view', 'add', 'edit', 'delete']},
     ]
   },
 

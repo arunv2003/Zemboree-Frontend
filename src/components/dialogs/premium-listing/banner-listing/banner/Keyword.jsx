@@ -16,8 +16,8 @@ import CloseIcon from '@mui/icons-material/Close';
 import Keywords from "@/services/keywords/createKeywordService"
 import { Grid } from '@mui/system';
 
-const KeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNextClick }) => {
-  console.log(businessKeyword, 'businessKeywordbusinessKeyword')
+const KeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNextClick, data,handlePreviousClick }) => {
+
   const [localBusinessKeyword, setLocalBusinessKeyword] = useState([]);
   const [allKeyword, setAllKeywordRaw] = useState([]);
   const [localAllKeyword, setLocalAllKeyword] = useState([]);
@@ -123,8 +123,6 @@ const KeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNextCl
 
     loadKeywords();
   }, [businessKeyword, allKeyword]);
-
-  console.log(localAllKeyword, 'loddd')
   const handleKeywordToggle = (keyword) => {
     setSelectedKeywords(prev =>
       prev.some(k => k.id === keyword.id)
@@ -169,7 +167,23 @@ const KeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNextCl
     return [...businessKeywordsToShow, ...searchResults];
   }, [searchTerm, localBusinessKeyword, localAllKeyword, keywords]);
 
-  console.log(filteredKeywords, 'filteredKeywords')
+
+
+  // Run this when props.data changes
+  useEffect(() => {
+    if (data) {
+      const transformedKeywords = transformKeywords(data);
+      setLocalBusinessKeyword(transformedKeywords);
+      setAddedKeywords(transformedKeywords);
+    }
+  }, [data]);
+
+
+  const handlePriviouse=async()=>{
+    handlePreviousClick()
+  }
+
+
   if (loading) {
     return (
       <Box display="flex" justifyContent="center" alignItems="center" minHeight="200px">
@@ -272,7 +286,7 @@ const KeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNextCl
 
               <div className="grid grid-cols-2 gap-4 max-h-96 overflow-y-auto">
                 {addedKeywords.length > 0 ? (
-                  addedKeywords.map((keyword) => (
+                  addedKeywords?.map((keyword) => (
                     <div key={keyword.id} className="flex items-center justify-between">
                       <div className='flex gap-3'>
                         <Typography className="truncate">{keyword.name}</Typography>
@@ -307,19 +321,19 @@ const KeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNextCl
                 <Divider className="my-4" />
 
                 <Box display="flex" justifyContent="space-between" alignItems="center">
-                  <Typography variant="body2">
-                    <strong>{addedKeywords.length}</strong> keywords added
-                  </Typography>
-                  {addedKeywords.length > 0 && (
+                  <Button variant="outlined" onClick={handlePriviouse}>
+                    Previous
+                  </Button>
+                  
                     <Button
                       variant="contained"
-                      size="small"
+                      
                       disabled={addedKeywords.length === 0}
                       onClick={handleSaveAndNext}
                     >
                       Save & Next
                     </Button>
-                  )}
+                  
                 </Box>
               </Box>
             </CardContent>

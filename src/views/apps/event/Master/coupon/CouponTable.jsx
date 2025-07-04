@@ -327,7 +327,7 @@ function CouponTable({ handleClickOpen, quizType, getdata, event }) {
                         />
 
                     </Grid>
-                    
+
                     <Autocomplete
                         options={event.filter(artist => typeof artist?.event_title === 'string')}
                         className="w-96 mx-2"
@@ -422,9 +422,12 @@ function CouponTable({ handleClickOpen, quizType, getdata, event }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Button variant='contained' onClick={() => {
-                            handleClickOpen()
-                        }}>Add Coupon</Button>
+                        {hasPermission('event_masters:add') && (
+                            <Button variant='contained' onClick={() => {
+                                handleClickOpen()
+                            }}>Add Coupon</Button>
+
+                        )}
                     </div>
                 </div>
                 <Table className={tableStyles.table}>
@@ -497,13 +500,19 @@ function CouponTable({ handleClickOpen, quizType, getdata, event }) {
                                     <Chip label={row?.status} variant='tonal' color={`${styleStatus[row?.status]}`} />
                                 </TableCell>
                                 <TableCell className='p-2'>
-                                    <Pencil
-                                        onClick={() => handleEditOpen(row)}
-                                        className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
-                                    />
-                                    <Trash2 className='text-red-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
-                                        onClick={() => DeleteReq(row?._id)}
-                                    />
+                                    {hasPermission('event_masters:edit') && (
+                                        <Pencil
+                                            onClick={() => handleEditOpen(row)}
+                                            className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                                        />
+
+                                    )}
+                                    {hasPermission('event_masters:delete') && (
+
+                                        <Trash2 className='text-red-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                                            onClick={() => DeleteReq(row?._id)}
+                                        />
+                                    )}
                                 </TableCell>
                             </TableRow>
                         ))}

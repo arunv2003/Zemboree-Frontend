@@ -8,7 +8,7 @@ import { toast } from 'react-toastify'
 import { format } from 'date-fns'
 import { Grid } from '@mui/system'
 
-const PaidListingApprovel = ({ PaidListing, setModalOpen, getBanner }) => {
+const PaidListingApprovel = ({getPaid, PaidListing, setModalOpen, getBanner }) => {
     const [formData, setFormData] = useState({
         status: '',
         approveDate: '',
@@ -44,23 +44,13 @@ const PaidListingApprovel = ({ PaidListing, setModalOpen, getBanner }) => {
 
         if (formData.status === 'REJECTED' && !formData.message.trim()) {
             newErrors.message = 'Rejection message is required'
-        }
-
-        if (newErrors.status || newErrors.message) {
-            setErrors(newErrors)
-            return
-        }
-        setErrors({ status: '', message: '' })
-        try {
+        } 
             const PaidListingId = PaidListing?._id
-            console.log(PaidListing)
             const result = await PaidListingService.approvePaidListing(PaidListingId,formData)
-            toast.success(result?.message || 'Banner status updated successfully')
+            console.log(result,'asqswqwsqasasas')
+            toast.success(result?.message)
             setModalOpen(false)
-            getBanner()
-        } catch (error) {
-            toast.error('Something went wrong while updating banner status.')
-        }
+            getPaid()
     }
 
     return (

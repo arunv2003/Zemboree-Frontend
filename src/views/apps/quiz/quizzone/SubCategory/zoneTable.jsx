@@ -340,7 +340,10 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Button variant='contained' onClick={handleClickOpen}>Add SubCategory</Button>
+                        {hasPermission('quiz_quiz_zone:add') && (
+
+                            <Button variant='contained' onClick={handleClickOpen}>Add SubCategory</Button>
+                        )}
                     </div>
                 </div>
                 <Table className={tableStyles.table}>

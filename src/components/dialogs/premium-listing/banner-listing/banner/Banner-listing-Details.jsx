@@ -1,27 +1,29 @@
 import { Box, Card, CardContent, CardMedia, Divider, Typography } from "@mui/material"
 import { Grid } from "@mui/system"
 import Image from "next/image";
-import PaidListing from "@/services/premium-listing/paidListing.service"
+import BannerListing from "@/services/premium-listing/banner.service"
 import { useEffect, useState } from "react";
 import dayjs from 'dayjs'
 
-const BannerListingDetail = ({ paidListingId }) => {
-    console.log(paidListingId, 'paidListingId in BannerListingDetail')
+const BannerListingDetail = ({ banner }) => {
+    console.log(banner, 'banner in BannerListingDetail')
     const [bannerData, setBannerData] = useState()
     useEffect(()=>{
-        setBannerData(paidListingId)
-    },[paidListingId])
-    const getSingleBanner = async (paidListingId) => {
-        console.log(paidListingId, 'paidListingId')
-        const result = await PaidListing.getSinglePaidListing(paidListingId)
+        setBannerData(banner)
+    },[banner])
+
+    const getSingleBanner = async (banner) => {
+        console.log(banner, 'banner')
+        const result = await BannerListing.getSingleBanner(banner)
+        console.log(result,'rrrrrrrrrrrrrrrrrrrr')
         setBannerData(result.data || [])
     }
     useEffect(() => {
-        if (paidListingId) {
-            getSingleBanner(paidListingId);
+        if (banner) {
+            getSingleBanner(banner);
 
         }
-    }, [paidListingId])
+    }, [banner])
 
     return (
         <Box className="">
@@ -31,6 +33,7 @@ const BannerListingDetail = ({ paidListingId }) => {
             <Grid container spacing={4}>
                 <Grid size={{ xs: 12, md: 12 }} md={4}>
                     <Card className="shadow-none ">
+                        <img src={bannerData?.basicDetails?.image} alt="" className="w-full h-[350px]"/>
                         <Divider orientation="" flexItem className="hidden sm:block" />
                         <Box className="flex flex-col md:flex-row gap-2 mt-2">
                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">

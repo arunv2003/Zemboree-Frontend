@@ -17,7 +17,7 @@ function Main() {
 
     const GetLevelFun = async () => {
         const res = await TrueAndFalseLevelRoute.Get();
-        setgetlevel(res.data);
+        setgetlevel(res?.data || []);
     }
 
     useEffect(() => {

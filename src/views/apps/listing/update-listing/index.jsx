@@ -226,11 +226,11 @@ const UpdateListingTable = ({ reviewsData }) => {
       } else {
         setAllData([])
         setData([])
-        toast.info("No business found with this phone number")
+        toast.info(res?.data?.message || "No business found with this phone number")
       }
     } catch (error) {
       const errorMessage = error.response?.data?.message || error.message || "Something went wrong"
-      toast.error(errorMessage)
+      // toast.error(errorMessage)
     }
   }
 

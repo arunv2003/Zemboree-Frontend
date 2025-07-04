@@ -265,7 +265,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun, contest, co
                     </Typography>
                 </DialogContent>
                 <DialogActions>
-                    {hasPermission('quiz_quiz_contest:add') &&
+                    {hasPermission('quiz_contest:add') &&
                         <Button onClick={handleSubmit} variant='contained'>
                             Add Level
                         </Button>}

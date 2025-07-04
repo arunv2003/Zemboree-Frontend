@@ -387,7 +387,11 @@ function QuestionTable({ handleClickOpen, QuesData, getdata }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Button variant='contained' onClick={handleClickOpen}>Add Question</Button>
+                        {hasPermission('quiz_contest:add') && (
+
+                            <Button variant='contained' onClick={handleClickOpen}>Add Question</Button>
+                        )}
+
                     </div>
                 </div>
                 <Table className={tableStyles.table}>
@@ -496,13 +500,13 @@ function QuestionTable({ handleClickOpen, QuesData, getdata }) {
                                 <TableCell className='p-2'>{row?.optionD}</TableCell>
                                 <TableCell className='p-2'>{row?.answer}</TableCell>
                                 <TableCell className='p-2'>
-                                    {hasPermission('quiz_quiz_contest:edit') && (
+                                    {hasPermission('quiz_contest:edit') && (
                                         <Pencil
                                             onClick={() => handleEditOpen(row)}
                                             className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
                                         />
                                     )}
-                                    {hasPermission('quiz_quiz_contest:delete') && (
+                                    {hasPermission('quiz_contest:delete') && (
                                         <Trash2
                                             onClick={() => DeleteData(row._id)}
                                             className='text-red-600 mx-2 size-5 cursor-pointer hover:scale-110 transition'
