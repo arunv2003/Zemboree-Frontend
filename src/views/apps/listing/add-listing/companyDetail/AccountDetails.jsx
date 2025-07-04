@@ -96,7 +96,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
               <CustomTextField
                 fullWidth
                 label={<>Company Name <span style={{ color: 'red' }}>*</span> </>}
-                placeholder='Ex: haappening ads pvt ltd'
+                placeholder='Ex: Easy solutions pvt ltd'
                 name='companyName'
                 value={companyFormData.companyName}
                 onChange={handleCompanyChange('companyName')}
@@ -126,8 +126,6 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 }}
               />
             </Grid>
-
-
             <Grid size={{ xs: 12, sm: 6 }}>
               <CustomTextField
                 fullWidth
@@ -294,7 +292,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
             {/* Email Verification */}
             <Grid size={{ xs: 12 }}>
               <OtpVerification
-                label='Email Verification *'
+                label='Email Verification'
                 placeholder='Ex: peter@gmail.com'
                 name='email'
                 type='email'

@@ -218,8 +218,6 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
     const [locationFormData, setLocationFormData] = useState(initialData?.locationFormData || initLocationFormData)
     const [locationErrors, setLocationErrors] = useState(getInitialErrors(initialData.locationFormData || initLocationFormData))
 
-    // const [timingFormData, setTimingFormData] = useState(initialData.timingFormData || initTimingFormData);
-
     const [timingFormData, setTimingFormData] = useState(() => ({
         displayHours: initialData.displayHours ?? true,
         timings: transformBusinessHoursToTimings(initialData.businessHours || []),
@@ -236,8 +234,12 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
 
     const [keywordsErrors, setKeywordsErrors] = useState(getInitialErrors(initialData.keywordsFormData || initKeywordsFormData))
 
-    const [imageData, setImageData] = useState(initialData.imageData || initImageData)
-    const [imageErrors, setImageErrors] = useState({})
+    const [logoImage, setLogoImage] = useState(initialData.logoImage || null);
+    const [coverImage, setCoverImage] = useState(initialData.coverImage || null);
+    const [businessImageList, setBusinessImageList] = useState(initialData.businessImageList || []);
+
+    const [galleryErrors, setGalleryErrors] = useState({});
+    const [removedBusinessImageIds, setRemovedBusinessImageIds] = useState([]);
 
     const [googleMapData, setGoogleMapData] = useState(initialData.googleMapData || initGoogleMapData)
     const [googleMapErrors, setGoogleMapErrors] = useState(initialData.googleMapData || initGoogleMapData)
@@ -262,6 +264,29 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
     const [bankerName, setBankerName] = useState([])
     // console.log(initialData, "update initial data hook");
 
+    useEffect(() => {
+        if (initialData) {
+            setLogoImage(initialData.logoImage || null);
+            setCoverImage(initialData.coverImage || null);
+            setBusinessImageList(initialData.businessImageList || []);
+        }
+    }, [initialData]);
+
+    const getBusinessImageUrls = () =>
+        businessImageList.map(item => typeof item === 'string' ? item : item.url);
+
+    const getLogoImageUrl = () =>
+        typeof logoImage === 'string'
+            ? logoImage
+            : (logoImage?.url ?? '');
+
+    const getCoverImageUrl = () =>
+        typeof coverImage === 'string'
+            ? coverImage
+            : (coverImage?.url ?? '');
+
+
+
     const allData = {
         companyFormData,
         contactFormData,
@@ -274,18 +299,11 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         keywordsFormData,
         googleMapData,
         socialLinksData,
-        businessImages: imageData.businessImages,
-        logo: imageData.logo,
-        coverImage: imageData.coverImage,
+        businessImages: businessImageList,
+        logo: logoImage,
+        coverImage: coverImage,
         passwordData,
     }
-
-    console.log(imageData.businessImages, "businessImages businessImages businessImages");
-    console.log(imageData.logo, "logo logo logo");
-    console.log(imageData.coverImage, "coverImage coverImage coverImage");
-
-    console.log(allData, "allData allData allData");
-
 
     useEffect(() => {
         getBusinessNature()
@@ -575,10 +593,10 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
             valid = false
         }
 
-        if (!contactFormData.email || !contactFormData.email.trim()) {
-            newErrors.email = 'Email is required'
-            valid = false
-        }
+        // if (!contactFormData.email || !contactFormData.email.trim()) {
+        //     newErrors.email = 'Email is required'
+        //     valid = false
+        // }
 
         if (!contactFormData.phoneNo || !contactFormData.phoneNo.trim()) {
             newErrors.phoneNo = 'Phone Number is required'
@@ -682,30 +700,14 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         return valid
     }
 
-    const validateImages = () => {
-        const { businessImages, logo, coverImage } = imageData
-        let valid = true
-        const errors = {}
-
-        if (!businessImages.length) {
-            errors.businessImages = 'At least one business image is required'
-            valid = false
-        }
-
-        if (!logo) {
-            errors.logo = 'Logo is required'
-            valid = false
-        }
-
-        if (!coverImage) {
-            errors.coverImage = 'Cover image is required'
-            valid = false
-        }
-
-        setImageErrors(errors)
-
-        return valid
-    }
+    const validateGallery = () => {
+        const errors = {};
+        if (!logoImage) errors.logoImage = 'Logo image is required';
+        if (!coverImage) errors.coverImage = 'Cover image is required';
+        if (businessImageList.length === 0) errors.businessImageList = 'At least one business image is required';
+        setGalleryErrors(errors);
+        return Object.keys(errors).length === 0;
+    };
 
     const validateGoogleMap = () => {
         const newErrors = getInitialErrors(initGoogleMapData)
@@ -779,103 +781,103 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         });
 
         // IMPORTANT: Update setImageData with the objects containing URLs
-        setImageData(prev => ({
-            ...prev,
-            businessImages: [...prev.businessImages, ...uploadedItems]
-        }));
+        // setImageData(prev => ({
+        //     ...prev,
+        //     businessImages: [...prev.businessImages, ...uploadedItems]
+        // }));
     };
 
-    const handleLogoChange = async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
+    // const handleLogoChange = async (e) => {
+    //     const file = e.target.files?.[0];
+    //     if (!file) return;
 
-        setUploadingStatus(prev => {
-            const newState = { ...prev, logo: true };
-            setIsImageUploading(checkOverallUploadingStatus(newState));
-            return newState;
-        });
-        setImageErrors(prev => ({ ...prev, logo: '' }));
+    //     setUploadingStatus(prev => {
+    //         const newState = { ...prev, logo: true };
+    //         setIsImageUploading(checkOverallUploadingStatus(newState));
+    //         return newState;
+    //     });
+    //     setImageErrors(prev => ({ ...prev, logo: '' }));
 
-        const formData = new FormData();
-        formData.append('image', file);
+    //     const formData = new FormData();
+    //     formData.append('image', file);
 
-        try {
-            const res = await Image.uploadImage(formData);
-            if (res?.data?.url) {
-                // Store the object with the URL and status
-                setImageData(prev => ({
-                    ...prev,
-                    logo: {
-                        url: res.data.url,
-                        status: "UPLOADED", // Or "SUCCESS"
-                        // Add other properties from res.data if desired
-                    }
-                }));
-            } else {
-                setImageErrors(prev => ({ ...prev, logo: 'Uploaded, but URL missing for logo.' }));
-            }
-        } catch (err) {
-            console.error('Logo upload failed', err);
-            setImageErrors(prev => ({ ...prev, logo: 'Failed to upload logo.' }));
-        } finally {
-            setUploadingStatus(prev => {
-                const newState = { ...prev, logo: false };
-                setIsImageUploading(checkOverallUploadingStatus(newState));
-                return newState;
-            });
-        }
-    };
+    //     try {
+    //         const res = await Image.uploadImage(formData);
+    //         if (res?.data?.url) {
+    //             // Store the object with the URL and status
+    //             setImageData(prev => ({
+    //                 ...prev,
+    //                 logo: {
+    //                     url: res.data.url,
+    //                     status: "UPLOADED", // Or "SUCCESS"
+    //                     // Add other properties from res.data if desired
+    //                 }
+    //             }));
+    //         } else {
+    //             setImageErrors(prev => ({ ...prev, logo: 'Uploaded, but URL missing for logo.' }));
+    //         }
+    //     } catch (err) {
+    //         console.error('Logo upload failed', err);
+    //         setImageErrors(prev => ({ ...prev, logo: 'Failed to upload logo.' }));
+    //     } finally {
+    //         setUploadingStatus(prev => {
+    //             const newState = { ...prev, logo: false };
+    //             setIsImageUploading(checkOverallUploadingStatus(newState));
+    //             return newState;
+    //         });
+    //     }
+    // };
 
-    const handleCoverImageChange = async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
+    // const handleCoverImageChange = async (e) => {
+    //     const file = e.target.files?.[0];
+    //     if (!file) return;
 
-        setUploadingStatus(prev => {
-            const newState = { ...prev, coverImage: true };
-            setIsImageUploading(checkOverallUploadingStatus(newState));
-            return newState;
-        });
-        setImageErrors(prev => ({ ...prev, coverImage: '' }));
+    //     setUploadingStatus(prev => {
+    //         const newState = { ...prev, coverImage: true };
+    //         setIsImageUploading(checkOverallUploadingStatus(newState));
+    //         return newState;
+    //     });
+    //     setImageErrors(prev => ({ ...prev, coverImage: '' }));
 
-        const formData = new FormData();
-        formData.append('image', file);
+    //     const formData = new FormData();
+    //     formData.append('image', file);
 
-        try {
-            const res = await Image.uploadImage(formData);
-            if (res?.data?.url) {
-                // Store the object with the URL and status
-                setImageData(prev => ({
-                    ...prev,
-                    coverImage: {
-                        url: res.data.url,
-                        status: "UPLOADED", // Or "SUCCESS"
-                        // Add other properties from res.data if desired
-                    }
-                }));
-            } else {
-                setImageErrors(prev => ({ ...prev, coverImage: 'Uploaded, but URL missing for cover image.' }));
-            }
-        } catch (err) {
-            console.error('Cover image upload failed', err);
-            setImageErrors(prev => ({ ...prev, coverImage: 'Failed to upload cover image.' }));
-        } finally {
-            setUploadingStatus(prev => {
-                const newState = { ...prev, coverImage: false };
-                setIsImageUploading(checkOverallUploadingStatus(newState));
-                return newState;
-            });
-        }
-    };
+    //     try {
+    //         const res = await Image.uploadImage(formData);
+    //         if (res?.data?.url) {
+    //             // Store the object with the URL and status
+    //             setImageData(prev => ({
+    //                 ...prev,
+    //                 coverImage: {
+    //                     url: res.data.url,
+    //                     status: "UPLOADED", // Or "SUCCESS"
+    //                     // Add other properties from res.data if desired
+    //                 }
+    //             }));
+    //         } else {
+    //             setImageErrors(prev => ({ ...prev, coverImage: 'Uploaded, but URL missing for cover image.' }));
+    //         }
+    //     } catch (err) {
+    //         console.error('Cover image upload failed', err);
+    //         setImageErrors(prev => ({ ...prev, coverImage: 'Failed to upload cover image.' }));
+    //     } finally {
+    //         setUploadingStatus(prev => {
+    //             const newState = { ...prev, coverImage: false };
+    //             setIsImageUploading(checkOverallUploadingStatus(newState));
+    //             return newState;
+    //         });
+    //     }
+    // };
 
-    const removeBusinessImage = index => {
-        setImageData(prev => {
-            const updated = [...prev.businessImages]
+    // const removeBusinessImage = index => {
+    //     setImageData(prev => {
+    //         const updated = [...prev.businessImages]
 
-            updated.splice(index, 1)
+    //         updated.splice(index, 1)
 
-            return { ...prev, businessImages: updated }
-        })
-    }
+    //         return { ...prev, businessImages: updated }
+    //     })
+    // }
 
     const validatePassword = () => {
         const newErrors = { ...initPasswordData }
@@ -1120,15 +1122,21 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         keywordsErrors,
         validateKeywords,
 
-        imageData,
-        imageErrors,
-        handleBusinessImagesChange,
-        handleLogoChange,
-        handleCoverImageChange,
-        removeBusinessImage,
-        validateImages,
-        isImageUploading,
-        uploadingStatus,
+        logoImage,
+        setLogoImage,
+        coverImage,
+        setCoverImage,
+        businessImageList,
+        setBusinessImageList,
+        galleryErrors,
+        setGalleryErrors,
+        validateGallery,
+        removedBusinessImageIds,
+        setRemovedBusinessImageIds,
+
+        getBusinessImageUrls,
+        getLogoImageUrl,
+        getCoverImageUrl,
 
         handleGoogleMapChange,
         googleMapData,

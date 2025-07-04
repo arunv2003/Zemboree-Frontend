@@ -34,103 +34,53 @@ export default function SocialLinksForm() {
   const {
     socialLinksData,
     handleSocialLinkChange,
+    getBusinessImageUrls,
+    getLogoImageUrl,
+    getCoverImageUrl,
     allData,
-    imageData // Get imageData from context
   } = useUpdateListingFormContext()
   const router = useRouter()
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setIsSubmitting(true);
 
     try {
-      // Check if we have any files to upload
-      const hasNewFiles =
-        imageData.businessImages.some(img => img.fileObject) ||
-        imageData.logo?.fileObject ||
-        imageData.coverImage?.fileObject;
+      const payload = {
+        companyFormData: allData.companyFormData,
+        contactFormData: allData.contactFormData,
+        locationFormData: allData.locationFormData,
+        url: allData.url,
+        displayHours: allData.displayHours,
+        businessHours: allData.businessHours,
+        paymentOptions: allData.paymentOptions,
+        bankerName: allData.bankerName,
+        keywordsFormData: allData.keywordsFormData,
+        googleMapData: allData.googleMapData,
+        socialLinksData: allData.socialLinksData,
+        logo: getLogoImageUrl(),
+        coverImage: getCoverImageUrl(),
+        businessImages: getBusinessImageUrls()
+      }
 
-      if (hasNewFiles) {
-        // Handle as FormData for file uploads
-        const formData = new FormData();
+      console.log(payload, "payload for update");
 
-        // Append files
-        imageData.businessImages.forEach((img, index) => {
-          if (img.fileObject) {
-            formData.append('businessImages', img.fileObject);
-          }
-        });
-
-        if (imageData.logo?.fileObject) {
-          formData.append('logo', imageData.logo.fileObject);
-        }
-
-        if (imageData.coverImage?.fileObject) {
-          formData.append('coverImage', imageData.coverImage.fileObject);
-        }
-
-        // Append other data as JSON string
-        const jsonData = {
-          ...allData,
-          socialLinksData,
-          existingBusinessImages: imageData.businessImages
-            .filter(img => !img.fileObject && img.url)
-            .map(img => img.url),
-          existingLogo: imageData.logo?.url && !imageData.logo.fileObject
-            ? imageData.logo.url
-            : undefined,
-          existingCoverImage: imageData.coverImage?.url && !imageData.coverImage.fileObject
-            ? imageData.coverImage.url
-            : undefined
-        };
-
-        formData.append('data', JSON.stringify(jsonData));
-
-        // Send FormData
-        const res = businessId
-          ? await manageBusinessService.updateBusiness(businessId, formData, true) // true for FormData
-          : await manageBusinessService.addBusiness(formData, true);
-
-        handleResponse(res);
+      let res;
+      if (businessId) {
+        res = await manageBusinessService.updateBusiness(businessId, payload);
       } else {
-        // No files - send as regular JSON
-        const payload = {
-          ...allData,
-          socialLinksData,
-          businessImages: imageData.businessImages.map(img => ({
-            url: img.url,
-            status: img.status || 'PENDING'
-          })),
-          logo: imageData.logo ? {
-            url: imageData.logo.url,
-            status: imageData.logo.status || 'PENDING'
-          } : undefined,
-          coverImage: imageData.coverImage ? {
-            url: imageData.coverImage.url,
-            status: imageData.coverImage.status || 'PENDING'
-          } : undefined
-        };
+        res = await manageBusinessService.addBusiness(payload);
+      }
 
-        const res = businessId
-          ? await manageBusinessService.updateBusiness(businessId, payload)
-          : await manageBusinessService.addBusiness(payload);
-
-        handleResponse(res);
+      if (res.statusCode === 200 || res.statusCode === 201) {
+        toast.success(res.message);
+        router.push(`/en/apps/listing/all-listing`);
+      } else {
+        toast.error(res.message || "Something Went Wrong");
       }
     } catch (error) {
       console.error('Error:', error);
-      toast.error(error.response?.data?.message || error.message || "Something went wrong");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleResponse = (res) => {
-    if (res.statusCode === 200 || res.statusCode === 201) {
-      toast.success(res.message);
-      router.push(`/en/apps/listing/all-listing`);
-    } else {
-      toast.error(res.message || "Something Went Wrong");
+      const errorMessage = error.response?.data?.message || error.message || "Something went wrong";
+      toast.error(errorMessage);
     }
   };
 

@@ -15,7 +15,7 @@ const ReviewRatingTab = dynamic(() => import('@/views/apps/listing/edit-listing/
 const TimingPaymentTab = dynamic(() => import('@/views/apps/listing/edit-listing/TimingPayment'))
 const FollowingTab = dynamic(() => import('@/views/apps/listing/edit-listing/Following'))
 const KeywordsTab = dynamic(() => import('@/views/apps/listing/edit-listing/Keywords'))
-const ImagesTab = dynamic(() => import('@/views/apps/listing/edit-listing/Images'))
+const ImagesTab = dynamic(() => import('@/views/apps/listing/edit-listing/Images/index'))
 const GoogleMapTab = dynamic(() => import('@/views/apps/listing/edit-listing/GoogleMap'))
 const SocialLinksTab = dynamic(() => import('@/views/apps/listing/edit-listing/SocialLink'))
 const FollowUpsTab = dynamic(() => import('@/views/apps/listing/edit-listing/FollowUps'))
@@ -100,11 +100,9 @@ const EditListingPage = ({ params }) => {
                         longitude: data.googleLocation?.longitude
                     },
                     socialLinksData: data.socialLinks,
-                    imageData: {
-                        businessImages: [data.businessImages],
-                        logo: data.logo?.url,
-                        coverImage: data.coverImage?.url
-                    }
+                    businessImageList: data.businessImages || [],
+                    logoImage: data.logo || '',
+                    coverImage: data.coverImage || ''
                 }
 
                 setInitialData(transformedData)

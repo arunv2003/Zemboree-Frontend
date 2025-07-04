@@ -17,7 +17,7 @@ import { useAddListingFormContext } from '@/hooks/useAddListingForm'
 
 function BusinessImagesUpload({ nextHandle }) {
   const {
-    imageData: { businessImages, logo, coverImage },
+    // imageData: { businessImages, logo, coverImage },
     imageErrors,
     isImageUploading, // Get the loading state from context
     uploadingStatus,

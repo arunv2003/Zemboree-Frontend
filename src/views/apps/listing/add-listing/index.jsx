@@ -36,7 +36,7 @@ const AddListing = ({ tabContentList }) => {
     validateUrl,
     validateTiming,
     validateKeywords,
-    validateImages,
+    validateGallery,
     validateGoogleMap,
     // add other validations as you have them
   } = useAddListingFormContext();
@@ -69,7 +69,7 @@ const AddListing = ({ tabContentList }) => {
       case 'keywords':
         return validateKeywords();
       case 'images':
-        return validateImages();
+        return validateGallery();
       case 'googleMap':
         return validateGoogleMap();
       // add more cases as needed
@@ -131,6 +131,7 @@ const AddListing = ({ tabContentList }) => {
         coverImage: allData.coverImage,
         businessImages: allData.businessImages
       }
+      console.log(payload, "payload");
 
       const res = await manageBusinessService.addBusiness(payload)
       if (res.statusCode === 201) {

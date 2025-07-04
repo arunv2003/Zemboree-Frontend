@@ -50,7 +50,7 @@ const OtpVerification = ({
     } catch (error) {
       console.error("Error sending OTP:", error)
       // setErrormsg(error.response?.data?.message || "Failed to send OTP")
-      toast.error(error.response?.data?.message || "Failed to send OTP")
+      // toast.error(error.response?.data?.message || "Failed to send OTP")
     }
   }
 

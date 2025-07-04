@@ -10,7 +10,7 @@ const PersonalizedUrlTab = dynamic(() => import('@/views/apps/listing/add-listin
 // const LocationInfoTab = dynamic(() => import('@/views/apps/listing/add-listing/LocationInfo'))
 const TimingPaymentTab = dynamic(() => import('@/views/apps/listing/add-listing/TimingPayment'))
 const KeywordsTab = dynamic(() => import('@/views/apps/listing/add-listing/Keywords'))
-const ImagesTab = dynamic(() => import('@/views/apps/listing/add-listing/Images'))
+const ImagesTab = dynamic(() => import('@/views/apps/listing/add-listing/Images/index1'))
 const GoogleMapTab = dynamic(() => import('@/views/apps/listing/add-listing/GoogleMap'))
 const SocialLinksMap = dynamic(() => import('@/views/apps/listing/add-listing/SocialLink'))
 const SecurityMap = dynamic(() => import('@/views/apps/listing/add-listing/Security'))
