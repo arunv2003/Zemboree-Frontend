@@ -4,7 +4,7 @@ import { ProtectedRoute } from '@/utils/ProtectedRoute'
 
 function addcoupon() {
   return (
-    <ProtectedRoute permission={"utsav:managecoupon:add"}>
+    <ProtectedRoute permission={"utsav_manage_utsav:add"}>
       <AddcouponModal />
     </ProtectedRoute>
 

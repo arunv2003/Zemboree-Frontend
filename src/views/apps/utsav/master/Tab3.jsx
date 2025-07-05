@@ -227,15 +227,14 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
             >
               <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
               <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
-              <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-              <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+
             </CustomTextField>
           </div>
           {/* </Typography> */}
         </DialogContent>
         <DialogActions>
           {hasPermission('utsav_master:edit') &&
-            <Button onClick={(() => updatereq(Categoryupdate.id))}  variant='contained'>
+            <Button onClick={(() => updatereq(Categoryupdate.id))} variant='contained'>
               Update Category
             </Button>
           }

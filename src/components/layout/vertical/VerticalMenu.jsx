@@ -23,7 +23,7 @@ import menuItemStyles from '@core/styles/vertical/menuItemStyles'
 import menuSectionStyles from '@core/styles/vertical/menuSectionStyles'
 import { useAuth } from '@/contexts/AuthContext'
 import EventIcon from '@mui/icons-material/Event';
-import { BarChart2, BookOpenCheck, BrainCircuit, CalendarDays, CheckCircle, FileCheck, FileQuestion, ListTree, Puzzle, Trophy } from 'lucide-react'
+import { BarChart2, BookOpenCheck, BrainCircuit, CalendarDays, CheckCircle, FileCheck, FileQuestion, ListTree, Mail, Puzzle, Trophy } from 'lucide-react'
 
 
 const RenderExpandIcon = ({ open, transitionDuration }) => (
@@ -459,15 +459,16 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             </SubMenu>
           )}
 
-          {hasPermission("event_event_report:view") && <MenuItem href={`/${locale}/apps/event/eventReport`}>Console Event Report</MenuItem>}
+          {hasPermission("event_event_report:view") && <MenuItem href={`/${locale}/apps/event/eventReport`} >Console Event Report</MenuItem>}
 
 
 
         </SubMenu>}
 
 
+        {/* EMAil */}
 
-
+        {hasPermission("mail:view") && <MenuItem href={`/${locale}/apps/mail`} icon={<Mail size={20} />}>Email</MenuItem>}
 
 
         {/* <SubMenu label={dictionary['navigation'].pages} icon={<i className='tabler-file' />}>

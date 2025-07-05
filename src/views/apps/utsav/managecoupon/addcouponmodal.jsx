@@ -404,19 +404,19 @@ const AddcouponModal = () => {
               </div>
               <div className='flex flex-row items-center '>
                 <p>Country:</p>
-                <p className='mx-2'>{BusinessData?.locationInfo?.country?.name || 'N/A'}</p>
+                <p className='mx-2'>{BusinessData?.locationInfo?.country || 'N/A'}</p>
               </div>
               <div className='flex flex-row items-center '>
                 <p>State:</p>
-                <p className='mx-2'>{BusinessData?.locationInfo?.state?.name || 'N/A'}</p>
+                <p className='mx-2'>{BusinessData?.locationInfo?.state || 'N/A'}</p>
               </div>
               <div className='flex flex-row items-center '>
                 <p>City:</p>
-                <p className='mx-2'>{BusinessData?.locationInfo?.city?.name || 'N/A'}</p>
+                <p className='mx-2'>{BusinessData?.locationInfo?.city || 'N/A'}</p>
               </div>
               <div className='flex flex-row items-center '>
                 <p>Area:</p>
-                <p className='mx-2'>{BusinessData?.locationInfo?.area?.name || 'N/A'}</p>
+                <p className='mx-2'>{BusinessData?.locationInfo?.area || 'N/A'}</p>
               </div>
             </div>
           </div>
