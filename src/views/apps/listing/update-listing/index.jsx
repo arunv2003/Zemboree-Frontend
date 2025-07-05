@@ -360,7 +360,7 @@ const UpdateListingTable = ({ reviewsData }) => {
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col items-start'>
-              <Typography variant='body2'>{row.original.locationInfo?.city?.name}</Typography>
+              <Typography variant='body2'>{row.original.locationInfo?.city}</Typography>
             </div>
           </div>
         )
