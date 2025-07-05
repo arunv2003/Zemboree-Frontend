@@ -19,7 +19,6 @@ function BusinessEditGalary({ listingId }) {
         saveGalleryUpdates,
         galleryErrors
     } = useUpdateListingFormContext();
-    console.log(logoImage, "uurrrrrrrrrlllllll");
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -74,9 +73,9 @@ function BusinessEditGalary({ listingId }) {
                     </Grid>
                 </Grid>
 
-                <Button variant="contained" type="submit" sx={{ mt: 4 }}>
+                {/* <Button variant="contained" type="submit" sx={{ mt: 4 }}>
                     Save Changes
-                </Button>
+                </Button> */}
             </Box>
         </Card>
     )

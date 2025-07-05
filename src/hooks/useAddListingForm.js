@@ -603,8 +603,8 @@ export const AddListingProvider = ({ onSuccess, children }) => {
 
   const validateGallery = () => {
     const errors = {};
-    if (!logoImage) errors.logoImage = 'Logo image is required';
-    if (!coverImage) errors.coverImage = 'Cover image is required';
+    if (!logoImage) errors.logoImage = ' Image is required';
+    if (!coverImage) errors.coverImage = 'Image is required';
     if (businessImageList.length === 0) errors.businessImageList = 'At least one business image is required';
     setGalleryErrors(errors);
     return Object.keys(errors).length === 0;

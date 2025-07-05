@@ -310,14 +310,14 @@ const KeywordManager = ({ nextHandle }) => {
           {/* <Button variant="outlined" color="secondary">
             Cancel
           </Button> */}
-          <Button
+          {/* <Button
             type="submit"
             variant="contained"
             color="primary"
             disabled={isLoading}
           >
             Save
-          </Button>
+          </Button> */}
         </Box>
       </CardContent>
     </Card>

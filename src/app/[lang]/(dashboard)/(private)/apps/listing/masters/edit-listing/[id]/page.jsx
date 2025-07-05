@@ -26,14 +26,14 @@ const SecurityMap = dynamic(() => import('@/views/apps/listing/edit-listing/Secu
 const tabContentList = {
     companyDetail: <CompanyDetailTab />,
     personalizedUrl: <PersonalizedUrlTab />,
-    // locationInfo: <LocationInfoTab />,
-    reviewRating: <ReviewRatingTab />,
     timingPayment: <TimingPaymentTab />,
-    following: <FollowingTab />,
     keywords: <KeywordsTab />,
     images: <ImagesTab />,
     googleMap: <GoogleMapTab />,
     socialLinks: <SocialLinksTab />,
+    // locationInfo: <LocationInfoTab />,
+    reviewRating: <ReviewRatingTab />,
+    following: <FollowingTab />,
     followUps: <FollowUpsTab />,
     enquiries: <EnquiriesTab />,
     security: <SecurityMap />

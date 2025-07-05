@@ -326,11 +326,11 @@ const FormLayoutsSeparator = () => {
           </Grid>
         </CardContent>
         <Divider />
-        <CardActions>
+        {/* <CardActions>
           <Button type='submit' variant='contained' className='mie-2'>
             Update
           </Button>
-        </CardActions>
+        </CardActions> */}
       </form>
     </Card>
   )

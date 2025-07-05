@@ -470,80 +470,6 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         return valid
     }
 
-    // const validateCompany = () => {
-    //     const newErrors = getInitialErrors(initCompanyFormData)
-    //     let valid = true
-
-    //     if (!companyFormData.companyName.trim()) {
-    //         newErrors.companyName = 'company Name is required'
-    //         valid = false
-    //     }
-
-    //     if (!companyFormData.establishYear.trim()) {
-    //         newErrors.establishYear = 'Establish Year is required'
-    //         valid = false
-    //     }
-
-    //     if (!companyFormData.companyCeo.trim()) {
-    //         newErrors.companyCeo = 'company CEO is required'
-    //         valid = false
-    //     }
-
-    //     if (!companyFormData.businessNature.trim()) {
-    //         newErrors.businessNature = 'Business Nature is required'
-    //         valid = false
-    //     }
-
-    //     if (!companyFormData.businessCategory.trim()) {
-    //         newErrors.businessCategory = 'Business Category is required'
-    //         valid = false
-    //     }
-
-    //     if (!companyFormData.businessSubCategory.trim()) {
-    //         newErrors.businessSubCategory = 'Business Sub Category is required'
-    //         valid = false
-    //     }
-
-    //     if (!companyFormData.employeeNumber.trim()) {
-    //         newErrors.employeeNumber = 'Employee Number is required'
-    //         valid = false
-    //     }
-
-    //     if (!companyFormData.businessLegal.trim()) {
-    //         newErrors.businessLegal = 'Business Legal Status is required'
-    //         valid = false
-    //     }
-
-    //     // if (!companyFormData.companyWebsite.trim()) {
-    //     //     newErrors.companyWebsite = 'Website Url is required'
-    //     //     valid = false
-    //     // }
-
-    //     if (!companyFormData.aboutUs.trim()) {
-    //         newErrors.aboutUs = 'About us is required'
-    //         valid = false
-    //     }
-
-    //     if (!contactFormData.email.trim()) {
-    //         newErrors.email = 'Email is required'
-    //         valid = false
-    //     }
-
-    //     if (!contactFormData.phoneNo.trim()) {
-    //         newErrors.phoneNo = 'Phone Number is required'
-    //         valid = false
-    //     }
-
-    //     if (!contactFormData.alternateNo.trim()) {
-    //         newErrors.alternateNo = 'Alternate Number is required'
-    //         valid = false
-    //     }
-
-    //     setCompanyErrors(newErrors)
-
-    //     return valid
-    // }
-
     const validateCompany = () => {
         const newErrors = getInitialErrors(initCompanyFormData)
         let valid = true
@@ -603,10 +529,10 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
             valid = false
         }
 
-        if (!contactFormData.alternateNo || !contactFormData.alternateNo.trim()) {
-            newErrors.alternateNo = 'Alternate Number is required'
-            valid = false
-        }
+        // if (!contactFormData.alternateNo || !contactFormData.alternateNo.trim()) {
+        //     newErrors.alternateNo = 'Alternate Number is required'
+        //     valid = false
+        // }
 
         setCompanyErrors(newErrors)
 
