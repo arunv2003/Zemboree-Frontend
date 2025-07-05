@@ -84,7 +84,7 @@ export default function SingleImageUploader({ title, image, setImage, errorKey }
                 </Box>
             )}
             {galleryErrors?.logoImage && (
-                <Typography color="error" variant="body2" sx={{ mt: 1 }}>
+                <Typography color="red" variant="body2" sx={{ mt: 1 }}>
                     {galleryErrors.logoImage}
                 </Typography>
             )}

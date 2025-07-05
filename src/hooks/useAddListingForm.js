@@ -18,7 +18,7 @@ const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Satur
 // Then your existing initTimingFormData
 const initTimingFormData = {
   bankerName: '',
-  displayHours: true,
+  // displayHours: true,
   payments: ['cash', 'cheques'],
   timings: Object.fromEntries(
     weekDays.map(day => [
@@ -60,7 +60,7 @@ const initialFormData = {
   area: '',
   pincode: '',
   address: '',
-  displayHours: '',
+  // displayHours: '',
   day: '',
   openTime: '',
   closeTime: '',
@@ -244,7 +244,7 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     contactFormData,
     url: urlFormData.url,
     locationFormData,
-    displayHours: timingFormData.displayHours,
+    // displayHours: timingFormData.displayHours,
     businessHours: timingFormData.timings,
     paymentOptions: timingFormData.payments,
     bankerName: timingFormData.bankerName,
@@ -562,7 +562,7 @@ export const AddListingProvider = ({ onSuccess, children }) => {
       valid = false
     }
 
-    if (timingFormData.displayHours) {
+    if (timingFormData) {
       // Validate timings if displayHours is true
       for (const day of weekDays) {
         const dayTiming = timingFormData.timings[day]
