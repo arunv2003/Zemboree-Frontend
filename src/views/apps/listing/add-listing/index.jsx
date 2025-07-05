@@ -13,9 +13,24 @@ import { Box, Button } from '@mui/material'
 // Component Imports
 import CustomTabList from '@core/components/mui/TabList'
 import { useAddListingFormContext } from '@/hooks/useAddListingForm'
+import { useAuth } from '@/contexts/AuthContext'
+import manageBusinessService from '@/services/business/manageBusiness.service'
+import { useRouter } from 'next/navigation'
+import { toast } from 'react-toastify'
+// import { useAuth } from '@/contexts/AuthContext'
 
 const AddListing = ({ tabContentList }) => {
+  // const params = useParams()
+  const router = useRouter()
   // Context
+  const { hasPermission } = useAuth()
+
+  const {
+    socialLinksData,
+    handleSocialLinkChange,
+    allData
+  } = useAddListingFormContext()
+
   const {
     validateCompany,
     validateUrl,
@@ -72,6 +87,18 @@ const AddListing = ({ tabContentList }) => {
   };
 
   // Handle Next button click
+  // const handleNext = () => {
+  //   if (!validateCurrentTab()) {
+  //     return;
+  //   }
+
+  //   const currentIndex = tabOrder.indexOf(activeTab);
+  //   if (currentIndex < tabOrder.length - 1) {
+  //     const nextTab = tabOrder[currentIndex + 1];
+  //     setActiveTab(nextTab);
+  //   }
+  // };
+
   const handleNext = () => {
     if (!validateCurrentTab()) {
       return;
@@ -81,8 +108,44 @@ const AddListing = ({ tabContentList }) => {
     if (currentIndex < tabOrder.length - 1) {
       const nextTab = tabOrder[currentIndex + 1];
       setActiveTab(nextTab);
+    } else {
+      handleSubmitBusiness();  // <-- your final submission logic
     }
   };
+
+  const handleSubmitBusiness = async () => {
+    try {
+      const payload = {
+        companyFormData: allData.companyFormData,
+        contactFormData: allData.contactFormData,
+        locationFormData: allData.locationFormData,
+        url: allData.url,
+        displayHours: allData.displayHours,
+        businessHours: allData.businessHours,
+        paymentOptions: allData.paymentOptions,
+        bankerName: allData.bankerName,
+        keywordsFormData: allData.keywordsFormData,
+        googleMapData: allData.googleMapData,
+        socialLinksData: allData.socialLinksData,
+        logo: allData.logo,
+        coverImage: allData.coverImage,
+        businessImages: allData.businessImages
+      }
+
+      const res = await manageBusinessService.addBusiness(payload)
+      if (res.statusCode === 201) {
+        toast.success(res.message)
+        router.push(`/en/apps/listing/all-listing`);
+      } else {
+        toast.error("Something Went Wrong")
+      }
+    } catch (error) {
+      console.error('Error:', error)
+      const errorMessage = error.response?.data?.message || error.message || "Something went wrong"
+      toast.error(errorMessage)
+    }
+  };
+
 
   const isLastTab = tabOrder.indexOf(activeTab) === tabOrder.length - 1;
 
@@ -108,13 +171,14 @@ const AddListing = ({ tabContentList }) => {
         </Grid>
         <Grid >
           <Box display="flex" justifyContent="flex-end" mt={2}>
-            <Button
-              variant="contained"
-              onClick={handleNext}
-              disabled={isLastTab}
-            >
-              Save & Next
-            </Button>
+            {hasPermission("listing_add_listing:add") &&
+              <Button
+                variant="contained"
+                onClick={handleNext}
+              >
+                {isLastTab ? 'Save Business' : 'Save & Next'}
+              </Button>}
+
           </Box>
         </Grid>
       </Grid>

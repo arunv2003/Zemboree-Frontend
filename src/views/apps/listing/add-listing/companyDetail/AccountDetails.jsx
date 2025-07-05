@@ -40,6 +40,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault()
+
     const isValid = validateCompany()
 
     if (!isValid) return
@@ -58,6 +59,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
       setSubCategories([])
     }
   }, [companyFormData.businessCategory])
+
 
   const fetchSubCategories = async (categoryId) => {
     try {
@@ -105,16 +107,27 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
             <Grid size={{ xs: 12, sm: 6 }}>
               <CustomTextField
                 fullWidth
-                type='text'
-                name='establishYear'
-                placeholder='Ex: 19XX'
-                label={<>Year Of Establishment <span style={{ color: 'red' }}>*</span> </>}
+                type="text"
+                name="establishYear"
+                placeholder="Ex: 19XX"
+                label={
+                  <>
+                    Year Of Establishment <span style={{ color: 'red' }}>*</span>
+                  </>
+                }
                 value={companyFormData.establishYear}
                 onChange={handleCompanyChange('establishYear')}
                 error={!!companyErrors.establishYear}
                 helperText={companyErrors.establishYear}
+                inputProps={{
+                  maxLength: 4,
+                  inputMode: 'numeric',
+                  pattern: '[0-9]*'
+                }}
               />
             </Grid>
+
+
             <Grid size={{ xs: 12, sm: 6 }}>
               <CustomTextField
                 fullWidth
@@ -228,7 +241,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 fullWidth
                 rows={4}
                 multiline
-                label='About Us'
+                label={<>About Us <span style={{ color: 'red' }}>*</span> </>}
                 placeholder='Write Something about Business and Services'
                 value={companyFormData.aboutUs}
                 onChange={handleCompanyChange('aboutUs')}

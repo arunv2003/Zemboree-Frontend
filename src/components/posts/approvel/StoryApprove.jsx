@@ -112,12 +112,12 @@ const StoryApprove = ({ EditSelectedStory, onsuccess, getData }) => {
     // Handle search query
     useEffect(() => {
         const delayDebounce = setTimeout(() => {
-            if (query.trim() === '') {
+            if (query?.trim() === '') {
                 setResults([])
                 return
             }
             const filtered = vendorData.filter(item => {
-                const match = item.vendorId.toLowerCase().includes(query.toLowerCase())
+                const match = item.vendorId.toLowerCase().includes(query?.toLowerCase())
                 return match
             })
             setResults(filtered)

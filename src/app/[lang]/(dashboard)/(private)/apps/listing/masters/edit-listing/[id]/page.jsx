@@ -99,22 +99,16 @@ const EditListingPage = ({ params }) => {
                         latitude: data.googleLocation?.latitude,
                         longitude: data.googleLocation?.longitude
                     },
-                    socialLinksData: [data.socialMediaLinks],
+                    socialLinksData: data.socialLinks,
                     imageData: {
                         businessImages: [data.businessImages],
                         logo: data.logo?.url,
                         coverImage: data.coverImage?.url
                     }
-                    // businessImages: [data.businessImages],
-                    // logo: {
-                    //     url: data.logo?.url
-                    // },
-                    // coverImage: {
-                    //     url: data.coverImage?.url
-                    // }
                 }
 
                 setInitialData(transformedData)
+
             } catch (err) {
                 console.error('Failed to fetch listing:', err)
                 setError('Failed to load listing data')
@@ -127,6 +121,7 @@ const EditListingPage = ({ params }) => {
             fetchListingData()
         }
     }, [id])
+
 
     if (loading) {
         return (

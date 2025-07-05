@@ -295,7 +295,7 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
                                 }
                             }}
                         >
-                            <MenuItem value='' disabled>Select Marital Status</MenuItem>
+                            {/* <MenuItem value='' disabled>Select Marital Status</MenuItem> */}
                             {Array.isArray(maritalStatusList) &&
                                 maritalStatusList.map((item) => (
                                     <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
@@ -436,14 +436,14 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
                                             return <p>Select Reporting To</p>
                                         }
                                         const selectedItem = reportingToList.find(item => item._id === selected)
-                                        return selectedItem ? selectedItem.name : ''
+                                        return selectedItem ? `${selectedItem.name} | ${selectedItem.employee_id}` : ''
                                     }
                                 }
                             }}
                         >
                             {Array.isArray(reportingToList) &&
                                 reportingToList.map((item) => (
-                                    <MenuItem key={item._id} value={String(item._id)}>{item.name}</MenuItem>
+                                    <MenuItem key={item._id} value={String(item._id)}>{item.name} | {item.employee_id}</MenuItem>
                                 ))}
                         </CustomTextField>
                     </Grid>
