@@ -5,7 +5,6 @@ import React, { createContext, useContext, useState } from 'react'
 const AuthContext = createContext(null)
 
 export const flattenPermissions = (permissionsObj) => {
-  console.log('permissionsObj', permissionsObj);
   
   const set = new Set()
   for (const [resource, actions] of Object.entries(permissionsObj || {})) {
@@ -19,7 +18,6 @@ export const AuthProvider = ({ children }) => {
   const [permissions, setPermissions] = useState(new Set())
 
   const hasPermission = (key) => {
-    console.log("key of permission", key);
     
     if (user?.userType === "ADMIN") {
       return true
@@ -34,7 +32,6 @@ const fetchUser = async () => {
   try {
     const response = await AuthService.getUser()
     setUser(response.data)
-    console.log('response', response);
     
     setPermissions(flattenPermissions(response?.data?.role?.permissions))
   } catch (error) {

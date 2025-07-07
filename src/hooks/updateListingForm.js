@@ -10,6 +10,7 @@ import stateService from '@/services/location/state.services'
 import CityService from '@/services/location/city.service'
 import areaService from '@/services/location/area.services'
 import bankService from '@/services/business/bank.service'
+import Image from '@/services/imageService'
 
 // Add these constants at the top of your useAddListingForm.js file
 const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
@@ -17,7 +18,7 @@ const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Satur
 // Then your existing initTimingFormData
 const initTimingFormData = {
     bankerName: '',
-    displayHours: true,
+    // displayHours: true,
     payments: [],
     timings: Object.fromEntries(
         weekDays.map(day => [
@@ -60,7 +61,7 @@ const initialFormData = {
     area: '',
     pincode: '',
     address: '',
-    displayHours: '',
+    // displayHours: '',
     day: '',
     openTime: '',
     closeTime: '',
@@ -86,7 +87,14 @@ const initialFormData = {
         latitude: '',
         longitude: ''
     },
-    socialLinks: [{ platform: 'email', url: '' }],
+    socialLinks: {
+        facebook: '',
+        twitter: '',
+        instagram: '',
+        linkedIn: '',
+        youTube: '',
+        pinterest: ''
+    },
     businessImages: [
         {
             images: ''
@@ -117,11 +125,11 @@ const initCompanyFormData = {
 }
 const initContactFormData = {
     // homeLandline: '',
-    officeLandline: '',
-    tollFreeNumber: '',
-    email: '',
-    phoneNo: '',
-    alternateNo: '',
+    officeLandline: '' || null,
+    tollFreeNumber: '' || null,
+    email: '' || null,
+    phoneNo: '' || null,
+    alternateNo: '' || null,
     isEmailVerify: false,
     isPhoneVerify: false
 }
@@ -145,8 +153,8 @@ const initKeywordsFormData = {
 
 const initImageData = {
     businessImages: [],
-    logo: null,
-    coverImage: null
+    logo: '',
+    coverImage: ''
 }
 
 const initGoogleMapData = {
@@ -154,7 +162,14 @@ const initGoogleMapData = {
     longitude: ''
 }
 
-const initSocialLinksData = [{ platform: 'email', url: '' }]
+const initSocialLinksData = {
+    facebook: '',
+    twitter: '',
+    instagram: '',
+    linkedIn: '',
+    youTube: '',
+    pinterest: ''
+}
 
 const initPasswordData = {
     currentPassword: '',
@@ -203,10 +218,8 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
     const [locationFormData, setLocationFormData] = useState(initialData?.locationFormData || initLocationFormData)
     const [locationErrors, setLocationErrors] = useState(getInitialErrors(initialData.locationFormData || initLocationFormData))
 
-    // const [timingFormData, setTimingFormData] = useState(initialData.timingFormData || initTimingFormData);
-
     const [timingFormData, setTimingFormData] = useState(() => ({
-        displayHours: initialData.displayHours ?? true,
+        // displayHours: initialData.displayHours ?? true,
         timings: transformBusinessHoursToTimings(initialData.businessHours || []),
         payments: initialData.paymentOptions?.methods || [],
         bankerName: initialData.bankerName || ''
@@ -221,8 +234,12 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
 
     const [keywordsErrors, setKeywordsErrors] = useState(getInitialErrors(initialData.keywordsFormData || initKeywordsFormData))
 
-    const [imageData, setImageData] = useState(initialData.imageData || initImageData)
-    const [imageErrors, setImageErrors] = useState({})
+    const [logoImage, setLogoImage] = useState(initialData.logoImage || null);
+    const [coverImage, setCoverImage] = useState(initialData.coverImage || null);
+    const [businessImageList, setBusinessImageList] = useState(initialData.businessImageList || []);
+
+    const [galleryErrors, setGalleryErrors] = useState({});
+    const [removedBusinessImageIds, setRemovedBusinessImageIds] = useState([]);
 
     const [googleMapData, setGoogleMapData] = useState(initialData.googleMapData || initGoogleMapData)
     const [googleMapErrors, setGoogleMapErrors] = useState(initialData.googleMapData || initGoogleMapData)
@@ -247,25 +264,46 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
     const [bankerName, setBankerName] = useState([])
     // console.log(initialData, "update initial data hook");
 
+    useEffect(() => {
+        if (initialData) {
+            setLogoImage(initialData.logoImage || null);
+            setCoverImage(initialData.coverImage || null);
+            setBusinessImageList(initialData.businessImageList || []);
+        }
+    }, [initialData]);
+
+    const getBusinessImageUrls = () =>
+        businessImageList.map(item => typeof item === 'string' ? item : item.url);
+
+    const getLogoImageUrl = () =>
+        typeof logoImage === 'string'
+            ? logoImage
+            : (logoImage?.url ?? '');
+
+    const getCoverImageUrl = () =>
+        typeof coverImage === 'string'
+            ? coverImage
+            : (coverImage?.url ?? '');
+
+
+
     const allData = {
         companyFormData,
         contactFormData,
         url: urlFormData.url,
         locationFormData,
-        displayHours: timingFormData.displayHours,
+        // displayHours: timingFormData.displayHours,
         businessHours: timingFormData.timings,
         paymentOptions: timingFormData.payments,
         bankerName: timingFormData.bankerName,
         keywordsFormData,
         googleMapData,
         socialLinksData,
-        businessImages: imageData.businessImages,
-        logo: imageData.logo,
-        coverImage: imageData.coverImage,
+        businessImages: businessImageList,
+        logo: logoImage,
+        coverImage: coverImage,
         passwordData,
     }
-    console.log(allData, "allData allData allData");
-
 
     useEffect(() => {
         getBusinessNature()
@@ -436,106 +474,102 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         const newErrors = getInitialErrors(initCompanyFormData)
         let valid = true
 
-        if (!companyFormData.companyName.trim()) {
-            newErrors.companyName = 'company Name is required'
+        if (!companyFormData.companyName || !companyFormData.companyName.trim()) {
+            newErrors.companyName = 'Company Name is required'
             valid = false
         }
 
-        if (!companyFormData.establishYear.trim()) {
+        if (!companyFormData.establishYear || !companyFormData.establishYear.trim()) {
             newErrors.establishYear = 'Establish Year is required'
             valid = false
         }
 
-        if (!companyFormData.companyCeo.trim()) {
-            newErrors.companyCeo = 'company CEO is required'
+        if (!companyFormData.companyCeo || !companyFormData.companyCeo.trim()) {
+            newErrors.companyCeo = 'Company CEO is required'
             valid = false
         }
 
-        if (!companyFormData.businessNature.trim()) {
+        if (!companyFormData.businessNature || !companyFormData.businessNature.trim()) {
             newErrors.businessNature = 'Business Nature is required'
             valid = false
         }
 
-        if (!companyFormData.businessCategory.trim()) {
+        if (!companyFormData.businessCategory || !companyFormData.businessCategory.trim()) {
             newErrors.businessCategory = 'Business Category is required'
             valid = false
         }
 
-        if (!companyFormData.businessSubCategory.trim()) {
+        if (!companyFormData.businessSubCategory || !companyFormData.businessSubCategory.trim()) {
             newErrors.businessSubCategory = 'Business Sub Category is required'
             valid = false
         }
 
-        if (!companyFormData.employeeNumber.trim()) {
+        if (!companyFormData.employeeNumber || !companyFormData.employeeNumber.trim()) {
             newErrors.employeeNumber = 'Employee Number is required'
             valid = false
         }
 
-        if (!companyFormData.businessLegal.trim()) {
+        if (!companyFormData.businessLegal || !companyFormData.businessLegal.trim()) {
             newErrors.businessLegal = 'Business Legal Status is required'
             valid = false
         }
 
-        // if (!companyFormData.companyWebsite.trim()) {
-        //     newErrors.companyWebsite = 'Website Url is required'
-        //     valid = false
-        // }
-
-        if (!companyFormData.aboutUs.trim()) {
+        if (!companyFormData.aboutUs || !companyFormData.aboutUs.trim()) {
             newErrors.aboutUs = 'About us is required'
             valid = false
         }
 
-        if (!contactFormData.email.trim()) {
-            newErrors.email = 'Email is required'
-            valid = false
-        }
+        // if (!contactFormData.email || !contactFormData.email.trim()) {
+        //     newErrors.email = 'Email is required'
+        //     valid = false
+        // }
 
-        if (!contactFormData.phoneNo.trim()) {
+        if (!contactFormData.phoneNo || !contactFormData.phoneNo.trim()) {
             newErrors.phoneNo = 'Phone Number is required'
             valid = false
         }
 
-        if (!contactFormData.alternateNo.trim()) {
-            newErrors.alternateNo = 'Alternate Number is required'
-            valid = false
-        }
+        // if (!contactFormData.alternateNo || !contactFormData.alternateNo.trim()) {
+        //     newErrors.alternateNo = 'Alternate Number is required'
+        //     valid = false
+        // }
 
         setCompanyErrors(newErrors)
 
         return valid
     }
 
+
     const validateLocation = () => {
         const newErrors = getInitialErrors(initLocationFormData)
         let valid = true
 
-        if (!locationFormData.country.trim()) {
+        if (!locationFormData.country || !locationFormData.country.trim()) {
             newErrors.country = 'Country is required'
             valid = false
         }
 
-        if (!locationFormData.state.trim()) {
+        if (!locationFormData.state || !locationFormData.state.trim()) {
             newErrors.state = 'State is required'
             valid = false
         }
 
-        if (!locationFormData.city.trim()) {
+        if (!locationFormData.city || !locationFormData.city.trim()) {
             newErrors.city = 'City is required'
             valid = false
         }
 
-        if (!locationFormData.area.trim()) {
+        if (!locationFormData.area || !locationFormData.area.trim()) {
             newErrors.area = 'Area is required'
             valid = false
         }
 
-        if (!locationFormData.pincode.trim()) {
+        if (!locationFormData.pincode || !locationFormData.pincode.trim()) {
             newErrors.pincode = 'Pincode is required'
             valid = false
         }
 
-        if (!locationFormData.address.trim()) {
+        if (!locationFormData.address || !locationFormData.address.trim()) {
             newErrors.address = 'Address is required'
             valid = false
         }
@@ -549,7 +583,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         const newErrors = getInitialErrors(initialFormData)
         let valid = true
 
-        if (!urlFormData.url.trim()) {
+        if (!urlFormData.url || !urlFormData.url.trim()) {
             newErrors.url = 'URL is required'
             valid = false
         }
@@ -563,25 +597,10 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         const newErrors = {}
         let valid = true
 
-        if (!timingFormData.bankerName.trim()) {
+        if (!timingFormData.bankerName || !timingFormData.bankerName.trim()) {
             newErrors.bankerName = 'Banker Name is required'
             valid = false
         }
-
-        // if (timingFormData.displayHours) {
-        //     // Validate timings if displayHours is true
-        //     for (const day of weekDays) {
-        //         const dayTiming = timingFormData.timings[day]
-
-        //         if (!dayTiming.isClosed && !dayTiming.is24Hours) {
-        //             if (!dayTiming.open || !dayTiming.close) {
-        //                 newErrors.timings = 'Please set opening and closing times'
-        //                 valid = false
-        //                 break
-        //             }
-        //         }
-        //     }
-        // }
 
         if (timingFormData.payments.length === 0) {
             newErrors.payments = 'At least one payment method is required'
@@ -607,41 +626,25 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         return valid
     }
 
-    const validateImages = () => {
-        const { businessImages, logo, coverImage } = imageData
-        let valid = true
-        const errors = {}
-
-        if (!businessImages.length) {
-            errors.businessImages = 'At least one business image is required'
-            valid = false
-        }
-
-        if (!logo) {
-            errors.logo = 'Logo is required'
-            valid = false
-        }
-
-        if (!coverImage) {
-            errors.coverImage = 'Cover image is required'
-            valid = false
-        }
-
-        setImageErrors(errors)
-
-        return valid
-    }
+    const validateGallery = () => {
+        const errors = {};
+        if (!logoImage) errors.logoImage = 'Logo image is required';
+        if (!coverImage) errors.coverImage = 'Cover image is required';
+        if (businessImageList.length === 0) errors.businessImageList = 'At least one business image is required';
+        setGalleryErrors(errors);
+        return Object.keys(errors).length === 0;
+    };
 
     const validateGoogleMap = () => {
         const newErrors = getInitialErrors(initGoogleMapData)
         let valid = true
 
-        if (!googleMapData.latitude.trim()) {
+        if (!googleMapData.latitude || !googleMapData.latitude.trim()) {
             newErrors.latitude = 'latitude is required'
             valid = false
         }
 
-        if (!googleMapData.longitude.trim()) {
+        if (!googleMapData.longitude || !googleMapData.longitude.trim()) {
             newErrors.longitude = 'Longitude is required'
             valid = false
         }
@@ -651,43 +654,167 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         return valid
     }
 
-    const handleBusinessImagesChange = e => {
-        if (e.target.files) {
-            setImageData(prev => ({
-                ...prev,
-                businessImages: [...prev.businessImages, ...Array.from(e.target.files)]
-            }))
-        }
-    }
+    const [uploadingStatus, setUploadingStatus] = useState({
+        businessImages: false,
+        logo: false,
+        coverImage: false,
+    });
 
-    const handleLogoChange = e => {
-        if (e.target.files && e.target.files[0]) {
-            setImageData(prev => ({
-                ...prev,
-                logo: e.target.files[0]
-            }))
-        }
-    }
+    const [isImageUploading, setIsImageUploading] = React.useState(false);
 
-    const handleCoverImageChange = e => {
-        if (e.target.files && e.target.files[0]) {
-            setImageData(prev => ({
-                ...prev,
-                coverImage: e.target.files[0]
-            }))
+    const checkOverallUploadingStatus = (currentUploadingStatus) => {
+        return Object.values(currentUploadingStatus).some(status => status === true);
+    };
+
+    const handleBusinessImagesChange = async (e) => {
+        const files = Array.from(e.target.files || []);
+        const uploadedItems = []; // Renamed to store objects, not just URLs
+
+        setUploadingStatus(prev => {
+            const newState = { ...prev, businessImages: true };
+            setIsImageUploading(checkOverallUploadingStatus(newState));
+            return newState;
+        });
+        setImageErrors(prev => ({ ...prev, businessImages: '' }));
+
+        for (const file of files) {
+            const formData = new FormData();
+            formData.append('image', file);
+            try {
+                const res = await Image.uploadImage(formData);
+                if (res?.data?.url) {
+                    // Store the full object (or at least url and status)
+                    // Assuming your API returns something like { url: '...', public_id: '...' }
+                    uploadedItems.push({
+                        url: res.data.url,
+                        status: "UPLOADED", // Or "SUCCESS" or just omit if only URL is needed
+                        // Add other properties from res.data if desired, e.g., public_id
+                    });
+                } else {
+                    // Handle case where URL might be missing in successful response
+                    setImageErrors(prev => ({ ...prev, businessImages: 'Uploaded, but URL missing for one image.' }));
+                }
+            } catch (err) {
+                setImageErrors(prev => ({ ...prev, businessImages: 'Failed to upload one or more business images.' }));
+                console.error('Business image upload failed', err);
+            }
         }
-    }
+
+        setUploadingStatus(prev => {
+            const newState = { ...prev, businessImages: false };
+            setIsImageUploading(checkOverallUploadingStatus(newState));
+            return newState;
+        });
+
+        // IMPORTANT: Update setImageData with the objects containing URLs
+        // setImageData(prev => ({
+        //     ...prev,
+        //     businessImages: [...prev.businessImages, ...uploadedItems]
+        // }));
+    };
+
+    // const handleLogoChange = async (e) => {
+    //     const file = e.target.files?.[0];
+    //     if (!file) return;
+
+    //     setUploadingStatus(prev => {
+    //         const newState = { ...prev, logo: true };
+    //         setIsImageUploading(checkOverallUploadingStatus(newState));
+    //         return newState;
+    //     });
+    //     setImageErrors(prev => ({ ...prev, logo: '' }));
+
+    //     const formData = new FormData();
+    //     formData.append('image', file);
+
+    //     try {
+    //         const res = await Image.uploadImage(formData);
+    //         if (res?.data?.url) {
+    //             // Store the object with the URL and status
+    //             setImageData(prev => ({
+    //                 ...prev,
+    //                 logo: {
+    //                     url: res.data.url,
+    //                     status: "UPLOADED", // Or "SUCCESS"
+    //                     // Add other properties from res.data if desired
+    //                 }
+    //             }));
+    //         } else {
+    //             setImageErrors(prev => ({ ...prev, logo: 'Uploaded, but URL missing for logo.' }));
+    //         }
+    //     } catch (err) {
+    //         console.error('Logo upload failed', err);
+    //         setImageErrors(prev => ({ ...prev, logo: 'Failed to upload logo.' }));
+    //     } finally {
+    //         setUploadingStatus(prev => {
+    //             const newState = { ...prev, logo: false };
+    //             setIsImageUploading(checkOverallUploadingStatus(newState));
+    //             return newState;
+    //         });
+    //     }
+    // };
+
+    // const handleCoverImageChange = async (e) => {
+    //     const file = e.target.files?.[0];
+    //     if (!file) return;
+
+    //     setUploadingStatus(prev => {
+    //         const newState = { ...prev, coverImage: true };
+    //         setIsImageUploading(checkOverallUploadingStatus(newState));
+    //         return newState;
+    //     });
+    //     setImageErrors(prev => ({ ...prev, coverImage: '' }));
+
+    //     const formData = new FormData();
+    //     formData.append('image', file);
+
+    //     try {
+    //         const res = await Image.uploadImage(formData);
+    //         if (res?.data?.url) {
+    //             // Store the object with the URL and status
+    //             setImageData(prev => ({
+    //                 ...prev,
+    //                 coverImage: {
+    //                     url: res.data.url,
+    //                     status: "UPLOADED", // Or "SUCCESS"
+    //                     // Add other properties from res.data if desired
+    //                 }
+    //             }));
+    //         } else {
+    //             setImageErrors(prev => ({ ...prev, coverImage: 'Uploaded, but URL missing for cover image.' }));
+    //         }
+    //     } catch (err) {
+    //         console.error('Cover image upload failed', err);
+    //         setImageErrors(prev => ({ ...prev, coverImage: 'Failed to upload cover image.' }));
+    //     } finally {
+    //         setUploadingStatus(prev => {
+    //             const newState = { ...prev, coverImage: false };
+    //             setIsImageUploading(checkOverallUploadingStatus(newState));
+    //             return newState;
+    //         });
+    //     }
+    // };
+
+    // const removeBusinessImage = index => {
+    //     setImageData(prev => {
+    //         const updated = [...prev.businessImages]
+
+    //         updated.splice(index, 1)
+
+    //         return { ...prev, businessImages: updated }
+    //     })
+    // }
 
     const validatePassword = () => {
         const newErrors = { ...initPasswordData }
         let valid = true
 
-        if (!passwordData.currentPassword.trim()) {
+        if (!passwordData.currentPassword || !passwordData.currentPassword.trim()) {
             newErrors.currentPassword = 'Current password is required'
             valid = false
         }
 
-        if (!passwordData.newPassword.trim()) {
+        if (!passwordData.newPassword || !passwordData.newPassword.trim()) {
             newErrors.newPassword = 'New password is required'
             valid = false
         } else if (passwordData.newPassword.length < 8) {
@@ -711,37 +838,6 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         return valid
     }
 
-    const removeBusinessImage = index => {
-        setImageData(prev => {
-            const updated = [...prev.businessImages]
-
-            updated.splice(index, 1)
-
-            return { ...prev, businessImages: updated }
-        })
-    }
-
-    // const validateSocialLinks = () => {
-    //     let valid = true
-    //     const newErrors = []
-
-    //     socialLinksData.forEach((link, index) => {
-    //         newErrors[index] = { url: '' }
-
-    //         if (!link.url.trim()) {
-    //             newErrors[index].url = 'URL is required'
-    //             valid = false
-    //         } else if (!isValidUrl(link.url)) {
-    //             newErrors[index].url = 'Please enter a valid URL'
-    //             valid = false
-    //         }
-    //     })
-
-    //     setSocialLinksErrors(newErrors)
-
-    //     return valid
-    // }
-
     const isValidUrl = url => {
         try {
             new URL(url)
@@ -753,37 +849,26 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
     }
 
     // Add these handler functions
-    const handleSocialLinkChange = (index, field, value) => {
-        const updated = [...socialLinksData]
+    const handleSocialLinkChange = (platform, value) => {
+        setSocialLinksData(prev => ({
+            ...prev,
+            [platform]: value
+        }));
+    };
 
-        updated[index][field] = value
-        setSocialLinksData(updated)
 
-        // Clear error if it exists
-        // if (socialLinksErrors[index]?.[field]) {
-        //     const newErrors = [...socialLinksErrors]
+    const resetSocialLinks = () => {
+        setSocialLinksData(initSocialLinksData);
+    };
 
-        //     newErrors[index] = { ...newErrors[index], [field]: '' }
-        //     setSocialLinksErrors(newErrors)
-        // }
-    }
 
-    const addSocialLink = () => {
-        setSocialLinksData([...socialLinksData, { platform: 'email', url: '' }])
-    }
+    const removeSocialLink = (platform) => {
+        setSocialLinksData(prev => ({
+            ...prev,
+            [platform]: ''
+        }));
+    };
 
-    const removeSocialLink = index => {
-        const updated = [...socialLinksData]
-
-        updated.splice(index, 1)
-        setSocialLinksData(updated)
-
-        // Also update errors array
-        // const newErrors = [...socialLinksErrors]
-
-        // newErrors.splice(index, 1)
-        // setSocialLinksErrors(newErrors)
-    }
 
     const handleCompanyChange = field => e => {
         const value = e.target.value
@@ -828,24 +913,13 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         }
     }
 
-    const handleLocationChange = field => e => {
-        const value = e.target.value
-
-        setLocationFormData(prev => ({ ...prev, [field]: value }))
-
-        if (locationErrors[field]) {
-            setLocationErrors(prev => ({ ...prev, [field]: '' }))
-        }
-
-        // Fetch dependent data when a location field changes
-        if (field === 'country') {
-            getStates(value) // value should be country ID
-        } else if (field === 'state') {
-            getCities(value) // value should be state ID
-        } else if (field === 'city') {
-            getAreas(value) // value should be city ID
-        }
-    }
+    const handleLocationChange = (newData) => {
+        setLocationFormData(prevData => {
+            const newState = { ...prevData, ...newData };
+            console.log("DEBUG: Context - new locationFormData state:", newState); // Log inside the context
+            return newState;
+        });
+    };
 
     const handleTimingChange = (dayOrField, field, value) => {
         setTimingFormData(prev => {
@@ -874,15 +948,9 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         }
     }
 
-    const handleGoogleMapChange = field => e => {
-        const value = e.target.value
-
-        setGoogleMapData(prev => ({ ...prev, [field]: value }))
-
-        if (googleMapErrors[field]) {
-            setGoogleMapErrors(prev => ({ ...prev, [field]: '' }))
-        }
-    }
+    const handleGoogleMapChange = (newData) => {
+        setGoogleMapData(prevData => ({ ...prevData, ...newData }));
+    };
 
     const handlePasswordChange = field => e => {
         const value = e.target.value
@@ -980,13 +1048,21 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         keywordsErrors,
         validateKeywords,
 
-        imageData,
-        imageErrors,
-        handleBusinessImagesChange,
-        handleLogoChange,
-        handleCoverImageChange,
-        removeBusinessImage,
-        validateImages,
+        logoImage,
+        setLogoImage,
+        coverImage,
+        setCoverImage,
+        businessImageList,
+        setBusinessImageList,
+        galleryErrors,
+        setGalleryErrors,
+        validateGallery,
+        removedBusinessImageIds,
+        setRemovedBusinessImageIds,
+
+        getBusinessImageUrls,
+        getLogoImageUrl,
+        getCoverImageUrl,
 
         handleGoogleMapChange,
         googleMapData,
@@ -996,7 +1072,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         socialLinksData,
         // socialLinksErrors,
         handleSocialLinkChange,
-        addSocialLink,
+        // addSocialLink,
         removeSocialLink,
         // validateSocialLinks,
 

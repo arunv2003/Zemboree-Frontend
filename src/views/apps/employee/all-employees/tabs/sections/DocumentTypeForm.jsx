@@ -42,6 +42,8 @@ import { Box, Grid } from '@mui/material'
 import { useEmployeeFormContext } from '@/contexts/EmployeeFormContext'
 import { is } from 'valibot'
 import ImageService from '@/services/imageService'
+import { styled } from '@mui/material'
+import CloudUploadIcon from '@mui/icons-material/CloudUpload'
 
 // Vars
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -75,6 +77,7 @@ const DocumentTypeForm = ({ nextHandle, handleCancel }) => {
   const [documentTypeList, setDocumentTypeList] = useState([])
   const [globalFilter, setGlobalFilter] = useState('')
   const [editIndex, setEditIndex] = useState(null)
+
 
   const columns = useMemo(
     () => [
@@ -118,8 +121,6 @@ const DocumentTypeForm = ({ nextHandle, handleCancel }) => {
                   documentType: data.documentType,
                   fileURL: data.fileURL
                 })
-                console.log(row);
-
                 setEditIndex(row.index)
               }}
               className="text-blue-500 tabler-edit text-xl cursor-pointer"
@@ -187,7 +188,7 @@ const DocumentTypeForm = ({ nextHandle, handleCancel }) => {
       } else {
         addDocument()
       }
-      fileInputRef.current.value = ''; // Clear the file input value
+
     }
   }
 
@@ -197,9 +198,9 @@ const DocumentTypeForm = ({ nextHandle, handleCancel }) => {
       documentType: '',
       fileURL: ''
     })
-    if (fileInputRef.current) {
-      fileInputRef.current.value = ''; // Clear the file input value
-    }
+    // if (fileInputRef.current) {
+    //   fileInputRef.current.value = ''; // Clear the file input value
+    // }
   }
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -210,12 +211,12 @@ const DocumentTypeForm = ({ nextHandle, handleCancel }) => {
     }
     e.preventDefault()
     setTabManagement(prev => ({
-            ...prev,
-            General: {
-                ...prev.General,
-                bank: true,
-            }
-        }))
+      ...prev,
+      General: {
+        ...prev.General,
+        bank: true,
+      }
+    }))
     nextHandle()
   }
 
@@ -236,6 +237,19 @@ const DocumentTypeForm = ({ nextHandle, handleCancel }) => {
       setImageUploadLoading(false)
     }
   }
+  const VisuallyHiddenInput = styled('input')({
+    clip: 'rect(0 0 0 0)',
+    clipPath: 'inset(50%)',
+    height: 1,
+    overflow: 'hidden',
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    whiteSpace: 'nowrap',
+    width: 1,
+  });
+
+
 
   return (
     <Grid container spacing={4} component="form" onSubmit={handleSubmit} noValidate>
@@ -268,7 +282,7 @@ const DocumentTypeForm = ({ nextHandle, handleCancel }) => {
                 }
               }}
             >
-              <MenuItem value="">Select Document Type</MenuItem>
+              {/* <MenuItem value="">Select Document Type</MenuItem> */}
               {documentTypeList.map(item => (
                 <MenuItem key={item._id} value={item._id}>
                   {item.name}
@@ -276,17 +290,43 @@ const DocumentTypeForm = ({ nextHandle, handleCancel }) => {
               ))}
             </CustomTextField>
 
-            <CustomTextField
-              fullWidth
-              label="File URL"
-              type="file"
-              required
-              inputRef={fileInputRef}
-              // value={documentFormData.fileURL}
-              onChange={e => handleImageUpload(e)}
-              error={!!documentErrors.fileURL}
-              helperText={documentErrors.fileURL}
-            />
+            {!documentFormData.fileURL && <Button
+              component="label"
+              role={undefined}
+              variant="contained"
+              tabIndex={-1}
+              startIcon={<CloudUploadIcon />}
+              className='mb-2'
+            >
+              Upload Document
+              <VisuallyHiddenInput
+                type="file"
+                required
+                inputRef={fileInputRef}
+                accept="image/*,application/pdf"
+                onChange={e => handleImageUpload(e)}
+              />
+            </Button>}
+            {documentFormData.fileURL && (
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outlined"
+                  color="primary"
+                  onClick={() => window.open(documentFormData.fileURL, '_blank')}
+                >
+                  Preview Uploaded File
+                </Button>
+                <Button
+                  variant="outlined"
+                  color="secondary"
+                  onClick={() => handleDocumentChange('fileURL', '')}
+                >
+                  Remove
+                </Button>
+              </div>
+            )}
+
+            {documentErrors.fileURL && <p className="text-red-500 text-sm mt-1">{documentErrors.fileURL}</p>}
 
             <div className="flex gap-2">
               <Button
@@ -294,7 +334,7 @@ const DocumentTypeForm = ({ nextHandle, handleCancel }) => {
                 onClick={handleAddOrUpdate}
                 disabled={imageUploadLoading}
               >
-                {editIndex !== null ? 'Update' : 'Add'}
+                {editIndex !== null ? 'Update Document' : 'Add Document'}
               </Button>
               {editIndex !== null && (
                 <Button variant="outlined" color="secondary" onClick={handleCancelEdit}>

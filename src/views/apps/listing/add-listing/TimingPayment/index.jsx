@@ -76,7 +76,7 @@ const TimingPayment = ({ nextHandle }) => {
       <CardContent>
         <Grid container spacing={6}>
           {/* Display hours */}
-          <Grid size={{ xs: 12 }}>
+          {/* <Grid size={{ xs: 12 }}>
             <FormControl component="fieldset">
               <FormLabel component="legend">Display Business Hours</FormLabel>
               <RadioGroup
@@ -88,7 +88,7 @@ const TimingPayment = ({ nextHandle }) => {
                 <FormControlLabel value="nodisplay" control={<Radio />} label="Do not display hours" />
               </RadioGroup>
             </FormControl>
-          </Grid>
+          </Grid> */}
           {/* Business Hours Section - Only shown if displayHours is true */}
 
           <Grid size={{ xs: 12 }}>
@@ -96,7 +96,7 @@ const TimingPayment = ({ nextHandle }) => {
               <Typography variant='h6' gutterBottom>
                 Business Hours
               </Typography>
-              {timingFormData.displayHours &&
+              {
                 weekDays.map(day => {
                   const dayData = timingFormData.timings?.[day] || {};
                   const isDisabled = dayData.is24Hours || dayData.isClosed;

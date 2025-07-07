@@ -234,7 +234,7 @@ const ListingApprovalTable = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col items-start'>
-              <Typography variant='body2'>{row.original.locationInfo?.city?.name || "N/A"}</Typography>
+              <Typography variant='body2'>{row.original.locationInfo?.city || "N/A"}</Typography>
             </div>
           </div>
         )

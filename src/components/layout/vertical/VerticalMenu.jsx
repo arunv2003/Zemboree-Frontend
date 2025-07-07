@@ -22,6 +22,8 @@ import StyledVerticalNavExpandIcon from '@menu/styles/vertical/StyledVerticalNav
 import menuItemStyles from '@core/styles/vertical/menuItemStyles'
 import menuSectionStyles from '@core/styles/vertical/menuSectionStyles'
 import { useAuth } from '@/contexts/AuthContext'
+import EventIcon from '@mui/icons-material/Event';
+import { BarChart2, BookOpenCheck, BrainCircuit, CalendarDays, CheckCircle, FileCheck, FileQuestion, ListTree, Puzzle, Trophy } from 'lucide-react'
 
 
 const RenderExpandIcon = ({ open, transitionDuration }) => (
@@ -71,8 +73,20 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         </MenuItem>
         {/*  End Dashboard side bar */}
 
-        {/* Start Listing Sidebar */}
+        {/* Start User side bar */}
+        {(hasPermission("user_create_user:add") || hasPermission("user_all_users:view") || hasPermission("user_user_master:view")) && <SubMenu label={'User'} icon={<i className='tabler-users' />}>
+          {hasPermission("user_create_user:add") && <MenuItem href={`/${locale}/apps/coustomers/createUser`}>{'Create User'}</MenuItem>}
+          {hasPermission("user_all_users:view") && <MenuItem href={`/${locale}/apps/coustomers/alluser`}>{'All User'}</MenuItem>}
+          {hasPermission("user_user_master:view") && <SubMenu label={'Masters'}>
+            <MenuItem href={`/${locale}/apps/coustomers/Master/userInterests`}>{'Interest'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/coustomers/Master/userGender`}>{'Gender'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/coustomers/Master/occupation`}>{'Occupation'}</MenuItem>
+            <MenuItem href={`/${locale}/apps/coustomers/Master/marritalStatus`}>{'Marrital Status'}</MenuItem>
+          </SubMenu>}
+        </SubMenu>}
+        {/* End User side bar */}
 
+        {/* Start Listing Sidebar */}
         {(hasPermission("listing_all_listing:view") || hasPermission("listing_update_listing:view") || hasPermission("listing_all_listing:add") || hasPermission("listing_listing_approval:view") || hasPermission("listing_master:view")) &&
           <SubMenu label='Listing' icon={<i className='tabler-shopping-cart' />}>
             {hasPermission("listing_all_listing:view") && <MenuItem href={`/${locale}/apps/listing/all-listing`}>All Listing</MenuItem>}
@@ -122,122 +136,43 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         }
         {/* End Manage Approval Sidebar */}
 
-        {/* START BUSINESS ENQUIRY SIDEBAR */}
-        {(hasPermission("enquiry_all_enquiry:view") || hasPermission("enquiry_enq_distribution:view") || hasPermission("enquiry_conf_distribution:view")) &&
-          <SubMenu label={'Business Enquiry'} icon={<i className='tabler-businessplan' />}>
-            {(hasPermission("enquiry_all_enquiry:view")) && <MenuItem href={`/${locale}/apps/enquiry`}>All Enquiries</MenuItem>}
-            {(hasPermission("enquiry_enq_distribution:view")) && <MenuItem href={`#`}>Enquiry Distribution</MenuItem>}
-            {(hasPermission("enquiry_conf_distribution:view")) && <MenuItem href={`#`}>Distribution Config</MenuItem>}
-          </SubMenu >
-        }
-        {/* END BUSINESS ENQUIRY SIDEBAR */}
 
-        {/* Start Blog Page */}
-        {(hasPermission("blog_master:view") || hasPermission("blog_all_blogs:view") || hasPermission("blog_approve:view")) && <SubMenu label='Blog' icon={<i className='tabler-notes' />}>
-          {hasPermission("blog_master:view") && <SubMenu label='Master'>
-            <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/category`}>
-              {'Category'}
-            </MenuItem>
-            <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/masters`}>
-              {'Tag'}
-            </MenuItem>
-          </SubMenu>}
-          {hasPermission("blog_all_blogs:view") && <MenuItem href={`/${locale}/apps/blogs/blog-list`}>
-            {'Blog List'}
-          </MenuItem>}
-          {hasPermission("blog_approve:view") && <MenuItem href={`/${locale}/apps/blogs/approve-blogs`}>{"Blog Approval "}</MenuItem>}
-
-        </SubMenu>}
-        {/* End Blog Page */}
-
-        {/* Custmore Care Tickets Start Here */}
-
-        {(hasPermission("support_system_master:view") || hasPermission("support_system_all_tickets:view")) && <SubMenu label="Customer Care" icon={<i className='tabler-headset' />} >
-
-          {hasPermission("support_system_master:view") &&
-            <SubMenu label='Master'>
-              <MenuItem href={`/${locale}/apps/custmore-tickets/predifiend-reply`}>
-                {'Predefined Reply'}
-              </MenuItem>
+        {/* Start Happening Sidebar */}
+        {(
+          hasPermission("happening_post:view") ||
+          hasPermission("happening_story:view") ||
+          hasPermission("happening_polls:view") ||
+          hasPermission("happening_manage:view") ||
+          hasPermission("happening_post_approve:view") ||
+          hasPermission("happening_story_approve:view") ||
+          hasPermission("happening_polls_approve:view") ||
+          hasPermission("happening_post_report:view") ||
+          hasPermission("happening_comment_report:view") ||
+          hasPermission("happening_polls_report:view")
+        ) && <SubMenu label={'Happening'} icon={<i className='tabler-social' />}>
+            {/* <MenuItem icon={<i className='tabler-home' />}>
+            Dashboard
+          </MenuItem> */}
+            {(hasPermission("happening_post:view") || hasPermission("happening_story:view") || hasPermission("happening_polls:view") || hasPermission("happening_manage:view")) && <SubMenu label={'Posts'}>
+              {hasPermission("happening_post:view") && <MenuItem href={`/${locale}/apps/posts/post-data`}>Post</MenuItem>}
+              {hasPermission("happening_story:view") && <MenuItem href={`/${locale}/apps/posts/post-story`}>Story</MenuItem>}
+              {hasPermission("happening_polls:view") && <MenuItem href={`/${locale}/apps/posts/polls-data`}>Polls</MenuItem>}
+              {hasPermission("happening_manage:view") && <MenuItem href={`/${locale}/apps/posts/reaction`}>Manage Reactions</MenuItem>}
             </SubMenu>}
-          {hasPermission("support_system_all_tickets:view") && <MenuItem href={`/${locale}/apps/custmore-tickets/tickets-card`}>
-            {"All Ticket"}
-          </MenuItem>}
 
-        </SubMenu>}
-        {/* Custmore Care Tickets End Here */}
+            {(hasPermission("happening_post_approve:view") || hasPermission("happening_story_approve:view") || hasPermission("happening_polls_approve:view")) && <SubMenu label={'Approval'} >
+              {hasPermission("happening_post_approve:view") && <MenuItem href={`/${locale}/apps/posts/approvel/postapprovel`}>Post Approval</MenuItem>}
+              {hasPermission("happening_story_approve:view") && <MenuItem href={`/${locale}/apps/posts/approvel/storyapprovel`}>Story Approval</MenuItem>}
+              {hasPermission("happening_polls_approve:view") && <MenuItem href={`/${locale}/apps/posts/approvel/pollsapprovel`}>Polls Approval</MenuItem>}
+            </SubMenu>}
 
-        {/* Utsav package start */}
-        <SubMenu label='Utsav Package' icon={<i className='tabler-package' />}>
-          <SubMenu label='Master'>
-            <MenuItem href={`/${locale}/apps/utsav-package/voucher-list`}>Voucher Type List</MenuItem>
-          </SubMenu>
-
-          <MenuItem href={`/${locale}/apps/utsav-package/utsav-packages`}>Utsav Package List</MenuItem>
-         
-
-          <MenuItem href={`/${locale}/apps/utsav-package/discount-code `}>Discount List</MenuItem>
-    
-          <MenuItem href={`/${locale}/apps/utsav-package/all-order`}>All Orders</MenuItem>
-          <MenuItem href={`/${locale}/apps/utsav-package/members-list`}>Members List</MenuItem>
-          
-
-        </SubMenu>
-        {/* Utsav package end */}
-
-        {/* bug menu start */}
-        {(hasPermission("bug_all_bugs:view") || hasPermission("bug_category:view")) && <SubMenu label={'Bug'} icon={<i className='tabler-bug' />}>
-          {hasPermission("bug_all_bugs:view") && <MenuItem href={`/${locale}/apps/bug/list`}>Bug List</MenuItem>}
-          {hasPermission("bug_category:view") && <MenuItem href={`/${locale}/apps/bug/category`}>Bug Category</MenuItem>}
-        </SubMenu>}
-        {/* bug menu end */}
-        {/* follow up start */}
-        <SubMenu label={'Follow Up'} icon={<i className='tabler-user-check' />}>
-          <MenuItem href={`/${locale}/apps/followup/master`}>Master</MenuItem>
-          <MenuItem href={`/${locale}/apps/followup/all-meetings`}>All Meeting</MenuItem>
-          <MenuItem href={`/${locale}/apps/followup/all-calls`}>All Calls</MenuItem>
-          <MenuItem href={`/${locale}/apps/followup/scheduled-meetings`}>Scheduled Meeting</MenuItem>
-          <MenuItem href={`/${locale}/apps/followup/scheduled-calls`}>Scheduled Calls</MenuItem>
-          <MenuItem href={`/${locale}/apps/followup/meeting-report`}>Meeting Report</MenuItem>
-          <MenuItem href={`/${locale}/apps/followup/call-report`}>Call Report</MenuItem>
-        </SubMenu >
-        {/* follow up end */}
-
-        {/* employee start */}
-        {(hasPermission("employees_master:view") || hasPermission('employees_all_employees:view')) && <SubMenu label={'Employee'} icon={<i className='tabler-user-check' />}>
-          {hasPermission("employees_master:view") && <MenuItem href={`/${locale}/apps/employee/master`}>Master</MenuItem>}
-          {hasPermission('employees_all_employees:view') && <MenuItem href={`/${locale}/apps/employee/all-employees`}>All Employees</MenuItem>}
-        </SubMenu>}
-        {/* employee end */}
-        {hasPermission("todos_all_todo:view") && <MenuItem
-          href={`/${locale}/apps/todo`}
-          icon={<i className='tabler-checklist' />}
-          exactMatch={false}
-          activeUrl='/apps/todo'
-        >
-          {'Todo'}
-        </MenuItem>}
-        {hasPermission('role:view') && <MenuItem
-          href={`/${locale}/apps/role`}
-          icon={<i className='tabler-checklist' />}
-          exactMatch={false}
-          activeUrl='/apps/role'
-        >
-          {'Role and Permission'}
-        </MenuItem>}
-
-
-        {(hasPermission("user_create_user:add") || hasPermission("user_all_users:view") || hasPermission("user_user_master:view")) && <SubMenu label={'User'} icon={<i className='tabler-users' />}>
-          {hasPermission("user_create_user:add") && <MenuItem href={`/${locale}/apps/coustomers/createUser`}>{'Create User'}</MenuItem>}
-          {hasPermission("user_all_users:view") && <MenuItem href={`/${locale}/apps/coustomers/alluser`}>{'All User'}</MenuItem>}
-          {hasPermission("user_user_master:view") && <SubMenu label={'Masters'}>
-            <MenuItem href={`/${locale}/apps/coustomers/Master/userInterests`}>{'Interest'}</MenuItem>
-            <MenuItem href={`/${locale}/apps/coustomers/Master/userGender`}>{'Gender'}</MenuItem>
-            <MenuItem href={`/${locale}/apps/coustomers/Master/occupation`}>{'Occupation'}</MenuItem>
-            <MenuItem href={`/${locale}/apps/coustomers/Master/marritalStatus`}>{'Marrital Status'}</MenuItem>
+            {(hasPermission("happening_post_report:view") || hasPermission("happening_comment_report:view") || hasPermission("happening_polls_report:view")) && <SubMenu label={'Report'} >
+              {hasPermission("happening_post_report:view") && <MenuItem href={`/${locale}/apps/posts/reports/report-data`}>Reported Post</MenuItem>}
+              {hasPermission("happening_comment_report:view") && <MenuItem href={`/${locale}/apps/posts/reports/report-comment`}>Reported Comment</MenuItem>}
+              {hasPermission("happening_polls_report:view") && <MenuItem href={`/${locale}/apps/posts/reports/report-polls`}>Reported Polls</MenuItem>}
+            </SubMenu>}
           </SubMenu>}
-        </SubMenu>}
-
+        {/* End Happening Sidebar */}
 
         {/* start spiritual menu */}
         {(hasPermission("spiritual_hinduism_manage_temple:view") || hasPermission("spiritual_hinduism_manage_content:view") || hasPermission("spiritual_hinduism_festival:view") || hasPermission("spiritual_hinduism_live_darshan:view") || hasPermission("spiritual_hinduism_setting:view") || hasPermission("spiritual_islam_prayer_times:view") || hasPermission("spiritual_islam_reciter_list:view") || hasPermission("spiritual_islam_quran_chapters:view") || hasPermission("spiritual_islam_dua:view") || hasPermission("spiritual_islam_dua_category:view") || hasPermission("spiritual_islam_dikhras:view") || hasPermission("spiritual_islam_allah_name:view") || hasPermission("spiritual_islam_setting:view") || hasPermission("spiritual_islam_mosque:view") || hasPermission("spiritual_sikh_manage_gurudwara:view") || hasPermission("spiritual_buddha_manage_temple:view") || hasPermission("spiritual_buddha_manage_content:view") || hasPermission("spiritual_buddha_festival:view") || hasPermission("spiritual_buddha_live_darshan:view") || hasPermission("spiritual_buddha_setting:view") || hasPermission("spiritual_jain_manage_temple:view") || hasPermission("spiritual_jain_manage_content:view") || hasPermission("spiritual_jain_festival:view") || hasPermission("spiritual_jain_live_darshan:view") || hasPermission("spiritual_jain_setting:view") || hasPermission("spiritual_christ_manage_church:view") || hasPermission("spiritual_christ_manage_content:view") || hasPermission("spiritual_christ_festival:view") || hasPermission("spiritual_christ_live_darshan:view") || hasPermission("spiritual_christ_setting:view")) && <SubMenu label={'Spiritual'} icon={<i className='tabler-users' />}>
@@ -292,39 +227,46 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         </SubMenu>}
         {/* end spritual menu */}
 
-        {/* keyword Route */}
+        {/* Start manage Events Side bar*/}
+        {(hasPermission("event_masters:view") || hasPermission("event_dashboard:view") || hasPermission("event_event_booking:view") || hasPermission("event_manageEvents:view")) && <SubMenu label='Event' icon={<EventIcon size={20} />}>
+          {/* {hasPermission("event_dashboard:view") && <MenuItem href={`/${locale}/apps/event/dashboard`}>Dashboard</MenuItem>} */}
 
-        {(hasPermission("keywords_manage:view") || hasPermission("keywords_import:view") || hasPermission("keywords_report:view")) && <SubMenu label={'Keywords'} icon={<i className='tabler-tags' />}>
-          {hasPermission("keywords_manage:view") && <MenuItem href={`/${locale}/apps/keywords/manage-keyword`}>{'Manage Keyword'}</MenuItem>}
-          {hasPermission("keywords_import:view") && <MenuItem href={`/${locale}/apps/keywords/import-keyword`}>{'Import Keyword'}</MenuItem>}
-          {hasPermission("keywords_report:view") && <MenuItem href={`/${locale}/apps/keywords/keyword-report`}>{'Report'}</MenuItem>}
-          <Menu href={`/${locale}/apps/keywords/import-singleKeyword`}></Menu>
+          {hasPermission('event_masters:view') && (
+            <SubMenu label='Masters' icon={<ListTree size={20} />}>
+              {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/category`}>Categories</MenuItem>}
+              {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/artist`}>Artist</MenuItem>}
+              {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/language`}>Language</MenuItem>}
+              {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/coupon`}>Coupon</MenuItem>}
+            </SubMenu>
+          )}
+
+          {hasPermission('event_manageEvents:view') && (
+            <SubMenu label='Manage Event' icon={<CalendarDays size={20} />}>
+              {hasPermission("event_manageEvents:add") && <MenuItem href={`/${locale}/apps/event/manageEvents/add`}>Add Event</MenuItem>}
+              {hasPermission("event_manageEvents:view") && <MenuItem href={`/${locale}/apps/event/manageEvents`}>Manage Events</MenuItem>}
+              {hasPermission("event_manageEvents:view") && <MenuItem href={`/${locale}/apps/event/commission`}>Commission</MenuItem>}
+            </SubMenu>
+
+          )}
+
+          {hasPermission("event_withdraw_requests:view") && <MenuItem href={`/${locale}/apps/event/withdraw_requests`}>Withdraw Requests</MenuItem>}
+          {hasPermission('event_event_approval:view') && (
+
+            <SubMenu label='Event Approval' icon={<FileCheck size={20} />}>
+              {hasPermission("event_event_approval:view") && <MenuItem href={`/${locale}/apps/event/approval`}>Approval</MenuItem>}
+            </SubMenu>
+          )}
+
+          {hasPermission("event_event_report:view") && <MenuItem href={`/${locale}/apps/event/eventReport`}>Console Event Report</MenuItem>}
         </SubMenu>}
+        {/* End manage Events Side bar*/}
 
-
-        {/* announcement */}
-
-        {hasPermission("announce:view") &&
-          <MenuItem
-            href={`/${locale}/apps/announce`}
-            icon={<TbSpeakerphone size={20} />}
-          >
-            Announcement
-          </MenuItem>
-        }
-
-
-
-        {/* utsav */}
-
-
+        {/* Start Utsav  sidebar here */}
         {(hasPermission("utsav_master:view") || hasPermission("utsav_manage_utsav:view") || hasPermission("utsav_vendor_wise_utsav:view") || hasPermission("utsav_approval:view") || hasPermission("utsav_banner:view") || hasPermission("utsav_promotional_banner:view")) && (
           <SubMenu label='Utsav' icon={<TbTicket size={20} />}>
             {hasPermission("utsav_master:view") && <MenuItem href={`/${locale}/apps/utsav/master`}>Master</MenuItem>}
             {hasPermission("utsav_manage_utsav:view") && <MenuItem href={`/${locale}/apps/utsav/managecoupon`}>Manage Utsav</MenuItem>}
             {hasPermission("utsav_vendor_wise_utsav:view") && <MenuItem href={`/${locale}/apps/utsav/vendorwisecoupon`}>Vendor Wise Utsav</MenuItem>}
-
-
             {hasPermission("utsav_approval:view") && <MenuItem href={`/${locale}/apps/utsav/approval`}>Approval</MenuItem>}
 
             {/* promotional banner */}
@@ -333,76 +275,52 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {hasPermission("utsav_promotional_banner:view") &&
                 <MenuItem href={`/${locale}/apps/utsav/banner/promotional`}>Promotional Banner</MenuItem>
               }
-
-
             </SubMenu>}
           </SubMenu>
-        )
-        }
+        )}
+        {/* End Utsav sidebar here */}
 
-
-        {/* Newsletter Subscription */}
-
-        {hasPermission("newsletter:view") && <MenuItem
-          href={`/${locale}/apps/news`}
-          icon={<TbMail size={20} />}
-        >
-          Newsletter
-        </MenuItem>
-        }
-
-
-
-        {/* Quiz */}
-
-
-        {(hasPermission("quiz_zone:view") || hasPermission("quiz_dailyquiz:view") || hasPermission("quiz_contest:view") || hasPermission("quiz_funAndLearn:view") || hasPermission("quiz_guesstheword:view") || hasPermission("quiz_trueAndFalse:view") || hasPermission("quiz_leaderboard:view") || hasPermission("quiz_coin_plan:view") || hasPermission("quiz_notification:view") || hasPermission("quiz_user_details:view") || hasPermission("quiz_in_app_purchase:view") || hasPermission("quiz_activity_tracker:view")) && <SubMenu label='Quiz' icon={<TbTicket size={20} />}>
+        {/* Start Quiz Sidebar Here */}
+        {(hasPermission("quiz_quiz_zone:view") || hasPermission("quiz_dailyquiz:view") || hasPermission("quiz_contest:view") || hasPermission("quiz_funAndLearn:view") || hasPermission("quiz_guesstheword:view") || hasPermission("quiz_trueAndFalse:view") || hasPermission("quiz_leaderboard:view") || hasPermission("quiz_coin_plan:view") || hasPermission("quiz_notification:view") || hasPermission("quiz_user_details:view") || hasPermission("quiz_in_app_purchase:view") || hasPermission("quiz_activity_tracker:view")) && <SubMenu label='Quiz' icon={<FileQuestion size={20} />}>
           {hasPermission("quiz_quiz_type:view") && <MenuItem href={`/${locale}/apps/quiz/quiztype`}>Quiz Type</MenuItem>}
-          <SubMenu label='Quiz Zone' icon={<TbTicket size={20} />}        >
-            {hasPermission("quiz_zone:view") && <MenuItem href={`/${locale}/apps/quiz/quizzone`}>Category</MenuItem>}
-            {hasPermission("quiz_zone:view") && <MenuItem href={`/${locale}/apps/quiz/quizzone/subCategory`}>Sub Category</MenuItem>}
-            {hasPermission("quiz_zone:view") && <MenuItem href={`/${locale}/apps/quiz/quizzone/managelevel`}>Manage Level</MenuItem>}
-
-            {hasPermission("quiz_zone:view") &&
+          <SubMenu label='Quiz Zone' icon={<BookOpenCheck size={20} />}        >
+            {hasPermission("quiz_quiz_zone:view") && <MenuItem href={`/${locale}/apps/quiz/quizzone`}>Category</MenuItem>}
+            {hasPermission("quiz_quiz_zone:view") && <MenuItem href={`/${locale}/apps/quiz/quizzone/subCategory`}>Sub Category</MenuItem>}
+            {hasPermission("quiz_quiz_zone:view") && <MenuItem href={`/${locale}/apps/quiz/quizzone/managelevel`}>Manage Level</MenuItem>}
+            {hasPermission("quiz_quiz_zone:view") &&
               <MenuItem href={`/${locale}/apps/quiz/quizzone/question/report`}>Question Report</MenuItem>
             }
-
-
-
           </SubMenu>
           {hasPermission("quiz_dailyquiz:view") &&
             <MenuItem href={`/${locale}/apps/quiz/dailyquiz`}>Daily Quiz</MenuItem>
           }
 
-          {hasPermission("quiz_contest:view") && <SubMenu label='Contest' icon={<TbTicket size={20} />}        >
+          {hasPermission("quiz_contest:view") && <SubMenu label='Contest' icon={<Trophy size={20} />}        >
             {hasPermission("quiz_contest:view") && <MenuItem href={`/${locale}/apps/quiz/contest`}>Manage Contest</MenuItem>}
-
           </SubMenu>}
 
-
-
-          {hasPermission("quiz_funAndLearn:view") && <SubMenu label='Fun And Learn' icon={<TbTicket size={20} />}        >
+          {hasPermission("quiz_funAndLearn:view") && <SubMenu label='Fun And Learn' icon={<BrainCircuit size={20} />}        >
             {hasPermission("quiz_funAndLearn:view") && <MenuItem href={`/${locale}/apps/quiz/funAndLearn`}>Category</MenuItem>}
             {hasPermission("quiz_funAndLearn:view") && <MenuItem href={`/${locale}/apps/quiz/funAndLearn/SubCategory`}>Sub Category</MenuItem>}
             {hasPermission("quiz_funAndLearn:view") && <MenuItem href={`/${locale}/apps/quiz/funAndLearn/managelevel`}>Manage Level</MenuItem>}
 
           </SubMenu>}
 
-          {hasPermission("quiz_guesstheword:view") && <SubMenu label='Guess The Word' icon={<TbTicket size={20} />}        >
+          {hasPermission("quiz_guesstheword:view") && <SubMenu label='Guess The Word' icon={<Puzzle size={20} />}        >
             {hasPermission("quiz_guesstheword:view") && <MenuItem href={`/${locale}/apps/quiz/guesetheword`}>Category</MenuItem>}
             {hasPermission("quiz_guesstheword:view") && <MenuItem href={`/${locale}/apps/quiz/guesetheword/subCategory`}>Sub Category</MenuItem>}
             {hasPermission("quiz_guesstheword:view") && <MenuItem href={`/${locale}/apps/quiz/guesetheword/managelevel`}>Manage Level</MenuItem>}
 
           </SubMenu>}
 
-          {hasPermission("quiz_trueAndFalse:view") && <SubMenu label='True And False' icon={<TbTicket size={20} />}        >
+          {hasPermission("quiz_trueAndFalse:view") && <SubMenu label='True And False' icon={<CheckCircle size={20} />}        >
             {hasPermission("quiz_trueAndFalse:view") && <MenuItem href={`/${locale}/apps/quiz/trueAndFalse`}>Category</MenuItem>}
             {hasPermission("quiz_trueAndFalse:view") && <MenuItem href={`/${locale}/apps/quiz/trueAndFalse/subCategory`}>Sub Category</MenuItem>}
             {hasPermission("quiz_trueAndFalse:view") && <MenuItem href={`/${locale}/apps/quiz/trueAndFalse/managelevel`}>Manage Level</MenuItem>}
           </SubMenu>}
 
 
-          {hasPermission("quiz_leaderboard:view") && <SubMenu label='Leaderboard' icon={<TbTicket size={20} />}        >
+          {hasPermission("quiz_leaderboard:view") && <SubMenu label='Leaderboard' icon={<BarChart2 size={20} />}        >
             {hasPermission("quiz_leaderboard:view") && <MenuItem href={`/${locale}/apps/quiz/leaderboard`}>Leaderboard All</MenuItem>}
             {hasPermission("quiz_leaderboard:view") && <MenuItem href={`/${locale}/apps/quiz/leaderboard/daily`}>Leaderboard Daily</MenuItem>}
             {hasPermission("quiz_leaderboard:view") && <MenuItem href={`/${locale}/apps/quiz/leaderboard/monthly`}>Leaderboard Monthly</MenuItem>}
@@ -414,49 +332,180 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           {hasPermission("quiz_user_details:view") && <MenuItem href={`/${locale}/apps/quiz/userdetails`}>User Details</MenuItem>}
           {hasPermission("quiz_in_app_purchase:view") && <MenuItem href={`/${locale}/apps/quiz/inappurchase`}>Coin Order</MenuItem>}
           {hasPermission("quiz_activity_tracker:view") && <MenuItem href={`/${locale}/apps/quiz/activitytracker`}>Activity Tracker</MenuItem>}
-
-
-
-
         </SubMenu>}
+        {/* End Quiz Sidebar Here */}
 
-        {/* event */}
-        {(hasPermission("event_masters:view") || hasPermission("event_dashboard:view") || hasPermission("event_event_booking:view") || hasPermission("event_manageEvents:view")) && <SubMenu label='Event' icon={<TbTicket size={20} />}>
-          {/* {hasPermission("event_dashboard:view") && <MenuItem href={`/${locale}/apps/event/dashboard`}>Dashboard</MenuItem>} */}
-
-
-          <SubMenu label='Masters' icon={<TbTicket size={20} />}>
-            {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/category`}>Categories</MenuItem>}
-            {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/artist`}>Artist</MenuItem>}
-            {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/language`}>Language</MenuItem>}
-            {hasPermission("event_masters:view") && <MenuItem href={`/${locale}/apps/event/masters/coupon`}>Coupon</MenuItem>}
-
+        {/* Utsav package start */}
+        <SubMenu label='Utsav Package' icon={<i className='tabler-package' />}>
+          <SubMenu label='Master'>
+            <MenuItem href={`/${locale}/apps/utsav-package/voucher-list`}>Voucher Type List</MenuItem>
           </SubMenu>
+          <MenuItem href={`/${locale}/apps/utsav-package/utsav-packages`}>Utsav Package List</MenuItem>
+          <MenuItem href={`/${locale}/apps/utsav-package/discount-code `}>Discount List</MenuItem>
+          <MenuItem href={`/${locale}/apps/utsav-package/all-order`}>All Orders</MenuItem>
+          <MenuItem href={`/${locale}/apps/utsav-package/members-list`}>Members List</MenuItem>
+        </SubMenu>
+        {/* Utsav package end */}
+
+        {/* Start Premium Listing sidebar here */}
+        {(hasPermission("premium_listing_paid_master:view") ||
+          hasPermission("premium_listing_paid_listing:view") ||
+          hasPermission("premium_listing_fixed_listings:view") ||
+          hasPermission("premium_listing_fixed_master:view") ||
+          hasPermission("premium_listing_banner_listings:view") ||
+          hasPermission("premium_listing_banner_master:view") ||
+          hasPermission("premium_listing_approvel_banner:view") ||
+          hasPermission("premium_listing_approvel_fixed:view,") ||
+          hasPermission("premium_listing_approvel_paid:view")) &&
+
+          <SubMenu label="Premium Listing" icon={<i className="tabler-currency-rupee" size={20} />}>
+
+            {(hasPermission("premium_listing_paid_master:view") || hasPermission("premium_listing_paid_listing:view")) && <SubMenu label="Paid Listing">
+
+              {hasPermission("premium_listing_paid_master:view") && <SubMenu label={'Master'}>
+                <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/add-package`}>Paid Package</MenuItem>
+              </SubMenu>}
+              {hasPermission("premium_listing_paid_listing:view") && <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/add-paid-listing`}>All Paid Listings</MenuItem>}
+            </SubMenu>}
+
+            {(hasPermission("premium_listing_fixed_listings:view") || hasPermission("premium_listing_fixed_master:view")) && <SubMenu label="Fixed Listing">
+              {hasPermission("premium_listing_fixed_master:view") && <SubMenu label={'Master'}>
+                <MenuItem href={`/${locale}/apps/premium-listing/fixed-listing/add-package`}>Fixed Package</MenuItem>
+              </SubMenu>}
+              {hasPermission("premium_listing_fixed_listings:view") && <MenuItem href={`/${locale}/apps/premium-listing/fixed-listing/add-fixed-listing`}>All Fixed Listings</MenuItem>}
+            </SubMenu>}
 
 
+            {(hasPermission("premium_listing_banner_listings:view") || hasPermission("premium_listing_banner_master:view")) && <SubMenu label="Banner Listing">
+              {hasPermission("premium_listing_banner_master:view") && <SubMenu label={'Master'}>
+                <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/add-package`}>Banner Package</MenuItem>
+              </SubMenu>}
+              {hasPermission("premium_listing_banner_listings:view") && <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/add-banner`}>All Banners Listings</MenuItem>}
+            </SubMenu>}
 
-          {/* manage Events */}
-          <SubMenu label='Manage Event' icon={<TbTicket size={20} />}>
-            {hasPermission("event_manageEvents:add") && <MenuItem href={`/${locale}/apps/event/manageEvents/add`}>Add Event</MenuItem>}
-            {hasPermission("event_manageEvents:view") && <MenuItem href={`/${locale}/apps/event/manageEvents`}>Manage Events</MenuItem>}
-            {hasPermission("event_manageEvents:view") && <MenuItem href={`/${locale}/apps/event/commission`}>Commission</MenuItem>}
-          </SubMenu>
+            {(hasPermission("premium_listing_approvel_banner") || hasPermission("premium_listing_approvel_fixed,") || hasPermission("premium_listing_approvel_paid:view")) && <SubMenu label={'Approval'}>
+              {hasPermission("premium_listing_approvel_paid:view") && <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/paid-listing-approvel`}>Paid Listing </MenuItem>}
+
+              {hasPermission("premium_listing_approvel_fixed:view") && <MenuItem href={`/${locale}/apps/premium-listing/fixed-listing/approvel-fixed-listing`}>Fiexd Listing</MenuItem>}
+              {hasPermission("premium_listing_approvel_banner:view") && <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/banner-approvel`}>Banner Listing</MenuItem>}
+            </SubMenu>}
+          </SubMenu>}
+        {/* End Premium Listing sidebar here */}
 
 
-          {hasPermission("event_withdraw_requests:view") && <MenuItem href={`/${locale}/apps/event/withdraw_requests`}>Withdraw Requests</MenuItem>}
-          <SubMenu label='Event Approval' icon={<TbTicket size={20} />}>
-            {hasPermission("event_event_approval:view") && <MenuItem href={`/${locale}/apps/event/approval`}>Approval</MenuItem>}
+        {/* START BUSINESS ENQUIRY SIDEBAR */}
+        {(hasPermission("enquiry_all_enquiry:view") || hasPermission("enquiry_enq_distribution:view") || hasPermission("enquiry_conf_distribution:view")) &&
+          <SubMenu label={'Business Enquiry'} icon={<i className='tabler-businessplan' />}>
+            {(hasPermission("enquiry_all_enquiry:view")) && <MenuItem href={`/${locale}/apps/enquiry`}>All Enquiries</MenuItem>}
+            {(hasPermission("enquiry_enq_distribution:view")) && <MenuItem href={`#`}>Enquiry Distribution</MenuItem>}
+            {(hasPermission("enquiry_conf_distribution:view")) && <MenuItem href={`#`}>Distribution Config</MenuItem>}
+          </SubMenu >
+        }
+        {/* END BUSINESS ENQUIRY SIDEBAR */}
 
-          </SubMenu>
-          {hasPermission("event_event_report:view") && <MenuItem href={`/${locale}/apps/event/eventReport`}>Console Event Report</MenuItem>}
+        {/* follow up side bar start */}
+        <SubMenu label={'Follow Up'} icon={<i className='tabler-user-check' />}>
+          <MenuItem href={`/${locale}/apps/followup/master`}>Master</MenuItem>
+          <MenuItem href={`/${locale}/apps/followup/all-meetings`}>All Meeting</MenuItem>
+          <MenuItem href={`/${locale}/apps/followup/all-calls`}>All Calls</MenuItem>
+          <MenuItem href={`/${locale}/apps/followup/scheduled-meetings`}>Scheduled Meeting</MenuItem>
+          <MenuItem href={`/${locale}/apps/followup/scheduled-calls`}>Scheduled Calls</MenuItem>
+          <MenuItem href={`/${locale}/apps/followup/meeting-report`}>Meeting Report</MenuItem>
+          <MenuItem href={`/${locale}/apps/followup/call-report`}>Call Report</MenuItem>
+        </SubMenu >
+        {/* follow up side bar end */}
 
-
-
+        {/* Employee Sidebar start */}
+        {(hasPermission("employees_master:view") || hasPermission('employees_all_employees:view')) && <SubMenu label={'Employee'} icon={<i className='tabler-user-check' />}>
+          {hasPermission("employees_master:view") && <MenuItem href={`/${locale}/apps/employee/master`}>Master</MenuItem>}
+          {hasPermission('employees_all_employees:view') && <MenuItem href={`/${locale}/apps/employee/all-employees`}>All Employees</MenuItem>}
         </SubMenu>}
+        {/* Employee Side bar End */}
+
+        {/* Custmore Care Tickets Start Here */}
+        {(hasPermission("support_system_master:view") || hasPermission("support_system_all_tickets:view")) && <SubMenu label="Customer Care" icon={<i className='tabler-headset' />} >
+          {hasPermission("support_system_master:view") &&
+            <SubMenu label='Master'>
+              <MenuItem href={`/${locale}/apps/custmore-tickets/predifiend-reply`}>
+                {'Predefined Reply'}
+              </MenuItem>
+            </SubMenu>}
+          {hasPermission("support_system_all_tickets:view") && <MenuItem href={`/${locale}/apps/custmore-tickets/tickets-card`}>
+            {"All Ticket"}
+          </MenuItem>}
+        </SubMenu>}
+        {/* Custmore Care Tickets End Here */}
+
+        {/* bug menu side bar start */}
+        {(hasPermission("bug_all_bugs:view") || hasPermission("bug_category:view")) && <SubMenu label={'Bug'} icon={<i className='tabler-bug' />}>
+          {hasPermission("bug_all_bugs:view") && <MenuItem href={`/${locale}/apps/bug/list`}>Bug List</MenuItem>}
+          {hasPermission("bug_category:view") && <MenuItem href={`/${locale}/apps/bug/category`}>Bug Category</MenuItem>}
+        </SubMenu>}
+        {/* bug menu side bar end */}
+
+        {/* TODO menu side bar start */}
+        {hasPermission("todos_all_todo:view") && <MenuItem
+          href={`/${locale}/apps/todo`}
+          icon={<i className='tabler-checklist' />}
+          exactMatch={false}
+          activeUrl='/apps/todo'
+        >
+          {'Todo'}
+        </MenuItem>}
+        {/* TODO menu side bar end */}
+
+        {/* announcement side bar start here */}
+        {hasPermission("announce:view") &&
+          <MenuItem href={`/${locale}/apps/announce`} icon={<TbSpeakerphone size={20} />}>
+            Announcement
+          </MenuItem>}
+        {/* announcement side bar end here */}
+
+        {/* Start keyword side bar */}
+        {(hasPermission("keywords_manage:view") || hasPermission("keywords_import:view") || hasPermission("keywords_report:view")) && <SubMenu label={'Keywords'} icon={<i className='tabler-tags' />}>
+          {hasPermission("keywords_manage:view") && <MenuItem href={`/${locale}/apps/keywords/manage-keyword`}>{'Manage Keyword'}</MenuItem>}
+          {hasPermission("keywords_import:view") && <MenuItem href={`/${locale}/apps/keywords/import-keyword`}>{'Import Keyword'}</MenuItem>}
+          {hasPermission("keywords_report:view") && <MenuItem href={`/${locale}/apps/keywords/keyword-report`}>{'Report'}</MenuItem>}
+          <Menu href={`/${locale}/apps/keywords/import-singleKeyword`}></Menu>
+        </SubMenu>}
+        {/* End keyword side bar */}
 
 
+        {/* Start Blog Side bar Page */}
+        {(hasPermission("blog_master:view") || hasPermission("blog_all_blogs:view") || hasPermission("blog_approve:view")) && <SubMenu label='Blog' icon={<i className='tabler-notes' />}>
+          {hasPermission("blog_master:view") && <SubMenu label='Master'>
+            <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/category`}>
+              {'Category'}
+            </MenuItem>
+            <MenuItem icon={<i className="custom-blog-icon" />} href={`/${locale}/apps/blogs/masters`}>
+              {'Tag'}
+            </MenuItem>
+          </SubMenu>}
+          {hasPermission("blog_all_blogs:view") && <MenuItem href={`/${locale}/apps/blogs/blog-list`}>
+            {'Blog List'}
+          </MenuItem>}
+          {hasPermission("blog_approve:view") && <MenuItem href={`/${locale}/apps/blogs/approve-blogs`}>{"Blog Approval "}</MenuItem>}
+        </SubMenu>}
+        {/* End Blog side bar Page */}
 
+        {/* Newsletter Subscription side bar */}
+        {hasPermission("newsletter:view") &&
+          <MenuItem href={`/${locale}/apps/news`} icon={<TbMail size={20} />}>
+            Newsletter
+          </MenuItem>
+        }
+        {/* End Newsletter Subscription side bar */}
 
+        {/* Role and Permission side bar */}
+        {hasPermission('role:view') && <MenuItem
+          href={`/${locale}/apps/role`}
+          icon={<i className='tabler-checklist' />}
+          exactMatch={false}
+          activeUrl='/apps/role'
+        >
+          {'Role and Permission'}
+        </MenuItem>}
+        {/* End Role and Permission side bar */}
 
 
         {/* <SubMenu label={dictionary['navigation'].pages} icon={<i className='tabler-file' />}>
@@ -499,89 +548,6 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {/* Repost  ti-label-important */}
         {/* Approval  -location-check */}
         {/* Dasbord */}
-
-
-        {(
-          hasPermission("happening_post:view") ||
-          hasPermission("happening_story:view") ||
-          hasPermission("happening_polls:view") ||
-          hasPermission("happening_manage:view") ||
-          hasPermission("happening_post_approve:view") ||
-          hasPermission("happening_story_approve:view") ||
-          hasPermission("happening_polls_approve:view") ||
-          hasPermission("happening_post_report:view") ||
-          hasPermission("happening_comment_report:view") ||
-          hasPermission("happening_polls_report:view")
-        ) && <SubMenu label={'Happening'} icon={<i className='tabler-social' />}>
-            {/* <MenuItem icon={<i className='tabler-home' />}>
-            Dashboard
-          </MenuItem> */}
-            {(hasPermission("happening_post:view") || hasPermission("happening_story:view") || hasPermission("happening_polls:view") || hasPermission("happening_manage:view")) && <SubMenu label={'Posts'}>
-              {hasPermission("happening_post:view") && <MenuItem href={`/${locale}/apps/posts/post-data`}>Post</MenuItem>}
-              {hasPermission("happening_story:view") && <MenuItem href={`/${locale}/apps/posts/post-story`}>Story</MenuItem>}
-              {hasPermission("happening_polls:view") && <MenuItem href={`/${locale}/apps/posts/polls-data`}>Polls</MenuItem>}
-              {hasPermission("happening_manage:view") && <MenuItem href={`/${locale}/apps/posts/reaction`}>Manage Reactions</MenuItem>}
-            </SubMenu>}
-
-            {(hasPermission("happening_post_approve:view") || hasPermission("happening_story_approve:view") || hasPermission("happening_polls_approve:view")) && <SubMenu label={'Approval'} >
-              {hasPermission("happening_post_approve:view") && <MenuItem href={`/${locale}/apps/posts/approvel/postapprovel`}>Post Approval</MenuItem>}
-              {hasPermission("happening_story_approve:view") && <MenuItem href={`/${locale}/apps/posts/approvel/storyapprovel`}>Story Approval</MenuItem>}
-              {hasPermission("happening_polls_approve:view") && <MenuItem href={`/${locale}/apps/posts/approvel/pollsapprovel`}>Polls Approval</MenuItem>}
-            </SubMenu>}
-
-            {(hasPermission("happening_post_report:view") || hasPermission("happening_comment_report:view") || hasPermission("happening_polls_report:view")) && <SubMenu label={'Report'} >
-              {hasPermission("happening_post_report:view") && <MenuItem href={`/${locale}/apps/posts/reports/report-data`}>Reported Post</MenuItem>}
-              {hasPermission("happening_comment_report:view") && <MenuItem href={`/${locale}/apps/posts/reports/report-comment`}>Reported Comment</MenuItem>}
-              {hasPermission("happening_polls_report:view") && <MenuItem href={`/${locale}/apps/posts/reports/report-polls`}>Reported Polls</MenuItem>}
-            </SubMenu>}
-
-
-          </SubMenu>}
-
-
-        {(hasPermission("premium_listing_paid_master:view") ||
-          hasPermission("premium_listing_paid_listing:view") ||
-          hasPermission("premium_listing_fixed_listings:view") ||
-          hasPermission("premium_listing_fixed_master:view") ||
-          hasPermission("premium_listing_banner_listings:view") ||
-          hasPermission("premium_listing_banner_master:view") ||
-          hasPermission("premium_listing_approvel_banner:view") ||
-          hasPermission("premium_listing_approvel_fixed:view,") ||
-          hasPermission("premium_listing_approvel_paid:view")) &&
-
-
-          <SubMenu label="Premium Listing" icon={<i className="tabler-currency-rupee" size={20} />}>
-
-            {(hasPermission("premium_listing_paid_master:view") || hasPermission("premium_listing_paid_listing:view")) && <SubMenu label="Paid Listing">
-
-              {hasPermission("premium_listing_paid_master:view") && <SubMenu label={'Master'}>
-                <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/add-package`}>Paid Package</MenuItem>
-              </SubMenu>}
-              {hasPermission("premium_listing_paid_listing:view") && <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/add-paid-listing`}>All Paid Listings</MenuItem>}
-            </SubMenu>}
-
-            {(hasPermission("premium_listing_fixed_listings:view") || hasPermission("premium_listing_fixed_master:view")) && <SubMenu label="Fixed Listing">
-              {hasPermission("premium_listing_fixed_master:view") && <SubMenu label={'Master'}>
-                <MenuItem href={`/${locale}/apps/premium-listing/fixed-listing/add-package`}>Fixed Package</MenuItem>
-              </SubMenu>}
-              {hasPermission("premium_listing_fixed_listings:view") && <MenuItem href={`/${locale}/apps/premium-listing/fixed-listing/add-fixed-listing`}>All Fixed Listings</MenuItem>}
-            </SubMenu>}
-
-
-            {(hasPermission("premium_listing_banner_listings:view") || hasPermission("premium_listing_banner_master:view")) && <SubMenu label="Banner Listing">
-              {hasPermission("premium_listing_banner_master:view") && <SubMenu label={'Master'}>
-                <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/add-package`}>Banner Package</MenuItem>
-              </SubMenu>}
-              {hasPermission("premium_listing_banner_listings:view") && <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/add-banner`}>All Banners Listings</MenuItem>}
-            </SubMenu>}
-
-            {(hasPermission("premium_listing_approvel_banner") || hasPermission("premium_listing_approvel_fixed,") || hasPermission("premium_listing_approvel_paid:view")) && <SubMenu label={'Approval'}>
-              {hasPermission("premium_listing_approvel_paid:view") && <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/paid-listing-approvel`}>Paid Listing </MenuItem>}
-
-              {hasPermission("premium_listing_approvel_fixed:view") && <MenuItem href={`/${locale}/apps/premium-listing/fixed-listing/approvel-fixed-listing`}>Fiexd Listing</MenuItem>}
-              {hasPermission("premium_listing_approvel_banner:view") && <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/banner-approvel`}>Banner Listing</MenuItem>}
-            </SubMenu>}
-          </SubMenu>}
 
 
         {/* Posts */}

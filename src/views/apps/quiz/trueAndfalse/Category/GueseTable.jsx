@@ -390,7 +390,10 @@ function GuesTheWordTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Button variant='contained' onClick={handleClickOpen}>Add Category</Button>
+                        {hasPermission('quiz_trueAndFalse:add') && (
+
+                            <Button variant='contained' onClick={handleClickOpen}>Add Category</Button>
+                        )}
                     </div>
                 </div>
                 <DragDropContext onDragEnd={handleDragEnd}>

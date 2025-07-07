@@ -20,7 +20,7 @@ import { useUpdateListingFormContext } from '@/hooks/updateListingForm'
 import CustomTextField from '@core/components/mui/TextField'
 import OtpVerification from './OtpVerification'
 
-const FormLayoutsSeparator = ({ fetchedContactInfo }) => { // Assuming fetchedContactInfo is passed as a prop
+const FormLayoutsSeparator = () => {
   const [subCategories, setSubCategories] = useState([])
   const [isSubCategoriesLoading, setIsSubCategoriesLoading] = useState(false)
 
@@ -38,6 +38,7 @@ const FormLayoutsSeparator = ({ fetchedContactInfo }) => { // Assuming fetchedCo
     category,
     setContactVerified
   } = useUpdateListingFormContext()
+  console.log(companyFormData, "companyFormData ddd companyFormData");
 
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -325,11 +326,11 @@ const FormLayoutsSeparator = ({ fetchedContactInfo }) => { // Assuming fetchedCo
           </Grid>
         </CardContent>
         <Divider />
-        <CardActions>
+        {/* <CardActions>
           <Button type='submit' variant='contained' className='mie-2'>
             Update
           </Button>
-        </CardActions>
+        </CardActions> */}
       </form>
     </Card>
   )

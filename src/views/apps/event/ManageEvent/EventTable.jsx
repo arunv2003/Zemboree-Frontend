@@ -369,9 +369,12 @@ function EventTable({ quizType, setQuizType, getEventData }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Link href={`/${lang}/apps/event/manageEvents/add`} className='cursor-pointer'>
-                            <Button variant='contained'>Add Event</Button>
-                        </Link>
+                        {/* {hasPermission('event_manageEvents:add') && (
+
+                            <Link href={`/${lang}/apps/event/manageEvents/add`} className='cursor-pointer'>
+                                <Button variant='contained'>Add Event</Button>
+                            </Link>
+                        )} */}
                     </div>
                 </div>
                 <Table className={tableStyles.table}>

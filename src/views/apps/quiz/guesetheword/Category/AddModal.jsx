@@ -29,7 +29,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
         status: "INACTIVE",
         isPremium: false,
         coins: '',
-    
+
         categoryName: '',
         slug: '',
         icon: '',
@@ -157,99 +157,98 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
                     </DialogCloseButton>
                 </DialogTitle>
                 <DialogContent>
-                    <Typography>
-                     
-                        <div className='m-2'>
-                            <CustomTextField
-                                className='w-96'
-                                name='categoryName'
-                                label='Category Name'
-                                onChange={handleChange}
-                                value={Adddata.categoryName || ''}
-                                multiline
-                                rows={1}
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='categoryName'
+                            label='Category Name'
+                            onChange={handleChange}
+                            value={Adddata.categoryName || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.categoryName}
+                            helperText={formErrors.categoryName}
+                        />
+                    </div>
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='slug'
+                            label='Slug'
+                            onChange={handleChange}
+                            value={Adddata.slug || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.slug}
+                            helperText={formErrors.slug}
+                        />
+                    </div>
+
+                    <div className='m-2'>
+                        <label htmlFor='icon' className='text-sm'>
+                            Image
+                        </label>
+                        <div>
+                            <Button
                                 variant='outlined'
-                                error={!!formErrors.categoryName}
-                                helperText={formErrors.categoryName}
-                            />
-                        </div>
-                        <div className='m-2'>
-                            <CustomTextField
+                                component='label'
                                 className='w-96'
-                                name='slug'
-                                label='Slug'
-                                onChange={handleChange}
-                                value={Adddata.slug || ''}
-                                multiline
-                                rows={1}
-                                variant='outlined'
-                                error={!!formErrors.slug}
-                                helperText={formErrors.slug}
-                            />
-                        </div>
 
-                        <div className='m-2'>
-                            <label htmlFor='icon' className='text-sm'>
-                                Image
-                            </label>
-                            <div>
-                                <Button
-                                    variant='outlined'
-                                    component='label'
-                                    className='w-96'
-
-                                >
-                                    Upload File
-                                    <input
-                                        type='file'
-                                        hidden
-                                        name='icon'
-                                        onChange={onchangeimage}
-                                        key={Adddata.icon ? 'file-selected' : 'file-empty'} // Add key to force re-render
-                                    />
-                                </Button>
-                                {Adddata.icon && (
-                                    <Typography variant='body2' className='mt-2 text-green-700 truncate w-96 align-bottom'>
-                                        Selected: {Adddata.icon}
-                                    </Typography>
-                                )}
-                                {formErrors.icon && (
-                                    <Typography variant='body2' color="error">
-                                        {formErrors.icon}
-                                    </Typography>
-                                )}
-                            </div>
-                        </div>
-
-                        <div className='m-2'>
-                            <PremiumEntry
-                                isPremium={Adddata.isPremium}
-                                coins={Adddata.coins}
-                                handleChange={handleChange}
-                                handlePremiumToggle={handlePremiumToggle}
-                            />
-
-                        </div>
-
-
-                        <div className='m-2'>
-                            <CustomTextField
-                                select
-                                className='w-96'
-                                name='status'
-                                label='Status'
-                                value={Adddata.status}
-                                onChange={handleChange}
-                                error={!!formErrors.status}
-                                helperText={formErrors.status}
                             >
-                                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-                                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
-                            </CustomTextField>
+                                Upload File
+                                <input
+                                    type='file'
+                                    hidden
+                                    name='icon'
+                                    onChange={onchangeimage}
+                                    key={Adddata.icon ? 'file-selected' : 'file-empty'} // Add key to force re-render
+                                />
+                            </Button>
+                            {Adddata.icon && (
+                                <Typography variant='body2' className='mt-2 text-green-700 truncate w-96 align-bottom'>
+                                    Selected: {Adddata.icon}
+                                </Typography>
+                            )}
+                            {formErrors.icon && (
+                                <Typography variant='body2' color="error">
+                                    {formErrors.icon}
+                                </Typography>
+                            )}
                         </div>
+                    </div>
+
+                    <div className='m-2'>
+                        <PremiumEntry
+                            isPremium={Adddata.isPremium}
+                            coins={Adddata.coins}
+                            handleChange={handleChange}
+                            handlePremiumToggle={handlePremiumToggle}
+                        />
+
+                    </div>
 
 
-                    </Typography>
+                    <div className='m-2'>
+                        <CustomTextField
+                            select
+                            className='w-96'
+                            name='status'
+                            label='Status'
+                            value={Adddata.status}
+                            onChange={handleChange}
+                            error={!!formErrors.status}
+                            helperText={formErrors.status}
+                        >
+                            <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                            <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+                        </CustomTextField>
+                    </div>
+
+
+                    {/* </Typography> */}
                 </DialogContent>
                 <DialogActions>
                     {hasPermission('quiz_guesstheword:add') &&
