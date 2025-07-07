@@ -26,7 +26,6 @@ import { useAuth } from '@/contexts/AuthContext'
 
 const columnHelper = createColumnHelper()
 
-
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
   addMeta({ itemRank })
@@ -53,16 +52,15 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 
 const productStatusObj = {
   ACTIVE: { title: 'ACTIVE', color: 'success' },
-  INACTIVE: { title: 'INACTIVE', color: 'warning' },
+  INACTIVE: { title: 'INACTIVE', color: 'warning' }
 }
-
 
 const UtsavPackages = () => {
   const router = useRouter()
+  const { hasPermission } = useAuth()
+
   const [globalFilter, setGlobalFilter] = useState('')
   const [data, setData] = useState([])
-   const { hasPermission } = useAuth()
-
   const [utsavPackageEditOpen, setUtsavPackageEditOpen] = useState(false)
   const [selectedUtsavPackage, setSelectedUtsavPackage] = useState(null)
 
@@ -73,11 +71,8 @@ const UtsavPackages = () => {
   const getPackage = async () => {
     try {
       const response = await createUtsavPackage.getPackage()
-      let packages = response?.data
+      let packages = response?.data || []
 
-      if (!Array.isArray(packages)) throw new Error('Invalid data received from API')
-
-      // Sort by createdAt descending
       packages.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
 
       const updatedPackages = packages.map(item => ({
@@ -142,20 +137,9 @@ const UtsavPackages = () => {
           />
         )
       }),
-
-      columnHelper.accessor('title', {
-        header: 'Name',
-        cell: info => info.getValue()
-      }),
-
-      columnHelper.accessor('price', {
-        header: 'Price',
-        cell: info => `₹${info.getValue()}`
-      }),
-      columnHelper.accessor('packageId', {
-        header: 'Package ID',
-        cell: info => info.getValue()
-      }),
+      columnHelper.accessor('title', { header: 'Name', cell: info => info.getValue() }),
+      columnHelper.accessor('price', { header: 'Price', cell: info => `₹${info.getValue()}` }),
+      columnHelper.accessor('packageId', { header: 'Package ID', cell: info => info.getValue() }),
       columnHelper.accessor('status', {
         header: 'Status',
         cell: info => {
@@ -173,17 +157,21 @@ const UtsavPackages = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center gap-2'>
-            {hasPermission ("utsav_package_utsav_packages_list:edit") &&<Button size='small' onClick={() => handleEdit(row.original)}>
-              <i className='tabler-edit' />
-            </Button>}
-           { hasPermission ("utsav_package_utsav_packages_list:delete") &&<Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
-              <i className='tabler-trash' />
-            </Button>}
+            {hasPermission('utsav_package_utsav_packages_list:edit') && (
+              <Button size='small' onClick={() => handleEdit(row.original)}>
+                <i className='tabler-edit' />
+              </Button>
+            )}
+            {hasPermission('utsav_package_utsav_packages_list:delete') && (
+              <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
+                <i className='tabler-trash' />
+              </Button>
+            )}
           </div>
         )
       })
     ],
-    []
+    [hasPermission]
   )
 
   const table = useReactTable({
@@ -211,9 +199,11 @@ const UtsavPackages = () => {
               placeholder='Search all columns...'
               sx={{ minWidth: 200 }}
             />
-            {hasPermission ("utsav_package_utsav_packages_list:add") &&<Button variant='contained' onClick={handleAdd} sx={{ color: 'white' }}>
-              Add Package
-            </Button>}
+            {hasPermission('utsav_package_utsav_packages_list:add') && (
+              <Button variant='contained' onClick={handleAdd} sx={{ color: 'white' }}>
+                Add Package
+              </Button>
+            )}
           </Box>
         }
       />
@@ -262,7 +252,6 @@ const UtsavPackages = () => {
           </tbody>
         </table>
 
-        {/* Edit Dialog */}
         <Dialog
           fullWidth
           maxWidth='lg'

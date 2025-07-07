@@ -72,12 +72,10 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
-
-// Status with correct colors (CLOSED in red)
 const productStatusObj = {
-  CLOSED: { title: 'CLOSE', color: 'error' },      // 🔴 Red color
-  OPEN: { title: 'OPEN', color: 'success' },       // 🟢 Green color
-  PENDING: { title: 'PENDING', color: 'warning' }  // 🟠 Yellow color
+  CLOSED: { title: 'CLOSE', color: 'error' },      
+  OPEN: { title: 'OPEN', color: 'success' },       
+  PENDING: { title: 'PENDING', color: 'warning' }  
 }
 
 const TicketList = ({ onTicketChange }) => {
@@ -181,18 +179,30 @@ const TicketList = ({ onTicketChange }) => {
         header: 'Priority',
         cell: info => info.getValue() || 'Normal'
       }),
-      columnHelper.accessor('status', {
-        header: 'Status',
-        cell: ({ row }) => {
-          const status = row.original.status
-          const statusData = productStatusObj[status]
-          return statusData ? (
-            <Chip label={statusData.title} variant='tonal' color={statusData.color} size='small' />
-          ) : (
-            <Chip label={status || 'Unknown'} variant='outlined' color='default' size='small' />
-          )
-        }
-      }),
+     columnHelper.accessor('status', {
+  header: 'Status',
+  cell: ({ row }) => {
+    const status = row.original.status?.toUpperCase()  // Ensure uppercase
+    const statusData = productStatusObj[status]
+
+    return statusData ? (
+      <Chip
+        label={statusData.title}
+        variant='tonal'
+        color={statusData.color}
+        size='small'
+      />
+    ) : (
+      <Chip
+        label={status || 'UNKNOWN'}
+        variant='outlined'
+        color='default'
+        size='small'
+      />
+    )
+  }
+}),
+
       columnHelper.accessor('actions', {
         header: 'Actions',
         cell: ({ row }) => (
