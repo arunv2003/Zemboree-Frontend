@@ -11,7 +11,7 @@ import CloseIcon from '@mui/icons-material/Close'
 import MenuItem from '@mui/material/MenuItem'
 import { Divider, Paper, Box, IconButton, debounce, Tabs } from '@mui/material'
 import SearchVendar from '@/services/utsav/banner/HomeBannerServices'
-import GetPackages from "@/services/premium-listing/fixedPackage.service"
+import GetPackages from "@/services/premium-listing/paidPackage.service"
 import { toast } from 'react-toastify'
 import { parseISO, isValid, intervalToDuration, addMonths, format, addDays } from 'date-fns'
 import CustomTextField from '@core/components/mui/TextField'
@@ -81,7 +81,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
         }
 
         // Banner Package validation
-        if (!FixedListing) newErrors.FixedListing = 'Banner package is required'
+        if (!FixedListing) newErrors.FixedListing = 'Paid package is required'
 
         // Per Day Price validation
         if (!perDayPrice) newErrors.perDayPrice = 'Per day price is required'
@@ -186,7 +186,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
 
     const getPackage = async () => {
         try {
-            const Packages = await GetPackages.getAllFixedPackage()
+            const Packages = await GetPackages.getAllPaidPackage()
             setPackage(Packages?.data || [])
         } catch (error) {
             console.error('Error fetching packages:', error)
@@ -305,7 +305,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
                             className="text-start"
                             select
                             fullWidth
-                            label="Banner Package"
+                            label="Paid Package"
                             value={formData.FixedListing}
                             onChange={handlePackageChange}
                             error={!!errors.FixedListing}
