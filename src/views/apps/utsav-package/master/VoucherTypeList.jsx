@@ -1,16 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import {
-  Button,
-  TextField,
-  CardHeader,
-  InputAdornment,
-  Stack,
-  Box,
-  Dialog,
-  DialogTitle
-} from '@mui/material'
+import { Button, TextField, CardHeader, InputAdornment, Stack, Box, Dialog, DialogTitle } from '@mui/material'
 import { Search } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'react-toastify'
@@ -33,7 +24,6 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import voucherTypeService from '@/services/utsav-packages/voucherTypeService'
 import VoucherEdit from '@/components/dialogs/voucher-type-list/voucher-edit'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
-
 
 const columnHelper = createColumnHelper()
 
@@ -91,7 +81,7 @@ const VoucherTypePage = () => {
         header: () => <div style={{ textAlign: 'right' }}>Actions</div>,
         cell: ({ row }) => (
           <div className='flex justify-end gap-2'>
-            {hasPermission('support_system_master:edit') && (
+            {hasPermission('utsav_package_voucher_type_list:edit') && (
               <Button
                 size='small'
                 onClick={() => {
@@ -102,7 +92,7 @@ const VoucherTypePage = () => {
                 <i className='tabler-edit' />
               </Button>
             )}
-            {hasPermission('support_system_master:delete') && (
+            {hasPermission('utsav_package_voucher_type_list:delete') && (
               <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
                 <i className='tabler-trash' />
               </Button>
@@ -160,7 +150,7 @@ const VoucherTypePage = () => {
                 )
               }}
             />
-            {hasPermission('support_system_master:add') && (
+            {hasPermission('utsav_package_voucher_type_list:add') && (
               <Button onClick={handleAdd} variant='contained' size='medium'>
                 Add Voucher Type
               </Button>
@@ -211,8 +201,7 @@ const VoucherTypePage = () => {
                     <td
                       key={cell.id}
                       style={{
-                        textAlign:
-                          cell.column.columnDef.meta?.align === 'right' ? 'right' : 'left'
+                        textAlign: cell.column.columnDef.meta?.align === 'right' ? 'right' : 'left'
                       }}
                     >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -241,27 +230,26 @@ const VoucherTypePage = () => {
       />
 
       {/* Edit Dialog */}
-     <Dialog
-  fullWidth
-  maxWidth='sm'
-  scroll='body'
-  open={editDialogOpen}
-  onClose={() => setEditDialogOpen(false)}
-  sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
->
-  <DialogCloseButton onClick={() => setEditDialogOpen(false)} disableRipple>
-    <i className='tabler-x' />
-  </DialogCloseButton>
+      <Dialog
+        fullWidth
+        maxWidth='sm'
+        scroll='body'
+        open={editDialogOpen}
+        onClose={() => setEditDialogOpen(false)}
+        sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+      >
+        <DialogCloseButton onClick={() => setEditDialogOpen(false)} disableRipple>
+          <i className='tabler-x' />
+        </DialogCloseButton>
 
-  <DialogTitle className='text-center'>Update Voucher Type</DialogTitle>
+        <DialogTitle className='text-center'>Update Voucher Type</DialogTitle>
 
-  <VoucherEdit
-    voucherTypeData={selectedVoucher}
-    onClose={() => setEditDialogOpen(false)}
-    fetchVoucherTypes={fetchVouchers}
-  />
-</Dialog>
-
+        <VoucherEdit
+          voucherTypeData={selectedVoucher}
+          onClose={() => setEditDialogOpen(false)}
+          fetchVoucherTypes={fetchVouchers}
+        />
+      </Dialog>
     </div>
   )
 }

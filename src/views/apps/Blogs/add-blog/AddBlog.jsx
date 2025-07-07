@@ -29,7 +29,6 @@ import { TextAlign } from '@tiptap/extension-text-align'
 
 import CustomIconButton from '@core/components/mui/IconButton'
 import CustomTextField from '@core/components/mui/TextField'
-import CustomAutocomplete from '@core/components/mui/Autocomplete'
 // Api Call import
 import blogService from '@/services/blog/blogservice'
 import blogTagService from '@/services/blog/blogTagService'

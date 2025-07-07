@@ -35,13 +35,14 @@ import TablePaginationComponent from '@/components/TablePaginationComponent'
 import CustomTextField from '@/@core/components/mui/TextField'
 import styles from '@core/styles/table.module.css'
 import discountCode from '@/services/utsav-packages/discountCode.service'
-
-const hasPermission = () => true
+import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
+import { useAuth } from '@/contexts/AuthContext'
 
 const productStatusObj = {
-  publish: { title: 'Published', color: 'success' },
-  inactive: { title: 'Inactive', color: 'warning' },
-  active: { title: 'Active', color: 'info' }
+  active: { title: 'ACTIVE', color: 'success' },
+  inactive: { title: 'INACTIVE', color: 'warning' },
+
+  
 }
 
 const formatDateForDisplay = dateStr => {
@@ -50,12 +51,13 @@ const formatDateForDisplay = dateStr => {
   return `${day}-${month}-${year.slice(2)}`
 }
 
-const CouponDiscount = () => {
+const DiscountCode = () => {
   const router = useRouter()
   const [globalFilter, setGlobalFilter] = useState('')
   const [data, setData] = useState([])
   const [editData, setEditData] = useState(null)
   const [openDialog, setOpenDialog] = useState(false)
+  const { hasPermission } = useAuth()
 
   const fetchDiscountCodes = async () => {
     try {
@@ -83,7 +85,7 @@ const CouponDiscount = () => {
   const handleEditOpen = row => {
     setEditData({
       ...row,
-      date: row.date?.split('T')[0] || new Date().toISOString().split('T')[0] // yyyy-mm-dd
+      date: row.date?.split('T')[0] || new Date().toISOString().split('T')[0]
     })
     setOpenDialog(true)
   }
@@ -94,6 +96,18 @@ const CouponDiscount = () => {
   }
 
   const handleEditSave = async () => {
+    const { discount, voucherType } = editData
+
+    if (voucherType === 'AMOUNT' && Number(discount) <= 0) {
+      toast.error('Amount must be greater than 0')
+      return
+    }
+
+    if (voucherType === 'PERCENTAGE' && (Number(discount) <= 0 || Number(discount) > 100)) {
+      toast.error('Percentage must be between 1 and 100')
+      return
+    }
+
     try {
       const payload = {
         ...editData,
@@ -129,18 +143,9 @@ const CouponDiscount = () => {
         return <Typography>{pageIndex * pageSize + index + 1}</Typography>
       }
     }),
-    columnHelper.accessor('couponCode', {
-      header: 'CODE',
-      cell: info => info.getValue()
-    }),
-    columnHelper.accessor('discount', {
-      header: 'DISCOUNT',
-      cell: info => info.getValue()
-    }),
-    columnHelper.accessor('voucherType', {
-      header: 'VOUCHER TYPE',
-      cell: info => info.getValue()
-    }),
+    columnHelper.accessor('couponCode', { header: 'Name', cell: info => info.getValue() }),
+    columnHelper.accessor('discount', { header: 'DISCOUNT', cell: info => info.getValue() }),
+    columnHelper.accessor('voucherType', { header: 'VOUCHER TYPE', cell: info => info.getValue() }),
     columnHelper.accessor('date', {
       header: 'EXPIRE DATE',
       cell: info => formatDateForDisplay(info.getValue()?.split('T')[0])
@@ -162,12 +167,12 @@ const CouponDiscount = () => {
       header: 'ACTIONS',
       cell: ({ row }) => (
         <Box display='flex' gap={1}>
-          {hasPermission('edit') && (
+          {hasPermission("utsav_package_discount_List:edit") && (
             <Button size='small' onClick={() => handleEditOpen(row.original)}>
               <i className='tabler-edit' />
             </Button>
           )}
-          {hasPermission('delete') && (
+          {hasPermission("utsav_package_discount_List:delete") && (
             <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
               <i className='tabler-trash' />
             </Button>
@@ -227,12 +232,15 @@ const CouponDiscount = () => {
                 onChange={value => setGlobalFilter(String(value))}
                 placeholder='Search all columns...'
               />
-              <Button variant='contained' onClick={() => router.push('/en/apps/utsav-package/create-discount')}>
-                Add Discount
-              </Button>
+              {hasPermission("utsav_package_discount_List:add") && (
+                <Button variant='contained' onClick={() => router.push('/en/apps/utsav-package/create-discount')}>
+                  Add Discount
+                </Button>
+              )}
             </Box>
           }
         />
+
         <div className='overflow-x-auto'>
           <table className={styles.table}>
             <thead>
@@ -250,9 +258,7 @@ const CouponDiscount = () => {
                         >
                           {flexRender(header.column.columnDef.header, header.getContext())}
                           {header.column.getIsSorted() && (
-                            <ChevronRight
-                              className={header.column.getIsSorted() === 'asc' ? '-rotate-90' : 'rotate-90'}
-                            />
+                            <ChevronRight className={header.column.getIsSorted() === 'asc' ? '-rotate-90' : 'rotate-90'} />
                           )}
                         </div>
                       )}
@@ -280,6 +286,7 @@ const CouponDiscount = () => {
             </tbody>
           </table>
         </div>
+
         <TablePagination
           component={() => <TablePaginationComponent table={table} />}
           count={table.getFilteredRowModel().rows.length}
@@ -289,13 +296,15 @@ const CouponDiscount = () => {
         />
       </Card>
 
-      {/* Edit Dialog */}
-      <Dialog open={openDialog} onClose={handleDialogClose} fullWidth maxWidth='sm'>
+      <Dialog open={openDialog} onClose={handleDialogClose} fullWidth maxWidth='sm' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
+        <DialogCloseButton onClick={handleDialogClose} disableRipple>
+          <i className='tabler-x' />
+        </DialogCloseButton>
         <DialogTitle>Edit Discount</DialogTitle>
         <DialogContent>
           <TextField
             margin='dense'
-            label='Code'
+            label='Name'
             fullWidth
             value={editData?.couponCode || ''}
             onChange={e => setEditData(prev => ({ ...prev, couponCode: e.target.value }))}
@@ -316,9 +325,8 @@ const CouponDiscount = () => {
             value={editData?.voucherType || ''}
             onChange={e => setEditData(prev => ({ ...prev, voucherType: e.target.value }))}
           >
-           <MenuItem value='Percentage'>Percentage</MenuItem>
-           <MenuItem value='Fixed Amount'>Fixed Amount</MenuItem>
-           <MenuItem value='Free Shipping'>Free Shipping</MenuItem>
+            <MenuItem value='PERCENTAGE'>Percentage</MenuItem>
+            <MenuItem value='AMOUNT'>Fixed Amount</MenuItem>
           </TextField>
           <TextField
             margin='dense'
@@ -326,16 +334,9 @@ const CouponDiscount = () => {
             type='date'
             fullWidth
             InputLabelProps={{ shrink: true }}
-            inputProps={{
-              min: new Date().toISOString().split('T')[0]
-            }}
+            inputProps={{ min: new Date().toISOString().split('T')[0] }}
             value={editData?.date || ''}
-            onChange={e =>
-              setEditData(prev => ({
-                ...prev,
-                date: e.target.value // keep yyyy-mm-dd
-              }))
-            }
+            onChange={e => setEditData(prev => ({ ...prev, date: e.target.value }))}
           />
           <TextField
             margin='dense'
@@ -345,20 +346,16 @@ const CouponDiscount = () => {
             value={editData?.status || ''}
             onChange={e => setEditData(prev => ({ ...prev, status: e.target.value }))}
           >
-            <MenuItem value='active'>Active</MenuItem>
-            <MenuItem value='inactive'>Inactive</MenuItem>
-            <MenuItem value='publish'>Published</MenuItem>
+            <MenuItem value='active'>ACTIVE</MenuItem>
+            <MenuItem value='inactive'>INACTIVE</MenuItem>
           </TextField>
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleDialogClose}>Cancel</Button>
-          <Button variant='contained' onClick={handleEditSave}>
-            Save
-          </Button>
+          <Button variant='contained' onClick={handleEditSave}>Save</Button>
         </DialogActions>
       </Dialog>
     </>
   )
 }
 
-export default CouponDiscount
+export default DiscountCode

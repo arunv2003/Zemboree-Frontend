@@ -33,9 +33,8 @@ import discountCode from '@/services/utsav-packages/discountCode.service'
 const hasPermission = () => true
 
 const productStatusObj = {
-  publish: { title: 'Published', color: 'success' },
-  inactive: { title: 'Inactive', color: 'warning' },
-  active: { title: 'Active', color: 'info' }
+  active: { title: 'ACTIVE', color: 'success' },
+  inactive: { title: 'INACTIVE', color: 'warning' },
 }
 
 const EditDiscount = () => {

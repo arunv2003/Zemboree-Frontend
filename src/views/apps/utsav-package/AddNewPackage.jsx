@@ -38,7 +38,7 @@ const AddNewPackageForm = ({ data }) => {
     packageId: '',
     packageValiditydays: '',
     image: '',
-    status: 'DEFAULT'
+    status: 'INACTIVE'
   })
 
   useEffect(() => {
@@ -132,6 +132,31 @@ const AddNewPackageForm = ({ data }) => {
   }
 
   const onSubmit = async data => {
+    if (!data.title?.trim()) {
+      toast.error('Title is required')
+      return
+    }
+    if (!data.packageId?.trim()) {
+      toast.error('Package ID is required')
+      return
+    }
+    if (!data.voucherType?.trim()) {
+      toast.error('Voucher Type is required')
+      return
+    }
+    if (!data.price || Number(data.price) <= 0) {
+      toast.error('Valid Price is required')
+      return
+    }
+    if (!data.status?.trim()) {
+      toast.error('Status is required')
+      return
+    }
+    if (!formData.image) {
+      toast.error('Package image is required')
+      return
+    }
+
     try {
       const existingPackagesResponse = await createPackageService.getPackage()
       const existingPackages = existingPackagesResponse?.data || []
@@ -152,17 +177,13 @@ const AddNewPackageForm = ({ data }) => {
       submitFormData.append('packageId', data.packageId)
       submitFormData.append('packageValiditydays', data.packageValiditydays)
       submitFormData.append('status', data.status)
-
-      if (formData.image) {
-        submitFormData.append('image', formData.image)
-      }
+      submitFormData.append('image', formData.image)
 
       const res = isEditMode
         ? await createPackageService.updatePackage(data._id, submitFormData)
         : await createPackageService.createPackage(submitFormData)
 
       toast.success(isEditMode ? 'Package updated successfully' : 'Package created successfully')
-
       router.push('/en/apps/utsav-package/utsav-packages')
     } catch (error) {
       toast.error(isEditMode ? 'Failed to update package' : 'Failed to create package')
@@ -171,7 +192,6 @@ const AddNewPackageForm = ({ data }) => {
 
   return (
     <div className='min-h-screen'>
-      {/* Header */}
       <div className='border-b px-6 py-4'>
         <div className='flex items-center justify-between'>
           <h1 className='text-xl font-medium'>{isEditMode ? 'Edit Package' : 'Add New Package'}</h1>
@@ -186,11 +206,9 @@ const AddNewPackageForm = ({ data }) => {
         </div>
       </div>
 
-      {/* Form */}
       <div className='p-6'>
         <form onSubmit={handleSubmit(onSubmit)} className='max-w-6xl mx-auto'>
           <div className='grid grid-cols-1 lg:grid-cols-3 gap-8'>
-            {/* Image Upload */}
             <div className='lg:col-span-1'>
               <Card className='p-6 shadow-sm'>
                 <div className='flex flex-col items-center space-y-4'>
@@ -220,7 +238,6 @@ const AddNewPackageForm = ({ data }) => {
               </Card>
             </div>
 
-            {/* Form Fields */}
             <div className='lg:col-span-2'>
               <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
                 <CustomTextField
@@ -245,7 +262,7 @@ const AddNewPackageForm = ({ data }) => {
                   select
                   label='Choose Voucher Type'
                   required
-                  {...register('voucherType', { required: 'Voucher type is required' })}
+                  {...register('voucherType', { required: 'Voucher Type is required' })}
                   error={!!errors.voucherType}
                   helperText={errors.voucherType?.message}
                 >
@@ -256,11 +273,7 @@ const AddNewPackageForm = ({ data }) => {
                   ))}
                 </CustomTextField>
 
-                <CustomTextField
-                  label='No. of Redeem Limit'
-                  type='number'
-                  {...register('noOfRedeemLimit')}
-                />
+                <CustomTextField label='No. of Redeem Limit' type='number' {...register('noOfRedeemLimit')} />
 
                 <CustomTextField
                   label='Price'
@@ -272,11 +285,7 @@ const AddNewPackageForm = ({ data }) => {
                   helperText={errors.price?.message}
                 />
 
-                <CustomTextField
-                  label='Package Validity (Days)'
-                  type='number'
-                  {...register('packageValiditydays')}
-                />
+                <CustomTextField label='Package Validity (Days)' type='number' {...register('packageValiditydays')} />
 
                 <CustomTextField
                   select
@@ -287,14 +296,13 @@ const AddNewPackageForm = ({ data }) => {
                   error={!!errors.status}
                   helperText={errors.status?.message}
                 >
-                  <MenuItem value='ACTIVE'>Active</MenuItem>
-                  <MenuItem value='INACTIVE'>Inactive</MenuItem>
+                  <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                  <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
                 </CustomTextField>
               </div>
             </div>
           </div>
 
-          {/* Submit Button */}
           <div className='mt-8 flex justify-end'>
             <Button variant='contained' type='submit' disabled={!isValid || imageLoader}>
               {imageLoader ? 'Processing...' : isEditMode ? 'Update Package' : 'Create Package'}
@@ -306,4 +314,4 @@ const AddNewPackageForm = ({ data }) => {
   )
 }
 
-export default AddNewPackageForm
+export default AddNewPackageForm;

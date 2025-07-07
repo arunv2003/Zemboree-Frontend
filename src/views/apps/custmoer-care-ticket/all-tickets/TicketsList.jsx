@@ -73,13 +73,11 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
+// Status with correct colors (CLOSED in red)
 const productStatusObj = {
-  ACTIVE: { title: 'ACTIVE', color: 'success' },
-  INACTIVE: { title: 'INACTIVE', color: 'error' },
-  Open: { title: 'Open', color: 'info' },
-  Closed: { title: 'Closed', color: 'success' },
-  Pending: { title: 'Pending', color: 'warning' },
-  Resolved: { title: 'Resolved', color: 'primary' }
+  CLOSED: { title: 'CLOSE', color: 'error' },      // 🔴 Red color
+  OPEN: { title: 'OPEN', color: 'success' },       // 🟢 Green color
+  PENDING: { title: 'PENDING', color: 'warning' }  // 🟠 Yellow color
 }
 
 const TicketList = ({ onTicketChange }) => {
@@ -93,8 +91,6 @@ const TicketList = ({ onTicketChange }) => {
   const { hasPermission } = useAuth()
 
   const fetchTickets = async () => {
-    console.log(fetchTickets,"fetch ticket");
-    
     try {
       setIsLoading(true)
       const res = await allTicketService.getAllTickets()
@@ -122,7 +118,7 @@ const TicketList = ({ onTicketChange }) => {
     try {
       const res = await allTicketService.deleteTicket(id)
       toast.success(res.message || 'Ticket deleted successfully')
-      await fetchTickets() // Refetch tickets after delete
+      await fetchTickets()
     } catch (error) {
       console.error('Failed to delete ticket:', error)
       toast.error('Failed to delete ticket')
@@ -135,26 +131,25 @@ const TicketList = ({ onTicketChange }) => {
 
   const columns = useMemo(
     () => [
-      
-      columnHelper.accessor('ticketCode', { 
-        header: 'Ticket Code', 
+      columnHelper.accessor('ticketCode', {
+        header: 'Ticket Code',
         cell: info => (
           <Typography className='font-medium' color='text.primary'>
             {info.getValue()}
           </Typography>
         )
       }),
-      columnHelper.accessor('subject', { 
-        header: 'Subject', 
-        cell: info => info.getValue() 
+      columnHelper.accessor('subject', {
+        header: 'Subject',
+        cell: info => info.getValue()
       }),
-      columnHelper.accessor('customRequester', { 
-        header: 'Requester Name', 
-        cell: info => info.getValue() 
+      columnHelper.accessor('customRequester', {
+        header: 'Requester Name',
+        cell: info => info.getValue()
       }),
-      columnHelper.accessor('requesterType', { 
-        header: 'Requester Type', 
-        cell: info => info.getValue() 
+      columnHelper.accessor('requesterType', {
+        header: 'Requester Type',
+        cell: info => info.getValue()
       }),
       columnHelper.accessor('createdAt', {
         header: 'Date Created',
@@ -178,13 +173,13 @@ const TicketList = ({ onTicketChange }) => {
           })
         }
       }),
-      columnHelper.accessor('assignTo', { 
-        header: 'Assign To', 
-        cell: info => info.getValue() || 'Unassigned' 
+      columnHelper.accessor('assignTo', {
+        header: 'Assign To',
+        cell: info => info.getValue() || 'Unassigned'
       }),
-      columnHelper.accessor('priority', { 
-        header: 'Priority', 
-        cell: info => info.getValue() || 'Normal' 
+      columnHelper.accessor('priority', {
+        header: 'Priority',
+        cell: info => info.getValue() || 'Normal'
       }),
       columnHelper.accessor('status', {
         header: 'Status',
@@ -292,10 +287,13 @@ const TicketList = ({ onTicketChange }) => {
                           onClick={header.column.getToggleSortingHandler()}
                         >
                           {flexRender(header.column.columnDef.header, header.getContext())}
-                          {{
-                            asc: <ChevronRight fontSize='1.25rem' className='-rotate-90' />,
-                            desc: <ChevronRight fontSize='1.25rem' className='rotate-90' />
-                          }[header.column.getIsSorted()] ?? null}
+                          {header.column.getIsSorted() && (
+                            header.column.getIsSorted() === 'asc' ? (
+                              <ChevronRight fontSize='1.25rem' className='-rotate-90' />
+                            ) : (
+                              <ChevronRight fontSize='1.25rem' className='rotate-90' />
+                            )
+                          )}
                         </div>
                       )}
                     </th>
@@ -303,6 +301,7 @@ const TicketList = ({ onTicketChange }) => {
                 </tr>
               ))}
             </thead>
+
             {table.getFilteredRowModel().rows.length === 0 ? (
               <tbody>
                 <tr>
@@ -353,7 +352,7 @@ const TicketList = ({ onTicketChange }) => {
             onSuccess={async () => {
               setNewTicketEdit(false)
               toast.success('Ticket updated successfully')
-              await fetchTickets() // Refresh data after edit
+              await fetchTickets()
             }}
           />
         </DialogTitle>

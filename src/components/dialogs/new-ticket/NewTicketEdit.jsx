@@ -104,19 +104,22 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
   const [formErrors, setFormErrors] = useState({})
 
   // Form state
+  
+  // Form state
   const [formData, setFormData] = useState({
-    subject: '',
-    customRequester: '',
-    customerMobile: '',
-    customerEmail: '',
-    requesterType: '',
-    cc: '',
-    assignTo: '',
-    image: '',
-    attachment: '',
-    priority: 'High',
-    status: 'Open'
-  })
+  ticketCode: '',
+  subject: '',
+  customRequester: '',
+  customerMobile: '',
+  customerEmail: '',
+  requesterType: '',
+  cc: '',
+  assignTo: '',
+  priority: 'HIGH',        // ✅ Uppercase by default
+  status: 'PENDING',       // ✅ Uppercase by default
+  customRequesterType: '',
+  selectedUser: ''
+})
 
   useEffect(() => {
     if (selectedTicket) {
@@ -365,8 +368,8 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
   }
 
   //create and updated
-  const priorityOptions = ['High', 'Medium', 'Low']
-  const statusOptions = ['Open', 'Close', 'Pending']
+const priorityOptions = ['HIGH', 'MEDIUM', 'LOW']
+const statusOptions = ['OPEN', 'CLOSE', 'PENDING']
 
   // Function to handle changes in requester type and fetch user data
   const fetchReplies = async () => {
