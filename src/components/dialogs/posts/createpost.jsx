@@ -52,6 +52,7 @@ const CreatePost = ({ onsuccess, getData }) => {
     Visibility: '',
     locutionkm: ''
   })
+  
 
   const [imageLoader, setimageLoader] = useState(false)
   const [cloud, setCloud] = useState()
