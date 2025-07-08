@@ -1,4 +1,4 @@
-'use client'
+'use client';
 
 import React, { useState, useEffect } from 'react';
 import {
@@ -13,26 +13,14 @@ import {
 } from '@mui/material';
 import CustomTextField from '@/@core/components/mui/TextField';
 import { Grid } from '@mui/system';
-import GetCountry from "@/services/location/country.services"
-import GetState from "@/services/location/state.services"
-import GetCity from "@/services/location/city.service"
-import GetArea from "@/services/location/area.services"
-import Keyword from "@/services/premium-listing/fixedPackage.service"
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
-const positionPricing = {
-  'Position 1': 300,
-  'Position 2': 200,
-  'Position 3': 150,
-  'Position 4': 120,
-  'Position 5': 100,
-};
-
-const initialData = [
-  { area: 'Indira Nagar', position: 'Position 1' },
-  { area: 'Bhootnath', position: 'Position 2' },
-  { area: 'Alambag', position: 'Position 2' },
-  { area: 'Charbagh', position: 'Position 5' },
-];
+// Services
+import GetCountry from "@/services/location/country.services";
+import GetState from "@/services/location/state.services";
+import GetCity from "@/services/location/city.service";
+import GetArea from "@/services/location/area.services";
+import Keyword from "@/services/premium-listing/fixedPackage.service";
 
 const LocationSelection = ({
   handleNextClick,
@@ -41,8 +29,8 @@ const LocationSelection = ({
 }) => {
   const [country, setCountry] = useState([]);
   const [state, setState] = useState([]);
-  const [allCitys, setcityes] = useState([]);
-  const [allArea, setAllArea] = useState([]);
+  const [allCities, setCities] = useState([]);
+  const [allAreas, setAllAreas] = useState([]);
   const [formData, setFormData] = useState({
     country: '',
     state: '',
@@ -51,127 +39,22 @@ const LocationSelection = ({
     keywords: []
   });
 
-  const [keywordState, setKeywordState] = useState({
-    keywords: []
-  });
-
-  const [expandedKey, setExpandedKey] = useState(null);
-
-
-
-
-  const [selected, setSelected] = useState([]);
-  const [data, setData] = useState(
-    initialData.map((item) => ({
-      ...item,
-      budget: positionPricing[item.position],
-      isSelected: false
-    }))
-  );
-
-  const [expanded, setExpanded] = useState(false);
-  const label = 'Printing Press';
-
-  const [keyword, setKyeword] = useState([])
-
-  // Calculate totals
-  const selectedTotal = data.reduce((sum, item) => item.isSelected ? sum + item.budget : sum, 0);
-  const allAreasTotal = data.reduce((sum, item) => sum + item.budget, 0);
-  const displayTotal = selected.includes(label) ? allAreasTotal : selectedTotal;
-
-  const handlePositionChange = (index, newPosition) => {
-    const updated = [...data];
-    updated[index] = {
-      ...updated[index],
-      position: newPosition,
-      budget: positionPricing[newPosition]
-    };
-    setData(updated);
-  };
-
-  const toggleAreaSelection = (area) => {
-    const updatedData = data.map(item => {
-      if (item.area === area) {
-        return { ...item, isSelected: !item.isSelected };
-      }
-      return item;
-    });
-    setData(updatedData);
-
-    // If unchecking an area, make sure to uncheck the main checkbox if it was checked
-    const isUnselecting = updatedData.find(item => item.area === area).isSelected === false;
-    if (isUnselecting && selected.includes(label)) {
-      setSelected(prev => prev.filter(item => item !== label));
-    }
-  };
-
-  const toggleKeywordSelection = () => {
-    const isSelectingAll = !selected.includes(label);
-    const updatedData = data.map(item => ({
-      ...item,
-      isSelected: isSelectingAll
-    }));
-    setData(updatedData);
-    setSelected(prev => isSelectingAll ? [...prev, label] : prev.filter(item => item !== label));
-  };
-
-  const handleKeywordHeaderClick = () => {
-    setExpanded(!expanded);
-    if (!expanded) {
-      // Only auto-select when expanding
-      toggleKeywordSelection();
-    }
-  };
-
-  useEffect(() => {
-    if (keywords) {
-      setKeywordState(prev => ({
-        ...prev,
-        keywords: keywords
-      }));
-    }
-  }, [keywords]);
-  const [KeyDetails, setKeywordDetails] = useState([])
-
-  useEffect(() => {
-    const fetchKeywordDetails = async () => {
-      if (!keywordState?.keywords?.length) return;
-      try {
-        const results = await Promise.all(
-          keywordState.keywords.map((key) => Keyword.getKeyWordDetails(key))
-        );
-        setKeywordDetails(results);
-        console.log(results);
-      } catch (error) {
-        console.error("Error fetching keyword details", error);
-      }
-    };
-
-    fetchKeywordDetails();
-  }, [keywordState?.keywords]);
-
-
-  const handleCheckChange = (e) => {
-    e.stopPropagation();
-    const isChecked = !data.every((item) => item.isSelected);
-    const updatedData = data.map((row) => ({
-      ...row,
-      isSelected: isChecked,
-    }));
-    setData(updatedData);
-    setSelected((prev) =>
-      isChecked ? [...prev, label] : prev.filter((item) => item !== label)
-    );
-  };
-
-
-
+  const [keywordState, setKeywordState] = useState({ keywords: [] });
+  const [keywordDetails, setKeywordDetails] = useState([]);
+  const [keywordAreaData, setKeywordAreaData] = useState({});
+  const [expandedKeys, setExpandedKeys] = useState({});
+  const [selectedKeywords, setSelectedKeywords] = useState([]);
+  const [details, setDetails] = useState([]);
+  const [price, setPrice] = useState([]);
+  const [initialAreaData, setInitialAreaData] = useState([]);
+  const [currentAreaPricing, setCurrentAreaPricing] = useState({});
+  const [rawBudgets, setRawBudgets] = useState([]);
 
   useEffect(() => {
     const fetchCountries = async () => {
       try {
         const result = await GetCountry.getCountries();
-        setCountry(result.data);
+        setCountry(result.data || []);
       } catch (error) {
         console.error('Failed to fetch countries:', error);
       }
@@ -182,7 +65,7 @@ const LocationSelection = ({
   const fetchStates = async (countryId) => {
     try {
       const result = await GetState.allStateGet(countryId);
-      setState(result.data);
+      setState(result.data || []);
       setFormData(prev => ({ ...prev, state: '', city: '', area: '' }));
     } catch (error) {
       console.error('Failed to fetch states:', error);
@@ -192,7 +75,7 @@ const LocationSelection = ({
   const fetchCities = async (stateId) => {
     try {
       const result = await GetCity.getCities(stateId);
-      setcityes(result.data);
+      setCities(result.data || []);
       setFormData(prev => ({ ...prev, city: '', area: '' }));
     } catch (error) {
       console.error('Failed to fetch cities:', error);
@@ -202,7 +85,7 @@ const LocationSelection = ({
   const fetchAreas = async (cityId) => {
     try {
       const result = await GetArea.getAllAreas(cityId);
-      setAllArea(result.data);
+      setAllAreas(result.data || []);
       setFormData(prev => ({ ...prev, area: '' }));
     } catch (error) {
       console.error('Failed to fetch areas:', error);
@@ -213,23 +96,159 @@ const LocationSelection = ({
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
 
-    if (name === 'country' && value) {
-      fetchStates(value);
-    } else if (name === 'state' && value) {
-      fetchCities(value);
-    } else if (name === 'city' && value) {
-      fetchAreas(value);
-    }
+    if (name === 'country') fetchStates(value);
+    if (name === 'state') fetchCities(value);
+    if (name === 'city') fetchAreas(value);
   };
 
-  // Replace single expanded state with key-based tracking
-  const [expandedKeys, setExpandedKeys] = useState({});
+  useEffect(() => {
+    if (keywords?.length) {
+      setKeywordState(prev => ({ ...prev, keywords }));
+    }
+  }, [keywords]);
+
+  useEffect(() => {
+    const fetchKeywordDetails = async () => {
+      if (!keywordState?.keywords?.length) return;
+
+      try {
+        const results = await Promise.all(
+          keywordState.keywords.map(key => Keyword.getKeyWordDetails(key))
+        );
+        setDetails(results);
+       console.log(results,'resultttt');
+       
+        const keywordData = results.flatMap(res =>
+          res?.data?.map(item => ({
+            id: item._id,
+            name: item.name
+          })) || []
+        );
+
+        setKeywordDetails(keywordData);
+      } catch (error) {
+        console.error("Error fetching keyword details", error);
+      }
+    };
+
+    fetchKeywordDetails();
+  }, [keywordState?.keywords]);
+
+  useEffect(() => {
+    if (!details?.length) return;
+    const allPrices = details.flatMap(item => item?.data?.[0]?.prices || []);
+    setPrice(allPrices);
+  }, [details]);
+
+  useEffect(() => {
+    if (!price?.length) return;
+
+    const areaData = price.map((item) => ({
+      area: item?.area?.name || '',
+      position1: item?.positionPrices?.[0] || '00:00',
+      position2: item?.positionPrices?.[1] || '00:00',
+      position3: item?.positionPrices?.[2] || '00:00',
+      position4: item?.positionPrices?.[3] || '00:00',
+      position5: item?.positionPrices?.[4] || '00:00',
+    }));
+
+    const raw = price.map(item => item?.positionPrices || []);
+    setInitialAreaData(areaData);
+    setRawBudgets(raw);
+
+    // Create area-wise pricing map
+    const pricingMap = {};
+    areaData.forEach(item => {
+      pricingMap[item.area] = {
+        position1: item.position1,
+        position2: item.position2,
+        position3: item.position3,
+        position4: item.position4,
+        position5: item.position5,
+      };
+    });
+    setCurrentAreaPricing(pricingMap);
+  }, [price]);
+
+  useEffect(() => {
+    if (keywordDetails.length > 0 && initialAreaData.length > 0) {
+      const newKeywordAreaData = {};
+      keywordDetails.forEach(keyword => {
+        const keyName = keyword?.name;
+        if (keyName && !keywordAreaData[keyName]) {
+          newKeywordAreaData[keyName] = initialAreaData.map(item => ({
+            area: item.area,
+            budget: item.position1,
+            position: 'position1',
+            isSelected: false
+          }));
+        }
+      });
+
+      if (Object.keys(newKeywordAreaData).length > 0) {
+        setKeywordAreaData(prev => ({ ...prev, ...newKeywordAreaData }));
+      }
+    }
+  }, [keywordDetails, initialAreaData]);
+
+  const renderSelectedValue = (selectedId, dataList, placeholder) => {
+    if (!selectedId) return <span>{placeholder}</span>;
+    const selectedItem = dataList.find(item => item._id === selectedId);
+    return selectedItem ? selectedItem.name : '';
+  };
 
   const toggleKeyExpansion = (keyName) => {
-    setExpandedKeys(prev => ({
-      ...prev,
-      [keyName]: !prev[keyName]
+    setExpandedKeys(prev => ({ ...prev, [keyName]: !prev[keyName] }));
+  };
+
+  const handlePositionChange = (keyName, index, newPosition) => {
+    setKeywordAreaData(prev => {
+      const updatedData = [...prev[keyName]];
+      const selectedArea = updatedData[index]?.area;
+      const areaPricing = currentAreaPricing[selectedArea] || {};
+
+      updatedData[index] = {
+        ...updatedData[index],
+        position: newPosition,
+        budget: areaPricing?.[newPosition] || ''
+      };
+      return { ...prev, [keyName]: updatedData };
+    });
+  };
+
+  const toggleAreaSelection = (keyName, area) => {
+    setKeywordAreaData(prev => {
+      const updatedData = prev[keyName].map(item =>
+        item.area === area
+          ? { ...item, isSelected: !item.isSelected }
+          : item
+      );
+      return { ...prev, [keyName]: updatedData };
+    });
+  };
+
+  const handleCheckChange = (keyName) => (e) => {
+    e.stopPropagation();
+    const currentData = keywordAreaData[keyName] || [];
+    const isChecked = !currentData.every(item => item.isSelected);
+    const updatedData = currentData.map(item => ({
+      ...item,
+      isSelected: isChecked
     }));
+
+    setKeywordAreaData(prev => ({ ...prev, [keyName]: updatedData }));
+    setSelectedKeywords(prev =>
+      isChecked
+        ? [...new Set([...prev, keyName])]
+        : prev.filter(k => k !== keyName)
+    );
+  };
+
+  const calculateTotals = (keyName) => {
+    const currentData = keywordAreaData[keyName] || [];
+    return currentData.reduce(
+      (sum, item) => item.isSelected ? sum + parseInt(item.budget || 0, 10) : sum, 0
+    );
   };
 
   return (
@@ -239,228 +258,136 @@ const LocationSelection = ({
           Business Location
         </Typography>
         <Grid container spacing={3}>
-          <Grid size={{ xs: 12, md: 3 }}>
-            <CustomTextField
-              select
-              fullWidth
-              label="Country"
-              name="country"
-              value={formData.country}
-              onChange={handleChange}
-              SelectProps={{
-                displayEmpty: true,
-                renderValue: (selected) => {
-                  if (!selected) return <span>Select Country</span>;
-                  const selectedItem = country.find(item => item._id === selected);
-                  return selectedItem ? selectedItem.name : '';
-                },
-              }}
-            >
-              <MenuItem value="" disabled>Select Country</MenuItem>
-              {country.map((item) => (
-                <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-              ))}
-            </CustomTextField>
-          </Grid>
+          {[{ label: 'Country', name: 'country', list: country, disabled: false },
+            { label: 'State', name: 'state', list: state, disabled: !formData.country },
+            { label: 'City', name: 'city', list: allCities, disabled: !formData.state },
+            { label: 'Area', name: 'area', list: allAreas, disabled: !formData.city },
+          ].map(({ label, name, list, disabled }) => (
+            <Grid key={name} size={{xs:12,md:3}}>
+              <CustomTextField
+                select
+                fullWidth
+                label={label}
+                name={name}
+                value={formData[name]}
+                onChange={handleChange}
+                disabled={disabled}
+                SelectProps={{
+                  displayEmpty: true,
+                  renderValue: (selected) => renderSelectedValue(selected, list, `Select ${label}`),
+                }}
+              >
+                <MenuItem value="" disabled>{`Select ${label}`}</MenuItem>
+                {list.map(item => (
+                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                ))}
+              </CustomTextField>
+            </Grid>
+          ))}
 
-          <Grid size={{ xs: 12, md: 3 }}>
-            <CustomTextField
-              select
-              fullWidth
-              label="State"
-              name="state"
-              value={formData.state}
-              onChange={handleChange}
-              disabled={!formData.country}
-              SelectProps={{
-                displayEmpty: true,
-                renderValue: (selected) => {
-                  if (!selected) return <span>Select State</span>;
-                  const selectedItem = state.find(item => item._id === selected);
-                  return selectedItem ? selectedItem.name : '';
-                },
-              }}
-            >
-              <MenuItem value="" disabled>Select State</MenuItem>
-              {state.map((item) => (
-                <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-              ))}
-            </CustomTextField>
-          </Grid>
-
-          <Grid size={{ xs: 12, md: 3 }}>
-            <CustomTextField
-              select
-              fullWidth
-              label="City"
-              name="city"
-              value={formData.city}
-              onChange={handleChange}
-              disabled={!formData.state}
-              SelectProps={{
-                displayEmpty: true,
-                renderValue: (selected) => {
-                  if (!selected) return <span>Select City</span>;
-                  const selectedItem = allCitys.find(item => item._id === selected);
-                  return selectedItem ? selectedItem.name : '';
-                },
-              }}
-            >
-              <MenuItem value="" disabled>Select City</MenuItem>
-              {allCitys.map((city) => (
-                <MenuItem key={city._id} value={city._id}>{city.name}</MenuItem>
-              ))}
-            </CustomTextField>
-          </Grid>
-
-          <Grid size={{ xs: 12, md: 3 }}>
-            <CustomTextField
-              select
-              fullWidth
-              label="Area"
-              name="area"
-              value={formData.area}
-              onChange={handleChange}
-              disabled={!formData.city}
-              SelectProps={{
-                displayEmpty: true,
-                renderValue: (selected) => {
-                  if (!selected) return <span>Select Area</span>;
-                  const selectedItem = allArea.find(item => item._id === selected);
-                  return selectedItem ? selectedItem.name : '';
-                },
-              }}
-            >
-              <MenuItem value="" disabled>Select Area</MenuItem>
-              {allArea.map((area) => (
-                <MenuItem key={area._id} value={area._id}>{area.name}</MenuItem>
-              ))}
-            </CustomTextField>
-          </Grid>
-
-          <Grid size={{ xs: 12, md: 12 }}>
+          <Grid size={{xs:12,md:12}}>
             <CardContent className="p-2">
-              <div className="flex items-center gap-2 w-full flex-col">
-                {KeyDetails.map((key) => {
-                  const keyName = key?.data[0]?.name;
-                  const isKeyExpanded = expandedKeys[keyName] || false;
+              <div className="flex flex-col gap-2 w-full">
+                {keywordDetails.map((keyword, idx) => {
+                  const keyName = keyword?.name;
+                  if (!keyName) return null;
+
+                  const isKeyExpanded = expandedKeys[keyName];
+                  const currentData = keywordAreaData[keyName] || [];
+                  const displayTotal = calculateTotals(keyName);
 
                   return (
-                    <div className='w-full' key={keyName}>
+                    <div key={`${keyName}-${idx}`} className="w-full">
                       <div
-                        className="flex items-center justify-between w-full gap-2 bg-gray-100  cursor-pointer"
+                        className="flex items-center justify-between w-full gap-2 bg-gray-100 cursor-pointer"
                         onClick={() => toggleKeyExpansion(keyName)}
                       >
-                        <div className='flex w-full justify-between p-2 item-center'>
+                        <div className='flex w-full justify-between p-2 items-center'>
                           <div className='flex gap-5'>
                             <Checkbox
-                              checked={data.every((item) => item.isSelected)}
-                              indeterminate={
-                                data.some((item) => item.isSelected) &&
-                                !data.every((item) => item.isSelected)
-                              }
-                              onChange={(e) => {
-                                e.stopPropagation();
-                                const isChecked = !data.every((item) => item.isSelected);
-                                const updatedData = data.map((row) => ({
-                                  ...row,
-                                  isSelected: isChecked,
-                                }));
-                                setData(updatedData);
-                                setSelected(prev => isChecked
-                                  ? [...prev, label]
-                                  : prev.filter(item => item !== label));
-                              }}
+                              checked={currentData.every(item => item.isSelected)}
+                              indeterminate={currentData.some(item => item.isSelected) && !currentData.every(item => item.isSelected)}
+                              onChange={handleCheckChange(keyName)}
                               className="p-0"
                             />
                             <Typography variant="h6" className="text-red-600 font-semibold mt-1">
                               {keyName}
                             </Typography>
                           </div>
-                          <IconButton
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggleKeyExpansion(keyName);
-                            }}
-                            size="small"
-                            className="transform transition-transform duration-200"
-                            style={{ transform: isKeyExpanded ? 'rotate(0deg)' : 'rotate(180deg)' }}
-                          >
-                            ▲
-                          </IconButton>
+                          <div className='flex gap-5 items-center'>
+                            <span className="text-sm mt-1">
+                              Total Price = ₹{displayTotal.toLocaleString()}
+                            </span>
+                            <IconButton size="small" className={`transition-transform duration-300 ${isKeyExpanded ? 'rotate-180' : ''}`}>
+                              <ExpandMoreIcon />
+                            </IconButton>
+                          </div>
                         </div>
                       </div>
 
                       {isKeyExpanded && (
                         <Grid container className="mt-2">
-                          <Grid size={{ xs: 12, md: 12 }} className="border">
-                            <div className="flex items-center border-b">
-                              <div className="w-1/12 p-2 text-sm font-bold"></div>
-                              <div className="w-4/12 p-2 text-sm font-bold">Area</div>
-                              <div className="w-4/12 p-2 text-sm font-bold">Position Available</div>
-                              <div className="w-3/12 p-2 text-sm font-bold">Budget</div>
+                          <Grid size={{xs:12,md:12}} className="border text-sm">
+                            <div className="flex items-center border-b text-sm font-bold">
+                              <div className="w-1/12 p-2"></div>
+                              <div className="w-4/12 p-2 text-start">Area</div>
+                              <div className="w-4/12 p-2 text-start">Position</div>
+                              <div className="w-3/12 p-2 text-start">Budget</div>
                             </div>
 
-                            {data.map((row, index) => (
-                              <div key={index} className="flex items-center border-b border-gray-200">
-                                <div className="w-1/12 p-2">
+                            {currentData.map((row, index) => (
+                              <div key={`${row.area}-${index}`} className="flex items-center border-b border-gray-200">
+                                <div className="w-1/12 p-2 ">
                                   <Checkbox
                                     checked={row.isSelected}
-                                    onChange={() => {
-                                      toggleAreaSelection(row.area);
-                                      const anyAreaSelected = data.some(item => item.isSelected);
-                                      if (!anyAreaSelected && selected.includes(label)) {
-                                        setSelected(prev => prev.filter(item => item !== label));
-                                      }
-                                    }}
+                                    onChange={() => toggleAreaSelection(keyName, row.area)}
                                   />
                                 </div>
-                                <div className="w-4/12 p-2 text-sm">
-                                  {row.area}
-                                </div>
-                                <div className="w-4/12 p-2 text-sm">
+                                <div className="w-4/12 p-2 text-start">{row.area}</div>
+                                <div className="w-4/12 p-2 text-start">
                                   <Select
                                     value={row.position}
-                                    onChange={(e) => handlePositionChange(index, e.target.value)}
+                                    onChange={(e) => handlePositionChange(keyName, index, e.target.value)}
                                     variant="standard"
-                                    className="w-full text-sm"
+                                    className="w-full"
                                     disableUnderline
-                                    IconComponent={() => null}
                                   >
-                                    {Object.keys(positionPricing).map((pos) => (
-                                      <MenuItem key={pos} value={pos} className="text-sm">
-                                        ▼ {pos} ▲
+                                    {['position1', 'position2', 'position3', 'position4', 'position5'].map(pos => (
+                                      <MenuItem key={pos} value={pos}>
+                                        {pos}
                                       </MenuItem>
                                     ))}
                                   </Select>
                                 </div>
-                                <div className="w-3/12 p-2 text-sm">
-                                  ₹{row.budget}
-                                </div>
+                                <div className="w-3/12 p-2 text-start">₹{row.budget}</div>
                               </div>
                             ))}
                           </Grid>
                         </Grid>
                       )}
                     </div>
-                  )
+                  );
                 })}
-
-                <span className="text-sm">
-                  Total Price = ₹{displayTotal}
-                </span>
               </div>
             </CardContent>
           </Grid>
-          <Grid size={{ xs: 12, md: 12 }} className='flex justify-between mt-4'>
+
+          <Grid size={{xs:12,md:12}} className="flex justify-between mt-4">
             <Button variant="outlined" onClick={handlePreviousClick}>
               Previous
             </Button>
             <Button
               variant="contained"
               color="primary"
-              onClick={() => handleNextClick(formData)}
-              disabled={!formData.area}
+              onClick={() => handleNextClick({
+                ...formData,
+                currentAreaPricing,
+                keywordAreaData
+              })}
+              disabled={
+                !formData.area ||
+                !Object.values(keywordAreaData).some(arr => arr.some(item => item.isSelected))
+              }
             >
               Save & Next
             </Button>
