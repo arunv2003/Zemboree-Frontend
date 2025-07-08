@@ -5,7 +5,15 @@ import { useForm } from 'react-hook-form'
 import { useRouter } from 'next/navigation'
 import { toast } from 'react-toastify'
 import { ArrowLeft } from 'lucide-react'
-import { Button, Card, MenuItem } from '@mui/material'
+import {
+  Button,
+  Card,
+  MenuItem,
+  Grid,
+  Typography,
+  Box,
+  CircularProgress
+} from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import createPackageService from '@/services/utsav-packages/utsavPackageService'
 import Image from '@/services/imageService'
@@ -13,23 +21,11 @@ import vocherType from '@/services/utsav-packages/voucherTypeService'
 
 const AddNewPackageForm = ({ data }) => {
   const router = useRouter()
-
-  const [file, setFile] = useState(null)
-  const [fileName, setFileName] = useState('')
-  const [isEditMode, setIsEditMode] = useState(false)
-  const [originalImage, setOriginalImage] = useState('')
-  const [imageLoader, setImageLoader] = useState(false)
-  const [voucherTypes, setVoucherTypes] = useState([])
-
   const fileInputRef = useRef(null)
 
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    formState: { errors, isValid }
-  } = useForm({ mode: 'onChange' })
-
+  const [fileName, setFileName] = useState('')
+  const [imageLoader, setImageLoader] = useState(false)
+  const [voucherTypes, setVoucherTypes] = useState([])
   const [formData, setFormData] = useState({
     title: '',
     voucherType: '',
@@ -38,15 +34,25 @@ const AddNewPackageForm = ({ data }) => {
     packageId: '',
     packageValiditydays: '',
     image: '',
-    status: 'DEFAULT'
+    status: 'INACTIVE'
   })
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors, isValid }
+  } = useForm({ mode: 'onChange' })
+
+  const [isEditMode, setIsEditMode] = useState(false)
+  const [originalImage, setOriginalImage] = useState('')
 
   useEffect(() => {
     const fetchVoucherTypes = async () => {
       try {
         const types = await vocherType.getVocher()
         setVoucherTypes(types?.data || [])
-      } catch (error) {
+      } catch {
         toast.error('Failed to load voucher types')
       }
     }
@@ -57,7 +63,7 @@ const AddNewPackageForm = ({ data }) => {
   useEffect(() => {
     if (data && data._id) {
       setIsEditMode(true)
-      const updatedFormData = {
+      const updatedForm = {
         title: data.title || '',
         voucherType: data.voucherType || '',
         noOfRedeemLimit: data.noOfRedeemLimit || '',
@@ -65,33 +71,16 @@ const AddNewPackageForm = ({ data }) => {
         packageId: data.packageId || '',
         packageValiditydays: data.packageValiditydays || '',
         image: data.image || '',
-        status: data.status || 'INACTIVE'
+        status: (data.status || 'INACTIVE').toUpperCase()
       }
 
-      setFormData(updatedFormData)
+      setFormData(updatedForm)
       setOriginalImage(data.image || '')
       setFileName(data.image ? 'Current image' : '')
 
-      Object.keys(updatedFormData).forEach(key => {
-        if (key !== 'image') {
-          setValue(key, updatedFormData[key])
-        }
+      Object.keys(updatedForm).forEach(key => {
+        if (key !== 'image') setValue(key, updatedForm[key])
       })
-    } else {
-      setIsEditMode(false)
-      setFormData({
-        title: '',
-        voucherType: '',
-        noOfRedeemLimit: '',
-        price: '',
-        packageId: '',
-        packageValiditydays: '',
-        image: '',
-        status: 'INACTIVE'
-      })
-      setFileName('')
-      setFile(null)
-      if (fileInputRef.current) fileInputRef.current.value = null
     }
   }, [data, setValue])
 
@@ -99,211 +88,188 @@ const AddNewPackageForm = ({ data }) => {
     try {
       setImageLoader(true)
       const selectedFile = e.target.files?.[0]
-      if (!selectedFile) {
-        setFile(null)
-        setFileName('')
-        setFormData(prev => ({ ...prev, image: '' }))
-        return
-      }
+      if (!selectedFile) return
 
-      const formDataForUpload = new FormData()
-      formDataForUpload.append('image', selectedFile)
+      const uploadData = new FormData()
+      uploadData.append('image', selectedFile)
 
-      const imageUrls = await Image.uploadImage(formDataForUpload)
-
-      if (imageUrls?.data?.url) {
+      const response = await Image.uploadImage(uploadData)
+      if (response?.data?.url) {
+        setFormData(prev => ({ ...prev, image: response.data.url }))
         setFileName(selectedFile.name)
-        setFile(selectedFile)
-        setFormData(prev => ({
-          ...prev,
-          image: imageUrls.data.url
-        }))
       } else {
-        throw new Error('Image URL not received')
+        throw new Error('Image upload failed')
       }
-    } catch (error) {
-      toast.error('Error uploading image')
-      setFile(null)
-      setFileName('')
+    } catch {
+      toast.error('Failed to upload image')
       setFormData(prev => ({ ...prev, image: '' }))
+      setFileName('')
     } finally {
       setImageLoader(false)
     }
   }
 
   const onSubmit = async data => {
+    if (!data.title?.trim() || !data.packageId?.trim() || !data.voucherType?.trim() || !data.price || !data.status) {
+      toast.error('Please fill in all required fields')
+      return
+    }
+    if (!formData.image) {
+      toast.error('Package image is required')
+      return
+    }
+
     try {
-      const existingPackagesResponse = await createPackageService.getPackage()
-      const existingPackages = existingPackagesResponse?.data || []
+      const existing = await createPackageService.getPackage()
+      const exists = existing?.data?.some(pkg => pkg.chooseVoucherType === data.voucherType)
 
-      if (!isEditMode) {
-        const isDuplicate = existingPackages.some(pkg => pkg.chooseVoucherType === data.voucherType)
-        if (isDuplicate) {
-          toast.error('This voucher type already exists. Please choose a different one.')
-          return
-        }
+      if (!isEditMode && exists) {
+        toast.error('This voucher type already exists')
+        return
       }
 
-      const submitFormData = new FormData()
-      submitFormData.append('title', data.title)
-      submitFormData.append('chooseVoucherType', data.voucherType)
-      submitFormData.append('noOfRedeemLimit', data.noOfRedeemLimit)
-      submitFormData.append('price', data.price)
-      submitFormData.append('packageId', data.packageId)
-      submitFormData.append('packageValiditydays', data.packageValiditydays)
-      submitFormData.append('status', data.status)
+      const submitData = new FormData()
+      submitData.append('title', data.title)
+      submitData.append('chooseVoucherType', data.voucherType)
+      submitData.append('noOfRedeemLimit', data.noOfRedeemLimit)
+      submitData.append('price', data.price)
+      submitData.append('packageId', data.packageId)
+      submitData.append('packageValiditydays', data.packageValiditydays)
+      submitData.append('status', (data.status || 'INACTIVE').toUpperCase())
+      submitData.append('image', formData.image)
 
-      if (formData.image) {
-        submitFormData.append('image', formData.image)
-      }
-
-      const res = isEditMode
-        ? await createPackageService.updatePackage(data._id, submitFormData)
-        : await createPackageService.createPackage(submitFormData)
+      const result = isEditMode
+        ? await createPackageService.updatePackage(data._id, submitData)
+        : await createPackageService.createPackage(submitData)
 
       toast.success(isEditMode ? 'Package updated successfully' : 'Package created successfully')
-
       router.push('/en/apps/utsav-package/utsav-packages')
-    } catch (error) {
+    } catch {
       toast.error(isEditMode ? 'Failed to update package' : 'Failed to create package')
     }
   }
 
   return (
-    <div className='min-h-screen'>
-      {/* Header */}
-      <div className='border-b px-6 py-4'>
-        <div className='flex items-center justify-between'>
-          <h1 className='text-xl font-medium'>{isEditMode ? 'Edit Package' : 'Add New Package'}</h1>
-          <Button
-            onClick={() => router.push('/en/apps/utsav-package/utsav-packages')}
-            className='flex items-center gap-2 px-4 py-2'
-            variant='outlined'
-          >
-            <ArrowLeft className='w-4 h-4' />
+    <Box sx={{ p: 3 }}>
+      <Card sx={{ p: 4, mx: 'auto' }}>
+        <Box display='flex' justifyContent='space-between' alignItems='center' mb={3}>
+          <Typography variant='h5'>Add New Package</Typography>
+          <Button onClick={() => router.push('/en/apps/utsav-package/utsav-packages')} variant='outlined' startIcon={<ArrowLeft />}>
             Back
           </Button>
-        </div>
-      </div>
+        </Box>
 
-      {/* Form */}
-      <div className='p-6'>
-        <form onSubmit={handleSubmit(onSubmit)} className='max-w-6xl mx-auto'>
-          <div className='grid grid-cols-1 lg:grid-cols-3 gap-8'>
-            {/* Image Upload */}
-            <div className='lg:col-span-1'>
-              <Card className='p-6 shadow-sm'>
-                <div className='flex flex-col items-center space-y-4'>
-                  <h3 className='text-lg font-medium'>Package Image</h3>
-                  {(formData.image || originalImage) && (
-                    <div className='w-full max-w-xs'>
-                      <img
-                        src={formData.image || originalImage}
-                        alt='Package preview'
-                        className='w-full h-48 object-cover rounded-lg border'
-                      />
-                    </div>
-                  )}
-                  <div className='w-full'>
-                    <input
-                      ref={fileInputRef}
-                      type='file'
-                      accept='image/*'
-                      onChange={handleFileUpload}
-                      className='w-full p-2 border rounded-md'
-                      disabled={imageLoader}
-                    />
-                    {fileName && <p className='text-sm text-gray-600 mt-2'>{fileName}</p>}
-                    {imageLoader && <p className='text-sm text-blue-600 mt-2'>Uploading image...</p>}
-                  </div>
-                </div>
-              </Card>
-            </div>
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <Grid container spacing={2}>
+            <Grid item xs={12}>
+              <CustomTextField
+                label='Title *'
+                fullWidth
+                {...register('title', { required: 'Title is required' })}
+                error={!!errors.title}
+                helperText={errors.title?.message}
+              />
+            </Grid>
 
-            {/* Form Fields */}
-            <div className='lg:col-span-2'>
-              <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
-                <CustomTextField
-                  width='full'
-                  label='Title'
-                  required
-                  {...register('title', { required: 'Title is required' })}
-                  error={!!errors.title}
-                  helperText={errors.title?.message}
-                />
+            <Grid item xs={12}>
+              <CustomTextField
+                label='Package ID *'
+                fullWidth
+                {...register('packageId', { required: 'Package ID is required' })}
+                error={!!errors.packageId}
+                helperText={errors.packageId?.message}
+              />
+            </Grid>
 
-                <CustomTextField
-                  width='full'
-                  label='Package ID'
-                  required
-                  {...register('packageId', { required: 'Package ID is required' })}
-                  error={!!errors.packageId}
-                  helperText={errors.packageId?.message}
-                />
+            <Grid item xs={12}>
+              <CustomTextField
+                select
+                label='Choose Voucher Type *'
+                fullWidth
+                {...register('voucherType', { required: 'Voucher Type is required' })}
+                error={!!errors.voucherType}
+                helperText={errors.voucherType?.message}
+              >
+                {voucherTypes.map(item => (
+                  <MenuItem key={item?._id} value={item.voucherType}>{item.voucherType}</MenuItem>
+                ))}
+              </CustomTextField>
+            </Grid>
 
-                <CustomTextField
-                  select
-                  label='Choose Voucher Type'
-                  required
-                  {...register('voucherType', { required: 'Voucher type is required' })}
-                  error={!!errors.voucherType}
-                  helperText={errors.voucherType?.message}
-                >
-                  {voucherTypes.map(item => (
-                    <MenuItem key={item?._id} value={item.voucherType}>
-                      {item?.voucherType}
-                    </MenuItem>
-                  ))}
-                </CustomTextField>
+            <Grid item xs={12}>
+              <CustomTextField
+                label='No. of Redeem Limit'
+                type='number'
+                fullWidth
+                {...register('noOfRedeemLimit')}
+              />
+            </Grid>
 
-                <CustomTextField
-                  label='No. of Redeem Limit'
-                  type='number'
-                  {...register('noOfRedeemLimit')}
-                />
+            <Grid item xs={12}>
+              <CustomTextField
+                label='Price *'
+                type='number'
+                fullWidth
+                {...register('price', { required: 'Price is required' })}
+                error={!!errors.price}
+                helperText={errors.price?.message}
+              />
+            </Grid>
 
-                <CustomTextField
-                  label='Price'
-                  type='number'
-                  required
-                  suffix='₹'
-                  {...register('price', { required: 'Price is required' })}
-                  error={!!errors.price}
-                  helperText={errors.price?.message}
-                />
+            <Grid item xs={12}>
+              <CustomTextField
+                label='Package Validity (Days)'
+                type='number'
+                fullWidth
+                {...register('packageValiditydays')}
+              />
+            </Grid>
 
-                <CustomTextField
-                  label='Package Validity (Days)'
-                  type='number'
-                  {...register('packageValiditydays')}
-                />
+            <Grid item xs={12}>
+              <CustomTextField
+                select
+                label='Status *'
+                fullWidth
+                defaultValue='INACTIVE'
+                {...register('status', { required: 'Status is required' })}
+                error={!!errors.status}
+                helperText={errors.status?.message}
+              >
+                <MenuItem value='DEFAULT'>DEFAULT</MenuItem>
+                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+              </CustomTextField>
+            </Grid>
 
-                <CustomTextField
-                  select
-                  width='full'
-                  label='Status'
-                  defaultValue='INACTIVE'
-                  {...register('status', { required: 'Status is required' })}
-                  error={!!errors.status}
-                  helperText={errors.status?.message}
-                >
-                  <MenuItem value='ACTIVE'>Active</MenuItem>
-                  <MenuItem value='INACTIVE'>Inactive</MenuItem>
-                </CustomTextField>
-              </div>
-            </div>
-          </div>
+            <Grid item xs={12}>
+              <Typography variant='subtitle1' mb={1}>Package Image *</Typography>
+              {formData.image && (
+                <Box mb={2} textAlign='center'>
+                  <img src={formData.image || originalImage} alt='Package' style={{ maxWidth: '100%', height: 180, borderRadius: 8, border: '1px solid #ccc' }} />
+                </Box>
+              )}
+              <input
+                ref={fileInputRef}
+                type='file'
+                accept='image/*'
+                onChange={handleFileUpload}
+                disabled={imageLoader}
+                style={{ width: '100%' }}
+              />
+              {fileName && <Typography variant='body2' mt={1}>{fileName}</Typography>}
+              {imageLoader && <CircularProgress size={20} sx={{ mt: 1 }} />}
+            </Grid>
 
-          {/* Submit Button */}
-          <div className='mt-8 flex justify-end'>
-            <Button variant='contained' type='submit' disabled={!isValid || imageLoader}>
-              {imageLoader ? 'Processing...' : isEditMode ? 'Update Package' : 'Create Package'}
-            </Button>
-          </div>
+            <Grid item xs={12} textAlign='right'>
+              <Button variant='contained' type='submit' disabled={!isValid || imageLoader}>
+                {imageLoader ? 'Processing...' : isEditMode ? 'Update Package' : 'Create Package'}
+              </Button>
+            </Grid>
+          </Grid>
         </form>
-      </div>
-    </div>
+      </Card>
+    </Box>
   )
 }
 
-export default AddNewPackageForm
+export default AddNewPackageForm;

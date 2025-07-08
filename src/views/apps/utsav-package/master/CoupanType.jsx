@@ -4,19 +4,16 @@ import React from 'react'
 import { useForm } from 'react-hook-form'
 import vocherType from '@/services/utsav-packages/voucherTypeService'
 import { useRouter } from 'next/navigation'
-import {
-  Button,
-  Card,
-  Typography,
-  Box,
-  Grid,
-  Container
-} from '@mui/material'
+import { Button, Card, Typography, Box, Grid, Container } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { toast } from 'react-toastify'
+import { useAuth } from '@/contexts/AuthContext'
+
 
 const CouponType = () => {
   const router = useRouter()
+  const { hasPermission } = useAuth()
+  
 
   const {
     register,
@@ -28,16 +25,13 @@ const CouponType = () => {
   })
 
   const onSubmit = async formData => {
-   
-
     try {
       const response = await vocherType.createVocher(formData)
-  
 
       toast.success('Voucher Type Created Successfully')
       reset()
 
-      router.push('/en/apps/utsav-package/voucher-list') 
+      router.push('/en/apps/utsav-package/voucher-list')
     } catch (error) {
       console.error('Submit error:', error)
 
@@ -46,12 +40,10 @@ const CouponType = () => {
     }
   }
 
- 
-
   return (
     <Container maxWidth='sm' sx={{ mt: 4, mb: 4 }}>
       <Card sx={{ p: 3 }}>
-        <Typography variant='h5'  sx={{ mb: 3 }}>
+        <Typography variant='h5' sx={{ mb: 3 }}>
           Add New Voucher Type
         </Typography>
 
@@ -70,7 +62,7 @@ const CouponType = () => {
 
             <Grid item xs={12} sm={4}>
               <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                <Button
+               <Button
                   variant='contained'
                   type='submit'
                   disabled={!isValid}

@@ -14,7 +14,8 @@ const UtsavPackagesEdit = ({ utsavPackageEdit, setselectedUtsavPackage, getPacka
     price: '',
     packageId: '',
     image: '',
-    status: 'ACTIVE'
+    status: 'ACTIVE',
+    title: ''
   })
 
   const [voucherTypes, setVoucherTypes] = useState([])
@@ -49,7 +50,8 @@ const UtsavPackagesEdit = ({ utsavPackageEdit, setselectedUtsavPackage, getPacka
         price: utsavPackageEdit.price || '',
         packageId: utsavPackageEdit.packageId || '',
         image: utsavPackageEdit.image || '',
-        status: utsavPackageEdit.status || 'ACTIVE'
+        status: utsavPackageEdit.status || 'ACTIVE',
+        title: utsavPackageEdit.title || ''
       })
 
       if (utsavPackageEdit.image) {
@@ -100,7 +102,8 @@ const UtsavPackagesEdit = ({ utsavPackageEdit, setselectedUtsavPackage, getPacka
         price: utsavPackageEdit.price || '',
         packageId: utsavPackageEdit.packageId || '',
         image: utsavPackageEdit.image || '',
-        status: utsavPackageEdit.status || 'ACTIVE'
+        status: utsavPackageEdit.status || 'ACTIVE',
+        title: utsavPackageEdit.title || ''
       })
       setFileName(utsavPackageEdit.image ? 'Current image' : '')
     }
@@ -140,6 +143,16 @@ const UtsavPackagesEdit = ({ utsavPackageEdit, setselectedUtsavPackage, getPacka
           <Grid container spacing={3}>
             <Grid item xs={12} md={6}>
               <CustomTextField
+                fullWidth
+                label='Name'
+                value={formData.title}
+                onChange={e => handleInputChange('title', e.target.value)}
+                placeholder='Enter title'
+              />
+            </Grid>
+
+            {/* <Grid item xs={12} md={6}>
+              <CustomTextField
                 select
                 fullWidth
                 label='Voucher Type'
@@ -147,12 +160,12 @@ const UtsavPackagesEdit = ({ utsavPackageEdit, setselectedUtsavPackage, getPacka
                 onChange={e => handleInputChange('chooseVoucherType', e.target.value)}
               >
                 {voucherTypes.map(voucher => (
-                  <MenuItem key={voucher._id} value={voucher.voucherType}>
+                  <MenuItem key={voucher._id} value={voucher._id}>
                     {voucher.voucherType}
                   </MenuItem>
                 ))}
               </CustomTextField>
-            </Grid>
+            </Grid> */}
 
             <Grid item xs={12} md={6}>
               <CustomTextField
@@ -183,8 +196,8 @@ const UtsavPackagesEdit = ({ utsavPackageEdit, setselectedUtsavPackage, getPacka
                 value={formData.status}
                 onChange={e => handleInputChange('status', e.target.value)}
               >
-                <MenuItem value='ACTIVE'>Active</MenuItem>
-                <MenuItem value='INACTIVE'>Inactive</MenuItem>
+                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
               </CustomTextField>
             </Grid>
 
@@ -211,9 +224,6 @@ const UtsavPackagesEdit = ({ utsavPackageEdit, setselectedUtsavPackage, getPacka
 
             <Grid item xs={12}>
               <Box sx={{ display: 'flex', gap: 2, justifyContent: 'flex-end' }}>
-                <Button type='button' variant='outlined' onClick={handleReset}>
-                  Reset
-                </Button>
                 <Button type='submit' variant='contained' color='primary' disabled={imageUploading}>
                   {imageUploading ? 'Updating...' : 'Update'}
                 </Button>

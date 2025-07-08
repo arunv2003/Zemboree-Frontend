@@ -1,10 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import {
-  Card, CardHeader, TablePagination, Chip, Button, Typography, Box,
-  Dialog, DialogTitle
-} from '@mui/material'
+import { Card, CardHeader, TablePagination, Chip, Button, Typography, Box, Dialog, DialogTitle } from '@mui/material'
 import { useRouter } from 'next/navigation'
 import classnames from 'classnames'
 import {
@@ -25,6 +22,7 @@ import { toast } from 'react-toastify'
 import createUtsavPackage from '@/services/utsav-packages/utsavPackageService'
 import PackageEdit from '@/components/dialogs/utsav-package/packageEdit'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
+import { useAuth } from '@/contexts/AuthContext'
 
 const columnHelper = createColumnHelper()
 
@@ -53,18 +51,16 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const productStatusObj = {
-  DEFAULT: { title: 'Default', color: 'info' },
-  ACTIVE: { title: 'Active', color: 'success' },
-  INACTIVE: { title: 'Inactive', color: 'warning' },
-  Enabled: { title: 'Enabled', color: 'success' },
-  Disable: { title: 'Disable', color: 'error' }
+  ACTIVE: { title: 'ACTIVE', color: 'success' },
+  INACTIVE: { title: 'INACTIVE', color: 'warning' }
 }
 
 const UtsavPackages = () => {
   const router = useRouter()
+  const { hasPermission } = useAuth()
+
   const [globalFilter, setGlobalFilter] = useState('')
   const [data, setData] = useState([])
-
   const [utsavPackageEditOpen, setUtsavPackageEditOpen] = useState(false)
   const [selectedUtsavPackage, setSelectedUtsavPackage] = useState(null)
 
@@ -75,11 +71,8 @@ const UtsavPackages = () => {
   const getPackage = async () => {
     try {
       const response = await createUtsavPackage.getPackage()
-      let packages = response?.data
+      let packages = response?.data || []
 
-      if (!Array.isArray(packages)) throw new Error("Invalid data received from API")
-
-      // Sort by createdAt descending
       packages.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
 
       const updatedPackages = packages.map(item => ({
@@ -89,8 +82,8 @@ const UtsavPackages = () => {
 
       setData(updatedPackages)
     } catch (error) {
-      console.error("Fetch error:", error)
-      toast.error(error.message || "Failed to fetch packages")
+      console.error('Fetch error:', error)
+      toast.error(error.message || 'Failed to fetch packages')
     }
   }
 
@@ -118,70 +111,68 @@ const UtsavPackages = () => {
     setUtsavPackageEditOpen(true)
   }
 
-  const columns = useMemo(() => [
-    columnHelper.display({
-      id: 'index',
-      header: 'No.',
-      cell: ({ table, row }) => {
-        const pageIndex = table.getState().pagination.pageIndex
-        const pageSize = table.getState().pagination.pageSize
-        const rowsInPage = table.getRowModel().rows
-        const currentRowIndex = rowsInPage.findIndex(r => r.id === row.id)
-        const displayIndex = pageIndex * pageSize + currentRowIndex + 1
-        return <Typography className='font-medium'>{displayIndex}</Typography>
-      }
-    }),
-    columnHelper.accessor('image', {
-      header: 'Image',
-      cell: info => (
-        <img
-          src={info.getValue()}
-          alt='Image'
-          width={60}
-          height={60}
-          style={{ objectFit: 'cover', borderRadius: 8 }}
-        />
-      )
-    }),
-    columnHelper.accessor('voucherType', {
-      header: 'Voucher',
-      cell: info => info.getValue()
-    }),
-    columnHelper.accessor('price', {
-      header: 'Price',
-      cell: info => `₹${info.getValue()}`
-    }),
-    columnHelper.accessor('packageId', {
-      header: 'Package ID',
-      cell: info => info.getValue()
-    }),
-    columnHelper.accessor('status', {
-      header: 'Status',
-      cell: info => {
-        const status = info.getValue()
-        const statusData = productStatusObj[status]
-        return statusData ? (
-          <Chip label={statusData.title} variant='tonal' color={statusData.color} size='small' />
-        ) : (
-          <Chip label='Unknown' variant='outlined' color='default' size='small' />
+  const columns = useMemo(
+    () => [
+      columnHelper.display({
+        id: 'index',
+        header: 'No.',
+        cell: ({ table, row }) => {
+          const pageIndex = table.getState().pagination.pageIndex
+          const pageSize = table.getState().pagination.pageSize
+          const rowsInPage = table.getRowModel().rows
+          const currentRowIndex = rowsInPage.findIndex(r => r.id === row.id)
+          const displayIndex = pageIndex * pageSize + currentRowIndex + 1
+          return <Typography className='font-medium'>{displayIndex}</Typography>
+        }
+      }),
+      columnHelper.accessor('image', {
+        header: 'Image',
+        cell: info => (
+          <img
+            src={info.getValue()}
+            alt='Image'
+            width={60}
+            height={60}
+            style={{ objectFit: 'cover', borderRadius: 8 }}
+          />
         )
-      }
-    }),
-    columnHelper.display({
-      id: 'actions',
-      header: 'Actions',
-      cell: ({ row }) => (
-        <div className='flex items-center gap-2'>
-          <Button size='small' onClick={() => handleEdit(row.original)}>
-            <i className='tabler-edit' />
-          </Button>
-          <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
-            <i className='tabler-trash' />
-          </Button>
-        </div>
-      )
-    })
-  ], [])
+      }),
+      columnHelper.accessor('title', { header: 'Name', cell: info => info.getValue() }),
+      columnHelper.accessor('price', { header: 'Price', cell: info => `₹${info.getValue()}` }),
+      columnHelper.accessor('packageId', { header: 'Package ID', cell: info => info.getValue() }),
+      columnHelper.accessor('status', {
+        header: 'Status',
+        cell: info => {
+          const status = info.getValue()
+          const statusData = productStatusObj[status]
+          return statusData ? (
+            <Chip label={statusData.title} variant='tonal' color={statusData.color} size='small' />
+          ) : (
+            <Chip label='Unknown' variant='outlined' color='default' size='small' />
+          )
+        }
+      }),
+      columnHelper.display({
+        id: 'actions',
+        header: 'Actions',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-2'>
+            {hasPermission('utsav_package_utsav_packages_list:edit') && (
+              <Button size='small' onClick={() => handleEdit(row.original)}>
+                <i className='tabler-edit' />
+              </Button>
+            )}
+            {hasPermission('utsav_package_utsav_packages_list:delete') && (
+              <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
+                <i className='tabler-trash' />
+              </Button>
+            )}
+          </div>
+        )
+      })
+    ],
+    [hasPermission]
+  )
 
   const table = useReactTable({
     data,
@@ -208,9 +199,11 @@ const UtsavPackages = () => {
               placeholder='Search all columns...'
               sx={{ minWidth: 200 }}
             />
-            <Button variant='contained' onClick={handleAdd} sx={{ color: 'white' }}>
-              Add Package
-            </Button>
+            {hasPermission('utsav_package_utsav_packages_list:add') && (
+              <Button variant='contained' onClick={handleAdd} sx={{ color: 'white' }}>
+                Add Package
+              </Button>
+            )}
           </Box>
         }
       />
@@ -251,9 +244,7 @@ const UtsavPackages = () => {
               table.getRowModel().rows.map(row => (
                 <tr key={row.id}>
                   {row.getVisibleCells().map(cell => (
-                    <td key={cell.id}>
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </td>
+                    <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                   ))}
                 </tr>
               ))
@@ -261,7 +252,6 @@ const UtsavPackages = () => {
           </tbody>
         </table>
 
-        {/* Edit Dialog */}
         <Dialog
           fullWidth
           maxWidth='lg'
