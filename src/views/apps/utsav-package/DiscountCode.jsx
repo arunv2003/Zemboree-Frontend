@@ -40,9 +40,7 @@ import { useAuth } from '@/contexts/AuthContext'
 
 const productStatusObj = {
   active: { title: 'ACTIVE', color: 'success' },
-  inactive: { title: 'INACTIVE', color: 'warning' },
-
-  
+  inactive: { title: 'INACTIVE', color: 'warning' }
 }
 
 const formatDateForDisplay = dateStr => {
@@ -224,16 +222,41 @@ const DiscountCode = () => {
     <>
       <Card>
         <CardHeader
-          title='Discount List'
+          title={
+            <Box
+              display="flex"
+              flexDirection={{ xs: 'column', sm: 'row' }}
+              alignItems={{ xs: 'flex-start', sm: 'center' }}
+              justifyContent="space-between"
+              flexWrap="wrap"
+              gap={2}
+              width="100%"
+            >
+              <Box sx={{ fontWeight: 600, fontSize: '1.25rem' }}>
+                Discount List
+              </Box>
+            </Box>
+          }
           action={
-            <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' }, alignItems: 'center' }}>
+            <Box
+              sx={{
+                display: 'flex',
+                gap: 2,
+                flexDirection: { xs: 'column', sm: 'row' },
+                alignItems: 'center'
+              }}
+            >
               <DebouncedInput
                 value={globalFilter ?? ''}
                 onChange={value => setGlobalFilter(String(value))}
                 placeholder='Search all columns...'
               />
+
               {hasPermission("utsav_package_discount_List:add") && (
-                <Button variant='contained' onClick={() => router.push('/en/apps/utsav-package/create-discount')}>
+                <Button
+                  variant='contained'
+                  onClick={() => router.push('/en/apps/utsav-package/create-discount')}
+                >
                   Add Discount
                 </Button>
               )}
@@ -346,8 +369,8 @@ const DiscountCode = () => {
             value={editData?.status || ''}
             onChange={e => setEditData(prev => ({ ...prev, status: e.target.value }))}
           >
-            <MenuItem value='active'>ACTIVE</MenuItem>
-            <MenuItem value='inactive'>INACTIVE</MenuItem>
+            <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+            <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
           </TextField>
         </DialogContent>
         <DialogActions>

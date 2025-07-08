@@ -156,7 +156,7 @@ const NewTicket = () => {
       Placeholder.configure({ placeholder: 'Write something here...' }),
       TextAlign.configure({ types: ['heading', 'paragraph'] })
     ],
-    autofocus: true
+
   })
 
   useEffect(() => {

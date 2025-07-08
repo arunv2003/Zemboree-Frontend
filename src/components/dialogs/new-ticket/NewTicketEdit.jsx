@@ -213,7 +213,7 @@ const NewTicket = ({ selectedTicket, setNewTicketEdit, onSuccess }) => {
   // Editor setup
   const editor = useEditor({
     extensions: [StarterKit, Underline, TextAlign.configure({ types: ['heading', 'paragraph'] })],
-    autofocus: true,
+ 
     content: selectedTicket?.description || ''
   })
 

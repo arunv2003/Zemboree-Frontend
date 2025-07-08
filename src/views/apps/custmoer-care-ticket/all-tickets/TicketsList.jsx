@@ -72,10 +72,13 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
+
+// THIS IS THE KEY OBJECT FOR YOUR CHIP COLORS
 const productStatusObj = {
-  CLOSED: { title: 'CLOSE', color: 'error' },      
-  OPEN: { title: 'OPEN', color: 'success' },       
-  PENDING: { title: 'PENDING', color: 'warning' }  
+  CLOSE: { title: 'CLOSE', color: 'error' },
+  OPEN: { title: 'OPEN', color: 'success' },
+  PENDING: { title: 'PENDING', color: 'warning' }
+
 }
 
 const TicketList = ({ onTicketChange }) => {
@@ -179,30 +182,29 @@ const TicketList = ({ onTicketChange }) => {
         header: 'Priority',
         cell: info => info.getValue() || 'Normal'
       }),
-     columnHelper.accessor('status', {
-  header: 'Status',
-  cell: ({ row }) => {
-    const status = row.original.status?.toUpperCase()  // Ensure uppercase
-    const statusData = productStatusObj[status]
+      columnHelper.accessor('status', {
+        header: 'Status',
+        cell: ({ row }) => {
+          const status = row.original.status?.toUpperCase() // Ensure uppercase
+          const statusData = productStatusObj[status]
 
-    return statusData ? (
-      <Chip
-        label={statusData.title}
-        variant='tonal'
-        color={statusData.color}
-        size='small'
-      />
-    ) : (
-      <Chip
-        label={status || 'UNKNOWN'}
-        variant='outlined'
-        color='default'
-        size='small'
-      />
-    )
-  }
-}),
-
+          return statusData ? (
+            <Chip
+              label={statusData.title}
+              variant='tonal'
+              color={statusData.color} // THIS IS WHERE THE COLOR PROP IS PASSED
+              size='small'
+            />
+          ) : (
+            <Chip
+              label={status || 'UNKNOWN'}
+              variant='outlined'
+              color='default'
+              size='small'
+            />
+          )
+        }
+      }),
       columnHelper.accessor('actions', {
         header: 'Actions',
         cell: ({ row }) => (
