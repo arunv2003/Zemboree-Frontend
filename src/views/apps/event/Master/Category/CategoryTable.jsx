@@ -224,9 +224,11 @@ function CategoryTable({ handleClickOpen, GetCategoryFun, quizType }) {
                 PaperProps={{ sx: { overflow: 'visible' } }}
             >
                 <DialogTitle id='customized-dialog-title'>
-                    <Typography variant='h5' component='span'>
-                        Edit Category
-                    </Typography>
+                   
+                        <Typography variant='h5' component='span'>
+                            Edit Category
+                        </Typography>
+
                     <DialogCloseButton onClick={handleEditClose} disableRipple>
                         <i className='tabler-x' />
                     </DialogCloseButton>
@@ -335,7 +337,10 @@ function CategoryTable({ handleClickOpen, GetCategoryFun, quizType }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Button variant='contained' onClick={handleClickOpen}>Add Category</Button>
+                        {hasPermission('event_masters:add') && (
+
+                            <Button variant='contained' onClick={handleClickOpen}>Add Category</Button>
+                        )}
                     </div>
                 </div>
 
@@ -410,13 +415,13 @@ function CategoryTable({ handleClickOpen, GetCategoryFun, quizType }) {
                                                             <Chip label={row.status} color={statusStyles[row?.status]} variant='tonal' />
                                                         </TableCell>
                                                         <TableCell className='p-2'>
-                                                            {hasPermission('quiz_funAndLearn:edit') &&
+                                                            {hasPermission('event_masters:edit') &&
                                                                 <Pencil
                                                                     onClick={() => Editid(row)}
                                                                     className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
                                                                 />
                                                             }
-                                                            {hasPermission('quiz_funAndLearn:delete') &&
+                                                            {hasPermission('event_masters:delete') &&
                                                                 <Trash2
                                                                     className='text-red-600 size-5 cursor-pointer hover:scale-110 transition'
                                                                     onClick={() => deleteid(row._id)}

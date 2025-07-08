@@ -16,6 +16,7 @@ import { MenuItem } from '@mui/material'
 import Image from "@/services/imageService"
 import { toast } from 'react-toastify'
 import EventCategory from '@/services/event/masters/categoryService'
+import { useAuth } from '@/contexts/AuthContext'
 // import eventRoute from '@/services/event/eventServices'
 
 // import Quiztype from '../quiztype/quiztype'
@@ -29,6 +30,8 @@ const AddModal = ({ open, handleClose, getdata }) => {
         status: 'INACTIVE'
 
     });
+
+    const { hasPermission } = useAuth();
     const [formErrors, setFormErrors] = useState({})
     const [imageName, setImageName] = useState('');
 
@@ -226,9 +229,11 @@ const AddModal = ({ open, handleClose, getdata }) => {
 
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={handleSubmit} variant='contained'>
-                        Add Event Category
-                    </Button>
+                    {hasPermission('event_masters:add') &&
+                        <Button onClick={handleSubmit} variant='contained'>
+                            Add Event Category
+                        </Button>
+                    }
                     <Button onClick={handleClose} variant='tonal' color='secondary'>
                         Close
                     </Button>

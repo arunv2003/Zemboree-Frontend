@@ -9,15 +9,18 @@ import {
   Card,
   CardMedia,
   CardActions,
-  Paper
+  Paper,
+  CircularProgress // Make sure to import CircularProgress
 } from '@mui/material'
 import Grid from '@mui/material/Grid2'
 import { useAddListingFormContext } from '@/hooks/useAddListingForm'
 
 function BusinessImagesUpload({ nextHandle }) {
   const {
-    imageData: { businessImages, logo, coverImage },
+    // imageData: { businessImages, logo, coverImage },
     imageErrors,
+    isImageUploading, // Get the loading state from context
+    uploadingStatus,
     handleBusinessImagesChange,
     handleLogoChange,
     handleCoverImageChange,
@@ -25,14 +28,24 @@ function BusinessImagesUpload({ nextHandle }) {
     validateImages
   } = useAddListingFormContext()
 
-
   const handleSubmit = (e) => {
-    console.log(imageErrors, "imageErrors imageErrors");
-    e.preventDefault()
-    const isValid = validateImages()
-    if (!isValid) return
-    nextHandle()
-  }
+    e.preventDefault();
+
+    // Prevent submission if an upload is in progress
+    if (isImageUploading) {
+      console.log('Cannot submit: Image upload in progress.');
+      return;
+    }
+
+    const isValid = validateImages();
+    if (!isValid) {
+      console.log('Cannot submit: Validation failed.');
+      return;
+    }
+
+    console.log('Validation passed, proceeding to next step.');
+    nextHandle(); // Only call nextHandle if validation passes and no upload is active
+  };
 
   const formatSize = (size) => {
     if (size < 1024) return `${size} B`
@@ -40,7 +53,7 @@ function BusinessImagesUpload({ nextHandle }) {
     return `${(size / (1024 * 1024)).toFixed(1)} MB`
   }
 
-  // Generate previews
+  // Generate previews (unchanged)
   const businessImagePreviews = useMemo(() => {
     return businessImages.map((file) =>
       typeof file === 'string' ? file : URL.createObjectURL(file)
@@ -57,7 +70,7 @@ function BusinessImagesUpload({ nextHandle }) {
       : URL.createObjectURL(coverImage)
   }, [coverImage])
 
-  // Clean up blobs
+  // Clean up blobs (unchanged)
   useEffect(() => {
     return () => {
       businessImagePreviews.forEach((url) => {
@@ -81,9 +94,23 @@ function BusinessImagesUpload({ nextHandle }) {
             <Typography fontWeight={600} mb={1}>
               Business Images
             </Typography>
-            <Button component="label" variant="outlined" fullWidth startIcon={<span>📁</span>}>
-              Choose Files
-              <input hidden multiple accept="image/*" type="file" onChange={handleBusinessImagesChange} />
+            <Button
+              component="label"
+              variant="outlined"
+              fullWidth
+              // Use specific loading status for this button
+              startIcon={uploadingStatus.businessImages ? <CircularProgress size={20} color="inherit" /> : <span>📁</span>}
+              disabled={uploadingStatus.businessImages} // Disable this button only when its own upload is active
+            >
+              {uploadingStatus.businessImages ? 'Uploading...' : 'Choose Files'}
+              <input
+                hidden
+                multiple
+                accept="image/*"
+                type="file"
+                onChange={handleBusinessImagesChange}
+                disabled={uploadingStatus.businessImages} // Disable the input itself
+              />
             </Button>
             {imageErrors.businessImages && (
               <Typography variant="body2" color="red" mt={1}>
@@ -101,7 +128,7 @@ function BusinessImagesUpload({ nextHandle }) {
                     sx={{ objectFit: 'contain' }}
                   />
                   <CardActions sx={{ justifyContent: 'flex-end', py: 0 }}>
-                    <IconButton onClick={() => removeBusinessImage(index)}>
+                    <IconButton onClick={() => removeBusinessImage(index)} disabled={isImageUploading}>
                       <span role="img" aria-label="delete">
                         ❌
                       </span>
@@ -114,16 +141,28 @@ function BusinessImagesUpload({ nextHandle }) {
         </Grid>
 
         {/* Logo */}
-        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+        <Grid size={{ xs: 12, sm: 6, md: 4 }} >
           <Paper elevation={3} sx={{ p: 2 }}>
             <Typography fontWeight={600} mb={1}>
               Logo
             </Typography>
-            <Button component="label" variant="outlined" fullWidth startIcon={<span>📁</span>}>
-              Choose File
-              <input hidden accept="image/*" type="file" onChange={handleLogoChange} />
+            <Button
+              component="label"
+              variant="outlined"
+              fullWidth
+              startIcon={uploadingStatus.logo ? <CircularProgress size={20} color="inherit" /> : <span>📁</span>}
+              disabled={uploadingStatus.logo}
+            >
+              {uploadingStatus.logo ? 'Uploading...' : 'Choose File'}
+              <input
+                hidden
+                accept="image/*"
+                type="file"
+                onChange={handleLogoChange}
+                disabled={uploadingStatus.logo}
+              />
             </Button>
-            {imageErrors.businessImages && (
+            {imageErrors.logo && (
               <Typography variant="body2" color="red" mt={1}>
                 {imageErrors.logo}
               </Typography>
@@ -142,11 +181,23 @@ function BusinessImagesUpload({ nextHandle }) {
             <Typography fontWeight={600} mb={1}>
               Cover Image
             </Typography>
-            <Button component="label" variant="outlined" fullWidth startIcon={<span>📁</span>}>
-              Choose File
-              <input hidden accept="image/*" type="file" onChange={handleCoverImageChange} />
+            <Button
+              component="label"
+              variant="outlined"
+              fullWidth
+              startIcon={uploadingStatus.coverImage ? <CircularProgress size={20} color="inherit" /> : <span>📁</span>}
+              disabled={uploadingStatus.coverImage}
+            >
+              {uploadingStatus.coverImage ? 'Uploading...' : 'Choose File'}
+              <input
+                hidden
+                accept="image/*"
+                type="file"
+                onChange={handleCoverImageChange}
+                disabled={uploadingStatus.coverImage}
+              />
             </Button>
-            {imageErrors.businessImages && (
+            {imageErrors.coverImage && (
               <Typography variant="body2" color="red" mt={1}>
                 {imageErrors.coverImage}
               </Typography>
@@ -159,14 +210,8 @@ function BusinessImagesUpload({ nextHandle }) {
           </Paper>
         </Grid>
       </Grid>
-
-      {/* <Box mt={4}>
-        <Button variant="contained" color="primary" type="submit">
-          Save
-        </Button>
-      </Box> */}
     </Box>
   )
 }
 
-export default BusinessImagesUpload
+export default BusinessImagesUpload;

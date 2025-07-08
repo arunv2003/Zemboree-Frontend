@@ -20,7 +20,7 @@ function News() {
 
     const onchangeAdd = (e) => {
         setAddNews({ ...AddNews, [e.target.name]: e.target.value })
-        console.log(AddNews);
+        // console.log(AddNews);
     }
 
     // get news
@@ -29,7 +29,7 @@ function News() {
     const GetNewsFun = async () => {
         const data = await NewsService.getNews();
         // console.log(data);
-        setNewsData(data.data);
+        setNewsData(data?.data || []);
     }
 
     useEffect(() => { GetNewsFun() }, []);

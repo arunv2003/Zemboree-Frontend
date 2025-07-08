@@ -74,7 +74,7 @@ const ViewBugModal = ({ open, setOpen, data }) => {
                             <Typography className='font-bold' variant='body1' color='text.secondary'>Created At:</Typography>
                             <Typography variant='body2'>{data?.createdAt ? new Date(data?.createdAt).toLocaleString('en-GB', {
                                                     day: '2-digit',
-                                                    month: '2-digit',
+                                                    month: 'short',
                                                     year: 'numeric',
                                                     hour: '2-digit',
                                                     minute: '2-digit',
@@ -87,7 +87,7 @@ const ViewBugModal = ({ open, setOpen, data }) => {
                             <Typography className='font-bold' variant='body1' color='text.secondary'>Updated At:</Typography>
                             <Typography variant='body2'>{data?.updatedAt ? new Date(data?.updatedAt).toLocaleString('en-GB', {
                                                     day: '2-digit',
-                                                    month: '2-digit',
+                                                    month: 'short',
                                                     year: 'numeric',
                                                     hour: '2-digit',
                                                     minute: '2-digit',
@@ -102,11 +102,11 @@ const ViewBugModal = ({ open, setOpen, data }) => {
                         </Grid>
                         <Grid item xs={12} className='flex gap-2 items-start'>
                             <Typography className='font-bold' variant='body1' color='text.secondary'>Created By:</Typography>
-                            <Typography variant='body2'>{data?.createdBy?.email || 'N/A'}</Typography>
+                            <Typography variant='body2'>{data?.createdBy?.userType === "ADMIN" ? 'ADMIN' : data?.createdBy?.userId?.employee_id || "N/A"}</Typography>
                         </Grid>
                         <Grid item xs={12} className='flex gap-2 items-start'>
                             <Typography className='font-bold' variant='body1' color='text.secondary'>Updated By:</Typography>
-                            <Typography variant='body2'>{data?.updatedBy?.email || 'N/A'}</Typography>
+                            <Typography variant='body2'>{data?.updatedBy?.userType === "ADMIN" ? 'ADMIN' : data?.updatedBy?.userId?.employee_id || "N/A"}</Typography>
                         </Grid>
                     </Grid>
                 </Box>

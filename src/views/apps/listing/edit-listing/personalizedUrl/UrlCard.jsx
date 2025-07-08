@@ -3,12 +3,14 @@
 import { useState } from 'react'
 import { Box, Button, Card, CardContent, FormHelperText, TextField, Typography, Alert } from '@mui/material'
 import { useUpdateListingFormContext } from '@/hooks/updateListingForm'
+import manageBusinessService from '@/services/business/manageBusiness.service'
 
 const PersonalizedUrlForm = ({ nextHandle }) => {
 
   const {
     urlFormData,
     handleUrlChange,
+    validateUrl,
     urlErrors
   } = useUpdateListingFormContext()
 
@@ -17,7 +19,7 @@ const PersonalizedUrlForm = ({ nextHandle }) => {
     const isVAlid = validateUrl()
     if (!isVAlid) return
     console.log('url Data:', urlFormData)
-    nextHandle()
+    // nextHandle()
   }
 
   const [url, setUrl] = useState('')
@@ -78,9 +80,9 @@ const PersonalizedUrlForm = ({ nextHandle }) => {
             onChange={handleUrlChange('url')}
             error={!!urlErrors.url}
             helperText={urlErrors.url}
-            disabled
+          // disabled
           />
-          <Button type='submit' variant='contained' disabled color='primary' onClick={handleCheckAvailability}>
+          <Button type='submit' variant='contained' color='primary' onClick={handleCheckAvailability}>
             Check Availability
           </Button>
         </Box>
@@ -103,11 +105,11 @@ const PersonalizedUrlForm = ({ nextHandle }) => {
           </Alert>
         )}
 
-        <Box display='flex' gap={2}>
+        {/* <Box display='flex' gap={2}>
           <Button variant='contained' color='primary' onClick={handleSubmit}>
             Save
           </Button>
-        </Box>
+        </Box> */}
       </CardContent>
     </Card>
   )

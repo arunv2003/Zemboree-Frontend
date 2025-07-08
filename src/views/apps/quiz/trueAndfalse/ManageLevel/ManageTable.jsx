@@ -39,6 +39,7 @@ import FunQuesService from '@/services/quiz/funAndLearn/FunQuesService'
 import FunAndLearnLevelRoute from '@/services/quiz/funAndLearn/LevelServices'
 import TrueAndFalseLevelRoute from '@/services/quiz/trueAndFalse/LevelServices'
 import TrueFalseQuesService from '@/services/quiz/trueAndFalse/TrueFalseQuesService'
+import { useParams } from 'next/navigation'
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
@@ -56,6 +57,7 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
     const [rowsPerPage, setRowsPerPage] = useState(10)
     const [QuesOpen, setQuesOpen] = useState(false)
 
+    const { lang } = useParams();
     const handleQuesOpen = (id) => {
         setQuesOpen(true)
         setOptions({ A: '', B: '', answer: '', question: '', level: id })
@@ -292,7 +294,10 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Button variant='contained' onClick={handleClickOpen}>Add Level</Button>
+                        {hasPermission('quiz_trueAndFalse:add') && (
+                            <Button variant='contained' onClick={handleClickOpen}>Add Level</Button>
+
+                        )}
                     </div>
                 </div>
                 <Table className={tableStyles.table}>
@@ -329,12 +334,15 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
                                     <Chip label={row.status} color={statusStyles[row?.status]} variant='tonal' />
                                 </TableCell>
                                 <TableCell className='p-2'>
-                                    <Link href={`/apps/quiz/trueAndFalse/managelevel/question/${row._id}`}>
-                                        <Eye className='text-blue-500 size-5 mx-2 cursor-pointer hover:scale-110 transition' />
-                                    </Link>
+                                    {hasPermission('quiz_trueAndFalse:view') && (
+
+                                        <Link href={`${lang}/apps/quiz/trueAndFalse/managelevel/question/${row._id}`}>
+                                            <Eye className='text-blue-500 size-5 mx-2 cursor-pointer hover:scale-110 transition' />
+                                        </Link>
+                                    )}
                                 </TableCell>
                                 <TableCell className='p-2'>
-                                        {hasPermission('quiz_trueAndFalse:add') && (
+                                    {hasPermission('quiz_trueAndFalse:add') && (
                                         <Button variant='tonal' size='small' onClick={() => handleQuesOpen(row._id)}>Add Ques</Button>
                                     )}
                                 </TableCell>
@@ -352,7 +360,7 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
                                         />
                                     }
                                 </TableCell>
-                            </TableRow> 
+                            </TableRow>
                         ))}
                     </TableBody>
                 </Table>

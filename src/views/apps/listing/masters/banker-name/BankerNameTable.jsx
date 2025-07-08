@@ -100,8 +100,7 @@ const BankerNameTable = () => {
   }
 
   const handleGetBank = async () => {
-    const res = await bankService.getBanks()
-    console.log(res.data, 'res res')
+    const res = await bankService.getAllBanks()
     setData(res.data)
   }
 

@@ -1,160 +1,176 @@
 'use client'
 
-import React, { useEffect, useRef, useState } from 'react'
-import Script from 'next/script'
-import {
-    Box,
-    Button,
-    TextField,
-    Paper,
-    Stack
-} from '@mui/material'
-import { useTempleContext } from '@/contexts/TempleFormContext'
+import React, { useState, useRef, useCallback, useEffect } from 'react'
+import { useLoadScript, Autocomplete, GoogleMap, Marker } from '@react-google-maps/api'
+import { TextField, Button, Box } from '@mui/material'
 
-const GoogleMapLocation = ({ nextHandle }) => {
-    const {
-        handleGoogleMapChange,
-        googleMapData,
-        googleMapErrors,
-        validateGoogleMap,
-        handleChange
-    } = useTempleContext()
+const LIBRARIES = ['places']
 
-    const mapRef = useRef(null)
-    const markerRef = useRef(null)
+
+const containerStyle = {
+    width: '100%',
+    height: '400px'
+}
+
+
+export default function GoogleMapLocation({ onSelect, latitude, longitude }) {
+    const [input, setInput] = useState('')
+    const [selectedLocation, setSelectedLocation] = useState(null)
     const autocompleteRef = useRef(null)
-    const inputRef = useRef(null)
-    const [isMapLoaded, setIsMapLoaded] = useState(false)
+    const mapRef = useRef(null)
 
-    const handleSubmit = (e) => {
-        e.preventDefault()
-        if (!validateGoogleMap()) return
-        nextHandle()
+    const defaultCenter = {
+        lat: Number(latitude) || 20.5937,
+        lng: Number(longitude) || 78.9629 // India center by default
     }
 
-    const generateGoogleMapsUrl = (lat, lng) => `https://www.google.com/maps?q=${lat},${lng}`
-
-    const updateLocation = (latitude, longitude) => {
-        handleGoogleMapChange('latitude')({ target: { value: latitude } })
-        handleGoogleMapChange('longitude')({ target: { value: longitude } })
-        const googleMapsUrl = generateGoogleMapsUrl(latitude, longitude)
-        handleChange('google_map_url')({ target: { value: googleMapsUrl } })
-
-        const newPosition = new window.google.maps.LatLng(latitude, longitude)
-        if (markerRef.current) {
-            markerRef.current.setPosition(newPosition)
-            markerRef.current.getMap().panTo(newPosition)
-        }
-    }
-
-    const handleUseCurrentLocation = () => {
-        navigator.geolocation.getCurrentPosition(position => {
-            const lat = position.coords.latitude.toFixed(6)
-            const lng = position.coords.longitude.toFixed(6)
-            updateLocation(lat, lng)
-        })
-    }
-
+    // set marker for edit form
     useEffect(() => {
-        if (window.google) setIsMapLoaded(true)
+        if (latitude, longitude) {
+            setSelectedLocation({ lat: Number(latitude), lng: Number(longitude) })
+        }
     }, [])
 
-    useEffect(() => {
-        if (!isMapLoaded || typeof window.google === 'undefined') return
 
-        const center = {
-            lat: parseFloat(googleMapData.latitude) || 40.7128,
-            lng: parseFloat(googleMapData.longitude) || -74.006
+
+    const { isLoaded } = useLoadScript({
+        googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY,
+        libraries: LIBRARIES
+    })
+
+    const handleLoad = (autocomplete) => {
+        autocompleteRef.current = autocomplete
+    }
+
+    const handlePlaceChanged = () => {
+        const place = autocompleteRef.current.getPlace()
+        if (!place.geometry) return
+
+        const location = {
+            lat: place.geometry.location.lat(),
+            lng: place.geometry.location.lng(),
+            name: place.name,
+            address: place.formatted_address
         }
 
-        const map = new window.google.maps.Map(mapRef.current, {
-            zoom: 12,
-            center
-        })
+        setInput(location.address || location.name)
+        setSelectedLocation({ lat: location.lat, lng: location.lng })
 
-        const marker = new window.google.maps.Marker({
-            position: center,
-            map,
-            draggable: true
-        })
+        if (mapRef.current) {
+            mapRef.current.panTo(location)
+            mapRef.current.setZoom(15)
+        }
 
-        marker.addListener('dragend', () => {
-            const pos = marker.getPosition()
-            const lat = pos.lat().toFixed(6)
-            const lng = pos.lng().toFixed(6)
-            updateLocation(lat, lng)
-        })
+        onSelect?.(location)
+    }
 
-        markerRef.current = marker
+    const handleCurrentLocation = () => {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const location = {
+                        lat: pos.coords.latitude,
+                        lng: pos.coords.longitude
+                    }
 
-        // Initialize Places Autocomplete
-        if (inputRef.current) {
-            autocompleteRef.current = new window.google.maps.places.Autocomplete(inputRef.current)
-            autocompleteRef.current.setFields(['geometry'])
-            autocompleteRef.current.addListener('place_changed', () => {
-                const place = autocompleteRef.current.getPlace()
-                if (place.geometry) {
-                    const lat = place.geometry.location.lat().toFixed(6)
-                    const lng = place.geometry.location.lng().toFixed(6)
-                    updateLocation(lat, lng)
+                    setSelectedLocation(location)
+
+                    if (mapRef.current) {
+                        mapRef.current.panTo(location)
+                        mapRef.current.setZoom(15)
+                    }
+
+                    const geocoder = new window.google.maps.Geocoder()
+                    geocoder.geocode({ location }, (results, status) => {
+                        if (status === 'OK' && results[0]) {
+                            setInput(results[0].formatted_address)
+                            onSelect?.({
+                                ...location,
+                                address: results[0].formatted_address,
+                                name: results[0].name || ''
+                            })
+                        } else {
+                            onSelect?.(location)
+                        }
+                    })
+                },
+                (err) => {
+                    console.error('Geolocation error', err)
+                    alert('Failed to fetch your location')
                 }
-            })
+            )
+        } else {
+            alert('Geolocation not supported by your browser')
         }
-    }, [isMapLoaded])
+    }
+
+    const onMapClick = (e) => {
+        const location = {
+            lat: e.latLng.lat(),
+            lng: e.latLng.lng()
+        }
+
+        setSelectedLocation(location)
+
+        const geocoder = new window.google.maps.Geocoder()
+        geocoder.geocode({ location }, (results, status) => {
+            if (status === 'OK' && results[0]) {
+                setInput(results[0].formatted_address)
+                onSelect?.({
+                    ...location,
+                    address: results[0].formatted_address,
+                    name: results[0].name || ''
+                })
+            } else {
+                onSelect?.(location)
+            }
+        })
+    }
+
+    const onLoad = useCallback((map) => {
+        const bounds = new window.google.maps.LatLngBounds(defaultCenter)
+        map.fitBounds(bounds)
+        mapRef.current = map
+    }, [])
+
+    const onUnmount = useCallback(() => {
+        mapRef.current = null
+    }, [])
+
+    if (!isLoaded) return <p>Loading…</p>
 
     return (
         <>
-            <Script
-                src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&libraries=places`}
-                strategy='afterInteractive'
-                onLoad={() => setIsMapLoaded(true)}
-            />
-
-            <Paper elevation={2} sx={{ p: 3, mt: 2 }}>
-                <Stack spacing={3} className='flex md:flex-row flex-col'>
-                    {/* Google Map */}
-                    <Box
-                        ref={mapRef}
-                        sx={{
-                            height: 200,
-                            width: '100%',
-                            borderRadius: 2,
-                            border: '1px solid #ccc',
-                        }}
+            <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
+                <Autocomplete onLoad={handleLoad} onPlaceChanged={handlePlaceChanged}>
+                    <TextField
+                        label="Search Location"
+                        className='w-96'
+                        variant="outlined"
+                        fullWidth
+                        value={input}
+                        onChange={(e) => setInput(e.target.value)}
+                        size="small"
                     />
+                </Autocomplete>
 
-                    {/* Location Fields */}
-                    <Stack spacing={2} width={{ xs: '100%', sm: '50%' }} className='md:ml-5'>
-                        <TextField
-                            inputRef={inputRef}
-                            label='Search Location'
-                            placeholder='Enter a place name or address'
-                            fullWidth
-                        />
-                        <TextField
-                            label='Latitude'
-                            disabled
-                            value={googleMapData.latitude}
-                            error={!!googleMapErrors.latitude}
-                            helperText={googleMapErrors.latitude}
-                            fullWidth
-                        />
-                        <TextField
-                            label='Longitude'
-                            disabled
-                            value={googleMapData.longitude}
-                            error={!!googleMapErrors.longitude}
-                            helperText={googleMapErrors.longitude}
-                            fullWidth
-                        />
-                        <Button variant='contained' color='warning' onClick={handleUseCurrentLocation}>
-                            Use Current Location
-                        </Button>
-                    </Stack>
-                </Stack>
-            </Paper>
+                <Button variant="contained" onClick={handleCurrentLocation}>
+                    Use Current Location
+                </Button>
+            </Box>
+
+            <GoogleMap
+                mapContainerStyle={containerStyle}
+                center={selectedLocation || defaultCenter}
+                zoom={selectedLocation ? 15 : 5}
+                onClick={onMapClick}
+                onLoad={onLoad}
+                onUnmount={onUnmount}
+            >
+                {selectedLocation && (
+                    <Marker position={selectedLocation} />
+                )}
+            </GoogleMap>
         </>
     )
 }
-
-export default GoogleMapLocation

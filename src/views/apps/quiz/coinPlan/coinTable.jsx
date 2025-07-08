@@ -188,7 +188,7 @@ function CoinTable({ handleClickOpen, quizType, GetCategoryFun }) {
                             Upload File
                             <input type='file' hidden onChange={handleImageChange} accept='image/*' />
                         </Button>
-                        {imageFileName && <Typography variant='body2' className='mt-2 text-green-700 truncate'>{imageFileName}</Typography>}
+                        {imageFileName && <Typography variant='body2' component={'div'} className='mt-2 text-green-700 truncate'>{imageFileName}</Typography>}
                         {EditData.icon && <Avatar src={EditData.icon} className='mt-2' />}
                         {formErrors.icon && <Typography variant='body2' color='error'>{formErrors.icon}</Typography>}
                     </div>
@@ -221,7 +221,10 @@ function CoinTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Button variant='contained' onClick={handleClickOpen}>Add Coin Plan</Button>
+                        {hasPermission('quiz_coin_plan:add') && (
+
+                            <Button variant='contained' onClick={handleClickOpen}>Add Coin Plan</Button>
+                        )}
                     </div>
                 </div>
 

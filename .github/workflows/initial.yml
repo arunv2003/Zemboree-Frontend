@@ -13,7 +13,7 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [18.x, 20.x, 22.x]
+        node-version: [22.x]
 
     steps:
       - name: Checkout repository
@@ -33,7 +33,7 @@ jobs:
 
   deploy:
     needs: build
-    if: github.ref == 'refs/heads/staging'  # Or 'main' if you want to deploy on main
+    if: github.ref == 'refs/heads/staging' # Or 'main' if you want to deploy on main
     runs-on: ubuntu-latest
 
     steps:
@@ -50,9 +50,20 @@ jobs:
       - name: Deploy to VPS
         run: |
           ssh root@157.173.219.220 << 'EOF'
+            echo "🔄 Navigating to the project directory..."
             cd /var/www/happening_bazaar_dashboard
+            echo "🧹 Cleaning local changes..."
+            git reset --hard
+            echo "🔄 Pulling latest changes..."
             git pull origin staging
-            npm install
+            echo "NEXT_PUBLIC_URL=${{ secrets.ENV_PUBLIC_URL }}" > .env
+            echo "NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=${{ secrets.ENV_GOOGLE_MAPS_API_KEY }}" >> .env
+            echo "📦 Installing dependencies"
+            npm ci
+            echo "Removing previous build"
+            rm -r .next
+            echo "🔨 Building the project"
             npm run build
+            echo "🚀 Starting the application"
             pm2 restart happening_bazaar_frontend  # replace with your actual PM2 app name
           EOF

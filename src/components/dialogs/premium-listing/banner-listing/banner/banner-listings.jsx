@@ -24,8 +24,16 @@ export default function MultiTabForm({ setModalOpen, getBanner }) {
   });
   const [businessKeyword, setBusinessKeyword] = useState();
 
+
+
+
+  console.log(formData, 'foooooooo');
+
+
+
   // Handler for basic details
   const handleBasicDetails = (basicDetailsData) => {
+    console.log(formData, 'foooooooo');
     setFormData((prev) => ({
       ...prev,
       basicDetails: {
@@ -46,13 +54,14 @@ export default function MultiTabForm({ setModalOpen, getBanner }) {
   };
 
 
-  const GetLocution = async (LocutionData) => {
+  const GetLocution = async (LocationData) => {
     setFormData((prev) => ({
       ...prev,
-      location: LocutionData
+      location: LocationData
     }))
-
   }
+
+
 
 
   const getKeyKeyword = (keywords) => {
@@ -140,6 +149,12 @@ export default function MultiTabForm({ setModalOpen, getBanner }) {
     }
   };
 
+  const handlePreviousClick = async () => {
+    setTabIndex(tabIndex - 1)
+
+
+  }
+
   return (
     <Card className="shadow-none p-4">
       <Tabs
@@ -204,6 +219,7 @@ export default function MultiTabForm({ setModalOpen, getBanner }) {
         )}
         {tabIndex === 1 && (
           <KeywordListing
+            handlePreviousClick={handlePreviousClick}
             handleNextClick={handleNextClick}
             data={formData.keywords}
             onChange={handleChange('keywords')}
@@ -213,6 +229,7 @@ export default function MultiTabForm({ setModalOpen, getBanner }) {
         )}
         {tabIndex === 2 && (
           <LocationSelection
+            handlePreviousClick={handlePreviousClick}
             handleNextClick={handleNextClick}
             data={formData.location}
             GetLocution={GetLocution}
@@ -221,6 +238,7 @@ export default function MultiTabForm({ setModalOpen, getBanner }) {
         )}
         {tabIndex === 3 && (
           <BannerListingInvoice
+            handlePreviousClick={handlePreviousClick}
             formData={formData}
             getPrice={getPrice}
             data={formData.amount}
@@ -228,12 +246,10 @@ export default function MultiTabForm({ setModalOpen, getBanner }) {
           />
         )}
 
-        <Box className="mt-6 flex gap-2">
-          {/* {tabIndex > 0 && (
-            <Button variant="outlined" onClick={handlePreviousClick}>
-              Previous
-            </Button>
-          )} */}
+        <Box className="mt-6 flex gap-2 justify-between">
+          {tabIndex === 3 && <Button variant="outlined" onClick={handlePreviousClick}>
+            Previous
+          </Button>}
           <Tooltip
             title={
               tabIndex === 0 && !isBasicDetailsValid() ? "Complete Basic Details" :

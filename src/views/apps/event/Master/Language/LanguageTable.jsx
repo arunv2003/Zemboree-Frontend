@@ -276,7 +276,10 @@ function ArtistTable({ handleClickOpen, GetCategoryFun, quizType }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Button variant='contained' onClick={handleClickOpen}>Add Language</Button>
+
+                        {hasPermission('event_masters:add') &&
+                            <Button variant='contained' onClick={handleClickOpen}>Add Language</Button>
+                        }
                     </div>
                 </div>
 

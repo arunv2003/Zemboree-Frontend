@@ -55,7 +55,7 @@ export const MODULES = [
       { name: "hinduism_manage_content", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "hinduism_festival", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "hinduism_live_darshan", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "hinduism_setting", permissions: ['view',  'edit', ] },
+      { name: "hinduism_setting", permissions: ['view', 'edit',] },
       { name: "islam_prayer_times", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "islam_reciter_list", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "islam_quran_chapters", permissions: ['view', 'add', 'edit', 'delete'] },
@@ -208,10 +208,33 @@ export const MODULES = [
   // event module
   {
     name: 'event', submodules: [
-      { name: 'dashboard', permissions: ['view', 'add', 'edit', 'delete'] },
+      // { name: 'dashboard', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'masters', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "manageEvents", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "withdraw_requests", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "event_approval", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "event_report", permissions: ['view', 'add', 'edit', 'delete'] }
 
+    ]
+  },
+  // follow up module
+  {
+    name: 'follow_up', submodules: [
+      { name: 'team', permissions: ['view', 'global_view'] },
+
+    ]
+  },
+  {
+    name: "premium_listing", submodules: [
+      {name: 'paid_master', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'paid_listing', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'fixed_master', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'fixed_listings', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'banner_master', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'banner_listings', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'approvel_paid', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'approvel_fixed', permissions: ['view', 'add', 'edit', 'delete']},
+      {name: 'approvel_banner', permissions: ['view', 'add', 'edit', 'delete']},
     ]
   },
 

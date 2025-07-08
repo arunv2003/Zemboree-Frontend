@@ -23,7 +23,6 @@ import GoogleMapLocation from "./googleLocation"
 // Component Imports
 import DialogCloseButton from '../DialogCloseButton'
 import CustomTextField from '@core/components/mui/TextField'
-import { TextField, Box } from '@mui/material'
 
 const initialData = {
   countryCode: '',
@@ -298,15 +297,14 @@ const AddCountryInfo = ({ open, setOpen, data, onSuccess }) => {
           </DialogContent> */}
 
           <DialogActions className='justify-center'>
-            {!imageLoader && (
-              <Button variant='contained' type='submit'>
-                Submit
-              </Button>
-            )}
-            <Button variant='tonal' color='secondary' onClick={handleClose}>
+            <Button variant='contained' type='submit' disabled={imageLoader} >
+              Submit
+            </Button>
+            <Button variant='tonal' color='secondary' onClick={handleClose} disabled={imageLoader}>
               Cancel
             </Button>
           </DialogActions>
+
         </form>
       </Dialog>
     </>

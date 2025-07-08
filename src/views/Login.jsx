@@ -147,8 +147,10 @@ const Login = ({ mode }) => {
 
       // Extract error message
       const errorMsg = error?.response?.data?.message || error?.message || 'Something went wrong. Please try again.'
+      console.log('Login error:', errorMsg);
+      
 
-      toast.error(errorMsg)
+      // toast.error(errorMsg)
     } finally {
       setLoading(false)
     }

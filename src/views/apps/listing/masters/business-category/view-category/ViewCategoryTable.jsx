@@ -85,7 +85,7 @@ const ViewCategoryTable = () => {
   }, [])
 
   const handleGet = async () => {
-    const res = await categoryService.getCategories()
+    const res = await categoryService.getAllCategory()
     setData(res.data)
   }
 
@@ -213,9 +213,9 @@ const ViewCategoryTable = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <IconButton onClick={() => handleViewCategory(row)}>
+            {/* <IconButton onClick={() => handleViewCategory(row)}>
               <i className='tabler-eye' />
-            </IconButton>
+            </IconButton> */}
             <IconButton onClick={() => handleEditCategory(row.original._id)}>
               <i className='tabler-edit' />
             </IconButton>

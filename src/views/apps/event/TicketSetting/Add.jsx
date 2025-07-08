@@ -6,11 +6,13 @@ import CustomTextField from '@/@core/components/mui/TextField';
 import { useParams } from 'next/navigation';
 import TicketSettingService from '@/services/event/event_mgmt/TicketSettingService';
 import { toast } from 'react-toastify';
+import { useAuth } from '@/contexts/AuthContext';
 
 function Add() {
 
     const { id } = useParams();
 
+    const { hasPermission } = useAuth();
     const [formErrors, setFormErrors] = useState({});
     const [Data, setData] = useState({
         Eventid: id,
@@ -160,12 +162,19 @@ function Add() {
 
             {/* Submit */}
             <div className='m-4 text-center'>
-                {(Data?._id) && <Button variant='contained' color='primary' onClick={handleEditSubmit}>
-                    Update
-                </Button>}
-                {(!Data?._id) && <Button variant='contained' color='primary' onClick={handleSubmit}>
-                    Create
-                </Button>}
+                {hasPermission('event_manageEvents:edit') && (
+                    (Data?._id) && <Button variant='contained' color='primary' onClick={handleEditSubmit}>
+                        Update
+                    </Button>
+
+                )}
+
+                {hasPermission("event_manageEvents:add") && (
+                    (!Data?._id) && <Button variant='contained' color='primary' onClick={handleSubmit}>
+                        Create
+                    </Button>
+
+                )}
             </div>
         </div>
     );

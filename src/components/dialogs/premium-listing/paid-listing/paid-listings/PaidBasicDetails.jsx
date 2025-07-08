@@ -17,15 +17,25 @@ import { parseISO, isValid, intervalToDuration, addMonths, format, addDays } fro
 import CustomTextField from '@core/components/mui/TextField'
 import ImageCloud from '@/services/imageService'
 
-const PaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick}) => {
+const PaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick, data }) => {
     const [formData, setFormData] = useState({
-        vendorId: '',
-        paidListingPackage: '',
-        perDayPrice: '',
-        publishDate: format(new Date(), 'yyyy-MM'),
-        validity: '',
-    
+        vendorId: data.vendorId || '',
+        paidListingPackage: data.paidListingPackage || '',
+        perDayPrice: data.perDayPrice || '',
+        publishDate: format(data.publishDate || new Date(), 'yyyy-MM'),
+        validity: data.validity || '',
+
     })
+
+
+    //  vendorId: data.vendorId || '',
+    //     FixedListing: data.FixedListing || '',
+    //     perDayPrice: data.perDayPrice || '',
+    //     publishDate: format(data.publishDate || new Date(), 'yyyy-MM'),
+    //     validity: data.validity || '',
+
+
+
     const [showInfo, setShowInfo] = useState(false)
     const [errors, setErrors] = useState({
         vendorId: '',
@@ -66,6 +76,12 @@ const PaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextCl
             setShowDropdown(false)
         }
     }, 500)
+
+
+    useEffect(() => {
+        debouncedSearch(formData?.vendorId)
+    }, [formData?.vendorId])
+
 
     const validateForm = () => {
         const newErrors = {}

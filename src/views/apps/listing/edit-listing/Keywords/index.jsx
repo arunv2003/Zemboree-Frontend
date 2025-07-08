@@ -240,30 +240,35 @@ const KeywordManager = ({ nextHandle }) => {
             <Typography variant="subtitle1" fontWeight="medium" mb={1}>
               Selected Keywords ({keywordsFormData.keywords?.length || 0})
             </Typography>
-            <Box sx={{
-              border: 1,
-              borderColor: 'divider',
-              borderRadius: 1,
-              minHeight: 300,
-              p: 2
-            }}>
+            <Box
+              sx={{
+                border: 1,
+                borderColor: 'divider',
+                borderRadius: 1,
+                minHeight: 300,
+                p: 2
+              }}
+            >
               {keywordsFormData.keywords?.length > 0 ? (
-                <Box sx={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  gap: 1,
-                  maxHeight: 280,
-                  overflow: 'auto'
-                }}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: 1,
+                    maxHeight: 280,
+                    overflow: 'auto'
+                  }}
+                >
                   {keywordsFormData.keywords.map((keyword) => (
                     <Box
                       key={keyword}
                       sx={{
                         display: 'flex',
                         alignItems: 'center',
-                        bgcolor: 'primary.light',
-                        color: 'primary.contrastText',
+                        // bgcolor: 'primary.light',
+                        color: 'common.white',   // all text in this Box will default to white
                         borderRadius: 4,
+                        border: '2px solid gray',
                         px: 2,
                         py: 0.5
                       }}
@@ -274,7 +279,7 @@ const KeywordManager = ({ nextHandle }) => {
                       <IconButton
                         size="small"
                         onClick={(e) => handleRemoveKeyword(keyword, e)}
-                        sx={{ color: 'primary.contrastText' }}
+                        sx={{ color: 'common.gray' }} // <-- FIXED to white
                       >
                         ×
                       </IconButton>
@@ -297,6 +302,7 @@ const KeywordManager = ({ nextHandle }) => {
               )}
             </Box>
           </Grid>
+
         </Grid>
 
         {/* Action Buttons */}
@@ -304,14 +310,14 @@ const KeywordManager = ({ nextHandle }) => {
           {/* <Button variant="outlined" color="secondary">
             Cancel
           </Button> */}
-          <Button
+          {/* <Button
             type="submit"
             variant="contained"
             color="primary"
             disabled={isLoading}
           >
             Save
-          </Button>
+          </Button> */}
         </Box>
       </CardContent>
     </Card>

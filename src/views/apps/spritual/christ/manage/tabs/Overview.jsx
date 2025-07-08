@@ -29,7 +29,7 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
         getStatesbyId,
         getCityByStateId,
         validate,
-        imageId, setImageId, resetForm,setTempleTabManager
+        imageId, setImageId, resetForm, setTempleTabManager
     } = useChrist()
 
     const handleNextButtonClick = (e) => {
@@ -159,7 +159,7 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
                         <Grid item xs={12} sm={6}>
                             <CustomTextField
                                 fullWidth
-                                 required 
+                                required
                                 label={`Title`}
                                 value={section.title}
                                 onChange={(e) => handleSectionChange(index, 'title', e.target.value)}
@@ -171,7 +171,7 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
                             <CustomTextField
                                 fullWidth
                                 multiline
-                                 required 
+                                required
                                 minRows={3}
                                 label={`Content`}
                                 value={section.content}
@@ -203,25 +203,13 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
                         Location
                     </Typography>
                 </Grid>
-                <Grid item xs={12} sm={4}>
-                    <CustomTextField
-                        fullWidth
-                        label="Area"
-                         required 
-                        name="area"
-                        placeholder="Enter Address"
-                        value={formData.area}
-                        onChange={handleChange('area')}
-                        error={!!errors.area}
-                        helperText={errors.area}
-                    />
-                </Grid>
+
                 <Grid item xs={12} sm={4}>
                     <CustomTextField
                         select
                         fullWidth
                         label="Country"
-                         required 
+                        required
                         value={formData.country}
                         onChange={e => { handleChange('country')(e); getStatesbyId(e.target.value); }}
                         error={!!errors.country}
@@ -251,7 +239,7 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
                         fullWidth
                         label="State"
                         value={formData.state}
-                         required 
+                        required
                         onChange={e => { handleChange('state')(e); getCityByStateId(e.target.value); }}
                         error={!!errors.state}
                         helperText={errors.state}
@@ -279,7 +267,7 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
                         select
                         fullWidth
                         label="City"
-                         required 
+                        required
                         value={formData.city}
                         onChange={e => handleChange('city')(e)}
                         error={!!errors.city}
@@ -303,6 +291,19 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
                             ))}
                     </CustomTextField>
                 </Grid>
+                <Grid item xs={12} sm={4}>
+                    <CustomTextField
+                        fullWidth
+                        label="Area"
+                        required
+                        name="area"
+                        placeholder="Enter Address"
+                        value={formData.area}
+                        onChange={handleChange('area')}
+                        error={!!errors.area}
+                        helperText={errors.area}
+                    />
+                </Grid>
 
                 {/* Google Map Section */}
                 <Grid item xs={12}>
@@ -312,7 +313,7 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
                     <CustomTextField
                         fullWidth
                         placeholder="Paste map embed link or coordinates"
-                         required 
+                        required
                         name="mapLocation"
                         value={formData.google_map_url}
                         onChange={handleChange('google_map_url')}
@@ -332,7 +333,7 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
                         label="Contact Number"
                         placeholder="Enter Contact Number"
                         name="contactNumber"
-                        required 
+                        required
                         type="number"
                         InputProps={{
                             inputMode: 'numeric',

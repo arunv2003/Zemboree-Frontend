@@ -1,236 +1,84 @@
 'use client'
 
-import React, { useState } from 'react'
-import { Box, Button, Typography, IconButton, Card, CardMedia, CardActions, CardContent, Paper } from '@mui/material'
+import React from 'react'
+import { Box, Card, Typography, Grid, Button } from '@mui/material'
+import SingleImageUploader from './SingleImageUpload'
+import MultipleImagesUploader from './MultipleImageUpload'
 import { useUpdateListingFormContext } from '@/hooks/updateListingForm'
 
-import Grid from '@mui/material/Grid2'
+function BusinessEditGalary({ listingId }) {
+    const {
+        logoImage,
+        setLogoImage,
+        coverImage,
+        setCoverImage,
+        businessImageList,
+        setBusinessImageList,
+        removedBusinessImageIds,
+        validateGallery,
+        saveGalleryUpdates,
+        galleryErrors
+    } = useUpdateListingFormContext();
 
-function BusinessImagesUpload() {
+    const handleSubmit = async (e) => {
+        e.preventDefault();
 
-  const {
-    imageData,
-    setImageData,
-    handleImageChange,
-  } = useUpdateListingFormContext()
+        const isValid = validateGallery();
+        if (!isValid) return;
 
-  const [businessImages, setBusinessImages] = useState([])
-  const [logo, setLogo] = useState(null)
-  const [coverImage, setCoverImage] = useState(null)
+        await saveGalleryUpdates({
+            listingId,
+            logoImage,
+            coverImage,
+            businessImageList,
+            removedBusinessImageIds
+        });
 
-  const formatSize = size => {
-    if (size < 1024) return `${size} B`
-    if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`
-    return `${(size / (1024 * 1024)).toFixed(1)} MB`
-  }
+        console.log('✅ Gallery updated successfully!');
+    };
 
-  const handleBusinessImageChange = e => {
-    if (e.target.files) {
-      setBusinessImages(prev => [...prev, ...Array.from(e.target.files)])
-    }
-  }
+    return (
+        <Card sx={{ p: 4 }}>
+            <Box component="form" onSubmit={handleSubmit} noValidate>
+                <Typography variant="h5" sx={{ mb: 4, fontWeight: 600 }}>
+                    Edit Business Gallery
+                </Typography>
 
-  const handleLogoChange = e => {
-    if (e.target.files && e.target.files[0]) {
-      setLogo(e.target.files[0])
-    }
-  }
-
-  const handleCoverChange = e => {
-    if (e.target.files && e.target.files[0]) {
-      setCoverImage(e.target.files[0])
-    }
-  }
-
-  const removeBusinessImage = index => {
-    const newImages = [...businessImages]
-    newImages.splice(index, 1)
-    setBusinessImages(newImages)
-  }
-
-  return (
-    <Box p={2}>
-      <Typography variant='h6' mb={2}>
-        Upload Images
-      </Typography>
-
-      <Grid container spacing={3}>
-        {/* Business Images */}
-        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-          <Paper elevation={3} sx={{ p: 2 }}>
-            <Typography fontWeight={600} mb={1}>
-              Business Images
-            </Typography>
-            <Button component='label' variant='outlined' fullWidth startIcon={<span>📁</span>}>
-              Choose Files
-              <input hidden multiple accept='image/*' type='file' onChange={handleBusinessImageChange} />
-            </Button>
-            <Box mt={2}>
-              {businessImages.map((file, index) => (
-                <Card key={index} sx={{ mb: 1 }}>
-                  <CardMedia
-                    component='img'
-                    height='60'
-                    image={URL.createObjectURL(file)}
-                    alt={`Image ${index + 1}`}
-                    sx={{ objectFit: 'contain' }}
-                  />
-                  <CardContent sx={{ p: 1, pt: 0 }}>
-                    <Typography variant='caption' color='textSecondary'>
-                      {file.name} — {formatSize(file.size)}
-                    </Typography>
-                  </CardContent>
-                  <CardActions sx={{ justifyContent: 'flex-end', py: 0 }}>
-                    <IconButton onClick={() => removeBusinessImage(index)}>
-                      <span role='img' aria-label='delete'>
-                        ❌
-                      </span>
-                    </IconButton>
-                  </CardActions>
-                </Card>
-              ))}
-            </Box>
-          </Paper>
-        </Grid>
-
-        {/* Logo */}
-        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-          <Paper elevation={3} sx={{ p: 2 }}>
-            <Typography fontWeight={600} mb={1}>
-              Logo
-            </Typography>
-            <Button component='label' variant='outlined' fullWidth startIcon={<span>📁</span>}>
-              Choose File
-              <input hidden accept='image/*' type='file' onChange={handleLogoChange} />
-            </Button>
-            {logo && (
-              <Card sx={{ mt: 2 }}>
-                <CardMedia
-                  component='img'
-                  height='60'
-                  image={URL.createObjectURL(logo)}
-                  sx={{ objectFit: 'contain' }}
-                />
-                <CardContent sx={{ p: 1, pt: 0 }}>
-                  <Typography variant='caption' color='textSecondary'>
-                    {logo.name} — {formatSize(logo.size)}
-                  </Typography>
-                </CardContent>
-              </Card>
-            )}
-          </Paper>
-        </Grid>
-
-        {/* Cover Image */}
-        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-          <Paper elevation={3} sx={{ p: 2 }}>
-            <Typography fontWeight={600} mb={1}>
-              Cover Image
-            </Typography>
-            <Button component='label' variant='outlined' fullWidth startIcon={<span>📁</span>}>
-              Choose File
-              <input hidden accept='image/*' type='file' onChange={handleCoverChange} />
-            </Button>
-            {coverImage && (
-              <Card sx={{ mt: 2 }}>
-                <CardMedia
-                  component='img'
-                  height='60'
-                  image={URL.createObjectURL(coverImage)}
-                  sx={{ objectFit: 'contain' }}
-                />
-                <CardContent sx={{ p: 1, pt: 0 }}>
-                  <Typography variant='caption' color='textSecondary'>
-                    {coverImage.name} — {formatSize(coverImage.size)}
-                  </Typography>
-                </CardContent>
-              </Card>
-            )}
-          </Paper>
-        </Grid>
-      </Grid>
-      {/* Existing Uploaded Images Preview */}
-      <Box mt={5}>
-        <Typography variant='h6' gutterBottom>
-          Uploaded Images
-        </Typography>
-
-        {/* Preview Section */}
-        <Box mt={5}>
-          <Grid container spacing={3}>
-            {/* Logo Preview */}
-            {imageData.logo && (
-              <Grid xs={12} sm={6} md={4}>
-                <Paper elevation={3} sx={{ p: 2 }}>
-                  <Typography fontWeight={600} mb={1}>
-                    Logo
-                  </Typography>
-                  <Card sx={{ maxWidth: 150 }}>
-                    <CardMedia
-                      component='img'
-                      height='80'
-                      image={imageData.logo}
-                      sx={{ objectFit: 'contain' }}
-                    />
-                  </Card>
-                </Paper>
-              </Grid>
-            )}
-
-            {/* Cover Image Preview */}
-            {imageData.coverImage && (
-              <Grid xs={12} sm={6} md={4}>
-                <Paper elevation={3} sx={{ p: 2 }}>
-                  <Typography fontWeight={600} mb={1}>
-                    Cover Image
-                  </Typography>
-                  <Card sx={{ maxWidth: 150 }}>
-                    <CardMedia
-                      component='img'
-                      height='80'
-                      image={imageData.coverImage}
-                      sx={{ objectFit: 'contain' }}
-                    />
-                  </Card>
-                </Paper>
-              </Grid>
-            )}
-
-            {/* Business Images Preview */}
-            {Array.isArray(imageData.businessImages?.[0]) && (
-              <Grid xs={12}>
-                <Paper elevation={3} sx={{ p: 2 }}>
-                  <Typography fontWeight={600} mb={2}>
-                    Business Images
-                  </Typography>
-                  <Box display='flex' flexWrap='wrap' gap={2}>
-                    {imageData.businessImages[0].map((img, index) => (
-                      <Card key={index} sx={{ width: 120 }}>
-                        <CardMedia
-                          component='img'
-                          height='80'
-                          image={img.url}
-                          sx={{ objectFit: 'contain' }}
+                <Grid container spacing={5}>
+                    <Grid item xs={12} md={6}>
+                        <SingleImageUploader
+                            title="Logo Image"
+                            image={logoImage}
+                            setImage={setLogoImage}
+                            errorKey="logoImage"
                         />
-                      </Card>
-                    ))}
-                  </Box>
-                </Paper>
-              </Grid>
-            )}
-          </Grid>
-        </Box>
+                    </Grid>
 
-      </Box>
+                    <Grid item xs={12} md={6}>
+                        <SingleImageUploader
+                            title="Cover Image"
+                            image={coverImage}
+                            setImage={setCoverImage}
+                            errorKey="coverImage"
+                        />
+                    </Grid>
 
+                    <Grid item xs={12}>
+                        <MultipleImagesUploader
+                            title="Business Images"
+                            images={businessImageList}
+                            setImages={setBusinessImageList}
+                            errorKey="businessImageList"
+                        />
+                    </Grid>
+                </Grid>
 
-      <Box mt={4}>
-        <Button variant='contained' color='primary'>
-          Save & Next
-        </Button>
-      </Box>
-    </Box>
-  )
+                {/* <Button variant="contained" type="submit" sx={{ mt: 4 }}>
+                    Save Changes
+                </Button> */}
+            </Box>
+        </Card>
+    )
 }
 
-export default BusinessImagesUpload
+export default BusinessEditGalary

@@ -173,20 +173,20 @@ const ProductGroupTable = () => {
                     </div>
                 )
             }),
-            columnHelper.accessor('actions', {
-                header: 'Actions',
-                cell: ({ row }) => (
-                    <div className='flex items-center'>
-                        <IconButton >
-                            <i className='tabler-edit' onClick={() => handleEditProGroup(row.original)} />
-                        </IconButton>
-                        <IconButton >
-                            <i className='tabler-trash text-textSecondary' onClick={() => handleDelete(row.original._id)} />
-                        </IconButton>
-                    </div>
-                ),
-                enableSorting: false
-            })
+            // columnHelper.accessor('actions', {
+            //     header: 'Actions',
+            //     cell: ({ row }) => (
+            //         <div className='flex items-center'>
+            //             <IconButton >
+            //                 <i className='tabler-edit' onClick={() => handleEditProGroup(row.original)} />
+            //             </IconButton>
+            //             <IconButton >
+            //                 <i className='tabler-trash text-textSecondary' onClick={() => handleDelete(row.original._id)} />
+            //             </IconButton>
+            //         </div>
+            //     ),
+            //     enableSorting: false
+            // })
         ],
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [data]

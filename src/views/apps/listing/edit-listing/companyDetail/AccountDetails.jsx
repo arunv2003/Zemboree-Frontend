@@ -20,7 +20,7 @@ import { useUpdateListingFormContext } from '@/hooks/updateListingForm'
 import CustomTextField from '@core/components/mui/TextField'
 import OtpVerification from './OtpVerification'
 
-const FormLayoutsSeparator = ({ fetchedContactInfo }) => { // Assuming fetchedContactInfo is passed as a prop
+const FormLayoutsSeparator = () => {
   const [subCategories, setSubCategories] = useState([])
   const [isSubCategoriesLoading, setIsSubCategoriesLoading] = useState(false)
 
@@ -29,13 +29,23 @@ const FormLayoutsSeparator = ({ fetchedContactInfo }) => { // Assuming fetchedCo
     contactFormData,
     companyErrors,
     contactErrors,
+    validateCompany,
     handleCompanyChange,
     handleContactChange,
     businessNature,
     legalStatus,
     employeeNumber,
     category,
+    setContactVerified
   } = useUpdateListingFormContext()
+  console.log(companyFormData, "companyFormData ddd companyFormData");
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    const isValid = validateCompany()
+
+    if (!isValid) return
+  }
 
   const handleCategoryChange = async (e) => {
     const selectedCategoryId = e.target.value
@@ -65,7 +75,7 @@ const FormLayoutsSeparator = ({ fetchedContactInfo }) => { // Assuming fetchedCo
   return (
     <Card>
       <Divider />
-      <form onSubmit={e => e.preventDefault()}>
+      <form onSubmit={handleSubmit}>
         <CardContent>
           <Grid container spacing={6}>
             <Grid size={{ xs: 12 }}>
@@ -266,7 +276,10 @@ const FormLayoutsSeparator = ({ fetchedContactInfo }) => { // Assuming fetchedCo
                 onChange={handleContactChange('email')}
                 error={!!companyErrors.email}
                 helperText={companyErrors.email}
-                initialVerifiedStatus={contactFormData?.isEmailVerify} // Pass the verification status
+                initialVerifiedStatus={contactFormData?.isEmailVerify}
+                onVerified={setContactVerified}
+                verifyField='isEmailVerify'
+                disabled={contactFormData.isEmailVerify}
               />
             </Grid>
             <Grid size={{ xs: 12 }}>
@@ -284,7 +297,9 @@ const FormLayoutsSeparator = ({ fetchedContactInfo }) => { // Assuming fetchedCo
                 }}
                 error={!!companyErrors.phoneNo}
                 helperText={companyErrors.phoneNo}
-                initialVerifiedStatus={contactFormData?.isPhoneVerify} // Pass the verification status
+                onVerified={setContactVerified}
+                verifyField='isPhoneVerify'
+                disabled={contactFormData.isPhoneVerify}
               />
             </Grid>
             <Grid size={{ xs: 12 }}>
@@ -292,28 +307,30 @@ const FormLayoutsSeparator = ({ fetchedContactInfo }) => { // Assuming fetchedCo
                 label='Alternate Number'
                 placeholder='Ex: 7878xxxxxx'
                 name='alternateNo'
-                type='text'
+                type='mobile'
                 value={contactFormData.alternateNo}
-                onChange={handleContactChange('alternateNo')}
-                // onChange={(e) => {
-                //   const value = e.target.value.replace(/\D/g, '');
-                //   if (value.length <= 10) {
-                //     handleContactChange('alternateNo')({ target: { value } });
-                //   }
-                // }}
+                // onChange={handleContactChange('alternateNo')}
+                onChange={(e) => {
+                  const value = e.target.value.replace(/\D/g, '');
+                  if (value.length <= 10) {
+                    handleContactChange('alternateNo')({ target: { value } });
+                  }
+                }}
                 error={!!contactErrors.alternateNo}
                 helperText={contactErrors.alternateNo}
-                initialVerifiedStatus={contactFormData?.isAlternateVerify} // Pass the verification status
+                onVerified={setContactVerified}
+                verifyField='isAlternateVerify'
+                disabled={contactFormData.isAlternateVerify}
               />
             </Grid>
           </Grid>
         </CardContent>
         <Divider />
-        <CardActions>
+        {/* <CardActions>
           <Button type='submit' variant='contained' className='mie-2'>
             Update
           </Button>
-        </CardActions>
+        </CardActions> */}
       </form>
     </Card>
   )

@@ -390,7 +390,10 @@ function GuesTheWordTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Button variant='contained' onClick={handleClickOpen}>Add Category</Button>
+                        {hasPermission('quiz_guesstheword:add') && (
+                            <Button variant='contained' onClick={handleClickOpen}>Add Category</Button>
+
+                        )}
                     </div>
                 </div>
                 <DragDropContext onDragEnd={handleDragEnd}>
@@ -508,7 +511,7 @@ function GuesTheWordTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                                         <Chip label={row.status} color={statusStyles[row?.status]} variant='tonal' />
                                                     </TableCell>
                                                     <TableCell className='p-2'>
-                                                            {hasPermission('quiz_guesstheword:edit') &&
+                                                        {hasPermission('quiz_guesstheword:edit') &&
                                                             <Pencil
                                                                 onClick={() => Editid(row._id)}
                                                                 className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'

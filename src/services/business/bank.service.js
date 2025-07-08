@@ -20,6 +20,7 @@ const bankService = {
     }
   },
 
+  // return only active status records
   getBanks: async () => {
     const token = sessionStorage.getItem('user_token')
 
@@ -30,6 +31,24 @@ const bankService = {
       }
 
       const response = await axios.get(`${BASE_URL}/bank/`, { headers })
+      return response.data
+    } catch (error) {
+      console.error('Error getting bank:', error)
+      throw error
+    }
+  },
+
+  // return active and inactive records
+  getAllBanks: async () => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+
+      const response = await axios.get(`${BASE_URL}/bank/all-bank`, { headers })
       return response.data
     } catch (error) {
       console.error('Error getting bank:', error)

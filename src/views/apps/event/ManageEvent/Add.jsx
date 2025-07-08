@@ -33,6 +33,9 @@ import CityService from '@/services/location/city.service'
 import areaService from '@/services/location/area.services'
 import EventService from '@/services/event/event_mgmt/event'
 import { useRouter } from 'next/navigation'
+import GoogleMapLocation from './GoogleMapLocation'
+import { GoogleMap } from '@react-google-maps/api'
+import { useAuth } from '@/contexts/AuthContext'
 
 // Dynamically import Google Maps components to avoid SSR issues
 const GoogleMapReact = dynamic(
@@ -43,6 +46,9 @@ const GoogleMapReact = dynamic(
 const AnyReactComponent = ({ text }) => <div>{text}</div>;
 
 function Add() {
+
+    const { hasPermission } = useAuth();
+
     const router = useRouter()
     const [inputValueLanguage, setInputValueLanguage] = useState('');
     const [isClient, setIsClient] = useState(false)
@@ -209,57 +215,7 @@ function Add() {
         })
     }
 
-    // Google Maps handlers
-    const handleMapClick = ({ lat, lng }) => {
-        setMarkerPosition({ lat, lng })
-        setFormData(prev => ({
-            ...prev,
-            latitude: lat.toString(),
-            longitude: lng.toString()
-        }))
-
-        // Reverse geocode to get address
-        reverseGeocode(lat, lng)
-    }
-
-    const reverseGeocode = (lat, lng) => {
-        if (!window.google) return
-
-        const geocoder = new window.google.maps.Geocoder()
-        const latlng = { lat, lng }
-
-        geocoder.geocode({ location: latlng }, (results, status) => {
-            if (status === 'OK' && results[0]) {
-                setFormData(prev => ({
-                    ...prev,
-                    address: results[0].formatted_address
-                }))
-            }
-        })
-    }
-
-    const handleUseCurrentLocation = () => {
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    const { latitude, longitude } = position.coords
-                    setMapCenter({ lat: latitude, lng: longitude })
-                    setMarkerPosition({ lat: latitude, lng: longitude })
-                    setFormData(prev => ({
-                        ...prev,
-                        latitude: latitude.toString(),
-                        longitude: longitude.toString()
-                    }))
-                    reverseGeocode(latitude, longitude)
-                },
-                (error) => {
-                    toast.error(`Error getting location: ${error.message}`)
-                }
-            )
-        } else {
-            toast.error('Geolocation is not supported by this browser')
-        }
-    }
+    // console.log(formData, "djdnj")
 
     // event category
     const [categories, setCategories] = useState([]);
@@ -268,7 +224,11 @@ function Add() {
         const getCategories = async () => {
             const response = await EventCategory.Get();
             if (response.success === true) {
-                setCategories(response.data);
+                // setCategories(response.data);
+                const data = response.data.filter((item, i) => {
+                    return (item.status == "ACTIVE")
+                })
+                setCategories(data);
             }
         }
         getCategories();
@@ -412,6 +372,16 @@ function Add() {
         }
     }
 
+
+    const handleLocationSelect = (location) => {
+        setFormData({ ...formData, latitude: location.lat, longitude: location.lng, address: location.address })
+        // console.log('Latitude:', location.lat)
+        // console.log('Longitude:', location.lng)
+        // console.log('Address:', location.address)
+
+    }
+
+
     return (
         <div className='shadow-md p-4 rounded-md'>
             <div className='text-center text-2xl font-bold'>Create Event</div>
@@ -439,15 +409,22 @@ function Add() {
                             />
                         </Button>
                         {formData.thumbnail && (
-                            <Typography variant='body2' className=' mt-2 flex items-center gap-2 shadow  rounded-md w-fit p-2 '>
-                                <Avatar src={formData.thumbnail} />
-                                Selected: {imageName}
-                                <CloseOutlined fontSize='small' className='text-red-500 text-2xl rounded-full p-1' onClick={() => {
-                                    setFormData(prev => ({ ...prev, thumbnail: '' }))
-                                    setImageName('')
-                                }} />
-                            </Typography>
+                            <Box className='mt-2 flex items-center gap-2 shadow rounded-md w-fit p-2'>
+                                <Avatar src={formData.thumbnail || ''} />
+                                <Typography variant='body2'>
+                                    Selected: {imageName || ''}
+                                </Typography>
+                                <CloseOutlined
+                                    fontSize='small'
+                                    className='text-red-500 text-2xl rounded-full p-1 cursor-pointer'
+                                    onClick={() => {
+                                        setFormData(prev => ({ ...prev, thumbnail: '' }))
+                                        setImageName('')
+                                    }}
+                                />
+                            </Box>
                         )}
+
                         {formErrors.thumbnail && (
                             <Typography variant='body2' className='text-red-500'>
                                 {formErrors.thumbnail}
@@ -482,11 +459,12 @@ function Add() {
                         <div className='flex flex-wrap gap-2 mt-2'>
                             {formData.gallery_image.map((image, index) => (
                                 <div key={index} className='relative'>
-                                    <Paper elevation={3} className='p-2 flex items-center'>
-                                        <Typography variant='body2' className='mr-2'>
-                                            <Avatar src={image.url} />
-                                            {image.name}
+                                    <Paper elevation={3} className='p-2 flex items-center gap-2'>
+                                        <Avatar src={image.url || ''} />
+                                        <Typography variant='body2'>
+                                            {image.name || ''}
                                         </Typography>
+
                                         <IconButton
                                             size='small'
                                             onClick={() => handleRemoveGalleryImage(index)}
@@ -537,7 +515,7 @@ function Add() {
                                     <FormLabel>Countdown Status</FormLabel>
                                     <RadioGroup
                                         row
-                                        value={formData.countdownStatus}
+                                        value={formData.countdownStatus || ''}
                                         name="countdownStatus"
                                         onChange={handleInputChange}
                                     >
@@ -566,7 +544,8 @@ function Add() {
                                                 setFormData(prev => ({ ...prev, startDateTime: date }))
                                             }
                                             customInput={<CustomTextField label="Start Date & Time" fullWidth />}
-                                            dateFormat="MM/dd/yyyy h:mm aa"
+                                            dateFormat="dd/MM/yyyy h:mm aa"
+
                                         />
                                     </Grid>
 
@@ -581,7 +560,7 @@ function Add() {
                                                 setFormData(prev => ({ ...prev, endDateTime: date }))
                                             }
                                             customInput={<CustomTextField label="End Date & Time" fullWidth />}
-                                            dateFormat="MM/dd/yyyy h:mm aa"
+                                            dateFormat="dd/MM/yyyy h:mm aa"
                                         />
                                     </Grid>
                                 </div>
@@ -605,7 +584,7 @@ function Add() {
                                                     setFormData(prev => ({ ...prev, startDateTime: updatedStart }))
                                                 }}
                                                 customInput={<CustomTextField label={`Start Date And Time ${index + 1}`} fullWidth />}
-                                                dateFormat="MM/dd/yyyy h:mm aa"
+                                                dateFormat="dd/MM/yyyy h:mm aa"
                                             />
 
                                             <AppReactDatepicker
@@ -620,7 +599,7 @@ function Add() {
                                                     setFormData(prev => ({ ...prev, endDateTime: updatedEnd }))
                                                 }}
                                                 customInput={<CustomTextField label={`End Date And Time ${index + 1}`} fullWidth />}
-                                                dateFormat="MM/dd/yyyy h:mm aa"
+                                                dateFormat="dd/MM/yyyy h:mm aa"
                                             />
                                         </div>
                                     </Grid>
@@ -767,81 +746,10 @@ function Add() {
 
 
 
+                    <GoogleMapLocation onSelect={handleLocationSelect} />
 
 
-                    <Paper elevation={3} sx={{ p: 2 }}>
-                        <div className='flex justify-between items-center mb-2'>
-                            <Typography variant="h6">Pick a Location</Typography>
-                            <Button
-                                variant='outlined'
-                                startIcon={<MyLocation />}
-                                onClick={handleUseCurrentLocation}
-                            >
-                                Use Current Location
-                            </Button>
-                        </div>
 
-                        <Grid container spacing={2}>
-                            <Grid item xs={12}>
-                                <TextField
-                                    label="Address"
-                                    value={formData.address || ''}
-                                    fullWidth
-                                    name='address'
-                                    onChange={handleInputChange}
-                                    variant="outlined"
-                                    error={!!formErrors.address}
-                                    helperText={formErrors.address}
-                                />
-                            </Grid>
-
-
-                            <Grid item xs={6}>
-                                <TextField
-                                    label="Latitude"
-                                    value={formData.latitude}
-                                    fullWidth
-                                    name='latitude'
-                                    onChange={handleInputChange}
-                                    variant="outlined"
-                                    error={!!formErrors.latitude}
-                                    helperText={formErrors.latitude}
-                                />
-                            </Grid>
-
-                            <Grid item xs={6}>
-                                <TextField
-                                    label="Longitude"
-                                    value={formData.longitude}
-                                    fullWidth
-                                    name='longitude'
-                                    onChange={handleInputChange}
-                                    variant="outlined"
-                                    error={!!formErrors.longitude}
-                                    helperText={formErrors.longitude}
-                                />
-                            </Grid>
-
-                            <Grid item xs={12} style={{ height: '400px', width: '100%' }}>
-                                {isClient && (
-                                    <GoogleMapReact
-                                        bootstrapURLKeys={{ key: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY }}
-                                        defaultCenter={mapCenter}
-                                        defaultZoom={mapZoom}
-                                        onClick={handleMapClick}
-                                        center={mapCenter}
-                                        zoom={mapZoom}
-                                    >
-                                        <AnyReactComponent
-                                            lat={markerPosition.lat}
-                                            lng={markerPosition.lng}
-                                            text="📍"
-                                        />
-                                    </GoogleMapReact>
-                                )}
-                            </Grid>
-                        </Grid>
-                    </Paper>
 
                     <div className='flex mx-2 '>
                         <CustomTextField
@@ -1019,7 +927,7 @@ function Add() {
 
                         <Autocomplete
                             multiple
-                            options={artists}
+                            options={artists.filter(lang => lang.status === 'ACTIVE')}
                             className="w-96 mx-2"
                             value={artists.filter((artist) =>
                                 formData.artists.includes(artist._id)
@@ -1142,7 +1050,7 @@ function Add() {
                         />
                         <CustomTextField
                             className='w-96 mx-2'
-                            label="External Link"
+                            label="Website Name"
                             value={formData.external_link || ''}
                             onChange={handleInputChange}
                             name='external_link'
@@ -1228,7 +1136,7 @@ function Add() {
                             name='commission_percentage'
                             placeholder="Enter Commission %"
                             variant="outlined"
-                            disabled={formData.tax_percentage === '0'}
+                        // disabled={formData.tax_percentage === '0'}
                         />
                     </div>
 
@@ -1249,7 +1157,9 @@ function Add() {
                     </div>
 
                     <div className='flex mt-2'>
-                        <Button variant='contained' className=' mx-2' onClick={handleSubmit}>Save</Button>
+                        {hasPermission('event_manageEvents:add') &&
+                            <Button variant='contained' className=' mx-2' onClick={handleSubmit}>Add Event</Button>
+                        }
                         <Button variant='outlined' className=' mx-2'>Cancel</Button>
                     </div>
                 </div>

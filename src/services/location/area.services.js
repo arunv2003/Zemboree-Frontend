@@ -20,6 +20,7 @@ const areaService = {
     }
   },
 
+  // Function to get all areas with active status
   getAreas: async () => {
     const token = sessionStorage.getItem('user_token')
 
@@ -30,6 +31,24 @@ const areaService = {
       }
 
       const response = await axios.get(`${BASE_URL}/location/area`, { headers })
+      return response.data
+    } catch (error) {
+      console.error('Error getting area:', error)
+      throw error
+    }
+  },
+
+  // Function to get all areas with active and inactive status
+  getAllAreas: async () => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+
+      const response = await axios.get(`${BASE_URL}/location/all-area`, { headers })
       return response.data
     } catch (error) {
       console.error('Error getting area:', error)

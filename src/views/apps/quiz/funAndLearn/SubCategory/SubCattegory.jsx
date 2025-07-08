@@ -243,7 +243,7 @@ function SubCategoryTable1({ handleClickOpen, quizType, GetCategoryFun }) {
                     </DialogCloseButton>
                 </DialogTitle>
                 <DialogContent>
-                    <Typography>
+                    <Typography component={'div'}>
                         <div className='m-2'>
                             <CustomTextField
                                 className='w-96'
@@ -308,7 +308,7 @@ function SubCategoryTable1({ handleClickOpen, quizType, GetCategoryFun }) {
                                     />
                                 </Button>
                                 {imageFileName && (
-                                    <Typography variant='body2' className='mt-2 text-green-700 truncate w-96 align-bottom'>
+                                    <Typography variant='body2' component={'div'} className='mt-2 text-green-700 truncate w-96 align-bottom'>
                                         Selected: {imageFileName}
                                     </Typography>
                                 )}
@@ -377,7 +377,10 @@ function SubCategoryTable1({ handleClickOpen, quizType, GetCategoryFun }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Button variant='contained' onClick={handleClickOpen}>Add SubCategory</Button>
+                        {hasPermission('quiz_funAndLearn:add') && (
+
+                            <Button variant='contained' onClick={handleClickOpen}>Add SubCategory</Button>
+                        )}
                     </div>
                 </div>
                 <DragDropContext onDragEnd={handleDragEnd}>

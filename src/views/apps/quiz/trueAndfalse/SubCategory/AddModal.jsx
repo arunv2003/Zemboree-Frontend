@@ -29,7 +29,6 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
 
     const [Adddata, setAdddata] = useState({
         status: "INACTIVE",
-
         categoryName: '',
         slug: '',
         icon: '',
@@ -165,95 +164,95 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
                     </DialogCloseButton>
                 </DialogTitle>
                 <DialogContent>
-                    <Typography>
+                    {/* <Typography> */}
 
-                        <div className='m-2'>
-                            <CustomTextField
-                                className='w-96'
-                                name='categoryName'
-                                label='Category Name'
-                                onChange={handleChange}
-                                value={Adddata.categoryName || ''}
-                                multiline
-                                rows={1}
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='categoryName'
+                            label='Category Name'
+                            onChange={handleChange}
+                            value={Adddata.categoryName || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.categoryName}
+                            helperText={formErrors.categoryName}
+                        />
+                    </div>
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='slug'
+                            label='Slug'
+                            onChange={handleChange}
+                            value={Adddata.slug || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.slug}
+                            helperText={formErrors.slug}
+                        />
+                    </div>
+
+                    <div className='m-2'>
+                        <label htmlFor='icon' className='text-sm'>
+                            Image
+                        </label>
+                        <div>
+                            <Button
                                 variant='outlined'
-                                error={!!formErrors.categoryName}
-                                helperText={formErrors.categoryName}
-                            />
-                        </div>
-                        <div className='m-2'>
-                            <CustomTextField
+                                component='label'
                                 className='w-96'
-                                name='slug'
-                                label='Slug'
-                                onChange={handleChange}
-                                value={Adddata.slug || ''}
-                                multiline
-                                rows={1}
-                                variant='outlined'
-                                error={!!formErrors.slug}
-                                helperText={formErrors.slug}
-                            />
-                        </div>
 
-                        <div className='m-2'>
-                            <label htmlFor='icon' className='text-sm'>
-                                Image
-                            </label>
-                            <div>
-                                <Button
-                                    variant='outlined'
-                                    component='label'
-                                    className='w-96'
-
-                                >
-                                    Upload File
-                                    <input
-                                        type='file'
-                                        hidden
-                                        name='icon'
-                                        onChange={onchangeimage}
-                                        key={Adddata.icon ? 'file-selected' : 'file-empty'} // Add key to force re-render
-                                    />
-                                </Button>
-                                {imageFileName && (
-                                    <Typography variant='body2' className='mt-2 text-green-700 truncate w-96 align-bottom'>
-                                        Selected: {imageFileName}
-                                    </Typography>
-                                )}
-                                {formErrors.icon && (
-                                    <Typography variant='body2' color="error">
-                                        {formErrors.icon}
-                                    </Typography>
-                                )}
-                            </div>
-                        </div>
-
-
-
-
-                        <div className='m-2'>
-                            <CustomTextField
-                                select
-                                className='w-96'
-                                name='status'
-                                label='Status'
-                                value={Adddata.status}
-                                onChange={handleChange}
-                                error={!!formErrors.status}
-                                helperText={formErrors.status}
                             >
-                                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-                                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
-                            </CustomTextField>
+                                Upload File
+                                <input
+                                    type='file'
+                                    hidden
+                                    name='icon'
+                                    onChange={onchangeimage}
+                                    key={Adddata.icon ? 'file-selected' : 'file-empty'} // Add key to force re-render
+                                />
+                            </Button>
+                            {imageFileName && (
+                                <Typography component={"div"} variant='body2' className='mt-2 text-green-700 truncate w-96 align-bottom'>
+                                    Selected: {imageFileName}
+                                </Typography>
+                            )}
+                            {formErrors.icon && (
+                                <Typography variant='body2' color="error">
+                                    {formErrors.icon}
+                                </Typography>
+                            )}
                         </div>
+                    </div>
 
 
-                    </Typography>
+
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            select
+                            className='w-96'
+                            name='status'
+                            label='Status'
+                            value={Adddata.status || ''}
+                            onChange={handleChange}
+                            error={!!formErrors.status}
+                            helperText={formErrors.status}
+                        >
+                            <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                            <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+                        </CustomTextField>
+                    </div>
+
+
+                    {/* </Typography> */}
                 </DialogContent>
                 <DialogActions>
                     {hasPermission('quiz_trueAndFalse:add') &&
-                        <Button onClick={handleSubmit} variant='contained'>
+                        <Button onClick={handleSubmit} variant='contained' disabled={!Adddata.icon}>
                             Add SubCategory
                         </Button>
                     }

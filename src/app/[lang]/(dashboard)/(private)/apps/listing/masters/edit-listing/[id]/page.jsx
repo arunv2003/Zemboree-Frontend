@@ -15,7 +15,7 @@ const ReviewRatingTab = dynamic(() => import('@/views/apps/listing/edit-listing/
 const TimingPaymentTab = dynamic(() => import('@/views/apps/listing/edit-listing/TimingPayment'))
 const FollowingTab = dynamic(() => import('@/views/apps/listing/edit-listing/Following'))
 const KeywordsTab = dynamic(() => import('@/views/apps/listing/edit-listing/Keywords'))
-const ImagesTab = dynamic(() => import('@/views/apps/listing/edit-listing/Images'))
+const ImagesTab = dynamic(() => import('@/views/apps/listing/edit-listing/Images/index'))
 const GoogleMapTab = dynamic(() => import('@/views/apps/listing/edit-listing/GoogleMap'))
 const SocialLinksTab = dynamic(() => import('@/views/apps/listing/edit-listing/SocialLink'))
 const FollowUpsTab = dynamic(() => import('@/views/apps/listing/edit-listing/FollowUps'))
@@ -26,14 +26,14 @@ const SecurityMap = dynamic(() => import('@/views/apps/listing/edit-listing/Secu
 const tabContentList = {
     companyDetail: <CompanyDetailTab />,
     personalizedUrl: <PersonalizedUrlTab />,
-    // locationInfo: <LocationInfoTab />,
-    reviewRating: <ReviewRatingTab />,
     timingPayment: <TimingPaymentTab />,
-    following: <FollowingTab />,
     keywords: <KeywordsTab />,
     images: <ImagesTab />,
     googleMap: <GoogleMapTab />,
     socialLinks: <SocialLinksTab />,
+    // locationInfo: <LocationInfoTab />,
+    reviewRating: <ReviewRatingTab />,
+    following: <FollowingTab />,
     followUps: <FollowUpsTab />,
     enquiries: <EnquiriesTab />,
     security: <SecurityMap />
@@ -99,22 +99,14 @@ const EditListingPage = ({ params }) => {
                         latitude: data.googleLocation?.latitude,
                         longitude: data.googleLocation?.longitude
                     },
-                    socialLinksData: [data.socialMediaLinks],
-                    imageData: {
-                        businessImages: [data.businessImages],
-                        logo: data.logo?.url,
-                        coverImage: data.coverImage?.url
-                    }
-                    // businessImages: [data.businessImages],
-                    // logo: {
-                    //     url: data.logo?.url
-                    // },
-                    // coverImage: {
-                    //     url: data.coverImage?.url
-                    // }
+                    socialLinksData: data.socialLinks,
+                    businessImageList: data.businessImages || [],
+                    logoImage: data.logo || '',
+                    coverImage: data.coverImage || ''
                 }
 
                 setInitialData(transformedData)
+
             } catch (err) {
                 console.error('Failed to fetch listing:', err)
                 setError('Failed to load listing data')
@@ -127,6 +119,7 @@ const EditListingPage = ({ params }) => {
             fetchListingData()
         }
     }, [id])
+
 
     if (loading) {
         return (

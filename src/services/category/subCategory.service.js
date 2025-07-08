@@ -20,6 +20,7 @@ const subCategoryService = {
     }
   },
 
+  // return only active status records
   getSubCategories: async () => {
     const token = sessionStorage.getItem('user_token')
 
@@ -30,6 +31,24 @@ const subCategoryService = {
       }
 
       const response = await axios.get(`${BASE_URL}/business-category/subcategories`, { headers })
+      return response.data
+    } catch (error) {
+      console.error('Error getting sub category:', error)
+      throw error
+    }
+  },
+
+  // get all sub categories including inactive
+  getAllSubCategory: async () => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+
+      const response = await axios.get(`${BASE_URL}/business-category/all-subcategory`, { headers })
       return response.data
     } catch (error) {
       console.error('Error getting sub category:', error)

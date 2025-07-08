@@ -226,11 +226,11 @@ const UpdateListingTable = ({ reviewsData }) => {
       } else {
         setAllData([])
         setData([])
-        toast.info("No business found with this phone number")
+        toast.info(res?.data?.message || "No business found with this phone number")
       }
     } catch (error) {
       const errorMessage = error.response?.data?.message || error.message || "Something went wrong"
-      toast.error(errorMessage)
+      // toast.error(errorMessage)
     }
   }
 
@@ -360,7 +360,7 @@ const UpdateListingTable = ({ reviewsData }) => {
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col items-start'>
-              <Typography variant='body2'>{row.original.locationInfo?.city?.name}</Typography>
+              <Typography variant='body2'>{row.original.locationInfo?.city}</Typography>
             </div>
           </div>
         )

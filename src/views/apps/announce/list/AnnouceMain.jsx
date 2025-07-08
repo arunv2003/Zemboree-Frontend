@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Eye, Pencil, Trash2 } from 'lucide-react'
 import Button from '@mui/material/Button'
 import tableStyles from '@core/styles/table.module.css'
-import Grid from '@mui/material/Grid2'
+import Grid from '@mui/material/Grid'
 import { toast } from 'react-toastify'
 import CustomTextField from '@core/components/mui/TextField'
 import Dialog from '@mui/material/Dialog'
@@ -51,6 +51,13 @@ export default function AnnouceMain() {
 
     return errors
   }
+
+
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
 
   const { hasPermission } = useAuth();
@@ -367,21 +374,25 @@ export default function AnnouceMain() {
           <div className='m-2 mx-4'>
             <Grid item xs={12} lg={6}>
 
-              <AppReactDatepicker
-                selected={Alldata.expiryDatetime ? new Date(Alldata.expiryDatetime) : null}
-                id='basic-input'
-                onChange={date => setAlldata(prev => ({ ...prev, expiryDatetime: date }))}
-                placeholderText='Click to select a date'
-                customInput={
-                  <CustomTextField
-                    label='Expiry Date'
-                    fullWidth
-                    error={!!formErrors.expiryDatetime}
-                    helperText={formErrors.expiryDatetime}
-                  />
-                }
-                minDate={new Date()}
-              />
+              {isClient && (
+                <AppReactDatepicker
+                  selected={Alldata.expiryDatetime ? new Date(Alldata.expiryDatetime) : null}
+                  id='basic-input'
+                  onChange={date => setAlldata(prev => ({ ...prev, expiryDatetime: date }))}
+                  placeholderText='Click to select a date'
+                  dateFormat='dd-MM-yyyy'
+                  customInput={
+                    <CustomTextField
+                      label='Expiry Date'
+                      fullWidth
+                      error={!!formErrors.expiryDatetime}
+                      helperText={formErrors.expiryDatetime}
+                    />
+                  }
+                  minDate={new Date()}
+                />
+              )}
+
             </Grid>
           </div>
 
@@ -482,7 +493,7 @@ export default function AnnouceMain() {
           {/* </Typography> */}
         </DialogContent>
         <DialogActions>
-          {hasPermission('announcement:add') &&
+          {hasPermission('announce:add') &&
             <Button onClick={addSubmit} variant='contained'>
               Add Announcement
             </Button>
@@ -570,6 +581,7 @@ export default function AnnouceMain() {
                 id='basic-input'
                 onChange={date => setEditData(prev => ({ ...prev, expiryDatetime: date }))}
                 placeholderText='Click to select a date'
+                dateFormat='dd-MM-yyyy'
                 customInput={
                   <CustomTextField
                     label='Expiry Date'
@@ -687,7 +699,7 @@ export default function AnnouceMain() {
 
         </DialogContent>
         <DialogActions>
-          {hasPermission('announcement:edit') &&
+          {hasPermission('announce:edit') &&
             <Button
               onClick={() => {
                 updatereq(EditData.id)
@@ -750,16 +762,18 @@ export default function AnnouceMain() {
           </div>
           <div className='mx-2'>
 
+            {hasPermission('announce:add') && (
 
+              <Button
+                variant='contained'
+                className='max-sm:is-full is-auto'
+                onClick={handleClickOpen}
+                startIcon={<i className='tabler-plus' />}
+              >
+                Add Announcement
+              </Button>
+            )}
 
-            <Button
-              variant='contained'
-              className='max-sm:is-full is-auto'
-              onClick={handleClickOpen}
-              startIcon={<i className='tabler-plus' />}
-            >
-              Add Announcement
-            </Button>
           </div>
         </div>
       </div>

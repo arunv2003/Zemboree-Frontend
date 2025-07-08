@@ -1,12 +1,13 @@
 import { ProtectedRoute } from '@/utils/ProtectedRoute'
-import CouponMain from '@/views/apps/event/coupon/CouponMain'
+import TransactionTable from '@/views/apps/event/Transaction/TransactionTable'
 import React from 'react'
 
 function page() {
     return (
         <div>
             <ProtectedRoute permission={"event_manageEvents:view"}>
-                <CouponMain />
+
+                <TransactionTable />
             </ProtectedRoute>
         </div>
     )

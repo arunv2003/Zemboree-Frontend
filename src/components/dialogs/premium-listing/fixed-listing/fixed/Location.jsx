@@ -1,332 +1,394 @@
-'use client'
+'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Card,
   CardContent,
   Typography,
   Button,
-  Divider,
-  Checkbox,
-  FormControl,
-  RadioGroup,
-  FormControlLabel,
-  Radio,
-  Box,
   MenuItem,
+  Checkbox,
+  Select,
+  IconButton
 } from '@mui/material';
-
-import bannerService from '@/services/premium-listing/banner.service';
 import CustomTextField from '@/@core/components/mui/TextField';
-import Script from 'next/script';
-import { toast } from 'react-toastify';
-import Location from '@/services/location/area.services';
-import City from '@/services/location/city.service';
-import State from '@/services/location/state.services';
 import { Grid } from '@mui/system';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
-const LocationSelection = ({ GetLocution, handleNextClick }) => {
-  const [displayLocation, setDisplayLocation] = useState('');
-  const [selectedAreas, setSelectedAreas] = useState([]);
-  const [selectedCities, setSelectedCities] = useState([]);
+// Services
+import GetCountry from "@/services/location/country.services";
+import GetState from "@/services/location/state.services";
+import GetCity from "@/services/location/city.service";
+import GetArea from "@/services/location/area.services";
+import Keyword from "@/services/premium-listing/fixedPackage.service";
 
+const LocationSelection = ({
+  handleNextClick,
+  handlePreviousClick,
+  keywords
+}) => {
+  const [country, setCountry] = useState([]);
+  const [state, setState] = useState([]);
+  const [allCities, setCities] = useState([]);
+  const [allAreas, setAllAreas] = useState([]);
   const [formData, setFormData] = useState({
-    displayLocation: '',
-    selectedCity: '',
-    selectedState: '',
-    selectedAreas: [],
-    selectedCities: []
+    country: '',
+    state: '',
+    city: '',
+    area: '',
+    keywords: []
   });
 
-
+  const [keywordState, setKeywordState] = useState({ keywords: [] });
+  const [keywordDetails, setKeywordDetails] = useState([]);
+  const [keywordAreaData, setKeywordAreaData] = useState({});
+  const [expandedKeys, setExpandedKeys] = useState({});
+  const [selectedKeywords, setSelectedKeywords] = useState([]);
+  const [details, setDetails] = useState([]);
+  const [price, setPrice] = useState([]);
+  const [initialAreaData, setInitialAreaData] = useState([]);
+  const [currentAreaPricing, setCurrentAreaPricing] = useState({});
+  const [rawBudgets, setRawBudgets] = useState([]);
 
   useEffect(() => {
-    if (formData) {
-      GetLocution(formData);
-    }
-  }, [formData]);
-
-
-
-
-
-
-  const [city, setCitys] = useState([]);
-  const [localAreas, setLocalArea] = useState([]);
-  const [cities, setStateCitys] = useState([]);
-  const [states, setStates] = useState([]);
-
-  const handleAreaToggle = (area) => {
-    const newSelectedAreas = selectedAreas.includes(area)
-      ? selectedAreas.filter((a) => a !== area)
-      : [...selectedAreas, area];
-
-    setSelectedAreas(newSelectedAreas);
-    setFormData((prev) => ({
-      ...prev,
-      selectedAreas: newSelectedAreas
-    }));
-  };
-
-  const handleCityToggle = (cityId) => {
-    const newSelectedCities = selectedCities.includes(cityId)
-      ? selectedCities.filter((c) => c !== cityId)
-      : [...selectedCities, cityId];
-
-    setSelectedCities(newSelectedCities);
-    setFormData((prev) => ({
-      ...prev,
-      selectedCities: newSelectedCities
-    }));
-  };
-
-  const currentLocation = () => {
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const { latitude, longitude } = position.coords;
-
-        if (!window.google || !window.google.maps) {
-          console.error('Google Maps JavaScript API not loaded');
-          return;
-        }
-
-        const geocoder = new window.google.maps.Geocoder();
-        const latlng = { lat: latitude, lng: longitude };
-
-        geocoder.geocode({ location: latlng }, (results, status) => {
-          if (status === 'OK') {
-            if (results[0]) {
-              const state = results[0].address_components.find((item) =>
-                item.types.includes('administrative_area_level_1')
-              )?.long_name;
-
-              getCitys(state);
-            }
-          }
-        });
-      },
-      (error) => {
-        toast.error(error.message || 'Something went wrong');
+    const fetchCountries = async () => {
+      try {
+        const result = await GetCountry.getCountries();
+        setCountry(result.data || []);
+      } catch (error) {
+        console.error('Failed to fetch countries:', error);
       }
+    };
+    fetchCountries();
+  }, []);
+
+  const fetchStates = async (countryId) => {
+    try {
+      const result = await GetState.allStateGet(countryId);
+      setState(result.data || []);
+      setFormData(prev => ({ ...prev, state: '', city: '', area: '' }));
+    } catch (error) {
+      console.error('Failed to fetch states:', error);
+    }
+  };
+
+  const fetchCities = async (stateId) => {
+    try {
+      const result = await GetCity.getCities(stateId);
+      setCities(result.data || []);
+      setFormData(prev => ({ ...prev, city: '', area: '' }));
+    } catch (error) {
+      console.error('Failed to fetch cities:', error);
+    }
+  };
+
+  const fetchAreas = async (cityId) => {
+    try {
+      const result = await GetArea.getAllAreas(cityId);
+      setAllAreas(result.data || []);
+      setFormData(prev => ({ ...prev, area: '' }));
+    } catch (error) {
+      console.error('Failed to fetch areas:', error);
+    }
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+
+    if (name === 'country') fetchStates(value);
+    if (name === 'state') fetchCities(value);
+    if (name === 'city') fetchAreas(value);
+  };
+
+  useEffect(() => {
+    if (keywords?.length) {
+      setKeywordState(prev => ({ ...prev, keywords }));
+    }
+  }, [keywords]);
+
+  useEffect(() => {
+    const fetchKeywordDetails = async () => {
+      if (!keywordState?.keywords?.length) return;
+
+      try {
+        const results = await Promise.all(
+          keywordState.keywords.map(key => Keyword.getKeyWordDetails(key))
+        );
+        setDetails(results);
+       console.log(results,'resultttt');
+       
+        const keywordData = results.flatMap(res =>
+          res?.data?.map(item => ({
+            id: item._id,
+            name: item.name
+          })) || []
+        );
+
+        setKeywordDetails(keywordData);
+      } catch (error) {
+        console.error("Error fetching keyword details", error);
+      }
+    };
+
+    fetchKeywordDetails();
+  }, [keywordState?.keywords]);
+
+  useEffect(() => {
+    if (!details?.length) return;
+    const allPrices = details.flatMap(item => item?.data?.[0]?.prices || []);
+    setPrice(allPrices);
+  }, [details]);
+
+  useEffect(() => {
+    if (!price?.length) return;
+
+    const areaData = price.map((item) => ({
+      area: item?.area?.name || '',
+      position1: item?.positionPrices?.[0] || '00:00',
+      position2: item?.positionPrices?.[1] || '00:00',
+      position3: item?.positionPrices?.[2] || '00:00',
+      position4: item?.positionPrices?.[3] || '00:00',
+      position5: item?.positionPrices?.[4] || '00:00',
+    }));
+
+    const raw = price.map(item => item?.positionPrices || []);
+    setInitialAreaData(areaData);
+    setRawBudgets(raw);
+
+    // Create area-wise pricing map
+    const pricingMap = {};
+    areaData.forEach(item => {
+      pricingMap[item.area] = {
+        position1: item.position1,
+        position2: item.position2,
+        position3: item.position3,
+        position4: item.position4,
+        position5: item.position5,
+      };
+    });
+    setCurrentAreaPricing(pricingMap);
+  }, [price]);
+
+  useEffect(() => {
+    if (keywordDetails.length > 0 && initialAreaData.length > 0) {
+      const newKeywordAreaData = {};
+      keywordDetails.forEach(keyword => {
+        const keyName = keyword?.name;
+        if (keyName && !keywordAreaData[keyName]) {
+          newKeywordAreaData[keyName] = initialAreaData.map(item => ({
+            area: item.area,
+            budget: item.position1,
+            position: 'position1',
+            isSelected: false
+          }));
+        }
+      });
+
+      if (Object.keys(newKeywordAreaData).length > 0) {
+        setKeywordAreaData(prev => ({ ...prev, ...newKeywordAreaData }));
+      }
+    }
+  }, [keywordDetails, initialAreaData]);
+
+  const renderSelectedValue = (selectedId, dataList, placeholder) => {
+    if (!selectedId) return <span>{placeholder}</span>;
+    const selectedItem = dataList.find(item => item._id === selectedId);
+    return selectedItem ? selectedItem.name : '';
+  };
+
+  const toggleKeyExpansion = (keyName) => {
+    setExpandedKeys(prev => ({ ...prev, [keyName]: !prev[keyName] }));
+  };
+
+  const handlePositionChange = (keyName, index, newPosition) => {
+    setKeywordAreaData(prev => {
+      const updatedData = [...prev[keyName]];
+      const selectedArea = updatedData[index]?.area;
+      const areaPricing = currentAreaPricing[selectedArea] || {};
+
+      updatedData[index] = {
+        ...updatedData[index],
+        position: newPosition,
+        budget: areaPricing?.[newPosition] || ''
+      };
+      return { ...prev, [keyName]: updatedData };
+    });
+  };
+
+  const toggleAreaSelection = (keyName, area) => {
+    setKeywordAreaData(prev => {
+      const updatedData = prev[keyName].map(item =>
+        item.area === area
+          ? { ...item, isSelected: !item.isSelected }
+          : item
+      );
+      return { ...prev, [keyName]: updatedData };
+    });
+  };
+
+  const handleCheckChange = (keyName) => (e) => {
+    e.stopPropagation();
+    const currentData = keywordAreaData[keyName] || [];
+    const isChecked = !currentData.every(item => item.isSelected);
+    const updatedData = currentData.map(item => ({
+      ...item,
+      isSelected: isChecked
+    }));
+
+    setKeywordAreaData(prev => ({ ...prev, [keyName]: updatedData }));
+    setSelectedKeywords(prev =>
+      isChecked
+        ? [...new Set([...prev, keyName])]
+        : prev.filter(k => k !== keyName)
     );
   };
 
-  const getCitys = async (state) => {
-    const results = await bannerService.getCitys(state);
-    setCitys(results?.data);
+  const calculateTotals = (keyName) => {
+    const currentData = keywordAreaData[keyName] || [];
+    return currentData.reduce(
+      (sum, item) => item.isSelected ? sum + parseInt(item.budget || 0, 10) : sum, 0
+    );
   };
-
-  const handleArea = async (cityId) => {
-    const allArea = await Location.getAreaById(cityId);
-    setLocalArea(allArea.data);
-  };
-
-  const handleStateArea = async (stateId) => {
-    const stateArea = await City.getCityById(stateId);
-    setStateCitys(stateArea.data);
-  };
-
-  const handleNational = async () => {
-    const result = await State.getIndiaState();
-    setStates(result?.data);
-  };
-
-  const handleLocationChange = (e) => {
-    const value = e.target.value;
-    setDisplayLocation(value);
-
-    // Reset everything on switch
-    setSelectedAreas([]);
-    setSelectedCities([]);
-    setLocalArea([]);
-    setCitys([]);
-    setStates([]);
-    setStateCitys([]);
-
-    setFormData({
-      displayLocation: value,
-      selectedCity: '',
-      selectedState: '',
-      selectedAreas: [],
-      selectedCities: []
-    });
-
-    // Fetch location-specific data
-    if (value === 'local') currentLocation();
-    else if (value === 'national') handleNational();
-  };
-
-  const handleSubmit = () => {
-    GetLocution(formData);
-  };
-
-  const handeleSaveandNext = () => {
-    handleNextClick();
-    handleSubmit()
-  }
 
   return (
     <Card className="max-w-4xl mx-auto my-6 shadow-none">
       <CardContent>
+        <Typography variant="h6" gutterBottom>
+          Business Location
+        </Typography>
         <Grid container spacing={3}>
-          <Grid size={{ xs: 12, md: 6 }}>
-            <Script
-              src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&libraries=places`}
-              strategy="afterInteractive"
-            />
-            <Card variant="outlined">
-              <CardContent>
-                <Typography variant="subtitle1" fontWeight="medium" gutterBottom>
-                  Display Location*
-                </Typography>
-                <FormControl component="fieldset">
-                  <RadioGroup row value={displayLocation} onChange={handleLocationChange}>
-                    <FormControlLabel value="local" control={<Radio />} label="Local" />
-                    <FormControlLabel value="national" control={<Radio />} label="National" />
-                  </RadioGroup>
-                </FormControl>
-              </CardContent>
-            </Card>
+          {[{ label: 'Country', name: 'country', list: country, disabled: false },
+            { label: 'State', name: 'state', list: state, disabled: !formData.country },
+            { label: 'City', name: 'city', list: allCities, disabled: !formData.state },
+            { label: 'Area', name: 'area', list: allAreas, disabled: !formData.city },
+          ].map(({ label, name, list, disabled }) => (
+            <Grid key={name} size={{xs:12,md:3}}>
+              <CustomTextField
+                select
+                fullWidth
+                label={label}
+                name={name}
+                value={formData[name]}
+                onChange={handleChange}
+                disabled={disabled}
+                SelectProps={{
+                  displayEmpty: true,
+                  renderValue: (selected) => renderSelectedValue(selected, list, `Select ${label}`),
+                }}
+              >
+                <MenuItem value="" disabled>{`Select ${label}`}</MenuItem>
+                {list.map(item => (
+                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                ))}
+              </CustomTextField>
+            </Grid>
+          ))}
+
+          <Grid size={{xs:12,md:12}}>
+            <CardContent className="p-2">
+              <div className="flex flex-col gap-2 w-full">
+                {keywordDetails.map((keyword, idx) => {
+                  const keyName = keyword?.name;
+                  if (!keyName) return null;
+
+                  const isKeyExpanded = expandedKeys[keyName];
+                  const currentData = keywordAreaData[keyName] || [];
+                  const displayTotal = calculateTotals(keyName);
+
+                  return (
+                    <div key={`${keyName}-${idx}`} className="w-full">
+                      <div
+                        className="flex items-center justify-between w-full gap-2 bg-gray-100 cursor-pointer"
+                        onClick={() => toggleKeyExpansion(keyName)}
+                      >
+                        <div className='flex w-full justify-between p-2 items-center'>
+                          <div className='flex gap-5'>
+                            <Checkbox
+                              checked={currentData.every(item => item.isSelected)}
+                              indeterminate={currentData.some(item => item.isSelected) && !currentData.every(item => item.isSelected)}
+                              onChange={handleCheckChange(keyName)}
+                              className="p-0"
+                            />
+                            <Typography variant="h6" className="text-red-600 font-semibold mt-1">
+                              {keyName}
+                            </Typography>
+                          </div>
+                          <div className='flex gap-5 items-center'>
+                            <span className="text-sm mt-1">
+                              Total Price = ₹{displayTotal.toLocaleString()}
+                            </span>
+                            <IconButton size="small" className={`transition-transform duration-300 ${isKeyExpanded ? 'rotate-180' : ''}`}>
+                              <ExpandMoreIcon />
+                            </IconButton>
+                          </div>
+                        </div>
+                      </div>
+
+                      {isKeyExpanded && (
+                        <Grid container className="mt-2">
+                          <Grid size={{xs:12,md:12}} className="border text-sm">
+                            <div className="flex items-center border-b text-sm font-bold">
+                              <div className="w-1/12 p-2"></div>
+                              <div className="w-4/12 p-2 text-start">Area</div>
+                              <div className="w-4/12 p-2 text-start">Position</div>
+                              <div className="w-3/12 p-2 text-start">Budget</div>
+                            </div>
+
+                            {currentData.map((row, index) => (
+                              <div key={`${row.area}-${index}`} className="flex items-center border-b border-gray-200">
+                                <div className="w-1/12 p-2 ">
+                                  <Checkbox
+                                    checked={row.isSelected}
+                                    onChange={() => toggleAreaSelection(keyName, row.area)}
+                                  />
+                                </div>
+                                <div className="w-4/12 p-2 text-start">{row.area}</div>
+                                <div className="w-4/12 p-2 text-start">
+                                  <Select
+                                    value={row.position}
+                                    onChange={(e) => handlePositionChange(keyName, index, e.target.value)}
+                                    variant="standard"
+                                    className="w-full"
+                                    disableUnderline
+                                  >
+                                    {['position1', 'position2', 'position3', 'position4', 'position5'].map(pos => (
+                                      <MenuItem key={pos} value={pos}>
+                                        {pos}
+                                      </MenuItem>
+                                    ))}
+                                  </Select>
+                                </div>
+                                <div className="w-3/12 p-2 text-start">₹{row.budget}</div>
+                              </div>
+                            ))}
+                          </Grid>
+                        </Grid>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </CardContent>
           </Grid>
 
-          {/* Local City Selection */}
-          {displayLocation === 'local' && (
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Card variant="outlined">
-                <CardContent>
-                  <Typography variant="body2">City *</Typography>
-                  <CustomTextField
-                    select
-                    fullWidth
-                    value={formData.selectedCity}
-                    onChange={(e) => {
-                      setFormData({
-                        ...formData,
-                        selectedCity: e.target.value
-                      });
-                      handleArea(e.target.value);
-                    }}
-                    SelectProps={{
-                      displayEmpty: true,
-                      renderValue: formData.selectedCity !== '' ? undefined : () => 'Select a City'
-                    }}
-                  >
-                    <MenuItem value="" disabled>
-                      Select a City
-                    </MenuItem>
-                    {city.map((item) => (
-                      <MenuItem key={item._id} value={item._id}>
-                        {item.name}
-                      </MenuItem>
-                    ))}
-                  </CustomTextField>
-                </CardContent>
-              </Card>
-            </Grid>
-          )}
-
-          {/* Local Area Selection */}
-          {displayLocation === 'local' && localAreas.length > 0 && (
-            <Grid size={{ xs: 12, md: 12 }}>
-              <Card variant="outlined">
-                <CardContent>
-                  <Typography variant="subtitle1" fontWeight="medium" gutterBottom>
-                    Choose Display Area*
-                  </Typography>
-                  <Grid container spacing={1} mt={1}>
-                    {localAreas.map((area) => (
-                      <Grid size={{ xs: 12, md: 6 }} key={area._id}>
-                        {/* <MenuItem > */}
-                        <Grid item xs={12} md={6} key={city._id}>
-                          <MenuItem>
-                            <Checkbox
-                              checked={selectedAreas.includes(area._id)}
-                              onChange={() => handleAreaToggle(area._id)}
-                            />
-                            {area.name}
-                          </MenuItem>
-                        </Grid>
-                        {/* </MenuItem> */}
-                      </Grid>
-                    ))}
-                  </Grid>
-                </CardContent>
-              </Card>
-            </Grid>
-          )}
-
-          {/* National State Selection */}
-          {displayLocation === 'national' && (
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Card variant="outlined">
-                <CardContent>
-                  <Typography variant="subtitle1" fontWeight="medium" gutterBottom>
-                    Choose State
-                  </Typography>
-                  <CustomTextField
-                    select
-                    fullWidth
-                    value={formData.selectedState}
-                    onChange={(e) => {
-                      const selectedValue = e.target.value;
-                      setFormData({
-                        ...formData,
-                        selectedState: selectedValue
-                      });
-                      handleStateArea(selectedValue);
-                    }}
-                    SelectProps={{
-                      displayEmpty: true,
-                      renderValue: formData.selectedState !== '' ? undefined : () => 'Select a State'
-                    }}
-                  >
-                    <MenuItem value="" disabled>
-                      Select a State
-                    </MenuItem>
-                    {states.map((state) => (
-                      <MenuItem key={state._id} value={state._id}>
-                        {state.name}
-                      </MenuItem>
-                    ))}
-                  </CustomTextField>
-                </CardContent>
-              </Card>
-            </Grid>
-          )}
-
-          {/* National City Selection */}
-          {displayLocation === 'national' && cities.length > 0 && (
-            <Grid size={{ xs: 12, md: 12 }}>
-              <Card variant="outlined">
-                <CardContent>
-                  <Typography variant="subtitle1" fontWeight="medium" gutterBottom>
-                    Choose Display City
-                  </Typography>
-                  <Grid container spacing={1} mt={1}>
-                    {cities.map((city) => (
-                      <Grid size={{ xs: 12, md: 6 }} key={city._id}>
-                        {/* <MenuItem > */}
-                        <Grid item xs={12} md={6} key={city._id}>
-                          <MenuItem>
-                            <Checkbox
-                              checked={selectedCities.includes(city._id)}
-                              onChange={() => handleCityToggle(city._id)}
-                            />
-                            {city.name}
-                          </MenuItem>
-                        </Grid>
-                        {/* </MenuItem> */}
-                      </Grid>
-                    ))}
-                  </Grid>
-                </CardContent>
-              </Card>
-            </Grid>
-          )}
-
-          <Grid size={{ xs: 12, md: 12 }}>
-            <Divider className="my-4" />
-            <Button variant="contained" color="primary" onClick={handeleSaveandNext} disabled={selectedAreas.length === 0 && selectedCities.length === 0}>
+          <Grid size={{xs:12,md:12}} className="flex justify-between mt-4">
+            <Button variant="outlined" onClick={handlePreviousClick}>
+              Previous
+            </Button>
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={() => handleNextClick({
+                ...formData,
+                currentAreaPricing,
+                keywordAreaData
+              })}
+              disabled={
+                !formData.area ||
+                !Object.values(keywordAreaData).some(arr => arr.some(item => item.isSelected))
+              }
+            >
               Save & Next
             </Button>
           </Grid>

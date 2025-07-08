@@ -37,6 +37,7 @@ import Link from '@/components/Link'
 import EditModal from './EditModal'
 import FunQuesService from '@/services/quiz/funAndLearn/FunQuesService'
 import FunAndLearnLevelRoute from '@/services/quiz/funAndLearn/LevelServices'
+import { useParams } from 'next/navigation'
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
@@ -51,7 +52,7 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
     const [formErrors, setFormErrors] = useState({})
     const [image, setImage] = useState({ icon: null })
 
-
+    const { lang } = useParams();
     // Edit Question modal
 
 
@@ -301,7 +302,7 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
                 </DialogContent>
                 <DialogActions>
 
-                    {hasPermission('quiz_manage_level:add') &&
+                    {hasPermission('quiz_funAndLearn:add') &&
                         <Button onClick={handleSubmit} variant='contained' disabled={!options.icon}>Add Question</Button>
                     }
                     <Button onClick={handleQuesClose} variant='tonal' color='secondary'>Close</Button>
@@ -364,9 +365,12 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
                                     <Chip label={row.status} color={statusStyles[row?.status]} variant='tonal' />
                                 </TableCell>
                                 <TableCell className='p-2'>
-                                    <Link href={`/apps/quiz/funAndLearn/managelevel/question/${row._id}`}>
-                                        <Eye className='text-blue-500 size-5 mx-2 cursor-pointer hover:scale-110 transition' />
-                                    </Link>
+                                    {hasPermission('quiz_funAndLearn:view') && (
+
+                                        <Link href={`/${lang}/apps/quiz/funAndLearn/managelevel/question/${row._id}`}>
+                                            <Eye className='text-blue-500 size-5 mx-2 cursor-pointer hover:scale-110 transition' />
+                                        </Link>
+                                    )}
                                 </TableCell>
                                 <TableCell className='p-2'>
                                     {hasPermission('quiz_manage_level:add') && (

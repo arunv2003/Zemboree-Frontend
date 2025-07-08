@@ -320,8 +320,8 @@ function QuestionTable({ handleClickOpen, GetQuesFun, GetData }) {
                     </Typography>
                 </DialogContent>
                 <DialogActions>
-                {hasPermission('quiz_dailyquiz:edit') &&
-                    <Button onClick={handleSubmit} variant='contained'>
+                    {hasPermission('quiz_dailyquiz:edit') &&
+                        <Button onClick={handleSubmit} variant='contained'>
                             Update Question
                         </Button>
                     }
@@ -352,7 +352,10 @@ function QuestionTable({ handleClickOpen, GetQuesFun, GetData }) {
                                     </MenuItem>
                                 ))}
                             </Select>
-                            <Button variant='contained' color='primary' onClick={handleClickOpen}>Add Question</Button>
+                            {hasPermission('quiz_dailyquiz:add') && (
+
+                                <Button variant='contained' color='primary' onClick={handleClickOpen}>Add Question</Button>
+                            )}
                         </FormControl>
                     </div>
                 </div>
@@ -410,16 +413,16 @@ function QuestionTable({ handleClickOpen, GetQuesFun, GetData }) {
                                     <span className="font-medium">Option {row?.answer}</span>
                                 </TableCell>
                                 <TableCell className="p-2">
-                                {hasPermission('quiz_dailyquiz:edit') &&
-                                    <Pencil
-                                        onClick={() => handleEditOpen(row)}
-                                        className="text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition"
-                                    />
-                                }
+                                    {hasPermission('quiz_dailyquiz:edit') &&
+                                        <Pencil
+                                            onClick={() => handleEditOpen(row)}
+                                            className="text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition"
+                                        />
+                                    }
 
 
                                     {hasPermission('quiz_dailyquiz:delete') &&
-                                            <Trash2
+                                        <Trash2
                                             className='text-red-600 size-5 cursor-pointer hover:scale-110 transition'
                                             onClick={() => deleteid(row._id)}
                                         />
