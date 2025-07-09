@@ -1,336 +1,294 @@
-'use client'
+'use client';
 
-// React Imports
-import { useEffect, useMemo, useState } from 'react'
-
-// MUI Imports
+import { useEffect, useMemo, useState } from 'react';
+import { Card, Typography, Button, Box, Chip, Dialog, DialogTitle, DialogContent, Grid } from '@mui/material';
+import { useRouter } from 'next/navigation';
+import classnames from 'classnames';
 import {
-    Card,
-    Typography,
-    Button,
-    Box,
-    Chip,
-    TablePagination
-} from '@mui/material'
+  useReactTable,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  flexRender,
+  createColumnHelper
+} from '@tanstack/react-table';
+import { rankItem } from '@tanstack/match-sorter-utils';
+import createUtsavService from '@/services/utsav-packages/createOrder.Service';
+import TablePaginationComponent from '@components/TablePaginationComponent';
+import CustomTextField from '@/@core/components/mui/TextField';
+import styles from '@/@core/styles/table.module.css';
+import { useAuth } from '@/contexts/AuthContext';
+import { toast } from 'react-toastify';
+import { ChevronRight } from 'lucide-react';
+import DialogCloseButton from '@/components/dialogs/DialogCloseButton';
+import OrdersEdit from '@/components/dialogs/utsav-package-order/orderEdit';
 
-// Next.js Router
-import { useRouter } from 'next/navigation'
+const OrdersDialog = ({ open, onClose, order }) => {
+  if (!order) return null;
 
-// Third-party Imports
-import classnames from 'classnames'
-import {
-    useReactTable,
-    getCoreRowModel,
-    getFilteredRowModel,
-    getPaginationRowModel,
-    getSortedRowModel,
-    flexRender,
-    createColumnHelper
-} from '@tanstack/react-table'
-import { rankItem } from '@tanstack/match-sorter-utils'
+  const statusColors = {
+   ACTIVE: 'success',
+    PENDING: 'warning',
+    CANCELLED: 'error'
+  };
 
-// Component Imports
-import TablePaginationComponent from '@components/TablePaginationComponent'
-import CustomTextField from '@core/components/mui/TextField'
+  return (
+    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+      <DialogTitle>Order Details</DialogTitle>
+      <DialogContent dividers>
+        <Grid container spacing={2}>
+  <Grid item xs={6}>
+    <Typography sx={{ fontWeight: 'bold' }}>Order ID</Typography>
+    <Typography>{order.orderId || ''}</Typography>
+  </Grid>
+  
+  <Grid item xs={6}>
+    <Typography  sx={{ fontWeight: 'bold' }}>User ID</Typography>
+    <Typography>{order.userId?.userId || ''}</Typography>
+  </Grid>
+  
+  <Grid item xs={6}>
+    <Typography  sx={{ fontWeight: 'bold' }}>Package</Typography>
+    <Typography>{order.choosePackage?.title || ''}</Typography>
+  </Grid>
+  
+  <Grid item xs={6}>
+    <Typography  sx={{ fontWeight: 'bold' }}>Transaction ID</Typography>
+    <Typography>{order.transactionId || ''}</Typography>
+  </Grid>
+  
+  <Grid item xs={6}>
+    <Typography  sx={{ fontWeight: 'bold' }}>Payment Gateway</Typography>
+    <Typography>{order.paymentGateway || ''}</Typography>
+  </Grid>
+  
+  <Grid item xs={6}>
+    <Typography  sx={{ fontWeight: 'bold' }}>Payment Date</Typography>
+    <Typography>{order.paymentDate ? new Date(order.paymentDate).toLocaleDateString() : ''}</Typography>
+  </Grid>
+  
+  <Grid item xs={6}>
+    <Typography  sx={{ fontWeight: 'bold' }}>Created By</Typography>
+    <Typography>{order.createdBy?.firstName ? `${order.createdBy.firstName} ${order.createdBy.lastName}` : ''}</Typography>
+  </Grid>
+  
+  <Grid item xs={6}>
+    <Typography  sx={{ fontWeight: 'bold' }}>Payment Status</Typography>
+    <Chip 
+      label={order.paymentStatus?.toUpperCase() || ''} 
+      color={statusColors[order.paymentStatus?.toUpperCase()] || 'default'} 
+      size="small" 
+    />
+  </Grid>
+</Grid>
 
-// Icon Imports
-import ChevronRight from '@menu/svg/ChevronRight'
+        <Box mt={3} textAlign="right">
+          <Button variant="contained" onClick={onClose}>Close</Button>
+        </Box>
+      </DialogContent>
+    </Dialog>
+  );
+};
 
-// Style Imports
-import styles from '@core/styles/table.module.css'
-
-// Auth
-import { useAuth } from '@/contexts/AuthContext'
-
-// Column Definitions
-const columnHelper = createColumnHelper()
+const columnHelper = createColumnHelper();
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
-    const itemRank = rankItem(row.getValue(columnId), value)
-    addMeta({ itemRank })
-    return itemRank.passed
-}
+  const itemRank = rankItem(row.getValue(columnId), value);
+  addMeta({ itemRank });
+  return itemRank.passed;
+};
 
-// Debounced input for global search
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
-    const [value, setValue] = useState(initialValue)
-
-    useEffect(() => {
-        setValue(initialValue)
-    }, [initialValue])
-
-    useEffect(() => {
-        const timeout = setTimeout(() => {
-            onChange(value)
-        }, debounce)
-
-        return () => clearTimeout(timeout)
-    }, [value])
-
-    return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
-}
+  const [value, setValue] = useState(initialValue);
+  useEffect(() => setValue(initialValue), [initialValue]);
+  useEffect(() => {
+    const timeout = setTimeout(() => onChange(value), debounce);
+    return () => clearTimeout(timeout);
+  }, [value, onChange, debounce]);
+  return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />;
+};
 
 const productStatusObj = {
-    Enabled: { title: 'Enabled', color: 'success' },
-    Disable: { title: 'Disable', color: 'error' }
-}
+  PENDING: { title: 'PENDING', color: 'warning' },
+  ACTIVE: { title: 'ACTIVE', color: 'success' }
+};
 
 const AllOrders = () => {
-    const router = useRouter()
-    const { hasPermission } = useAuth()
+  const router = useRouter();
+  const { hasPermission } = useAuth();
 
-    const [globalFilter, setGlobalFilter] = useState('')
-    const [data, setData] = useState([])
+  const [globalFilter, setGlobalFilter] = useState('');
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [viewData, setViewData] = useState(null);
+  const [viewOpen, setViewOpen] = useState(false);
 
-    useEffect(() => {
-        blogList()
-    }, [])
-
-    const blogList = async () => {
-        // Fetch blog list here
-        // const res = await blogService.getBlog()
-        // const sortedData = res.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-        // setData(sortedData)
+  const fetchOrders = async () => {
+    setLoading(true);
+    try {
+      const res = await createUtsavService.getAllOrder();
+      if (res?.success && Array.isArray(res.data)) {
+        setData(res.data);
+      } else {
+        setData([]);
+        toast.error('Invalid data structure received from server');
+      }
+    } catch (error) {
+      setData([]);
+      toast.error(error?.response?.data?.message || 'Failed to fetch orders');
+    } finally {
+      setLoading(false);
     }
+  };
 
-    const handleDelete = async id => {
-        // try {
-        //   await blogService.deleteBlog(id)
-        //   toast.success('Blog deleted successfully')
-        //   blogList()
-        // } catch {
-        //   toast.error('Failed to delete blog')
-        // }
+  useEffect(() => { fetchOrders(); }, []);
+
+  const handleDelete = async id => {
+    try {
+      const res = await createUtsavService.deleteOrder(id);
+      if (res?.status === 200 || res?.success) {
+        toast.success('Order deleted successfully');
+        fetchOrders();
+      } else {
+        toast.error(res?.message || 'Failed to delete order');
+      }
+    } catch (error) {
+      toast.error(error?.response?.data?.message || 'Error deleting order');
     }
+  };
 
-    const handleAdd = () => {
-        router.push('/en/apps/utsav-package/create-order')
-    }
+  const handleAdd = () => router.push('/en/apps/utsav-package/create-order');
 
-    const columns = useMemo(() => [
-        columnHelper.display({
-            id: 'orderId',
-            header: 'ORDER ID',
-            cell: ({ table, row }) => {
-                const pageIndex = table.getState().pagination.pageIndex
-                const pageSize = table.getState().pagination.pageSize
-                const rowsInPage = table.getRowModel().rows
-                const currentRowIndex = rowsInPage.findIndex(r => r.id === row.id)
-                const displayIndex = pageIndex * pageSize + currentRowIndex + 1
+  const handleEdit = order => {
+    setSelectedOrder(order);
+    setEditDialogOpen(true);
+  };
 
-                return (
-                    <Typography className='font-medium' color='text.primary'>
-                        {displayIndex}
-                    </Typography>
-                )
-            }
-        }),
-        columnHelper.accessor('user Id', {
-            header: 'USER ID',
-            cell: info => info.getValue()
-        }),
-        columnHelper.accessor('package name', {
-            header: 'PACKAGE NAME',
-            cell: info => info.getValue()
-        }),
-        columnHelper.accessor('payment gateway', {
-            header: 'PAYMENT GATEWAY',
-            cell: info => info.getValue()
-        }),
-        columnHelper.accessor('transaction Id', {
-            header: 'TRANSACTION ID',
-            cell: info => {
-                const date = new Date(info.getValue())
-                return date.toLocaleDateString('en-GB', {
-                    day: '2-digit',
-                    month: 'long',
-                    year: 'numeric'
-                })
-            }
-        }),
-        columnHelper.accessor('payment date', {
-            header: 'PAYMENT DATE',
-            cell: info => {
-                const date = new Date(info.getValue())
-                return date.toLocaleDateString('en-GB', {
-                    day: '2-digit',
-                    month: 'long',
-                    year: 'numeric'
-                })
-            }
-        }),
-        columnHelper.accessor('created by', {
-            header: 'CREATED BY',
-            cell: info => info.getValue()
-        }),
-        columnHelper.accessor('payment status', {
-            header: 'PAYMENT STATUS',
-            cell: ({ row }) => {
-                const status = row.original.status
-                const statusData = productStatusObj[status]
-                return statusData ? (
-                    <Chip label={statusData.title} variant='tonal' color={statusData.color} size='small' />
-                ) : (
-                    <Chip label='Unknown' variant='outlined' color='default' size='small' />
-                )
-            }
-        }),
-        columnHelper.accessor('actions', {
-            header: 'ACTIONS',
-            enableSorting: false,
-            cell: ({ row }) => (
-                <Box display='flex' gap={1}>
-                    {hasPermission('blog_all_blogs:edit') && (
-                        <Button
-                            size='small'
-                            onClick={row.original.status !== 'ACTIVE' ? () => handleEdit(row.original._id) : undefined}
-                            disabled={row.original.status === 'ACTIVE'}
-                        >
-                            <i className='tabler-edit' />
-                        </Button>
-                    )}
-                    {hasPermission('blog_all_blogs:delete') && (
-                        <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
-                            <i className='tabler-trash' />
-                        </Button>
-                    )}
-                </Box>
-            )
-        })
-    ], [])
+  const columns = useMemo(() => [
+    columnHelper.accessor('orderId', { header: 'ORDER ID', cell: info => info.getValue() || 'N/A' }),
+    columnHelper.accessor('userId', { header: 'USER ID', cell: info => info.getValue()?.userId || 'N/A' }),
+    columnHelper.accessor('choosePackage', { header: 'PACKAGE NAME', cell: info => info.getValue()?.title  }),
+    columnHelper.accessor('paymentGateway', { header: 'PAYMENT GATEWAY', cell: info => info.getValue() }),
+    columnHelper.accessor('transactionId', { header: 'TRANSACTION ID', cell: info => info.getValue() }),
+    columnHelper.accessor('paymentDate', { header: 'PAYMENT DATE', cell: info => info.getValue() ? new Date(info.getValue()).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' }) : '' }),
+    columnHelper.accessor('createdBy', { header: 'CREATED BY', cell: info => info.getValue()?.firstName ? `${info.getValue().firstName} ${info.getValue().lastName}` : 'N/A' }),
+    columnHelper.accessor('paymentStatus', {
+      header: 'PAYMENT STATUS',
+      cell: ({ row }) => {
+        const status = row.original.paymentStatus?.toUpperCase();
+        const statusData = productStatusObj[status];
+        return <Chip label={statusData?.title || status || 'Unknown'} variant={statusData ? 'tonal' : 'outlined'} color={statusData?.color || 'default'} size='small' />;
+      }
+    }),
+    columnHelper.display({
+      id: 'actions',
+      header: 'ACTIONS',
+      cell: ({ row }) => {
+        const { paymentGateway, _id } = row.original;
+        return (
+          <Box display='flex' gap={1}>
+  {hasPermission("utsav_package_all_order:view") && (
+    <Button size='small' onClick={() => { setViewData(row.original); setViewOpen(true); }}>
+      <i className='tabler-eye' />
+    </Button>
+  )}
 
-    const table = useReactTable({
-        data,
-        columns,
-        state: { globalFilter },
-        onGlobalFilterChange: setGlobalFilter,
-        filterFns: { fuzzy: fuzzyFilter },
-        globalFilterFn: fuzzyFilter,
-        getCoreRowModel: getCoreRowModel(),
-        getFilteredRowModel: getFilteredRowModel(),
-        getSortedRowModel: getSortedRowModel(),
-        getPaginationRowModel: getPaginationRowModel(),
-        initialState: {
-            sorting: [{ id: 'createdAt', desc: true }]
-        }
+  {paymentGateway?.toLowerCase() === 'manual' && hasPermission("utsav_package_All_orders:edit") && (
+    <Button size='small' onClick={() => handleEdit(row.original)}>
+      <i className='tabler-edit' />
+    </Button>
+  )}
+
+  {hasPermission("utsav_package_All_orders:delete") && (
+    <Button size='small' color='error' onClick={() => handleDelete(_id)}>
+      <i className='tabler-trash' />
+    </Button>
+  )}
+</Box>
+
+        );
+      }
     })
+  ], []);
 
-    return (
-        <Card>
-            {/* Header Section */}
-            <Box
-                sx={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    rowGap: 2,
-                    columnGap: 4,
-                    px: 4,
-                    pt: 4
-                }}
-            >
-                <Typography variant='h6' sx={{ whiteSpace: 'nowrap' }}>
-                    Orders List
-                </Typography>
+  const table = useReactTable({
+    data,
+    columns,
+    state: { globalFilter },
+    onGlobalFilterChange: setGlobalFilter,
+    filterFns: { fuzzy: fuzzyFilter },
+    globalFilterFn: fuzzyFilter,
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel()
+  });
 
-                <Box sx={{ display: 'flex', gap: 2, alignItems: 'start' }}>
-                    <DebouncedInput
-                        value={globalFilter ?? ''}
-                        onChange={value => setGlobalFilter(String(value))}
-                        placeholder='Search all columns...'
-                        style={{
-                            minWidth: '200px',
-                            width: '200px'
-                        }}
-                    />
-                    {hasPermission('blog_all_blogs:add') && (
-                        <Button
-                            type='button'
-                            variant='contained'
-                            sx={{
-                                color: 'white',
-                                whiteSpace: 'nowrap',
-                                minWidth: 'auto'
-                            }}
-                            size='medium'
-                            onClick={handleAdd}
-                        >
-                            Add New
-                        </Button>
+  return (
+    <Card>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', px: 4, pt: 4, flexWrap: 'wrap', gap: 2,  marginTop: 2 }}>
+        <Typography variant='h4'>Orders List</Typography>
+        <Box sx={{ display: 'flex', gap: 2, }}>
+          <DebouncedInput value={globalFilter ?? ''} onChange={value => setGlobalFilter(String(value))} placeholder='Search all columns...' sx={{ minWidth: 200 }} />
+          {hasPermission ("utsav_package_All_orders:add") &&<Button variant='contained' sx={{ color: 'white' }} onClick={handleAdd}>Add New</Button>}
+        </Box>
+      </Box>
+
+      <div className='overflow-x-auto mt-4'>
+        <table className={styles.table}>
+          <thead>
+            {table.getHeaderGroups().map(headerGroup => (
+              <tr key={headerGroup.id}>
+                {headerGroup.headers.map(header => (
+                  <th key={header.id}>
+                    {header.isPlaceholder ? null : (
+                      <div className={classnames({ 'flex items-center': header.column.getIsSorted(), 'cursor-pointer select-none': header.column.getCanSort() })} onClick={header.column.getToggleSortingHandler()}>
+                        {flexRender(header.column.columnDef.header, header.getContext())}
+                        {header.column.getIsSorted() && <ChevronRight fontSize='1.25rem' className={header.column.getIsSorted() === 'asc' ? '-rotate-90' : 'rotate-90'} />}
+                      </div>
                     )}
-                </Box>
-            </Box>
+                  </th>
+                ))}
+              </tr>
+            ))}
+          </thead>
+          <tbody>
+            {table.getFilteredRowModel().rows.length === 0 ? (
+              <tr>
+                <td colSpan={table.getAllLeafColumns().length} className='text-center'>
+                  {loading ? 'Loading...' : 'No data available'}
+                </td>
+              </tr>
+            ) : (
+              table.getRowModel().rows.map(row => (
+                <tr key={row.id}>
+                  {row.getVisibleCells().map(cell => (
+                    <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                  ))}
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
 
+      <TablePaginationComponent table={table} />
 
+      <Dialog fullWidth maxWidth='lg' scroll='body' open={editDialogOpen} onClose={() => setEditDialogOpen(false)} sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
+        <DialogCloseButton onClick={() => setEditDialogOpen(false)} disableRipple>
+          <i className='tabler-x' />
+        </DialogCloseButton>
+        <DialogTitle className='text-center'>Edit Order</DialogTitle>
+        <OrdersEdit orderData={selectedOrder} onClose={() => setEditDialogOpen(false)} fetchOrders={fetchOrders} />
+      </Dialog>
 
-            {/* Space between header and table */}
-            <Box sx={{ mt: 4 }} />
+      <OrdersDialog open={viewOpen} onClose={() => setViewOpen(false)} order={viewData} />
 
-            {/* Table Section */}
-            <div className='overflow-x-auto'>
-                <table className={styles.table}>
-                    <thead>
-                        {table.getHeaderGroups().map(headerGroup => (
-                            <tr key={headerGroup.id}>
-                                {headerGroup.headers.map(header => (
-                                    <th key={header.id}>
-                                        {header.isPlaceholder ? null : (
-                                            <div
-                                                className={classnames({
-                                                    'flex items-center': header.column.getIsSorted(),
-                                                    'cursor-pointer select-none': header.column.getCanSort()
-                                                })}
-                                                onClick={header.column.getToggleSortingHandler()}
-                                            >
-                                                {flexRender(header.column.columnDef.header, header.getContext())}
-                                                {header.column.getIsSorted() === 'asc' && (
-                                                    <ChevronRight fontSize='1.25rem' className='-rotate-90' />
-                                                )}
-                                                {header.column.getIsSorted() === 'desc' && (
-                                                    <ChevronRight fontSize='1.25rem' className='rotate-90' />
-                                                )}
-                                            </div>
-                                        )}
-                                    </th>
-                                ))}
-                            </tr>
-                        ))}
-                    </thead>
-                    <tbody>
-                        {table.getFilteredRowModel().rows.length === 0 ? (
-                            <tr>
-                                <td colSpan={table.getAllLeafColumns().length} className='text-center'>
-                                    No data available
-                                </td>
-                            </tr>
-                        ) : (
-                            table.getRowModel().rows.map(row => (
-                                <tr key={row.id}>
-                                    {row.getVisibleCells().map(cell => (
-                                        <td key={cell.id}>
-                                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                        </td>
-                                    ))}
-                                </tr>
-                            ))
-                        )}
-                    </tbody>
-                </table>
-            </div>
+    </Card>
+  );
+};
 
-            {/* Pagination */}
-            <TablePagination
-                component={() => <TablePaginationComponent table={table} />}
-                count={table.getFilteredRowModel().rows.length}
-                rowsPerPage={table.getState().pagination.pageSize}
-                page={table.getState().pagination.pageIndex}
-                onPageChange={(_, page) => {
-                    table.setPageIndex(page)
-                }}
-            />
-        </Card>
-    )
-}
-
-export default AllOrders
+export default AllOrders;

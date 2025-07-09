@@ -1,71 +1,88 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Card from '@mui/material/Card'
 import Typography from '@mui/material/Typography'
 import CardContent from '@mui/material/CardContent'
 import CardHeader from '@mui/material/CardHeader'
 import Box from '@mui/material/Box'
+import createUtsavService from '@/services/utsav-packages/createOrder.Service'
+import { toast } from 'react-toastify'
 
 const TicketStatsCards = () => {
-    const [tickets] = useState([])
-    const [loading] = useState(false)
+  const [tickets, setTickets] = useState([])
+  const [loading, setLoading] = useState(false)
 
-    const ticketArray = Array.isArray(tickets) ? tickets : []
+  const fetchOrders = async () => {
+    setLoading(true)
+    try {
+      const res = await createUtsavService.getAllOrder()
+      if (res?.success && Array.isArray(res.data)) {
+        setTickets(res.data)
+      } else {
+        setTickets([])
+        toast.error('Invalid data received from server')
+      }
+    } catch (error) {
+      setTickets([])
+      toast.error(error?.response?.data?.message || 'Failed to fetch orders')
+    } finally {
+      setLoading(false)
+    }
+  }
 
-    const stats = [
-        { title: 'ALL', value: ticketArray.length, },//color: '#1976d2'
-        { title: 'ACTIVE', value: ticketArray.filter(t => t.status === 'Close').length, },//color: '#4caf50'
-        { title: 'EXPIRED', value: ticketArray.filter(t => t.status === 'Open').length, },//color: '#f44336'
-    ]
+  useEffect(() => {
+    fetchOrders()
+  }, [])
 
-    return (
+  const allCount = tickets.length
+  const activeCount = tickets.filter(t => t.paymentStatus?.toUpperCase() === 'ACTIVE').length
+  const expiredCount = tickets.filter(t => t.paymentStatus?.toUpperCase() === 'EXPIRED').length
 
-        <Box sx={{ p: 2 }}>
-            <Box
-                display="flex"
-                flexWrap="wrap"
-                gap={3}
-                justifyContent="center"
+  const stats = [
+    { title: 'ALL', value: allCount, color: '#1976d2' },       // Blue
+    { title: 'ACTIVE', value: activeCount, color: '#2e7d32' }, // Green
+    { title: 'EXPIRED', value: expiredCount, color: '#d32f2f' } // Red
+  ]
+
+  return (
+    <Box sx={{ p: 2 }}>
+      <Box display="flex" flexWrap="wrap" gap={3} justifyContent="center">
+        {stats.map((stat, index) => (
+          <Box
+            key={index}
+            sx={{
+              flex: '1 1 250px',
+              maxWidth: '300px',
+              display: 'flex',
+              justifyContent: 'center',
+            }}
+          >
+            <Card
+              sx={{
+                border: '1px solid #ccc',
+                borderBottom: `4px solid ${stat.color}`,
+                height: '180px',
+                width: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
+                textAlign: 'center',
+                boxShadow: 'none',
+              }}
             >
-                {stats.map((stat, index) => (
-                    <Box
-                        key={index}
-                        sx={{
-                            flex: '1 1 250px',
-                            maxWidth: '300px',
-                            display: 'flex',
-                            justifyContent: 'center',
-                        }}
-                    >
-                        <Card
-                            sx={{
-                                border: '1px solid #ccc',
-                                borderBottom: `4px solid ${stat.color}`,
-                                height: '180px',
-                                width: '100%',
-                                display: 'flex',
-                                flexDirection: 'column',
-                                justifyContent: 'center',
-                                textAlign: 'center',
-                                boxShadow: 'none',
-                            }}
-                        >
-                            <CardHeader
-                                title={stat.title}
-                                sx={{ textAlign: 'center', pb: 0 }}
-                            />
-                            <CardContent>
-                                <Typography variant="h4" color="text.primary">
-                                    {loading ? 'Loading...' : stat.value}
-                                </Typography>
-                            </CardContent>
-                        </Card>
-                    </Box>
-                ))}
-            </Box>
-        </Box>
-    )
+              <CardHeader title={stat.title} sx={{ textAlign: 'center', pb: 0 }} />
+              <CardContent>
+                <Typography variant="h4" color="text.primary">
+                  {loading ? 'Loading...' : stat.value}
+                </Typography>
+              </CardContent>
+            </Card>
+          </Box>
+        ))}
+      </Box>
+    </Box>
+  )
 }
 
 export default TicketStatsCards
