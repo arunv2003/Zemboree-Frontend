@@ -16,34 +16,57 @@ import { menuClasses } from './menuClasses'
 // Styled Component Imports
 import StyledMenuIcon from '../styles/StyledMenuIcon'
 
-export const confirmUrlInChildren = (children, url) => {
-  if (!children) {
+// export const confirmUrlInChildren = (children, url) => {
+//   if (!children) {
+//     return false
+//   }
+
+//   if (Array.isArray(children)) {
+//     return children.some(child => confirmUrlInChildren(child, url))
+//   }
+
+//   if (isValidElement(children)) {
+//     const { component, href, exactMatch, activeUrl, children: subChildren } = children.props
+
+//     if (component && component.props.href) {
+//       return exactMatch === true || exactMatch === undefined
+//         ? component.props.href === url
+//         : activeUrl && url.includes(activeUrl)
+//     }
+
+//     if (href) {
+//       return exactMatch === true || exactMatch === undefined ? href === url : activeUrl && url.includes(activeUrl)
+//     }
+
+//     if (subChildren) {
+//       return confirmUrlInChildren(subChildren, url)
+//     }
+//   }
+
+//   return false
+// }
+export const confirmUrlInChildren = (children, pathname) => {
+  return Children.toArray(children).some(child => {
+    if (!isValidElement(child)) return false
+
+    const props = child.props
+    const activeUrl = props.activeUrl || props.href
+    const urls = Array.isArray(activeUrl) ? activeUrl : [activeUrl]
+
+    // Check direct match
+    const isDirectMatch = urls.some(url =>
+      typeof url === 'string' && (pathname === url || pathname.startsWith(url))
+    )
+
+    if (isDirectMatch) return true
+
+    // Recursively check nested children
+    if (props.children) {
+      return confirmUrlInChildren(props.children, pathname)
+    }
+
     return false
-  }
-
-  if (Array.isArray(children)) {
-    return children.some(child => confirmUrlInChildren(child, url))
-  }
-
-  if (isValidElement(children)) {
-    const { component, href, exactMatch, activeUrl, children: subChildren } = children.props
-
-    if (component && component.props.href) {
-      return exactMatch === true || exactMatch === undefined
-        ? component.props.href === url
-        : activeUrl && url.includes(activeUrl)
-    }
-
-    if (href) {
-      return exactMatch === true || exactMatch === undefined ? href === url : activeUrl && url.includes(activeUrl)
-    }
-
-    if (subChildren) {
-      return confirmUrlInChildren(subChildren, url)
-    }
-  }
-
-  return false
+  })
 }
 
 /*
