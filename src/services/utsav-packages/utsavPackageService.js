@@ -25,8 +25,11 @@ const createUtsavPackage = {
 
   try {
     const response = await axios.get(`${BASE_URL}/admin/user-form/getPackage`, {
+    
+      
       headers: { Authorization: `Bearer ${token}` }
     })
+      console.log(response);
 
     return response.data
   } catch (error) {
@@ -67,7 +70,6 @@ updatePackage: async (id, requestBody) => {
     return response.data
   } catch (error) {
     
-    console.log("Update package failed:", error.response?.data)
 
    
     throw new Error(error.response?.data?.message || "Failed to update package")

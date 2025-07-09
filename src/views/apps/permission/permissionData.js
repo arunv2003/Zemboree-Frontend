@@ -161,11 +161,10 @@ export const MODULES = [
   {
     name: 'utsav_package',
     submodules: [
-      { name: "utsav_packages", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "coupan_type", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "discount_code", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "create_order", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "all_order", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "voucher_type_list", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "utsav_packages_list", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "discount_List", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "All_orders", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "members_list", permissions: ['view', 'add', 'edit', 'delete'] }
     ]
   }
@@ -222,7 +221,7 @@ export const MODULES = [
   {
     name: 'follow_up', submodules: [
       { name: 'team', permissions: ['view', 'global_view'] },
-
+      { name: 'meeting', permissions: ['view', 'global_view'] }
     ]
   },
   {

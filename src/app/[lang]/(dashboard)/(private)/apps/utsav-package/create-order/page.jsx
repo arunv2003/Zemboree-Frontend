@@ -2,9 +2,8 @@ import CreateOrder from "@/views/apps/utsav-package/CreateOrder"
 
 
 const CreateOrderPage = () => {
-    return (
-        <CreateOrder />
-    )
+    return <CreateOrder />
+       
 }
 
 export default CreateOrderPage

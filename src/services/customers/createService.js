@@ -42,6 +42,7 @@ const userRegister = {
     }
   },
   getSerchUser: async (data) => {
+    console.log(data,'dadaddada')
     const token = sessionStorage.getItem("user_token");
     try {
       const headers = {
