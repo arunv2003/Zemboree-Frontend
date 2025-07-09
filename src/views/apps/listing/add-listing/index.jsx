@@ -36,7 +36,7 @@ const AddListing = ({ tabContentList }) => {
     validateUrl,
     validateTiming,
     validateKeywords,
-    validateImages,
+    validateGallery,
     validateGoogleMap,
     // add other validations as you have them
   } = useAddListingFormContext();
@@ -48,7 +48,6 @@ const AddListing = ({ tabContentList }) => {
   const tabOrder = [
     'companyDetail',
     'personalizedUrl',
-    // 'locationInfo',
     'timingPayment',
     'keywords',
     'images',
@@ -69,7 +68,7 @@ const AddListing = ({ tabContentList }) => {
       case 'keywords':
         return validateKeywords();
       case 'images':
-        return validateImages();
+        return validateGallery();
       case 'googleMap':
         return validateGoogleMap();
       // add more cases as needed
@@ -79,25 +78,26 @@ const AddListing = ({ tabContentList }) => {
   };
 
   // Handle tab change via clicks
+  // const handleChange = (event, value) => {
+  //   if (!validateCurrentTab()) {
+  //     return;
+  //   }
+  //   setActiveTab(value);
+  // };
+
   const handleChange = (event, value) => {
-    if (!validateCurrentTab()) {
-      return;
+    const currentIndex = tabOrder.indexOf(activeTab);
+    const nextIndex = tabOrder.indexOf(value);
+
+    if (nextIndex > currentIndex) {
+      // Moving forward: validate
+      if (!validateCurrentTab()) {
+        return;
+      }
     }
     setActiveTab(value);
   };
 
-  // Handle Next button click
-  // const handleNext = () => {
-  //   if (!validateCurrentTab()) {
-  //     return;
-  //   }
-
-  //   const currentIndex = tabOrder.indexOf(activeTab);
-  //   if (currentIndex < tabOrder.length - 1) {
-  //     const nextTab = tabOrder[currentIndex + 1];
-  //     setActiveTab(nextTab);
-  //   }
-  // };
 
   const handleNext = () => {
     if (!validateCurrentTab()) {
@@ -131,6 +131,7 @@ const AddListing = ({ tabContentList }) => {
         coverImage: allData.coverImage,
         businessImages: allData.businessImages
       }
+      console.log(payload, "payload");
 
       const res = await manageBusinessService.addBusiness(payload)
       if (res.statusCode === 201) {
@@ -178,7 +179,6 @@ const AddListing = ({ tabContentList }) => {
               >
                 {isLastTab ? 'Save Business' : 'Save & Next'}
               </Button>}
-
           </Box>
         </Grid>
       </Grid>
