@@ -38,7 +38,6 @@ import { Grid } from '@mui/system'
 
 import { useParams, useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
-import FollowUpService from '@/services/follow-up/followupService'
 import FollowUpCallService from '@/services/follow-up/followupCallService'
 import ScheduledCallsView from '@/components/dialogs/follow-up/schedulesCalls'
 
