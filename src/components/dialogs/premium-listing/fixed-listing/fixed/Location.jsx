@@ -9,11 +9,15 @@ import {
   MenuItem,
   Checkbox,
   Select,
-  IconButton
+  IconButton,
+  InputAdornment
 } from '@mui/material';
 import CustomTextField from '@/@core/components/mui/TextField';
 import { Grid } from '@mui/system';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { Autocomplete, TextField } from '@mui/material';
+import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank';
+import CheckBoxIcon from '@mui/icons-material/CheckBox';
 
 // Services
 import GetCountry from "@/services/location/country.services";
@@ -21,6 +25,7 @@ import GetState from "@/services/location/state.services";
 import GetCity from "@/services/location/city.service";
 import GetArea from "@/services/location/area.services";
 import Keyword from "@/services/premium-listing/fixedPackage.service";
+import { SearchIcon } from 'lucide-react';
 
 const LocationSelection = ({
   handleNextClick,
@@ -35,7 +40,7 @@ const LocationSelection = ({
     country: '',
     state: '',
     city: '',
-    area: '',
+    areas: [], // Changed to array for multiple selection
     keywords: []
   });
 
@@ -49,7 +54,8 @@ const LocationSelection = ({
   const [initialAreaData, setInitialAreaData] = useState([]);
   const [currentAreaPricing, setCurrentAreaPricing] = useState({});
   const [rawBudgets, setRawBudgets] = useState([]);
-
+  const icon = <CheckBoxOutlineBlankIcon fontSize="small" />;
+  const checkedIcon = <CheckBoxIcon fontSize="small" />;
   useEffect(() => {
     const fetchCountries = async () => {
       try {
@@ -66,7 +72,7 @@ const LocationSelection = ({
     try {
       const result = await GetState.allStateGet(countryId);
       setState(result.data || []);
-      setFormData(prev => ({ ...prev, state: '', city: '', area: '' }));
+      setFormData(prev => ({ ...prev, state: '', city: '', areas: [] }));
     } catch (error) {
       console.error('Failed to fetch states:', error);
     }
@@ -76,7 +82,7 @@ const LocationSelection = ({
     try {
       const result = await GetCity.getCities(stateId);
       setCities(result.data || []);
-      setFormData(prev => ({ ...prev, city: '', area: '' }));
+      setFormData(prev => ({ ...prev, city: '', areas: [] }));
     } catch (error) {
       console.error('Failed to fetch cities:', error);
     }
@@ -86,7 +92,7 @@ const LocationSelection = ({
     try {
       const result = await GetArea.getAllAreas(cityId);
       setAllAreas(result.data || []);
-      setFormData(prev => ({ ...prev, area: '' }));
+      setFormData(prev => ({ ...prev, areas: [] }));
     } catch (error) {
       console.error('Failed to fetch areas:', error);
     }
@@ -99,6 +105,16 @@ const LocationSelection = ({
     if (name === 'country') fetchStates(value);
     if (name === 'state') fetchCities(value);
     if (name === 'city') fetchAreas(value);
+  };
+
+  const handleAreaChange = (event) => {
+    const {
+      target: { value },
+    } = event;
+    setFormData(prev => ({
+      ...prev,
+      areas: typeof value === 'string' ? value.split(',') : value,
+    }));
   };
 
   useEffect(() => {
@@ -116,8 +132,8 @@ const LocationSelection = ({
           keywordState.keywords.map(key => Keyword.getKeyWordDetails(key))
         );
         setDetails(results);
-       console.log(results,'resultttt');
-       
+        console.log(results, 'resultttt');
+
         const keywordData = results.flatMap(res =>
           res?.data?.map(item => ({
             id: item._id,
@@ -251,6 +267,14 @@ const LocationSelection = ({
     );
   };
 
+  {/* State for search term */ }
+  const [areaSearchTerm, setAreaSearchTerm] = useState('');
+
+  {/* Filter areas based on search term */ }
+  const filteredAreas = allAreas.filter(area =>
+    area.name.toLowerCase().includes(areaSearchTerm.toLowerCase())
+  );
+
   return (
     <Card className="max-w-4xl mx-auto my-6 shadow-none">
       <CardContent>
@@ -258,34 +282,98 @@ const LocationSelection = ({
           Business Location
         </Typography>
         <Grid container spacing={3}>
-          {[{ label: 'Country', name: 'country', list: country, disabled: false },
+          {[
+            { label: 'Country', name: 'country', list: country, disabled: false },
             { label: 'State', name: 'state', list: state, disabled: !formData.country },
             { label: 'City', name: 'city', list: allCities, disabled: !formData.state },
-            { label: 'Area', name: 'area', list: allAreas, disabled: !formData.city },
           ].map(({ label, name, list, disabled }) => (
-            <Grid key={name} size={{xs:12,md:3}}>
+            <Grid size={{ xs: 12, md: 6 }} key={name}>
               <CustomTextField
                 select
                 fullWidth
                 label={label}
+                className="text-start"
                 name={name}
                 value={formData[name]}
                 onChange={handleChange}
                 disabled={disabled}
                 SelectProps={{
                   displayEmpty: true,
-                  renderValue: (selected) => renderSelectedValue(selected, list, `Select ${label}`),
+                  renderValue: (selected) =>
+                    renderSelectedValue(selected, list, `Select ${label}`),
                 }}
               >
                 <MenuItem value="" disabled>{`Select ${label}`}</MenuItem>
-                {list.map(item => (
-                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                {list.map((item) => (
+                  <MenuItem key={item._id} value={item._id}>
+                    {item.name}
+                  </MenuItem>
                 ))}
               </CustomTextField>
             </Grid>
           ))}
 
-          <Grid size={{xs:12,md:12}}>
+          {/* Multi-select Area field */}
+          <Grid size={{ xs: 12, md: 6 }}>
+            <Autocomplete
+              multiple
+              options={filteredAreas}
+              disableCloseOnSelect
+              disabled={!formData.city}
+              getOptionLabel={(option) => option.name}
+              size="small"
+              value={allAreas.filter(a => formData.areas.includes(a._id))}
+              onChange={(event, newValue) => {
+                setFormData(prev => ({
+                  ...prev,
+                  areas: newValue.map(item => item._id)
+                }));
+              }}
+              renderOption={(props, option, { selected }) => (
+                <li {...props}>
+                  <Checkbox
+                    icon={icon}
+                    checkedIcon={checkedIcon}
+                    checked={selected}
+                    style={{ marginRight: 8 }}
+                  />
+                  {option.name}
+                </li>
+              )}
+              renderTags={(value, getTagProps) =>
+                value.map((option, index) => (
+                  <span key={option._id} {...getTagProps({ index })}>
+                    {option.name}
+                  </span>
+                ))
+              }
+              renderInput={(params) => (
+                <CustomTextField
+                  {...params}
+                  label="Area"
+                  variant="outlined"
+                  size="small"
+                  placeholder={formData.areas.length === 0 ? 'Select Area' : ''}
+                />
+              )}
+              isOptionEqualToValue={(option, value) => option._id === value._id}
+              PaperProps={{
+                style: {
+                  maxHeight: '200px',
+                  overflowY: 'auto',
+                  overflowX: 'hidden',
+                },
+              }}
+            />
+
+
+          </Grid>
+
+
+
+
+
+          {formData?.areas.length>0&&<Grid size={{ xs: 12, md: 12 }}>
             <CardContent className="p-2">
               <div className="flex flex-col gap-2 w-full">
                 {keywordDetails.map((keyword, idx) => {
@@ -327,7 +415,7 @@ const LocationSelection = ({
 
                       {isKeyExpanded && (
                         <Grid container className="mt-2">
-                          <Grid size={{xs:12,md:12}} className="border text-sm">
+                          <Grid size={{ xs: 12, md: 12 }} className="border text-sm">
                             <div className="flex items-center border-b text-sm font-bold">
                               <div className="w-1/12 p-2"></div>
                               <div className="w-4/12 p-2 text-start">Area</div>
@@ -370,9 +458,9 @@ const LocationSelection = ({
                 })}
               </div>
             </CardContent>
-          </Grid>
+          </Grid>}
 
-          <Grid size={{xs:12,md:12}} className="flex justify-between mt-4">
+          <Grid size={{ xs: 12, md: 12 }} className="flex justify-between mt-4">
             <Button variant="outlined" onClick={handlePreviousClick}>
               Previous
             </Button>
@@ -385,7 +473,7 @@ const LocationSelection = ({
                 keywordAreaData
               })}
               disabled={
-                !formData.area ||
+                formData.areas.length === 0 || // Check if at least one area is selected
                 !Object.values(keywordAreaData).some(arr => arr.some(item => item.isSelected))
               }
             >
