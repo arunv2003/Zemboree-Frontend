@@ -37,7 +37,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
   const theme = useTheme()
   const verticalNavOptions = useVerticalNav()
   const params = useParams()
-  const { hasPermission } = useAuth()
+  const { hasPermission , user} = useAuth()
+  console.log("user id of employee", user.userId?._id);
+  
 
   // Vars
   const { isBreakpointReached, transitionDuration } = verticalNavOptions

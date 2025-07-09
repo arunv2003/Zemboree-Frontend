@@ -96,7 +96,7 @@ const FollowUpTeam = () => {
   const router = useRouter();
   const { hasPermission } = useAuth()
   console.log("i am called");
-  
+
 
 
   const fetchData = async () => {
@@ -157,6 +157,11 @@ const FollowUpTeam = () => {
 
   const [globalFilter, setGlobalFilter] = useState('')
 
+  const actionMenuItems = [
+    { label: 'Edit', value: 'edit' },
+    { label: 'Delete', value: 'delete' }
+  ]
+
   const columns = useMemo(
     () => [
       columnHelper.accessor('employee_id', {
@@ -171,11 +176,38 @@ const FollowUpTeam = () => {
         header: 'Department',
         cell: ({ row }) => <Typography color='text.primary'>{row.original.department?.name || 'N/A'}</Typography>
       }),
+      columnHelper.accessor('designation', {
+        header: 'Designation',
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.designation?.name || 'N/A'}</Typography>
+      }),
+      columnHelper.accessor('reportingTo', {
+        header: 'Reporting Head',
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.reportingto?.map(item => item.employee_id).join(', ') || 'N/A'}</Typography>
+      }),
+      columnHelper.accessor('web_login_access', {
+        header: 'Web Login Access',
+        cell: ({ row }) => <Chip
+          variant='tonal'
+          label={row.original.user_id.loginAccess ? 'Yes' : 'No'}
+          color={colors[row.original.user_id.loginAccess ? 'ACTIVE' : 'INACTIVE'] || 'default'}
+          size='small'
+          className='capitalize'
+        />
+      }),
       columnHelper.accessor('createdAt', {
         header: 'Added Date',
         cell: ({ row }) => (
           <Typography color='text.primary'>
-            {row.original.createdAt ? new Date(row.original.createdAt).toLocaleDateString() : 'N/A'}
+            {row.original.createdAt ? new Date(row.original.createdAt).toLocaleDateString('en-GB', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+              timeZone: 'Asia/Kolkata',
+              hour12: true,
+            }) : 'N/A'}
           </Typography>
         )
       }),
@@ -183,45 +215,37 @@ const FollowUpTeam = () => {
         header: 'Updated Date',
         cell: ({ row }) => (
           <Typography color='text.primary'>
-            {row.original.updatedAt ? new Date(row.original.updatedAt).toLocaleDateString() : 'N/A'}
+            {row.original.updatedAt ? new Date(row.original.updatedAt).toLocaleDateString('en-GB', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+              timeZone: 'Asia/Kolkata',
+              hour12: true,
+            }) : 'N/A'}
           </Typography>
         )
       }),
       columnHelper.accessor('updatedBy', {
         header: 'Updated By',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original?.updatedBy?.email || 'N/A'}</Typography>
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.updatedBy?.userType === "ADMIN" ? 'ADMIN' : row.original.updatedBy?.userId?.employee_id || "N/A"}</Typography>
       }),
       columnHelper.accessor('createdBy', {
         header: 'Added By',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original?.createdBy?.email || 'N/A'}</Typography>
-      }),
-      columnHelper.accessor('Status', {
-        header: 'Status',
-        cell: ({ row }) => (
-          <Chip
-            variant='tonal'
-            label={row.original.status}
-            color={colors[row.original.status] || 'default'}
-            size='small'
-            className='capitalize'
-          />
-        )
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.createdBy?.userType === "ADMIN" ? 'ADMIN' : row.original.createdBy?.userId?.employee_id || "N/A"}</Typography>
       }),
       columnHelper.accessor('action', {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex gap-2'>
-            {hasPermission('spiritual_christ_festival:edit') && <button onClick={() => {
-              setEditValue(row.original)
-              setOpen(true)
-            }}
-
-              className='text-blue-600  tabler-edit text-xl cursor-pointer'
-            ></button>}
-            {hasPermission('spiritual_christ_festival:delete') && <button
-            onClick={() => handleDelete(row.original._id)}
-              className='text-red-500 tabler-trash text-xl cursor-pointer'
-            ></button>}
+            <CustomTextField select>
+              <MenuItem onClick={() => router.push(`/en/apps/followup/`)} value='edit1'>All Follow Ups</MenuItem>
+              <MenuItem onClick={() => router.push(`/en/apps/followup/scheduled/${row.original._id}`)} value='edit2'>Scheduled Follow Ups</MenuItem>
+              <MenuItem onClick={() => router.push('/en/apps/followup/calls')} value='edit3'>Follow Up by Calls</MenuItem>
+              <MenuItem onClick={() => router.push('/en/apps/followup/scheduled-calls')} value='edit4'>Scheduled Calls</MenuItem>
+            </CustomTextField>
           </div>
         ),
         enableSorting: false
@@ -295,7 +319,7 @@ const FollowUpTeam = () => {
                   placeholder='Search Festival...'
                   className='max-sm:is-full'
                 />
-                {hasPermission('spiritual_christ_festival:add') && <Button variant='contained' onClick={() => {setOpen(true); setEditValue(null)}}>
+                {hasPermission('spiritual_christ_festival:add') && <Button variant='contained' onClick={() => { setOpen(true); setEditValue(null) }}>
                   Add Festival
                 </Button>}
               </div>

@@ -81,17 +81,29 @@ const MenuItem = (props, ref) => {
   }
 
   // Change active state when the url changes
+  // useEffect(() => {
+  //   const href = rest.href || (component && typeof component !== 'string' && component.props.href)
+
+  //   if (href) {
+  //     // Check if the current url matches any of the children urls
+  //     if (exactMatch ? pathname === href : activeUrl && pathname.includes(activeUrl)) {
+  //       setActive(true)
+  //     } else {
+  //       setActive(false)
+  //     }
+  //   }
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, [pathname])
   useEffect(() => {
     const href = rest.href || (component && typeof component !== 'string' && component.props.href)
 
-    if (href) {
-      // Check if the current url matches any of the children urls
-      if (exactMatch ? pathname === href : activeUrl && pathname.includes(activeUrl)) {
-        setActive(true)
-      } else {
-        setActive(false)
-      }
-    }
+    const urls = Array.isArray(activeUrl) ? activeUrl : [activeUrl ?? href]
+
+    const isActive = urls.some(url =>
+      exactMatch ? pathname === url : pathname.includes(url)
+    )
+
+    setActive(isActive)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname])
 
