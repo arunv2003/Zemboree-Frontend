@@ -1,9 +1,9 @@
-import FollowUpMeeting from "@/views/apps/followup"
+import FollowUpScheduled from "@/views/apps/followup/scheduled"
 
 
 const FollowUpMeetingPage = () => {
     return (
-        <FollowUpMeeting />
+        <FollowUpScheduled />
     )
 }
 

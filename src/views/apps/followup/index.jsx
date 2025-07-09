@@ -36,15 +36,11 @@ import tableStyles from '@core/styles/table.module.css'
 import { Grid } from '@mui/system'
 
 
-import { useRouter } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
-import HinduFestivalService from '@/services/spritual/hinduFestival'
-import HinduFestivalModal from '@/components/dialogs/hindu-festival'
-import { Chip } from '@mui/material'
-import JainFestivalService from '@/services/spritual/jainFestival'
-import BuddhaFestivalService from '@/services/spritual/buddhaFestival'
-import ChristFestivalService from '@/services/spritual/christFestival'
-import TeamService from '@/services/follow-up/teamService'
+import FollowUpService from '@/services/follow-up/followupService'
+import { set } from 'date-fns'
+import ScheduledMeetingsView from '@/components/dialogs/follow-up/schedulesMeetings'
 
 // Vars
 const colors = {
@@ -95,55 +91,48 @@ const FollowUpMeeting = () => {
   const [data, setData] = useState(null)
   const router = useRouter();
   const { hasPermission } = useAuth()
+  const { id } = useParams()
+  const [scheduledMeetingOpen, setScheduledMeetingOpen] = useState(false)
+  const handleScheduledMeetingClose = () => {
+    setScheduledMeetingOpen(false)
+  }
+  const [selectedMeetingId, setSelectedMeetingId] = useState(null)
+  
 
-
+  const [pagination, setPagination] = useState({
+    page_no: 1,
+    page_size: 9,
+    employeeid: id
+  });
+  const [totalCount, setTotalCount] = useState(0); // <-- for total rows
 
   const fetchData = async () => {
     try {
-      setLoading(true)
-      const response = await TeamService.get()
-      console.log('team data' + response.data);
+      setLoading(true);
+      const { page_no, page_size, employeeid } = pagination;
+      const response = await FollowUpService.getAll({ page_no, page_size, employeeid });
+      setData(response.data); // Assuming backend returns `{ data, total }`
+      setTotalCount(response.data.length);
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-      setData(response.data)
-    } catch (error) {
-      console.error('Error fetching data:', error)
-    } finally {
-      setLoading(false)
-    }
-  }
+  useEffect(() => {
+    fetchData();
+  }, [pagination]); // <-- refetch when pagination or type changes
 
-  const handleAdd = async (values) => {
-    try {
-      setLoading(true)
-      await ChristFestivalService.create(values)
-      fetchData()
-      setOpen(false)
-    } catch (error) {
-      console.error('Error adding festival:', error)
-    } finally {
-      setLoading(false)
-    }
-  }
-  const handleUpdate = async (values) => {
-    try {
-      setLoading(true)
-      await ChristFestivalService.update(editValue._id, values)
-      fetchData()
-      setOpen(false)
-    } catch (error) {
-      console.error('Error updating festival:', error)
-    } finally {
-      setLoading(false)
-    }
-  }
+
 
   const handleDelete = async (id) => {
     try {
       setLoading(true)
-      await ChristFestivalService.delete(id)
+      await FollowUpService.delete(id)
       fetchData()
     } catch (error) {
-      console.error('Error deleting festival:', error)
+      console.error('Error deleting follow-up:', error)
     } finally {
       setLoading(false)
     }
@@ -165,98 +154,63 @@ const FollowUpMeeting = () => {
     () => [
       columnHelper.accessor('employee_id', {
         header: 'Employee ID',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.employee_id || 'N/A'}</Typography>
+        cell: ({ row }) => <Typography color='text.primary'>{(row.original.employee_id == null ? row.original.createdBy.userType : row.original.employee_id.employee_id) || 'N/A'}</Typography>
       }),
       columnHelper.accessor('name', {
-        header: 'Employee Name',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.name || 'N/A'}</Typography>
+        header: 'Business Name',
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.business_id.companyInfo.companyName || 'N/A'}</Typography>
       }),
-      columnHelper.accessor('department', {
-        header: 'Department',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.department?.name || 'N/A'}</Typography>
+      columnHelper.accessor('Last Visit', {
+        header: 'Last Visit',
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.last_visit_date ? new Date(row.original.last_visit_date).toLocaleDateString('en-GB', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        }) : 'N/A'}</Typography>
       }),
-      columnHelper.accessor('designation', {
-        header: 'Designation',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.designation?.name || 'N/A'}</Typography>
+      columnHelper.accessor('Next Follow Up Date', {
+        header: 'Next Visit',
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.next_visit_date ? new Date(row.original.next_visit_date).toLocaleDateString('en-GB', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        }) : 'N/A'}</Typography>
       }),
-      columnHelper.accessor('reportingTo', {
-        header: 'Reporting Head',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.reportingto?.map(item => item.employee_id).join(', ') || 'N/A'}</Typography>
+      columnHelper.accessor('Follow Label', {
+        header: 'Follow Up Label',
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.followup_label?.name || 'N/A'}</Typography>
       }),
-      columnHelper.accessor('web_login_access', {
-        header: 'Web Login Access',
-        cell: ({ row }) => <Chip
-          variant='tonal'
-          label={row.original.user_id.loginAccess ? 'Yes' : 'No'}
-          color={colors[row.original.user_id.loginAccess ? 'ACTIVE' : 'INACTIVE'] || 'default'}
-          size='small'
-          className='capitalize'
-        />
-      }),
-      columnHelper.accessor('createdAt', {
-        header: 'Added Date',
-        cell: ({ row }) => (
-          <Typography color='text.primary'>
-            {row.original.createdAt ? new Date(row.original.createdAt).toLocaleDateString('en-GB', {
-              day: '2-digit',
-              month: 'short',
-              year: 'numeric',
-              hour: '2-digit',
-              minute: '2-digit',
-              second: '2-digit',
-              timeZone: 'Asia/Kolkata',
-              hour12: true,
-            }) : 'N/A'}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('updatedAt', {
-        header: 'Updated Date',
-        cell: ({ row }) => (
-          <Typography color='text.primary'>
-            {row.original.updatedAt ? new Date(row.original.updatedAt).toLocaleDateString('en-GB', {
-              day: '2-digit',
-              month: 'short',
-              year: 'numeric',
-              hour: '2-digit',
-              minute: '2-digit',
-              second: '2-digit',
-              timeZone: 'Asia/Kolkata',
-              hour12: true,
-            }) : 'N/A'}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('updatedBy', {
-        header: 'Updated By',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.updatedBy?.userType === "ADMIN" ? 'ADMIN' : row.original.updatedBy?.userId?.employee_id || "N/A"}</Typography>
-      }),
-      columnHelper.accessor('createdBy', {
-        header: 'Added By',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.createdBy?.userType === "ADMIN" ? 'ADMIN' : row.original.createdBy?.userId?.employee_id || "N/A"}</Typography>
-      }),
-      // columnHelper.accessor('Status', {
-      //   header: 'Status',
-      //   cell: ({ row }) => (
-      //     <Chip
-      //       variant='tonal'
-      //       label={row.original.status}
-      //       color={colors[row.original.status] || 'default'}
-      //       size='small'
-      //       className='capitalize'
-      //     />
-      //   )
-      // }),
       columnHelper.accessor('action', {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex gap-2'>
-            <CustomTextField select>
-              <MenuItem value='edit1'>All Follow Ups</MenuItem>
-              <MenuItem value='edit2'>Scheduled Follow Ups</MenuItem>
-              <MenuItem value='edit3'>Follow Up by Calls</MenuItem>
-              <MenuItem value='edit4'>Scheduled Calls</MenuItem>
-            </CustomTextField>
+            {hasPermission('follow_up_meeting:edit') && (
+              <button
+                 className='text-primary bg-transparent cursor-pointer'
+                onClick={() => {
+                  setEditValue(row.original)
+                  setOpen(true)
+                }}
+              >
+                <i className='tabler-edit' />
+              </button>
+            )}
+            <button
+              className='text-primary bg-transparent cursor-pointer'
+              sx={{ margin: "0", padding: "0" }}
+              onClick={() => {
+                setSelectedMeetingId(row.original._id)
+                setScheduledMeetingOpen(true)
+              }}
+            >
+              <i className='tabler-eye' />
+            </button>
           </div>
         ),
         enableSorting: false
@@ -314,14 +268,15 @@ const FollowUpMeeting = () => {
                 <Typography>Show</Typography>
                 <CustomTextField
                   select
-                  value={table.getState().pagination.pageSize}
-                  onChange={e => table.setPageSize(Number(e.target.value))}
+                  value={pagination.page_size}
+                  onChange={e => setPagination({ ...pagination, page_size: Number(e.target.value) })}
                   className='is-[70px]'
                 >
                   <MenuItem value='5'>5</MenuItem>
                   <MenuItem value='7'>7</MenuItem>
                   <MenuItem value='9'>9</MenuItem>
                 </CustomTextField>
+                
               </div>
               <div className='flex flex-wrap gap-4'>
                 <DebouncedInput
@@ -330,7 +285,7 @@ const FollowUpMeeting = () => {
                   placeholder='Search Festival...'
                   className='max-sm:is-full'
                 />
-                {hasPermission('spiritual_christ_festival:add') && <Button variant='contained' onClick={() => {router.push('/en/apps/followup/create')}}>
+                {hasPermission('spiritual_christ_festival:add') && <Button variant='contained' onClick={() => { router.push('/en/apps/followup/create') }}>
                   Add Follow Up Meeting
                 </Button>}
               </div>
@@ -386,7 +341,7 @@ const FollowUpMeeting = () => {
                 )}
               </table>
             </div>
-            <TablePagination
+            {/* <TablePagination
               component={() => <TablePaginationComponent table={table} />}
               count={table.getFilteredRowModel().rows.length}
               rowsPerPage={table.getState().pagination.pageSize}
@@ -394,7 +349,20 @@ const FollowUpMeeting = () => {
               onPageChange={(_, page) => {
                 table.setPageIndex(page)
               }}
+            /> */}
+            <TablePagination
+             component={() => <TablePaginationComponent table={table} />}
+              count={totalCount}
+              rowsPerPage={pagination.page_size}
+              page={pagination.page_no - 1}
+              onPageChange={(_, newPage) =>
+                setPagination(prev => ({ ...prev, page_no: newPage + 1 }))
+              }
+              onRowsPerPageChange={e =>
+                setPagination({ ...pagination, page_size: parseInt(e.target.value), page_no: 1 })
+              }
             />
+            <ScheduledMeetingsView handleClose={handleScheduledMeetingClose}  open={scheduledMeetingOpen} id={selectedMeetingId}/>
           </Card>
         )}
 

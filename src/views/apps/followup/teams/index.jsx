@@ -236,27 +236,15 @@ const FollowUpTeam = () => {
         header: 'Added By',
         cell: ({ row }) => <Typography color='text.primary'>{row.original.createdBy?.userType === "ADMIN" ? 'ADMIN' : row.original.createdBy?.userId?.employee_id || "N/A"}</Typography>
       }),
-      // columnHelper.accessor('Status', {
-      //   header: 'Status',
-      //   cell: ({ row }) => (
-      //     <Chip
-      //       variant='tonal'
-      //       label={row.original.status}
-      //       color={colors[row.original.status] || 'default'}
-      //       size='small'
-      //       className='capitalize'
-      //     />
-      //   )
-      // }),
       columnHelper.accessor('action', {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex gap-2'>
             <CustomTextField select>
-              <MenuItem value='edit1'>All Follow Ups</MenuItem>
-              <MenuItem value='edit2'>Scheduled Follow Ups</MenuItem>
-              <MenuItem value='edit3'>Follow Up by Calls</MenuItem>
-              <MenuItem value='edit4'>Scheduled Calls</MenuItem>
+              <MenuItem onClick={() => router.push(`/en/apps/followup/`)} value='edit1'>All Follow Ups</MenuItem>
+              <MenuItem onClick={() => router.push(`/en/apps/followup/scheduled/${row.original._id}`)} value='edit2'>Scheduled Follow Ups</MenuItem>
+              <MenuItem onClick={() => router.push('/en/apps/followup/calls')} value='edit3'>Follow Up by Calls</MenuItem>
+              <MenuItem onClick={() => router.push('/en/apps/followup/scheduled-calls')} value='edit4'>Scheduled Calls</MenuItem>
             </CustomTextField>
           </div>
         ),

@@ -222,7 +222,7 @@ export const MODULES = [
   {
     name: 'follow_up', submodules: [
       { name: 'team', permissions: ['view', 'global_view'] },
-
+      { name: 'meeting', permissions: ['view', 'global_view'] }
     ]
   },
   {
