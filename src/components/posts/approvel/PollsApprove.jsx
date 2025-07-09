@@ -61,7 +61,7 @@ const ApprovePolles = ({ EditSelectedPost, onsuccess, getData }) => {
     const [lng, setLng] = useState('')
 
     // Initialize form data from EditSelectedPost
-    console.log(EditSelectedPost, 'EditSelectedPostEditSelectedPostEditSelectedPost')
+    
     useEffect(() => {
         if (EditSelectedPost) {
             setFormData({
@@ -170,51 +170,7 @@ const ApprovePolles = ({ EditSelectedPost, onsuccess, getData }) => {
 
         markerRef.current = marker
     }, [isMapLoaded, lat, lng])
-
-    // Handle Google Map changes
-    const handleGoogleMapChange = (field) => (e) => {
-        const value = e.target.value
-        if (field === 'latCoordinate') {
-            setLat(value)
-        } else if (field === 'lngCoordinate') {
-            setLng(value)
-        }
-        setFormData(prev => ({
-            ...prev,
-            [field]: value
-        }))
-    }
-
-    // Handle current location
-    const handleUseCurrentLocation = () => {
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(position => {
-                const latitude = position.coords.latitude.toFixed(6)
-                const longitude = position.coords.longitude.toFixed(6)
-
-                setLat(latitude)
-                setLng(longitude)
-                setFormData(prev => ({
-                    ...prev,
-                    latCoordinate: latitude,
-                    lngCoordinate: longitude
-                }))
-
-                if (markerRef.current) {
-                    const newPosition = new window.google.maps.LatLng(latitude, longitude)
-                    markerRef.current.setPosition(newPosition)
-                    markerRef.current.getMap().panTo(newPosition)
-                }
-            }, () => {
-                toast.error('Could not get your location')
-            })
-        } else {
-            toast.error('Geolocation is not supported by your browser')
-        }
-    }
-
-
-    // Handle form submission
+   // Handle form submission
     const handleSubmit = async () => {
 
         try {

@@ -58,7 +58,6 @@ const InterestForm = () => {
 
   const getInterestdata = async () => {
     const result = await interest.getAllInterest()
-    console.log(result, 'dsdsdsdsddsdsd')
     setgetInterest(result.data)
   }
 
