@@ -50,7 +50,7 @@ const AddDiscountCode = () => {
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <Card sx={{ p: 4 }}>
-        <CardHeader title={<Typography variant='h4'>Add Discount Code</Typography>} />
+        <CardHeader title={<Typography variant='h5'>Add Discount Code</Typography>} />
         <CardContent>
           <Grid container spacing={4}>
             <Grid item xs={12} md={6}>

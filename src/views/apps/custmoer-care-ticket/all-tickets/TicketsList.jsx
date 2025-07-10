@@ -73,12 +73,10 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-// THIS IS THE KEY OBJECT FOR YOUR CHIP COLORS
 const productStatusObj = {
   CLOSE: { title: 'CLOSE', color: 'error' },
   OPEN: { title: 'OPEN', color: 'success' },
   PENDING: { title: 'PENDING', color: 'warning' }
-
 }
 
 const TicketList = ({ onTicketChange }) => {
@@ -130,102 +128,55 @@ const TicketList = ({ onTicketChange }) => {
     router.push('/en/apps/custmore-tickets/new-ticket')
   }
 
-  const columns = useMemo(
-    () => [
-      columnHelper.accessor('ticketCode', {
-        header: 'Ticket Code',
-        cell: info => (
-          <Typography className='font-medium' color='text.primary'>
-            {info.getValue()}
-          </Typography>
+  const columns = useMemo(() => [
+    columnHelper.accessor('ticketCode', {
+      header: 'Ticket Code',
+      cell: info => <Typography className='font-medium' color='text.primary'>{info.getValue()}</Typography>
+    }),
+    columnHelper.accessor('subject', { header: 'Subject', cell: info => info.getValue() }),
+    columnHelper.accessor('customRequester', { header: 'Requester Name', cell: info => info.getValue() }),
+    columnHelper.accessor('requesterType', { header: 'Requester Type', cell: info => info.getValue() }),
+    columnHelper.accessor('createdAt', {
+      header: 'Date Created',
+      cell: info => new Date(info.getValue()).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })
+    }),
+    columnHelper.accessor('updatedAt', {
+      header: 'Last Reply',
+      cell: info => new Date(info.getValue()).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })
+    }),
+    columnHelper.accessor('assignTo', { header: 'Assign To', cell: info => info.getValue() || 'Unassigned' }),
+    columnHelper.accessor('priority', { header: 'Priority', cell: info => info.getValue() || 'Normal' }),
+    columnHelper.accessor('status', {
+      header: 'Status',
+      cell: ({ row }) => {
+        const status = row.original.status?.toUpperCase()
+        const statusData = productStatusObj[status]
+        return statusData ? (
+          <Chip label={statusData.title} variant='tonal' color={statusData.color} size='small' />
+        ) : (
+          <Chip label={status || 'UNKNOWN'} variant='outlined' color='default' size='small' />
         )
-      }),
-      columnHelper.accessor('subject', {
-        header: 'Subject',
-        cell: info => info.getValue()
-      }),
-      columnHelper.accessor('customRequester', {
-        header: 'Requester Name',
-        cell: info => info.getValue()
-      }),
-      columnHelper.accessor('requesterType', {
-        header: 'Requester Type',
-        cell: info => info.getValue()
-      }),
-      columnHelper.accessor('createdAt', {
-        header: 'Date Created',
-        cell: info => {
-          const date = new Date(info.getValue())
-          return date.toLocaleDateString('en-GB', {
-            day: '2-digit',
-            month: 'long',
-            year: 'numeric'
-          })
-        }
-      }),
-      columnHelper.accessor('updatedAt', {
-        header: 'Last Reply',
-        cell: info => {
-          const date = new Date(info.getValue())
-          return date.toLocaleDateString('en-GB', {
-            day: '2-digit',
-            month: 'long',
-            year: 'numeric'
-          })
-        }
-      }),
-      columnHelper.accessor('assignTo', {
-        header: 'Assign To',
-        cell: info => info.getValue() || 'Unassigned'
-      }),
-      columnHelper.accessor('priority', {
-        header: 'Priority',
-        cell: info => info.getValue() || 'Normal'
-      }),
-      columnHelper.accessor('status', {
-        header: 'Status',
-        cell: ({ row }) => {
-          const status = row.original.status?.toUpperCase() // Ensure uppercase
-          const statusData = productStatusObj[status]
-
-          return statusData ? (
-            <Chip
-              label={statusData.title}
-              variant='tonal'
-              color={statusData.color} // THIS IS WHERE THE COLOR PROP IS PASSED
-              size='small'
-            />
-          ) : (
-            <Chip
-              label={status || 'UNKNOWN'}
-              variant='outlined'
-              color='default'
-              size='small'
-            />
-          )
-        }
-      }),
-      columnHelper.accessor('actions', {
-        header: 'Actions',
-        cell: ({ row }) => (
-          <div className='flex items-center'>
-            {hasPermission('support_system_all_tickets:edit') && (
-              <Button size='small' onClick={() => handleEdit(row.original)}>
-                <i className='tabler-edit' />
-              </Button>
-            )}
-            {hasPermission('support_system_all_tickets:delete') && (
-              <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
-                <i className='tabler-trash' />
-              </Button>
-            )}
-          </div>
-        ),
-        enableSorting: false
-      })
-    ],
-    [hasPermission]
-  )
+      }
+    }),
+    columnHelper.accessor('actions', {
+      header: 'Actions',
+      cell: ({ row }) => (
+        <Box className='flex items-center gap-2'>
+          {hasPermission('support_system_all_tickets:edit') && (
+            <Button size='small' onClick={() => handleEdit(row.original)}>
+              <i className='tabler-edit' />
+            </Button>
+          )}
+          {hasPermission('support_system_all_tickets:delete') && (
+            <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
+              <i className='tabler-trash' />
+            </Button>
+          )}
+        </Box>
+      ),
+      enableSorting: false
+    })
+  ], [hasPermission])
 
   const table = useReactTable({
     data,
@@ -238,49 +189,60 @@ const TicketList = ({ onTicketChange }) => {
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
-    initialState: {
-      sorting: [{ id: 'createdAt', desc: true }]
-    }
+    initialState: { sorting: [{ id: 'createdAt', desc: true }] }
   })
 
   return (
     <>
       <Card>
         <CardHeader
-          title={
+          title={<Typography variant='h5' sx={{ whiteSpace: 'nowrap' }}>All Tickets</Typography>}
+          action={
             <Box
-              display="flex"
-              flexDirection={{ xs: 'column', sm: 'row' }}
-              alignItems={{ xs: 'flex-start', sm: 'center' }}
-              justifyContent="space-between"
-              flexWrap="wrap"
-              gap={2}
-              width="100%"
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 2,
+                flexWrap: 'wrap',
+                flexDirection: { xs: 'column', sm: 'row' },
+                width: { xs: '100%', sm: 'auto' },
+                justifyContent: { xs: 'stretch', sm: 'flex-end' },
+                ml: { xs: 0, sm: 2 }
+              }}
             >
-              <Box sx={{ fontWeight: 600, fontSize: '1.25rem' }}>All Tickets</Box>
-
-              <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 2, width: { xs: '50%', sm: 'auto' } }}>
-                <DebouncedInput
-                  value={globalFilter ?? ''}
-                  onChange={value => setGlobalFilter(String(value))}
-                  placeholder="Search all columns..."
-                  sx={{ width: { xs: '100%', sm: '300px' } }}
-                />
-
-                {hasPermission('support_system_all_tickets:add') && (
-                  <Button
-                    type="button"
-                    variant="contained"
-                    sx={{ color: 'white', width: { xs: '100%', sm: 'auto' } }}
-                    size="medium"
-                    onClick={handleAdd}
-                  >
-                    NEW TICKET
-                  </Button>
-                )}
-              </Box>
+              <DebouncedInput
+                value={globalFilter ?? ''}
+                onChange={value => setGlobalFilter(String(value))}
+                placeholder="Search all columns..."
+                sx={{
+                  minWidth: { xs: '100%', sm: 250 },
+                  maxWidth: { xs: '100%', sm: 300 }
+                }}
+              />
+              {hasPermission('support_system_all_tickets:add') && (
+                <Button
+                  variant="contained"
+                  onClick={handleAdd}
+                  sx={{
+                    color: 'white',
+                    width: { xs: '100%', sm: 'auto' },
+                    minWidth: { sm: 'auto' }
+                  }}
+                >
+                  New Ticket
+                </Button>
+              )}
             </Box>
           }
+          sx={{
+            flexDirection: { xs: 'column', sm: 'row' },
+            alignItems: { xs: 'flex-start', sm: 'center' },
+            '& .MuiCardHeader-action': {
+              alignSelf: { xs: 'stretch', sm: 'center' },
+              mt: { xs: 2, sm: 0 },
+              ml: { xs: 0, sm: 'auto' }
+            }
+          }}
         />
 
         <div className='overflow-x-auto'>
@@ -300,11 +262,9 @@ const TicketList = ({ onTicketChange }) => {
                         >
                           {flexRender(header.column.columnDef.header, header.getContext())}
                           {header.column.getIsSorted() && (
-                            header.column.getIsSorted() === 'asc' ? (
-                              <ChevronRight fontSize='1.25rem' className='-rotate-90' />
-                            ) : (
-                              <ChevronRight fontSize='1.25rem' className='rotate-90' />
-                            )
+                            header.column.getIsSorted() === 'asc'
+                              ? <ChevronRight className='-rotate-90' />
+                              : <ChevronRight className='rotate-90' />
                           )}
                         </div>
                       )}
@@ -313,26 +273,23 @@ const TicketList = ({ onTicketChange }) => {
                 </tr>
               ))}
             </thead>
-
-            {table.getFilteredRowModel().rows.length === 0 ? (
-              <tbody>
-                <tr>
-                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                    {isLoading ? 'Loading...' : 'No data available'}
-                  </td>
-                </tr>
-              </tbody>
-            ) : (
-              <tbody>
-                {table.getRowModel().rows.map(row => (
+            <tbody>
+              {table.getFilteredRowModel().rows.length ? (
+                table.getRowModel().rows.map(row => (
                   <tr key={row.id}>
                     {row.getVisibleCells().map(cell => (
                       <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                     ))}
                   </tr>
-                ))}
-              </tbody>
-            )}
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={columns.length} className='text-center'>
+                    {isLoading ? 'Loading...' : 'No data available'}
+                  </td>
+                </tr>
+              )}
+            </tbody>
           </table>
         </div>
 
@@ -341,33 +298,35 @@ const TicketList = ({ onTicketChange }) => {
           count={table.getFilteredRowModel().rows.length}
           rowsPerPage={table.getState().pagination.pageSize}
           page={table.getState().pagination.pageIndex}
-          onPageChange={(_, page) => {
-            table.setPageIndex(page)
-          }}
+          onPageChange={(_, page) => table.setPageIndex(page)}
         />
       </Card>
 
       <Dialog
         fullWidth
-        open={newTicketEdit}
         maxWidth='lg'
         scroll='body'
+        open={newTicketEdit}
+        onClose={() => setNewTicketEdit(false)}
         sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
       >
         <DialogCloseButton onClick={() => setNewTicketEdit(false)} disableRipple>
           <i className='tabler-x' />
         </DialogCloseButton>
-        <DialogTitle variant='h4' className='flex gap-2 flex-col text-center sm:pbe-6 sm:pli-16'>
-          <NewTicketEdit
-            selectedTicket={selectedTicket}
-            setNewTicketEdit={setNewTicketEdit}
-            onSuccess={async () => {
-              setNewTicketEdit(false)
-              toast.success('Ticket updated successfully')
-              await fetchTickets()
-            }}
-          />
-        </DialogTitle>
+        <DialogTitle className='text-center'>Edit Ticket</DialogTitle>
+        <DialogContent sx={{ px: 4 }}>
+          {selectedTicket && (
+            <NewTicketEdit
+              selectedTicket={selectedTicket}
+              setNewTicketEdit={setNewTicketEdit}
+              onSuccess={async () => {
+                setNewTicketEdit(false)
+                toast.success('Ticket updated successfully')
+                await fetchTickets()
+              }}
+            />
+          )}
+        </DialogContent>
       </Dialog>
     </>
   )

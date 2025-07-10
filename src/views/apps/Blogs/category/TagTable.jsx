@@ -12,12 +12,10 @@ import {
   DialogTitle,
   Box,
   Typography,
-  Chip,
   TablePagination,
   IconButton
 } from '@mui/material'
 
-// Third-party Imports
 import classnames from 'classnames'
 import {
   useReactTable,
@@ -30,15 +28,11 @@ import {
 } from '@tanstack/react-table'
 import { rankItem } from '@tanstack/match-sorter-utils'
 
-// Component Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
 import ChevronRight from '@menu/svg/ChevronRight'
-
-// Style Imports
 import styles from '@core/styles/table.module.css'
 
-// Services
 import blogTagService from '@/services/blog/blogTagService'
 import { toast } from 'react-toastify'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
@@ -86,7 +80,10 @@ const BlogTagsPage = () => {
     try {
       setIsLoading(true)
       const res = await blogTagService.getBlogTag()
-      setTagList(Array.isArray(res?.data) ? res.data : [])
+      const sortedTags = (Array.isArray(res?.data) ? res.data : []).sort(
+        (a, b) => new Date(b.updatedAt) - new Date(a.updatedAt)
+      )
+      setTagList(sortedTags)
     } catch (err) {
       console.error('Failed to fetch tags:', err)
       toast.error('Failed to fetch tags')
@@ -102,26 +99,26 @@ const BlogTagsPage = () => {
 
   const handleSave = async () => {
     const trimmedName = categoryName.trim()
+    setCategoryName(trimmedName)
 
     if (!trimmedName) {
       setErrors({ categoryName: 'Tag Name is required' })
       return
     }
 
-    const isDuplicate = tagList.some(tag => tag.name.toLowerCase().trim() === trimmedName.toLowerCase())
+    const isDuplicate = tagList.some(tag => tag.name.toLowerCase() === trimmedName.toLowerCase())
     if (isDuplicate) {
       setErrors({ categoryName: 'This tag name already exists' })
       return
     }
 
     try {
-      const newTag = { name: trimmedName }
-      const result = await blogTagService.addBlogTag(newTag)
-      await fetchTags()
+      const result = await blogTagService.addBlogTag({ name: trimmedName })
       toast.success(result?.message || 'Tag successfully added')
       setTagBlog(false)
       setCategoryName('')
       setErrors({ categoryName: '' })
+      await fetchTags()
     } catch (err) {
       console.error('Failed to save tag:', err)
       toast.error('Failed to save tag')
@@ -130,7 +127,8 @@ const BlogTagsPage = () => {
 
   const handleUpdate = async () => {
     const trimmedName = categoryUpdateName.name.trim()
-    
+    setCategoryUpdateName({ name: trimmedName })
+
     if (!trimmedName) {
       toast.error('Tag name is required')
       return
@@ -146,10 +144,10 @@ const BlogTagsPage = () => {
 
     try {
       const result = await blogTagService.updateTag(tagId, trimmedName)
-      await fetchTags()
       toast.success(result?.message || 'Tag updated successfully')
       setTagIdUpdate(false)
       setCategoryUpdateName({ name: '' })
+      await fetchTags()
     } catch (error) {
       console.error('Update failed:', error)
       toast.error('Failed to update tag')
@@ -167,7 +165,7 @@ const BlogTagsPage = () => {
     }
   }
 
-  const handleEdit = (tag) => {
+  const handleEdit = tag => {
     setTagId(tag._id)
     setTagIdUpdate(true)
     setCategoryUpdateName({ name: tag.name })
@@ -179,53 +177,26 @@ const BlogTagsPage = () => {
     setErrors({ categoryName: '' })
   }
 
-  const columns = useMemo(
-  () => [
-  
+  const columns = useMemo(() => [
     columnHelper.accessor('name', {
-      header: () => (
-        <Typography sx={{ textAlign: 'left' }} >
-          Tag Name
-        </Typography>
-      ),
-      cell: info => (
-        <Typography sx={{ textAlign: 'left' }}>
-          {info.getValue()}
-        </Typography>
-      ),
+      header: () => <Typography sx={{ textAlign: 'left' }}>Tag Name</Typography>,
+      cell: info => <Typography sx={{ textAlign: 'left' }}>{info.getValue()}</Typography>,
     }),
-
     columnHelper.display({
       id: 'actions',
-      header: () => (
-        <Typography sx={{ textAlign: 'right', width: '100%' }}>
-          Actions
-        </Typography>
-      ),
+      header: () => <Typography sx={{ textAlign: 'right', width: '100%' }}>Actions</Typography>,
       cell: ({ row }) => (
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
-         <IconButton
-  size='large'
-  color='primary'
-  onClick={() => handleEdit(row.original)}
->
-  <i className='tabler-edit' />
-</IconButton>
-
-<IconButton
-  size='large'
-  color='error'
-  onClick={() => handleDelete(row.original._id)}
->
-  <i className='tabler-trash' />
-</IconButton>
-
+          <IconButton size='large' color='primary' onClick={() => handleEdit(row.original)}>
+            <i className='tabler-edit' />
+          </IconButton>
+          <IconButton size='large' color='error' onClick={() => handleDelete(row.original._id)}>
+            <i className='tabler-trash' />
+          </IconButton>
         </Box>
       ),
     }),
-  ],
-  []
-)
+  ], [])
 
   const table = useReactTable({
     data: tagList,
@@ -238,9 +209,7 @@ const BlogTagsPage = () => {
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
-    initialState: {
-      sorting: [{ id: 'createdAt', desc: true }]
-    }
+    initialState: { sorting: [{ id: 'updatedAt', desc: true }] }
   })
 
   return (
@@ -248,17 +217,8 @@ const BlogTagsPage = () => {
       <Card>
         <CardHeader
           title={
-            <Box
-              display="flex"
-              flexDirection={{ xs: 'column', sm: 'row' }}
-              alignItems={{ xs: 'flex-start', sm: 'center' }}
-              justifyContent="space-between"
-              flexWrap="wrap"
-              gap={2}
-              width="100%"
-            >
-              <Box sx={{ fontWeight: 600, fontSize: '1.25rem' }}>Tag List</Box>
-
+            <Box display="flex" flexDirection={{ xs: 'column', sm: 'row' }} alignItems={{ xs: 'flex-start', sm: 'center' }} justifyContent="space-between" flexWrap="wrap" gap={2} width="100%">
+              <Box>Tag List</Box>
               <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 2, width: { xs: '50%', sm: 'auto' } }}>
                 <DebouncedInput
                   value={globalFilter ?? ''}
@@ -266,17 +226,8 @@ const BlogTagsPage = () => {
                   placeholder="Search tags..."
                   sx={{ width: { xs: '100%', sm: '300px' } }}
                 />
-
                 {hasPermission('blog_master:add') && (
-                  <Button
-                    type="button"
-                    variant="contained"
-                    sx={{ color: 'white', width: { xs: '100%', sm: 'auto' } }}
-                    size="medium"
-                    onClick={handleAdd}
-                  >
-                    Create Tag
-                  </Button>
+                  <Button variant="contained" sx={{ color: 'white', width: { xs: '100%', sm: 'auto' } }} size="medium" onClick={handleAdd}>Create Tag</Button>
                 )}
               </Box>
             </Box>
@@ -291,18 +242,9 @@ const BlogTagsPage = () => {
                   {headerGroup.headers.map(header => (
                     <th key={header.id}>
                       {header.isPlaceholder ? null : (
-                        <div
-                          className={classnames({
-                            'flex items-center': header.column.getIsSorted(),
-                            'cursor-pointer select-none': header.column.getCanSort()
-                          })}
-                          onClick={header.column.getToggleSortingHandler()}
-                        >
+                        <div className={classnames({ 'flex items-center': header.column.getIsSorted(), 'cursor-pointer select-none': header.column.getCanSort() })} onClick={header.column.getToggleSortingHandler()}>
                           {flexRender(header.column.columnDef.header, header.getContext())}
-                          {{
-                            asc: <ChevronRight fontSize='1.25rem' className='-rotate-90' />,
-                            desc: <ChevronRight fontSize='1.25rem' className='rotate-90' />
-                          }[header.column.getIsSorted()] ?? null}
+                          {header.column.getIsSorted() && ({ asc: <ChevronRight fontSize='1.25rem' className='-rotate-90' />, desc: <ChevronRight fontSize='1.25rem' className='rotate-90' /> }[header.column.getIsSorted()])}
                         </div>
                       )}
                     </th>
@@ -310,83 +252,42 @@ const BlogTagsPage = () => {
                 </tr>
               ))}
             </thead>
-            {table.getFilteredRowModel().rows.length === 0 ? (
-              <tbody>
+            <tbody>
+              {table.getFilteredRowModel().rows.length === 0 ? (
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
                     {isLoading ? 'Loading...' : 'No tags found'}
                   </td>
                 </tr>
-              </tbody>
-            ) : (
-              <tbody>
-                {table.getRowModel().rows.map(row => (
+              ) : (
+                table.getRowModel().rows.map(row => (
                   <tr key={row.id}>
                     {row.getVisibleCells().map(cell => (
                       <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                     ))}
                   </tr>
-                ))}
-              </tbody>
-            )}
+                ))
+              )}
+            </tbody>
           </table>
         </div>
 
-        <TablePagination
-          component={() => <TablePaginationComponent table={table} />}
-          count={table.getFilteredRowModel().rows.length}
-          rowsPerPage={table.getState().pagination.pageSize}
-          page={table.getState().pagination.pageIndex}
-          onPageChange={(_, page) => {
-            table.setPageIndex(page)
-          }}
-        />
+        <TablePagination component={() => <TablePaginationComponent table={table} />} count={table.getFilteredRowModel().rows.length} rowsPerPage={table.getState().pagination.pageSize} page={table.getState().pagination.pageIndex} onPageChange={(_, page) => table.setPageIndex(page)} />
       </Card>
 
-      {/* ADD Tag Dialog */}
-      <Dialog
-        fullWidth
-        open={openTagBlog}
-        maxWidth='xs'
-        scroll='body'
-        sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
-      >
-        <DialogCloseButton onClick={() => setTagBlog(false)} disableRipple>
-          <i className='tabler-x' />
-        </DialogCloseButton>
+      <Dialog fullWidth open={openTagBlog} maxWidth='xs' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
+        <DialogCloseButton onClick={() => setTagBlog(false)} disableRipple><i className='tabler-x' /></DialogCloseButton>
         <DialogTitle variant='h4' className='flex gap-2 flex-col text-center sm:pbe-6 sm:pli-16'>
           <Card className='shadow-none'>
             <CardHeader title='Create Tag' />
             <CardContent>
               <Grid container spacing={4}>
                 <Grid item xs={12}>
-                  <TextField
-                    fullWidth
-                    label='Tag Name *'
-                    size='small'
-                    value={categoryName}
-                    onChange={e => setCategoryName(e.target.value)}
-                    error={!!errors.categoryName}
-                    helperText={errors.categoryName}
-                  />
+                  <TextField fullWidth label='Tag Name *' size='small' value={categoryName} onChange={e => setCategoryName(e.target.value.trimStart())} error={!!errors.categoryName} helperText={errors.categoryName} />
                 </Grid>
                 <Grid item xs={12}>
                   <Box display='flex' gap={2} justifyContent='flex-end'>
-                    <Button 
-                      variant='outlined' 
-                      size='small' 
-                      onClick={() => setTagBlog(false)}
-                    >
-                      Cancel
-                    </Button>
-                    <Button 
-                      variant='contained' 
-                      size='small' 
-                      onClick={handleSave}
-                      sx={{ color: 'white' }}
-                    >
-                      Save
-                    </Button>
+                    <Button variant='contained' size='small' onClick={handleSave} sx={{ color: 'white' }} disabled={!categoryName.trim() || tagList.some(tag => tag.name.toLowerCase() === categoryName.trim().toLowerCase())}>Save</Button>
                   </Box>
                 </Grid>
               </Grid>
@@ -395,48 +296,20 @@ const BlogTagsPage = () => {
         </DialogTitle>
       </Dialog>
 
-      {/* Update Tag Dialog */}
-      <Dialog
-        fullWidth
-        open={tagIdUpdate}
-        maxWidth='xs'
-        scroll='body'
-        sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
-      >
-        <DialogCloseButton onClick={() => setTagIdUpdate(false)} disableRipple>
-          <i className='tabler-x' />
-        </DialogCloseButton>
+      <Dialog fullWidth open={tagIdUpdate} maxWidth='xs' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
+        <DialogCloseButton onClick={() => setTagIdUpdate(false)} disableRipple><i className='tabler-x' /></DialogCloseButton>
         <DialogTitle variant='h4' className='flex gap-2 flex-col text-center sm:pbe-6 sm:pli-16'>
           <Card className='shadow-none'>
             <CardHeader title='Update Tag' />
             <CardContent>
               <Grid container spacing={4}>
                 <Grid item xs={12}>
-                  <TextField
-                    fullWidth
-                    label='Tag Name *'
-                    size='small'
-                    value={categoryUpdateName.name}
-                    onChange={e => setCategoryUpdateName({ name: e.target.value })}
-                  />
+                  <TextField fullWidth label='Tag Name *' size='small' value={categoryUpdateName.name} onChange={e => setCategoryUpdateName({ name: e.target.value.trimStart() })} />
                 </Grid>
                 <Grid item xs={12}>
                   <Box display='flex' gap={2} justifyContent='flex-end'>
-                    <Button 
-                      variant='outlined' 
-                      size='small' 
-                      onClick={() => setTagIdUpdate(false)}
-                    >
-                      Cancel
-                    </Button>
-                    <Button 
-                      variant='contained' 
-                      size='small' 
-                      onClick={handleUpdate}
-                      sx={{ color: 'white' }}
-                    >
-                      Update
-                    </Button>
+                    <Button variant='outlined' size='small' onClick={() => setTagIdUpdate(false)}>Cancel</Button>
+                    <Button variant='contained' size='small' onClick={handleUpdate} sx={{ color: 'white' }} disabled={!categoryUpdateName.name.trim() || tagList.some(tag => tag.name.toLowerCase() === categoryUpdateName.name.trim().toLowerCase() && tag._id !== tagId)}>Update</Button>
                   </Box>
                 </Grid>
               </Grid>
@@ -448,4 +321,4 @@ const BlogTagsPage = () => {
   )
 }
 
-export default BlogTagsPage
+export default BlogTagsPage;

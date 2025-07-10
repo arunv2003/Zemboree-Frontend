@@ -13,7 +13,9 @@ import {
   DialogTitle,
   Typography,
   Grid,
-  Container
+  Container,
+  useTheme,
+  useMediaQuery
 } from '@mui/material'
 import { Search } from 'lucide-react'
 import { toast } from 'react-toastify'
@@ -49,6 +51,10 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
 
 const VoucherTypePage = () => {
   const { hasPermission } = useAuth()
+  const theme = useTheme()
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
+  const isTablet = useMediaQuery(theme.breakpoints.down('md'))
+  
   const [globalFilter, setGlobalFilter] = useState('')
   const [data, setData] = useState([])
   const [editDialogOpen, setEditDialogOpen] = useState(false)
@@ -90,7 +96,7 @@ const VoucherTypePage = () => {
         id: 'actions',
         header: () => <div style={{ textAlign: 'right' }}>Actions</div>,
         cell: ({ row }) => (
-          <div className='flex justify-end gap-2'>
+          <div className='flex justify-end'>
             {hasPermission('utsav_package_voucher_type_list:edit') && (
               <Button size='small' onClick={() => {
                 setSelectedVoucher(row.original)
@@ -142,7 +148,7 @@ const VoucherTypePage = () => {
 
     return (
       <Container maxWidth='sm' sx={{ mt: 0, mb: 0 }}>
-        <Card sx={{ p: 3 }}>
+        <Card sx={{ p: { xs: 2, sm: 3 } }}>
           <Typography variant='h5' sx={{ mb: 3 }}>Add New Voucher Type</Typography>
           <form onSubmit={handleSubmit(onSubmit)}>
             <Grid container spacing={2} alignItems='center'>
@@ -162,7 +168,12 @@ const VoucherTypePage = () => {
                     variant='contained'
                     type='submit'
                     disabled={!isValid}
-                    sx={{ height: '40px', minWidth: '100%', whiteSpace: 'nowrap', mt: 4 }}
+                    sx={{ 
+                      height: '40px', 
+                      minWidth: { xs: '100%', sm: 'auto' }, 
+                      whiteSpace: 'nowrap', 
+                      mt: { xs: 0, sm: 4 } 
+                    }}
                   >
                     Add Voucher Type
                   </Button>
@@ -176,17 +187,25 @@ const VoucherTypePage = () => {
   }
 
   return (
-    <Card sx={{ p: 2 }}>
+    <Card sx={{ p: { xs: 1, sm: 2 } }}>
       <CardHeader
         title='Voucher Type List'
         action={
-          <Stack direction='row' spacing={2} alignItems='center'>
+          <Stack 
+            direction={{ xs: 'column', sm: 'row' }} 
+            spacing={2} 
+            alignItems='center'
+            sx={{ width: { xs: '100%', sm: 'auto' } }}
+          >
             <TextField
               size='small'
               placeholder='Search'
               value={globalFilter}
               onChange={e => setGlobalFilter(e.target.value)}
-              sx={{ minWidth: 200 }}
+              sx={{ 
+                minWidth: { xs: '100%', sm: 200 },
+                maxWidth: { xs: '100%', sm: 300 }
+              }}
               InputProps={{
                 startAdornment: (
                   <InputAdornment position='start'>
@@ -196,12 +215,27 @@ const VoucherTypePage = () => {
               }}
             />
             {hasPermission('utsav_package_voucher_type_list:add') && (
-              <Button variant='contained' onClick={() => setAddDialogOpen(true)}>
+              <Button 
+                variant='contained' 
+                onClick={() => setAddDialogOpen(true)}
+                sx={{ 
+                  minWidth: { xs: '100%', sm: 'auto' },
+                  whiteSpace: 'nowrap'
+                }}
+              >
                 Add Voucher Type
               </Button>
             )}
           </Stack>
         }
+        sx={{
+          flexDirection: { xs: 'column', sm: 'row' },
+          alignItems: { xs: 'stretch', sm: 'center' },
+          '& .MuiCardHeader-action': {
+            mt: { xs: 2, sm: 0 },
+            alignSelf: { xs: 'stretch', sm: 'center' }
+          }
+        }}
       />
 
       <Box className='overflow-x-auto'>
@@ -264,16 +298,58 @@ const VoucherTypePage = () => {
         rowsPerPage={table.getState().pagination.pageSize}
         page={table.getState().pagination.pageIndex}
         onPageChange={(_, page) => table.setPageIndex(page)}
+        sx={{
+          '& .MuiTablePagination-toolbar': {
+            flexDirection: { xs: 'column', sm: 'row' },
+            alignItems: { xs: 'stretch', sm: 'center' },
+            gap: { xs: 1, sm: 0 }
+          },
+          '& .MuiTablePagination-spacer': {
+            display: { xs: 'none', sm: 'block' }
+          }
+        }}
       />
 
-      <Dialog fullWidth maxWidth='sm' scroll='body' open={editDialogOpen} onClose={() => setEditDialogOpen(false)} sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
-        <DialogCloseButton onClick={() => setEditDialogOpen(false)} disableRipple><i className='tabler-x' /></DialogCloseButton>
+      <Dialog 
+        fullWidth 
+        maxWidth='sm' 
+        scroll='body' 
+        open={editDialogOpen} 
+        onClose={() => setEditDialogOpen(false)} 
+        sx={{ 
+          '& .MuiDialog-paper': { 
+            overflow: 'visible',
+            m: { xs: 1, sm: 2 }
+          } 
+        }}
+      >
+        <DialogCloseButton onClick={() => setEditDialogOpen(false)} disableRipple>
+          <i className='tabler-x' />
+        </DialogCloseButton>
         <DialogTitle className='text-center'>Update Voucher Type</DialogTitle>
-        <VoucherEdit voucherTypeData={selectedVoucher} onClose={() => setEditDialogOpen(false)} fetchVoucherTypes={fetchVouchers} />
+        <VoucherEdit 
+          voucherTypeData={selectedVoucher} 
+          onClose={() => setEditDialogOpen(false)} 
+          fetchVoucherTypes={fetchVouchers} 
+        />
       </Dialog>
 
-      <Dialog fullWidth maxWidth='sm' scroll='body' open={addDialogOpen} onClose={() => setAddDialogOpen(false)} sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
-        <DialogCloseButton onClick={() => setAddDialogOpen(false)} disableRipple><i className='tabler-x' /></DialogCloseButton>
+      <Dialog 
+        fullWidth 
+        maxWidth='sm' 
+        scroll='body' 
+        open={addDialogOpen} 
+        onClose={() => setAddDialogOpen(false)} 
+        sx={{ 
+          '& .MuiDialog-paper': { 
+            overflow: 'visible',
+            m: { xs: 1, sm: 2 }
+          } 
+        }}
+      >
+        <DialogCloseButton onClick={() => setAddDialogOpen(false)} disableRipple>
+          <i className='tabler-x' />
+        </DialogCloseButton>
         <CouponType onClose={() => setAddDialogOpen(false)} />
       </Dialog>
     </Card>

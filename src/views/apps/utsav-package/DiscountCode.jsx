@@ -220,104 +220,112 @@ const DiscountCode = () => {
 
   return (
     <>
-      <Card>
-        <CardHeader
-          title={
-            <Box
-              display="flex"
-              flexDirection={{ xs: 'column', sm: 'row' }}
-              alignItems={{ xs: 'flex-start', sm: 'center' }}
-              justifyContent="space-between"
-              flexWrap="wrap"
-              gap={2}
-              width="100%"
-            >
-              <Box sx={{ fontWeight: 600, fontSize: '1.25rem' }}>
-                Discount List
-              </Box>
-            </Box>
-          }
-          action={
-            <Box
-              sx={{
-                display: 'flex',
-                gap: 2,
-                flexDirection: { xs: 'column', sm: 'row' },
-                alignItems: 'center'
-              }}
-            >
-              <DebouncedInput
-                value={globalFilter ?? ''}
-                onChange={value => setGlobalFilter(String(value))}
-                placeholder='Search all columns...'
-              />
-
-              {hasPermission("utsav_package_discount_List:add") && (
-                <Button
-                  variant='contained'
-                  onClick={() => router.push('/en/apps/utsav-package/create-discount')}
-                >
-                  Add Discount
-                </Button>
-              )}
-            </Box>
-          }
+     <Card>
+  <CardHeader
+    title={
+      <Typography variant='h5' fontWeight={600}>
+        Discount List
+      </Typography>
+    }
+    action={
+      <Box
+        sx={{
+          display: 'flex',
+          gap: { xs: 1, sm: 2 },
+          flexDirection: { xs: 'column', sm: 'row' },
+          alignItems: { xs: 'stretch', sm: 'center' },
+          width: { xs: '100%', sm: 'auto' }
+        }}
+      >
+        <DebouncedInput
+          value={globalFilter ?? ''}
+          onChange={value => setGlobalFilter(String(value))}
+          placeholder='Search all columns...'
+          sx={{
+            width: { xs: '100%', sm: '250px' },
+            minWidth: { xs: '100%', sm: '200px' }
+          }}
         />
 
-        <div className='overflow-x-auto'>
-          <table className={styles.table}>
-            <thead>
-              {table.getHeaderGroups().map(headerGroup => (
-                <tr key={headerGroup.id}>
-                  {headerGroup.headers.map(header => (
-                    <th key={header.id}>
-                      {!header.isPlaceholder && (
-                        <div
-                          className={classnames({
-                            'flex items-center': header.column.getIsSorted(),
-                            'cursor-pointer': header.column.getCanSort()
-                          })}
-                          onClick={header.column.getToggleSortingHandler()}
-                        >
-                          {flexRender(header.column.columnDef.header, header.getContext())}
-                          {header.column.getIsSorted() && (
-                            <ChevronRight className={header.column.getIsSorted() === 'asc' ? '-rotate-90' : 'rotate-90'} />
-                          )}
-                        </div>
-                      )}
-                    </th>
-                  ))}
-                </tr>
+        {hasPermission("utsav_package_discount_List:add") && (
+          <Button
+            variant='contained'
+            onClick={() => router.push('/en/apps/utsav-package/create-discount')}
+            sx={{
+              width: { xs: '100%', sm: 'auto' },
+              whiteSpace: 'nowrap'
+            }}
+          >
+            Add Discount
+          </Button>
+        )}
+      </Box>
+    }
+    sx={{
+      flexDirection: { xs: 'column', sm: 'row' },
+      alignItems: { xs: 'flex-start', sm: 'center' },
+      gap: { xs: 2, sm: 0 },
+      '& .MuiCardHeader-action': {
+        margin: { xs: '16px 0 0 0', sm: '0' },
+        alignSelf: { xs: 'stretch', sm: 'center' }
+      }
+    }}
+  />
+
+  <div className='overflow-x-auto'>
+    <table className={styles.table}>
+      <thead>
+        {table.getHeaderGroups().map(headerGroup => (
+          <tr key={headerGroup.id}>
+            {headerGroup.headers.map(header => (
+              <th key={header.id}>
+                {!header.isPlaceholder && (
+                  <div
+                    className={classnames({
+                      'flex items-center': header.column.getIsSorted(),
+                      'cursor-pointer': header.column.getCanSort()
+                    })}
+                    onClick={header.column.getToggleSortingHandler()}
+                  >
+                    {flexRender(header.column.columnDef.header, header.getContext())}
+                    {header.column.getIsSorted() && (
+                      <ChevronRight className={header.column.getIsSorted() === 'asc' ? '-rotate-90' : 'rotate-90'} />
+                    )}
+                  </div>
+                )}
+              </th>
+            ))}
+          </tr>
+        ))}
+      </thead>
+      <tbody>
+        {table.getFilteredRowModel().rows.length === 0 ? (
+          <tr>
+            <td colSpan={table.getAllColumns().length} className='text-center'>
+              No data available
+            </td>
+          </tr>
+        ) : (
+          table.getRowModel().rows.map(row => (
+            <tr key={row.id}>
+              {row.getVisibleCells().map(cell => (
+                <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
               ))}
-            </thead>
-            <tbody>
-              {table.getFilteredRowModel().rows.length === 0 ? (
-                <tr>
-                  <td colSpan={table.getAllColumns().length} className='text-center'>
-                    No data available
-                  </td>
-                </tr>
-              ) : (
-                table.getRowModel().rows.map(row => (
-                  <tr key={row.id}>
-                    {row.getVisibleCells().map(cell => (
-                      <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                    ))}
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+            </tr>
+          ))
+        )}
+      </tbody>
+    </table>
+  </div>
 
-        <TablePagination
-          component={() => <TablePaginationComponent table={table} />}
-          count={table.getFilteredRowModel().rows.length}
-          rowsPerPage={table.getState().pagination.pageSize}
-          page={table.getState().pagination.pageIndex}
-          onPageChange={(_, page) => table.setPageIndex(page)}
-        />
-      </Card>
+  <TablePagination
+    component={() => <TablePaginationComponent table={table} />}
+    count={table.getFilteredRowModel().rows.length}
+    rowsPerPage={table.getState().pagination.pageSize}
+    page={table.getState().pagination.pageIndex}
+    onPageChange={(_, page) => table.setPageIndex(page)}
+  />
+</Card>
 
       <Dialog open={openDialog} onClose={handleDialogClose} fullWidth maxWidth='sm' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
         <DialogCloseButton onClick={handleDialogClose} disableRipple>

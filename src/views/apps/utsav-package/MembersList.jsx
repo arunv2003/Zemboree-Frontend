@@ -211,7 +211,7 @@ const MemberList = () => {
 
   return (
     <Card>
-      <Typography variant='h4' className='p-4'>
+      <Typography variant='h5' className='p-4'>
         All Member Orders
       </Typography>
 
