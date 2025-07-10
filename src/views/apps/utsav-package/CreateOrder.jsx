@@ -177,7 +177,7 @@ const CreateOrder = () => {
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <Card sx={{ p: 4 }}>
-        <CardHeader title={<Typography variant='h5'>Create Order</Typography>} />
+        <CardHeader title={<Typography variant='h4'>Create Order</Typography>} />
         <CardContent>
           <Grid container spacing={4}>
 

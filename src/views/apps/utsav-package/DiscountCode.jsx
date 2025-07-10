@@ -223,7 +223,7 @@ const DiscountCode = () => {
      <Card>
   <CardHeader
     title={
-      <Typography variant='h5' fontWeight={600}>
+      <Typography variant='h4' fontWeight={600}>
         Discount List
       </Typography>
     }

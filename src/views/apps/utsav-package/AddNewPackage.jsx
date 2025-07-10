@@ -26,6 +26,8 @@ const AddNewPackageForm = ({ data }) => {
   const [fileName, setFileName] = useState('')
   const [imageLoader, setImageLoader] = useState(false)
   const [voucherTypes, setVoucherTypes] = useState([])
+  const [existingPackages, setExistingPackages] = useState([])
+
   const [formData, setFormData] = useState({
     title: '',
     voucherType: '',
@@ -48,16 +50,21 @@ const AddNewPackageForm = ({ data }) => {
   const [originalImage, setOriginalImage] = useState('')
 
   useEffect(() => {
-    const fetchVoucherTypes = async () => {
+    const fetchData = async () => {
       try {
-        const types = await vocherType.getVocher()
-        setVoucherTypes(types?.data || [])
+        const [voucherRes, packageRes] = await Promise.all([
+          vocherType.getVocher(),
+          createPackageService.getPackage()
+        ])
+
+        setVoucherTypes(voucherRes?.data || [])
+        setExistingPackages(packageRes?.data || [])
       } catch {
-        toast.error('Failed to load voucher types')
+        toast.error('Failed to load data')
       }
     }
 
-    fetchVoucherTypes()
+    fetchData()
   }, [])
 
   useEffect(() => {
@@ -119,25 +126,23 @@ const AddNewPackageForm = ({ data }) => {
       return
     }
 
+    const titleExists = existingPackages.some(pkg => pkg.title?.toLowerCase() === data.title.trim().toLowerCase())
+    if (!isEditMode && titleExists) {
+      toast.error('This title already exists')
+      return
+    }
+
+    const submitData = new FormData()
+    submitData.append('title', data.title)
+    submitData.append('chooseVoucherType', data.voucherType)
+    submitData.append('noOfRedeemLimit', data.noOfRedeemLimit)
+    submitData.append('price', data.price)
+    submitData.append('packageId', data.packageId)
+    submitData.append('packageValiditydays', data.packageValiditydays)
+    submitData.append('status', (data.status || 'INACTIVE').toUpperCase())
+    submitData.append('image', formData.image)
+
     try {
-      const existing = await createPackageService.getPackage()
-      const exists = existing?.data?.some(pkg => pkg.chooseVoucherType === data.voucherType)
-
-      if (!isEditMode && exists) {
-        toast.error('This voucher type already exists')
-        return
-      }
-
-      const submitData = new FormData()
-      submitData.append('title', data.title)
-      submitData.append('chooseVoucherType', data.voucherType)
-      submitData.append('noOfRedeemLimit', data.noOfRedeemLimit)
-      submitData.append('price', data.price)
-      submitData.append('packageId', data.packageId)
-      submitData.append('packageValiditydays', data.packageValiditydays)
-      submitData.append('status', (data.status || 'INACTIVE').toUpperCase())
-      submitData.append('image', formData.image)
-
       const result = isEditMode
         ? await createPackageService.updatePackage(data._id, submitData)
         : await createPackageService.createPackage(submitData)
@@ -153,7 +158,7 @@ const AddNewPackageForm = ({ data }) => {
     <Box sx={{ p: 3 }}>
       <Card sx={{ p: 4, mx: 'auto' }}>
         <Box display='flex' justifyContent='space-between' alignItems='center' mb={3}>
-          <Typography variant='h5'>Add New Package</Typography>
+          <Typography variant='h4'>Add New Package</Typography>
           <Button onClick={() => router.push('/en/apps/utsav-package/utsav-packages')} variant='outlined' startIcon={<ArrowLeft />}>
             Back
           </Button>
@@ -161,7 +166,7 @@ const AddNewPackageForm = ({ data }) => {
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <Grid container spacing={2}>
-            <Grid item xs={12}>
+            <Grid item xs={12} md={6}>
               <CustomTextField
                 label='Title *'
                 fullWidth
@@ -171,7 +176,7 @@ const AddNewPackageForm = ({ data }) => {
               />
             </Grid>
 
-            <Grid item xs={12}>
+            <Grid item xs={12} md={6}>
               <CustomTextField
                 label='Package ID *'
                 fullWidth
@@ -181,10 +186,10 @@ const AddNewPackageForm = ({ data }) => {
               />
             </Grid>
 
-            <Grid item xs={12}>
+            <Grid item xs={12} md={6}>
               <CustomTextField
                 select
-                label='Choose Voucher Type *'
+                label='Voucher Type *'
                 fullWidth
                 {...register('voucherType', { required: 'Voucher Type is required' })}
                 error={!!errors.voucherType}
@@ -196,16 +201,16 @@ const AddNewPackageForm = ({ data }) => {
               </CustomTextField>
             </Grid>
 
-            <Grid item xs={12}>
+            <Grid item xs={12} md={6}>
               <CustomTextField
-                label='No. of Redeem Limit'
+                label='Redeem Limit'
                 type='number'
                 fullWidth
                 {...register('noOfRedeemLimit')}
               />
             </Grid>
 
-            <Grid item xs={12}>
+            <Grid item xs={12} md={6}>
               <CustomTextField
                 label='Price *'
                 type='number'
@@ -216,16 +221,16 @@ const AddNewPackageForm = ({ data }) => {
               />
             </Grid>
 
-            <Grid item xs={12}>
+            <Grid item xs={12} md={6}>
               <CustomTextField
-                label='Package Validity (Days)'
+                label='Validity (Days)'
                 type='number'
                 fullWidth
                 {...register('packageValiditydays')}
               />
             </Grid>
 
-            <Grid item xs={12}>
+            <Grid item xs={12} md={6}>
               <CustomTextField
                 select
                 label='Status *'
@@ -235,13 +240,12 @@ const AddNewPackageForm = ({ data }) => {
                 error={!!errors.status}
                 helperText={errors.status?.message}
               >
-                <MenuItem value='DEFAULT'>DEFAULT</MenuItem>
                 <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
                 <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
               </CustomTextField>
             </Grid>
 
-            <Grid item xs={12}>
+            <Grid item xs={12} md={6}>
               <Typography variant='subtitle1' mb={1}>Package Image *</Typography>
               {formData.image && (
                 <Box mb={2} textAlign='center'>
@@ -265,6 +269,7 @@ const AddNewPackageForm = ({ data }) => {
                 {imageLoader ? 'Processing...' : isEditMode ? 'Update Package' : 'Create Package'}
               </Button>
             </Grid>
+
           </Grid>
         </form>
       </Card>

@@ -196,7 +196,7 @@ const TicketList = ({ onTicketChange }) => {
     <>
       <Card>
         <CardHeader
-          title={<Typography variant='h5' sx={{ whiteSpace: 'nowrap' }}>All Tickets</Typography>}
+          title={<Typography variant='h4' sx={{ whiteSpace: 'nowrap' }}>All Tickets</Typography>}
           action={
             <Box
               sx={{
