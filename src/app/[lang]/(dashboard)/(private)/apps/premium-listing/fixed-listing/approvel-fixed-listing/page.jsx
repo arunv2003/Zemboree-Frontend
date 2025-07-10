@@ -2,7 +2,7 @@ import FixedListingApprovelTable from "@/views/apps/premiumListing/fixedlisting/
 
 const FixedListingApprovel = () => {
   return (
-    <FixedListingApprovelTable/>
+    < FixedListingApprovelTable/>
   )
 }
 

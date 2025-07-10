@@ -34,11 +34,12 @@ const FormLayoutsSeparator = () => {
     handleContactChange,
     businessNature,
     legalStatus,
+    turnover,
     employeeNumber,
     category,
     setContactVerified
   } = useUpdateListingFormContext()
-  console.log(companyFormData, "companyFormData ddd companyFormData");
+  console.log(turnover, "turnover turnover turnover");
 
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -212,6 +213,22 @@ const FormLayoutsSeparator = () => {
                 value={companyFormData.companyWebsite}
                 onChange={handleCompanyChange('companyWebsite')}
               />
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <CustomTextField
+                select
+                fullWidth
+                label='Yearly Turnover'
+                value={companyFormData.gstTurnOver}
+                onChange={handleCompanyChange('gstTurnOver')}
+                error={!!companyErrors.gstTurnOver}
+                helperText={companyErrors.gstTurnOver}
+              >
+                <MenuItem value='' disabled>Select Yearly Turnover</MenuItem>
+                {turnover && turnover.map((item) => (
+                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                ))}
+              </CustomTextField>
             </Grid>
             <Grid size={{ xs: 12 }}>
               <CustomTextField

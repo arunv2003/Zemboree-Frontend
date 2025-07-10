@@ -17,6 +17,7 @@ import TablePagination from '@mui/material/TablePagination'
 import Typography from '@mui/material/Typography'
 
 import manageBusinessService from '@/services/business/manageBusiness.service'
+import approvalService from '@/services/approval/approval.service'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -109,7 +110,7 @@ const ListingApprovalTable = () => {
 
     const getAllBusiness = async (req, res) => {
         try {
-            const response = await manageBusinessService.getAllBusiness()
+            const response = await approvalService.getPendingBusiness()
             console.log(response.data, "response");
             setData(response.data)
             // setGlobalFilter(response.data)
@@ -121,15 +122,15 @@ const ListingApprovalTable = () => {
     }
 
     // handleDeleteBusiness
-    const handleDeleteBusiness = async id => {
-        const res = await manageBusinessService.deleteBusinss(id)
-        if (res.statusCode == 200 || res.statusCode == 201) {
-            toast.success('Business Deleted')
-            getAllBusiness()
-        } else {
-            toast.error('Something Went Wrong')
-        }
-    }
+    // const handleDeleteBusiness = async id => {
+    //     const res = await manageBusinessService.deleteBusinss(id)
+    //     if (res.statusCode == 200 || res.statusCode == 201) {
+    //         toast.success('Business Deleted')
+    //         getAllBusiness()
+    //     } else {
+    //         toast.error('Something Went Wrong')
+    //     }
+    // }
 
     const handleViewBusiness = data => {
         setShowData(data)

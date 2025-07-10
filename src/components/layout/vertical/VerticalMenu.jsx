@@ -702,7 +702,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
 
 
-        {(
+        {/* {(
           hasPermission("happening_post:view") ||
           hasPermission("happening_story:view") ||
           hasPermission("happening_polls:view") ||
@@ -714,9 +714,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           hasPermission("happening_comment_report:view") ||
           hasPermission("happening_polls_report:view")
         ) && <SubMenu label={'Happening'} icon={<i className='tabler-social' />}>
-            {/* <MenuItem icon={<i className='tabler-home' />}>
-            Dashboard
-          </MenuItem> */}
+
             {(hasPermission("happening_post:view") || hasPermission("happening_story:view") || hasPermission("happening_polls:view") || hasPermission("happening_manage:view")) && <SubMenu label={'Posts'}>
               {hasPermission("happening_post:view") && <MenuItem href={`/${locale}/apps/posts/post-data`}>Post</MenuItem>}
               {hasPermission("happening_story:view") && <MenuItem href={`/${locale}/apps/posts/post-story`}>Story</MenuItem>}
@@ -735,12 +733,10 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {hasPermission("happening_comment_report:view") && <MenuItem href={`/${locale}/apps/posts/reports/report-comment`}>Reported Comment</MenuItem>}
               {hasPermission("happening_polls_report:view") && <MenuItem href={`/${locale}/apps/posts/reports/report-polls`}>Reported Polls</MenuItem>}
             </SubMenu>}
+          </SubMenu>} */}
 
 
-          </SubMenu>}
-
-
-        <SubMenu label="Premium Listing" icon={<i className="tabler-currency-rupee" size={20} />}>
+        {/* <SubMenu label="Premium Listing" icon={<i className="tabler-currency-rupee" size={20} />}>
           <SubMenu label="Paid Listing">
             <SubMenu label={'Master'}>
               <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/add-package`}>Paid Package</MenuItem>
@@ -762,11 +758,11 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           </SubMenu>
 
           <SubMenu label={'Approval'}>
-            <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/paid-listing-approvel`}>Paid Listing </MenuItem>
-            <MenuItem>Fiexd Listing</MenuItem>
-            <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/banner-approvel`}>Banner Listing</MenuItem>
-          </SubMenu>
-        </SubMenu>
+             <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/paid-listing-approvel`}>Paid Listing </MenuItem>
+             <MenuItem href={`/${locale}/apps/premium-listing/fixed-listing/approvel-fixed-listing`}>Fiexd Listing</MenuItem>
+             <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/banner-approvel`}>Banner Listing</MenuItem>
+            </SubMenu>
+        </SubMenu> */}
 
 
         {/* Posts */}

@@ -1,8 +1,7 @@
-// SingleFileUpload.jsx
 'use client'
 
 import React, { useState } from 'react'
-import { Box, Button, Typography, IconButton, CircularProgress } from '@mui/material'
+import { Box, Button, Typography, IconButton, CircularProgress, Chip } from '@mui/material'
 import PhotoCamera from '@mui/icons-material/PhotoCamera'
 import DeleteIcon from '@mui/icons-material/Close'
 import ImageService from '@/services/imageService'
@@ -20,7 +19,10 @@ export default function SingleImageUploader({ title, image, setImage, errorKey }
         try {
             const uploaded = await ImageService.uploadMultipleImage([file])
             const url = uploaded?.data?.[0]?.url
-            setImage(url)
+
+            // Always save as {url, status}
+            setImage({ url, status: 'PENDING' })
+
         } catch (err) {
             console.error('Upload failed:', err)
         } finally {
@@ -56,7 +58,7 @@ export default function SingleImageUploader({ title, image, setImage, errorKey }
 
             {loading && <CircularProgress size={24} sx={{ ml: 2 }} />}
 
-            {image && (
+            {image && image.url && (
                 <Box sx={{ position: 'relative', width: 200, height: 140, mt: 2 }}>
                     <img
                         src={image.url}
@@ -68,6 +70,7 @@ export default function SingleImageUploader({ title, image, setImage, errorKey }
                             borderRadius: 8,
                         }}
                     />
+
                     <IconButton
                         size="small"
                         onClick={handleRemove}
@@ -81,6 +84,19 @@ export default function SingleImageUploader({ title, image, setImage, errorKey }
                     >
                         <DeleteIcon fontSize="small" />
                     </IconButton>
+
+                    <Chip
+                        label={`${image.status || 'N/A'}`}
+                        size="small"
+                        sx={{
+                            position: 'absolute',
+                            top: 4,
+                            left: 4,
+                            backgroundColor: 'rgba(0,0,0,0.7)',
+                            color: 'white',
+                            fontSize: '0.75rem',
+                        }}
+                    />
                 </Box>
             )}
 
