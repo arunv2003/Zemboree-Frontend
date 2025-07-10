@@ -37,9 +37,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
   const theme = useTheme()
   const verticalNavOptions = useVerticalNav()
   const params = useParams()
-  const { hasPermission , user} = useAuth()
+  const { hasPermission, user } = useAuth()
   console.log("user id of employee", user.userId?._id);
-  
+
 
   // Vars
   const { isBreakpointReached, transitionDuration } = verticalNavOptions
@@ -556,17 +556,16 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         }
         {/* END BUSINESS ENQUIRY SIDEBAR */}
 
-        {/* follow up side bar start */}
-        <SubMenu label={'Follow Up'} icon={<i className='tabler-user-check' />}>
-          <MenuItem href={`/${locale}/apps/followup/master`}>Master</MenuItem>
-          <MenuItem href={`/${locale}/apps/followup/all-meetings`}>All Meeting</MenuItem>
-          <MenuItem href={`/${locale}/apps/followup/all-calls`}>All Calls</MenuItem>
-          <MenuItem href={`/${locale}/apps/followup/scheduled-meetings`}>Scheduled Meeting</MenuItem>
-          <MenuItem href={`/${locale}/apps/followup/scheduled-calls`}>Scheduled Calls</MenuItem>
-          <MenuItem href={`/${locale}/apps/followup/meeting-report`}>Meeting Report</MenuItem>
-          <MenuItem href={`/${locale}/apps/followup/call-report`}>Call Report</MenuItem>
-        </SubMenu >
-        {/* follow up side bar end */}
+        {/* follow up start */}
+        {(hasPermission('follow_up_master:view') || hasPermission('follow_up_team:view') || hasPermission('follow_up_meeting:view') || hasPermission('follow_up_call:view')) && <SubMenu label={'Follow Up'} icon={<i className='tabler-user-check' />}>
+          {hasPermission('follow_up_master:view') && <MenuItem href={`/${locale}/apps/followup/master`}>Master</MenuItem>}
+          {(hasPermission('follow_up_team:view') || hasPermission('follow_up_team:global_view')) && <MenuItem href={`/${locale}/apps/followup/teams`}>All Teams</MenuItem>}
+          {(hasPermission('follow_up_meeting:global_view') || hasPermission('follow_up_meeting:view')) && <MenuItem href={`/${locale}/apps/followup/all-meetings${user.userType === 'Employee' ? "/" + user.userId?._id : '/'}`}>All Meetings</MenuItem>}
+          {(hasPermission('follow_up_meeting:view') || hasPermission('follow_up_meeting:global_view')) && <MenuItem activeUrl={[`/${locale}/apps/followup/scheduled/${user.userId?._id}`, `/${locale}/apps/followup/scheduled`]} href={`/${locale}/apps/followup/scheduled${user.userType === 'Employee' ? "/" + user.userId?._id : '/'}`}>Scheduled Meetings</MenuItem>}
+          {(hasPermission('follow_up_call:global_view') || hasPermission('follow_up_call:view')) && <MenuItem activeUrl={[`/${locale}/apps/followup/all-calls`, `/${locale}/apps/followup/create-call`]} href={`/${locale}/apps/followup/all-calls${user.userType === 'Employee' ? "/" + user.userId?._id : '/'}`}>All Calls</MenuItem>}
+          {(hasPermission('follow_up_call:global_view') || hasPermission('follow_up_call:view')) && <MenuItem activeUrl={[`/${locale}/apps/followup/scheduled-calls`, `/${locale}/apps/followup/edit/:id`]} href={`/${locale}/apps/followup/scheduled-calls${user.userType === 'Employee' ? "/" + user.userId?._id : '/'}`}>Scheduled Calls</MenuItem>}
+        </SubMenu >}
+        {/* follow up end */}
 
         {/* Employee Sidebar start */}
         {(hasPermission("employees_master:view") || hasPermission('employees_all_employees:view')) && <SubMenu label={'Employee'} icon={<i className='tabler-user-check' />}>
@@ -707,7 +706,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
 
 
-        {(
+        {/* {(
           hasPermission("happening_post:view") ||
           hasPermission("happening_story:view") ||
           hasPermission("happening_polls:view") ||
@@ -719,9 +718,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           hasPermission("happening_comment_report:view") ||
           hasPermission("happening_polls_report:view")
         ) && <SubMenu label={'Happening'} icon={<i className='tabler-social' />}>
-            {/* <MenuItem icon={<i className='tabler-home' />}>
-            Dashboard
-          </MenuItem> */}
+
             {(hasPermission("happening_post:view") || hasPermission("happening_story:view") || hasPermission("happening_polls:view") || hasPermission("happening_manage:view")) && <SubMenu label={'Posts'}>
               {hasPermission("happening_post:view") && <MenuItem href={`/${locale}/apps/posts/post-data`}>Post</MenuItem>}
               {hasPermission("happening_story:view") && <MenuItem href={`/${locale}/apps/posts/post-story`}>Story</MenuItem>}
@@ -740,12 +737,10 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {hasPermission("happening_comment_report:view") && <MenuItem href={`/${locale}/apps/posts/reports/report-comment`}>Reported Comment</MenuItem>}
               {hasPermission("happening_polls_report:view") && <MenuItem href={`/${locale}/apps/posts/reports/report-polls`}>Reported Polls</MenuItem>}
             </SubMenu>}
+          </SubMenu>} */}
 
 
-          </SubMenu>}
-
-
-        <SubMenu label="Premium Listing" icon={<i className="tabler-currency-rupee" size={20} />}>
+        {/* <SubMenu label="Premium Listing" icon={<i className="tabler-currency-rupee" size={20} />}>
           <SubMenu label="Paid Listing">
             <SubMenu label={'Master'}>
               <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/add-package`}>Paid Package</MenuItem>
@@ -755,7 +750,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
           <SubMenu label="Fixed Listing">
             <SubMenu label={'Master'}>
-               <MenuItem href={`/${locale}/apps/premium-listing/fixed-listing/add-package`}>Fixed Package</MenuItem>
+              <MenuItem href={`/${locale}/apps/premium-listing/fixed-listing/add-package`}>Fixed Package</MenuItem>
             </SubMenu>
             <MenuItem href={`/${locale}/apps/premium-listing/fixed-listing/add-fixed-listing`}>All Fixed Listings</MenuItem>
           </SubMenu>
@@ -768,10 +763,10 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
           <SubMenu label={'Approval'}>
              <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/paid-listing-approvel`}>Paid Listing </MenuItem>
-             <MenuItem>Fiexd Listing</MenuItem>
+             <MenuItem href={`/${locale}/apps/premium-listing/fixed-listing/approvel-fixed-listing`}>Fiexd Listing</MenuItem>
              <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/banner-approvel`}>Banner Listing</MenuItem>
             </SubMenu>
-        </SubMenu>
+        </SubMenu> */}
 
 
         {/* Posts */}

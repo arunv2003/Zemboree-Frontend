@@ -96,8 +96,8 @@ export const MODULES = [
   {
     name: 'keywords', submodules: [
       { name: "manage", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "import", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "report", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "import", permissions: ['view', 'add']},
+      { name: "report", permissions: ['view', 'add',]},
     ]
   },
   {
@@ -220,8 +220,10 @@ export const MODULES = [
   // follow up module
   {
     name: 'follow_up', submodules: [
+      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'team', permissions: ['view', 'global_view'] },
-      { name: 'meeting', permissions: ['view', 'global_view'] }
+      { name: 'meeting', permissions: ['view','add', 'edit', 'global_view'] },
+      { name: 'calls', permissions: ['view','add', 'edit', 'global_view'] }
     ]
   },
   {

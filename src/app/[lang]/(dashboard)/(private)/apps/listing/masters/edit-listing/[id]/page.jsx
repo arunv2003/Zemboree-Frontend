@@ -64,6 +64,7 @@ const EditListingPage = ({ params }) => {
                         businessSubCategory: data.companyInfo?.businessSubCategory?._id ?? '',
                         employeeNumber: data.companyInfo?.employeeNumber?._id ?? '',
                         businessLegal: data.companyInfo?.businessLegal?._id ?? '',
+                        gstTurnOver: data.companyInfo?.gstTurnOver?._id ?? '',
                         companyWebsite: data.companyInfo?.companyWebsite,
                         aboutUs: data.companyInfo?.aboutUs,
                     },

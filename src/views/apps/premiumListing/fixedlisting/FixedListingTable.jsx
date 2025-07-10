@@ -65,11 +65,11 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 const productStatusObj = {
-    PENDING: { title: 'Pending', color: 'warning' },
-    APPROVED: { title: 'Active', color: 'success' },
-    INACTIVE: { title: 'Inactive', color: 'error' },
-    EXPIRE: { title: 'Expire', color: 'error' },
-    REJECTED: { title: 'Rejected', color: 'error' }
+   PENDING: { title: 'PENDING', color: 'warning' },
+    APPROVED: { title: 'ACTIVE', color: 'success' },
+    INACTIVE: { title: 'INACTIVE', color: 'error' },
+    REJECTED: { title: 'REJECTED', color: 'error' },
+    EXPIRE: { title: 'EXPIRE', color: 'error' },
 }
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {

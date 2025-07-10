@@ -16,6 +16,7 @@ import TablePagination from '@mui/material/TablePagination'
 import Typography from '@mui/material/Typography'
 
 import manageBusinessService from '@/services/business/manageBusiness.service'
+import approvalService from '@/services/approval/approval.service'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -113,10 +114,9 @@ const ImagesApprovalTable = () => {
 
     const getAllBusiness = async (req, res) => {
         try {
-            const response = await manageBusinessService.getAllBusiness()
-            console.log(response.data, "response");
+            const response = await approvalService.getPendingImageBusiness()
+            // console.log(response.data, "response yhi hai");
             setData(response.data)
-            // setGlobalFilter(response.data)
 
         } catch (error) {
             const errorMessage = error.response?.data?.message || error.message || "Something went wrong";
@@ -124,21 +124,8 @@ const ImagesApprovalTable = () => {
         }
     }
 
-    // handleDeleteBusiness
-    // const handleDeleteBusiness = async id => {
-    //     const res = await manageBusinessService.deleteBusinss(id)
-    //     if (res.statusCode == 200 || res.statusCode == 201) {
-    //         toast.success('Business Deleted')
-    //         getAllBusiness()
-    //     } else {
-    //         toast.error('Something Went Wrong')
-    //     }
-    // }
-
-
-
-    const handleViewBusiness = (_id, name, images) => {
-        setShowData({ _id, name, images })
+    const handleViewBusiness = (_id) => {
+        setShowData(_id)
         setOpen(true)
     }
 
@@ -228,14 +215,27 @@ const ImagesApprovalTable = () => {
             }),
             columnHelper.accessor('status', {
                 header: 'Status',
-                cell: ({ row }) => (
-                    <Chip
-                        label={productStatusObj[row.original.status].title}
-                        variant='tonal'
-                        color={productStatusObj[row.original.status].color}
-                        size='small'
-                    />
-                )
+                cell: ({ row }) => {
+                    const product = row.original;
+
+                    // Check all possible statuses
+                    const hasPendingLogo = product.logo?.status === 'PENDING';
+                    const hasPendingCover = product.coverImage?.status === 'PENDING';
+                    const hasPendingBusinessImages = product.businessImages?.some(img => img.status === 'PENDING');
+                    const isPending = product.status === 'PENDING' || hasPendingLogo || hasPendingCover || hasPendingBusinessImages;
+
+                    // Determine final status to show
+                    const displayStatus = isPending ? 'PENDING' : product.status;
+
+                    return (
+                        <Chip
+                            label={productStatusObj[displayStatus]?.title || 'UNKNOWN'}
+                            variant='tonal'
+                            color={productStatusObj[displayStatus]?.color || 'default'}
+                            size='small'
+                        />
+                    );
+                }
             }),
             columnHelper.accessor('actions', {
                 header: 'Actions',

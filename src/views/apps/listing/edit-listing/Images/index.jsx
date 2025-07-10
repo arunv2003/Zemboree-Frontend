@@ -17,8 +17,9 @@ function BusinessEditGalary({ listingId }) {
         removedBusinessImageIds,
         validateGallery,
         saveGalleryUpdates,
-        galleryErrors
+        galleryErrors,
     } = useUpdateListingFormContext();
+    console.log(logoImage, coverImage, businessImageList, "logo cover business");
 
     const handleSubmit = async (e) => {
         e.preventDefault();

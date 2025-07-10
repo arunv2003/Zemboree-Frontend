@@ -7,9 +7,9 @@ const MeetingLabel = () => {
     <Grid className='' container>
       <div className='flex flex-col md:flex-row w-full justify-between items-center'>
         <div>
-          <Typography variant='h4' className='mbe-1'>
+          {/* <Typography variant='h4' className='mbe-1'>
             Meeting Label
-          </Typography>
+          </Typography> */}
         </div>
       </div>
       <Grid className='w-full' item xs={12}>
