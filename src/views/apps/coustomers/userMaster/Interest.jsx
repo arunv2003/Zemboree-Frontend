@@ -52,7 +52,7 @@ const InterestForm = () => {
     defaultValues: {
       name: '',
       image: '',
-      status: 'Inactive'
+      status: 'INACTIVE'
     }
   })
 
