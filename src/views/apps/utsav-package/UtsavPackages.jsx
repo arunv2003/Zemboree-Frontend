@@ -190,7 +190,7 @@ const UtsavPackages = () => {
   return (
     <Card>
        <CardHeader
-        title={<Typography variant='h5' sx={{ whiteSpace: 'nowrap' }}>Utsav Packages</Typography>}
+        title={<Typography variant='h4' sx={{ whiteSpace: 'nowrap' }}>Utsav Packages</Typography>}
         action={
           <Box sx={{ 
             display: 'flex', 

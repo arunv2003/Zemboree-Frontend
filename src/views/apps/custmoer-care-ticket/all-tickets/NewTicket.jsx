@@ -460,7 +460,7 @@ const statusOptions = ['OPEN', 'CLOSE', 'PENDING']
   return (
    
       <Card>
-        <CardHeader title={<Typography variant='h5'>New Ticket</Typography>} />
+        <CardHeader title={<Typography variant='h4'>New Ticket</Typography>} />
         <div className='flex flex-col md:flex-row gap-6 p-6'>
           <div className='w-full md:w-2/3 space-y-3'>
 

@@ -254,7 +254,7 @@ const BlogApprove = () => {
             width='100%'
             flexWrap='wrap'
           >
-            <Typography variant='h5' >
+            <Typography variant='h4' >
               Approve Blog
             </Typography>
 

@@ -236,7 +236,7 @@ const UpdateApprovelBlog = () => {
         {/* Blog Info Panel */}
         <Grid item xs={12} md={8}>
           <Card>
-            <CardHeader title='Update Blog' />
+            <CardHeader title={<Typography variant='h4'>Update Blog</Typography>} />
             <CardContent>
               <Grid container spacing={6}>
                 {/* Blog Title */}

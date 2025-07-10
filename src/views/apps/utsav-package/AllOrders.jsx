@@ -246,7 +246,7 @@ const AllOrders = () => {
     }
   }}
 >
-  <Typography variant='h5' >
+  <Typography variant='h4' >
     Orders List
   </Typography>
   

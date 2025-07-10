@@ -181,7 +181,7 @@ const BlogList = () => {
   return (
     <Card>
       <CardHeader
-        title={<Typography variant='h5' sx={{ whiteSpace: 'nowrap' }}>Blog List</Typography>}
+        title={<Typography variant='h4'>Blog List</Typography>}
         action={
           <Box
             sx={{

@@ -123,7 +123,7 @@ const PredefinedReplyPage = () => {
   return (
     <Card>
       <CardHeader
-        title={<Typography variant='h5' sx={{ whiteSpace: 'nowrap' }}>Predefined Replies</Typography>}
+        title={<Typography variant='h4' sx={{ whiteSpace: 'nowrap' }}>Predefined Replies</Typography>}
         action={
           <Box
             sx={{
