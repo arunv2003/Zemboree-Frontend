@@ -7,9 +7,9 @@ import FollowUpService from "@/services/follow-up/followupService"
 import MeetingLabelService from "@/services/follow-up/meetingLabelService"
 import CouponRoute from "@/services/utsav/managecoupon/manage"
 import { Autocomplete, Box, Button, MenuItem, Typography, Grid, Paper } from "@mui/material"
-import { useParams } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
 import Script from 'next/script'
-import { useState, useCallback, useEffect } from "react"
+import { useState, useCallback, useEffect, use } from "react"
 
 const debounce = (func, delay) => {
     let timeoutId;
@@ -23,6 +23,7 @@ const debounce = (func, delay) => {
 
 const FollowUpCallEdit = () => {
     const { id } = useParams()
+    const router = useRouter()
     const [formData, setformData] = useState({
         followup_followby: "",
         business_id: "",
@@ -169,6 +170,7 @@ const FollowUpCallEdit = () => {
         }
         try {
             await FollowUpCallService.update(id, bodyData)
+            router.back();
         } catch (error) {
             console.error("Failed to update follow up:", error)
         }

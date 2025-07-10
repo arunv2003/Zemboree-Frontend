@@ -189,23 +189,52 @@ const UtsavPackages = () => {
 
   return (
     <Card>
-      <CardHeader
-        title='Utsav Packages'
+       <CardHeader
+        title={<Typography variant='h4' sx={{ whiteSpace: 'nowrap' }}>Utsav Packages</Typography>}
         action={
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
+          <Box sx={{ 
+            display: 'flex', 
+            alignItems: 'center', 
+            gap: 2, 
+            flexWrap: 'wrap',
+            flexDirection: { xs: 'column', sm: 'row' },
+            width: { xs: '100%', sm: 'auto' },
+            justifyContent: { xs: 'stretch', sm: 'flex-end' },
+            ml: { xs: 0, sm: 2 }
+          }}>
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
               placeholder='Search all columns...'
-              sx={{ minWidth: 200 }}
+              sx={{ 
+                minWidth: { xs: '100%', sm: 200 },
+                maxWidth: { xs: '100%', sm: 300 }
+              }}
             />
             {hasPermission('utsav_package_utsav_packages_list:add') && (
-              <Button variant='contained' onClick={handleAdd} sx={{ color: 'white' }}>
+              <Button 
+                variant='contained' 
+                onClick={handleAdd} 
+                sx={{ 
+                  color: 'white',
+                  width: { xs: '100%', sm: 'auto' },
+                  minWidth: { sm: 'auto' }
+                }}
+              >
                 Add Package
               </Button>
             )}
           </Box>
         }
+        sx={{
+          flexDirection: { xs: 'column', sm: 'row' },
+          alignItems: { xs: 'flex-start', sm: 'center' },
+          '& .MuiCardHeader-action': {
+            alignSelf: { xs: 'stretch', sm: 'center' },
+            mt: { xs: 2, sm: 0 },
+            ml: { xs: 0, sm: 'auto' }
+          }
+        }}
       />
 
       <div className='overflow-x-auto'>
@@ -251,27 +280,27 @@ const UtsavPackages = () => {
             )}
           </tbody>
         </table>
-
-        <Dialog
-          fullWidth
-          maxWidth='lg'
-          scroll='body'
-          open={utsavPackageEditOpen}
-          onClose={() => setUtsavPackageEditOpen(false)}
-          sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
-        >
-          <DialogCloseButton onClick={() => setUtsavPackageEditOpen(false)} disableRipple>
-            <i className='tabler-x' />
-          </DialogCloseButton>
-          <DialogTitle className='text-center'>Edit Utsav Package</DialogTitle>
-          <PackageEdit
-            utsavPackageEdit={selectedUtsavPackage}
-            setselectedUtsavPackage={setSelectedUtsavPackage}
-            onSuccess={setUtsavPackageEditOpen}
-            getPackage={getPackage}
-          />
-        </Dialog>
       </div>
+
+      <Dialog
+        fullWidth
+        maxWidth='lg'
+        scroll='body'
+        open={utsavPackageEditOpen}
+        onClose={() => setUtsavPackageEditOpen(false)}
+        sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+      >
+        <DialogCloseButton onClick={() => setUtsavPackageEditOpen(false)} disableRipple>
+          <i className='tabler-x' />
+        </DialogCloseButton>
+        <DialogTitle className='text-center'>Edit Utsav Package</DialogTitle>
+        <PackageEdit
+          utsavPackageEdit={selectedUtsavPackage}
+          setselectedUtsavPackage={setSelectedUtsavPackage}
+          onSuccess={setUtsavPackageEditOpen}
+          getPackage={getPackage}
+        />
+      </Dialog>
 
       <TablePagination
         component={() => <TablePaginationComponent table={table} />}

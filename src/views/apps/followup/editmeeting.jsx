@@ -6,7 +6,7 @@ import FollowUpService from "@/services/follow-up/followupService"
 import MeetingLabelService from "@/services/follow-up/meetingLabelService"
 import CouponRoute from "@/services/utsav/managecoupon/manage"
 import { Autocomplete, Box, Button, MenuItem, Typography, Grid, Paper } from "@mui/material"
-import { useParams } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
 import Script from 'next/script'
 import { useState, useCallback, useEffect } from "react"
 
@@ -22,6 +22,7 @@ const debounce = (func, delay) => {
 
 const FollowUpMeetingEdit = () => {
     const { id } = useParams()
+    const router = useRouter()
     const [formData, setformData] = useState({
         location: {
             latitude: '',
@@ -175,6 +176,7 @@ const FollowUpMeetingEdit = () => {
         }
         try {
             await FollowUpService.update(id, bodyData)
+            router.back();
         } catch (error) {
             console.error("Failed to create follow up:", error)
         }
