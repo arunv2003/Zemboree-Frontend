@@ -1,4 +1,3 @@
-// MultipleFileUpload.jsx
 'use client'
 
 import React, { useState } from 'react'
@@ -11,7 +10,8 @@ import {
     ImageListItem,
     ImageListItemBar,
     Tooltip,
-    CircularProgress
+    CircularProgress,
+    Chip
 } from '@mui/material'
 import PhotoCamera from '@mui/icons-material/PhotoCamera'
 import DeleteIcon from '@mui/icons-material/Close'
@@ -29,8 +29,13 @@ export default function MultipleImagesUploader({ title, images, setImages, error
         setLoading(true)
         try {
             const uploaded = await ImageService.uploadMultipleImage(files)
-            const urls = uploaded?.data?.map(item => item.url) || []
-            setImages(prev => [...prev, ...urls])
+            const newImages = uploaded?.data?.map(item => ({
+                url: item.url,
+                status: 'PENDING'
+            })) || []
+
+            setImages(prev => [...prev, ...newImages])
+
         } catch (err) {
             console.error('Upload failed:', err)
         } finally {
@@ -39,9 +44,10 @@ export default function MultipleImagesUploader({ title, images, setImages, error
     }
 
     const handleRemove = (index) => {
-        const removedUrl = images[index];
-        setRemovedBusinessImageIds(prev => [...prev, removedUrl]);
-
+        const removed = images[index]
+        if (removed?._id) {
+            setRemovedBusinessImageIds(prev => [...prev, removed._id])
+        }
         const updated = [...images]
         updated.splice(index, 1)
         setImages(updated)
@@ -77,7 +83,7 @@ export default function MultipleImagesUploader({ title, images, setImages, error
                     {images.map((img, index) => (
                         <ImageListItem key={index}>
                             <img
-                                src={img.url}
+                                src={img?.url}
                                 alt={`${title}-${index}`}
                                 loading="lazy"
                                 style={{
@@ -87,16 +93,23 @@ export default function MultipleImagesUploader({ title, images, setImages, error
                                     borderRadius: 8,
                                 }}
                             />
+
                             <ImageListItemBar
                                 sx={{
                                     background: 'rgba(0, 0, 0, 0.5)',
                                     height: 30,
                                     display: 'flex',
-                                    justifyContent: 'flex-end',
+                                    justifyContent: 'space-between',
                                     alignItems: 'center',
                                     pr: 1,
+                                    pl: 1
                                 }}
                                 position="top"
+                                title={
+                                    <Typography variant="caption" color="white">
+                                        {img?.status || 'N/A'}
+                                    </Typography>
+                                }
                                 actionIcon={
                                     <Tooltip title="Remove">
                                         <IconButton

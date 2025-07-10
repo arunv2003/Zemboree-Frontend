@@ -34,9 +34,9 @@ const EditListing = ({ tabContentList }) => {
     validateGallery,
     validateGoogleMap,
     allData,
-    getBusinessImageUrls,
-    getLogoImageUrl,
-    getCoverImageUrl,
+    getBusinessImages,
+    getLogoImage,
+    getCoverImage,
   } = useUpdateListingFormContext();
 
   // Tab Order
@@ -129,9 +129,9 @@ const EditListing = ({ tabContentList }) => {
         keywordsFormData: allData.keywordsFormData,
         googleMapData: allData.googleMapData,
         socialLinksData: allData.socialLinksData,
-        logo: getLogoImageUrl(),
-        coverImage: getCoverImageUrl(),
-        businessImages: getBusinessImageUrls()
+        logo: getLogoImage(),
+        coverImage: getCoverImage(),
+        businessImages: getBusinessImages()
       }
 
       console.log(payload, "payload for update");

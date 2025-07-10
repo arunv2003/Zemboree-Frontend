@@ -171,26 +171,38 @@ const GoogleMapLocation = ({ userData, setUserData }) => {
                 <Grid container spacing={4} className='my-6 w-full'>
 
                     {predictions.length > 0 && (
-                        <Box sx={{ mt: 1, maxHeight: 200, overflowY: 'auto', border: '1px solid #ccc', borderRadius: 1, width: '100%' }}>
-                            <table style={{ width: '100%' }}>
-                                <tbody>
-                                    {predictions.map(pred => (
-                                        <tr
-                                            key={pred.place_id}
-                                            style={{ cursor: 'pointer' }}
-                                            onClick={() => handlePredictionClick(pred.place_id)}
-                                        >
-                                            <td style={{ padding: '8px', borderBottom: '1px solid black' }}>
-                                                <Box sx={{ display: 'flex', alignItems: 'center', fontSize: '0.75rem' }}>
-                                                    <LocationOnIcon sx={{ marginRight: '8px', color: 'red' }} />
-                                                    {pred.description}
-                                                </Box>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
+                        <Box
+                            sx={{
+                                mt: 1,
+                                maxHeight: 200,
+                                overflowY: 'auto',
+                                border: '1px solid #ccc',
+                                borderRadius: 1,
+                                width: '100%'
+                            }}
+                        >
+                            {predictions.map(pred => (
+                                <Box
+                                    key={pred.place_id}
+                                    onClick={() => handlePredictionClick(pred.place_id)}
+                                    sx={{
+                                        cursor: 'pointer',
+                                        padding: '8px',
+                                        borderBottom: '1px solid #ccc',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        fontSize: '0.875rem',
+                                        '&:hover': {
+                                            backgroundColor: '#f5f5f5'
+                                        }
+                                    }}
+                                >
+                                    <LocationOnIcon sx={{ marginRight: '8px', color: 'red' }} />
+                                    {pred.description}
+                                </Box>
+                            ))}
                         </Box>
+
                     )}
                 </Grid>
 
