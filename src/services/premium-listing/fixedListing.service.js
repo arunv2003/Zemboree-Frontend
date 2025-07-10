@@ -53,15 +53,23 @@ const fixedListing = {
             throw error;
         }
     },
-    approvelFixed:async(id,data)=>{
-       try {
+    approvelFixed: async (id, data) => {
+        try {
             const response = await axios.put(`${BASE_URL}/admin/fixed-listing/approve-fixed/${id}`, data, { headers })
-            console.log(response,'reeeeeeeeeeeeeeeeeeeeeeeeeee')
             return response.data
         } catch (error) {
             toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
-        }  
+        }
+    },
+    getPosationFixedBusiness: async (data) => {
+        try {
+            const response = await axios.post(`${BASE_URL}/admin/fixed-listing/get-posation`, data, { headers })
+            return response.data
+        } catch (error) {
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
     }
 }
 export default fixedListing
