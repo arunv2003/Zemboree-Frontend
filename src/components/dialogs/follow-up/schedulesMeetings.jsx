@@ -266,14 +266,14 @@ const ScheduledMeetingsView = ({ open, id, handleClose }) => {
                       <Typography variant='body2' color='text.secondary'>
                         {followup.isClosed
                           ? 'This follow-up meeting has been completed.'
-                          : `Follow-up scheduled from initial meeting on ${formatDate(data?.meeting_date)}`}
+                          : `Follow-up scheduled from last meeting on ${formatDate(data?.last_visit_date)}.`}
                       </Typography>
 
                       {followup.next_followup_note && (
                         <>
                           <Divider sx={{ my: 1.5 }} />
                           <Typography variant='body2'>
-                            <strong>Next Step:</strong> {followup.next_followup_note}
+                            <strong>Next Meeting:</strong> {followup.next_followup_note}
                           </Typography>
                         </>
                       )}
@@ -285,12 +285,14 @@ const ScheduledMeetingsView = ({ open, id, handleClose }) => {
                         <strong>Scheduled At:</strong> {formatDate(followup?.createdAt)}
                       </Typography>
                     </Box>
-                    <Box display='flex' alignItems='center' gap={1}>
-                      <AccessTimeOutlined fontSize='small' color='disabled' />
-                      <Typography variant='caption' color='text.secondary'>
-                        <strong>Actual Meeting At:</strong> {formatDate(followup?.updatedAt)}
-                      </Typography>
-                    </Box>
+                    {followup.updatedAt && (
+                      <Box display='flex' alignItems='center' gap={1}>
+                        <AccessTimeOutlined fontSize='small' color='disabled' />
+                        <Typography variant='caption' color='text.secondary'>
+                          <strong>Actual Meeting At:</strong> {formatDate(followup?.updatedAt)}
+                        </Typography>
+                      </Box>
+                    )}
                   </TimelineContent>
                 </TimelineItem>
               ))

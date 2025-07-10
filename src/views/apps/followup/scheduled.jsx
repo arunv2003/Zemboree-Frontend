@@ -192,26 +192,24 @@ const FollowUpScheduled = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex gap-2'>
-            {hasPermission('follow_up_meeting:edit') && (
-              <Button
-                variant='text'
-                size='small'
-                onClick={() => { router.push(`/en/apps/followup/scheduled/edit/${row.original._id}`) }}
-              >
-                <i className='tabler-edit' />
-              </Button>
-            )}
-            <Button
-              variant='text'
-              size='small'
-              sx={{ margin: "0", padding: "0" }}
+            {/* <button
+              className='cursor-pointer text-primary bg-transparent'
               onClick={() => {
                 setEditValue(row.original)
                 setOpen(true)
               }}
             >
               <i className='tabler-eye' />
-            </Button>
+            </button> */}
+            {hasPermission('follow_up_meeting:edit') && (
+              <button
+                className='cursor-pointer text-primary bg-transparent'
+                onClick={() => { router.push(`/en/apps/followup/scheduled/edit/${row.original._id}`) }}
+              >
+                <i className='tabler-edit' />
+              </button>
+            )}
+
           </div>
         ),
         enableSorting: false

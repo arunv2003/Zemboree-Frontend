@@ -192,15 +192,8 @@ const FollowUpScheduledCalls = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex gap-2'>
-            {hasPermission('follow_up_meeting:edit') && (
-              <button
-                className='text-primary bg-transparent cursor-pointer'
-                onClick={() => { router.push(`/en/apps/followup/scheduled-calls/edit/${row.original._id}`) }}
-              >
-                <i className='tabler-edit' />
-              </button>
-            )}
-            <button
+            
+            {/* <button
               className='text-primary bg-transparent cursor-pointer'
               onClick={() => {
                 setEditValue(row.original)
@@ -208,7 +201,15 @@ const FollowUpScheduledCalls = () => {
               }}
             >
               <i className='tabler-eye' />
-            </button>
+            </button> */}
+            {hasPermission('follow_up_call:edit') && (
+              <button
+                className='text-primary bg-transparent cursor-pointer'
+                onClick={() => { router.push(`/en/apps/followup/scheduled-calls/edit/${row.original._id}`) }}
+              >
+                <i className='tabler-edit' />
+              </button>
+            )}
           </div>
         ),
         enableSorting: false

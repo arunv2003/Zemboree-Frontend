@@ -110,8 +110,8 @@ const FollowUpCall = () => {
       setLoading(true);
       const { page_no, page_size, employeeid } = pagination;
       const response = await FollowUpCallService.getAll({ page_no, page_size, employeeid });
-      setData(response.data); // Assuming backend returns `{ data, total }`
-      setTotalCount(response.data.length);
+      setData(response.data.list); // Assuming backend returns `{ data, total }`
+      setTotalCount(response.data.list.length);
     } catch (error) {
       console.error('Error fetching data:', error);
     } finally {
@@ -121,7 +121,7 @@ const FollowUpCall = () => {
 
   useEffect(() => {
     fetchData();
-  }, [pagination]); 
+  }, [pagination]);
 
 
 
@@ -177,31 +177,31 @@ const FollowUpCall = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex gap-2'>
-            {hasPermission('follow_up_meeting:edit') && (
-              <Button
+            <button
+              variant='text'
+              size='small'
+              className='cursor-pointer text-primary bg-transparent'
+              sx={{ margin: "0", padding: "0" }}
+              onClick={() => {
+                setSelectedCallId(row.original._id)
+                setScheduledCallOpen(true)
+              }}
+            >
+              <i className='tabler-eye' />
+            </button>
+            {hasPermission('follow_up_call:edit') && (
+              <button
                 variant='text'
                 size='small'
+                className='cursor-pointer text-primary bg-transparent'
                 onClick={() => {
                   setEditValue(row.original)
                   setOpen(true)
                 }}
               >
                 <i className='tabler-edit' />
-              </Button>
+              </button>
             )}
-            <Button
-              variant='text'
-              size='small'
-              sx={{ margin: "0", padding: "0" }}
-              onClick={() => {
-                setSelectedCallId(row.original._id)
-                setScheduledCallOpen(true)
-                // setEditValue(row.original)
-                // setOpen(true)
-              }}
-            >
-              <i className='tabler-eye' />
-            </Button>
           </div>
         ),
         enableSorting: false
@@ -267,13 +267,13 @@ const FollowUpCall = () => {
                   <MenuItem value='7'>7</MenuItem>
                   <MenuItem value='9'>9</MenuItem>
                 </CustomTextField>
-                
+
               </div>
               <div className='flex flex-wrap gap-4'>
                 <DebouncedInput
                   value={globalFilter ?? ''}
                   onChange={value => setGlobalFilter(String(value))}
-                  placeholder='Search Festival...'
+                  placeholder='Search...'
                   className='max-sm:is-full'
                 />
                 {hasPermission('spiritual_christ_festival:add') && <Button variant='contained' onClick={() => { router.push('/en/apps/followup/create-call') }}>
@@ -342,7 +342,7 @@ const FollowUpCall = () => {
               }}
             /> */}
             <TablePagination
-             component={() => <TablePaginationComponent table={table} />}
+              component={() => <TablePaginationComponent table={table} />}
               count={totalCount}
               rowsPerPage={pagination.page_size}
               page={pagination.page_no - 1}

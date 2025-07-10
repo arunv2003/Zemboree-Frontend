@@ -97,7 +97,7 @@ const FollowUpMeeting = () => {
     setScheduledMeetingOpen(false)
   }
   const [selectedMeetingId, setSelectedMeetingId] = useState(null)
-  
+
 
   const [pagination, setPagination] = useState({
     page_no: 1,
@@ -111,8 +111,8 @@ const FollowUpMeeting = () => {
       setLoading(true);
       const { page_no, page_size, employeeid } = pagination;
       const response = await FollowUpService.getAll({ page_no, page_size, employeeid });
-      setData(response.data); // Assuming backend returns `{ data, total }`
-      setTotalCount(response.data.length);
+      setData(response.data.list); // Assuming backend returns `{ data, total }`
+      setTotalCount(response.data.list.length);
     } catch (error) {
       console.error('Error fetching data:', error);
     } finally {
@@ -190,17 +190,6 @@ const FollowUpMeeting = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex gap-2'>
-            {hasPermission('follow_up_meeting:edit') && (
-              <button
-                 className='text-primary bg-transparent cursor-pointer'
-                onClick={() => {
-                  setEditValue(row.original)
-                  setOpen(true)
-                }}
-              >
-                <i className='tabler-edit' />
-              </button>
-            )}
             <button
               className='text-primary bg-transparent cursor-pointer'
               sx={{ margin: "0", padding: "0" }}
@@ -211,6 +200,17 @@ const FollowUpMeeting = () => {
             >
               <i className='tabler-eye' />
             </button>
+            {hasPermission('follow_up_meeting:edit') && (
+              <button
+                className='text-primary bg-transparent cursor-pointer'
+                onClick={() => {
+                  setEditValue(row.original)
+                  setOpen(true)
+                }}
+              >
+                <i className='tabler-edit' />
+              </button>
+            )}
           </div>
         ),
         enableSorting: false
@@ -276,7 +276,7 @@ const FollowUpMeeting = () => {
                   <MenuItem value='7'>7</MenuItem>
                   <MenuItem value='9'>9</MenuItem>
                 </CustomTextField>
-                
+
               </div>
               <div className='flex flex-wrap gap-4'>
                 <DebouncedInput
@@ -351,7 +351,7 @@ const FollowUpMeeting = () => {
               }}
             /> */}
             <TablePagination
-             component={() => <TablePaginationComponent table={table} />}
+              component={() => <TablePaginationComponent table={table} />}
               count={totalCount}
               rowsPerPage={pagination.page_size}
               page={pagination.page_no - 1}
@@ -362,7 +362,7 @@ const FollowUpMeeting = () => {
                 setPagination({ ...pagination, page_size: parseInt(e.target.value), page_no: 1 })
               }
             />
-            <ScheduledMeetingsView handleClose={handleScheduledMeetingClose}  open={scheduledMeetingOpen} id={selectedMeetingId}/>
+            <ScheduledMeetingsView handleClose={handleScheduledMeetingClose} open={scheduledMeetingOpen} id={selectedMeetingId} />
           </Card>
         )}
 

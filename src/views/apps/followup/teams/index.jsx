@@ -240,11 +240,12 @@ const FollowUpTeam = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex gap-2'>
-            <CustomTextField select>
-              <MenuItem onClick={() => router.push(`/en/apps/followup/`)} value='edit1'>All Follow Ups</MenuItem>
+            <CustomTextField value='edit0' select>
+              <MenuItem selected value='edit0'>Select Action</MenuItem>
+              <MenuItem onClick={() => router.push(`/en/apps/followup/all-meetings/${row.original._id}`)} value='edit1'>All Follow Ups</MenuItem>
               <MenuItem onClick={() => router.push(`/en/apps/followup/scheduled/${row.original._id}`)} value='edit2'>Scheduled Follow Ups</MenuItem>
-              <MenuItem onClick={() => router.push('/en/apps/followup/calls')} value='edit3'>Follow Up by Calls</MenuItem>
-              <MenuItem onClick={() => router.push('/en/apps/followup/scheduled-calls')} value='edit4'>Scheduled Calls</MenuItem>
+              <MenuItem onClick={() => router.push(`/en/apps/followup/all-calls/${row.original._id}`)} value='edit3'>Follow Up by Calls</MenuItem>
+              <MenuItem onClick={() => router.push(`/en/apps/followup/scheduled-calls/${row.original._id}`)} value='edit4'>Scheduled Calls</MenuItem>
             </CustomTextField>
           </div>
         ),
@@ -316,12 +317,10 @@ const FollowUpTeam = () => {
                 <DebouncedInput
                   value={globalFilter ?? ''}
                   onChange={value => setGlobalFilter(String(value))}
-                  placeholder='Search Festival...'
+                  placeholder='Search...'
                   className='max-sm:is-full'
                 />
-                {hasPermission('spiritual_christ_festival:add') && <Button variant='contained' onClick={() => { setOpen(true); setEditValue(null) }}>
-                  Add Festival
-                </Button>}
+                
               </div>
             </CardContent>
             <div className='overflow-x-auto'>
