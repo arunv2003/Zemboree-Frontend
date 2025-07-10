@@ -1,6 +1,6 @@
 'use client'
 
-import { Card, CardHeader, CardContent, MenuItem, TextField, Button, Box, Grid } from '@mui/material'
+import { Card, CardHeader, CardContent, MenuItem, TextField, Button, Box, Grid, Typography } from '@mui/material'
 import { useState, useEffect } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { useRouter } from 'next/navigation'
@@ -177,9 +177,10 @@ const CreateOrder = () => {
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <Card sx={{ p: 4 }}>
-        <CardHeader title='Create Order' />
+        <CardHeader title={<Typography variant='h5'>Create Order</Typography>} />
         <CardContent>
           <Grid container spacing={4}>
+
             <Grid item xs={12}>
               <Controller
                 name='selectedUser'
@@ -201,26 +202,24 @@ const CreateOrder = () => {
                       }}
                     />
                     {selectedUser.length > 0 && (
-                     <Box sx={{ border: '1px solid #ccc', borderRadius: 1, mt: 1, maxHeight: 250, overflowY: 'auto' }}>
-  {selectedUser.map(item => {
-    const displayText = `${(item.firstName || '') + ' ' + (item.lastName || '') || 'No Name'} - ${item.userId || 'No ID'} - ${item.phone || 'No Phone'}`
-
-    return (
-      <MenuItem
-        key={item._id}
-        onClick={() => {
-          const displayValue = `${item.firstName || ''} ${item.lastName || ''} ${item.phone || ''} ${item.userId || ''}`.trim()
-          setQuery(displayValue)
-          field.onChange(item._id)
-          setSelectedUser([])
-        }}
-      >
-        {displayText}
-      </MenuItem>
-    )
-  })}
-</Box>
-
+                      <Box sx={{ border: '1px solid #ccc', borderRadius: 1, mt: 1, maxHeight: 250, overflowY: 'auto' }}>
+                        {selectedUser.map(item => {
+                          const displayText = `${(item.firstName || '') + ' ' + (item.lastName || '') || 'No Name'} - ${item.userId || 'No ID'} - ${item.phone || 'No Phone'}`
+                          return (
+                            <MenuItem
+                              key={item._id}
+                              onClick={() => {
+                                const displayValue = `${item.firstName || ''} ${item.lastName || ''} ${item.phone || ''} ${item.userId || ''}`.trim()
+                                setQuery(displayValue)
+                                field.onChange(item._id)
+                                setSelectedUser([])
+                              }}
+                            >
+                              {displayText}
+                            </MenuItem>
+                          )
+                        })}
+                      </Box>
                     )}
                   </>
                 )}
@@ -241,13 +240,9 @@ const CreateOrder = () => {
                     error={!!errors.selectedPackage}
                     helperText={errors.selectedPackage?.message}
                   >
-                    <MenuItem value='' disabled>
-                      Select a package
-                    </MenuItem>
+                    <MenuItem value='' disabled>Select a package</MenuItem>
                     {packageList.map(pkg => (
-                      <MenuItem key={pkg._id} value={pkg._id}>
-                        {pkg.title}
-                      </MenuItem>
+                      <MenuItem key={pkg._id} value={pkg._id}>{pkg.title}</MenuItem>
                     ))}
                   </TextField>
                 )}
@@ -330,9 +325,7 @@ const CreateOrder = () => {
             </Grid>
 
             <Grid item xs={4}>
-              <Button fullWidth variant='contained' sx={{ height: '56px' }} onClick={handleApplyDiscount}>
-                APPLY
-              </Button>
+              <Button fullWidth variant='contained' sx={{ height: '56px' }} onClick={handleApplyDiscount}>APPLY</Button>
             </Grid>
 
             <Grid item xs={12}>
@@ -382,11 +375,10 @@ const CreateOrder = () => {
 
             <Grid item xs={12}>
               <Box display='flex' justifyContent='flex-end' gap={2}>
-                <Button type='submit' variant='contained'>
-                  Create
-                </Button>
+                <Button type='submit' variant='contained'>Create</Button>
               </Box>
             </Grid>
+
           </Grid>
         </CardContent>
       </Card>
