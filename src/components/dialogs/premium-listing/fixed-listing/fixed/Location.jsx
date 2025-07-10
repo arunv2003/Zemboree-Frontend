@@ -70,7 +70,8 @@ const LocationSelection = ({
 
   const fetchStates = async (countryId) => {
     try {
-      const result = await GetState.allStateGet(countryId);
+      const result = await GetState.getStateById(countryId);
+      console.log(result,'state')
       setState(result.data || []);
       setFormData(prev => ({ ...prev, state: '', city: '', areas: [] }));
     } catch (error) {
@@ -80,7 +81,7 @@ const LocationSelection = ({
 
   const fetchCities = async (stateId) => {
     try {
-      const result = await GetCity.getCities(stateId);
+      const result = await GetCity.getCityById(stateId);
       setCities(result.data || []);
       setFormData(prev => ({ ...prev, city: '', areas: [] }));
     } catch (error) {
@@ -90,7 +91,7 @@ const LocationSelection = ({
 
   const fetchAreas = async (cityId) => {
     try {
-      const result = await GetArea.getAllAreas(cityId);
+      const result = await GetArea.getAreaById(cityId);
       setAllAreas(result.data || []);
       setFormData(prev => ({ ...prev, areas: [] }));
     } catch (error) {
