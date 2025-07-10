@@ -75,6 +75,24 @@ const CategoryInformation = () => {
 
   const handleSubmit = async () => {
     try {
+
+      if (!formData.name || '') {
+        toast.error("Name Is Required")
+        return
+      } if (!formData.iconImage || '') {
+        toast.error("Icon Image Is Required")
+        return
+      } if (!formData.thumbImage || '') {
+        toast.error("Thumbnail Image Is Required")
+        return
+      } if (!formData.bannerImageWeb || '') {
+        toast.error("Banner Image For Web Is Required")
+        return
+      } if (!formData.bannerImageApp || '') {
+        toast.error("Banner Image For App Is Required")
+        return
+      }
+
       const payload = {
         name: formData.name,
         description: formData.description,

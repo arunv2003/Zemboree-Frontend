@@ -3,6 +3,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react'
 
 import businessNatureService from '@/services/business/businessNature.service'
 import businessStatusService from '@/services/business/businessStatus.service'
+import gstTurnoverService from '@/services/business/gstTurnover.service'
 import categoryService from '@/services/category/category.service'
 import employeeNoService from '@/services/business/employeeNo.service'
 import countryService from '@/services/location/country.services'
@@ -46,6 +47,7 @@ const initialFormData = {
     isEmailVerify: false,
     isPhoneVerify: false,
     isAlternateVerify: false,
+    gstTurnOver: '',
     // companyWebsite: '',
     aboutUs: '',
     // homeLandline: '',
@@ -121,7 +123,8 @@ const initCompanyFormData = {
     employeeNumber: '',
     businessLegal: '',
     // companyWebsite: '',
-    aboutUs: ''
+    aboutUs: '',
+    gstTurnOver: '',
 }
 const initContactFormData = {
     // homeLandline: '',
@@ -252,6 +255,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
 
     const [businessNature, setBusinessNature] = useState([])
     const [legalStatus, setLegalStatus] = useState([])
+    const [turnover, setTurnover] = useState([])
     const [employeeNumber, setEmployeeNumber] = useState([])
     const [category, setCategory] = useState([])
     const [countries, setCountries] = useState([])
@@ -272,18 +276,42 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         }
     }, [initialData]);
 
-    const getBusinessImageUrls = () =>
-        businessImageList.map(item => typeof item === 'string' ? item : item.url);
+    // const getBusinessImages = () =>
+    //     businessImageList.map(item =>
+    //         typeof item === 'string'
+    //             ? { url: item, status: '' }
+    //             : { url: item?.url ?? '', status: item?.status ?? '' }
+    //     );
 
-    const getLogoImageUrl = () =>
-        typeof logoImage === 'string'
-            ? logoImage
-            : (logoImage?.url ?? '');
+    const getBusinessImages = () =>
+        businessImageList.map(item =>
+            item
+                ? { url: item.url ?? '', status: item.status ?? '' }
+                : { url: '', status: '' })
 
-    const getCoverImageUrl = () =>
-        typeof coverImage === 'string'
-            ? coverImage
-            : (coverImage?.url ?? '');
+
+
+    // const getLogoImage = () =>
+    //     typeof logoImage === 'string'
+    //         ? { url: logoImage, status: '' }
+    //         : { url: logoImage?.url ?? '', status: logoImage?.status ?? '' };
+
+    const getLogoImage = () =>
+        logoImage
+            ? { url: logoImage.url ?? '', status: logoImage.status ?? '' }
+            : { url: '', status: '' }
+
+
+    // const getCoverImage = () =>
+    //     typeof coverImage === 'string'
+    //         ? { url: coverImage, status: '' }
+    //         : { url: coverImage?.url ?? '', status: coverImage?.status ?? '' };
+
+    const getCoverImage = () =>
+        coverImage
+            ? { url: coverImage.url ?? '', status: coverImage.status ?? '' }
+            : { url: '', status: '' }
+
 
 
 
@@ -308,6 +336,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
     useEffect(() => {
         getBusinessNature()
         getLegalStatus()
+        getTurnover()
         getEmployeeNumber()
         getBusinessCategory()
         getCountries()
@@ -343,6 +372,11 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
     const getLegalStatus = async () => {
         const res = await businessStatusService.getBusinessStatuss()
         setLegalStatus(res.data)
+    }
+
+    const getTurnover = async () => {
+        const res = await gstTurnoverService.getAllGstTurnovers()
+        setTurnover(res.data)
     }
 
     const getCountries = async () => {
@@ -1060,9 +1094,9 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         removedBusinessImageIds,
         setRemovedBusinessImageIds,
 
-        getBusinessImageUrls,
-        getLogoImageUrl,
-        getCoverImageUrl,
+        getBusinessImages,
+        getLogoImage,
+        getCoverImage,
 
         handleGoogleMapChange,
         googleMapData,
@@ -1083,6 +1117,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
 
         businessNature,
         legalStatus,
+        turnover,
         employeeNumber,
         category,
         countries,
