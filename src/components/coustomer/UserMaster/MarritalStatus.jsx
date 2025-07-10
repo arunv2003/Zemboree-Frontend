@@ -47,8 +47,8 @@ const ColumnVisibility = ({ getedData }) => {
   const [open, setOpen] = useState(false)
   const productStatusObj = {
     // PENDING: { title: 'Pending', color: 'warning' },
-    ACTIVE: { title: 'Active', color: 'success' },
-    INACTIVE: { title: 'Inactive', color: 'error' },
+    ACTIVE: { title: 'ACTIVE', color: 'success' },
+    INACTIVE: { title: 'INACTIVE', color: 'error' },
   }
   useEffect(() => {
     setData(getedData || [])

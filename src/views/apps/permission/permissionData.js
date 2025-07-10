@@ -96,8 +96,8 @@ export const MODULES = [
   {
     name: 'keywords', submodules: [
       { name: "manage", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "import", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "report", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "import", permissions: ['view', 'add']},
+      { name: "report", permissions: ['view', 'add',]},
     ]
   },
   {

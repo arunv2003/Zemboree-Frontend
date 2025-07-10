@@ -65,11 +65,11 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 const productStatusObj = {
-    PENDING: { title: 'Pending', color: 'warning' },
-    APPROVED: { title: 'Active', color: 'success' },
-    INACTIVE: { title: 'Inactive', color: 'error' },
-    REJECTED: { title: 'Rejected', color: 'error' },
-    EXPIRE: { title: 'Expire', color: 'error' },
+    PENDING: { title: 'PENDING', color: 'warning' },
+    APPROVED: { title: 'ACTIVE', color: 'success' },
+    INACTIVE: { title: 'INACTIVE', color: 'error' },
+    REJECTED: { title: 'REJECTED', color: 'error' },
+    EXPIRE: { title: 'EXPIRE', color: 'error' },
 }
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
@@ -106,7 +106,6 @@ const FixedListingApprovelTable = () => {
     const [fixedId, setfixedId] = useState(null)
     const [bannerData, setBannerData] = useState()
 
-    console.log(EditModalOpen,'EditModalOpenEditModalOpenEditModalOpen')
 
     useEffect(() => {
         getFixed()
@@ -302,7 +301,7 @@ const FixedListingApprovelTable = () => {
 
             <div className='flex flex-wrap justify-between gap-4 p-6'>
                 <div className='flex flex-wrap items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
-                    <CardHeader title='Paid Listing Approvel' />
+                    <CardHeader title='Fixed Listing Approvel' />
 
 
                 </div>
