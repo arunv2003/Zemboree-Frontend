@@ -105,6 +105,12 @@ const UpdateProductTable = ({ reviewsData }) => {
     // Hooks
     const { lang: locale } = useParams()
 
+    const productStatusObj = {
+        APPROVED: { title: 'APPROVED', color: 'success' },
+        PENDING: { title: 'PENDING', color: 'warning' },
+        REJECTED: { title: 'REJECTED', color: 'error' },
+    }
+
     // Fetch country data on mount
     useEffect(() => {
         const fetchCountries = async () => {
@@ -322,9 +328,9 @@ const UpdateProductTable = ({ reviewsData }) => {
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <Chip
-                            label={row.original.status}
+                            label={productStatusObj[row.original.status].title}
                             variant='tonal'
-                            color={row.original.status === 'Published' ? 'success' : 'warning'}
+                            color={productStatusObj[row.original.status].color}
                             size='small'
                         />
                     </div>
