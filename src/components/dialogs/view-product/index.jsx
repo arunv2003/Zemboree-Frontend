@@ -11,7 +11,7 @@ import DialogContent from '@mui/material/DialogContent'
 import Typography from '@mui/material/Typography'
 import Divider from '@mui/material/Divider'
 import CustomTextField from '@core/components/mui/TextField'
-import { Box, Tab, Tabs, Stack, MenuItem } from '@mui/material'
+import { Box, Tab, Tabs, Stack, MenuItem, DialogActions } from '@mui/material'
 import approvalService from "@/services/approval/approval.service"
 
 // Local Component
@@ -22,6 +22,8 @@ const ViewApprovalDetail = ({ open, setOpen, data, onSuccess }) => {
     const [activeTab, setActiveTab] = useState(0)
     const [selectedStatus, setSelectedStatus] = useState('');
     const [imageStatuses, setImageStatuses] = useState({});
+    const [reason, setReason] = useState('');
+    const [errors, setErrors] = useState({});
 
     const { product, images } = data || {};
     console.log(product, images, "img % product");
@@ -42,6 +44,7 @@ const ViewApprovalDetail = ({ open, setOpen, data, onSuccess }) => {
     const handleClose = () => {
         setOpen(false);
         setSelectedStatus('');
+        setReason('');
         setImageStatuses({});
     }
 
@@ -56,7 +59,20 @@ const ViewApprovalDetail = ({ open, setOpen, data, onSuccess }) => {
     ];
 
     const handleStatusChange = (event) => {
-        setSelectedStatus(event.target.value);
+        const value = event.target.value
+
+        setSelectedStatus(value);
+        setErrors((prev) => ({ ...prev, selectedStatus: '' }));
+
+        if (value !== 'REJECTED') {
+            setReason('');
+            setErrors((prev) => ({ ...prev, reason: '' }));
+        }
+    };
+
+    const handleReasonChange = (e) => {
+        setReason(e.target.value);
+        setErrors((prev) => ({ ...prev, reason: '' }));
     };
 
     const handleImageStatusChange = (imageId, newStatus) => {
@@ -64,6 +80,26 @@ const ViewApprovalDetail = ({ open, setOpen, data, onSuccess }) => {
             ...prevStatuses,
             [imageId]: newStatus
         }));
+    };
+
+    const handleApproveAllProductImages = async () => {
+        if (!productId) {
+            toast.error('Product ID is missing. Cannot approve all images.');
+            return;
+        }
+
+        try {
+            const response = await approvalService.allPoductImageApprove(productId);
+            if (response && response.statusCode === 200) {
+                toast.success(response.message || 'All pending images approved successfully!');
+                onSuccess();
+            } else {
+                toast.error(response?.message || 'Failed to approve all images.');
+            }
+        } catch (error) {
+            console.error('Error approving all images:', error);
+            toast.error(error.response?.data?.message || 'An error occurred while approving all images.');
+        }
     };
 
     const handleUpdateStatus = async () => {
@@ -79,8 +115,14 @@ const ViewApprovalDetail = ({ open, setOpen, data, onSuccess }) => {
             return;
         }
 
+        if (selectedStatus === 'REJECTED' && !reason.trim()) {
+            toast.error('Reason is required when status is REJECTED');
+            return;
+        }
+
         const requestBody = {
             status: selectedStatus,
+            reason: reason
         };
 
         try {
@@ -118,7 +160,7 @@ const ViewApprovalDetail = ({ open, setOpen, data, onSuccess }) => {
             if (response && response.statusCode === 200) {
                 toast.success(response.message || `Image status updated to ${newStatus} successfully!`);
                 onSuccess()
-                handleClose();
+                // handleClose();
             } else {
                 toast.error(response?.message || 'Failed to update image status.');
             }
@@ -165,6 +207,10 @@ const ViewApprovalDetail = ({ open, setOpen, data, onSuccess }) => {
                             </Grid>
 
                             <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
+                                <Typography className='font-bold' variant='body1' color='text.secondary'>Vendor Id:</Typography>
+                                <Typography variant='body2'>{data?.product?.businessId?.vendorId || 'N/A'}</Typography>
+                            </Grid>
+                            <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
                                 <Typography className='font-bold' variant='body1' color='text.secondary'>Product Name:</Typography>
                                 <Typography variant='body2'>{data?.product?.name || 'N/A'}</Typography>
                             </Grid>
@@ -199,16 +245,12 @@ const ViewApprovalDetail = ({ open, setOpen, data, onSuccess }) => {
                             </Grid>
                             <Grid container spacing={2} alignItems="center" justifyContent="space-between" sx={{ pt: 3, width: '100%' }}>
                                 {/* Left side: "Update Status :" label and Dropdown */}
-                                <Grid item xs={12} sm={6}> {/* Occupies 12/12 on small screens, 6/12 on sm+ */}
+                                <Grid item xs={12} sm={6}>
                                     <Stack direction="row" spacing={2} alignItems="center"> {/* Stack them horizontally */}
                                         <Typography variant='body2' color='text.primary' className='font-bold text-lg' sx={{ whiteSpace: 'nowrap' }} >
                                             Update Status :
                                         </Typography>
-                                        <CustomTextField
-                                            select
-                                            fullWidth
-                                            value={selectedStatus}
-                                            onChange={handleStatusChange}
+                                        <CustomTextField select fullWidth value={selectedStatus} onChange={handleStatusChange}
                                             SelectProps={{
                                                 displayEmpty: true,
                                                 renderValue: (selected) => (!selected ? <span>Select Status</span> : selected)
@@ -224,6 +266,14 @@ const ViewApprovalDetail = ({ open, setOpen, data, onSuccess }) => {
                                         </CustomTextField>
                                     </Stack>
                                 </Grid>
+
+                                {selectedStatus === 'REJECTED' && (
+                                    <Grid item xs={12}>
+                                        <CustomTextField label="Reason" multiline minRows={2} fullWidth value={reason} onChange={handleReasonChange} size="small"
+                                            error={Boolean(errors.reason)} helperText={errors.reason}
+                                        />
+                                    </Grid>
+                                )}
 
                                 {/* Right side: Update Status Button and Close Button */}
                                 <Grid item xs={12} sm={6} sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}> {/* Align to end */}
@@ -309,6 +359,22 @@ const ViewApprovalDetail = ({ open, setOpen, data, onSuccess }) => {
                                     </Typography>
                                 )}
                             </Grid>
+
+                            <DialogContent sx={{ justifyContent: 'flex-end', my: 3, gap: 4 }} >
+                                {images && images.length > 0 && (
+                                    <Button
+                                        onClick={handleApproveAllProductImages}
+                                        variant='contained'
+                                        color='success'
+                                    >
+                                        Approve All Pending Images
+                                    </Button>
+                                )}
+                                <Button onClick={handleClose} variant='outlined' color='secondary'>
+                                    Close
+                                </Button>
+                            </DialogContent>
+
                         </Grid>
                     )}
 

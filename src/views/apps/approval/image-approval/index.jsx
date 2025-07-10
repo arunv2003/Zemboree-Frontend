@@ -115,7 +115,7 @@ const ImagesApprovalTable = () => {
     const getAllBusiness = async (req, res) => {
         try {
             const response = await approvalService.getPendingImageBusiness()
-            console.log(response.data, "response yhi hai");
+            // console.log(response.data, "response yhi hai");
             setData(response.data)
 
         } catch (error) {

@@ -151,7 +151,28 @@ const approvalService = {
             console.error('Error fetching product:', error)
             throw error
         }
-    }
+    },
+
+    allPoductImageApprove: async (productId, requestBody) => {
+        const token = sessionStorage.getItem('user_token')
+        console.log(token, "token token");
+
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                // 'Content-Type': 'application/json'
+            };
+            console.log(headers, "headers headers");
+
+            const response = await axios.put(`${BASE_URL}/admin/approval/all-product-image/${productId}`, requestBody, { headers })
+            console.log(response.data, "response.data");
+
+            return response.data
+        } catch (error) {
+            console.error('Error adding category:', error)
+            throw error
+        }
+    },
 
 }
 
