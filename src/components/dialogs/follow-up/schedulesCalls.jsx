@@ -193,12 +193,12 @@ const ScheduledCallsView = ({ open, id, handleClose }) => {
                       <strong>Created At:</strong> {formatDate(data?.createdAt)}
                     </Typography>
                   </Box>
-                  <Box display='flex' alignItems='center' gap={1}>
+                  {<Box display='flex' alignItems='center' gap={1}>
                     <AccessTimeOutlined fontSize='small' color='disabled' />
                     <Typography variant='caption' color='text.secondary'>
                       <strong>Actual Call At:</strong> {formatDate(data?.updatedAt)}
                     </Typography>
-                  </Box>
+                  </Box>}
                 </Box>
               </TimelineContent>
             </TimelineItem>
@@ -243,7 +243,7 @@ const ScheduledCallsView = ({ open, id, handleClose }) => {
                       <Typography variant='body2' color='text.secondary'>
                         {followup.isClosed
                           ? 'This follow-up call has been completed.'
-                          : `Follow-up scheduled from initial call on ${formatDate(data?.call_date)}`}
+                          : `Follow-up scheduled from last call on ${formatDate(data?.last_call_date)}.`}
                       </Typography>
 
                       {/* {followup.call_note && (
@@ -287,12 +287,14 @@ const ScheduledCallsView = ({ open, id, handleClose }) => {
                         <strong>Created At:</strong> {formatDate(followup?.createdAt)}
                       </Typography>
                     </Box>
-                    <Box display='flex' alignItems='center' gap={1}>
-                      <AccessTimeOutlined fontSize='small' color='disabled' />
-                      <Typography variant='caption' color='text.secondary'>
-                        <strong>Actual Call At:</strong> {formatDate(followup?.updatedAt)}
-                      </Typography>
-                    </Box>
+                    {followup?.updatedAt && (
+                      <Box display='flex' alignItems='center' gap={1}>
+                        <AccessTimeOutlined fontSize='small' color='disabled' />
+                        <Typography variant='caption' color='text.secondary'>
+                          <strong>Actual Call At:</strong> {formatDate(followup?.updatedAt)}
+                        </Typography>
+                      </Box>
+                    )}
                   </TimelineContent>
                 </TimelineItem>
               ))

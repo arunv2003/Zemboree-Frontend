@@ -110,7 +110,7 @@ const Predefined = () => {
     return (
         <form className='w-full flex gap-4' onSubmit={handleSubmit}>
             <Card className='w-full h-full'>
-                <CardHeader title='Add New Predefined Reply' />
+                <CardHeader title={<Typography variant='h4'>Add New Predefined Reply</Typography>}/>
                 <CardContent>
                     <Grid container spacing={6}>
                         {/* Content */}

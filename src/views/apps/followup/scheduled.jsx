@@ -39,6 +39,8 @@ import { Grid } from '@mui/system'
 import { useParams, useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
 import FollowUpService from '@/services/follow-up/followupService'
+import { toast } from 'react-toastify'
+import { Box } from '@mui/material'
 
 // Vars
 const colors = {
@@ -56,7 +58,7 @@ const colors = {
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   alert(`Fuzzy filter called for column`);
   console.log(`Fuzzy filter called for column: ${columnId} with value: ${value}`);
-  
+
   const itemRank = rankItem(row.getValue(columnId), value)
   addMeta({ itemRank })
   return itemRank.passed
@@ -94,22 +96,42 @@ const FollowUpScheduled = () => {
   const { hasPermission } = useAuth()
   const { id } = useParams()
 
+  const [all_counts, setAllCounts] = useState([
+    { label: 'scheduled', count: 0 },
+    { label: 'overdue', count: 0 },
+    { label: 'today', count: 0 },
+    { label: 'tomorrow', count: 0 },
+    { label: 'next_7_days', count: 0 }
+  ]);
+
 
   const [pagination, setPagination] = useState({
     page_no: 1,
     page_size: 9,
-    type: 'scheduled', 
+    type: 'scheduled',
     employeeid: id ? id : null,
   });
-  const [totalCount, setTotalCount] = useState(0); 
+  const [totalCount, setTotalCount] = useState(0);
 
   const fetchData = async (from_date, to_date) => {
+
     try {
       setLoading(true);
       const { page_no, page_size, type, employeeid } = pagination;
       const response = await FollowUpService.getAll({ page_no, page_size, type, employeeid, from_date, to_date });
-      setData(response.data); 
-      setTotalCount(response.data.length);
+      setData(response.data.list);
+      setTotalCount(response.data.list.length);
+
+      setAllCounts(prevCounts =>
+        prevCounts.map(item =>
+          item.label === 'scheduled' ? { ...item, count: response.data.scheduled || 0 } :
+            item.label === 'overdue' ? { ...item, count: response.data.overdue || 0 } :
+              item.label === 'today' ? { ...item, count: response.data.today || 0 } :
+                item.label === 'tomorrow' ? { ...item, count: response.data.tomorrow || 0 } :
+                  item.label === 'next_7_days' ? { ...item, count: response.data.next_7_days || 0 } :
+                    item
+        )
+      );
     } catch (error) {
       console.error('Error fetching data:', error);
     } finally {
@@ -119,7 +141,7 @@ const FollowUpScheduled = () => {
 
   useEffect(() => {
     fetchData();
-  }, [pagination]); 
+  }, [pagination]);
 
 
   const [globalFilter, setGlobalFilter] = useState('')
@@ -170,26 +192,24 @@ const FollowUpScheduled = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex gap-2'>
-            {hasPermission('follow_up_meeting:edit') && (
-              <Button
-                variant='text'
-                size='small'
-                onClick={() => {router.push(`/en/apps/followup/scheduled/edit/${row.original._id}`) }}
-              >
-                <i className='tabler-edit' />
-              </Button>
-            )}
-            <Button
-              variant='text'
-              size='small'
-              sx={{ margin: "0", padding: "0" }}
+            {/* <button
+              className='cursor-pointer text-primary bg-transparent'
               onClick={() => {
                 setEditValue(row.original)
                 setOpen(true)
               }}
             >
               <i className='tabler-eye' />
-            </Button>
+            </button> */}
+            {hasPermission('follow_up_meeting:edit') && (
+              <button
+                className='cursor-pointer text-primary bg-transparent'
+                onClick={() => { router.push(`/en/apps/followup/scheduled/edit/${row.original._id}`) }}
+              >
+                <i className='tabler-edit' />
+              </button>
+            )}
+
           </div>
         ),
         enableSorting: false
@@ -235,6 +255,20 @@ const FollowUpScheduled = () => {
           </Typography>
         </div>
       </div>
+      <Box className="w-full flex justify-center px-4">
+        <Grid container className="justify-center grid grid-cols-2 sm:grid-cols-2 md:grid-cols-5 gap-4 p-5">
+          {all_counts.map((item, i) => (
+            <Card
+              key={i}
+              onClick={() => { setPagination({ ...pagination, type: item.label, page_no: 1 }) }}
+              className="aspect-square flex flex-col items-center justify-center p-4 w-full cursor-pointer"
+            >
+              <Typography variant="h6" className="mb-2">{item.label.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}</Typography>
+              <Typography variant="h4" className="text-primary">{item.count}</Typography>
+            </Card>
+          ))}
+        </Grid>
+      </Box>
       <Grid className='w-full' item xs={12}>
         {loading ? (
           <div className='flex justify-center items-center h-full'>
@@ -255,7 +289,7 @@ const FollowUpScheduled = () => {
                   <MenuItem value='7'>7</MenuItem>
                   <MenuItem value='9'>9</MenuItem>
                 </CustomTextField>
-                <Typography>Filter Data</Typography>
+                {/* <Typography>Filter Data</Typography>
                 <CustomTextField
                   select
                   value={pagination.type}
@@ -267,7 +301,7 @@ const FollowUpScheduled = () => {
                   <MenuItem value='today'>Today</MenuItem>
                   <MenuItem value='tomorrow'>Tomorrow</MenuItem>
                   <MenuItem value='next_7_days'>Next 7 Days</MenuItem>
-                </CustomTextField>
+                </CustomTextField> */}
                 <Typography>Date Range</Typography>
                 <CustomTextField
                   type='date'
@@ -356,7 +390,7 @@ const FollowUpScheduled = () => {
               }}
             /> */}
             <TablePagination
-             component={() => <TablePaginationComponent table={table} />}
+              component={() => <TablePaginationComponent table={table} />}
               count={totalCount}
               rowsPerPage={pagination.page_size}
               page={pagination.page_no - 1}

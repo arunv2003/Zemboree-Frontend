@@ -7,15 +7,12 @@ import {
   Card,
   CardHeader,
   Box,
-  Stack,
-  InputAdornment,
   Typography,
   Dialog,
   DialogContent,
   IconButton,
   TablePagination
 } from '@mui/material'
-import { Search } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
 import { toast } from 'react-toastify'
@@ -88,26 +85,14 @@ const PredefinedReplyPage = () => {
 
   const columns = useMemo(() => [
     columnHelper.accessor('name', {
-      header: () => (
-        <Typography sx={{ textAlign: 'left' }}>
-          PREDEFINED REPLY NAME
-        </Typography>
-      ),
-      cell: info => (
-        <Typography sx={{ textAlign: 'left' }}>
-          {info.getValue()}
-        </Typography>
-      )
+      header: () => <Typography sx={{ textAlign: 'left' }}>PREDEFINED REPLY NAME</Typography>,
+      cell: info => <Typography sx={{ textAlign: 'left' }}>{info.getValue()}</Typography>
     }),
     columnHelper.display({
       id: 'actions',
-      header: () => (
-        <Typography sx={{ textAlign: 'right', width: '100%' }}>
-          ACTIONS
-        </Typography>
-      ),
+      header: () => <Typography sx={{ textAlign: 'right', width: '100%' }}>ACTIONS</Typography>,
       cell: ({ row }) => (
-        <div className='flex justify-end gap-2'>
+        <Box className='flex justify-end gap-2'>
           {hasPermission('support_system_master:edit') && (
             <IconButton size='medium' color='primary' onClick={() => handleEdit(row.original)}>
               <i className='tabler-edit' />
@@ -118,7 +103,7 @@ const PredefinedReplyPage = () => {
               <i className='tabler-trash' />
             </IconButton>
           )}
-        </div>
+        </Box>
       )
     })
   ], [hasPermission])
@@ -138,31 +123,54 @@ const PredefinedReplyPage = () => {
   return (
     <Card>
       <CardHeader
-        title='Predefined Replies'
-        sx={{ pb: 0 }}
+        title={<Typography variant='h4' sx={{ whiteSpace: 'nowrap' }}>Predefined Replies</Typography>}
         action={
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 2,
+              flexWrap: 'wrap',
+              flexDirection: { xs: 'column', sm: 'row' },
+              width: { xs: '100%', sm: 'auto' },
+              justifyContent: { xs: 'stretch', sm: 'flex-end' },
+              ml: { xs: 0, sm: 2 }
+            }}
+          >
             <TextField
               size='small'
-              placeholder='Search'
+              placeholder='Search all columns...'
               value={globalFilter}
               onChange={e => setGlobalFilter(e.target.value)}
-              sx={{ minWidth: 200 }}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position='start'>
-                    <Search />
-                  </InputAdornment>
-                )
+              sx={{
+                minWidth: { xs: '100%', sm: 250 },
+                maxWidth: { xs: '100%', sm: 300 }
               }}
             />
             {hasPermission('support_system_master:add') && (
-              <Button variant='contained' onClick={handleAdd} sx={{ color: 'white' }}>
-                NEW PREDEFINED REPLY
+              <Button
+                variant='contained'
+                onClick={handleAdd}
+                sx={{
+                  color: 'white',
+                  width: { xs: '100%', sm: 'auto' },
+                  minWidth: { sm: 'auto' }
+                }}
+              >
+                Add Predefined Replies
               </Button>
             )}
           </Box>
         }
+        sx={{
+          flexDirection: { xs: 'column', sm: 'row' },
+          alignItems: { xs: 'flex-start', sm: 'center' },
+          '& .MuiCardHeader-action': {
+            alignSelf: { xs: 'stretch', sm: 'center' },
+            mt: { xs: 2, sm: 0 },
+            ml: { xs: 0, sm: 'auto' }
+          }
+        }}
       />
 
       <Box className='overflow-x-auto' sx={{ p: 2 }}>
@@ -195,9 +203,7 @@ const PredefinedReplyPage = () => {
               table.getRowModel().rows.map(row => (
                 <tr key={row.id}>
                   {row.getVisibleCells().map(cell => (
-                    <td key={cell.id}>
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </td>
+                    <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                   ))}
                 </tr>
               ))

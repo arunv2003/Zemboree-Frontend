@@ -41,7 +41,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import FollowUpService from '@/services/follow-up/followupService'
 import FollowUpCallService from '@/services/follow-up/followupCallService'
 import { Box } from '@mui/material'
-import { set } from 'date-fns'
+import { toast } from 'react-toastify'
 
 // Vars
 const colors = {
@@ -96,7 +96,13 @@ const FollowUpScheduledCalls = () => {
   const router = useRouter();
   const { hasPermission } = useAuth()
   const { id } = useParams()
-
+  const [all_counts, setAllCounts] = useState([
+    { label: 'scheduled', count: 0 },
+    { label: 'overdue', count: 0 },
+    { label: 'today', count: 0 },
+    { label: 'tomorrow', count: 0 },
+    { label: 'next_7_days', count: 0 }
+  ]);
 
   const [pagination, setPagination] = useState({
     page_no: 1,
@@ -107,12 +113,24 @@ const FollowUpScheduledCalls = () => {
   const [totalCount, setTotalCount] = useState(0);
 
   const fetchData = async (from_date, to_date) => {
+    
     try {
       setLoading(true);
       const { page_no, page_size, type, employeeid } = pagination;
       const response = await FollowUpCallService.getAll({ page_no, page_size, type, employeeid, from_date, to_date });
-      setData(response.data);
-      setTotalCount(response.data.length);
+      setData(response.data.list);
+      setTotalCount(response.data.list.length);
+
+      setAllCounts(prevCounts =>
+        prevCounts.map(item =>
+          item.label === 'scheduled' ? { ...item, count: response.data.scheduled || 0 } :
+          item.label === 'overdue' ? { ...item, count: response.data.overdue || 0 } :
+          item.label === 'today' ? { ...item, count: response.data.today || 0 } :
+          item.label === 'tomorrow' ? { ...item, count: response.data.tomorrow || 0 } :
+          item.label === 'next_7_days' ? { ...item, count: response.data.next_7_days || 0 } :
+          item
+        )
+      );
     } catch (error) {
       console.error('Error fetching data:', error);
     } finally {
@@ -174,15 +192,8 @@ const FollowUpScheduledCalls = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex gap-2'>
-            {hasPermission('follow_up_meeting:edit') && (
-              <button
-                className='text-primary bg-transparent cursor-pointer'
-                onClick={() => { router.push(`/en/apps/followup/scheduled-calls/edit/${row.original._id}`) }}
-              >
-                <i className='tabler-edit' />
-              </button>
-            )}
-            <button
+            
+            {/* <button
               className='text-primary bg-transparent cursor-pointer'
               onClick={() => {
                 setEditValue(row.original)
@@ -190,7 +201,15 @@ const FollowUpScheduledCalls = () => {
               }}
             >
               <i className='tabler-eye' />
-            </button>
+            </button> */}
+            {hasPermission('follow_up_call:edit') && (
+              <button
+                className='text-primary bg-transparent cursor-pointer'
+                onClick={() => { router.push(`/en/apps/followup/scheduled-calls/edit/${row.original._id}`) }}
+              >
+                <i className='tabler-edit' />
+              </button>
+            )}
           </div>
         ),
         enableSorting: false
@@ -239,14 +258,14 @@ const FollowUpScheduledCalls = () => {
       {/* create a 4 box design square in which i write count of follow up calls like overdue , today , tomorrow , next 7 days make equal height and width */}
       <Box className="w-full flex justify-center px-4">
         <Grid container className="justify-center grid grid-cols-2 sm:grid-cols-2 md:grid-cols-5 gap-4 p-5">
-          {["scheduled","overdue","today","tomorrow","next_7_days",].map((label, i) => (
+          {all_counts.map((item, i) => (
               <Card
                 key={i}
-                onClick={() => {setPagination({ ...pagination, type: label, page_no: 1 })}}
-                className="aspect-square flex flex-col items-center justify-center p-4 w-full"
+                onClick={() => {setPagination({ ...pagination, type: item.label, page_no: 1 })}}
+                className="aspect-square flex flex-col items-center justify-center p-4 w-full cursor-pointer"
               >
-                <Typography variant="h6" className="mb-2">{label.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}</Typography>
-                <Typography variant="h4" className="text-primary">0</Typography>
+                <Typography variant="h6" className="mb-2">{item.label.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}</Typography>
+                <Typography variant="h4" className="text-primary">{item.count}</Typography>
               </Card>
             ))}
         </Grid>
@@ -272,7 +291,7 @@ const FollowUpScheduledCalls = () => {
                   <MenuItem value='7'>7</MenuItem>
                   <MenuItem value='9'>9</MenuItem>
                 </CustomTextField>
-                <Typography>Filter Data</Typography>
+                {/* <Typography>Filter Data</Typography>
                 <CustomTextField
                   select
                   value={pagination.type}
@@ -284,7 +303,7 @@ const FollowUpScheduledCalls = () => {
                   <MenuItem value='today'>Today</MenuItem>
                   <MenuItem value='tomorrow'>Tomorrow</MenuItem>
                   <MenuItem value='next_7_days'>Next 7 Days</MenuItem>
-                </CustomTextField>
+                </CustomTextField> */}
                 <Typography>Date Range</Typography>
                 <CustomTextField
                   type='date'

@@ -116,7 +116,7 @@ const FollowUpCallsCreate = () => {
             console.error("Failed to create follow up:", error)
         }finally {
             setLoading(false)
-            router
+            router.back()
         }
     }
     console.log("Form Data:", formData);
