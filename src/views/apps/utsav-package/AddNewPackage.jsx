@@ -12,7 +12,9 @@ import {
   Grid,
   Typography,
   Box,
-  CircularProgress
+  CircularProgress,
+  Tooltip,
+  IconButton
 } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import createPackageService from '@/services/utsav-packages/utsavPackageService'
@@ -43,11 +45,14 @@ const AddNewPackageForm = ({ data }) => {
     register,
     handleSubmit,
     setValue,
+    watch,
     formState: { errors, isValid }
   } = useForm({ mode: 'onChange' })
 
   const [isEditMode, setIsEditMode] = useState(false)
   const [originalImage, setOriginalImage] = useState('')
+
+  const noOfRedeemLimitValue = watch('noOfRedeemLimit') || 'Not specified'
 
   useEffect(() => {
     const fetchData = async () => {
@@ -166,9 +171,10 @@ const AddNewPackageForm = ({ data }) => {
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <Grid container spacing={2}>
+
             <Grid item xs={12} md={6}>
               <CustomTextField
-                label='Title *'
+                label='Title '
                 fullWidth
                 {...register('title', { required: 'Title is required' })}
                 error={!!errors.title}
@@ -178,7 +184,7 @@ const AddNewPackageForm = ({ data }) => {
 
             <Grid item xs={12} md={6}>
               <CustomTextField
-                label='Package ID *'
+                label='Package ID '
                 fullWidth
                 {...register('packageId', { required: 'Package ID is required' })}
                 error={!!errors.packageId}
@@ -189,7 +195,7 @@ const AddNewPackageForm = ({ data }) => {
             <Grid item xs={12} md={6}>
               <CustomTextField
                 select
-                label='Voucher Type *'
+                label='Voucher Type '
                 fullWidth
                 {...register('voucherType', { required: 'Voucher Type is required' })}
                 error={!!errors.voucherType}
@@ -201,18 +207,32 @@ const AddNewPackageForm = ({ data }) => {
               </CustomTextField>
             </Grid>
 
-            <Grid item xs={12} md={6}>
+            <Grid item xs={12} md={6} sx={{ position: 'relative' }}>
               <CustomTextField
-                label='Redeem Limit'
+                label='Utsav Package Redeem Limit'
                 type='number'
                 fullWidth
                 {...register('noOfRedeemLimit')}
               />
+              <Tooltip title={`Redeem Limit: ${noOfRedeemLimitValue}`} arrow>
+                <IconButton
+                  size='small'
+                  sx={{
+                    position: 'absolute',
+                    top: 1,
+                    right: 1,
+                  
+                    '& i': { fontSize: '20px', }
+                  }}
+                >
+                  <i className='tabler-info-circle' />
+                </IconButton>
+              </Tooltip>
             </Grid>
 
             <Grid item xs={12} md={6}>
               <CustomTextField
-                label='Price *'
+                label='Price '
                 type='number'
                 fullWidth
                 {...register('price', { required: 'Price is required' })}
@@ -233,7 +253,7 @@ const AddNewPackageForm = ({ data }) => {
             <Grid item xs={12} md={6}>
               <CustomTextField
                 select
-                label='Status *'
+                label='Status '
                 fullWidth
                 defaultValue='INACTIVE'
                 {...register('status', { required: 'Status is required' })}
@@ -246,7 +266,7 @@ const AddNewPackageForm = ({ data }) => {
             </Grid>
 
             <Grid item xs={12} md={6}>
-              <Typography variant='subtitle1' mb={1}>Package Image *</Typography>
+              <Typography variant='subtitle1' mb={1}>Package Image</Typography>
               {formData.image && (
                 <Box mb={2} textAlign='center'>
                   <img src={formData.image || originalImage} alt='Package' style={{ maxWidth: '100%', height: 180, borderRadius: 8, border: '1px solid #ccc' }} />
@@ -269,7 +289,6 @@ const AddNewPackageForm = ({ data }) => {
                 {imageLoader ? 'Processing...' : isEditMode ? 'Update Package' : 'Create Package'}
               </Button>
             </Grid>
-
           </Grid>
         </form>
       </Card>
@@ -277,4 +296,4 @@ const AddNewPackageForm = ({ data }) => {
   )
 }
 
-export default AddNewPackageForm;
+export default AddNewPackageForm
