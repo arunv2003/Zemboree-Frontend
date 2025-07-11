@@ -31,7 +31,6 @@ const TimingPayment = ({ nextHandle }) => {
     handlePaymentToggle,
     validateTiming,
     bankerName,
-
   } = useUpdateListingFormContext()
 
   const handleTimeChange = (day, field, value) => {
@@ -65,9 +64,7 @@ const TimingPayment = ({ nextHandle }) => {
     const transformedData = {
       // displayHours: timingFormData.displayHours,
       businessHours,
-      paymentOptions: {
-        methods: timingFormData.payments || [],
-      },
+      paymentOptions: timingFormData.payments || [],
       bankerName: timingFormData.bankerName || '',
     };
 

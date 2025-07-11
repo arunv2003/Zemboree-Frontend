@@ -22,7 +22,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import FileUploaderMultiple from './fileUploaderMultiple'
 import { Box } from '@mui/material'
 
-const statusOptions = ['ACTIVE', 'INACTIVE']
+const statusOptions = ['PENDING', 'APPROVED', 'REJECTED']
 
 const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
 
@@ -37,7 +37,7 @@ const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
         actualPrice: '',
         offerPrice: '',
         description: '',
-        status: 'INACTIVE',
+        status: 'PENDING',
         images: ''
     }
 
@@ -58,11 +58,11 @@ const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
                     businessId: data?.businessId?._id || businessId,
                     groupId: data?.productGroupId?._id,
                     description: data?.description,
-                    status: data.status || 'INACTIVE'
+                    status: data.status || 'PENDING'
                 })
             getGroupList(data?.businessId?._id || businessId)
         } else {
-            setUserData({ name: '', stock: '', actualPrice: '', offerPrice: '', images: [], businessId: businessId, groupId: '', description: '', status: 'INACTIVE' })
+            setUserData({ name: '', stock: '', actualPrice: '', offerPrice: '', images: [], businessId: businessId, groupId: '', description: '', status: 'PENDING' })
         }
     }, [data])
 
@@ -89,7 +89,6 @@ const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
 
     const handleSubmit = async e => {
         e.preventDefault()
-        console.log(userData, "uuuuuuuuuu");
 
         if (!userData.groupId || !userData.businessId || !userData.name || !userData.stock || !userData.actualPrice || !userData.offerPrice) {
             toast.error('Please fill all required fields.')
@@ -107,7 +106,6 @@ const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
             images: userData.images,
             status: userData.status,
         }
-        console.log(payload, "payloadpayloadpayload");
 
         try {
             let res
@@ -181,7 +179,7 @@ const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
                                 value={userData.stock}
                                 onChange={e => setUserData({ ...userData, stock: e.target.value })}
                             >
-                                <MenuItem value='disabled'>Stock Status</MenuItem>
+                                <MenuItem disabled='disabled' >Stock Status</MenuItem>
                                 <MenuItem defaultValue={'AVAILABLE'} value='AVAILABLE'>Available</MenuItem>
                                 <MenuItem value='OUT OF STOCK'>Out Of Stock</MenuItem>
                             </CustomTextField>
