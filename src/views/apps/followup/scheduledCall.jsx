@@ -40,7 +40,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
 import FollowUpService from '@/services/follow-up/followupService'
 import FollowUpCallService from '@/services/follow-up/followupCallService'
-import { Box } from '@mui/material'
+import { Box, CircularProgress } from '@mui/material'
 import { toast } from 'react-toastify'
 
 // Vars
@@ -92,7 +92,7 @@ const FollowUpScheduledCalls = () => {
   const [open, setOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
   const [editValue, setEditValue] = useState(null)
-  const [data, setData] = useState(null)
+  const [data, setData] = useState([])
   const router = useRouter();
   const { hasPermission } = useAuth()
   const { id } = useParams()
@@ -109,6 +109,7 @@ const FollowUpScheduledCalls = () => {
     page_size: 9,
     type: 'scheduled',
     employeeid: id ? id : null,
+    search: ''
   });
   const [totalCount, setTotalCount] = useState(0);
 
@@ -192,16 +193,6 @@ const FollowUpScheduledCalls = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex gap-2'>
-            
-            {/* <button
-              className='text-primary bg-transparent cursor-pointer'
-              onClick={() => {
-                setEditValue(row.original)
-                setOpen(true)
-              }}
-            >
-              <i className='tabler-eye' />
-            </button> */}
             {hasPermission('follow_up_call:edit') && (
               <button
                 className='text-primary bg-transparent cursor-pointer'
@@ -272,11 +263,7 @@ const FollowUpScheduledCalls = () => {
       </Box>
 
       <Grid className='w-full' item xs={12}>
-        {loading ? (
-          <div className='flex justify-center items-center h-full'>
-            <Typography variant='h6'>Loading...</Typography>
-          </div>
-        ) : (
+
           <Card>
             <CardContent className='flex flex-col gap-4 sm:flex-row items-start sm:items-center justify-between flex-wrap'>
               <div className='flex items-center gap-2'>
@@ -291,19 +278,6 @@ const FollowUpScheduledCalls = () => {
                   <MenuItem value='7'>7</MenuItem>
                   <MenuItem value='9'>9</MenuItem>
                 </CustomTextField>
-                {/* <Typography>Filter Data</Typography>
-                <CustomTextField
-                  select
-                  value={pagination.type}
-                  onChange={(e) => setPagination({ ...pagination, type: e.target.value, page_no: 1 })}
-                >
-                  <MenuItem value='scheduled'>Scheduled</MenuItem>
-                  <MenuItem value='closed'>Closed</MenuItem>
-                  <MenuItem value='overdue'>Overdue</MenuItem>
-                  <MenuItem value='today'>Today</MenuItem>
-                  <MenuItem value='tomorrow'>Tomorrow</MenuItem>
-                  <MenuItem value='next_7_days'>Next 7 Days</MenuItem>
-                </CustomTextField> */}
                 <Typography>Date Range</Typography>
                 <CustomTextField
                   type='date'
@@ -324,14 +298,14 @@ const FollowUpScheduledCalls = () => {
               </div>
               <div className='flex flex-wrap gap-4'>
                 <DebouncedInput
-                  value={globalFilter ?? ''}
-                  onChange={value => setGlobalFilter(String(value))}
-                  placeholder='Search Meeting...'
+                  value={pagination.search ?? ''}
+                  onChange={value => setPagination({ ...pagination, search: String(value) })}
+                  placeholder='Search...'
                   className='max-sm:is-full'
                 />
               </div>
             </CardContent>
-            <div className='overflow-x-auto'>
+            {loading ? <Box width={"100%"} marginY={20} height={"100%"} display={"flex"} justifyContent={"center"} alignItems={"center"}><CircularProgress /></Box> : <div className='overflow-x-auto'>
               <table className={tableStyles.table}>
                 <thead>
                   {table.getHeaderGroups().map(headerGroup => (
@@ -381,7 +355,7 @@ const FollowUpScheduledCalls = () => {
                   </tbody>
                 )}
               </table>
-            </div>
+            </div>}
             {/* <TablePagination
               component={() => <TablePaginationComponent table={table} />}
               count={table.getFilteredRowModel().rows.length}
@@ -404,7 +378,6 @@ const FollowUpScheduledCalls = () => {
               }
             />
           </Card>
-        )}
 
       </Grid>
     </Grid>

@@ -41,6 +41,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import FollowUpService from '@/services/follow-up/followupService'
 import { set } from 'date-fns'
 import ScheduledMeetingsView from '@/components/dialogs/follow-up/schedulesMeetings'
+import { Box, CircularProgress } from '@mui/material'
 
 // Vars
 const colors = {
@@ -88,7 +89,7 @@ const FollowUpMeeting = () => {
   const [open, setOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
   const [editValue, setEditValue] = useState(null)
-  const [data, setData] = useState(null)
+  const [data, setData] = useState([])
   const router = useRouter();
   const { hasPermission } = useAuth()
   const { id } = useParams()
@@ -102,15 +103,16 @@ const FollowUpMeeting = () => {
   const [pagination, setPagination] = useState({
     page_no: 1,
     page_size: 9,
-    employeeid: id
+    employeeid: id,
+    search: ''
   });
   const [totalCount, setTotalCount] = useState(0); // <-- for total rows
 
   const fetchData = async () => {
     try {
       setLoading(true);
-      const { page_no, page_size, employeeid } = pagination;
-      const response = await FollowUpService.getAll({ page_no, page_size, employeeid });
+      const { page_no, page_size, employeeid , search } = pagination;
+      const response = await FollowUpService.getAll({ page_no, page_size, employeeid, search });
       setData(response.data.list); // Assuming backend returns `{ data, total }`
       setTotalCount(response.data.list.length);
     } catch (error) {
@@ -122,21 +124,9 @@ const FollowUpMeeting = () => {
 
   useEffect(() => {
     fetchData();
-  }, [pagination]); // <-- refetch when pagination or type changes
+  }, [pagination.page_no, pagination.page_size, pagination.search, pagination.employeeid]); // <-- refetch when pagination or type changes
 
 
-
-  const handleDelete = async (id) => {
-    try {
-      setLoading(true)
-      await FollowUpService.delete(id)
-      fetchData()
-    } catch (error) {
-      console.error('Error deleting follow-up:', error)
-    } finally {
-      setLoading(false)
-    }
-  }
 
   useEffect(() => {
     fetchData()
@@ -257,11 +247,6 @@ const FollowUpMeeting = () => {
         </div>
       </div>
       <Grid className='w-full' item xs={12}>
-        {loading ? (
-          <div className='flex justify-center items-center h-full'>
-            <Typography variant='h6'>Loading...</Typography>
-          </div>
-        ) : (
           <Card>
             <CardContent className='flex flex-col gap-4 sm:flex-row items-start sm:items-center justify-between flex-wrap'>
               <div className='flex items-center gap-2'>
@@ -280,17 +265,17 @@ const FollowUpMeeting = () => {
               </div>
               <div className='flex flex-wrap gap-4'>
                 <DebouncedInput
-                  value={globalFilter ?? ''}
-                  onChange={value => setGlobalFilter(String(value))}
-                  placeholder='Search Festival...'
+                  value={pagination.search ?? ''}
+                  onChange={value => setPagination({ ...pagination, search: value })}
+                  placeholder='Search...'
                   className='max-sm:is-full'
                 />
-                {hasPermission('spiritual_christ_festival:add') && <Button variant='contained' onClick={() => { router.push('/en/apps/followup/create') }}>
+                {hasPermission('follow_up_meeting:add') && <Button variant='contained' onClick={() => { router.push('/en/apps/followup/create') }}>
                   Add Follow Up Meeting
                 </Button>}
               </div>
             </CardContent>
-            <div className='overflow-x-auto'>
+            {loading ? <Box width='100%' display='flex' marginY={20} justifyContent='center' alignItems='center'><CircularProgress /></Box> :(<div className='overflow-x-auto'>
               <table className={tableStyles.table}>
                 <thead>
                   {table.getHeaderGroups().map(headerGroup => (
@@ -340,7 +325,7 @@ const FollowUpMeeting = () => {
                   </tbody>
                 )}
               </table>
-            </div>
+            </div>)}
             {/* <TablePagination
               component={() => <TablePaginationComponent table={table} />}
               count={table.getFilteredRowModel().rows.length}
@@ -364,7 +349,6 @@ const FollowUpMeeting = () => {
             />
             <ScheduledMeetingsView handleClose={handleScheduledMeetingClose} open={scheduledMeetingOpen} id={selectedMeetingId} />
           </Card>
-        )}
 
       </Grid>
     </Grid>
