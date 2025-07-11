@@ -11,6 +11,11 @@ import EditLocationSelection from './EditFixedLocation';
 import EditFixedListingInvoice from './EditFixedAmount';
 
 export default function EditFixedMultiTabForm({ setModalOpen, getFixedListing, FixedPosation }) {
+
+  console.log(FixedPosation,'FixedPosationFixedPosation');
+  
+
+
   const [tabIndex, setTabIndex] = useState(0);
   const [businessKeyword, setBusinessKeyword] = useState();
   // Form state for all tabs with proper initialization
@@ -66,6 +71,9 @@ export default function EditFixedMultiTabForm({ setModalOpen, getFixedListing, F
     }
   }, [FixedPosation]);
 
+
+
+  
 
   // Handler for basic details
   const handleBasicDetails = (basicDetailsData) => {

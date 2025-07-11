@@ -3,7 +3,6 @@ import { Card, CardContent, Typography, Button, Table, TableBody, TableCell, Tab
 import { Grid } from '@mui/system';
 import { CheckIcon } from 'lucide-react';
 const BannerListingInvoice = ({ formData, getPrice, handlePreviousClick }) => {
-    console.log(formData?.location?.totalPrice, 'formDatata');
     const KeywordPrice=formData?.location?.totalPrice
     const packageName = formData?.basicDetails.FixedListing
     const price = Number(formData?.basicDetails?.perDayPrice) || 0;
@@ -17,8 +16,9 @@ const BannerListingInvoice = ({ formData, getPrice, handlePreviousClick }) => {
     const roundedTotal = Math.round(totalPriceWithGST * 100) / 100;
     const originalPrice = totalPrice;
     const gstPercentage = 18;
-    const gstAmount = ((originalPrice * gstPercentage) / 100).toFixed(2)
+    const gstAmount = ((displayRoundedTotal * gstPercentage) / 100).toFixed(2)
 
+   
 
 
     let roundUpAmmount = roundedTotal
@@ -111,7 +111,7 @@ const BannerListingInvoice = ({ formData, getPrice, handlePreviousClick }) => {
                                 <Typography>₹ 0.{decimalPart}</Typography>
                             </div>
                             <div className="flex justify-between mb-4">
-                                <Typography>Estimate Total (mr)</Typography>
+                                <Typography>Estimate Total</Typography>
                                 <Typography>₹ {roundUpAmmount}</Typography>
                             </div>
                         </Grid>

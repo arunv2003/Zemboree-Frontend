@@ -21,7 +21,8 @@ export default function FixedMultiTabForm({ setModalOpen, getFixedListing }) {
       validity: '',
       publishDate: '',
       image: '',
-      expireDate: ''
+      expireDate: '',
+      vender:""
     },
     status: 'PENDING',
 
@@ -92,12 +93,7 @@ export default function FixedMultiTabForm({ setModalOpen, getFixedListing }) {
     }));
   };
 
-
-
-
-
-
-
+ 
   const getKeyKeyword = (keywords) => {
     setBusinessKeyword(keywords)
   };
@@ -187,7 +183,7 @@ export default function FixedMultiTabForm({ setModalOpen, getFixedListing }) {
     setTabIndex(tabIndex - 1)
   }
 
-  console.log(formData, 'ffffffffffffffffffffffffffffff');
+ 
 
 
   return (
