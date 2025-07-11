@@ -23,6 +23,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
         perDayPrice: data.perDayPrice || '',
         publishDate: format(data.publishDate || new Date(), 'yyyy-MM'),
         validity: data.validity || '',
+        vender:data.vender
     })
 
     const [showInfo, setShowInfo] = useState(false)
@@ -173,6 +174,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
         setFormData(prev => ({
             ...prev,
             vendorId: item.vendorId,
+            vender:item?._id,
             companyName: item?.companyInfo?.companyName || '',
             phoneNo: item?.contactInfo?.phoneNo || '',
             email: item?.contactInfo?.email || '',

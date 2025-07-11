@@ -45,6 +45,9 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handle
         }
     }, [data])
 
+    console.log(formData, 'formData');
+
+
     const [urlLoading, setUrlLoding] = useState(false)
     const [searchResults, setSearchResults] = useState([])
     const [showDropdown, setShowDropdown] = useState(false)
@@ -273,59 +276,79 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handle
                     )}
 
                     {showInfo && (
-                        <Card className='w-full p-10 flex flex-col'>
-                            <Grid size={{ xs: 12, md: 12 }}>
-                                <Divider className='my-6' />
-                                <Typography variant='h6' className='mb-4'>Display Info</Typography>
+                        <Card className="w-full p-10 flex flex-col">
+                            <Grid container>
+                                <Grid item xs={12}>
+                                    <Divider className="my-6" />
+                                    <Typography variant="h6" className="mb-4">
+                                        Display Info
+                                    </Typography>
+                                </Grid>
                             </Grid>
 
                             <Grid container spacing={2}>
-                                <Grid size={{ xs: 12, md: 6 }} className='flex justify-between'>
-                                    <Typography variant="subtitle2" className='font-bold'>Vendor ID</Typography>
+                                <Grid item xs={12} sm={12} md={6} lg={4} className="flex justify-between">
+                                    <Typography variant="subtitle2" className="font-bold">
+                                        Vendor ID
+                                    </Typography>
                                     <Typography variant="body1">{formData.vendorId}</Typography>
                                 </Grid>
 
-                                <Grid size={{ xs: 12, md: 6 }} className='flex justify-between'>
-                                    <Typography variant="subtitle2" className='font-bold'>Mobile</Typography>
+                                <Grid item xs={12} sm={12} md={6} lg={4} className="flex justify-between">
+                                    <Typography variant="subtitle2" className="font-bold">
+                                        Mobile
+                                    </Typography>
                                     <Typography variant="body1">{formData.phoneNo}</Typography>
                                 </Grid>
 
-                                <Grid size={{ xs: 12, md: 6 }} className='flex justify-between'>
-                                    <Typography variant="subtitle2" className='font-bold'>Business Name</Typography>
+                                <Grid item xs={12} sm={12} md={6} lg={4} className="flex justify-between">
+                                    <Typography variant="subtitle2" className="font-bold">
+                                        Business Name
+                                    </Typography>
                                     <Typography variant="body1">{formData.companyName}</Typography>
                                 </Grid>
 
-                                <Grid size={{ xs: 12, md: 6 }} className='flex justify-between'>
-                                    <Typography variant="subtitle2" className='font-bold'>Email ID</Typography>
+                                <Grid item xs={12} sm={12} md={6} lg={4} className="flex justify-between">
+                                    <Typography variant="subtitle2" className="font-bold">
+                                        Email ID
+                                    </Typography>
                                     <Typography variant="body1">{formData.email}</Typography>
                                 </Grid>
 
-                                <Grid size={{ xs: 12, md: 6 }} className='flex justify-between'>
-                                    <Typography variant="subtitle2" className='font-bold'>Meta Category</Typography>
+                                <Grid item xs={12} sm={12} md={6} lg={4} className="flex justify-between">
+                                    <Typography variant="subtitle2" className="font-bold">
+                                        Meta Category
+                                    </Typography>
                                     <Typography variant="body1">{formData.metaCategory}</Typography>
                                 </Grid>
 
-                                <Grid size={{ xs: 12, md: 6 }} className='flex justify-between'>
-                                    <Typography variant="subtitle2" className='font-bold'>Business Status</Typography>
+                                <Grid item xs={12} sm={12} md={6} lg={4} className="flex justify-between">
+                                    <Typography variant="subtitle2" className="font-bold">
+                                        Business Status
+                                    </Typography>
                                     <Typography variant="body1">{formData.businessStatus}</Typography>
                                 </Grid>
                             </Grid>
                         </Card>
                     )}
 
+
                     <Grid size={{ xs: 12, md: 6 }}>
                         <CustomTextField
                             className="text-start"
                             select
                             fullWidth
-                            label="Banner Package"
-                            value={formData.FixedListing}
+                            label="Paid Package"
+                            value={formData.FixedListing || ""}
                             onChange={handlePackageChange}
                             error={!!errors.FixedListing}
                             helperText={errors.FixedListing}
                             SelectProps={{
                                 displayEmpty: true,
-                                renderValue: formData.FixedListing !== "" ? undefined : () => "Select Package"
+                                renderValue: (selected) => {
+                                    if (!selected) return "Select Package";
+                                    return selected;
+                                }
                             }}
                         >
                             <MenuItem value="">Select Package</MenuItem>
@@ -335,6 +358,7 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handle
                                 </MenuItem>
                             ))}
                         </CustomTextField>
+
                     </Grid>
 
                     <Grid size={{ xs: 12, md: 6 }}>
