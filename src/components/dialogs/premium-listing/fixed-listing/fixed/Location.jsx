@@ -10,12 +10,11 @@ import {
   Checkbox,
   Select,
   IconButton,
-  InputAdornment
 } from '@mui/material';
 import CustomTextField from '@/@core/components/mui/TextField';
 import { Grid } from '@mui/system';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { Autocomplete, TextField } from '@mui/material';
+import { Autocomplete } from '@mui/material';
 import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank';
 import CheckBoxIcon from '@mui/icons-material/CheckBox';
 
@@ -25,22 +24,18 @@ import GetState from "@/services/location/state.services";
 import GetCity from "@/services/location/city.service";
 import GetArea from "@/services/location/area.services";
 import Keyword from "@/services/premium-listing/fixedPackage.service";
-import { SearchIcon } from 'lucide-react';
 
-const LocationSelection = ({
-  handleNextClick,
-  handlePreviousClick,
-  keywords
-}) => {
+const LocationSelection = ({ handleNextClick, handlePreviousClick, keywords, GetLocution }) => {
   const [country, setCountry] = useState([]);
   const [state, setState] = useState([]);
   const [allCities, setCities] = useState([]);
   const [allAreas, setAllAreas] = useState([]);
+
   const [formData, setFormData] = useState({
     country: '',
     state: '',
     city: '',
-    areas: [], // Changed to array for multiple selection
+    areas: [],
     keywords: []
   });
 
@@ -48,14 +43,9 @@ const LocationSelection = ({
   const [keywordDetails, setKeywordDetails] = useState([]);
   const [keywordAreaData, setKeywordAreaData] = useState({});
   const [expandedKeys, setExpandedKeys] = useState({});
-  const [selectedKeywords, setSelectedKeywords] = useState([]);
-  const [details, setDetails] = useState([]);
-  // const [price, setPrice] = useState([]); // This state is no longer needed globally
-  const [initialAreaData, setInitialAreaData] = useState([]);
-  const [currentAreaPricing, setCurrentAreaPricing] = useState({});
-  const [rawBudgets, setRawBudgets] = useState([]);
   const icon = <CheckBoxOutlineBlankIcon fontSize="small" />;
   const checkedIcon = <CheckBoxIcon fontSize="small" />;
+
   useEffect(() => {
     const fetchCountries = async () => {
       try {
@@ -71,7 +61,6 @@ const LocationSelection = ({
   const fetchStates = async (countryId) => {
     try {
       const result = await GetState.getStateById(countryId);
-      console.log(result,'state')
       setState(result.data || []);
       setFormData(prev => ({ ...prev, state: '', city: '', areas: [] }));
     } catch (error) {
@@ -108,16 +97,6 @@ const LocationSelection = ({
     if (name === 'city') fetchAreas(value);
   };
 
-  const handleAreaChange = (event) => {
-    const {
-      target: { value },
-    } = event;
-    setFormData(prev => ({
-      ...prev,
-      areas: typeof value === 'string' ? value.split(',') : value,
-    }));
-  };
-
   useEffect(() => {
     if (keywords?.length) {
       setKeywordState(prev => ({ ...prev, keywords }));
@@ -132,14 +111,12 @@ const LocationSelection = ({
         const results = await Promise.all(
           keywordState.keywords.map(key => Keyword.getKeyWordDetails(key))
         );
-        setDetails(results); // `details` now holds the raw API response for each keyword
-        console.log(results, 'resultttt');
 
         const keywordData = results.flatMap(res =>
           res?.data?.map(item => ({
             id: item._id,
             name: item.name,
-            prices: item.prices || [] // Keep prices directly with the keyword
+            prices: item.prices || []
           })) || []
         );
 
@@ -152,13 +129,9 @@ const LocationSelection = ({
     fetchKeywordDetails();
   }, [keywordState?.keywords]);
 
-  console.log(details, 'dedddddddddddddddddddddddd');
-
-  // New useEffect to process keywordDetails and set keywordAreaData
   useEffect(() => {
     if (keywordDetails.length > 0) {
       const newKeywordAreaData = {};
-      const newCurrentAreaPricing = {}; // To store area pricing specific to each keyword
 
       keywordDetails.forEach(keyword => {
         const keyName = keyword?.name;
@@ -166,36 +139,22 @@ const LocationSelection = ({
 
         const keywordSpecificAreas = keyword.prices.map(item => ({
           area: item?.area?.name || '',
+          areaId: item?.area?._id || '',
           position1: item?.positionPrices?.[0] || 0,
           position2: item?.positionPrices?.[1] || 0,
           position3: item?.positionPrices?.[2] || 0,
           position4: item?.positionPrices?.[3] || 0,
           position5: item?.positionPrices?.[4] || 0,
-          // Store all position prices here for easy access
           allPositionPrices: item?.positionPrices || [],
-          budget: item?.positionPrices?.[0] || 0, // Default to position1 budget
-          position: 'position1', // Default position
+          budget: item?.positionPrices?.[0] || 0,
+          position: 'position1',
           isSelected: false
         }));
-
         newKeywordAreaData[keyName] = keywordSpecificAreas;
-
-        // Populate newCurrentAreaPricing for each keyword (if needed, otherwise remove)
-        keywordSpecificAreas.forEach(item => {
-          newCurrentAreaPricing[item.area] = {
-            position1: item.position1,
-            position2: item.position2,
-            position3: item.position3,
-            position4: item.position4,
-            position5: item.position5,
-          };
-        });
       });
-
       setKeywordAreaData(prev => ({ ...prev, ...newKeywordAreaData }));
-      setCurrentAreaPricing(prev => ({ ...prev, ...newCurrentAreaPricing })); // Update if you still need a global area pricing map
     }
-  }, [keywordDetails]); // Depend on keywordDetails, as it now includes prices
+  }, [keywordDetails]);
 
   const renderSelectedValue = (selectedId, dataList, placeholder) => {
     if (!selectedId) return <span>{placeholder}</span>;
@@ -212,15 +171,11 @@ const LocationSelection = ({
       const updatedData = [...prev[keyName]];
       const selectedArea = updatedData[index]?.area;
 
-      // Find the specific keyword's price data for the selected area
       const keywordSpecificPriceData = keywordDetails
         .find(kw => kw.name === keyName)?.prices
         .find(p => p.area?.name === selectedArea);
 
-      // Find the position index (e.g., "position1" -> 0)
       const positionIndex = parseInt(newPosition.replace('position', '')) - 1;
-
-      // Get the new budget from the keyword-specific price data
       const newBudget = keywordSpecificPriceData?.positionPrices?.[positionIndex] || 0;
 
       updatedData[index] = {
@@ -254,77 +209,69 @@ const LocationSelection = ({
     }));
 
     setKeywordAreaData(prev => ({ ...prev, [keyName]: updatedData }));
-    setSelectedKeywords(prev =>
-      isChecked
-        ? [...new Set([...prev, keyName])]
-        : prev.filter(k => k !== keyName)
-    );
   };
 
   const calculateTotals = (keyName) => {
     const currentData = keywordAreaData[keyName] || [];
-    return currentData.reduce(
+    const areasToShow = currentData.filter(item =>
+      formData.areas.includes(item.areaId)
+    );
+    return areasToShow.reduce(
       (sum, item) => item.isSelected ? sum + parseInt(item.budget || 0, 10) : sum, 0
     );
   };
 
-  {/* State for search term */ }
-  const [areaSearchTerm, setAreaSearchTerm] = useState('');
-
-  {/* Filter areas based on search term */ }
   const filteredAreas = allAreas.filter(area =>
-    area.name.toLowerCase().includes(areaSearchTerm.toLowerCase())
+    formData.areas.includes(area._id)
   );
 
-  useEffect(() => {
-    const fetchKeywordDetailsByArea = async () => {
-      const data = {
-        city: formData?.city,
-        area: formData?.areas,
-        keywords: keywordState.keywords // Pass the raw keyword names or IDs
-      };
-      console.log(data, 'data for getKeyWordDetailsByArea');
+  const calculateOverallTotalPrice = () => {
+    let overallTotal = 0;
+    for (const keyName in keywordAreaData) {
+      if (Object.hasOwnProperty.call(keywordAreaData, keyName)) {
+        const areasForKeywordInSelectedAreas = keywordAreaData[keyName].filter(item =>
+          formData.areas.includes(item.areaId)
+        );
 
-      try {
-        const result = await Keyword.getKeyWordDetailsByArea(data);
-        console.log(result, 'keyword details by area result');
-
-        // This is where you'd update your `keywordAreaData` based on the filtered results
-        // You'll need to process `result.data` to match your `keywordAreaData` structure
-        // and update `isSelected` and `budget` based on the returned data.
-
-        // Example (conceptual):
-        // const updatedKeywordAreaData = { ...keywordAreaData };
-        // result.data.forEach(item => {
-        //   const keywordName = item.keywordName; // Assuming your API returns keywordName
-        //   const areaName = item.areaName; // Assuming your API returns areaName
-        //   const position = item.position; // Assuming your API returns selected position
-        //   const budget = item.budget; // Assuming your API returns budget
-
-        //   if (updatedKeywordAreaData[keywordName]) {
-        //     const areaIndex = updatedKeywordAreaData[keywordName].findIndex(a => a.area === areaName);
-        //     if (areaIndex !== -1) {
-        //       updatedKeywordAreaData[keywordName][areaIndex] = {
-        //         ...updatedKeywordAreaData[keywordName][areaIndex],
-        //         isSelected: true, // Mark as selected if returned by API
-        //         position: position,
-        //         budget: budget
-        //       };
-        //     }
-        //   }
-        // });
-        // setKeywordAreaData(updatedKeywordAreaData);
-
-      } catch (error) {
-        console.error('Error fetching keyword details by area:', error);
+        overallTotal += areasForKeywordInSelectedAreas.reduce(
+          (sum, item) => item.isSelected ? sum + parseInt(item.budget || 0, 10) : sum, 0
+        );
       }
-    };
-
-    if (formData?.areas?.length && keywordState.keywords.length > 0) {
-      fetchKeywordDetailsByArea();
     }
-  }, [formData.areas, keywordState.keywords]); // Re-run when selected areas or keywords change
+    return overallTotal;
+  };
 
+  const handleNextClickSave = async () => {
+    const selectedLocationData = {
+      country: formData.country,
+      state: formData.state,
+      city: formData.city,
+      totalPrice: calculateOverallTotalPrice(),
+      keywords: []
+    };
+    for (const keyName in keywordAreaData) {
+      if (Object.hasOwnProperty.call(keywordAreaData, keyName)) {
+        const keywordAreas = keywordAreaData[keyName];
+        const selectedAreasForKeyword = keywordAreas.filter(item =>
+          item.isSelected && formData.areas.includes(item.areaId)
+        );
+
+        if (selectedAreasForKeyword.length > 0) {
+          selectedLocationData.keywords.push({
+            keyName: keyName,
+            areas: selectedAreasForKeyword.map(item => ({
+              area: item.area,
+              areaId: item.areaId,
+              position: item.position,
+              // budget: item.budget
+            }))
+          });
+        }
+      }
+    }
+    GetLocution(selectedLocationData);
+    handleNextClick();
+  };
 
   return (
     <Card className="max-w-4xl mx-auto my-6 shadow-none">
@@ -368,7 +315,7 @@ const LocationSelection = ({
           <Grid size={{xs:12,md:6}}>
             <Autocomplete
               multiple
-              options={filteredAreas}
+              options={allAreas}
               disableCloseOnSelect
               disabled={!formData.city}
               getOptionLabel={(option) => option.name}
@@ -418,111 +365,114 @@ const LocationSelection = ({
             />
           </Grid>
 
-          {formData?.areas.length > 0 && <Grid size={{xs:12,md:12}}>
-            <CardContent className="p-2">
-              <div className="flex flex-col gap-2 w-full">
-                {keywordDetails.map((keyword, idx) => {
-                  const keyName = keyword?.name;
-                  if (!keyName) return null;
+          {formData?.areas.length > 0 && (
+            <Grid size={{xs:12,md:12}}>
+              <CardContent className="p-2">
+                <div className="flex flex-col gap-2 w-full">
+                  {keywordDetails.map((keyword, idx) => {
+                    const keyName = keyword?.name;
+                    if (!keyName) return null;
 
-                  const isKeyExpanded = expandedKeys[keyName];
-                  const currentData = keywordAreaData[keyName] || [];
-                  const displayTotal = calculateTotals(keyName);
+                    const isKeyExpanded = expandedKeys[keyName];
+                    const currentData = keywordAreaData[keyName] || [];
+                    const areasToShow = currentData.filter(item =>
+                      formData.areas.includes(item.areaId)
+                    );
 
-                  // Filter currentData to only show areas selected in formData.areas
-                  const areasToShow = currentData.filter(item =>
-                    formData.areas.includes(allAreas.find(a => a.name === item.area)?._id)
-                  );
+                    if (areasToShow.length === 0) return null;
 
-                  // If no selected areas are found for this keyword, don't render it
-                  if (areasToShow.length === 0) return null;
+                    const displayTotal = calculateTotals(keyName);
 
-
-                  return (
-                    <div key={`${keyName}-${idx}`} className="w-full">
-                      <div
-                        className="flex items-center justify-between w-full gap-2 bg-gray-100 cursor-pointer"
-                        onClick={() => toggleKeyExpansion(keyName)}
-                      >
-                        <div className='flex w-full justify-between p-2 items-center'>
-                          <div className='flex gap-5'>
-                            <Checkbox
-                              checked={areasToShow.every(item => item.isSelected)}
-                              indeterminate={areasToShow.some(item => item.isSelected) && !areasToShow.every(item => item.isSelected)}
-                              onChange={handleCheckChange(keyName)}
-                              className="p-0"
-                            />
-                            <Typography variant="h6" className="text-red-600 font-semibold mt-1">
-                              {keyName}
-                            </Typography>
-                          </div>
-                          <div className='flex gap-5 items-center'>
-                            <span className="text-sm mt-1">
-                              Total Price = ₹{displayTotal.toLocaleString()}
-                            </span>
-                            <IconButton size="small" className={`transition-transform duration-300 ${isKeyExpanded ? 'rotate-180' : ''}`}>
-                              <ExpandMoreIcon />
-                            </IconButton>
+                    return (
+                      <div key={`${keyName}-${idx}`} className="w-full">
+                        <div
+                          className="flex items-center justify-between w-full gap-2 bg-gray-100 cursor-pointer"
+                          onClick={() => toggleKeyExpansion(keyName)}
+                        >
+                          <div className='flex w-full justify-between p-2 items-center'>
+                            <div className='flex gap-5'>
+                              <Checkbox
+                                checked={areasToShow.every(item => item.isSelected)}
+                                indeterminate={areasToShow.some(item => item.isSelected) && !areasToShow.every(item => item.isSelected)}
+                                onChange={handleCheckChange(keyName)}
+                                className="p-0"
+                              />
+                              <Typography variant="h6" className="text-red-600 font-semibold mt-1">
+                                {keyName}
+                              </Typography>
+                            </div>
+                            <div className='flex gap-5 items-center'>
+                              <span className="text-sm mt-1">
+                                Total Price = ₹{displayTotal.toLocaleString()}
+                              </span>
+                              <IconButton size="small" className={`transition-transform duration-300 ${isKeyExpanded ? 'rotate-180' : ''}`}>
+                                <ExpandMoreIcon />
+                              </IconButton>
+                            </div>
                           </div>
                         </div>
-                      </div>
 
-                      {isKeyExpanded && (
-                        <Grid container className="mt-2">
-                          <Grid size={{xs:12,md:12}} className="border text-sm">
-                            <div className="flex items-center border-b text-sm font-bold">
-                              <div className="w-1/12 p-2"></div>
-                              <div className="w-4/12 p-2 text-start">Area</div>
-                              <div className="w-4/12 p-2 text-start">Position</div>
-                              <div className="w-3/12 p-2 text-start">Budget</div>
-                            </div>
+                        {isKeyExpanded && (
+                          <Grid container className="mt-2">
+                            <Grid item size={{xs:12,md:12}} className="border text-sm">
+                              <div className="flex items-center border-b text-sm font-bold">
+                                <div className="w-1/12 p-2"></div>
+                                <div className="w-4/12 p-2 text-start">Area</div>
+                                <div className="w-4/12 p-2 text-start">Position</div>
+                                <div className="w-3/12 p-2 text-start">Budget</div>
+                              </div>
 
-                            {areasToShow.map((row, index) => {
-                              // Get the position prices specifically for this keyword and area
-                              const positionPricesForArea = keywordDetails
-                                .find(kw => kw.name === keyName)?.prices
-                                .find(p => p.area?.name === row.area)?.positionPrices || [];
+                              {areasToShow.map((row, index) => {
+                                const positionPricesForArea = keywordDetails
+                                  .find(kw => kw.name === keyName)?.prices
+                                  .find(p => p.area?.name === row.area)?.positionPrices || [];
 
-                              return (
-                                <div key={`${row.area}-${index}`} className="flex items-center border-b border-gray-200">
-                                  <div className="w-1/12 p-2">
-                                    <Checkbox
-                                      checked={row.isSelected}
-                                      onChange={() => toggleAreaSelection(keyName, row.area)}
-                                    />
+                                return (
+                                  <div key={`${row.area}-${index}`} className="flex items-center border-b border-gray-200">
+                                    <div className="w-1/12 p-2">
+                                      <Checkbox
+                                        checked={row.isSelected}
+                                        onChange={() => toggleAreaSelection(keyName, row.area)}
+                                      />
+                                    </div>
+                                    <div className="w-4/12 p-2 text-start">{row.area}</div>
+                                    <div className="w-4/12 p-2 text-start">
+                                      <Select
+                                        value={row.position}
+                                        onChange={(e) => handlePositionChange(keyName, index, e.target.value)}
+                                        variant="standard"
+                                        className="w-full"
+                                        disableUnderline
+                                      >
+                                        {positionPricesForArea.map((_, idx) => {
+                                          const positionName = `position${idx + 1}`;
+                                          return (
+                                            <MenuItem key={positionName} value={positionName}>
+                                              {positionName}
+                                            </MenuItem>
+                                          );
+                                        })}
+                                      </Select>
+                                    </div>
+                                    <div className="w-3/12 p-2 text-start">₹{row.budget}</div>
                                   </div>
-                                  <div className="w-4/12 p-2 text-start">{row.area}</div>
-                                  <div className="w-4/12 p-2 text-start">
-                                    <Select
-                                      value={row.position}
-                                      onChange={(e) => handlePositionChange(keyName, index, e.target.value)}
-                                      variant="standard"
-                                      className="w-full"
-                                      disableUnderline
-                                    >
-                                      {positionPricesForArea.map((_, idx) => {
-                                        const positionName = `position${idx + 1}`;
-                                        return (
-                                          <MenuItem key={positionName} value={positionName}>
-                                            {positionName}
-                                          </MenuItem>
-                                        );
-                                      })}
-                                    </Select>
-                                  </div>
-                                  <div className="w-3/12 p-2 text-start">₹{row.budget}</div>
-                                </div>
-                              );
-                            })}
+                                );
+                              })}
+                            </Grid>
                           </Grid>
-                        </Grid>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </CardContent>
-          </Grid>}
+                        )}
+                      </div>
+                    );
+                  })}
+                  <Grid size={{xs:12,md:12}}>
+                    <Typography variant="h6" className="font-bold">
+                      Total Price for All Keywords = ₹{calculateOverallTotalPrice().toLocaleString()}
+                    </Typography>
+                  </Grid>
+                </div>
+              </CardContent>
+            </Grid>
+          )}
 
           <Grid size={{xs:12,md:12}} className="flex justify-between mt-4">
             <Button variant="outlined" onClick={handlePreviousClick}>
@@ -531,13 +481,9 @@ const LocationSelection = ({
             <Button
               variant="contained"
               color="primary"
-              onClick={() => handleNextClick({
-                ...formData,
-                currentAreaPricing,
-                keywordAreaData
-              })}
+              onClick={handleNextClickSave}
               disabled={
-                formData.areas.length === 0 || // Check if at least one area is selected
+                formData.areas.length === 0 ||
                 !Object.values(keywordAreaData).some(arr => arr.some(item => item.isSelected))
               }
             >

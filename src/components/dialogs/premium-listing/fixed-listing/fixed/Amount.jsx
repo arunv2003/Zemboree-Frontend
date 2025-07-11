@@ -2,15 +2,19 @@ import React, { useEffect, useState } from 'react';
 import { Card, CardContent, Typography, Button, Table, TableBody, TableCell, TableRow, TableHead, Divider, FormControlLabel, Checkbox } from '@mui/material';
 import { Grid } from '@mui/system';
 import { CheckIcon } from 'lucide-react';
-const BannerListingInvoice = ({ formData, getPrice,handlePreviousClick }) => {
-    const packageName = formData?.basicDetails.bannerPackage
+const BannerListingInvoice = ({ formData, getPrice, handlePreviousClick }) => {
+    console.log(formData?.location?.totalPrice, 'formDatata');
+    const KeywordPrice=formData?.location?.totalPrice
+    const packageName = formData?.basicDetails.FixedListing
     const price = Number(formData?.basicDetails?.perDayPrice) || 0;
     const days = Number(formData?.basicDetails?.validity) || 0;
+    const FixedKeywordprice = (formData?.location?.totalPrice) * days
     const totalPrice = price * days;
-    const totalPriceWithGST = totalPrice * 1.18;
+    const displayRoundedTotal =(totalPrice+FixedKeywordprice);
+    
+    const totalPriceWithGST = displayRoundedTotal * 1.18;
     // Round to 2 decimal places (optional, for currency)
     const roundedTotal = Math.round(totalPriceWithGST * 100) / 100;
-    const displayRoundedTotal = roundedTotal.toFixed(2);
     const originalPrice = totalPrice;
     const gstPercentage = 18;
     const gstAmount = ((originalPrice * gstPercentage) / 100).toFixed(2)
@@ -43,9 +47,9 @@ const BannerListingInvoice = ({ formData, getPrice,handlePreviousClick }) => {
         getPrice(priceData)
     }, [])
 
-     const handlePrivious=async()=>{
-    handlePreviousClick()
-  }
+    const handlePrivious = async () => {
+        handlePreviousClick()
+    }
 
     const handleToggle = () => {
         setIsChecked(!isChecked);
@@ -78,21 +82,28 @@ const BannerListingInvoice = ({ formData, getPrice,handlePreviousClick }) => {
                                 <TableCell align="right">{days} days</TableCell>
                                 <TableCell align="right">₹ {totalPrice}</TableCell>
                             </TableRow>
+                        </TableBody>
+                        <TableBody>
 
+                            <TableRow >
+                                <TableCell>Fixed Keyword Price</TableCell>
+                                <TableCell align="right">{KeywordPrice}</TableCell>
+                                <TableCell align="right">{days} days</TableCell>
+                                <TableCell align="right">₹ {FixedKeywordprice}</TableCell>
+                            </TableRow>
                         </TableBody>
                     </Table>
 
                     <Grid container spacing={2} className="mb-4 flex justify-end">
                         {/* <Grid size={{ xs: 12, md: 6 }}></Grid> */}
                         <Grid size={{ xs: 12, md: 6 }}>
-
-                            <div className="flex justify-between mb-2">
-                                <Typography>TAX 18%</Typography>
-                                <Typography>₹ {gstAmount}</Typography>
-                            </div>
                             <div className="flex justify-between mb-2">
                                 <Typography>Subtotal</Typography>
                                 <Typography>₹ {displayRoundedTotal}</Typography>
+                            </div>
+                            <div className="flex justify-between mb-2">
+                                <Typography>TAX 18%</Typography>
+                                <Typography>₹ {gstAmount}</Typography>
                             </div>
                             <Divider className="my-2" />
                             <div className="flex justify-between mb-2 font-bold">

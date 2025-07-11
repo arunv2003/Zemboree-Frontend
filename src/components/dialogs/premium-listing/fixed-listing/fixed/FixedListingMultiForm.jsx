@@ -17,13 +17,31 @@ export default function FixedMultiTabForm({ setModalOpen, getFixedListing }) {
   // Form state for all tabs with proper initialization
   const [formData, setFormData] = useState({
     basicDetails: {
-      vendorId: '', validity: '', publishDate: "", image: "", expireDate: ""
+      vendorId: '',
+      validity: '',
+      publishDate: '',
+      image: '',
+      expireDate: ''
     },
-    status: "PENDING",
-    keywords: { keywords: [] }, // Properly initialized
-    location: { displayLocation: '', selectedAreas: [], selectedCity: '', state: '' },
-    amount: { TAX18: '', Subtotal: '', RoundOFF: '', EstimateTotal: '' },
+    status: 'PENDING',
+
+    keywords: { keywords: [] },
+
+    location: {
+      country: '',
+      city: '',
+      totalPrice: "",
+      keywords: [] // This will hold combined area data
+    },
+
+    amount: {
+      TAX18: '',
+      Subtotal: '',
+      RoundOFF: '',
+      EstimateTotal: ''
+    }
   });
+
   const [businessKeyword, setBusinessKeyword] = useState();
 
   // Handler for basic details
@@ -48,13 +66,36 @@ export default function FixedMultiTabForm({ setModalOpen, getFixedListing }) {
   };
 
 
-  const GetLocution = async (LocutionData) => {
-    setFormData((prev) => ({
-      ...prev,
-      location: LocutionData
-    }))
+  const GetLocution = async (LocationData) => {
+    console.log('Incoming LocationData:', LocationData);
 
-  }
+    // Prepare keyword + area data
+    const keywordAreaData = Array.isArray(LocationData?.keywords)
+      ? LocationData.keywords.map(kw => ({
+        keyName: kw.keyName,
+        totalPrice: kw?.totalPrice,     // Optional, if present per keyword
+        areas: kw.areas || []
+      }))
+      : [];
+
+    // Set form data with all location values
+    setFormData(prev => ({
+      ...prev,
+      location: {
+        ...prev.location,
+        country: LocationData.country || prev.location.country,
+        city: LocationData.city || prev.location.city,
+        state: LocationData.state || prev.location.state,
+        totalPrice: LocationData.totalPrice || prev.location.totalPrice, // ✅ Set totalPrice
+        keywords: keywordAreaData
+      }
+    }));
+  };
+
+
+
+
+
 
 
   const getKeyKeyword = (keywords) => {
