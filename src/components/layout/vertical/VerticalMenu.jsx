@@ -496,9 +496,10 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           <SubMenu label='Master'>
             <MenuItem href={`/${locale}/apps/utsav-package/voucher-list`}>Voucher Type List</MenuItem>
           </SubMenu>
-          <MenuItem href={`/${locale}/apps/utsav-package/utsav-packages`}>Utsav Package List</MenuItem>
-          <MenuItem href={`/${locale}/apps/utsav-package/discount-code `}>Discount List</MenuItem>
-          <MenuItem href={`/${locale}/apps/utsav-package/all-order`}>All Orders</MenuItem>
+          <MenuItem activeUrl={[`/${locale}/apps/utsav-package/utsav-packages`,`/${locale}/apps/utsav-package/add-new`]} href={`/${locale}/apps/utsav-package/utsav-packages`}>Utsav Package List</MenuItem>
+          
+          <MenuItem activeUrl={[`/${locale}/apps/utsav-package/discount-code`,`/${locale}/apps/utsav-package/create-discount`]} href={`/${locale}/apps/utsav-package/discount-code `}>Discount List</MenuItem>
+          <MenuItem activeUrl={[`/${locale}/apps/utsav-package/all-order`,`/${locale}/apps/utsav-package/create-order`]} href={`/${locale}/apps/utsav-package/all-order`}>All Orders</MenuItem>
           <MenuItem href={`/${locale}/apps/utsav-package/members-list`}>Members List</MenuItem>
         </SubMenu>
         {/* Utsav package end */}
@@ -581,11 +582,14 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {(hasPermission("support_system_master:view") || hasPermission("support_system_all_tickets:view")) && <SubMenu label="Customer Care" icon={<i className='tabler-headset' />} >
           {hasPermission("support_system_master:view") &&
             <SubMenu label='Master'>
-              <MenuItem href={`/${locale}/apps/custmore-tickets/predifiend-reply`}>
+
+
+              <MenuItem  activeUrl={[`/${locale}/apps/custmore-tickets/predifiend-reply`,`/${locale}/apps/custmore-tickets/pre-definend`]} href={`/${locale}/apps/custmore-tickets/predifiend-reply`}>
                 {'Predefined Reply'}
               </MenuItem>
             </SubMenu>}
-          {hasPermission("support_system_all_tickets:view") && <MenuItem href={`/${locale}/apps/custmore-tickets/tickets-card`}>
+{/* apps/custmore-tickets/tickets-card */}
+          {hasPermission("support_system_all_tickets:view") && <MenuItem activeUrl={[`/${locale}/apps/custmore-tickets/tickets-card`,`/${locale}/apps/custmore-tickets/new-ticket`]} href={`/${locale}/apps/custmore-tickets/tickets-card`}>
             {"All Ticket"}
           </MenuItem>}
         </SubMenu>}
@@ -636,7 +640,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {'Tag'}
             </MenuItem>
           </SubMenu>}
-          {hasPermission("blog_all_blogs:view") && <MenuItem href={`/${locale}/apps/blogs/blog-list`}>
+          {hasPermission("blog_all_blogs:view") && <MenuItem activeUrl={[`/${locale}/apps/blogs/blog-list`,`/${locale}/apps/blogs/add-blog`]} href={`/${locale}/apps/blogs/blog-list`}>
             {'Blog List'}
           </MenuItem>}
           {hasPermission("blog_approve:view") && <MenuItem href={`/${locale}/apps/blogs/approve-blogs`}>{"Blog Approval "}</MenuItem>}

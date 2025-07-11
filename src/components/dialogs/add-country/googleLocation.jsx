@@ -22,7 +22,7 @@ const GoogleMapLocation = ({ userData, setUserData }) => {
 
     const [isMapLoaded, setIsMapLoaded] = useState(userData)
     const [searchValue, setSearchValue] = useState('')
-    const [predictions, setPredictions] = useState([])
+    // const [predictions, setPredictions] = useState([])
     const [selectedLocation, setSelectedLocation] = useState(null)
 
 
@@ -78,7 +78,7 @@ const GoogleMapLocation = ({ userData, setUserData }) => {
 
         if (inputRef.current) {
             autocompleteRef.current = new window.google.maps.places.Autocomplete(inputRef.current, {
-                fields: ['geometry', 'formatted_address'],
+                fields: ['geometry', 'formatted_address', 'name'],
             })
 
             autocompleteRef.current.addListener('place_changed', () => {
@@ -87,58 +87,67 @@ const GoogleMapLocation = ({ userData, setUserData }) => {
                     const lat = place.geometry.location.lat().toFixed(6)
                     const lng = place.geometry.location.lng().toFixed(6)
                     const address = place.formatted_address || ''
+                    const name = place.name || ''
+
+                    setUserData(prev => ({
+                        ...prev,
+                        name,
+                        latitude: lat,
+                        longitude: lng,
+                    }))
 
                     setSearchValue(address)
                     updateLocation(lat, lng, address)
                 }
             })
+
         }
     }, [isMapLoaded, userData])
 
-    const handleSearchChange = (e) => {
-        const value = e.target.value
-        setSearchValue(value)
-        setUserData(prev => ({
-            ...prev,
-            location: value,
-        }))
+    // const handleSearchChange = (e) => {
+    //     const value = e.target.value
+    //     setSearchValue(value)
+    //     setUserData(prev => ({
+    //         ...prev,
+    //         location: value,
+    //     }))
 
-        if (!value || !window.google) {
-            setPredictions([])
-            return
-        }
+    //     if (!value || !window.google) {
+    //         setPredictions([])
+    //         return
+    //     }
 
-        const service = new window.google.maps.places.AutocompleteService()
-        service.getPlacePredictions({ input: value }, (preds, status) => {
-            if (status === window.google.maps.places.PlacesServiceStatus.OK && preds) {
-                setPredictions(preds)
-            } else {
-                setPredictions([])
-            }
-        })
-    }
+    //     const service = new window.google.maps.places.AutocompleteService()
+    //     service.getPlacePredictions({ input: value }, (preds, status) => {
+    //         if (status === window.google.maps.places.PlacesServiceStatus.OK && preds) {
+    //             setPredictions(preds)
+    //         } else {
+    //             setPredictions([])
+    //         }
+    //     })
+    // }
 
-    const handlePredictionClick = (placeId) => {
-        const service = new window.google.maps.places.PlacesService(mapRef.current)
-        service.getDetails({ placeId }, (place, status) => {
-            if (status === window.google.maps.places.PlacesServiceStatus.OK && place.geometry) {
-                const lat = place.geometry.location.lat().toFixed(6)
-                const lng = place.geometry.location.lng().toFixed(6)
-                const address = place.formatted_address
+    // const handlePredictionClick = (placeId) => {
+    //     const service = new window.google.maps.places.PlacesService(mapRef.current)
+    //     service.getDetails({ placeId }, (place, status) => {
+    //         if (status === window.google.maps.places.PlacesServiceStatus.OK && place.geometry) {
+    //             const lat = place.geometry.location.lat().toFixed(6)
+    //             const lng = place.geometry.location.lng().toFixed(6)
+    //             const address = place.formatted_address
 
-                setUserData(prev => ({
-                    ...prev,
-                    name: place.name,
-                    latitude: lat,
-                    longitude: lng,
-                }))
+    //             setUserData(prev => ({
+    //                 ...prev,
+    //                 name: place.name,
+    //                 latitude: lat,
+    //                 longitude: lng,
+    //             }))
 
-                setSearchValue(address)
-                setPredictions([])
-                updateLocation(lat, lng, address)
-            }
-        })
-    }
+    //             setSearchValue(address)
+    //             setPredictions([])
+    //             updateLocation(lat, lng, address)
+    //         }
+    //     })
+    // }
 
 
     return (
@@ -157,7 +166,7 @@ const GoogleMapLocation = ({ userData, setUserData }) => {
                         label='Search Location'
                         placeholder='Enter a place name or address'
                         value={searchValue}
-                        onChange={handleSearchChange}
+                        onChange={(e) => setSearchValue(e.target.value)}
                         fullWidth
                         inputProps={{
                             autoComplete: 'off',
@@ -170,7 +179,7 @@ const GoogleMapLocation = ({ userData, setUserData }) => {
             <Paper elevation={0} sx={{ mt: 2 }}>
                 <Grid container spacing={4} className='my-6 w-full'>
 
-                    {predictions.length > 0 && (
+                    {/* {predictions.length > 0 && (
                         <Box
                             sx={{
                                 mt: 1,
@@ -203,7 +212,7 @@ const GoogleMapLocation = ({ userData, setUserData }) => {
                             ))}
                         </Box>
 
-                    )}
+                    )} */}
                 </Grid>
 
                 <Stack spacing={3} className='flex md:flex-row flex-col'>
