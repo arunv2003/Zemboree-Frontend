@@ -40,7 +40,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
 import FollowUpService from '@/services/follow-up/followupService'
 import { toast } from 'react-toastify'
-import { Box } from '@mui/material'
+import { Box, CircularProgress } from '@mui/material'
 
 // Vars
 const colors = {
@@ -91,7 +91,7 @@ const FollowUpScheduled = () => {
   const [open, setOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
   const [editValue, setEditValue] = useState(null)
-  const [data, setData] = useState(null)
+  const [data, setData] = useState([])
   const router = useRouter();
   const { hasPermission } = useAuth()
   const { id } = useParams()
@@ -110,6 +110,7 @@ const FollowUpScheduled = () => {
     page_size: 9,
     type: 'scheduled',
     employeeid: id ? id : null,
+    search: ''
   });
   const [totalCount, setTotalCount] = useState(0);
 
@@ -117,8 +118,8 @@ const FollowUpScheduled = () => {
 
     try {
       setLoading(true);
-      const { page_no, page_size, type, employeeid } = pagination;
-      const response = await FollowUpService.getAll({ page_no, page_size, type, employeeid, from_date, to_date });
+      const { page_no, page_size, type, employeeid, search } = pagination;
+      const response = await FollowUpService.getAll({ page_no, page_size, type, employeeid, from_date, to_date, search });
       setData(response.data.list);
       setTotalCount(response.data.list.length);
 
@@ -141,7 +142,7 @@ const FollowUpScheduled = () => {
 
   useEffect(() => {
     fetchData();
-  }, [pagination]);
+  }, [pagination.employeeid, pagination.page_no, pagination.page_size, pagination.type, pagination.search]);
 
 
   const [globalFilter, setGlobalFilter] = useState('')
@@ -150,10 +151,7 @@ const FollowUpScheduled = () => {
     to_date: ''
   });
 
-  const actionMenuItems = [
-    { label: 'Edit', value: 'edit' },
-    { label: 'Delete', value: 'delete' }
-  ]
+
 
   const columns = useMemo(
     () => [
@@ -270,11 +268,6 @@ const FollowUpScheduled = () => {
         </Grid>
       </Box>
       <Grid className='w-full' item xs={12}>
-        {loading ? (
-          <div className='flex justify-center items-center h-full'>
-            <Typography variant='h6'>Loading...</Typography>
-          </div>
-        ) : (
           <Card>
             <CardContent className='flex flex-col gap-4 sm:flex-row items-start sm:items-center justify-between flex-wrap'>
               <div className='flex items-center gap-2'>
@@ -322,14 +315,14 @@ const FollowUpScheduled = () => {
               </div>
               <div className='flex flex-wrap gap-4'>
                 <DebouncedInput
-                  value={globalFilter ?? ''}
-                  onChange={value => setGlobalFilter(String(value))}
-                  placeholder='Search Meeting...'
+                  value={pagination.search ?? ''}
+                  onChange={value => setPagination({ ...pagination, search: String(value) })}
+                  placeholder='Search...'
                   className='max-sm:is-full'
                 />
               </div>
             </CardContent>
-            <div className='overflow-x-auto'>
+            { loading ? <Box width={'100%'} height={'100%'} display={'flex'} alignItems={'center'} justifyContent={'center'} marginY={20}><CircularProgress /></Box> : (<div className='overflow-x-auto'>
               <table className={tableStyles.table}>
                 <thead>
                   {table.getHeaderGroups().map(headerGroup => (
@@ -379,7 +372,7 @@ const FollowUpScheduled = () => {
                   </tbody>
                 )}
               </table>
-            </div>
+            </div>)}
             {/* <TablePagination
               component={() => <TablePaginationComponent table={table} />}
               count={table.getFilteredRowModel().rows.length}
@@ -402,7 +395,6 @@ const FollowUpScheduled = () => {
               }
             />
           </Card>
-        )}
 
       </Grid>
     </Grid>

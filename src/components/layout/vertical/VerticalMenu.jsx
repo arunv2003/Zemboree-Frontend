@@ -1,5 +1,5 @@
 // Next Imports
-import { useParams } from 'next/navigation'
+import { useParams, usePathname } from 'next/navigation'
 
 // MUI Imports
 import { useTheme } from '@mui/material/styles'
@@ -37,6 +37,10 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
   const theme = useTheme()
   const verticalNavOptions = useVerticalNav()
   const params = useParams()
+   const pathname = usePathname() 
+
+   console.log("Current Pathname:", pathname);
+   
   const { hasPermission, user } = useAuth()
   console.log("user id of employee", user.userId?._id);
 
@@ -560,10 +564,10 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {(hasPermission('follow_up_master:view') || hasPermission('follow_up_team:view') || hasPermission('follow_up_meeting:view') || hasPermission('follow_up_call:view')) && <SubMenu label={'Follow Up'} icon={<i className='tabler-user-check' />}>
           {hasPermission('follow_up_master:view') && <MenuItem href={`/${locale}/apps/followup/master`}>Master</MenuItem>}
           {(hasPermission('follow_up_team:view') || hasPermission('follow_up_team:global_view')) && <MenuItem href={`/${locale}/apps/followup/teams`}>All Teams</MenuItem>}
-          {(hasPermission('follow_up_meeting:global_view') || hasPermission('follow_up_meeting:view')) && <MenuItem href={`/${locale}/apps/followup/all-meetings${user.userType === 'Employee' ? "/" + user.userId?._id : '/'}`}>All Meetings</MenuItem>}
+          {(hasPermission('follow_up_meeting:global_view') || hasPermission('follow_up_meeting:view')) && <MenuItem activeUrl={[`/${locale}/apps/followup/all-meetings/${user.userId?._id}`, `/${locale}/apps/followup/all-meetings`, `/${locale}/apps/followup/create`]} href={`/${locale}/apps/followup/all-meetings${user.userType === 'Employee' ? "/" + user.userId?._id : '/'}`}>All Meetings</MenuItem>}
           {(hasPermission('follow_up_meeting:view') || hasPermission('follow_up_meeting:global_view')) && <MenuItem activeUrl={[`/${locale}/apps/followup/scheduled/${user.userId?._id}`, `/${locale}/apps/followup/scheduled`]} href={`/${locale}/apps/followup/scheduled${user.userType === 'Employee' ? "/" + user.userId?._id : '/'}`}>Scheduled Meetings</MenuItem>}
-          {(hasPermission('follow_up_call:global_view') || hasPermission('follow_up_call:view')) && <MenuItem activeUrl={[`/${locale}/apps/followup/all-calls`, `/${locale}/apps/followup/create-call`]} href={`/${locale}/apps/followup/all-calls${user.userType === 'Employee' ? "/" + user.userId?._id : '/'}`}>All Calls</MenuItem>}
-          {(hasPermission('follow_up_call:global_view') || hasPermission('follow_up_call:view')) && <MenuItem activeUrl={[`/${locale}/apps/followup/scheduled-calls`, `/${locale}/apps/followup/edit/:id`]} href={`/${locale}/apps/followup/scheduled-calls${user.userType === 'Employee' ? "/" + user.userId?._id : '/'}`}>Scheduled Calls</MenuItem>}
+          {(hasPermission('follow_up_call:global_view') || hasPermission('follow_up_call:view')) && <MenuItem activeUrl={[`/${locale}/apps/followup/all-calls`, `/${locale}/apps/followup/create-call`, `${pathname.includes('/apps/followup/scheduled/edit/') ? pathname : ''}`]} href={`/${locale}/apps/followup/all-calls${user.userType === 'Employee' ? "/" + user.userId?._id : '/'}`}>All Calls</MenuItem>}
+          {(hasPermission('follow_up_call:global_view') || hasPermission('follow_up_call:view')) && <MenuItem activeUrl={[`/${locale}/apps/followup/scheduled-calls`,`${pathname.includes('/apps/followup/scheduled-calls/edit/') ? pathname : ''}`, `/${locale}/apps/followup/scheduled-calls/${user.userId?._id}`]} href={`/${locale}/apps/followup/scheduled-calls${user.userType === 'Employee' ? "/" + user.userId?._id : '/'}`}>Scheduled Calls</MenuItem>}
         </SubMenu >}
         {/* follow up end */}
 
