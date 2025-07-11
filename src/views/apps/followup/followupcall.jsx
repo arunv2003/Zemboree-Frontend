@@ -40,6 +40,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
 import FollowUpCallService from '@/services/follow-up/followupCallService'
 import ScheduledCallsView from '@/components/dialogs/follow-up/schedulesCalls'
+import { Box, CircularProgress } from '@mui/material'
 
 // Vars
 const colors = {
@@ -87,7 +88,7 @@ const FollowUpCall = () => {
   const [open, setOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
   const [editValue, setEditValue] = useState(null)
-  const [data, setData] = useState(null)
+  const [data, setData] = useState([])
   const router = useRouter();
   const { hasPermission } = useAuth()
   const { id } = useParams()
@@ -101,15 +102,16 @@ const FollowUpCall = () => {
   const [pagination, setPagination] = useState({
     page_no: 1,
     page_size: 9,
-    employeeid: id
+    employeeid: id,
+    search: ''
   });
   const [totalCount, setTotalCount] = useState(0); // <-- for total rows
 
   const fetchData = async () => {
     try {
       setLoading(true);
-      const { page_no, page_size, employeeid } = pagination;
-      const response = await FollowUpCallService.getAll({ page_no, page_size, employeeid });
+      const { page_no, page_size, employeeid , search} = pagination;
+      const response = await FollowUpCallService.getAll({ page_no, page_size, employeeid, search });
       setData(response.data.list); // Assuming backend returns `{ data, total }`
       setTotalCount(response.data.list.length);
     } catch (error) {
@@ -121,7 +123,7 @@ const FollowUpCall = () => {
 
   useEffect(() => {
     fetchData();
-  }, [pagination]);
+  }, [pagination.page_no, pagination.page_size, pagination.employeeid, pagination.search]);
 
 
 
@@ -189,7 +191,7 @@ const FollowUpCall = () => {
             >
               <i className='tabler-eye' />
             </button>
-            {hasPermission('follow_up_call:edit') && (
+            {/* {hasPermission('follow_up_call:edit') && (
               <button
                 variant='text'
                 size='small'
@@ -201,7 +203,7 @@ const FollowUpCall = () => {
               >
                 <i className='tabler-edit' />
               </button>
-            )}
+            )} */}
           </div>
         ),
         enableSorting: false
@@ -248,11 +250,6 @@ const FollowUpCall = () => {
         </div>
       </div>
       <Grid className='w-full' item xs={12}>
-        {loading ? (
-          <div className='flex justify-center items-center h-full'>
-            <Typography variant='h6'>Loading...</Typography>
-          </div>
-        ) : (
           <Card>
             <CardContent className='flex flex-col gap-4 sm:flex-row items-start sm:items-center justify-between flex-wrap'>
               <div className='flex items-center gap-2'>
@@ -271,17 +268,17 @@ const FollowUpCall = () => {
               </div>
               <div className='flex flex-wrap gap-4'>
                 <DebouncedInput
-                  value={globalFilter ?? ''}
-                  onChange={value => setGlobalFilter(String(value))}
+                  value={pagination.search ?? ''}
+                  onChange={value => setPagination({ ...pagination, search: String(value) })}
                   placeholder='Search...'
                   className='max-sm:is-full'
                 />
-                {hasPermission('spiritual_christ_festival:add') && <Button variant='contained' onClick={() => { router.push('/en/apps/followup/create-call') }}>
+                {hasPermission('follow_up_call:add') && <Button variant='contained' onClick={() => { router.push('/en/apps/followup/create-call') }}>
                   Add Follow Up Call
                 </Button>}
               </div>
             </CardContent>
-            <div className='overflow-x-auto'>
+            {loading ? <Box width={"100%"} marginY={20} height={"100%"} display={"flex"} justifyContent={"center"} alignItems={"center"}><CircularProgress /></Box> : <div className='overflow-x-auto'>
               <table className={tableStyles.table}>
                 <thead>
                   {table.getHeaderGroups().map(headerGroup => (
@@ -331,7 +328,7 @@ const FollowUpCall = () => {
                   </tbody>
                 )}
               </table>
-            </div>
+            </div>}
             {/* <TablePagination
               component={() => <TablePaginationComponent table={table} />}
               count={table.getFilteredRowModel().rows.length}
@@ -355,7 +352,6 @@ const FollowUpCall = () => {
             />
             <ScheduledCallsView open={scheduledCallOpen} id={selectedCallId} handleClose={handleScheduledCallClose} />
           </Card>
-        )}
 
       </Grid>
     </Grid>
