@@ -247,38 +247,54 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handle
                             }}
                             elevation={3}
                         >
-                            {searchResults.map((item, index) => (
-                                <Box
-                                    key={index}
-                                    p={1.5}
-                                    sx={{
-                                        cursor: 'pointer',
-                                        '&:hover': { backgroundColor: '#f0f0f0' },
-                                        display: 'flex',
-                                        justifyContent: 'space-between',
-                                        gap: 2,
-                                        alignItems: 'center'
-                                    }}
-                                    onClick={() => handleVendorSelect(item)}
-                                >
-                                    <Typography variant="body2" sx={{ width: '30%', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                        {item.vendorId}
-                                    </Typography>
-                                    <Typography variant="body2" sx={{ width: '30%', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                        {item?.contactInfo?.phoneNo ? `(${item.contactInfo.phoneNo})` : ''}
-                                    </Typography>
-                                    <Typography variant="body2" sx={{ width: '40%', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                        {item?.companyInfo?.companyName || 'N/A'}
-                                    </Typography>
-                                </Box>
-                            ))}
+                            <Box
+                                sx={{
+                                    overflowX: {
+                                        xs: 'auto', // Enable horizontal scroll on xs
+                                        sm: 'auto', // Enable horizontal scroll on sm
+                                        md: 'auto', // Enable horizontal scroll on md
+                                        lg: 'hidden' // No scroll on lg+
+                                    },
+                                    display: 'block', // required for horizontal scroll
+                                    whiteSpace: 'nowrap' // prevent wrapping
+                                }}
+                            >
+                                {searchResults.map((item, index) => (
+                                    <Box
+                                        key={index}
+                                        p={1.5}
+                                        sx={{
+                                            cursor: 'pointer',
+                                            '&:hover': { backgroundColor: '#f0f0f0' },
+                                            display: 'flex',
+                                            justifyContent: 'space-between',
+                                            gap: 2,
+                                            alignItems: 'center',
+                                            minWidth: 600 // ensure it overflows on small screens
+                                        }}
+                                        onClick={() => handleVendorSelect(item)}
+                                    >
+                                        <Typography variant="body2" sx={{ width: '30%', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                            {item.vendorId}
+                                        </Typography>
+                                        <Typography variant="body2" sx={{ width: '30%', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                            {item?.contactInfo?.phoneNo ? `(${item.contactInfo.phoneNo})` : ''}
+                                        </Typography>
+                                        <Typography variant="body2" sx={{ width: '40%', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                            {item?.companyInfo?.companyName || 'N/A'}
+                                        </Typography>
+                                    </Box>
+                                ))}
+                            </Box>
                         </Paper>
                     )}
 
+
                     {showInfo && (
                         <Card className="w-full p-10 flex flex-col">
+                            {/* Header */}
                             <Grid container>
-                                <Grid item xs={12}>
+                                <Grid size={{xs:12,md:12}}>
                                     <Divider className="my-6" />
                                     <Typography variant="h6" className="mb-4">
                                         Display Info
@@ -286,51 +302,88 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handle
                                 </Grid>
                             </Grid>
 
-                            <Grid container spacing={2}>
-                                <Grid item xs={12} sm={12} md={6} lg={4} className="flex justify-between">
-                                    <Typography variant="subtitle2" className="font-bold">
-                                        Vendor ID
-                                    </Typography>
-                                    <Typography variant="body1">{formData.vendorId}</Typography>
+                            {/* Responsive Scroll Wrapper */}
+                            <Box
+                                sx={{
+                                    overflowX: {
+                                        xs: 'auto',
+                                        sm: 'auto',
+                                        md: 'auto',
+                                        lg: 'visible',
+                                    },
+                                    width: '100%',
+                                }}
+                            >
+                                <Grid
+                                    container
+                                    spacing={2}
+                                    sx={{
+                                        minWidth: {
+                                            xs: 600,
+                                            sm: 800,
+                                            md: 1000,
+                                            lg: '100%',
+                                        },
+                                        flexWrap: {
+                                            xs: 'nowrap',
+                                            lg: 'wrap',
+                                        },
+                                    }}
+                                >
+                                    {[
+                                        { label: 'Vendor ID', value: formData.vendorId },
+                                        { label: 'Mobile', value: formData.phoneNo },
+                                        { label: 'Business Name', value: formData.companyName },
+                                        { label: 'Email ID', value: formData.email },
+                                        { label: 'Meta Category', value: formData.metaCategory },
+                                        { label: 'Business Status', value: formData.businessStatus },
+                                    ].map((field, index) => (
+                                        <Grid
+                                            key={index}
+                                            item
+                                            xs={12}
+                                            sm={6}
+                                            md={4}
+                                            lg={4}
+                                            sx={{
+                                                minWidth: { sm: 250, md: 300 },
+                                                display: 'flex',
+                                                flexDirection: {
+                                                    xs: 'column', // stack on xs
+                                                    sm: 'row',    // side by side on sm
+                                                    md: 'column', // stack on md
+                                                    lg: 'row',    // side by side on lg+
+                                                },
+                                                justifyContent: 'space-between',
+                                                alignItems: 'flex-start',
+                                                gap: 0.5,
+                                                px: 2,
+                                            }}
+                                        >
+                                            <Typography
+                                                variant="subtitle2"
+                                                sx={{ fontWeight: 'bold', whiteSpace: 'nowrap' }}
+                                            >
+                                                {field.label}
+                                            </Typography>
+                                            <Typography
+                                                variant="body2"
+                                                sx={{
+                                                    overflow: 'hidden',
+                                                    textOverflow: 'ellipsis',
+                                                    whiteSpace: 'nowrap',
+                                                    color: 'text.secondary',
+                                                }}
+                                            >
+                                                {field.value || '—'}
+                                            </Typography>
+                                        </Grid>
+                                    ))}
                                 </Grid>
-
-                                <Grid item xs={12} sm={12} md={6} lg={4} className="flex justify-between">
-                                    <Typography variant="subtitle2" className="font-bold">
-                                        Mobile
-                                    </Typography>
-                                    <Typography variant="body1">{formData.phoneNo}</Typography>
-                                </Grid>
-
-                                <Grid item xs={12} sm={12} md={6} lg={4} className="flex justify-between">
-                                    <Typography variant="subtitle2" className="font-bold">
-                                        Business Name
-                                    </Typography>
-                                    <Typography variant="body1">{formData.companyName}</Typography>
-                                </Grid>
-
-                                <Grid item xs={12} sm={12} md={6} lg={4} className="flex justify-between">
-                                    <Typography variant="subtitle2" className="font-bold">
-                                        Email ID
-                                    </Typography>
-                                    <Typography variant="body1">{formData.email}</Typography>
-                                </Grid>
-
-                                <Grid item xs={12} sm={12} md={6} lg={4} className="flex justify-between">
-                                    <Typography variant="subtitle2" className="font-bold">
-                                        Meta Category
-                                    </Typography>
-                                    <Typography variant="body1">{formData.metaCategory}</Typography>
-                                </Grid>
-
-                                <Grid item xs={12} sm={12} md={6} lg={4} className="flex justify-between">
-                                    <Typography variant="subtitle2" className="font-bold">
-                                        Business Status
-                                    </Typography>
-                                    <Typography variant="body1">{formData.businessStatus}</Typography>
-                                </Grid>
-                            </Grid>
+                            </Box>
                         </Card>
                     )}
+
 
 
                     <Grid size={{ xs: 12, md: 6 }}>
