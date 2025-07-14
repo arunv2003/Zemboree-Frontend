@@ -17,13 +17,32 @@ export default function FixedMultiTabForm({ setModalOpen, getFixedListing }) {
   // Form state for all tabs with proper initialization
   const [formData, setFormData] = useState({
     basicDetails: {
-      vendorId: '', validity: '', publishDate: "", image: "", expireDate: ""
+      vendorId: '',
+      validity: '',
+      publishDate: '',
+      image: '',
+      expireDate: '',
+      vender:""
     },
-    status: "PENDING",
-    keywords: { keywords: [] }, // Properly initialized
-    location: { displayLocation: '', selectedAreas: [], selectedCities: [], selectedCity: '', selectedState: '' },
-    amount: { TAX18: '', Subtotal: '', RoundOFF: '', EstimateTotal: '' },
+    status: 'PENDING',
+
+    keywords: { keywords: [] },
+
+    location: {
+      country: '',
+      city: '',
+      totalPrice: "",
+      keywords: [] // This will hold combined area data
+    },
+
+    amount: {
+      TAX18: '',
+      Subtotal: '',
+      RoundOFF: '',
+      EstimateTotal: ''
+    }
   });
+
   const [businessKeyword, setBusinessKeyword] = useState();
 
   // Handler for basic details
@@ -48,15 +67,33 @@ export default function FixedMultiTabForm({ setModalOpen, getFixedListing }) {
   };
 
 
-  const GetLocution = async (LocutionData) => {
-    setFormData((prev) => ({
+  const GetLocution = async (LocationData) => {
+    console.log('Incoming LocationData:', LocationData);
+
+    // Prepare keyword + area data
+    const keywordAreaData = Array.isArray(LocationData?.keywords)
+      ? LocationData.keywords.map(kw => ({
+        keyName: kw.keyName,
+        totalPrice: kw?.totalPrice,     // Optional, if present per keyword
+        areas: kw.areas || []
+      }))
+      : [];
+
+    // Set form data with all location values
+    setFormData(prev => ({
       ...prev,
-      location: LocutionData
-    }))
+      location: {
+        ...prev.location,
+        country: LocationData.country || prev.location.country,
+        city: LocationData.city || prev.location.city,
+        state: LocationData.state || prev.location.state,
+        totalPrice: LocationData.totalPrice || prev.location.totalPrice, // ✅ Set totalPrice
+        keywords: keywordAreaData
+      }
+    }));
+  };
 
-  }
-
-
+ 
   const getKeyKeyword = (keywords) => {
     setBusinessKeyword(keywords)
   };
@@ -142,6 +179,13 @@ export default function FixedMultiTabForm({ setModalOpen, getFixedListing }) {
     }
   };
 
+  const handlePreviousClick = async () => {
+    setTabIndex(tabIndex - 1)
+  }
+
+ 
+
+
   return (
     <Card className="shadow-none p-4">
       <Tabs
@@ -156,12 +200,12 @@ export default function FixedMultiTabForm({ setModalOpen, getFixedListing }) {
           title={!isBasicDetailsValid() ? "Complete Basic Details first" : ""}
           placement="top"
         >
-        
-            <Tab
-              label="Keywords"
-              disabled={getTabDisabledState(1)}
-            />
-        
+
+          <Tab
+            label="Keywords"
+            disabled={getTabDisabledState(1)}
+          />
+
         </Tooltip>
         <Tooltip
           title={
@@ -170,12 +214,12 @@ export default function FixedMultiTabForm({ setModalOpen, getFixedListing }) {
           }
           placement="top"
         >
-       
-            <Tab
-              label="Location"
-              disabled={getTabDisabledState(2)}
-            />
-      
+
+          <Tab
+            label="Location"
+            disabled={getTabDisabledState(2)}
+          />
+
         </Tooltip>
         <Tooltip
           title={
@@ -185,11 +229,10 @@ export default function FixedMultiTabForm({ setModalOpen, getFixedListing }) {
           }
           placement="top"
         >
-     
-            <Tab
-              label="Amount"
-              disabled={getTabDisabledState(3)}
-            />
+          <Tab
+            label="Amount"
+            disabled={getTabDisabledState(3)}
+          />
         </Tooltip>
       </Tabs>
 
@@ -205,6 +248,7 @@ export default function FixedMultiTabForm({ setModalOpen, getFixedListing }) {
         )}
         {tabIndex === 1 && (
           <KeywordManager
+            handlePreviousClick={handlePreviousClick}
             handleNextClick={handleNextClick}
             data={formData.keywords}
             onChange={handleChange('keywords')}
@@ -214,8 +258,10 @@ export default function FixedMultiTabForm({ setModalOpen, getFixedListing }) {
         )}
         {tabIndex === 2 && (
           <LocationSelection
-            handleNextClick={handleNextClick}
             data={formData.location}
+            keywords={formData.keywords}
+            handleNextClick={handleNextClick}
+            handlePreviousClick={handlePreviousClick}
             GetLocution={GetLocution}
             onChange={handleChange('location')}
           />
@@ -229,7 +275,13 @@ export default function FixedMultiTabForm({ setModalOpen, getFixedListing }) {
           />
         )}
 
-        <Box className="mt-6 flex gap-2">
+        <Box className="mt-6 flex gap-2 justify-between">
+
+          {tabIndex === 3 && (
+            <Button variant="outlined" onClick={handlePreviousClick}>
+              Previous
+            </Button>
+          )}
           <Tooltip
             title={
               tabIndex === 0 && !isBasicDetailsValid() ? "Complete Basic Details" :

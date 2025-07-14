@@ -50,6 +50,15 @@ const initBankFormData = {
     branchName: '',
 }
 
+const init_email_configuration = {
+    smtp_host: 'smtp.hostinger.com',
+    smtp_port: '465',
+    imap_host: 'imap.hostinger.com',
+    imap_port: '993',
+    smtp_email: '',
+    smtp_password: ''
+}
+
 
 const getInitialErrors = (fields) => {
     const errors = {};
@@ -65,6 +74,8 @@ const EmployeeFormContext = createContext();
 // --- Create Provider Component ---
 export const EmployeeFormProvider = ({ children, onSuccess }) => {
     const [formData, setFormData] = useState(initialFormData)
+    const [emailConfig, setEmailConfig] = useState(init_email_configuration)
+    const [emailConfigErrors, setEmailConfigErrors] = useState(getInitialErrors(init_email_configuration))
     const [securityFormData, setSecurityFormData] = useState(initSecurityFormData)
     const [errors, setErrors] = useState(getInitialErrors(initialFormData))
     const [securityErrors, setSecurityErrors] = useState(getInitialErrors(initSecurityFormData))
@@ -180,6 +191,7 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
         setFormData((prev) => ({ ...prev, [field]: value }))
         if (field === 'email') {
             handleSecurityChange('username')(e)
+            handleEmailConfigChange('smtp_email')(e)
         }
         if (errors[field]) {
             setErrors((prev) => ({ ...prev, [field]: '' }))
@@ -191,8 +203,9 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
             General: {
                 basic: true,
                 security: false,
-                document: false,    
-                bank: false
+                document: false,
+                bank: false,
+                email_configuration: false
             }
         })
     }
@@ -218,8 +231,41 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
         }
     }
 
+    const handleEmailConfigChange = (field) => (e) => {
+        const value = e.target.value
+        setEmailConfig((prev) => ({ ...prev, [field]: value }))
+        if (emailConfigErrors[field]) {
+            setEmailConfigErrors((prev) => ({ ...prev, [field]: '' }))
+        }
+    }
 
+    const validateEmailConfig = () => {
+        const newErrors = getInitialErrors(init_email_configuration)
+        let valid = true
+        if (!emailConfig.smtp_host) {
+            newErrors.smtp_host = 'SMTP Host is required'
+            valid = false
+        }
+        if (!emailConfig.smtp_port) {
+            newErrors.smtp_port = 'SMTP Port is required'
+            valid = false
+        }
+        if (!emailConfig.imap_host) {
+            newErrors.imap_host = 'IMAP Host is required'
+            valid = false
+        }
+        if (!emailConfig.imap_port) {
+            newErrors.imap_port = 'IMAP Port is required'
+            valid = false
+        }
+        if (!emailConfig.smtp_email) {
+            newErrors.smtp_email = 'SMTP Email is required'
+            valid = false
+        }
 
+        setEmailConfigErrors(newErrors)
+        return valid
+    }
 
     const validate = () => {
         const newErrors = getInitialErrors(initialFormData)
@@ -403,6 +449,8 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
         // Reset fetched lists that depend on selections if necessary
         setStateList([]);
         setCityList([]);
+        setEmailConfigErrors(getInitialErrors(init_email_configuration));
+        setEmailConfig(init_email_configuration);
     };
 
     const handleLoadData = async (data) => {
@@ -429,7 +477,7 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
             maritalStatus: data.maritalStatus?._id || '',
             joiningDate: data.joiningDate.split('T')[0] || '',
             role: data.role || '',
-            reportingto: data.reportingto?._id || '', // Added reportingto field
+            reportingto: data.reportingto[0]?._id || '', // Added reportingto field
             branch: data.branch?._id || '',
         })
         setSecurityFormData({
@@ -452,8 +500,17 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
                 basic: true,
                 security: true,
                 document: true,
-                bank: true
+                bank: true,
+                email_configuration: true
             }
+        })
+        setEmailConfig({
+            smtp_host: data.email_configuration?.smtp_host || '',
+            smtp_port: data.email_configuration?.smtp_port || '',
+            smtp_email: data.email_configuration?.smtp_email || '',
+            imap_host: data.email_configuration?.imap_host || '',
+            imap_port: data.email_configuration?.imap_port || '',
+            imap_email: data.email_configuration?.imap_email || ''
         })
         if (data.address?.country) {
             await getStatesbyId(data.address?.country?._id); // await to ensure state list is populated
@@ -469,6 +526,7 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
 
     }
 
+    console.log(formData);
 
     const handleSubmit = async (e) => {
         e.preventDefault()
@@ -477,6 +535,7 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
         const validPersonal = validate()
         const validSecurity = validateSecurity()
         const validBank = validateBank()
+        if (!validateEmailConfig()) return
 
         // if (!validPersonal || !validBank || (!isEditMode && !validSecurity)) return
 
@@ -499,7 +558,8 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
             ...personalDetails,
             securityDetails: securityFormData,
             documents: documentList,
-            bankDetails: bankFormData
+            bankDetails: bankFormData,
+            email_configuration: emailConfig,
         }
         console.log('Employee Data:', employeeData)
         try {
@@ -573,7 +633,11 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
         resetForm,
         tabManagement,
         setTabManagement,
-        reportingToList
+        reportingToList,
+        emailConfig,
+        emailConfigErrors,
+        handleEmailConfigChange,
+        validateEmailConfig,
     };
 
     return (

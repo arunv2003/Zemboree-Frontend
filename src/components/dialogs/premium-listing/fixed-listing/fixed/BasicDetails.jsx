@@ -11,19 +11,21 @@ import CloseIcon from '@mui/icons-material/Close'
 import MenuItem from '@mui/material/MenuItem'
 import { Divider, Paper, Box, IconButton, debounce, Tabs } from '@mui/material'
 import SearchVendar from '@/services/utsav/banner/HomeBannerServices'
-import GetPackages from "@/services/premium-listing/fixedPackage.service"
+import GetPackages from "@/services/premium-listing/paidPackage.service"
 import { toast } from 'react-toastify'
 import { parseISO, isValid, intervalToDuration, addMonths, format, addDays } from 'date-fns'
 import CustomTextField from '@core/components/mui/TextField'
 
-const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick }) => {
+const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick, data }) => {
     const [formData, setFormData] = useState({
-        vendorId: '',
-        FixedListing: '',
-        perDayPrice: '',
-        publishDate: format(new Date(), 'yyyy-MM'),
-        validity: '',
+        vendorId: data.vendorId || '',
+        FixedListing: data.FixedListing || '',
+        perDayPrice: data.perDayPrice || '',
+        publishDate: format(data.publishDate || new Date(), 'yyyy-MM'),
+        validity: data.validity || '',
+        vender:data.vender
     })
+
     const [showInfo, setShowInfo] = useState(false)
     const [errors, setErrors] = useState({
         vendorId: '',
@@ -64,6 +66,11 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick 
         }
     }, 500)
 
+
+    useEffect(() => {
+        debouncedSearch(formData.vendorId)
+    }, [formData.vendorId])
+
     const validateForm = () => {
         const newErrors = {}
         const { vendorId, FixedListing, perDayPrice } = formData
@@ -75,7 +82,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick 
         }
 
         // Banner Package validation
-        if (!FixedListing) newErrors.FixedListing = 'Banner package is required'
+        if (!FixedListing) newErrors.FixedListing = 'Paid package is required'
 
         // Per Day Price validation
         if (!perDayPrice) newErrors.perDayPrice = 'Per day price is required'
@@ -167,6 +174,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick 
         setFormData(prev => ({
             ...prev,
             vendorId: item.vendorId,
+            vender:item?._id,
             companyName: item?.companyInfo?.companyName || '',
             phoneNo: item?.contactInfo?.phoneNo || '',
             email: item?.contactInfo?.email || '',
@@ -180,7 +188,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick 
 
     const getPackage = async () => {
         try {
-            const Packages = await GetPackages.getAllFixedPackage()
+            const Packages = await GetPackages.getAllPaidPackage()
             setPackage(Packages?.data || [])
         } catch (error) {
             console.error('Error fetching packages:', error)
@@ -255,7 +263,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick 
 
                     {showInfo && (
                         <Card className='w-full p-10 flex flex-col'>
-                            <Grid size={{ xs: 12, md: 6 }}>
+                            <Grid size={{ xs: 12, md: 12}}>
                                 <Divider className='my-6' />
                                 <Typography variant='h6' className='mb-4'>Display Info</Typography>
                             </Grid>
@@ -299,7 +307,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick 
                             className="text-start"
                             select
                             fullWidth
-                            label="Banner Package"
+                            label="Paid Package"
                             value={formData.FixedListing}
                             onChange={handlePackageChange}
                             error={!!errors.FixedListing}

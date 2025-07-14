@@ -82,6 +82,7 @@ const SubMenu = (props, ref) => {
     className,
     contentClassName,
     label,
+    activeUrls,
     icon,
     title,
     prefix,

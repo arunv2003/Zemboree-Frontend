@@ -144,7 +144,13 @@ export default function PaidMultiTabForm({ setModalOpen, getBanner }) {
     }
   };
 
-  console.log(formData, 'formData');
+
+
+  const handlePreviousClick = async () => {
+    setTabIndex(tabIndex - 1)
+  }
+
+
 
   return (
     <Card className="shadow-none p-4">
@@ -211,6 +217,7 @@ export default function PaidMultiTabForm({ setModalOpen, getBanner }) {
         )}
         {tabIndex === 1 && (
           <PaidKeywordManager
+            handlePreviousClick={handlePreviousClick}
             data={formData.keywords}
             handleNextClick={handleNextClick}
             tabIndex={tabIndex}
@@ -221,6 +228,7 @@ export default function PaidMultiTabForm({ setModalOpen, getBanner }) {
         )}
         {tabIndex === 2 && (
           <PaidLocationSelection
+            handlePreviousClick={handlePreviousClick}
             data={formData.location}
             handleNextClick={handleNextClick}
             GetLocution={GetLocution}
@@ -229,6 +237,7 @@ export default function PaidMultiTabForm({ setModalOpen, getBanner }) {
         )}
         {tabIndex === 3 && (
           <PaidListingInvoice
+            handlePreviousClick={handlePreviousClick}
             formData={formData}
             getPrice={getPrice}
             data={formData.amount}
@@ -236,7 +245,12 @@ export default function PaidMultiTabForm({ setModalOpen, getBanner }) {
           />
         )}
 
-        <Box className="mt-6 flex gap-2">
+        <Box className="mt-6 flex justify-between gap-2">
+          {tabIndex === 3 && (
+            <Button variant="outlined" onClick={handlePreviousClick}>
+              Previous
+            </Button>
+          )}
           <Tooltip
             title={
               tabIndex === 0 && !isBasicDetailsValid() ? "Complete Basic Details" :

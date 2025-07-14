@@ -54,6 +54,7 @@ import EditMultiTabForm from '@/components/dialogs/premium-listing/banner-listin
 import FixedMultiTabForm from '@/components/dialogs/premium-listing/fixed-listing/fixed/FixedListingMultiForm'
 import FixedListingDetail from '@/components/dialogs/premium-listing/fixed-listing/fixed/FixedListingDetails'
 import EditFixedMultiTabForm from '@/components/dialogs/premium-listing/fixed-listing/edit-fixedListing/EditFixedListing'
+import { useAuth } from '@/contexts/AuthContext'
 
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -64,11 +65,11 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 const productStatusObj = {
-    PENDING: { title: 'Pending', color: 'warning' },
-    APPROVED: { title: 'Active', color: 'success' },
-    INACTIVE: { title: 'Inactive', color: 'error' },
-    EXPIRE: { title: 'Expire', color: 'error' },
-    REJECTED: { title: 'Rejected', color: 'error' }
+   PENDING: { title: 'PENDING', color: 'warning' },
+    APPROVED: { title: 'ACTIVE', color: 'success' },
+    INACTIVE: { title: 'INACTIVE', color: 'error' },
+    REJECTED: { title: 'REJECTED', color: 'error' },
+    EXPIRE: { title: 'EXPIRE', color: 'error' },
 }
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
@@ -90,7 +91,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const FixedListingTable = () => {
-
+    const {hasPermission}=useAuth()
     const [rowSelection, setRowSelection] = useState({})
     const [data, setData] = useState([])
     const [globalFilter, setGlobalFilter] = useState('')
@@ -127,7 +128,7 @@ const FixedListingTable = () => {
     const filteredData = useMemo(() => {
         if (statusFilter === 'ALL') return data
         if (statusFilter === 'PENDING') return data.filter(item => item.status === 'PENDING')
-        if (statusFilter === 'ACTIVE') return data.filter(item => item.status === 'APPROVED')
+        if (statusFilter === 'ACTIVE') return data.filter(item => item.status === 'ACTIVE')
         if (statusFilter === 'EXPIRE') return data.filter(item => item.status === 'EXPIRE')
         return data
     }, [data, statusFilter])
@@ -217,12 +218,12 @@ const FixedListingTable = () => {
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-2' >
-                        <IconButton onClick={() => handleDetail(row.original._id)}>
+                        {hasPermission("premium_listing_fixed_listing:view")&&<IconButton onClick={() => handleDetail(row.original._id)}>
                             <Tooltip title="View" placement="top-end">
                                 <i className='tabler-eye text-green-500 text-2xl cursor-pointer' />
                             </Tooltip>
-                        </IconButton>
-                        <IconButton
+                        </IconButton>}
+                        {hasPermission("premium_listing_fixed_listing:edit")&&<IconButton
                             onClick={() => {
                                 setEditModalMode('edit')
                                 setEditSelectedPackage(row.original)
@@ -234,12 +235,12 @@ const FixedListingTable = () => {
                                 <i className='tabler-edit text-blue-600 text-2xl cursor-pointer' />
                             </Tooltip>
 
-                        </IconButton>
-                        <IconButton onClick={() => handleDelete(row.original._id)}>
+                        </IconButton>}
+                       {hasPermission("premium_listing_fixed_listing:delete")&& <IconButton onClick={() => handleDelete(row.original._id)}>
                             <Tooltip title="Delete" placement="top-end">
                                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
                             </Tooltip>
-                        </IconButton>
+                        </IconButton>}
                     </div>
                 ),
                 enableSorting: false
@@ -343,18 +344,19 @@ const FixedListingTable = () => {
 
 
             <div className='overflow-x-auto'>
-                <Box
+                <Tabs
                     value={statusFilter}
                     onChange={(event, newValue) => setStatusFilter(newValue)}
-                    // className="px-6 mb-4"
                     textColor="primary"
                     indicatorColor="primary"
+                    className="px-6 mb-4"
                 >
                     <Tab label="All" value="ALL" />
                     <Tab label="Active" value="ACTIVE" />
                     <Tab label="Pending" value="PENDING" />
                     <Tab label="Expired" value="EXPIRE" />
-                </Box>
+                </Tabs>
+                
                 <table className={tableStyles.table}>
 
                     <thead>

@@ -53,6 +53,7 @@ import EditMultiTabForm from '@/components/dialogs/premium-listing/banner-listin
 import BannerApprovel from '@/components/dialogs/premium-listing/Approvel/BannerApprovel'
 import PaidListing from "@/services/premium-listing/paidListing.service"
 import PaidListingApprovel from '@/components/dialogs/premium-listing/Approvel/PaidListingApprovel'
+import PaidListingDetail from '@/components/dialogs/premium-listing/paid-listing/paid-listings/Paid-listingAll-Detail'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value)
@@ -62,11 +63,11 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 const productStatusObj = {
-    PENDING: { title: 'Pending', color: 'warning' },
-    APPROVED: { title: 'Active', color: 'success' },
-    INACTIVE: { title: 'Inactive', color: 'error' },
-    REJECTED: { title: 'Rejected', color: 'error' },
-    EXPIRE: { title: 'Expire', color: 'error' },
+   PENDING: { title: 'PENDING', color: 'warning' },
+    APPROVED: { title: 'ACTIVE', color: 'success' },
+    INACTIVE: { title: 'INACTIVE', color: 'error' },
+    REJECTED: { title: 'REJECTED', color: 'error' },
+    EXPIRE: { title: 'EXPIRE', color: 'error' },
 }
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
@@ -100,26 +101,26 @@ const PaidListingApprovelTable = () => {
     const [EditModalOpen, setEditModalOpen] = useState(false)
     const [EditModalMode, setEditModalMode] = useState('edit')
     const [EditSelectedPackage, setEditSelectedPackage] = useState(null)
-    const [bannerId, setBannerId] = useState(null)
-    const [bannerData, setBannerData] = useState()
+    const [paidId, setpaidId] = useState(null)
+  
 
     useEffect(() => {
-        getBanner()
+        getPaid()
     }, [])
 
-    const getBanner = async () => {
+    const getPaid = async () => {
         const res = await PaidListing.getPaidListing()
         setData(res.data)
     }
     const handleDetail = async (packageId) => {
         setModelDetail(true)
-        setBannerId(packageId)
+        setpaidId(packageId)
     }
 
     const handleDelete = async (packageId) => {
         const result = await Banner.deleteBanner(packageId)
         toast.success(result.message)
-        getBanner()
+        getPaid()
     }
 
     const filteredData = useMemo(() => {
@@ -134,18 +135,18 @@ const PaidListingApprovelTable = () => {
 
 
     useEffect(() => {
-        setBannerData(EditSelectedPackage?._id)
+        setpaidId(EditSelectedPackage?._id)
     }, [EditSelectedPackage])
 
 
-    const getSingleBanner = async (paidListingId) => {
+    const getSinglepaid = async (paidListingId) => {
         const result = await PaidListing.getSinglePaidListing(paidListingId)
-        setBannerData(result.data || [])
+        setpaidId(result.data || [])
     }
     useEffect(() => {
         if (EditSelectedPackage?._id) {
             const PaidListingId = EditSelectedPackage?._id
-            getSingleBanner(PaidListingId);
+            getSinglepaid(PaidListingId);
 
         }
     }, [EditSelectedPackage?._id])
@@ -406,7 +407,7 @@ const PaidListingApprovelTable = () => {
                     <i className='tabler-x' />
                 </DialogCloseButton >
                 <DialogTitle variant='h4' className='flex gap-2 flex-col text-center '>
-                    <BannerListingDetail banner={bannerId} />
+                    <PaidListingDetail paidId={paidId} />
                 </DialogTitle>
             </Dialog>
 
@@ -416,7 +417,7 @@ const PaidListingApprovelTable = () => {
                     <i className='tabler-x' />
                 </DialogCloseButton>
                 <DialogTitle variant='h4' className='flex gap-2 flex-col text-center   '>
-                    <PaidListingApprovel PaidListing={EditSelectedPackage} setModalOpen={setEditModalOpen} getBanner={getBanner} />
+                    <PaidListingApprovel getPaid={getPaid} PaidListing={EditSelectedPackage} setModalOpen={setEditModalOpen} paidId={paidId} />
                 </DialogTitle>
             </Dialog>
         </Card>

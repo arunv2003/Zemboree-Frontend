@@ -5,7 +5,7 @@ import React from 'react'
 function page() {
   return (
     <div>
-      <ProtectedRoute permission={"event_master:view"} >
+      <ProtectedRoute permission={"event_masters:view"} >
         <SubCategoryPage />
       </ProtectedRoute>
     </div>

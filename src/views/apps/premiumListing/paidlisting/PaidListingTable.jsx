@@ -52,6 +52,7 @@ import Banner from "@/services/premium-listing/banner.service"
 import EditMultiTabForm from '@/components/dialogs/premium-listing/banner-listing/editBanner/banner-listing'
 import PaidMultiTabForm from '@/components/dialogs/premium-listing/paid-listing/paid-listings/Add-PaidListing'
 import EditPaidListing from '@/components/dialogs/premium-listing/paid-listing/editPaidListing/EditPaidListing'
+import { useAuth } from '@/contexts/AuthContext'
 
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -62,11 +63,11 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 const productStatusObj = {
-    PENDING: { title: 'Pending', color: 'warning' },
-    APPROVED: { title: 'Active', color: 'success' },
-    INACTIVE: { title: 'Inactive', color: 'error' },
-    EXPIRE: { title: 'Expire', color: 'error' },
-    REJECTED: { title: 'Rejected', color: 'error' }
+    PENDING: { title: 'PENDING', color: 'warning' },
+    APPROVED: { title: 'ACTIVE', color: 'success' },
+    INACTIVE: { title: 'INACTIVE', color: 'error' },
+    REJECTED: { title: 'REJECTED', color: 'error' },
+    EXPIRE: { title: 'EXPIRE', color: 'error' },
 }
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
@@ -88,7 +89,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const PaidListingTable = () => {
-
+    const { hasPermission } = useAuth()
     const [rowSelection, setRowSelection] = useState({})
     const [data, setData] = useState([])
     const [globalFilter, setGlobalFilter] = useState('')
@@ -215,12 +216,14 @@ const PaidListingTable = () => {
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-2' >
-                        <IconButton onClick={() => handleDetail(row.original._id)}>
+                        {hasPermission("premium_listing_paid_listing:view") && <IconButton onClick={() => handleDetail(row.original._id)}>
                             <Tooltip title="View" placement="top-end">
                                 <i className='tabler-eye text-green-500 text-2xl cursor-pointer' />
                             </Tooltip>
-                        </IconButton>
-                        <IconButton
+                        </IconButton>}
+
+
+                        {hasPermission("premium_listing_paid_listing:edit") && <IconButton
                             onClick={() => {
                                 setEditModalMode('edit')
                                 setEditSelectedPaidListing(row.original)
@@ -232,12 +235,13 @@ const PaidListingTable = () => {
                                 <i className='tabler-edit text-blue-600 text-2xl cursor-pointer' />
                             </Tooltip>
 
-                        </IconButton>
-                        <IconButton onClick={() => handleDelete(row.original._id)}>
+                        </IconButton>}
+
+                        {hasPermission("premium_listing_paid_listing:delete") && <IconButton onClick={() => handleDelete(row.original._id)}>
                             <Tooltip title="Delete" placement="top-end">
                                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
                             </Tooltip>
-                        </IconButton>
+                        </IconButton>}
                     </div>
                 ),
                 enableSorting: false
@@ -327,13 +331,13 @@ const PaidListingTable = () => {
                     </CustomTextField>
                     <Grid container xs={8} className='flex items-center justify-between px-5'>
 
-                        <Button
+                        {hasPermission("premium_listing_paid_listing:add") && <Button
                             variant='contained'
                             className=' text-white px-10'
                             onClick={() => setModalOpen(true)}
                         >
                             Add Paid Listing
-                        </Button>
+                        </Button>}
                     </Grid>
 
                 </div>

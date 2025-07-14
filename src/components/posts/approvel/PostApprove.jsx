@@ -23,16 +23,28 @@ import ReadGoogleMapLocation from '@/components/dialogs/posts/ReadOnlyLocution'
 
 const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
 
+    const [formData, setFormData] = useState({
+        images: [],
+        imgSrcList: [],
+        description: '',
+        chooseType: '',
+        status: 'PENDING',
+        chooseTypeId: '',
+        locution: '',
+        Visibility: '',
+        locutionkm: '',
+        latCoordinate: '',
+        langCoordinate: ''
+    })
+
+
+
     // State for vendor data and search
     const [vendorData, setVendorData] = useState([])
     const [query, setQuery] = useState('')
     const [results, setResults] = useState([])
     const [vendorDetail, setVendorDetail] = useState(null)
 
-    // Form data state
-    const [formData, setFormData] = useState({
-        status: 'PENDING',
-    })
     const [lat, setLat] = useState('')
     const [lng, setLng] = useState('')
     const [isMapLoaded, setIsMapLoaded] = useState(false)
@@ -53,36 +65,32 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
                 }
                 return img.url ? (img.url.includes('http') ? img.url : `${process.env.NEXT_PUBLIC_URL}/${img.url}`) : ''
             })
-
             setFormData({
                 images: images,
                 imgSrcList: imgSrcList,
                 description: EditSelectedPost.description || '',
                 chooseType: EditSelectedPost.chooseType || '',
-                status: EditSelectedPost.status || '',
+                status: EditSelectedPost.status || 'PENDING',
                 chooseTypeId: EditSelectedPost.chooseTypeId || '',
                 locution: EditSelectedPost.locution || '',
                 Visibility: EditSelectedPost.Visibility || '',
                 locutionkm: EditSelectedPost.locutionkm || '',
-                latCoordinage: EditSelectedPost.latCoordinage || '',
-                langCoordinagee: EditSelectedPost.langCoordinagee || '',
+                latCoordinate: EditSelectedPost.latCoordinage || '',
+                langCoordinate: EditSelectedPost.langCoordinagee || '',
             })
-
             setGoogleMapData({
                 lattitute: EditSelectedPost.latCoordinage || '',
                 longitude: EditSelectedPost.langCoordinagee || '',
             })
             setQuery(EditSelectedPost.chooseTypeId?.vendorId)
             setVendorDetail(EditSelectedPost.chooseTypeId?._id)
-
             // Set lat/lng for map
             if (EditSelectedPost.latCoordinage && EditSelectedPost.langCoordinagee) {
-                setLat(EditSelectedPost.latCoordinage)
-                setLng(EditSelectedPost.langCoordinagee)
+                setLat(EditSelectedPost.latCoordinate)
+                setLng(EditSelectedPost.langCoordinate)
             }
         }
     }, [EditSelectedPost])
-
     // Fetch vendor data
     const getVendorId = async () => {
         try {
@@ -111,7 +119,7 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
     // Handle search query
     useEffect(() => {
         const delayDebounce = setTimeout(() => {
-            if (query.trim() === '') {
+            if (query?.trim() === '') {
                 setResults([])
                 return
             }
@@ -127,9 +135,13 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
 
     // Handle form submission
     const handleSubmit = async () => {
+        const data = {
+            status: formData.status
+        }
+
         try {
 
-            const result = await Vendors.approveBy(EditSelectedPost._id, formData)
+            const result = await Vendors.approveBy(EditSelectedPost._id, data)
             console.log(result)
 
             onsuccess(false)
@@ -234,12 +246,12 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
                             select
                             fullWidth
                             label='Created For'
-                            disabled
                             className='text-start'
+                            disabled
                             value={formData.chooseType}
                             onChange={e => setFormData({ ...formData, chooseType: e.target.value })}
-
-
+                            error={!!errors.chooseType}
+                            helperText={errors.chooseType}
                         >
                             <MenuItem value='' disabled>
                                 -- Created For --

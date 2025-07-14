@@ -10,6 +10,7 @@ const BankFormData = ({ nextHandle, handleCancel }) => {
         bankErrors,
         handleBankChange,
         validateBank,
+        setTabManagement,
         resetForm,
     } = useEmployeeFormContext();
 
@@ -18,7 +19,14 @@ const BankFormData = ({ nextHandle, handleCancel }) => {
         const validSecurity = validateBank()
         if (!validSecurity) return
         console.log('Bank Data:', bankFormData)
-        
+        setTabManagement(prev => ({
+            ...prev,
+            General: {
+                ...prev.General,
+                email_configuration: true,
+            }
+        }))
+
         nextHandle()
     }
 
@@ -104,6 +112,9 @@ const BankFormData = ({ nextHandle, handleCancel }) => {
                 <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5 }}>
                     <Button className='m-2' onClick={() => { handleCancel(); resetForm() }} variant="outlined" color="primary">
                         Cancel
+                    </Button>
+                    <Button className='m-2' type="submit" variant="contained" color="primary">
+                        Next
                     </Button>
                 </Box>
             </Box>

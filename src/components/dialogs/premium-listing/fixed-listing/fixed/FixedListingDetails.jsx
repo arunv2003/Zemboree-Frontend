@@ -5,14 +5,17 @@ import { useEffect, useState } from "react";
 import dayjs from 'dayjs'
 
 const FixedListingDetail = ({ FixedListing }) => {
+
+
     const [FixedListingData, setFixedListingData] = useState()
     useEffect(() => {
         setFixedListingData(FixedListing)
     }, [FixedListing])
 
 
-    const getSingleFixedListing = async (FixedListingId) => {
-        const result = await FixedListingDetails.getSingleFixedListing(FixedListingId)
+    const getSingleFixedListing = async (FixedListing) => {
+        const result = await FixedListingDetails.getSingleFixedListing(FixedListing)
+        console.log(result?.data?.basicDetails?.perDayPrice, 'resultresult');
 
         setFixedListingData(result.data || [])
     }
@@ -22,268 +25,166 @@ const FixedListingDetail = ({ FixedListing }) => {
         }
     }, [FixedListing])
 
+    const allAreaNames = [];
+    if (FixedListingData?.location?.keywords) {
+        FixedListingData.location.keywords.forEach(item => {
+            if (item?.areas) {
+                item.areas.forEach(areaItem => {
+                    if (areaItem?.areaId?.name) {
+                        allAreaNames.push(areaItem);
+                    }
+                });
+            }
+        });
+    }
+    const allRows = FixedListingData?.location?.keywords?.flatMap(keyword =>
+        keyword.areas.map(areaItem => ({
+            areaName: areaItem.areaId?.name,
+            keywordName: keyword.keyName,
+            position: areaItem.position,
+        }))
+    ) || []; // Fallback to empty array
+
+    const showTwoTables = allRows.length > 5;
+    const firstHalf = allRows.slice(0, Math.ceil(allRows.length / 2));
+    const secondHalf = allRows.slice(Math.ceil(allRows.length / 2));
+
+
+
     return (
         <Box className="">
             <Typography variant="h5" className="mb-6 text-center  font-bold">
                 Basic Details
             </Typography>
             <Grid container spacing={4}>
-                <Grid size={{ xs: 12, md: 12 }} md={4}>
-                    <Card className="shadow-none ">
-                        <Divider orientation="" flexItem className="hidden sm:block" />
-                        <Box className="flex flex-col md:flex-row gap-2 mt-2">
-                            <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
-                                <Typography
-                                    gutterBottom
-                                    variant="h6"
-                                    component="div"
-                                    className="md:mr-4"
-                                >
-                                    {"Package:"}
+                {[
+                    {
+                        label: "Package:",
+                        value: FixedListingData?.basicDetails?.FixedListing || "N/A",
+                    },
+                    {
+                        label: "Business Id:",
+                        value: FixedListingData?.basicDetails?.vendorId || "N/A",
+                    },
+                    {
+                        label: "Business Name:",
+                        value: FixedListingData?.basicDetails?.companyName || "N/A",
+                    },
+                    {
+                        label: "Company Name:",
+                        value: FixedListingData?.basicDetails?.vender?.companyInfo?.companyName || "N/A",
+                    },
+                    {
+                        label: "Publish Date:",
+                        value: dayjs(FixedListingData?.basicDetails?.publishDate).format('DD MMM YYYY'),
+                    },
+                    {
+                        label: "Validity:",
+                        value: FixedListingData?.basicDetails?.validity + " days" || "N/A",
+                    },
+                ].map((item, index) => (
+                    <Grid item xs={12} sm={12} md={6} lg={4} key={index}>
+                        <Card className="shadow-none">
+                            <CardContent className="flex flex-col md:flex-row gap-2 p-4 text-start">
+                                <Typography gutterBottom variant="h6" component="div" className="md:mr-4">
+                                    {item.label}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
-                                    {FixedListingData?.basicDetails?.FixedListing || "N/A"}
+                                    {item.value}
                                 </Typography>
                             </CardContent>
-                            <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
-                                <Typography
-                                    gutterBottom
-                                    variant="h6"
-                                    component="div"
-                                    className="md:mr-4"
-                                >
-                                    {"Business Id :"}
-                                </Typography>
-                                <Typography variant="body2" color="text.secondary">
-                                    {FixedListingData?.basicDetails?.vendorId || "N/A"}
-                                </Typography>
-                            </CardContent>
-
-                            <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
-                                <Typography
-                                    gutterBottom
-                                    variant="h6"
-                                    component="div"
-                                    className="md:mr-4"
-                                >
-                                    {"Business Name"}
-                                </Typography>
-                                <Typography variant="body2" color="text.secondary">
-                                    {FixedListingData?.basicDetails?.companyName}
-                                </Typography>
-                            </CardContent>
-                        </Box>
-                        <Box className="flex flex-col md:flex-row gap-2 mt-2">
-                            <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
-                                <Typography
-                                    gutterBottom
-                                    variant="h6"
-                                    component="div"
-                                    className="md:mr-4"
-                                >
-                                    {"Per Day Price:"}
-                                </Typography>
-                                <Typography variant="body2" color="text.secondary">
-                                    ₹ {FixedListingData?.basicDetails?.perDayPrice || "N/A"}
-                                </Typography>
-
-                            </CardContent>
-
-                            <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
-                                <Typography
-                                    gutterBottom
-                                    variant="h6"
-                                    component="div"
-                                    className="md:mr-4"
-                                >
-                                    {"Publish Date:"}
-                                </Typography>
-                                <Typography variant="body2" color="text.secondary">
-                                    {dayjs(FixedListingData?.basicDetails?.publishDate).format('DD MMM YYYY')}
-                                </Typography>
-                            </CardContent>
-
-                            <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
-                                <Typography
-                                    gutterBottom
-                                    variant="h6"
-                                    component="div"
-                                    className="md:mr-4"
-                                >
-                                    {"Validity:"}
-                                </Typography>
-                                <Typography variant="body2" color="text.secondary">
-                                    {FixedListingData?.basicDetails?.validity + " days"}
-                                </Typography>
-                            </CardContent>
-                        </Box>
-
-                    </Card>
-                </Grid>
-
-            </Grid>
-
-
-            <Typography variant="h5" className="mb-6 text-center  font-bold">
-                Keywords
-            </Typography>
-            <Grid container spacing={4}>
-                <Grid size={{ xs: 12, md: 12 }} md={4}>
-                    <Card className="shadow-none ">
-                        <Box className="flex flex-col md:flex-row gap-2 mt-2">
-                            {
-                                FixedListingData?.keywords?.map((keyword, index) => (
-                                    <CardContent key={index} className="flex flex-col gap-2 md:flex-row  p-4 text-start">
-                                        <Typography variant="body2" color="text.secondary">
-                                            {index + 1 + "."} {keyword || "N/A"}
-                                        </Typography>
-                                    </CardContent>
-                                ))
-                            }
-                        </Box>
-
-                    </Card>
-                </Grid>
-
+                        </Card>
+                    </Grid>
+                ))}
             </Grid>
 
             <Typography variant="h5" className="mb-6 text-center  font-bold">
                 Location
             </Typography>
-            <Grid container spacing={4}>
-                <Grid size={{ xs: 12, md: 12 }} >
-                    <Card className="shadow-none">
-                        <Box className="flex flex-wrap items-center gap-4 w-full p-4">
 
-                            {/* Display Location */}
-                            {FixedListingData?.location?.displayLocation && (
-                                <Box className="flex items-center gap-1">
-                                    <Typography variant="h6" className="font-semibold">Display Location:</Typography>
-                                    <Typography variant="body2" color="text.secondary">
-                                        {FixedListingData?.location?.displayLocation}
-                                    </Typography>
-                                </Box>
-                            )}
-
-
-                            {/* State or City */}
-                            {FixedListingData?.location?.selectedState ? (
-                                <>
-                                    <Box className="flex items-center gap-1">
-                                        <Typography variant="h6" className="font-semibold">State:</Typography>
-                                        <Typography variant="body2" color="text.secondary">
-                                            {FixedListingData?.location?.selectedState?.name || "N/A"}
-                                        </Typography>
-                                    </Box>
-                                    {/* Cities */}
-                                    {FixedListingData?.location?.selectedCities?.length > 0 && (
-                                        <Box className="flex items-center gap-2 flex-wrap">
-                                            <Typography variant="h6" className="font-semibold">Cities:</Typography>
-                                            {FixedListingData.location.selectedCities.map((city, index) => (
-                                                <Typography key={index} variant="body2" color="text.secondary">
-                                                    {city.name}
-                                                </Typography>
-                                            ))}
-                                        </Box>
-                                    )}
-                                </>
-                            ) : FixedListingData?.location?.selectedCity ? (
-                                <>
-                                    <Box className="flex items-center gap-1">
-                                        <Typography variant="h6" className="font-semibold">City:</Typography>
-                                        <Typography variant="body2" color="text.secondary">
-                                            {FixedListingData?.location?.selectedCity?.name || "N/A"}
-                                        </Typography>
-                                    </Box>
-
-                                    {/* Areas */}
-                                    {FixedListingData?.location?.selectedAreas?.length > 0 && (
-                                        <Box className="flex items-center gap-2 flex-wrap">
-                                            <Typography variant="h6" className="font-semibold">Areas:</Typography>
-                                            {FixedListingData.location.selectedAreas.map((area, index) => (
-                                                <Typography key={index} variant="body2" color="text.secondary">
-                                                    {area.name}
-                                                </Typography>
-                                            ))}
-                                        </Box>
-                                    )}
-                                </>
-                            ) : null}
-                        </Box>
-
-
-                    </Card>
-                </Grid>
+            {/* Table Header */}
+            <Grid container className="bg-gray-100 border-b border-gray-300  px-3 font-semibold">
+                <div className="w-60 py-3 px-2  border-gray-300 text-start">
+                    <Typography className="text-sm text-gray-800">Area</Typography>
+                </div>
+                <div className="w-40 py-3 px-2 text-start border-gray-300">
+                    <Typography className="text-sm text-gray-800">Position</Typography>
+                </div>
+                <div className="w-40 py-3 px-2 text-start  border-gray-300">
+                    <Typography className="text-sm text-gray-800">Price</Typography>
+                </div>
+                <div className="w-40 py-3 px-2  text-start">
+                    <Typography className="text-sm text-gray-800">Keyword</Typography>
+                </div>
 
             </Grid>
-            <Typography variant="h5" className="mb-6 text-center  font-bold">
+            {/* Data Rows */}
+            {FixedListingData?.location?.keywords?.flatMap((keyword, keywordIndex) =>
+                keyword.areas.map((areaItem, areaIndex) => (
+                    <Grid
+                        key={`${keywordIndex}-${areaIndex}`}
+                        container
+                        className='border-b border-gray-200  px-3 transition'
+                    >
+                        {/* Area */}
+                        <div className="w-60 py-4 px-2  border-gray-200 text-start">
+                            <Typography className="text-sm text-gray-700">
+                                {areaItem?.areaId?.name || "N/A"}
+                            </Typography>
+                        </div>
+                        {/* Position */}
+                        <div className="w-40 py-4 px-2  text-start">
+                            <Typography className="text-sm text-gray-700">
+                                {areaItem?.position || "N/A"}
+                            </Typography>
+                        </div>
+                        <div className="w-40 py-4 px-2  text-start">
+                            <Typography className="text-sm text-gray-700">
+                                ₹  {areaItem?.budget || "00.00"}
+                            </Typography>
+                        </div>
+                        {/* Keyword */}
+                        <div className="w-40 py-4 px-2  border-gray-200 text-start">
+                            <Typography className="text-sm text-gray-700">
+                                {keyword?.keyName || "N/A"}
+                            </Typography>
+                        </div>
+
+
+                    </Grid>
+                ))
+            )}
+
+
+
+
+            <Typography variant="h5" className="my-6 text-center  font-bold">
                 Amount
             </Typography>
-            <Grid container spacing={4}>
-                <Grid size={{ xs: 12, md: 12 }} >
-                    <Card className="shadow-none ">
-
-                        <Box className="flex flex-col md:flex-row gap-2 mt-2">
-                            <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
-                                <Typography
-                                    gutterBottom
-                                    variant="h6"
-                                    component="div"
-                                    className="md:mr-4"
-                                >
-                                    {"SubTotal:"}
+            <Grid container spacing={2}>
+                {[
+                    { label: FixedListingData?.basicDetails?.FixedListing , value: FixedListingData?.basicDetails?.perDayPrice},
+                    { label: "Fixed Posation Sub Total", value: (FixedListingData?.amount?.Subtotal) - (FixedListingData?.basicDetails?.perDayPrice) || "N/A" },
+                    { label: "Total Amount", value: FixedListingData?.amount?.Subtotal || "N/A" },
+                    { label: "TAX 18 %", value: FixedListingData?.amount?.TAX18 || "N/A" },
+                    { label: "Round OFF", value: `0.${FixedListingData?.amount?.RoundOFF}` },
+                    { label: "Grand Total Amount", value: FixedListingData?.amount?.EstimateTotal }
+                ].map((item, idx) => (
+                    <Grid item xs={12} md={6} lg={4} key={idx}>
+                        <Card className="shadow-none h-full">
+                            <CardContent className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
+                                <Typography variant="h6" component="div">
+                                    {item.label}:
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
-                                    ₹    {FixedListingData?.amount?.Subtotal || "N/A"}
+                                    ₹ {item.value}
                                 </Typography>
                             </CardContent>
-                            <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
-                                <Typography
-                                    gutterBottom
-                                    variant="h6"
-                                    component="div"
-                                    className="md:mr-4"
-                                >
-                                    {"TAX18:"}
-                                </Typography>
-                                <Typography variant="body2" color="text.secondary">
-                                    ₹ {FixedListingData?.amount?.TAX18 || "N/A"}
-                                </Typography>
-                            </CardContent>
-
-                            <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
-                                <Typography
-                                    gutterBottom
-                                    variant="h6"
-                                    component="div"
-                                    className="md:mr-4"
-                                >
-                                    {"RoundOFF"}
-                                </Typography>
-                                <Typography variant="body2" color="text.secondary">
-                                    ₹ 0. {FixedListingData?.amount?.RoundOFF}
-                                </Typography>
-                            </CardContent>
-                            <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
-                                <Typography
-                                    gutterBottom
-                                    variant="h6"
-                                    component="div"
-                                    className="md:mr-4"
-                                >
-                                    {"total Amount:"}
-                                </Typography>
-                                <Typography variant="body2" color="text.secondary">
-                                    ₹ {FixedListingData?.amount?.EstimateTotal}
-                                </Typography>
-                            </CardContent>
-                        </Box>
-
-
-                    </Card>
-                </Grid>
-
+                        </Card>
+                    </Grid>
+                ))}
             </Grid>
+
         </Box>
     )
 }

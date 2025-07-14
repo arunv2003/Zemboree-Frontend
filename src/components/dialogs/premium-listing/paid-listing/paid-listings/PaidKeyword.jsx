@@ -16,7 +16,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import Keywords from "@/services/keywords/createKeywordService"
 import { Grid } from '@mui/system';
 
-const PaidKeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNextClick }) => {
+const PaidKeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNextClick, handlePreviousClick,data }) => {
   console.log(businessKeyword, 'businessKeywordbusinessKeyword')
   const [localBusinessKeyword, setLocalBusinessKeyword] = useState([]);
   const [allKeyword, setAllKeywordRaw] = useState([]);
@@ -33,6 +33,17 @@ const PaidKeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNe
       setLocalBusinessKeyword(keywords)
     }
   }, [keywords])
+
+
+
+   useEffect(() => {
+      if (data) {
+        const transformedKeywords = transformKeywords(data);
+        setLocalBusinessKeyword(transformedKeywords);
+        setAddedKeywords(transformedKeywords);
+      }
+    }, [data]);
+
 
   // setKyeword(keywords)
 
@@ -91,6 +102,10 @@ const PaidKeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNe
   useEffect(() => {
     fetchAllKeywords();
   }, []);
+
+  const handleRemoveKeyword = async () => {
+    handlePreviousClick()
+  }
 
 
   // Transform all keywords (similar but with different ID prefix)
@@ -309,20 +324,16 @@ const PaidKeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNe
                 <Divider className="my-4" />
 
                 <Box display="flex" justifyContent="space-between" alignItems="center">
-                  <Typography variant="body2">
-                    <strong>{addedKeywords.length}</strong> keywords added
-                  </Typography>
-                  {addedKeywords.length > 0 && (
-                    <Button
-                      variant="contained"
-                      size="small"
-                      onClick={handleSaveAndNext}
-                      disabled={addedKeywords.length === 0}
-                    >
-                      Save & Next
-                    </Button>
-
-                  )}
+                  <Button variant="outlined" onClick={handleRemoveKeyword}>
+                    Previous
+                  </Button>
+                  <Button
+                    variant="contained"
+                    onClick={handleSaveAndNext}
+                    disabled={addedKeywords.length === 0}
+                  >
+                    Save & Next
+                  </Button>
                 </Box>
               </Box>
             </CardContent>

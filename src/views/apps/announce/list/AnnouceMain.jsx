@@ -493,7 +493,7 @@ export default function AnnouceMain() {
           {/* </Typography> */}
         </DialogContent>
         <DialogActions>
-          {hasPermission('announcement:add') &&
+          {hasPermission('announce:add') &&
             <Button onClick={addSubmit} variant='contained'>
               Add Announcement
             </Button>
@@ -699,7 +699,7 @@ export default function AnnouceMain() {
 
         </DialogContent>
         <DialogActions>
-          {hasPermission('announcement:edit') &&
+          {hasPermission('announce:edit') &&
             <Button
               onClick={() => {
                 updatereq(EditData.id)
@@ -762,16 +762,18 @@ export default function AnnouceMain() {
           </div>
           <div className='mx-2'>
 
+            {hasPermission('announce:add') && (
 
+              <Button
+                variant='contained'
+                className='max-sm:is-full is-auto'
+                onClick={handleClickOpen}
+                startIcon={<i className='tabler-plus' />}
+              >
+                Add Announcement
+              </Button>
+            )}
 
-            <Button
-              variant='contained'
-              className='max-sm:is-full is-auto'
-              onClick={handleClickOpen}
-              startIcon={<i className='tabler-plus' />}
-            >
-              Add Announcement
-            </Button>
           </div>
         </div>
       </div>

@@ -45,6 +45,7 @@ import { toast } from 'react-toastify'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import AddPackageListing from '@/components/dialogs/premium-listing/banner-listing/master/add-package-listing'
 import EditPackageListing from '@/components/dialogs/premium-listing/banner-listing/master/Edit-banner-listing'
+import { useAuth } from '@/contexts/AuthContext'
 
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -55,9 +56,9 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 const productStatusObj = {
-    PENDING: { title: 'Pending', color: 'warning' },
-    ACTIVE: { title: 'Active', color: 'success' },
-    INACTIVE: { title: 'Inactive', color: 'error' },
+    PENDING: { title: 'PENDING', color: 'warning' },
+    ACTIVE: { title: 'ACTIVE', color: 'success' },
+    INACTIVE: { title: 'INACTIVE', color: 'error' },
 }
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
@@ -79,6 +80,9 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const PackageTable = () => {
+
+    const { hasPermission } = useAuth()
+
     useEffect(() => {
         getPackage()
     }, [])
@@ -139,7 +143,6 @@ const PackageTable = () => {
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
                         {row.original?.valideDate} Days
-
                     </Typography>
                 )
             }),
@@ -166,7 +169,7 @@ const PackageTable = () => {
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-2' >
-                        <IconButton
+                        {hasPermission("premium_listing_banner_master:edit") && <IconButton
                             onClick={() => {
                                 setEditModalMode('edit')
                                 setEditSelectedPackage(row.original)
@@ -178,13 +181,14 @@ const PackageTable = () => {
                                 <i className='tabler-edit text-blue-600 text-2xl cursor-pointer' />
                             </Tooltip>
 
-                        </IconButton>
-                        <IconButton onClick={() => handleDelete(row.original._id)}>
+                        </IconButton>}
+
+                        {hasPermission("premium_listing_banner_master:delete") && <IconButton onClick={() => handleDelete(row.original._id)}>
                             <Tooltip title="Delete" placement="top-end">
                                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
                             </Tooltip>
 
-                        </IconButton>
+                        </IconButton>}
                     </div>
                 ),
                 enableSorting: false
@@ -273,13 +277,13 @@ const PackageTable = () => {
                     </CustomTextField>
                     <Grid container xs={8} className='flex items-center justify-between px-5'>
 
-                        <Button
+                        {hasPermission("premium_listing_banner_master:add")  &&<Button
                             variant='outlined'
                             className='bg-[#7367F0] text-white px-10'
                             onClick={() => setModalOpen(true)}
                         >
                             Add Package
-                        </Button>
+                        </Button>}
                     </Grid>
 
                 </div>

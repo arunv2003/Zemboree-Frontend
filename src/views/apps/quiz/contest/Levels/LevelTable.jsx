@@ -289,7 +289,7 @@ function LevelTable({ handleClickOpen, GetLevel, GetLevelFun, contest }) {
                     </Typography>
                 </DialogContent>
                 <DialogActions>
-                    {hasPermission('quiz_quiz_contest:edit') &&
+                    {hasPermission('quiz_contest:edit') &&
                         <Button onClick={handleSubmit} variant='contained'>
                             Save changes
                         </Button>
@@ -322,7 +322,10 @@ function LevelTable({ handleClickOpen, GetLevel, GetLevelFun, contest }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Button variant='contained' onClick={handleClickOpen}>Add Level</Button>
+                        {hasPermission('quiz_contest:add') && (
+                            <Button variant='contained' onClick={handleClickOpen}>Add Level</Button>
+
+                        )}
                     </div>
                 </div>
                 <Table className={tableStyles.table}>
@@ -403,7 +406,7 @@ function LevelTable({ handleClickOpen, GetLevel, GetLevelFun, contest }) {
                                 <TableCell className='p-2'>{row.winning}</TableCell>
                                 <TableCell className='p-2'>{row.questionCount}</TableCell>
                                 <TableCell className='p-2 flex items-center'>
-                                    {hasPermission('quiz_quiz_contest:edit') &&
+                                    {hasPermission('quiz_contest:edit') &&
                                         (row.questionCount <= 0) ?
                                         <Pencil
                                             onClick={() => handleEditOpen(row)}
@@ -415,7 +418,7 @@ function LevelTable({ handleClickOpen, GetLevel, GetLevelFun, contest }) {
                                         />
                                     }
 
-                                    {hasPermission('quiz_quiz_contest:delete') &&
+                                    {hasPermission('quiz_contest:delete') &&
                                         (row.questionCount <= 0) ?
                                         <Trash2
                                             onClick={() => handleDelete(row._id)}
@@ -427,17 +430,20 @@ function LevelTable({ handleClickOpen, GetLevel, GetLevelFun, contest }) {
                                         />
                                     }
 
-                                    {row.status === 'ACTIVE' ?
-                                        <Link href={`/apps/quiz/contest/question/${row._id}`}>
+                                    {hasPermission('quiz_contest:add') && (
+
+                                        row.status === 'ACTIVE' ?
+                                            <Link href={`/${lang}/apps/quiz/contest/question/${row._id}`}>
+                                                <Button variant='tonal' size='small'>
+                                                    Add Question
+                                                </Button>
+                                            </Link>
+                                            :
                                             <Button variant='tonal' size='small'>
                                                 Add Question
                                             </Button>
-                                        </Link>
-                                        :
-                                        <Button variant='tonal' size='small'>
-                                            Add Question
-                                        </Button>
-                                    }
+
+                                    )}
                                 </TableCell>
                             </TableRow>
                         ))}

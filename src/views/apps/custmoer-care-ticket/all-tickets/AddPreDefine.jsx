@@ -75,8 +75,8 @@ const EditorToolbar = ({ editor }) => {
     )
 }
 
-const NewTicket = () => {
-    const router = useRouter()  // <-- initialize router here
+const Predefined = () => {
+    const router = useRouter()  
 
     const editor = useEditor({
         extensions: [
@@ -101,7 +101,7 @@ const NewTicket = () => {
             editor?.commands.clearContent()
             toast.success(result.message)
 
-            router.push('/en/apps/custmore-tickets/predifiend-reply')  // <== Works now
+            router.push('/en/apps/custmore-tickets/predifiend-reply') 
         } catch (error) {
             toast.error('Failed to save reply')
         }
@@ -110,7 +110,7 @@ const NewTicket = () => {
     return (
         <form className='w-full flex gap-4' onSubmit={handleSubmit}>
             <Card className='w-full h-full'>
-                <CardHeader title='Add New Predefined Reply' />
+                <CardHeader title={<Typography variant='h4'>Add New Predefined Reply</Typography>}/>
                 <CardContent>
                     <Grid container spacing={6}>
                         {/* Content */}
@@ -138,4 +138,4 @@ const NewTicket = () => {
     )
 }
 
-export default NewTicket
+export default Predefined

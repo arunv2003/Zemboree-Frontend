@@ -128,14 +128,14 @@ const AreasListTable = () => {
 
   const columns = useMemo(
     () => [
-      columnHelper.accessor('image', {
-        header: 'Image',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            <img src={`${row.original.image}`} width={38} height={38} className='rounded bg-actionHover' />
-          </div>
-        )
-      }),
+      // columnHelper.accessor('image', {
+      //   header: 'Image',
+      //   cell: ({ row }) => (
+      //     <div className='flex items-center gap-4'>
+      //       <img src={`${row.original.image}`} width={38} height={38} className='rounded bg-actionHover' />
+      //     </div>
+      //   )
+      // }),
       columnHelper.accessor('name', {
         header: 'Name',
         cell: ({ row }) => <Typography>{row.original.name}</Typography>

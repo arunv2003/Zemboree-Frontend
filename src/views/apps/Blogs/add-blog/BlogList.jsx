@@ -1,17 +1,16 @@
 'use client'
 
-// React Imports
 import { useEffect, useMemo, useState } from 'react'
-
-// MUI Imports
-import Card from '@mui/material/Card'
-import CardHeader from '@mui/material/CardHeader'
-import TablePagination from '@mui/material/TablePagination'
-import Chip from '@mui/material/Chip'
-import IconButton from '@mui/material/IconButton'
+import {
+  Box,
+  Button,
+  Card,
+  CardHeader,
+  Chip,
+  TablePagination,
+  Typography
+} from '@mui/material'
 import { useRouter } from 'next/navigation'
-
-// Third-party Imports
 import classnames from 'classnames'
 import {
   useReactTable,
@@ -23,31 +22,14 @@ import {
   createColumnHelper
 } from '@tanstack/react-table'
 import { rankItem } from '@tanstack/match-sorter-utils'
-
-// Component Imports
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
-import OptionMenu from '@core/components/option-menu'
-
-// Icon Imports
 import ChevronRight from '@menu/svg/ChevronRight'
-
-// Style Imports
 import styles from '@core/styles/table.module.css'
-
-// Data Imports
-import defaultData from '@/views/react-table/data'
-import { Box, color } from '@mui/system'
-
-// Api Calls
 import blogService from '@/services/blog/blogservice'
-
-
-import { Button, Typography } from '@mui/material'
 import { toast } from 'react-toastify'
 import { useAuth } from '@/contexts/AuthContext'
 
-// Column Definitions
 const columnHelper = createColumnHelper()
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -56,7 +38,6 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
   return itemRank.passed
 }
 
-// Debounced input for global search
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
   const [value, setValue] = useState(initialValue)
 
@@ -85,18 +66,22 @@ const BlogList = () => {
   const router = useRouter()
   const { hasPermission } = useAuth()
 
+  const [globalFilter, setGlobalFilter] = useState('')
+  const [data, setData] = useState([])
+
+  const blogList = async () => {
+    try {
+      const res = await blogService.getBlog()
+      const sortedData = res.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      setData(sortedData)
+    } catch (error) {
+      toast.error('Failed to fetch blogs')
+    }
+  }
+
   useEffect(() => {
     blogList()
   }, [])
-
-  const [globalFilter, setGlobalFilter] = useState('')
-  const [data, setData] = useState([])
-  // Fetching blog list and sorting by createdAt
-  const blogList = async () => {
-    const res = await blogService.getBlog()
-    const sortedData = res.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-    setData(sortedData)
-  }
 
   const handleDelete = async id => {
     try {
@@ -108,7 +93,7 @@ const BlogList = () => {
     }
   }
 
-  const handleEdit = async id => {
+  const handleEdit = id => {
     router.push(`/en/apps/blogs/update-blog/${id}`)
   }
 
@@ -116,90 +101,68 @@ const BlogList = () => {
     router.push(`/en/apps/blogs/add-blog`)
   }
 
-
-  const columns = useMemo(
-    () => [
-      columnHelper.display({
-        id: 'index',
-        header: 'Blog Id',
-        cell: ({ table, row }) => {
-          const pageIndex = table.getState().pagination.pageIndex
-          const pageSize = table.getState().pagination.pageSize
-          const rowsInPage = table.getRowModel().rows
-          const currentRowIndex = rowsInPage.findIndex(r => r.id === row.id)
-          const displayIndex = pageIndex * pageSize + currentRowIndex + 1
-          return (
-            <div className='flex items-center gap-3'>
-              <Typography className='font-medium' color='text.primary'>
-                {displayIndex}
-              </Typography>
-            </div>
-          )
-        }
-      }),
-      columnHelper.accessor('authorName', {
-        cell: info => info.getValue(),
-        header: 'Author Name'
-      }),
-      columnHelper.accessor('blogTitle', {
-        cell: info => info.getValue(),
-        header: 'Blog Title'
-      }),
-      columnHelper.accessor('createdAt', {
-        header: 'Created Date',
-        cell: info => {
-          const date = new Date(info.getValue())
-          return date.toLocaleDateString('en-GB', {
-            day: '2-digit',
-            month: 'long',
-            year: 'numeric'
-          })
-        }
-      }),
-
-      columnHelper.accessor('createdBy', {
-        header: 'Created By',
-        cell: info => {
-          const createdBy = info.getValue();
-          return `${createdBy.firstName} ${createdBy.lastName}`;
-        }
-      }),
-
-      columnHelper.accessor('status', {
-        header: 'Status',
-        cell: ({ row }) => {
-          const status = row.original.status
-          const statusData = productStatusObj[status]
-
-          return statusData ? (
-            <Chip label={statusData.title} variant='tonal' color={statusData.color} size='small' />
-          ) : (
-            <Chip label='Unknown' variant='outlined' color='default' size='small' />
-          )
-        }
-      }),
-      columnHelper.accessor('actions', {
-        header: 'Actions',
-        cell: ({ row }) => (
-          <div className='flex items-center'>
-            {hasPermission("blog_all_blogs:edit") && <Button
+  const columns = useMemo(() => [
+    columnHelper.display({
+      id: 'index',
+      header: 'BLOG ID',
+      cell: ({ table, row }) => {
+        const pageIndex = table.getState().pagination.pageIndex
+        const pageSize = table.getState().pagination.pageSize
+        const rowsInPage = table.getRowModel().rows
+        const currentRowIndex = rowsInPage.findIndex(r => r.id === row.id)
+        const displayIndex = pageIndex * pageSize + currentRowIndex + 1
+        return (
+          <Typography className='font-medium' color='text.primary'>
+            {displayIndex}
+          </Typography>
+        )
+      }
+    }),
+    columnHelper.accessor('authorName', { header: 'AUTHOR NAME', cell: info => info.getValue() }),
+    columnHelper.accessor('blogTitle', { header: 'BLOG TITLE', cell: info => info.getValue() }),
+    columnHelper.accessor('createdAt', {
+      header: 'CREATED DATE',
+      cell: info => new Date(info.getValue()).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })
+    }),
+    columnHelper.accessor('createdBy', {
+      header: 'CREATED BY',
+      cell: info => `${info.getValue()?.firstName || ''} ${info.getValue()?.lastName || ''}`
+    }),
+    columnHelper.accessor('status', {
+      header: 'STATUS',
+      cell: ({ row }) => {
+        const status = row.original.status
+        const statusData = productStatusObj[status]
+        return statusData ? (
+          <Chip label={statusData.title} variant='tonal' color={statusData.color} size='small' />
+        ) : (
+          <Chip label='UNKNOWN' variant='outlined' color='default' size='small' />
+        )
+      }
+    }),
+    columnHelper.accessor('actions', {
+      header: 'ACTIONS',
+      cell: ({ row }) => (
+        <Box className='flex items-center gap-2'>
+          {hasPermission('blog_all_blogs:edit') && (
+            <Button
               size='small'
               onClick={row.original.status !== 'ACTIVE' ? () => handleEdit(row.original._id) : undefined}
               disabled={row.original.status === 'ACTIVE'}
             >
               <i className='tabler-edit' />
-            </Button>}
-            {hasPermission("blog_all_blogs:delete") && <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
+            </Button>
+          )}
+          {hasPermission('blog_all_blogs:delete') && (
+            <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
               <i className='tabler-trash' />
-            </Button>}
-          </div>
-        ),
-
-        enableSorting: false
-      })
-    ],
-    []
-  )
+            </Button>
+          )}
+        </Box>
+      ),
+      enableSorting: false
+    })
+  ], [])
 
   const table = useReactTable({
     data,
@@ -212,48 +175,55 @@ const BlogList = () => {
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
-    initialState: {
-      sorting: [{ id: 'createdAt', desc: true }]
-    }
+    initialState: { sorting: [{ id: 'createdAt', desc: true }] }
   })
 
   return (
     <Card>
       <CardHeader
-        title={
+        title={<Typography variant='h4'>Blog List</Typography>}
+        action={
           <Box
-            display="flex"
-            flexDirection={{ xs: 'column', sm: 'row' }}
-            alignItems={{ xs: 'flex-start', sm: 'center' }}
-            justifyContent="space-between"
-            flexWrap="wrap"
-            gap={2}
-            width="100%"
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 2,
+              flexWrap: 'wrap',
+              flexDirection: { xs: 'column', sm: 'row' },
+              width: { xs: '100%', sm: 'auto' },
+              justifyContent: { xs: 'stretch', sm: 'flex-end' }
+            }}
           >
-            <Box sx={{ fontWeight: 600, fontSize: '1.25rem' }}>Blog List</Box>
-
-            <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 2, width: { xs: '50%', sm: 'auto' } }}>
-              <DebouncedInput
-                value={globalFilter ?? ''}
-                onChange={value => setGlobalFilter(String(value))}
-                placeholder="Search all columns..."
-                sx={{ width: { xs: '100%', sm: '300px' } }}
-              />
-
-              {hasPermission("blog_all_blogs:add") && (
-                <Button
-                  type="button"
-                  variant="contained"
-                  sx={{ color: 'white', width: { xs: '100%', sm: 'auto' } }}
-                  size="medium"
-                  onClick={handleAdd}
-                >
-                  Add Blog
-                </Button>
-              )}
-            </Box>
+            <DebouncedInput
+              value={globalFilter ?? ''}
+              onChange={value => setGlobalFilter(String(value))}
+              placeholder='Search all columns...'
+              sx={{
+                minWidth: { xs: '100%', sm: 250 },
+                maxWidth: { xs: '100%', sm: 300 }
+              }}
+            />
+            {hasPermission('blog_all_blogs:add') && (
+              <Button
+                variant='contained'
+                size='medium'
+                onClick={handleAdd}
+                sx={{ color: 'white', width: { xs: '100%', sm: 'auto' } }}
+              >
+                Add Blog
+              </Button>
+            )}
           </Box>
         }
+        sx={{
+          flexDirection: { xs: 'column', sm: 'row' },
+          alignItems: { xs: 'flex-start', sm: 'center' },
+          '& .MuiCardHeader-action': {
+            alignSelf: { xs: 'stretch', sm: 'center' },
+            mt: { xs: 2, sm: 0 },
+            ml: { xs: 0, sm: 'auto' }
+          }
+        }}
       />
 
       <div className='overflow-x-auto'>
@@ -272,10 +242,8 @@ const BlogList = () => {
                         onClick={header.column.getToggleSortingHandler()}
                       >
                         {flexRender(header.column.columnDef.header, header.getContext())}
-                        {{
-                          asc: <ChevronRight fontSize='1.25rem' className='-rotate-90' />,
-                          desc: <ChevronRight fontSize='1.25rem' className='rotate-90' />
-                        }[header.column.getIsSorted()] ?? null}
+                        {header.column.getIsSorted() === 'asc' && <ChevronRight className='-rotate-90' />}
+                        {header.column.getIsSorted() === 'desc' && <ChevronRight className='rotate-90' />}
                       </div>
                     )}
                   </th>
@@ -283,35 +251,32 @@ const BlogList = () => {
               </tr>
             ))}
           </thead>
-          {table.getFilteredRowModel().rows.length === 0 ? (
-            <tbody>
-              <tr>
-                <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                  No data available
-                </td>
-              </tr>
-            </tbody>
-          ) : (
-            <tbody>
-              {table.getRowModel().rows.map(row => (
+          <tbody>
+            {table.getFilteredRowModel().rows.length ? (
+              table.getRowModel().rows.map(row => (
                 <tr key={row.id}>
                   {row.getVisibleCells().map(cell => (
                     <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          )}
+              ))
+            ) : (
+              <tr>
+                <td colSpan={columns.length} className='text-center'>
+                  No data available
+                </td>
+              </tr>
+            )}
+          </tbody>
         </table>
       </div>
+
       <TablePagination
         component={() => <TablePaginationComponent table={table} />}
         count={table.getFilteredRowModel().rows.length}
         rowsPerPage={table.getState().pagination.pageSize}
         page={table.getState().pagination.pageIndex}
-        onPageChange={(_, page) => {
-          table.setPageIndex(page)
-        }}
+        onPageChange={(_, page) => table.setPageIndex(page)}
       />
     </Card>
   )

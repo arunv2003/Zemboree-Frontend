@@ -47,6 +47,7 @@ import AddPackageListing from '@/components/dialogs/premium-listing/banner-listi
 import EditPackageListing from '@/components/dialogs/premium-listing/banner-listing/master/Edit-banner-listing'
 import AddFixedPackage from '@/components/dialogs/premium-listing/fixed-listing/master/addFixedPackage'
 import FixedPackage from "@/services/premium-listing/fixedPackage.service"
+import { useAuth } from '@/contexts/AuthContext'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value)
@@ -56,9 +57,9 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 const productStatusObj = {
-    PENDING: { title: 'Pending', color: 'warning' },
-    ACTIVE: { title: 'Active', color: 'success' },
-    INACTIVE: { title: 'Inactive', color: 'error' },
+    PENDING: { title: 'PENDING', color: 'warning' },
+    ACTIVE: { title: 'ACTIVE', color: 'success' },
+    INACTIVE: { title: 'INACTIVE', color: 'error' },
 }
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
@@ -80,6 +81,10 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const FixedPackageTable = () => {
+
+    const {hasPermission}=useAuth()
+
+
     useEffect(() => {
         getPackage()
     }, [])
@@ -167,7 +172,7 @@ const FixedPackageTable = () => {
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-2' >
-                        <IconButton
+                        {hasPermission("premium_listing_fixed_master:edit")&&<IconButton
                             onClick={() => {
                                 setEditModalMode('edit')
                                 setEditSelectedPackage(row.original)
@@ -179,13 +184,13 @@ const FixedPackageTable = () => {
                                 <i className='tabler-edit text-blue-600 text-2xl cursor-pointer' />
                             </Tooltip>
 
-                        </IconButton>
-                        <IconButton onClick={() => handleDelete(row.original._id)}>
+                        </IconButton>}
+                        {hasPermission("premium_listing_fixed_master:delete")&&<IconButton onClick={() => handleDelete(row.original._id)}>
                             <Tooltip title="Delete" placement="top-end">
                                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
                             </Tooltip>
 
-                        </IconButton>
+                        </IconButton>}
                     </div>
                 ),
                 enableSorting: false
@@ -274,13 +279,13 @@ const FixedPackageTable = () => {
                     </CustomTextField>
                     <Grid container xs={8} className='flex items-center justify-between px-5'>
 
-                        <Button
+                        {hasPermission("premium_listing_fixed_master:add")&&<Button
                             variant='outlined'
                             className='bg-[#7367F0] text-white px-10'
                             onClick={() => setModalOpen(true)}
                         >
                             Add Package
-                        </Button>
+                        </Button>}
                     </Grid>
 
                 </div>

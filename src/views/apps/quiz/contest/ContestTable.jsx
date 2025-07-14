@@ -474,7 +474,10 @@ function ContestTable({ handleClickOpen, contestdata, getdata }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Button variant='contained' onClick={handleClickOpen}>Add Contest</Button>
+                        {hasPermission('quiz_contest:add') && (
+
+                            <Button variant='contained' onClick={handleClickOpen}>Add Contest</Button>
+                        )}
                     </div>
                 </div>
                 <Table className={tableStyles.table}>

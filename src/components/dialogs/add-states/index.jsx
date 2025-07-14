@@ -154,8 +154,8 @@ const AddStatesInfo = ({ open, setOpen, data, onSuccess }) => {
         throw new Error('Unexpected response')
       }
     } catch (err) {
-      console.error('Error:', err)
-      toast.error(`Failed to ${data?._id ? 'update' : 'create'} state. ${err.message}`)
+      // console.error('Error:', err)
+      toast.error(err?.response?.data?.message || "something went wrong")
     }
   }
 

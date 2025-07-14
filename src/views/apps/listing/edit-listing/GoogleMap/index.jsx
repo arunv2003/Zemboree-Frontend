@@ -18,6 +18,7 @@ const GoogleMapLocation = ({ nextHandle }) => {
   const markerRef = useRef(null)
   const autocompleteRef = useRef(null)
   const inputRef = useRef(null)
+  const geocoderRef = useRef(null); // ADDED: Ref for the Google Maps Geocoder
 
   const [isMapLoaded, setIsMapLoaded] = useState(false)
   const [selectedLocationName, setSelectedLocationName] = useState('');
@@ -31,9 +32,10 @@ const GoogleMapLocation = ({ nextHandle }) => {
     validateGoogleMap
   } = useUpdateListingFormContext()
 
-  // Function to generate Google Maps URL (unchanged, but ensure it's correct for your app)
+  // Function to generate Google Maps URL
+  // MODIFIED: Changed the URL format for better compatibility and standard usage.
   const generateGoogleMapsUrl = (lat, lng) =>
-    `https://maps.google.com/?q=${lat},${lng}`
+    `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`
 
   // Function to extract address components from Google Places result
   const extractAddressComponents = (components = []) => {
@@ -45,6 +47,9 @@ const GoogleMapLocation = ({ nextHandle }) => {
       pincode: ''
     }
 
+    // DEBUG: Log the raw address components received
+    console.log("DEBUG: Incoming address components for extraction:", components);
+
     for (const component of components) {
       const types = component.types
       if (types.includes('country')) result.country = component.long_name
@@ -54,6 +59,8 @@ const GoogleMapLocation = ({ nextHandle }) => {
       if (types.includes('postal_code')) result.pincode = component.long_name
     }
 
+    // DEBUG: Log the extracted result
+    console.log("DEBUG: Extracted address components:", result);
     return result
   }
 
@@ -68,6 +75,9 @@ const GoogleMapLocation = ({ nextHandle }) => {
       google_map_url: generateGoogleMapsUrl(latitude, longitude),
     })
 
+    // DEBUG: Log the data being passed to handleLocationChange
+    console.log("DEBUG: Updating locationFormData with:", businessInfo);
+
     // Update locationFormData with extracted details
     handleLocationChange({
       address: businessInfo.address || '',
@@ -81,7 +91,6 @@ const GoogleMapLocation = ({ nextHandle }) => {
     // Set the selected location name for display
     setSelectedLocationName(businessInfo.placeName || `Custom Location (${latitude}, ${longitude})`);
 
-
     const newPosition = new window.google.maps.LatLng(latitude, longitude)
     if (markerRef.current) {
       markerRef.current.setPosition(newPosition)
@@ -90,16 +99,47 @@ const GoogleMapLocation = ({ nextHandle }) => {
     }
   }
 
+  // MODIFIED: Added reverse geocoding logic for 'Use Current Location'
   const handleUseCurrentLocation = () => {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition((position) => {
         const lat = position.coords.latitude.toFixed(6)
         const lng = position.coords.longitude.toFixed(6)
-        if (inputRef.current) inputRef.current.value = 'My Current Location'
-        // For current location, we might not have full address components directly from Geolocation API.
-        // You would typically reverse geocode these coordinates to get a full address.
-        // For simplicity, we'll pass empty strings for address components for now.
-        updateLocation(lat, lng, { placeName: 'My Current Location' });
+
+        // Use the Geocoder to get address details
+        if (geocoderRef.current) { // Ensure geocoder is initialized
+          const latLng = new window.google.maps.LatLng(parseFloat(lat), parseFloat(lng));
+
+          geocoderRef.current.geocode({ location: latLng }, (results, status) => {
+            // DEBUG: Log geocoder results and status
+            console.log("DEBUG: Geocoder Results for Current Location:", results, "Status:", status);
+
+            if (status === 'OK' && results[0]) {
+              const place = results[0]; // The first result is usually the most relevant
+              const placeName = place.formatted_address || `My Current Location (${lat}, ${lng})`;
+              const extracted = extractAddressComponents(place.address_components);
+
+              if (inputRef.current) inputRef.current.value = placeName; // Update search input field
+
+              updateLocation(lat, lng, {
+                placeName: placeName,
+                address: place.formatted_address || '', // Pass full formatted address
+                ...extracted // Pass all extracted address components
+              });
+            } else {
+              console.error("Error: Geocoder failed for current location due to: " + status);
+              // Fallback if geocoding fails, still update with lat/lng
+              if (inputRef.current) inputRef.current.value = 'My Current Location';
+              updateLocation(lat, lng, { placeName: 'My Current Location' });
+            }
+          });
+        } else {
+          // Fallback if geocoder is not initialized yet (shouldn't happen with useEffect setup)
+          console.warn("Warning: Geocoder not initialized for current location request.");
+          if (inputRef.current) inputRef.current.value = 'My Current Location';
+          updateLocation(lat, lng, { placeName: 'My Current Location' });
+        }
+
       }, (error) => {
         console.error("Error getting current location:", error);
         alert("Unable to retrieve your current location. Please ensure location services are enabled and try again.");
@@ -117,11 +157,12 @@ const GoogleMapLocation = ({ nextHandle }) => {
   }
 
   useEffect(() => {
+    // This effect simply sets isMapLoaded to true once window.google is available
     if (window.google) setIsMapLoaded(true)
   }, [])
 
   useEffect(() => {
-    // Set initial selectedLocationName when the component mounts if data exists
+    // This effect handles setting the initial display name for the location
     if (googleMapData.latitude && googleMapData.longitude && locationFormData.address) {
       setSelectedLocationName(locationFormData.address);
       if (inputRef.current) {
@@ -135,6 +176,11 @@ const GoogleMapLocation = ({ nextHandle }) => {
 
   useEffect(() => {
     if (!isMapLoaded || typeof window.google === 'undefined') return
+
+    // ADDED: Initialize Geocoder here, once Google Maps API is loaded
+    if (!geocoderRef.current) {
+      geocoderRef.current = new window.google.maps.Geocoder();
+    }
 
     // Set initial center based on existing googleMapData or a default for India
     const initialCenter = {
@@ -166,13 +212,17 @@ const GoogleMapLocation = ({ nextHandle }) => {
 
     if (inputRef.current) {
       autocompleteRef.current = new window.google.maps.places.Autocomplete(inputRef.current, {
-        types: ['geocode'], // Use 'geocode' for addresses
+        types: [], // Use 'geocode' for addresses
         fields: ['geometry', 'name', 'formatted_address', 'address_components'], // Request name, formatted_address, and address_components
         componentRestrictions: { country: 'in' } // Restrict to India
       })
 
       autocompleteRef.current.addListener('place_changed', () => {
         const place = autocompleteRef.current.getPlace()
+
+        // DEBUG: Log the full place object and its address components from Autocomplete
+        console.log("DEBUG: Autocomplete Place Object:", place);
+        console.log("DEBUG: Autocomplete Address Components (raw):", place.address_components);
 
         if (!place.geometry || !place.geometry.location) {
           console.warn("⚠️ Place has no geometry.");
@@ -186,12 +236,19 @@ const GoogleMapLocation = ({ nextHandle }) => {
 
         const extracted = extractAddressComponents(place.address_components)
 
+        // DEBUG: Log the extracted result from autocomplete
+        console.log("DEBUG: Extracted from Autocomplete by extractAddressComponents:", extracted);
+
+
         if (inputRef.current) inputRef.current.value = placeName; // Update input field
         updateLocation(lat, lng, {
           placeName: placeName,
-          address: place.formatted_address || '',
-          ...extracted // Pass all extracted address components
+          address: place.formatted_address || '', // Full formatted address string
+          ...extracted // Pass all extracted address components (country, state, city, area, pincode)
         })
+
+        // DEBUG: Log locationFormData after update (might show previous state on same render cycle)
+        console.log("DEBUG: locationFormData AFTER updateLocation (check next render):", locationFormData);
       })
     }
   }, [isMapLoaded]) // Removed googleMapData from dependency array to prevent re-initializing map on every change
@@ -276,9 +333,9 @@ const GoogleMapLocation = ({ nextHandle }) => {
               <Button variant='outlined' onClick={handleUseCurrentLocation}>
                 Use Current Location
               </Button>
-              <Button variant='contained' type='submit'>
+              {/* <Button variant='contained' type='submit'>
                 Save & Next
-              </Button>
+              </Button> */}
             </Stack>
           </Stack>
         </Paper>

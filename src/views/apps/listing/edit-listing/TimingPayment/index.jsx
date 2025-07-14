@@ -31,7 +31,6 @@ const TimingPayment = ({ nextHandle }) => {
     handlePaymentToggle,
     validateTiming,
     bankerName,
-
   } = useUpdateListingFormContext()
 
   const handleTimeChange = (day, field, value) => {
@@ -63,17 +62,15 @@ const TimingPayment = ({ nextHandle }) => {
     }));
 
     const transformedData = {
-      displayHours: timingFormData.displayHours,
+      // displayHours: timingFormData.displayHours,
       businessHours,
-      paymentOptions: {
-        methods: timingFormData.payments || [],
-      },
+      paymentOptions: timingFormData.payments || [],
       bankerName: timingFormData.bankerName || '',
     };
 
     console.log("Transformed Timing & Payment Data:", transformedData);
 
-    nextHandle(transformedData); // pass transformed data to parent
+    // nextHandle(transformedData); // pass transformed data to parent
   };
 
 
@@ -83,7 +80,7 @@ const TimingPayment = ({ nextHandle }) => {
       <CardContent>
         <Grid container spacing={6}>
           {/* Display hours */}
-          <Grid size={{ xs: 12 }}>
+          {/* <Grid size={{ xs: 12 }}>
             <FormControl component="fieldset">
               <FormLabel component="legend">Display Business Hours</FormLabel>
               <RadioGroup
@@ -95,94 +92,94 @@ const TimingPayment = ({ nextHandle }) => {
                 <FormControlLabel value="nodisplay" control={<Radio />} label="Do not display hours" />
               </RadioGroup>
             </FormControl>
-          </Grid>
+          </Grid> */}
 
           {/* Business Hours Section - Only shown if displayHours is true */}
-          {timingFormData.displayHours && (
-            <Grid size={{ xs: 12 }}>
-              <Box border={1} borderRadius={2} borderColor='grey.300' p={3}>
-                <Typography variant='h6' gutterBottom>
-                  Business Hours
-                </Typography>
-                {weekDays.map(day => {
-                  const dayData = timingFormData.timings?.[day] || {
-                    open: '09:00',
-                    close: '17:00',
-                    is24Hours: false,
-                    isClosed: day === 'Sunday'
-                  };
-                  const isDisabled = dayData.is24Hours || dayData.isClosed;
 
-                  return (
-                    <Grid container spacing={2} alignItems='center' key={day} sx={{ mb: 2 }}>
-                      <Grid size={{ xs: 6, sm: 2 }}>
-                        <Typography>{day}</Typography>
-                      </Grid>
+          <Grid size={{ xs: 12 }}>
+            <Box border={1} borderRadius={2} borderColor='grey.300' p={3}>
+              <Typography variant='h6' gutterBottom>
+                Business Hours
+              </Typography>
+              {weekDays.map(day => {
+                const dayData = timingFormData.timings?.[day] || {
+                  open: '09:00',
+                  close: '17:00',
+                  is24Hours: false,
+                  isClosed: day === 'Sunday'
+                };
+                const isDisabled = dayData.is24Hours || dayData.isClosed;
 
-                      <Grid size={{ xs: 6, sm: 2 }}>
-                        <TextField
-                          type='time'
-                          size='small'
-                          fullWidth
-                          disabled={isDisabled}
-                          value={dayData.open}
-                          onChange={e => handleTimeChange(day, 'open', e.target.value)}
-                          InputLabelProps={{ shrink: true }}
-                        />
-                      </Grid>
-
-                      <Grid size={{ xs: 6, sm: 2 }}>
-                        <TextField
-                          type='time'
-                          size='small'
-                          fullWidth
-                          disabled={isDisabled}
-                          value={dayData.close}
-                          onChange={e => handleTimeChange(day, 'close', e.target.value)}
-                          InputLabelProps={{ shrink: true }}
-                        />
-                      </Grid>
-
-                      <Grid size={{ xs: 6, sm: 2 }}>
-                        <FormControlLabel
-                          control={
-                            <Switch
-                              checked={dayData.is24Hours || false}
-                              onChange={e => {
-                                handleTimeChange(day, 'is24Hours', e.target.checked);
-                                if (e.target.checked) {
-                                  handleTimeChange(day, 'isClosed', false);
-                                }
-                              }}
-                              disabled={dayData.isClosed}
-                            />
-                          }
-                          label='24 Hours'
-                        />
-                      </Grid>
-
-                      <Grid size={{ xs: 6, sm: 2 }}>
-                        <FormControlLabel
-                          control={
-                            <Checkbox
-                              checked={dayData.isClosed || false}
-                              onChange={e => {
-                                handleTimeChange(day, 'isClosed', e.target.checked);
-                                if (e.target.checked) {
-                                  handleTimeChange(day, 'is24Hours', false);
-                                }
-                              }}
-                            />
-                          }
-                          label='Closed'
-                        />
-                      </Grid>
+                return (
+                  <Grid container spacing={2} alignItems='center' key={day} sx={{ mb: 2 }}>
+                    <Grid size={{ xs: 6, sm: 2 }}>
+                      <Typography>{day}</Typography>
                     </Grid>
-                  );
-                })}
-              </Box>
-            </Grid>
-          )}
+
+                    <Grid size={{ xs: 6, sm: 2 }}>
+                      <TextField
+                        type='time'
+                        size='small'
+                        fullWidth
+                        disabled={isDisabled}
+                        value={dayData.open}
+                        onChange={e => handleTimeChange(day, 'open', e.target.value)}
+                        InputLabelProps={{ shrink: true }}
+                      />
+                    </Grid>
+
+                    <Grid size={{ xs: 6, sm: 2 }}>
+                      <TextField
+                        type='time'
+                        size='small'
+                        fullWidth
+                        disabled={isDisabled}
+                        value={dayData.close}
+                        onChange={e => handleTimeChange(day, 'close', e.target.value)}
+                        InputLabelProps={{ shrink: true }}
+                      />
+                    </Grid>
+
+                    <Grid size={{ xs: 6, sm: 2 }}>
+                      <FormControlLabel
+                        control={
+                          <Switch
+                            checked={dayData.is24Hours || false}
+                            onChange={e => {
+                              handleTimeChange(day, 'is24Hours', e.target.checked);
+                              if (e.target.checked) {
+                                handleTimeChange(day, 'isClosed', false);
+                              }
+                            }}
+                            disabled={dayData.isClosed}
+                          />
+                        }
+                        label='24 Hours'
+                      />
+                    </Grid>
+
+                    <Grid size={{ xs: 6, sm: 2 }}>
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            checked={dayData.isClosed || false}
+                            onChange={e => {
+                              handleTimeChange(day, 'isClosed', e.target.checked);
+                              if (e.target.checked) {
+                                handleTimeChange(day, 'is24Hours', false);
+                              }
+                            }}
+                          />
+                        }
+                        label='Closed'
+                      />
+                    </Grid>
+                  </Grid>
+                );
+              })}
+            </Box>
+          </Grid>
+
 
           {/* Payment Options Section */}
           <Grid size={{ md: 6 }}>
@@ -233,11 +230,11 @@ const TimingPayment = ({ nextHandle }) => {
           </Grid>
 
           {/* Action Buttons */}
-          <Grid size={{ xs: 12 }} sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
+          {/* <Grid size={{ xs: 12 }} sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
             <Button type="submit" variant="contained" color="primary">
               Save
             </Button>
-          </Grid>
+          </Grid> */}
         </Grid>
       </CardContent>
     </Card>

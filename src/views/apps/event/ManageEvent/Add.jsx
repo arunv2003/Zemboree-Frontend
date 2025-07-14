@@ -224,7 +224,11 @@ function Add() {
         const getCategories = async () => {
             const response = await EventCategory.Get();
             if (response.success === true) {
-                setCategories(response.data);
+                // setCategories(response.data);
+                const data = response.data.filter((item, i) => {
+                    return (item.status == "ACTIVE")
+                })
+                setCategories(data);
             }
         }
         getCategories();
@@ -1046,7 +1050,7 @@ function Add() {
                         />
                         <CustomTextField
                             className='w-96 mx-2'
-                            label="External Link"
+                            label="Website Name"
                             value={formData.external_link || ''}
                             onChange={handleInputChange}
                             name='external_link'

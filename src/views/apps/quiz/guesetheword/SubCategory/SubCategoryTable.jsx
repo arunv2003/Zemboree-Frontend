@@ -344,7 +344,7 @@ function SubCategoryTable({ handleClickOpen, quizType, GetCategoryFun }) {
                     </Typography>
                 </DialogContent>
                 <DialogActions>
-                    {hasPermission('quiz_guesetheword:edit') &&
+                    {hasPermission('quiz_guesstheword:edit') &&
                         <Button onClick={handleSubmit} variant='contained'>
                             Update SubCategory
                         </Button>
@@ -377,7 +377,10 @@ function SubCategoryTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        <Button variant='contained' onClick={handleClickOpen}>Add SubCategory</Button>
+                        {hasPermission('quiz_guesstheword:add') && (
+
+                            <Button variant='contained' onClick={handleClickOpen}>Add SubCategory</Button>
+                        )}
                     </div>
                 </div>
                 <DragDropContext onDragEnd={handleDragEnd}>
@@ -421,13 +424,13 @@ function SubCategoryTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                                         <Chip label={row.status} color={statusStyles[row?.status]} variant='tonal' />
                                                     </TableCell>
                                                     <TableCell className='p-2'>
-                                                            {hasPermission('quiz_guesetheword:edit') &&
+                                                        {hasPermission('quiz_guesstheword:edit') &&
                                                             <Pencil
                                                                 onClick={() => Editid(row._id)}
                                                                 className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
                                                             />
                                                         }
-                                                        {hasPermission('quiz_guesetheword:delete') &&
+                                                        {hasPermission('quiz_guesstheword:delete') &&
                                                             <Trash2
                                                                 className='text-red-600 size-5 cursor-pointer hover:scale-110 transition'
                                                                 onClick={() => deleteid(row._id)}

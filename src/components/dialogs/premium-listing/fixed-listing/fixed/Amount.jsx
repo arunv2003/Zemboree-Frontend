@@ -2,19 +2,23 @@ import React, { useEffect, useState } from 'react';
 import { Card, CardContent, Typography, Button, Table, TableBody, TableCell, TableRow, TableHead, Divider, FormControlLabel, Checkbox } from '@mui/material';
 import { Grid } from '@mui/system';
 import { CheckIcon } from 'lucide-react';
-const BannerListingInvoice = ({ formData, getPrice }) => {
-    const packageName = formData?.basicDetails.bannerPackage
+const BannerListingInvoice = ({ formData, getPrice, handlePreviousClick }) => {
+    const KeywordPrice=formData?.location?.totalPrice
+    const packageName = formData?.basicDetails.FixedListing
     const price = Number(formData?.basicDetails?.perDayPrice) || 0;
     const days = Number(formData?.basicDetails?.validity) || 0;
+    const FixedKeywordprice = (formData?.location?.totalPrice) * days
     const totalPrice = price * days;
-    const totalPriceWithGST = totalPrice * 1.18;
+    const displayRoundedTotal =(totalPrice+FixedKeywordprice);
+    
+    const totalPriceWithGST = displayRoundedTotal * 1.18;
     // Round to 2 decimal places (optional, for currency)
     const roundedTotal = Math.round(totalPriceWithGST * 100) / 100;
-    const displayRoundedTotal = roundedTotal.toFixed(2);
     const originalPrice = totalPrice;
     const gstPercentage = 18;
-    const gstAmount = ((originalPrice * gstPercentage) / 100).toFixed(2)
+    const gstAmount = ((displayRoundedTotal * gstPercentage) / 100).toFixed(2)
 
+   
 
 
     let roundUpAmmount = roundedTotal
@@ -43,12 +47,9 @@ const BannerListingInvoice = ({ formData, getPrice }) => {
         getPrice(priceData)
     }, [])
 
-    // console.log(roundedTotal)
-    // console.log(originalPrice)
-    // console.log(gstAmount)
-    // console.log(decimalPart)
-    // console.log(roundUpAmmount)
-
+    const handlePrivious = async () => {
+        handlePreviousClick()
+    }
 
     const handleToggle = () => {
         setIsChecked(!isChecked);
@@ -81,21 +82,28 @@ const BannerListingInvoice = ({ formData, getPrice }) => {
                                 <TableCell align="right">{days} days</TableCell>
                                 <TableCell align="right">₹ {totalPrice}</TableCell>
                             </TableRow>
+                        </TableBody>
+                        <TableBody>
 
+                            <TableRow >
+                                <TableCell>Fixed Keyword Price</TableCell>
+                                <TableCell align="right">{KeywordPrice}</TableCell>
+                                <TableCell align="right">{days} days</TableCell>
+                                <TableCell align="right">₹ {FixedKeywordprice}</TableCell>
+                            </TableRow>
                         </TableBody>
                     </Table>
 
                     <Grid container spacing={2} className="mb-4 flex justify-end">
                         {/* <Grid size={{ xs: 12, md: 6 }}></Grid> */}
                         <Grid size={{ xs: 12, md: 6 }}>
-
-                            <div className="flex justify-between mb-2">
-                                <Typography>TAX 18%</Typography>
-                                <Typography>₹ {gstAmount}</Typography>
-                            </div>
                             <div className="flex justify-between mb-2">
                                 <Typography>Subtotal</Typography>
                                 <Typography>₹ {displayRoundedTotal}</Typography>
+                            </div>
+                            <div className="flex justify-between mb-2">
+                                <Typography>TAX 18%</Typography>
+                                <Typography>₹ {gstAmount}</Typography>
                             </div>
                             <Divider className="my-2" />
                             <div className="flex justify-between mb-2 font-bold">
@@ -103,7 +111,7 @@ const BannerListingInvoice = ({ formData, getPrice }) => {
                                 <Typography>₹ 0.{decimalPart}</Typography>
                             </div>
                             <div className="flex justify-between mb-4">
-                                <Typography>Estimate Total (mr)</Typography>
+                                <Typography>Estimate Total</Typography>
                                 <Typography>₹ {roundUpAmmount}</Typography>
                             </div>
                         </Grid>
@@ -112,7 +120,7 @@ const BannerListingInvoice = ({ formData, getPrice }) => {
                     <Divider className="my-4" />
 
                     <Grid container spacing={2} justifyContent="flex-end">
-                        <Grid item>
+                        <Grid >
                             <Button
                                 variant={isChecked ? 'contained' : 'outlined'}
                                 color="primary"

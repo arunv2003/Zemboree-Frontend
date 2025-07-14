@@ -17,15 +17,16 @@ import { parseISO, isValid, intervalToDuration, addMonths, format, addDays } fro
 import CustomTextField from '@core/components/mui/TextField'
 import ImageCloud from '@/services/imageService'
 
-const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick }) => {
+const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick, data }) => {
     const [formData, setFormData] = useState({
-        vendorId: '',
-        bannerPackage: '',
-        perDayPrice: '',
-        publishDate: format(new Date(), 'yyyy-MM'),
-        validity: '',
-        image: ""
+        vendorId: data.vendorId || '',
+        bannerPackage: data.bannerPackage || '',
+        perDayPrice: data.perDayPrice || '',
+        publishDate: format(data.publishDate || new Date(), 'yyyy-MM'),
+        validity: data.validity || '',
+        image: data.image || ''
     })
+
     const [showInfo, setShowInfo] = useState(false)
     const [errors, setErrors] = useState({
         vendorId: '',
@@ -136,6 +137,13 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick 
             setErrors(prev => ({ ...prev, [field]: '' }))
         }
     }
+
+
+
+    useEffect(() => {
+        debouncedSearch(formData.vendorId)
+    }, [formData.vendorId])
+
 
     const handlePackageChange = (e) => {
         const selectedPackage = packages.find(pkg => pkg.name === e.target.value)
@@ -277,7 +285,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick 
 
                     {showInfo && (
                         <Card className='w-full p-10 flex flex-col'>
-                            <Grid size={{ xs: 12, md: 6 }}>
+                            <Grid size={{ xs: 12, md: 12 }}>
                                 <Divider className='my-6' />
                                 <Typography variant='h6' className='mb-4'>Display Info</Typography>
                             </Grid>
@@ -386,14 +394,14 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick 
                                 />
                             </Button>
 
-                            {image && (
+                            {(image || formData.image) && (
                                 <Box className="relative">
                                     <Box
                                         className="rounded-md overflow-hidden border"
                                         sx={{ width: 80, height: 80 }}
                                     >
                                         <img
-                                            src={URL.createObjectURL(image)}
+                                            src={formData.image}
                                             alt="Preview"
                                             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                                         />
@@ -421,10 +429,11 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick 
                     </Grid>
 
                     <Grid size={{ xs: 12, md: 12 }}>
+                        
                         <Button
                             variant="contained"
                             color="primary"
-                            disabled={formData.vendorId === '' || formData.bannerPackage === '' || formData.perDayPrice === '' || !image || urlLoading || formData.validity === ''}
+                            disabled={formData.vendorId === '' || formData.bannerPackage === '' || formData.perDayPrice === '' || !formData.image || urlLoading || formData.validity === ''}
 
                             onClick={handleSaveAndNext}
                         >

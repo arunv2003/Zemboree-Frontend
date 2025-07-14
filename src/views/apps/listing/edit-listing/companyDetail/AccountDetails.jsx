@@ -20,7 +20,7 @@ import { useUpdateListingFormContext } from '@/hooks/updateListingForm'
 import CustomTextField from '@core/components/mui/TextField'
 import OtpVerification from './OtpVerification'
 
-const FormLayoutsSeparator = ({ fetchedContactInfo }) => { // Assuming fetchedContactInfo is passed as a prop
+const FormLayoutsSeparator = () => {
   const [subCategories, setSubCategories] = useState([])
   const [isSubCategoriesLoading, setIsSubCategoriesLoading] = useState(false)
 
@@ -34,10 +34,12 @@ const FormLayoutsSeparator = ({ fetchedContactInfo }) => { // Assuming fetchedCo
     handleContactChange,
     businessNature,
     legalStatus,
+    turnover,
     employeeNumber,
     category,
     setContactVerified
   } = useUpdateListingFormContext()
+  console.log(turnover, "turnover turnover turnover");
 
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -212,6 +214,22 @@ const FormLayoutsSeparator = ({ fetchedContactInfo }) => { // Assuming fetchedCo
                 onChange={handleCompanyChange('companyWebsite')}
               />
             </Grid>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <CustomTextField
+                select
+                fullWidth
+                label='Yearly Turnover'
+                value={companyFormData.gstTurnOver}
+                onChange={handleCompanyChange('gstTurnOver')}
+                error={!!companyErrors.gstTurnOver}
+                helperText={companyErrors.gstTurnOver}
+              >
+                <MenuItem value='' disabled>Select Yearly Turnover</MenuItem>
+                {turnover && turnover.map((item) => (
+                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                ))}
+              </CustomTextField>
+            </Grid>
             <Grid size={{ xs: 12 }}>
               <CustomTextField
                 fullWidth
@@ -325,11 +343,11 @@ const FormLayoutsSeparator = ({ fetchedContactInfo }) => { // Assuming fetchedCo
           </Grid>
         </CardContent>
         <Divider />
-        <CardActions>
+        {/* <CardActions>
           <Button type='submit' variant='contained' className='mie-2'>
             Update
           </Button>
-        </CardActions>
+        </CardActions> */}
       </form>
     </Card>
   )
