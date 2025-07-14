@@ -48,6 +48,7 @@ const EmailConfigForm = ({ nextHandle, handleCancel }) => {
                         <CustomTextField
                             fullWidth
                             required
+                            disabled
                             label="Email"
                             name="smtp_email"
                             placeholder="Enter Email"
