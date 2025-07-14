@@ -51,10 +51,10 @@ const initBankFormData = {
 }
 
 const init_email_configuration = {
-    smtp_host: '',
-    smtp_port: '',
-    imap_host: '',
-    imap_port: '',
+    smtp_host: 'smtp.hostinger.com',
+    smtp_port: '465',
+    imap_host: 'imap.hostinger.com',
+    imap_port: '993',
     smtp_email: '',
     smtp_password: ''
 }
@@ -191,6 +191,7 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
         setFormData((prev) => ({ ...prev, [field]: value }))
         if (field === 'email') {
             handleSecurityChange('username')(e)
+            handleEmailConfigChange('smtp_email')(e)
         }
         if (errors[field]) {
             setErrors((prev) => ({ ...prev, [field]: '' }))
@@ -202,7 +203,7 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
             General: {
                 basic: true,
                 security: false,
-                document: false,    
+                document: false,
                 bank: false,
                 email_configuration: false
             }
@@ -522,9 +523,9 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
             fileURL: doc.fileURL || ''
         })) || []
         setDocumentList(docs || [])
-        
+
     }
-    
+
     console.log(formData);
 
     const handleSubmit = async (e) => {
@@ -534,7 +535,7 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
         const validPersonal = validate()
         const validSecurity = validateSecurity()
         const validBank = validateBank()
-        if(!validateEmailConfig()) return
+        if (!validateEmailConfig()) return
 
         // if (!validPersonal || !validBank || (!isEditMode && !validSecurity)) return
 
