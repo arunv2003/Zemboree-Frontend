@@ -242,7 +242,7 @@ const ImagesApprovalTable = () => {
                 cell: ({ row }) => (
                     <div className='flex items-center'>
                         <IconButton onClick={() => handleViewBusiness(row.original._id, row.original?.companyInfo?.companyCeo, row.original.businessImages)}>
-                            <i className='tabler-binoculars' />
+                            <i className='tabler-eye text-blue-500' />
                         </IconButton>
                         {/* <IconButton onClick={() => handleDeleteBusiness(row.original._id)}>
                             <i className='tabler-trash text-textSecondary' />
