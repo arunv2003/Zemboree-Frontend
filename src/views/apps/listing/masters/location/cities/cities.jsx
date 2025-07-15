@@ -1,9 +1,7 @@
 'use client'
 
-// React Imports
 import { useEffect, useMemo, useState } from 'react'
 
-// Next Imports
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 
@@ -42,14 +40,9 @@ import {
 import AddCities from '@components/dialogs/add-cities'
 
 // import TableFilters from '../TableFilters'
-import CustomAvatar from '@core/components/mui/Avatar'
 import CustomTextField from '@core/components/mui/TextField'
-import OptionMenu from '@core/components/option-menu'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import { useAuth } from '@/contexts/AuthContext'
-
-// Util Imports
-import { getLocalizedUrl } from '@/utils/i18n'
 
 // import services
 import CityService from '@/services/location/city.service'
@@ -58,17 +51,15 @@ import CityService from '@/services/location/city.service'
 import tableStyles from '@core/styles/table.module.css'
 import OpenDialogOnElementClick from '@components/dialogs/OpenDialogOnElementClick'
 import AddCityInfo from '@components/dialogs/add-cities'
+import DeleteConfirmationDialog from '@/views/apps/deleteConfirmation'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
-  // Rank the item
   const itemRank = rankItem(row.getValue(columnId), value)
 
-  // Store the itemRank info
   addMeta({
     itemRank
   })
 
-  // Return if the item should be filtered in/out
   return itemRank.passed
 }
 
@@ -191,12 +182,14 @@ const CitiesListTable = () => {
           <div className='flex items-center'>
             {hasPermission("listing_master:edit") &&
               <IconButton onClick={() => handleEditCity(row.original._id)}>
-                <i className='tabler-edit' />
+                <i className='tabler-edit text-blue-500' />
               </IconButton>}
             {hasPermission("listing_master:delete") &&
-              <IconButton onClick={() => handleDelete(row.original._id)}>
-                <i className='tabler-trash text-textSecondary' />
-              </IconButton>}
+              <DeleteConfirmationDialog
+                itemName="city"
+                onConfirm={() => handleDelete(row.original._id)}
+                icon={<i className='tabler-trash text-red-500' />}
+              />}
           </div>
         ),
         enableSorting: false
