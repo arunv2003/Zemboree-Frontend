@@ -34,8 +34,7 @@ import { Chip } from '@mui/material'
 import AddBankerName from '@components/dialogs/add-bankerName'
 import { useAuth } from '@/contexts/AuthContext'
 import { toast } from 'react-toastify'
-
-import OptionMenu from '@core/components/option-menu'
+import DeleteConfirmationDialog from '@/views/apps/deleteConfirmation'
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import bankService from '@/services/business/bank.service'
@@ -44,15 +43,11 @@ import bankService from '@/services/business/bank.service'
 import tableStyles from '@core/styles/table.module.css'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
-  // Rank the item
   const itemRank = rankItem(row.getValue(columnId), value)
-
-  // Store the itemRank info
   addMeta({
     itemRank
   })
 
-  // Return if the item should be filtered in/out
   return itemRank.passed
 }
 
@@ -69,7 +64,6 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
     }, debounce)
 
     return () => clearTimeout(timeout)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value])
 
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
@@ -164,12 +158,15 @@ const BankerNameTable = () => {
           <div className='flex items-center'>
             {hasPermission("listing_master:edit") &&
               <IconButton onClick={() => handleEditBank(row.original)}>
-                <i className='tabler-edit text-textSecondary' />
+                <i className='tabler-edit text-blue-500' />
               </IconButton>}
             {hasPermission("listing_master:delete") &&
-              <IconButton onClick={() => handleDeleteBank(row.original._id)}>
-                <i className='tabler-trash text-textSecondary' />
-              </IconButton>}
+              <DeleteConfirmationDialog
+                itemName="banker name"
+                onConfirm={() => handleDeleteBank(row.original._id)}
+                icon={<i className='tabler-trash text-red-500' />}
+              />
+            }
           </div>
         ),
         enableSorting: false

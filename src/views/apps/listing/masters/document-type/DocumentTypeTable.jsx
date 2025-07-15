@@ -35,13 +35,10 @@ import AddDocumentType from '@components/dialogs/add-documentType'
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import { useAuth } from '@/contexts/AuthContext'
-
-// Import Services
 import kycTypeService from '@/services/business/kycType.service'
-
-// Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import { toast } from 'react-toastify'
+import DeleteConfirmationDialog from '@/views/apps/deleteConfirmation'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -105,7 +102,7 @@ const DocumentTypeTable = () => {
     setData(res.data)
   }
 
-  const handleDeleteNature = async id => {
+  const handleDeleteDocType = async id => {
     const res = await kycTypeService.deleteKycType(id)
     if (res.statusCode == 200 || res.statusCode == 201) {
       toast.success('Document Type Deleted')
@@ -164,12 +161,14 @@ const DocumentTypeTable = () => {
           <div className='flex items-center'>
             {hasPermission("listing_master:edit") &&
               <IconButton onClick={() => handleEditNature(row.original)}>
-                <i className='tabler-edit text-textSecondary' />
+                <i className='tabler-edit text-blue-500' />
               </IconButton>}
             {hasPermission("listing_master:edit") &&
-              <IconButton onClick={() => handleDeleteNature(row.original._id)}>
-                <i className='tabler-trash text-textSecondary' />
-              </IconButton>}
+              <DeleteConfirmationDialog
+                itemName="document type"
+                onConfirm={() => handleDeleteDocType(row.original._id)}
+                icon={<i className='tabler-trash text-red-500' />}
+              />}
           </div>
         ),
         enableSorting: false

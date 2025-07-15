@@ -74,7 +74,7 @@ const AddCityInfo = ({ open, setOpen, data, onSuccess }) => {
       setFile(null)
       if (fileInputRef.current) fileInputRef.current.value = null
     }
-  }, [data])
+  }, [data, open])
 
   const handleClose = () => {
     setOpen(false)

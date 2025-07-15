@@ -31,17 +31,15 @@ import {
     getSortedRowModel
 } from '@tanstack/react-table'
 
-// Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import AddProduct from '@/components/dialogs/add-product/index.jsx'
-// Import Services
 import productService from "@/services/product/product"
 import { useAuth } from '@/contexts/AuthContext'
-// Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import { toast } from 'react-toastify'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
+import DeleteConfirmationDialog from '@/views/apps/deleteConfirmation'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value)
@@ -89,6 +87,12 @@ const AddProductTable = () => {
     const [data, setData] = useState([])
     const [globalFilter, setGlobalFilter] = useState('')
     const { hasPermission } = useAuth()
+
+    const productStatusObj = {
+        APPROVED: { title: 'APPROVED', color: 'success' },
+        PENDING: { title: 'PENDING', color: 'warning' },
+        REJECTED: { title: 'REJECTED', color: 'error' },
+    }
 
     useEffect(() => {
         handleGetProduct()
@@ -155,18 +159,6 @@ const AddProductTable = () => {
                     </div>
                 )
             }),
-            columnHelper.accessor('status', {
-                header: 'Status',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col items-start'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.status}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
             columnHelper.accessor('Stock Status', {
                 header: 'stock',
                 cell: ({ row }) => (
@@ -177,6 +169,31 @@ const AddProductTable = () => {
                             </Typography>
                         </div>
                     </div>
+                )
+            }),
+            columnHelper.accessor('status', {
+                header: 'Approved By',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col items-start'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original?.approvedBy?.firstName || row.original?.approvedBy?.lastName
+                                    ? `${row.original?.approvedBy?.firstName ?? ''} ${row.original?.approvedBy?.lastName ?? ''}`.trim()
+                                    : 'N/A'}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('status', {
+                header: 'Status',
+                cell: ({ row }) => (
+                    <Chip
+                        label={productStatusObj[row.original.status].title}
+                        variant='tonal'
+                        color={productStatusObj[row.original.status].color}
+                        size='small'
+                    />
                 )
             }),
             columnHelper.accessor('image', {
@@ -193,12 +210,15 @@ const AddProductTable = () => {
                     <div className='flex items-center'>
                         {hasPermission("product_manage_product_group:edit") &&
                             <IconButton >
-                                <i className='tabler-edit' onClick={() => handleEditProduct(row.original)} />
+                                <i className='tabler-edit text-blue-500' onClick={() => handleEditProduct(row.original)} />
                             </IconButton>}
                         {hasPermission("product_manage_product_group:delete") &&
-                            <IconButton >
-                                <i className='tabler-trash text-textSecondary' onClick={() => handleDelete(row.original._id)} />
-                            </IconButton>}
+                            <DeleteConfirmationDialog
+                                itemName="product"
+                                onConfirm={() => handleDelete(row.original._id)}
+                                icon={<i className='tabler-trash text-red-500' />}
+                            />
+                        }
                     </div>
                 ),
                 enableSorting: false

@@ -19,6 +19,7 @@ import { useUpdateListingFormContext } from '@/hooks/updateListingForm'
 // Components Imports
 import CustomTextField from '@core/components/mui/TextField'
 import OtpVerification from './OtpVerification'
+import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 
 const FormLayoutsSeparator = () => {
   const [subCategories, setSubCategories] = useState([])
@@ -96,15 +97,22 @@ const FormLayoutsSeparator = () => {
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
-              <CustomTextField
-                fullWidth
-                type='text'
-                name='establishYear'
-                label='Year Of Establishment'
-                value={companyFormData.establishYear}
-                onChange={handleCompanyChange('establishYear')}
-                error={!!companyErrors.establishYear}
-                helperText={companyErrors.establishYear}
+              <AppReactDatepicker
+                showYearPicker
+                selected={companyFormData.establishYear ? new Date(companyFormData.establishYear, 0) : null}
+                id='establish-year-picker'
+                dateFormat='yyyy'
+                onChange={date => {
+                  handleCompanyChange('establishYear')({ target: { value: date.getFullYear().toString() } })
+                }}
+                customInput={
+                  <CustomTextField
+                    fullWidth
+                    label='Year Of Establishment'
+                    error={!!companyErrors.establishYear}
+                    helperText={companyErrors.establishYear}
+                  />
+                }
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>

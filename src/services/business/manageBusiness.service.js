@@ -96,27 +96,26 @@ const manageBusinessService = {
     },
 
     // get business list by area (countryId, statId, ciryId, areaId)
-    getBusinessByLocation: async (queryParams) => {
-        const token = sessionStorage.getItem('user_token')
+    getBusinessByLocation: async (searchTerm) => {
+        const token = sessionStorage.getItem('user_token');
 
         try {
             const headers = {
                 Authorization: `Bearer ${token}`
-                // 'Content-Type': 'application/json'
-            }
+            };
 
-            const queryString = Object.keys(queryParams)
-                .map(key => `${key}=${queryParams[key]}`)
-                .join('&')
+            const response = await axios.get(
+                `${BASE_URL}/admin-business/location?q=${encodeURIComponent(searchTerm)}`,
+                { headers }
+            );
 
-            const response = await axios.get(`${BASE_URL}/admin-business/location?${queryString}`, { headers })
-            // console.log(response.data, 'response service')
-            return response.data
+            return response.data;
         } catch (error) {
-            console.error('Error adding bank:', error)
-            throw error
+            console.error('Error fetching businesses by location:', error);
+            throw error;
         }
     },
+
 
     getBusinessById: async (id) => {
         const token = sessionStorage.getItem('user_token')

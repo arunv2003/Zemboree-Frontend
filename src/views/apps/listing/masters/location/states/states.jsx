@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 
-// MUI Imports
 import Card from '@mui/material/Card'
 import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
@@ -42,6 +41,7 @@ import tableStyles from '@core/styles/table.module.css'
 import AddStates from '@components/dialogs/add-states'
 import OpenDialogOnElementClick from '@components/dialogs/OpenDialogOnElementClick'
 import AddStatesInfo from '@components/dialogs/add-states'
+import DeleteConfirmationDialog from '@/views/apps/deleteConfirmation'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
@@ -163,12 +163,14 @@ const StateListTable = ({ productData }) => {
           <div className='flex items-center'>
             {hasPermission("listing_master:edit") &&
               <IconButton onClick={() => handleEditState(row.original._id)}>
-                <i className='tabler-edit' />
+                <i className='tabler-edit text-blue-500' />
               </IconButton>}
             {hasPermission("listing_master:delete") &&
-              <IconButton onClick={() => handleDelete(row.original._id)}>
-                <i className='tabler-trash text-textSecondary' />
-              </IconButton>}
+              <DeleteConfirmationDialog
+                itemName="state"
+                onConfirm={() => handleDelete(row.original._id)}
+                icon={<i className='tabler-trash text-red-500' />}
+              />}
           </div>
         ),
         enableSorting: false

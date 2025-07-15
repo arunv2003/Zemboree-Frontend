@@ -41,7 +41,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import tableStyles from '@core/styles/table.module.css'
 import { IconButton } from '@mui/material'
 import { toast } from 'react-toastify'
-import ViewBusinessDetail from '@/components/dialogs/view-business/index.jsx'
+import ApproveBusinessDetail from '@/components/dialogs/approve-business/index'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
     const searchValue = value.toLowerCase();
@@ -237,7 +237,7 @@ const ListingApprovalTable = () => {
                 cell: ({ row }) => (
                     <div className='flex items-center'>
                         <IconButton onClick={() => handleViewBusiness(row.original)}>
-                            <i className='tabler-binoculars' />
+                            <i className='tabler-eye text-blue-500' />
                         </IconButton>
                         {/* <IconButton onClick={() => handleDeleteBusiness(row.original._id)}>
                             <i className='tabler-trash text-textSecondary' />
@@ -386,7 +386,7 @@ const ListingApprovalTable = () => {
                     }}
                 />
             </Card>
-            <ViewBusinessDetail open={open} setOpen={setOpen} data={showData} onSuccess={getAllBusiness} />
+            <ApproveBusinessDetail open={open} setOpen={setOpen} data={showData} onSuccess={getAllBusiness} />
         </>
     )
 }

@@ -55,7 +55,7 @@ const AddCountryInfo = ({ open, setOpen, data, onSuccess }) => {
     } else {
       setUserData(initialData)
     }
-  }, [data])
+  }, [data, open])
 
   const handleClose = () => {
     setOpen(false)

@@ -59,16 +59,13 @@ const AddProductGroup = ({ open, setOpen, data, onSuccess }) => {
                 businessId: businessId
             })
         }
-    }, [data, businessId])
+    }, [data, businessId, open])
 
 
 
     useEffect(() => {
         console.log('Received businessId prop:', businessId)
     }, [businessId])
-
-    console.log(userData, "uuuuuuuuuuuuuuuuuu");
-
 
     const handleClose = () => {
         setOpen(false)
@@ -92,7 +89,6 @@ const AddProductGroup = ({ open, setOpen, data, onSuccess }) => {
 
     const handleSubmit = async e => {
         e.preventDefault()
-        console.log(userData, "userData userData userData");
 
         if (!userData.image || !userData.businessId || !userData.name || !userData.status) {
             toast.error('Please fill all required fields.')
@@ -105,9 +101,6 @@ const AddProductGroup = ({ open, setOpen, data, onSuccess }) => {
             status: userData.status,
             image: userData.image
         }
-
-        console.log(payload, "payload payloadpayload");
-
 
         try {
             let res
