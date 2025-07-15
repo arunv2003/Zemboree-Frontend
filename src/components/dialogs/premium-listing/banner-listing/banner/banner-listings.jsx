@@ -19,7 +19,7 @@ export default function MultiTabForm({ setModalOpen, getBanner }) {
     },
     status: "PENDING",
     keywords: { keywords: [] }, // Properly initialized
-    location: {country:"", selectedCity: '', selectedState: '' ,area:[]},
+    location: { country: "", selectedCity: '', selectedState: '', area: [] },
     amount: { TAX18: '', Subtotal: '', RoundOFF: '', EstimateTotal: '' },
   });
   const [businessKeyword, setBusinessKeyword] = useState();
@@ -138,9 +138,6 @@ export default function MultiTabForm({ setModalOpen, getBanner }) {
     if (tabIndex < 3) {
       setTabIndex(tabIndex + 1);
     } else {
-
-      console.log(formData,'formmm');
-      
       const result = await BannerSevice.createBanner(formData)
       setModalOpen(false)
       toast.success(result?.message)
@@ -150,8 +147,6 @@ export default function MultiTabForm({ setModalOpen, getBanner }) {
 
   const handlePreviousClick = async () => {
     setTabIndex(tabIndex - 1)
-
-
   }
 
   return (
@@ -259,7 +254,7 @@ export default function MultiTabForm({ setModalOpen, getBanner }) {
             placement="top"
           >
             <span>
-              {tabIndex === 3 && <Button 
+              {tabIndex === 3 && <Button
                 variant="contained"
                 color="primary"
                 onClick={handleNextClick}

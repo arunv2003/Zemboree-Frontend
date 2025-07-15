@@ -16,7 +16,9 @@ import CloseIcon from '@mui/icons-material/Close';
 import Keywords from "@/services/keywords/createKeywordService";
 import { Grid } from '@mui/system';
 
-const EditPaidKeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNextClick, data }) => {
+const EditPaidKeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNextClick, data ,handlePreviousClick }) => {
+  console.log(data,'datadata');
+  
   const [localBusinessKeyword, setLocalBusinessKeyword] = useState([]);
   const [allKeyword, setAllKeywordRaw] = useState([]);
   const [localAllKeyword, setLocalAllKeyword] = useState([]);
@@ -27,16 +29,16 @@ const EditPaidKeywordManager = ({ businessKeyword, handleKeyword, keywords, hand
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (keywords) setLocalBusinessKeyword(keywords);
-  }, [keywords]);
+    if (data) setLocalBusinessKeyword(data);
+  }, [data]);
 
   useEffect(() => {
-    if (data?.keywords) {
-      const transformed = transformKeywords(data.keywords);
+    if (data) {
+      const transformed = transformKeywords(data);
       setLocalBusinessKeyword(transformed);
       setAddedKeywords(transformed);
     }
-  }, [data?.keywords]);
+  }, [data]);
 
   const transformKeywords = (rawData) => {
     try {
@@ -102,7 +104,7 @@ const EditPaidKeywordManager = ({ businessKeyword, handleKeyword, keywords, hand
     const loadKeywords = async () => {
       try {
         setLoading(true);
-        const transformedBusiness = transformKeywords(businessKeyword);
+        const transformedBusiness = transformKeywords(data);
         const transformedAll = transformAllKeywords(allKeyword);
         setLocalBusinessKeyword(transformedBusiness);
         setLocalAllKeyword(transformedAll);
@@ -199,6 +201,10 @@ const EditPaidKeywordManager = ({ businessKeyword, handleKeyword, keywords, hand
     return <Alert severity="error" sx={{ my: 2 }}>{error}</Alert>;
   }
 
+  const handlePriviouse = () => {
+    handlePreviousClick();
+  };
+
   return (
     <div className="max-w-4xl mx-auto my-8 p-4">
       <Grid container spacing={3} className='flex flex-col gap-5'>
@@ -258,7 +264,7 @@ const EditPaidKeywordManager = ({ businessKeyword, handleKeyword, keywords, hand
                         Add
                       </Button>
                     </Box>
-                )}
+                  )}
               </div>
 
               <Box mt={2} display="flex" justifyContent="flex-end">
@@ -320,18 +326,18 @@ const EditPaidKeywordManager = ({ businessKeyword, handleKeyword, keywords, hand
                 <Divider className="my-4" />
 
                 <Box display="flex" justifyContent="space-between" alignItems="center">
-                  <Typography variant="body2">
-                    <strong>{addedKeywords.length}</strong> keywords added
-                  </Typography>
-                  {addedKeywords.length > 0 && (
-                    <Button
-                      variant="contained"
-                      size="small"
-                      onClick={handleSaveAndNext}
-                    >
-                      Save & Next
-                    </Button>
-                  )}
+                  <Button variant="outlined" onClick={handlePriviouse}>
+                    Previous
+                  </Button>
+
+                  <Button
+                    variant="contained"
+                    onClick={handleSaveAndNext}
+                    disabled={addedKeywords.length === 0}
+                  >
+                    Save & Next
+                  </Button>
+
                 </Box>
               </Box>
             </CardContent>

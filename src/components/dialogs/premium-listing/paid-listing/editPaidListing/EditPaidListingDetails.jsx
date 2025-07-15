@@ -18,6 +18,9 @@ import CustomTextField from '@core/components/mui/TextField'
 import ImageCloud from '@/services/imageService'
 
 const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handleNextClick }) => {
+    console.log(data, 'datadata');
+
+
     const [formData, setFormData] = useState({
         vendorId: '',
         paidListingPackage: '',
@@ -44,7 +47,12 @@ const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, ha
         getKeyKeyword(keyword)
     }, [keyword, getKeyKeyword])
 
-
+    // New useEffect to set keyword when formData.vendorId is available
+    useEffect(() => {
+        if (formData.vendorId) {
+            setKyeword(formData.vendorId)
+        }
+    }, [formData.vendorId])
 
     useEffect(() => {
         if (data) {
@@ -55,6 +63,12 @@ const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, ha
                 publishDate: data?.publishDate ? format(parseISO(data.publishDate), 'yyyy-MM') : format(new Date(), 'yyyy-MM'),
                 validity: data?.validity || '',
                 image: data?.image || '',
+                vendor: data._id,
+                companyName: data?.companyInfo?.companyName || '',
+                phoneNo: data?.contactInfo?.phoneNo || '',
+                email: data?.contactInfo?.email || '',
+                metaCategory: data?.companyInfo?.businessCategory?.name || '',
+                businessStatus: data?.companyInfo?.businessCategory?.status || ''
             })
             setShowInfo(true)
             setImage(data?.image || null)
@@ -83,9 +97,8 @@ const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, ha
             setShowDropdown(false)
         }
     }, 500)
-    useEffect(() => {
-        debouncedSearch(formData.vendorId)
-    }, [formData.vendorId])
+
+
     const validateForm = () => {
         const newErrors = {}
         const { vendorId, paidListingPackage, perDayPrice } = formData
@@ -264,7 +277,7 @@ const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, ha
                             elevation={3}
                         >
                             {searchResults.map((item, index) => (
-                                <Tabs 
+                                <Tabs
                                     key={index}
                                     p={1.5}
                                     sx={{
