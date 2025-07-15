@@ -17,17 +17,19 @@ export default function PaidMultiTabForm({ setModalOpen, getBanner }) {
   // Form state for all tabs with proper initialization
   const [formData, setFormData] = useState({
     basicDetails: {
-      vendorId: '', validity: '', publishDate: "", expireDate: ""
+      vendorId: '', validity: '', publishDate: "", expireDate: "",vendor:"",
     },
     status: "PENDING",
     keywords: { keywords: [] }, // Properly initialized
-    location: { displayLocation: '', selectedAreas: [], selectedCities: [], selectedCity: '', selectedState: '' },
+    location: { country: "", selectedCity: '', selectedState: '', area: [] },
     amount: { TAX18: '', Subtotal: '', RoundOFF: '', EstimateTotal: '' },
   });
   const [businessKeyword, setBusinessKeyword] = useState();
 
   // Handler for basic details
   const handleBasicDetails = (basicDetailsData) => {
+    console.log("Basic Details Data:", basicDetailsData);
+    
     setFormData((prev) => ({
       ...prev,
       basicDetails: {

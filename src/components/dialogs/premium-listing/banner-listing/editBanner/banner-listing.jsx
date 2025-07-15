@@ -12,7 +12,7 @@ import { set } from 'date-fns';
 
 export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
   const [tabIndex, setTabIndex] = useState(0);
-    const [businessKeyword, setBusinessKeyword] = useState();
+  const [businessKeyword, setBusinessKeyword] = useState();
   // Form state for all tabs with proper initialization
   const [formData, setFormData] = useState({
     basicDetails: {
@@ -20,16 +20,15 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
     },
     status: "PENDING",
     keywords: { keywords: [] }, // Properly initialized
-    location: { displayLocation: '', selectedAreas: [], selectedCities: [], selectedCity: '', selectedState: '' },
+    location: { country: "", selectedCity: '', selectedState: '', area: [] },
     amount: { TAX18: '', Subtotal: '', RoundOFF: '', EstimateTotal: '' },
   });
 
   const [location, setLocation] = useState({
-    displayLocation: '',
-    selectedAreas: [],
-    selectedCities: [],
+    country: "",
     selectedCity: '',
-    selectedState: ''
+    selectedState: '',
+    area: []
   });
 
   useEffect(() => {
@@ -155,6 +154,9 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
     setTabIndex(newValue);
   };
 
+  const handlePreviousClick = async () => {
+    setTabIndex(tabIndex - 1)
+  }
   // Generic change handler
   const handleChange = (section, field) => (event) => {
     setFormData(prev => ({
@@ -168,8 +170,6 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
 
   // Next button handler with validation
   const handleNextClick = async (e) => {
-    e.preventDefault();
-
     let currentTabValid = false;
     switch (tabIndex) {
       case 0: currentTabValid = isBasicDetailsValid(); break;
@@ -181,6 +181,9 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
     if (tabIndex < 3) {
       setTabIndex(tabIndex + 1);
     } else {
+
+      console.log(formData,'formDataformData');
+      
       const result = await BannerSevice.updateBanner(banner?._id, formData);
       setModalOpen(false)
       toast.success(result?.message)
@@ -190,17 +193,19 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
 
   useEffect(() => {
     if (banner?.location) {
+      console.log(banner.location, 'location'); // Corrected console.log for clarity
+
       setLocation({
-        displayLocation: banner?.location?.displayLocation || '',
-        selectedAreas: banner?.location?.selectedAreas || [],
-        selectedCities: banner?.location?.selectedCities || [],
-        selectedCity: banner?.location?.selectedCity || '',
-        selectedState: banner?.location?.selectedState || ''
+        country: banner.location.country || null,
+        city: banner.location.city || null,
+        state: banner.location.state || null,
+        area: banner.location.area.map((area) => ({
+          areaId: area._id || null,
+          areaName: area.name || null,
+        })),
       });
     }
-
-  }, [banner?.location]);
-
+  }, [banner]);
 
   console.log("formData", formData);
 
@@ -260,6 +265,7 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
         {tabIndex === 0 && (
           <EditBasicDetail
             data={formData.basicDetails}
+            handleNextClick={handleNextClick}
             onChange={handleChange('basicDetails')}
             besicFormData={handleBasicDetails}
             getKeyKeyword={getKeyKeyword}
@@ -267,16 +273,20 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
         )}
         {tabIndex === 1 && (
           <EditKeywordManager
-            data={formData}
+            data={formData?.keywords || []}
+            handlePreviousClick={handlePreviousClick}
             onChange={handleChange('keywords')}
+            handleNextClick={handleNextClick}
             businessKeyword={businessKeyword}
             handleKeyword={handleKeyword}
           />
         )}
-        
+
         {tabIndex === 2 && (
           <EditLocationSelection
+            handlePreviousClick={handlePreviousClick}
             data={location}
+            handleNextClick={handleNextClick}
             GetLocution={GetLocution}
             onChange={handleChange('location')}
           />
@@ -284,6 +294,7 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
 
         {tabIndex === 3 && (
           <EditBannerListingInvoice
+            handlePreviousClick={handlePreviousClick}
             formData={formData}
             getPrice={getPrice}
             data={formData.amount}
@@ -291,37 +302,23 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
           />
         )}
 
-        <Box className="mt-6 flex gap-2">
-          {/* {tabIndex > 0 && (
+        <Box className="mt-6 flex justify-between">
+          {tabIndex >=3 && (
             <Button variant="outlined" onClick={handlePreviousClick}>
               Previous
             </Button>
-          )} */}
-          <Tooltip
-            title={
-              tabIndex === 0 && !isBasicDetailsValid() ? "Complete Basic Details" :
-                tabIndex === 1 && !isKeywordsValid() ? "Complete Keywords" :
-                  tabIndex === 2 && !isLocationValid() ? "Complete Location" :
-                    tabIndex === 3 && !isAmountValid() ? "Complete Amount" : ""
-            }
-            placement="top"
-          >
+          )}
+          
             <span>
-              <Button
+              {tabIndex === 3 && <Button
                 variant="contained"
                 color="primary"
                 onClick={handleNextClick}
-                disabled={
-                  (tabIndex === 0 && !isBasicDetailsValid()) ||
-                  (tabIndex === 1 && !isKeywordsValid()) ||
-                  (tabIndex === 2 && !isLocationValid()) ||
-                  (tabIndex === 3 && !isAmountValid())
-                }
+
               >
                 {tabIndex === 3 ? 'Submit' : 'Next'}
-              </Button>
+              </Button>}
             </span>
-          </Tooltip>
         </Box>
       </form>
     </Card>

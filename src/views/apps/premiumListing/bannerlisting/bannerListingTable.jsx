@@ -103,12 +103,17 @@ const BannerListingTable = () => {
     const [bannerId, setBannerId] = useState(null)
     const [bannerData, setBannerData] = useState()
 
+    console.log(EditSelectedPackage,'EditSelectedPackageEditSelectedPackage');
+    
+
     useEffect(() => {
         getBanner()
     }, [])
 
     const getBanner = async () => {
         const res = await AllBanner.getAllBanner()
+        
+        
         setData(res.data)
     }
     const handleDetail = async (packageId) => {

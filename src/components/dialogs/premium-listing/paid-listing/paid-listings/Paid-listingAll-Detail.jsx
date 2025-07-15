@@ -5,23 +5,23 @@ import Paid from "@/services/premium-listing/paidListing.service"
 import { useEffect, useState } from "react";
 import dayjs from 'dayjs'
 
-const PaidListingDetail = ({ paidId }) => {
-    const [bannerData, setBannerData] = useState()
+const PaidListingDetail = ({ paidListingId }) => {
+    const [PaidData, setPaidDataData] = useState()
     useEffect(()=>{
-        setBannerData(paidId)
-    },[paidId])
-    const getSingleBanner = async (paidId) => {
-        const result = await Paid.getSinglePaidListing(paidId) ;
-        console.log(result)
-        setBannerData(result.data || [])
+        setPaidDataData(paidListingId)
+    },[paidListingId])
+    const getSingleBanner = async (paidListingId) => {
+        const result = await Paid.getSinglePaidListing(paidListingId) ;
+        // console.log(result)
+        setPaidDataData(result.data || [])
     }
     useEffect(() => {
-        if (paidId) {
-            const bannerId = paidId
+        if (paidListingId) {
+            const bannerId = paidListingId
             getSingleBanner(bannerId);
 
         }
-    }, [paidId])
+    }, [paidListingId])
 
     return (
         <Box className="">
@@ -43,7 +43,7 @@ const PaidListingDetail = ({ paidId }) => {
                                     {"Package:"}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
-                                    {bannerData?.basicDetails?.paidListingPackage || "N/A"}
+                                    {PaidData?.basicDetails?.paidListingPackage || "N/A"}
                                 </Typography>
                             </CardContent>
                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
@@ -56,7 +56,7 @@ const PaidListingDetail = ({ paidId }) => {
                                     {"Business Id :"}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
-                                    {bannerData?.basicDetails?.vendorId || "N/A"}
+                                    {PaidData?.basicDetails?.vendorId || "N/A"}
                                 </Typography>
                             </CardContent>
 
@@ -70,7 +70,7 @@ const PaidListingDetail = ({ paidId }) => {
                                     {"Business Name"}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
-                                    {bannerData?.basicDetails?.companyName}
+                                    {PaidData?.basicDetails?.companyName}
                                 </Typography>
                             </CardContent>
                         </Box>
@@ -85,7 +85,7 @@ const PaidListingDetail = ({ paidId }) => {
                                     {"Per Day Price:"}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
-                                    ₹ {bannerData?.basicDetails?.perDayPrice || "N/A"}
+                                    ₹ {PaidData?.basicDetails?.perDayPrice || "N/A"}
                                 </Typography>
 
                             </CardContent>
@@ -100,7 +100,7 @@ const PaidListingDetail = ({ paidId }) => {
                                     {"Publish Date:"}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
-                                    {dayjs(bannerData?.basicDetails?.publishDate).format('DD MMM YYYY')}
+                                    {dayjs(PaidData?.basicDetails?.publishDate).format('DD MMM YYYY')}
                                 </Typography>
                             </CardContent>
 
@@ -114,7 +114,7 @@ const PaidListingDetail = ({ paidId }) => {
                                     {"Validity:"}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
-                                    {bannerData?.basicDetails?.validity + " days"}
+                                    {PaidData?.basicDetails?.validity + " days"}
                                 </Typography>
                             </CardContent>
                         </Box>
@@ -133,7 +133,7 @@ const PaidListingDetail = ({ paidId }) => {
                     <Card className="shadow-none ">
                         <Box className="flex flex-col md:flex-row gap-2 mt-2">
                             {
-                                bannerData?.keywords?.map((keyword, index) => (
+                                PaidData?.keywords?.map((keyword, index) => (
                                     <CardContent key={index} className="flex flex-col gap-2 md:flex-row  p-4 text-start">
                                         <Typography variant="body2" color="text.secondary">
                                             {index + 1 + "."} {keyword || "N/A"}
@@ -155,63 +155,62 @@ const PaidListingDetail = ({ paidId }) => {
                 <Grid size={{ xs: 12, md: 12 }} >
                     <Card className="shadow-none">
                         <Box className="flex flex-wrap items-center gap-4 w-full p-4">
-
-                            {/* Display Location */}
-                            {bannerData?.location?.displayLocation && (
-                                <Box className="flex items-center gap-1">
-                                    <Typography variant="h6" className="font-semibold">Display Location:</Typography>
-                                    <Typography variant="body2" color="text.secondary">
-                                        {bannerData?.location?.displayLocation}
-                                    </Typography>
-                                </Box>
-                            )}
-
-
-                            {/* State or City */}
-                            {bannerData?.location?.selectedState ? (
-                                <>
-                                    <Box className="flex items-center gap-1">
-                                        <Typography variant="h6" className="font-semibold">State:</Typography>
-                                        <Typography variant="body2" color="text.secondary">
-                                            {bannerData?.location?.selectedState?.name || "N/A"}
-                                        </Typography>
-                                    </Box>
-                                    {/* Cities */}
-                                    {bannerData?.location?.selectedCities?.length > 0 && (
-                                        <Box className="flex items-center gap-2 flex-wrap">
-                                            <Typography variant="h6" className="font-semibold">Cities:</Typography>
-                                            {bannerData.location.selectedCities.map((city, index) => (
-                                                <Typography key={index} variant="body2" color="text.secondary">
-                                                    {city.name}
-                                                </Typography>
-                                            ))}
-                                        </Box>
-                                    )}
-                                </>
-                            ) : bannerData?.location?.selectedCity ? (
-                                <>
-                                    <Box className="flex items-center gap-1">
-                                        <Typography variant="h6" className="font-semibold">City:</Typography>
-                                        <Typography variant="body2" color="text.secondary">
-                                            {bannerData?.location?.selectedCity?.name || "N/A"}
-                                        </Typography>
-                                    </Box>
-
-                                    {/* Areas */}
-                                    {bannerData?.location?.selectedAreas?.length > 0 && (
-                                        <Box className="flex items-center gap-2 flex-wrap">
-                                            <Typography variant="h6" className="font-semibold">Areas:</Typography>
-                                            {bannerData.location.selectedAreas.map((area, index) => (
-                                                <Typography key={index} variant="body2" color="text.secondary">
-                                                    {area.name}
-                                                </Typography>
-                                            ))}
-                                        </Box>
-                                    )}
-                                </>
-                            ) : null}
+                            <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
+                                <Typography
+                                    gutterBottom
+                                    variant="h6"
+                                    component="div"
+                                    className="md:mr-4"
+                                >
+                                    {"Country :"}
+                                </Typography>
+                                <Typography variant="body2" color="text.secondary">
+                                     {PaidData?.location?.country?.name || "N/A"}
+                                </Typography>
+                            </CardContent>
+                            <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
+                                <Typography
+                                    gutterBottom
+                                    variant="h6"
+                                    component="div"
+                                    className="md:mr-4"
+                                >
+                                    {"State :"}
+                                </Typography>
+                                <Typography variant="body2" color="text.secondary">
+                                     {PaidData?.location?.state?.name || "N/A"}
+                                </Typography>
+                            </CardContent>
+                            <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
+                                <Typography
+                                    gutterBottom
+                                    variant="h6"
+                                    component="div"
+                                    className="md:mr-4"
+                                >
+                                    {"City :"}
+                                </Typography>
+                                <Typography variant="body2" color="text.secondary">
+                                     {PaidData?.location?.city?.name || "N/A"}
+                                </Typography>
+                            </CardContent>
+                           
                         </Box>
-
+                        <Box>
+                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
+                                <Typography
+                                    gutterBottom
+                                    variant="h6"
+                                    component="div"
+                                    className="md:mr-4"
+                                >
+                                    {"Area :"}
+                                </Typography>
+                                <Typography variant="body2" color="text.secondary">
+                                     {PaidData?.location?.area.map((area) => area.name).join(' , ') || "N/A"}
+                                </Typography>
+                            </CardContent>
+                        </Box>
 
                     </Card>
                 </Grid>
@@ -235,7 +234,7 @@ const PaidListingDetail = ({ paidId }) => {
                                     {"SubTotal:"}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
-                                    ₹    {bannerData?.amount?.Subtotal || "N/A"}
+                                    ₹    {PaidData?.amount?.Subtotal || "N/A"}
                                 </Typography>
                             </CardContent>
                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
@@ -248,7 +247,7 @@ const PaidListingDetail = ({ paidId }) => {
                                     {"TAX18:"}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
-                                    ₹ {bannerData?.amount?.TAX18 || "N/A"}
+                                    ₹ {PaidData?.amount?.TAX18 || "N/A"}
                                 </Typography>
                             </CardContent>
 
@@ -262,7 +261,7 @@ const PaidListingDetail = ({ paidId }) => {
                                     {"RoundOFF"}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
-                                    ₹ 0. {bannerData?.amount?.RoundOFF}
+                                    ₹ 0. {PaidData?.amount?.RoundOFF}
                                 </Typography>
                             </CardContent>
                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
@@ -275,7 +274,7 @@ const PaidListingDetail = ({ paidId }) => {
                                     {"total Amount:"}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
-                                    ₹ {bannerData?.amount?.EstimateTotal}
+                                    ₹ {PaidData?.amount?.EstimateTotal}
                                 </Typography>
                             </CardContent>
                         </Box>
