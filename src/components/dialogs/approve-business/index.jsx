@@ -499,7 +499,7 @@ const ApproveBusinessDetail = ({ open, setOpen, data, onSuccess }) => {
                                         </Typography>
                                         <Typography variant='body2' color='primary'>
                                             <a target='_blank' rel='noopener noreferrer'>
-                                                {`https://twitter.com/${data?.socialLinks?.twitter}`}
+                                                {`https://x.com/${data?.socialLinks?.twitter}`}
                                             </a>
                                         </Typography>
                                     </Grid>
