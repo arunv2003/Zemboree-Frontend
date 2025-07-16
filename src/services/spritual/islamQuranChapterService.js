@@ -40,6 +40,16 @@ const QuranChapterService = {
             throw error
         }
     },
+    updateOrder: async (data) => {
+        try {
+            const response = await axios.put(`${BASE_URL}/chapter/order`, data)
+            toast.success(response.data.message || 'Quran chapter order updated successfully')
+            return response.data
+        } catch (error) {
+            toast.error(error.response.data.message || 'Error updating Quran chapter order')
+            throw error
+        }
+    },
     delete: async (id) => {
         try {
             const response = await axios.delete(`${BASE_URL}/chapter/${id}`)
@@ -87,6 +97,16 @@ const QuranVerseService = {
             return response.data
         } catch (error) {
             toast.error(error.response.data.message || 'Error updating Quran verse')
+            throw error
+        }
+    },
+    updateOrder: async (data) => {
+        try {
+            const response = await axios.put(`${BASE_URL}/verse/order`, data)
+            toast.success(response.data.message || 'Quran verse order updated successfully')
+            return response.data
+        } catch (error) {
+            toast.error(error.response.data.message || 'Error updating Quran verse order')
             throw error
         }
     },
