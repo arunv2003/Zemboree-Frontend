@@ -213,7 +213,7 @@ const ViewProductTable = () => {
                     <div className='flex items-center'>
                         {hasPermission("product_manage_product_group:edit") &&
                             <IconButton >
-                                <i className='tabler-binoculars' onClick={() => handleViewProduct(row.original, row.original?.images)} />
+                                <i className='tabler-eye text-blue-500' onClick={() => handleViewProduct(row.original, row.original?.images)} />
                             </IconButton>}
                         {/* {hasPermission("product_manage_product_group:delete") &&
                             <IconButton >

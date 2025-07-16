@@ -45,26 +45,30 @@ const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
     const [imageLoader, setimageLoader] = useState(false)
     const [businessList, setBusinessList] = useState([])
     const [groupList, setGroupList] = useState([])
+    const [originalData, setOriginalData] = useState(null);
+
 
     useEffect(() => {
         if (data) {
-            setUserData(
-                {
-                    name: data?.name,
-                    stock: data?.stock,
-                    actualPrice: data?.actualPrice,
-                    offerPrice: data?.offerPrice,
-                    images: data?.images?.map(img => img.url) || [],
-                    businessId: data?.businessId?._id || businessId,
-                    groupId: data?.productGroupId?._id,
-                    description: data?.description,
-                    status: data.status || 'PENDING'
-                })
-            getGroupList(data?.businessId?._id || businessId)
+            const normalizedData = {
+                name: data?.name || '',
+                stock: data?.stock || '',
+                actualPrice: data?.actualPrice || '',
+                offerPrice: data?.offerPrice || '',
+                images: data?.images?.map(img => img.url) || [],
+                businessId: data?.businessId?._id || businessId,
+                groupId: data?.productGroupId?._id || '',
+                description: data?.description || '',
+                status: data.status || 'PENDING'
+            };
+
+            setUserData(normalizedData);
+            setOriginalData(normalizedData);
         } else {
-            setUserData({ name: '', stock: '', actualPrice: '', offerPrice: '', images: [], businessId: businessId, groupId: '', description: '', status: 'PENDING' })
+            setUserData(initialData);
+            setOriginalData(null);
         }
-    }, [data])
+    }, [data, open])
 
     const handleClose = () => {
         setOpen(false)
@@ -73,19 +77,41 @@ const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
 
     useEffect(() => {
         getGroupList(businessId)
-        // console.log("dsdsdsdsdsdsdsdsds")
     }, [businessId])
 
     const getGroupList = async (businessId) => {
         try {
             const res = await productService.getActiveGroupByVendorId(businessId)
-
             setGroupList(res?.data)
         } catch (error) {
             console.log("error", error)
         }
     }
-    // console.log(payload, "ppppppppppppppp");
+
+    const isDataChanged = () => {
+        if (!originalData) return true; // Always allow create
+
+        if (
+            userData.name !== originalData.name ||
+            userData.stock !== originalData.stock ||
+            userData.actualPrice !== originalData.actualPrice ||
+            userData.offerPrice !== originalData.offerPrice ||
+            userData.groupId !== originalData.groupId ||
+            userData.description !== originalData.description
+        ) {
+            return true;
+        }
+
+        const origImages = (originalData.images || []).slice().sort();
+        const newImages = (userData.images || []).slice().sort();
+        if (origImages.length !== newImages.length) return true;
+        for (let i = 0; i < origImages.length; i++) {
+            if (origImages[i] !== newImages[i]) return true;
+        }
+
+        return false;
+    };
+
 
     const handleSubmit = async e => {
         e.preventDefault()
@@ -213,25 +239,6 @@ const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
                                 onChange={e => setUserData({ ...userData, description: e.target.value })}
                             />
                         </Grid>
-
-                        <Grid size={{ xs: 12, sm: 6 }}>
-                            <CustomTextField
-                                select
-                                fullWidth
-                                label='Status*'
-                                value={userData.status}
-                                onChange={e => setUserData({ ...userData, status: e.target.value })}
-                            >
-                                <MenuItem value='' disabled>
-                                    Select Status
-                                </MenuItem>
-                                {statusOptions.map(status => (
-                                    <MenuItem key={status} value={status}>
-                                        {status}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
-                        </Grid>
                         <Grid size={{ xs: 12, sm: 12 }}>
                             <Box
                                 sx={{
@@ -248,13 +255,32 @@ const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
                                 />
                             </Box>
                         </Grid>
+                        <Grid size={{ xs: 12, sm: 6 }}>
+                            <CustomTextField
+                                select
+                                disabled
+                                fullWidth
+                                label='Status*'
+                                value={userData.status}
+                                onChange={e => setUserData({ ...userData, status: e.target.value })}
+                            >
+                                <MenuItem value='' disabled>
+                                    Select Status
+                                </MenuItem>
+                                {statusOptions.map(status => (
+                                    <MenuItem key={status} value={status}>
+                                        {status}
+                                    </MenuItem>
+                                ))}
+                            </CustomTextField>
+                        </Grid>
 
 
                     </Grid>
                 </DialogContent>
                 <DialogActions className='justify-center'>
                     {!imageLoader && (
-                        <Button variant='contained' type='submit'>
+                        <Button variant='contained' disabled={!isDataChanged() || imageLoader} type='submit'>
                             Submit
                         </Button>
                     )}

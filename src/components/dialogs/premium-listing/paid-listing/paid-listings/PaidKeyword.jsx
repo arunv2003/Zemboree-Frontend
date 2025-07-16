@@ -13,70 +13,55 @@ import {
   Alert
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import Keywords from "@/services/keywords/createKeywordService"
+import Keywords from "@/services/keywords/createKeywordService";
 import { Grid } from '@mui/system';
 
-const PaidKeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNextClick, handlePreviousClick,data }) => {
-  console.log(businessKeyword, 'businessKeywordbusinessKeyword')
+const KeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNextClick, data, handlePreviousClick }) => {
+
   const [localBusinessKeyword, setLocalBusinessKeyword] = useState([]);
-  const [allKeyword, setAllKeywordRaw] = useState([]);
+  const [allKeywordRaw, setAllKeywordRaw] = useState([]); // Renamed for clarity
   const [localAllKeyword, setLocalAllKeyword] = useState([]);
   const [selectedKeywords, setSelectedKeywords] = useState([]);
   const [addedKeywords, setAddedKeywords] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [keyword, setKyeword] = useState()
-
-  useEffect(() => {
-    if (keywords) {
-      setLocalBusinessKeyword(keywords)
-    }
-  }, [keywords])
-
-
-
-   useEffect(() => {
-      if (data) {
-        const transformedKeywords = transformKeywords(data);
-        setLocalBusinessKeyword(transformedKeywords);
-        setAddedKeywords(transformedKeywords);
-      }
-    }, [data]);
-
-
-  // setKyeword(keywords)
 
   // Transform raw keyword data into proper format
-  const transformKeywords = (rawData) => {
+  const transformKeywords = (rawData, isBusiness = false) => {
     try {
       if (!rawData) return [];
 
-      // If already in correct format
-      if (Array.isArray(rawData) && rawData.every(item => typeof item === 'object' && item.name)) {
-        return rawData;
+      // If already in correct format and has a 'name' property
+      if (Array.isArray(rawData) && rawData.every(item => typeof item === 'object' && item.name !== undefined)) {
+        return rawData.map(item => ({
+          ...item,
+          // Ensure unique ID for consistency, preferring existing _id or id
+          id: item._id || item.id || `${isBusiness ? 'business' : 'all'}-${Math.random().toString(36).substr(2, 9)}`,
+          isBusinessKeyword: isBusiness // Set based on context
+        }));
       }
 
       // If it's a string
       if (typeof rawData === 'string') {
         return rawData
-          .split(/[»‘',"*\]\[\s]+/)
+          .split(/[,;»‘"*[\]\s]+/) // More comprehensive delimiters
           .filter(word => word.trim().length > 0)
           .map((name, index) => ({
-            id: `business-${index + 1}`,
+            id: `${isBusiness ? 'business' : 'temp'}-${index + 1}-${Math.random().toString(36).substr(2, 5)}`,
             name: name.trim(),
-            count: Math.floor(Math.random() * 1000),
-            isBusinessKeyword: true
+            count: Math.floor(Math.random() * 1000), // Random count for demonstration
+            isBusinessKeyword: isBusiness
           }));
       }
 
-      // If array of strings
+      // If array of strings or mixed types
       if (Array.isArray(rawData)) {
         return rawData.map((item, index) => ({
-          id: `business-${index + 1}`,
+          id: `${isBusiness ? 'business' : 'temp'}-${index + 1}-${Math.random().toString(36).substr(2, 5)}`,
           name: typeof item === 'string' ? item : JSON.stringify(item),
           count: Math.floor(Math.random() * 1000),
-          isBusinessKeyword: true
+          isBusinessKeyword: isBusiness
         }));
       }
 
@@ -88,14 +73,17 @@ const PaidKeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNe
     }
   };
 
-
   const fetchAllKeywords = async () => {
     try {
+      setLoading(true);
       const response = await Keywords.getKeyword();
       setAllKeywordRaw(response?.data || []);
+      setError(null); // Clear any previous errors
     } catch (err) {
       console.error("Error fetching keywords:", err);
-      setError("Failed to fetch keywords");
+      setError("Failed to fetch keywords from API.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -103,43 +91,35 @@ const PaidKeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNe
     fetchAllKeywords();
   }, []);
 
-  const handleRemoveKeyword = async () => {
-    handlePreviousClick()
-  }
-
-
-  // Transform all keywords (similar but with different ID prefix)
-  const transformAllKeywords = (rawData) => {
-    const transformed = transformKeywords(rawData);
-    return transformed.map((item, index) => ({
-      ...item,
-      id: (item.id || `temp-${index}`).replace('business-', 'all-'),
-      isBusinessKeyword: false
-    }));
-  };
-
-
+  // Effect to load and transform keywords when businessKeyword or allKeywordRaw changes
   useEffect(() => {
-    const loadKeywords = async () => {
-      try {
-        setLoading(true);
-        const transformedBusiness = transformKeywords(businessKeyword);
-        const transformedAll = transformAllKeywords(allKeyword);
-        setLocalBusinessKeyword(transformedBusiness);
-        setLocalAllKeyword(transformedAll);
-        setError(null);
-      } catch (err) {
-        console.error('Error loading keywords:', err);
-        setError('Failed to load keywords');
-      } finally {
-        setLoading(false);
-      }
-    };
+    setLoading(true); // Set loading true while processing
+    const transformedBusiness = transformKeywords(businessKeyword, true);
+    // Transform all keywords, ensuring they are not marked as business keywords by default here
+    const transformedAll = transformKeywords(allKeywordRaw, false);
 
-    loadKeywords();
-  }, [businessKeyword, allKeyword]);
+    setLocalBusinessKeyword(transformedBusiness);
+    setLocalAllKeyword(transformedAll);
 
-  console.log(localAllKeyword, 'loddd')
+    
+    if (!data) {
+        setAddedKeywords(transformedBusiness);
+    }
+
+    setLoading(false);
+  }, [businessKeyword, allKeywordRaw]);
+
+
+  // Run this when props.data changes to initialize or update addedKeywords
+  useEffect(() => {
+    if (data) {
+      const transformedDataKeywords = transformKeywords(data, true); // Assuming data implies business keywords
+      setLocalBusinessKeyword(transformedDataKeywords); // Update business keywords based on data
+      setAddedKeywords(transformedDataKeywords);
+    }
+  }, [data]);
+
+
   const handleKeywordToggle = (keyword) => {
     setSelectedKeywords(prev =>
       prev.some(k => k.id === keyword.id)
@@ -149,24 +129,32 @@ const PaidKeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNe
   };
 
   const handleAddKeywords = () => {
-    setAddedKeywords(prev => [
-      ...prev,
-      ...selectedKeywords.filter(
-        selected => !prev.some(added =>
-          added._id === selected._id
-        )
-      )
-    ]);
+    setAddedKeywords(prev => {
+      const newKeywords = selectedKeywords.filter(
+        selected =>
+          // Check if no keyword in 'prev' has the same ID OR the same name (case-insensitive)
+          !prev.some(added => added.id === selected.id || added.name.toLowerCase() === selected.name.toLowerCase())
+      );
+      return [...prev, ...newKeywords];
+    });
     setSelectedKeywords([]);
   };
 
   const handleSave = () => {
-    handleKeyword(addedKeywords)
+    handleKeyword(addedKeywords);
   };
 
-  const handleSaveAndNext = (e) => {
-    handleSave();
-    handleNextClick(e); // pass event if needed
+  const handleSaveAndNext = () => {
+    handleSave(); // Save first
+    handleNextClick(); // Then go to next
+  };
+
+  const handleRemoveKeyword = (keywordToRemove) => {
+    setAddedKeywords(prev => prev.filter(keyword => keyword.id !== keywordToRemove.id));
+  };
+
+  const handlePriviouse = () => {
+    handlePreviousClick();
   };
 
 
@@ -180,13 +168,14 @@ const PaidKeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNe
 
     const searchResults = localAllKeyword.filter(keyword =>
       keyword.name.toLowerCase().includes(searchTerm.toLowerCase()) &&
+      // Ensure search results don't duplicate existing business keywords by name
       !businessKeywordsToShow.some(bk => bk.name.toLowerCase() === keyword.name.toLowerCase())
     );
 
     return [...businessKeywordsToShow, ...searchResults];
-  }, [searchTerm, localBusinessKeyword, localAllKeyword, keywords]);
+  }, [searchTerm, localBusinessKeyword, localAllKeyword]);
 
-  console.log(filteredKeywords, 'filteredKeywords')
+
   if (loading) {
     return (
       <Box display="flex" justifyContent="center" alignItems="center" minHeight="200px">
@@ -243,12 +232,11 @@ const PaidKeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNe
                         />
                         <Typography className="flex-grow">
                           {keyword?.name}
-                          {/* <span className="text-gray-500">({keyword.count})</span> */}
                           {keyword.isBusinessKeyword ? (
                             <span className="ml-2 text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
                               Business
                             </span>
-                          ) : <span className="ml-2 text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">Other</span>}
+                          ) : <span className="ml-2 text-xs bg-gray-100 text-gray-800 px-2 py-1 rounded">Other</span>}
                         </Typography>
                       </div>
                     ))}
@@ -289,13 +277,13 @@ const PaidKeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNe
 
               <div className="grid grid-cols-2 gap-4 max-h-96 overflow-y-auto">
                 {addedKeywords.length > 0 ? (
-                  addedKeywords.map((keyword) => (
+                  addedKeywords?.map((keyword) => (
                     <div key={keyword.id} className="flex items-center justify-between">
                       <div className='flex gap-3'>
                         <Typography className="truncate">{keyword.name}</Typography>
                         {keyword.isBusinessKeyword ? (
                           <span className="text-xs text-blue-600">(Business)</span>
-                        ) : <span className="text-xs text-blue-600">(Other)</span>}
+                        ) : <span className="text-xs text-gray-600">(Other)</span>}
                       </div>
                       <IconButton
                         size="small"
@@ -324,9 +312,10 @@ const PaidKeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNe
                 <Divider className="my-4" />
 
                 <Box display="flex" justifyContent="space-between" alignItems="center">
-                  <Button variant="outlined" onClick={handleRemoveKeyword}>
+                  <Button variant="outlined" onClick={handlePriviouse}>
                     Previous
                   </Button>
+
                   <Button
                     variant="contained"
                     onClick={handleSaveAndNext}
@@ -334,6 +323,7 @@ const PaidKeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNe
                   >
                     Save & Next
                   </Button>
+
                 </Box>
               </Box>
             </CardContent>
@@ -344,4 +334,4 @@ const PaidKeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNe
   );
 };
 
-export default PaidKeywordManager;
+export default KeywordManager;

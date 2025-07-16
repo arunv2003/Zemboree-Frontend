@@ -11,8 +11,6 @@ import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import MenuItem from '@mui/material/MenuItem'
-import InputAdornment from '@mui/material/InputAdornment'
-import IconButton from '@mui/material/IconButton'
 import Script from 'next/script'
 
 // Component Imports
@@ -25,7 +23,6 @@ import countryService from '@/services/location/country.services'
 import stateService from '@/services/location/state.services'
 import cityService from '@/services/location/city.service'
 import areaService from '@/services/location/area.services'
-import Image from '@/services/imageService'
 
 // Toast (assumed)
 import { toast } from 'react-toastify'
@@ -71,7 +68,6 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
       })
       // setOriginalImage(data.image || '')
       // setFileName(data.image ? 'Current image' : '')
-
       // Load dependent data
       if (data.country?._id || data.country) {
         getStates(data.country?._id || data.country).then(() => {
@@ -87,7 +83,7 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
       setFile(null)
       if (fileInputRef.current) fileInputRef.current.value = null
     }
-  }, [data])
+  }, [data, open])
 
   const handleClose = () => {
     setOpen(false)

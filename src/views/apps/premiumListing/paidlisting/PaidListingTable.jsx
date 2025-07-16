@@ -53,6 +53,7 @@ import EditMultiTabForm from '@/components/dialogs/premium-listing/banner-listin
 import PaidMultiTabForm from '@/components/dialogs/premium-listing/paid-listing/paid-listings/Add-PaidListing'
 import EditPaidListing from '@/components/dialogs/premium-listing/paid-listing/editPaidListing/EditPaidListing'
 import { useAuth } from '@/contexts/AuthContext'
+import PaidListingDetail from '@/components/dialogs/premium-listing/paid-listing/paid-listings/Paid-listingAll-Detail'
 
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -425,7 +426,7 @@ const PaidListingTable = () => {
                     <i className='tabler-x' />
                 </DialogCloseButton >
                 <DialogTitle variant='h4' className='flex gap-2 flex-col text-center '>
-                    <BannerListingDetail paidListingId={paidListingId} />
+                    <PaidListingDetail paidListingId={paidListingId} />
                 </DialogTitle>
             </Dialog>
 

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Card, CardContent, Typography, Button, Table, TableBody, TableCell, TableRow, TableHead, Divider, FormControlLabel, Checkbox } from '@mui/material';
 import { Grid } from '@mui/system';
 import { CheckIcon } from 'lucide-react';
-const EditBannerListingInvoice = ({ formData, getPrice }) => {
+const EditBannerListingInvoice = ({ formData, getPrice, handlePreviousClick }) => {
     const packageName = formData?.basicDetails.bannerPackage
     const price = Number(formData?.basicDetails?.perDayPrice) || 0;
     const days = Number(formData?.basicDetails?.validity) || 0;
@@ -58,6 +58,10 @@ const EditBannerListingInvoice = ({ formData, getPrice }) => {
             // Your API call or logic here
         }
     };
+
+    const handlePriviouse = () => {
+        handlePreviousClick()
+    }
 
 
     return (

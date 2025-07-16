@@ -38,7 +38,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
     areas: [], // This will store area _ids
     keywords: []
   });
-  console.log(formData, 'datadatatatatatatat');
+  
 
   // New state to track if initial data has been processed
   const [isInitialDataProcessed, setIsInitialDataProcessed] = useState(false);

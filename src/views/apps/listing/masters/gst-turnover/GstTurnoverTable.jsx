@@ -33,28 +33,21 @@ import {
 import { Chip } from '@mui/material'
 
 import AddGstTurnover from '@components/dialogs/add-gstTurnover'
-
-import OptionMenu from '@core/components/option-menu'
+import DeleteConfirmationDialog from '@/views/apps/deleteConfirmation'
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import { toast } from 'react-toastify'
 
-// import services
 import gstTurnoverService from '@/services/business/gstTurnover.service'
-
-// Style Imports
 import tableStyles from '@core/styles/table.module.css'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
-  // Rank the item
   const itemRank = rankItem(row.getValue(columnId), value)
 
-  // Store the itemRank info
   addMeta({
     itemRank
   })
 
-  // Return if the item should be filtered in/out
   return itemRank.passed
 }
 
@@ -166,18 +159,20 @@ const GstTurnoverTable = () => {
           <div className='flex items-center'>
             {hasPermission("listing_master:edit") &&
               <IconButton onClick={() => handleEditGst(row.original)}>
-                <i className='tabler-edit text-textSecondary' />
+                <i className='tabler-edit text-blue-500' />
               </IconButton>}
             {hasPermission("listing_master:delete") &&
-              <IconButton onClick={() => handleDeleteGst(row.original._id)}>
-                <i className='tabler-trash text-textSecondary' />
-              </IconButton>}
+              <DeleteConfirmationDialog
+                itemName="gst turnover"
+                onConfirm={() => handleDeleteGst(row.original._id)}
+                icon={<i className='tabler-trash text-red-500' />}
+              />
+            }
           </div>
         ),
         enableSorting: false
       })
     ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [data]
   )
 
