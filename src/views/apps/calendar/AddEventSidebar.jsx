@@ -29,7 +29,10 @@ import EmployeeService from '@/services/employee/EmployeeService.js'
 import CustomerService from '@/services/customers/createService.js'
 import HomeBannerRoute from '@/services/utsav/banner/HomeBannerServices.js'
 import calendarService from '@/services/calendar/calendar.service'
+import DeleteConfirmationDialog from '../deleteConfirmation'
 
+import { rowGap } from '@mui/system'
+import { useAuth } from '@/contexts/AuthContext'
 
 const capitalize = str => str && str[0].toUpperCase() + str.slice(1)
 
@@ -72,6 +75,7 @@ const AddEventSidebar = ({
     <CustomTextField inputRef={ref} fullWidth {...props} label={props.label || ''} error={props.error} />
   ))
 
+   const { hasPermission } = useAuth()
   const resetToStoredValues = useCallback(() => {
     if (selectedEvent !== null) {
       const ext = selectedEvent.extendedProps || {}
@@ -117,20 +121,20 @@ const AddEventSidebar = ({
     try {
       const res = await calendarService.getAllEvents()
       setEvents(res?.data || [])
-    } catch {}
+    } catch { }
   }
 
-const handleCreateEvent = async eventData => {
-  try {
-    const res = await calendarService.createEvent(eventData)
-    const created = res?.data
-    if (created) {
-      await fetchEvents()
+  const handleCreateEvent = async eventData => {
+    try {
+      const res = await calendarService.createEvent(eventData)
+      const created = res?.data
+      if (created) {
+        await fetchEvents()
+      }
+    } catch (err) {
+      console.error('Error creating event:', err)
     }
-  } catch (err) {
-    console.error('Error creating event:', err)
   }
-}
 
 
   const handleUpdateEvent = async eventData => {
@@ -142,7 +146,7 @@ const handleCreateEvent = async eventData => {
       if (updated) {
         setEvents(prev => prev.map(e => (e._id === updated._id ? { ...e, ...updated } : e)))
       }
-    } catch {}
+    } catch { }
   }
 
   const handleDelete = async () => {
@@ -152,7 +156,7 @@ const handleCreateEvent = async eventData => {
       await calendarService.deleteEvent(id)
       await fetchEvents()
       handleSidebarClose()
-    } catch {}
+    } catch { }
   }
 
   const handleSearch = async searchValue => {
@@ -180,33 +184,33 @@ const handleCreateEvent = async eventData => {
   }
 
   const getOptionLabel = option => {
-  if (!option || typeof option !== 'object') return ''
+    if (!option || typeof option !== 'object') return ''
 
-  const type = option.type || requesterType
+    const type = option.type || requesterType
 
-  if (type === 'Vendor') {
-    const name = option?.contactInfo?.name?.trim()
-    const phone = option?.contactInfo?.phoneNo?.trim()
-    const id = option?.vendorId || option?._id
-    return [name, phone, id].filter(Boolean).join(' - ')
+    if (type === 'Vendor') {
+      const name = option?.contactInfo?.name?.trim()
+      const phone = option?.contactInfo?.phoneNo?.trim()
+      const id = option?.vendorId || option?._id
+      return [name, phone, id].filter(Boolean).join(' - ')
+    }
+
+    if (type === 'Customer') {
+      const name = `${option?.firstName || ''} ${option?.lastName || ''}`.trim()
+      const phone = option?.phone
+      const id = option?.userId || option?._id
+      return [name, phone, id].filter(Boolean).join(' - ')
+    }
+
+    if (type === 'Employee') {
+      const name = option?.name
+      const phone = option?.phone
+      const id = option?.employee_id || option?._id
+      return [name, phone, id].filter(Boolean).join(' - ')
+    }
+
+    return ''
   }
-
-  if (type === 'Customer') {
-    const name = `${option?.firstName || ''} ${option?.lastName || ''}`.trim()
-    const phone = option?.phone
-    const id = option?.userId || option?._id
-    return [name, phone, id].filter(Boolean).join(' - ')
-  }
-
-  if (type === 'Employee') {
-    const name = option?.name
-    const phone = option?.phone
-    const id = option?.employee_id || option?._id
-    return [name, phone, id].filter(Boolean).join(' - ')
-  }
-
-  return ''
-}
 
 
   const handleSelect = (e, newValue) => {
@@ -286,13 +290,16 @@ const handleCreateEvent = async eventData => {
     <Drawer anchor='right' open={addEventSidebarOpen} onClose={handleSidebarClose} ModalProps={{ keepMounted: true }}
       sx={{ '& .MuiDrawer-paper': { width: ['100%', 400] } }}>
       <Box className='flex justify-between items-center sidebar-header plb-5 pli-6 border-be'>
-        <Typography variant='h5'>{selectedEvent?.title?.length ? 'Update Event' : 'Add Calendar'}</Typography>
+       <Typography variant='h5'>{selectedEvent?.title?.length ? 'Update Event' : 'Add Calendar'}</Typography>
         <Box className='flex items-center gap-2'>
-          {selectedEvent?.title?.length > 0 && (
-            <IconButton size='small' onClick={handleDelete}>
-              <i className='tabler-trash bg-error text-2xl text-textPrimary' />
-            </IconButton>
+          {selectedEvent?.title?.length > 0 && hasPermission('event_calendar_calendar:delete') && (
+            <DeleteConfirmationDialog
+              itemName='calender'
+              onConfirm={() => handleDelete(selectedEvent?._def?.extendedProps?._id)}
+              icon={<i className='tabler-trash text-2xl text-error' />}
+            />
           )}
+          
           <IconButton size='small' onClick={handleSidebarClose}>
             <i className='tabler-x text-2xl text-textPrimary' />
           </IconButton>
@@ -406,8 +413,8 @@ const handleCreateEvent = async eventData => {
                       !requesterType
                         ? 'Please select requester type first'
                         : inputValue.length > 0 && inputValue.length < 3
-                        ? 'Type at least 3 characters to search'
-                        : ''
+                          ? 'Type at least 3 characters to search'
+                          : ''
                     }
                   />
                 )}
@@ -415,8 +422,8 @@ const handleCreateEvent = async eventData => {
                   !requesterType
                     ? 'Please select requester type first'
                     : inputValue.length < 3
-                    ? 'Type at least 3 characters to search'
-                    : `No ${requesterType.toLowerCase()}s found`
+                      ? 'Type at least 3 characters to search'
+                      : `No ${requesterType.toLowerCase()}s found`
                 }
               />
             </Box>
@@ -431,9 +438,9 @@ const handleCreateEvent = async eventData => {
             />
 
             <div className='flex gap-4'>
-              <Button type='submit' variant='contained'>
+              {hasPermission('event_calendar_calendar:edit') && <Button type='submit' variant='contained'>
                 {selectedEvent?.title?.length ? 'Update' : 'Add'}
-              </Button>
+              </Button>}
               <Button
                 variant='outlined'
                 color='secondary'
@@ -450,3 +457,4 @@ const handleCreateEvent = async eventData => {
 }
 
 export default AddEventSidebar
+// event_calendar_calendar

@@ -191,6 +191,13 @@ export const MODULES = [
       { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
     ]
   },
+   {
+    name: 'event_calendar',
+    submodules: [
+      { name: "calendar", permissions: ['view', 'add', 'edit', 'delete', 'global_view'] },
+    ]
+  },
+
   {
     name: 'bug', submodules: [
       { name: 'all_bugs', permissions: ['view', 'add', 'edit', 'delete', 'global_view'] },

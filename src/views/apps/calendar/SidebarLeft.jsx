@@ -8,6 +8,7 @@ import Typography from '@mui/material/Typography'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import classnames from 'classnames'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import { useAuth } from '@/contexts/AuthContext'
 
 const SidebarLeft = props => {
   const {
@@ -31,6 +32,8 @@ const SidebarLeft = props => {
       setSelectedCalendars([...selectedCalendars, label])
     }
   }
+  
+     const { hasPermission } = useAuth()
 
   const handleViewAllChange = checked => {
     if (checked) {
@@ -94,14 +97,14 @@ const SidebarLeft = props => {
       }}
     >
       <div className='is-full p-6'>
-        <Button
+       {hasPermission('event_calendar_calendar:add') && <Button
           fullWidth
           variant='contained'
           onClick={handleSidebarToggleSidebar}
           startIcon={<i className='tabler-plus' />}
         >
           Add Calendar
-        </Button>
+        </Button>}
       </div>
 
       <Divider className='is-full' />
