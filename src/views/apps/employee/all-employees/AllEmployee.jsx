@@ -38,6 +38,7 @@ import EmployeeService from '../../../../services/employee/EmployeeService'
 import EmployeeDataModal from '@/components/dialogs/employee-data'
 import { useEmployeeFormContext } from '@/contexts/EmployeeFormContext'
 import { useAuth } from '@/contexts/AuthContext'
+import { useRouter } from 'next/navigation'
 
 // Vars
 const colors = {
@@ -81,6 +82,7 @@ const columnHelper = createColumnHelper()
 
 const AllEmployee = ({ handleAddEmployee }) => {
   // States
+  const router = useRouter()
   const [loading, setLoading] = useState(true)
   const [open, setOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
@@ -140,8 +142,7 @@ const AllEmployee = ({ handleAddEmployee }) => {
             {hasPermission('employees_all_employees:edit') && <button
               onClick={() => {
                 resetForm()
-                handleLoadData(row.original)
-                handleAddEmployee()
+                router.push(`/en/apps/employee/edit/${row.original._id}`)
               }}
               className='text-blue-600  tabler-edit text-xl cursor-pointer'
             ></button>}
@@ -222,7 +223,7 @@ const AllEmployee = ({ handleAddEmployee }) => {
                   placeholder='Search Service...'
                   className='max-sm:is-full'
                 />
-                {hasPermission('employees_all_employees:add') && <Button variant='contained' onClick={handleAddEmployee}>
+                {hasPermission('employees_all_employees:add') && <Button variant='contained' onClick={() => router.push(`/en/apps/employee/create`)}>
                   Add Employee
                 </Button>}
               </div>

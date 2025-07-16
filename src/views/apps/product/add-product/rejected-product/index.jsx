@@ -2,17 +2,13 @@
 
 // React Imports
 import { useEffect, useMemo, useState } from 'react'
-
 import { useParams } from 'next/navigation'
 
 // MUI Imports
 import Card from '@mui/material/Card'
-import Button from '@mui/material/Button'
-import IconButton from '@mui/material/IconButton'
 import TablePagination from '@mui/material/TablePagination'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
-import Chip from '@mui/material/Chip'
 import { useRouter } from 'next/navigation'
 
 // Third-party Imports
@@ -41,7 +37,6 @@ import productGroupService from "@/services/product/productGroup"
 import productService from "@/services/product/product"
 
 import tableStyles from '@core/styles/table.module.css'
-import { getLocalizedUrl } from '@/utils/i18n'
 import { toast } from 'react-toastify'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -51,12 +46,10 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
         itemRank
     })
 
-    // Return if the item should be filtered in/out
     return itemRank.passed
 }
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
-    // States
     const [value, setValue] = useState(initialValue)
 
     useEffect(() => {
@@ -74,10 +67,13 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
     return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-// Column Definitions
 const columnHelper = createColumnHelper()
 
 const ProductGroupTable = () => {
+
+    const params = useParams() // Get URL params
+    const businessId = params?.id // Extract id parameter
+
     const [rowSelection, setRowSelection] = useState({})
     const [data, setData] = useState([])
     const [globalFilter, setGlobalFilter] = useState('')
@@ -91,10 +87,10 @@ const ProductGroupTable = () => {
 
     useEffect(() => {
         getRejectedProduct()
-    }, [])
+    }, [businessId])
 
     const getRejectedProduct = async () => {
-        const res = await productService.getRejectedProduct();
+        const res = await productService.getRejectedProduct(businessId);
         setData(res?.data)
     }
 
@@ -118,24 +114,17 @@ const ProductGroupTable = () => {
 
     const columns = useMemo(
         () => [
-            columnHelper.display({
-                id: 'index',
-                header: 'User Id',
-                cell: ({ table, row }) => {
-                    const pageIndex = table.getState().pagination.pageIndex
-                    const pageSize = table.getState().pagination.pageSize
-                    const rowsInPage = table.getRowModel().rows
-                    const currentRowIndex = rowsInPage.findIndex(r => r.id === row.id)
-                    const displayIndex = pageIndex * pageSize + currentRowIndex + 1
-
-                    return (
-                        <div className='flex items-center gap-3'>
+            columnHelper.accessor('vendorId', {
+                header: 'Vendor Id',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col items-start'>
                             <Typography className='font-medium' color='text.primary'>
-                                {displayIndex}
+                                {row?.original?.businessId?.vendorId}
                             </Typography>
                         </div>
-                    )
-                }
+                    </div>
+                )
             }),
             columnHelper.accessor('name', {
                 header: 'Name',
@@ -161,18 +150,19 @@ const ProductGroupTable = () => {
                     </div>
                 )
             }),
-            columnHelper.accessor('vendorId', {
-                header: 'Vendor Id',
+            columnHelper.accessor('reason', {
+                header: 'Reason',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col items-start'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row?.original?.businessId?.vendorId}
+                                {row?.original?.reason}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
+
             // columnHelper.accessor('actions', {
             //     header: 'Actions',
             //     cell: ({ row }) => (
@@ -208,7 +198,6 @@ const ProductGroupTable = () => {
             }
         },
         enableRowSelection: true, //enable row selection for all rows
-        // enableRowSelection: row => row.original.age > 18, // or enable row selection conditionally per row
         globalFilterFn: fuzzyFilter,
         onRowSelectionChange: setRowSelection,
         getCoreRowModel: getCoreRowModel(),
@@ -309,7 +298,7 @@ const ProductGroupTable = () => {
                     }}
                 />
             </Card>
-            <AddProduct open={open} setOpen={setOpen} data={editData} onSuccess={handleGetProduct} />
+            {/* <AddProduct open={open} setOpen={setOpen} data={editData} onSuccess={handleGetProduct} /> */}
         </>
     )
 }
