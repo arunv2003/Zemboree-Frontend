@@ -8,14 +8,14 @@ import dayjs from 'dayjs'
 const BannerListingDetail = ({ banner }) => {
     console.log(banner, 'banner in BannerListingDetail')
     const [bannerData, setBannerData] = useState()
-    useEffect(()=>{
+    useEffect(() => {
         setBannerData(banner)
-    },[banner])
+    }, [banner])
 
     const getSingleBanner = async (banner) => {
         console.log(banner, 'banner')
         const result = await BannerListing.getSingleBanner(banner)
-        console.log(result,'rrrrrrrrrrrrrrrrrrrr')
+        console.log(result, 'rrrrrrrrrrrrrrrrrrrr')
         setBannerData(result.data || [])
     }
     useEffect(() => {
@@ -33,7 +33,7 @@ const BannerListingDetail = ({ banner }) => {
             <Grid container spacing={4}>
                 <Grid size={{ xs: 12, md: 12 }} md={4}>
                     <Card className="shadow-none ">
-                        <img src={bannerData?.basicDetails?.image} alt="" className="w-full h-[350px]"/>
+                        <img src={bannerData?.basicDetails?.image} alt="" className="w-full h-[350px]" />
                         <Divider orientation="" flexItem className="hidden sm:block" />
                         <Box className="flex flex-col md:flex-row gap-2 mt-2">
                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
@@ -158,63 +158,62 @@ const BannerListingDetail = ({ banner }) => {
                 <Grid size={{ xs: 12, md: 12 }} >
                     <Card className="shadow-none">
                         <Box className="flex flex-wrap items-center gap-4 w-full p-4">
-
-                            {/* Display Location */}
-                            {bannerData?.location?.displayLocation && (
-                                <Box className="flex items-center gap-1">
-                                    <Typography variant="h6" className="font-semibold">Display Location:</Typography>
-                                    <Typography variant="body2" color="text.secondary">
-                                        {bannerData?.location?.displayLocation}
-                                    </Typography>
-                                </Box>
-                            )}
-
-
-                            {/* State or City */}
-                            {bannerData?.location?.selectedState ? (
-                                <>
-                                    <Box className="flex items-center gap-1">
-                                        <Typography variant="h6" className="font-semibold">State:</Typography>
-                                        <Typography variant="body2" color="text.secondary">
-                                            {bannerData?.location?.selectedState?.name || "N/A"}
-                                        </Typography>
-                                    </Box>
-                                    {/* Cities */}
-                                    {bannerData?.location?.selectedCities?.length > 0 && (
-                                        <Box className="flex items-center gap-2 flex-wrap">
-                                            <Typography variant="h6" className="font-semibold">Cities:</Typography>
-                                            {bannerData.location.selectedCities.map((city, index) => (
-                                                <Typography key={index} variant="body2" color="text.secondary">
-                                                    {city.name}
-                                                </Typography>
-                                            ))}
-                                        </Box>
-                                    )}
-                                </>
-                            ) : bannerData?.location?.selectedCity ? (
-                                <>
-                                    <Box className="flex items-center gap-1">
-                                        <Typography variant="h6" className="font-semibold">City:</Typography>
-                                        <Typography variant="body2" color="text.secondary">
-                                            {bannerData?.location?.selectedCity?.name || "N/A"}
-                                        </Typography>
-                                    </Box>
-
-                                    {/* Areas */}
-                                    {bannerData?.location?.selectedAreas?.length > 0 && (
-                                        <Box className="flex items-center gap-2 flex-wrap">
-                                            <Typography variant="h6" className="font-semibold">Areas:</Typography>
-                                            {bannerData.location.selectedAreas.map((area, index) => (
-                                                <Typography key={index} variant="body2" color="text.secondary">
-                                                    {area.name}
-                                                </Typography>
-                                            ))}
-                                        </Box>
-                                    )}
-                                </>
-                            ) : null}
+                            <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
+                                <Typography
+                                    gutterBottom
+                                    variant="h6"
+                                    component="div"
+                                    className="md:mr-4"
+                                >
+                                    {"Country :"}
+                                </Typography>
+                                <Typography variant="body2" color="text.secondary">
+                                     {bannerData?.location?.country?.name || "N/A"}
+                                </Typography>
+                            </CardContent>
+                            <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
+                                <Typography
+                                    gutterBottom
+                                    variant="h6"
+                                    component="div"
+                                    className="md:mr-4"
+                                >
+                                    {"State :"}
+                                </Typography>
+                                <Typography variant="body2" color="text.secondary">
+                                     {bannerData?.location?.state?.name || "N/A"}
+                                </Typography>
+                            </CardContent>
+                            <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
+                                <Typography
+                                    gutterBottom
+                                    variant="h6"
+                                    component="div"
+                                    className="md:mr-4"
+                                >
+                                    {"City :"}
+                                </Typography>
+                                <Typography variant="body2" color="text.secondary">
+                                     {bannerData?.location?.city?.name || "N/A"}
+                                </Typography>
+                            </CardContent>
+                           
                         </Box>
-
+                        <Box>
+                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
+                                <Typography
+                                    gutterBottom
+                                    variant="h6"
+                                    component="div"
+                                    className="md:mr-4"
+                                >
+                                    {"Area :"}
+                                </Typography>
+                                <Typography variant="body2" color="text.secondary">
+                                     {bannerData?.location?.area.map((area) => area.name).join(' , ') || "N/A"}
+                                </Typography>
+                            </CardContent>
+                        </Box>
 
                     </Card>
                 </Grid>

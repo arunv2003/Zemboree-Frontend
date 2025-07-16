@@ -1,5 +1,5 @@
 // React Imports
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef, useCallback } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -17,15 +17,34 @@ import { parseISO, isValid, intervalToDuration, addMonths, format, addDays } fro
 import CustomTextField from '@core/components/mui/TextField'
 import ImageCloud from '@/services/imageService'
 
-const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data }) => {
+const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick, data }) => {
+
     const [formData, setFormData] = useState({
         vendorId: '',
         bannerPackage: '',
         perDayPrice: '',
-        publishDate: format(new Date(), 'yyyy-MM'),
+        publishDate: format(data.publishDate || new Date(), 'yyyy-MM'),
         validity: '',
-        image: ""
+        image: ''
     })
+
+    useEffect(() => {
+        if (data && Object.keys(data).length > 0) {
+            setFormData(prev => ({
+                ...prev,
+                vendorId: data.vendorId || '',
+                bannerPackage: data.bannerPackage || '',
+                perDayPrice: data.perDayPrice || '',
+                publishDate: data.publishDate
+                    ? format(new Date(data.publishDate), 'yyyy-MM')
+                    : format(new Date(), 'yyyy-MM'),
+                validity: data.validity || '',
+                image: data.image || ''
+            }));
+        }
+    }, [data]);
+
+
     const [showInfo, setShowInfo] = useState(false)
     const [errors, setErrors] = useState({
         vendorId: '',
@@ -33,24 +52,6 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data }) => {
         perDayPrice: '',
         image: ""
     })
-
-    useEffect(() => {
-        if (data) {
-            setFormData({
-                vendorId: data?.vendorId || '',
-                bannerPackage: data?.bannerPackage || '',
-                perDayPrice: data?.perDayPrice || '',
-                publishDate: data?.publishDate ? format(parseISO(data.publishDate), 'yyyy-MM') : format(new Date(), 'yyyy-MM'),
-                validity: data?.validity || '',
-                image: data?.image || '',
-            })
-            setShowInfo(true)
-            setImage(data?.image || null)
-        }
-    }, [data])
-
-
-
     const [image, setImage] = useState(null)
     const [urlLoading, setUrlLoding] = useState(false)
     const [searchResults, setSearchResults] = useState([])
@@ -63,32 +64,45 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data }) => {
         getKeyKeyword(keyword)
     }, [keyword, getKeyKeyword])
 
-    const debouncedSearch = debounce(async (value) => {
-        if (!value || value.length <= 2) {
-            setSearchResults([])
-            setShowDropdown(false)
-            return
-        }
+    const debouncedSearch = useCallback(
+        debounce(async (value) => {
+            if (formData.vender && value === formData.vendorId) {
+                return;
+            }
 
-        try {
-            const response = await SearchVendar.getsearch({ search: value })
-            if (response && Array.isArray(response.data)) {
-                setSearchResults(response.data)
-                setShowDropdown(true)
-            } else {
+            if (!value || value.length <= 2) {
+                setSearchResults([])
+                setShowDropdown(false)
+                return
+            }
+
+            try {
+                const response = await SearchVendar.getsearch({ search: value })
+                if (response && Array.isArray(response.data)) {
+                    setSearchResults(response.data)
+                    setShowDropdown(true)
+                } else {
+                    setSearchResults([])
+                    setShowDropdown(false)
+                }
+            } catch (error) {
+                toast.error('Failed to fetch search results')
                 setSearchResults([])
                 setShowDropdown(false)
             }
-        } catch (error) {
-            toast.error('Failed to fetch search results')
-            setSearchResults([])
-            setShowDropdown(false)
-        }
-    }, 500)
+        }, 500),
+        [formData.vender, formData.vendorId]
+    );
 
+    // This useEffect will run when formData.vendorId is available and not empty
     useEffect(() => {
-        debouncedSearch(formData.vendorId)
-    }, [formData.vendorId])
+        if (formData.vendorId) {
+            setShowInfo(true); // Set showInfo to true when vendorId is available
+        } else {
+            setShowInfo(false); // Optionally set to false if vendorId becomes empty
+        }
+    }, [formData.vendorId]);
+
 
     const validateForm = () => {
         const newErrors = {}
@@ -145,6 +159,14 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data }) => {
         }
     }
 
+    const handleSaveAndNext = () => {
+
+
+
+        handleNextClick()
+        handleSave()
+    }
+
     const handleChange = (field, value) => {
         setFormData(prev => ({ ...prev, [field]: value }))
 
@@ -153,6 +175,11 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data }) => {
             setErrors(prev => ({ ...prev, [field]: '' }))
         }
     }
+
+
+
+
+
 
     const handlePackageChange = (e) => {
         const selectedPackage = packages.find(pkg => pkg.name === e.target.value)
@@ -217,6 +244,41 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data }) => {
         setSearchResults([])
         setShowInfo(true)
     }
+
+    useEffect(() => {
+        const fetchVendorKeywords = async () => {
+            if (!formData.vendorId || keyword) return;
+
+            try {
+                const response = await SearchVendar.getsearch({ search: formData.vendorId });
+                const selectedItem = response?.data?.find(item => item.vendorId === formData.vendorId);
+
+                if (selectedItem) {
+                    setFormData(prev => ({
+                        ...prev,
+                        vender: selectedItem._id,
+                        companyName: selectedItem?.companyInfo?.companyName || '',
+                        phoneNo: selectedItem?.contactInfo?.phoneNo || '',
+                        email: selectedItem?.contactInfo?.email || '',
+                        metaCategory: selectedItem?.companyInfo?.businessCategory?.name || '',
+                        businessStatus: selectedItem?.companyInfo?.businessCategory?.status || ''
+                    }));
+
+                    if (selectedItem.keywords) {
+                        setKyeword(selectedItem.keywords);
+                    }
+                    setShowInfo(true);
+                } else if (data.keywords) {
+                    setKyeword(data.keywords);
+                }
+            } catch (error) {
+                console.error("Error auto-fetching vendor keywords:", error);
+            }
+        };
+
+        fetchVendorKeywords();
+    }, [formData.vendorId, keyword, data.keywords]);
+
 
     const getPackage = async () => {
         try {
@@ -361,13 +423,12 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data }) => {
                         <CustomTextField
                             fullWidth
                             label="Per Day Price"
-                            value={formData.perDayPrice ? `₹ ${formData.perDayPrice}` : ''}
+                            value={formData.perDayPrice}
                             onChange={e => handleChange('perDayPrice', e.target.value)}
-                            type="text"
+                            type="number"
                             disabled
+                            inputProps={{ min: 0 }}
                         />
-
-
                     </Grid>
 
                     <Grid size={{ xs: 12, md: 6 }}>
@@ -404,18 +465,17 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data }) => {
                                 />
                             </Button>
 
-                            {image && (
+                            {(image || formData.image) && (
                                 <Box className="relative">
                                     <Box
                                         className="rounded-md overflow-hidden border"
                                         sx={{ width: 80, height: 80 }}
                                     >
                                         <img
-                                            src={image instanceof File ? URL.createObjectURL(image) : image || formData.image}
+                                            src={formData.image || null}
                                             alt="Preview"
                                             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                                         />
-
                                     </Box>
                                     <IconButton
                                         size="small"
@@ -440,13 +500,15 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data }) => {
                     </Grid>
 
                     <Grid size={{ xs: 12, md: 12 }}>
+
                         <Button
                             variant="contained"
                             color="primary"
-                            disabled={urlLoading}
-                            onClick={handleSave}
+                            disabled={formData.vendorId === '' || formData.bannerPackage === '' || formData.perDayPrice === '' || !formData.image || urlLoading || formData.validity === ''}
+
+                            onClick={handleSaveAndNext}
                         >
-                            Save
+                            Save & Next
                         </Button>
                     </Grid>
                 </Grid>
@@ -455,4 +517,4 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data }) => {
     )
 }
 
-export default EditBasicDetail
+export default BasicDetail

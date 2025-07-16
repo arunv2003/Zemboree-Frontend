@@ -224,7 +224,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
     const [timingFormData, setTimingFormData] = useState(() => ({
         // displayHours: initialData.displayHours ?? true,
         timings: transformBusinessHoursToTimings(initialData.businessHours || []),
-        payments: initialData.paymentOptions?.methods || [],
+        payments: initialData.paymentOptions || [],
         bankerName: initialData.bankerName || ''
     }))
 

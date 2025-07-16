@@ -16,7 +16,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import Keywords from "@/services/keywords/createKeywordService"
 import { Grid } from '@mui/system';
 
-const KeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNextClick, data ,handlePreviousClick}) => {
+const KeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNextClick, data, handlePreviousClick }) => {
   const [localBusinessKeyword, setLocalBusinessKeyword] = useState([]);
   const [allKeyword, setAllKeywordRaw] = useState([]);
   const [localAllKeyword, setLocalAllKeyword] = useState([]);
@@ -58,9 +58,6 @@ const KeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNextCl
           }));
       }
 
-
-
-
       // If array of strings
       if (Array.isArray(rawData)) {
         return rawData.map((item, index) => ({
@@ -88,7 +85,7 @@ const KeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNextCl
   }, [data]);
 
 
-  const handlePrivious=async()=>{
+  const handlePrivious = async () => {
     handlePreviousClick()
   }
 
@@ -137,6 +134,7 @@ const KeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNextCl
 
     loadKeywords();
   }, [businessKeyword, allKeyword]);
+
   const handleKeywordToggle = (keyword) => {
     setSelectedKeywords(prev =>
       prev.some(k => k.id === keyword.id)
@@ -145,16 +143,22 @@ const KeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNextCl
     );
   };
 
-  const handleAddKeywords = () => {
-    setAddedKeywords(prev => [
-      ...prev,
-      ...selectedKeywords.filter(
-        selected => !prev.some(added =>
-          added._id === selected._id
-        )
+ const handleAddKeywords = () => {
+  setAddedKeywords(prev => [
+    ...prev,
+    ...selectedKeywords.filter(
+      selected => !prev.some(added =>
+        added.name.toLowerCase() === selected.name.toLowerCase()
       )
-    ]);
-    setSelectedKeywords([]);
+    )
+  ]);
+  setSelectedKeywords([]);
+};
+
+
+  // Add the handleRemoveKeyword function here
+  const handleRemoveKeyword = (keywordToRemove) => {
+    setAddedKeywords(prev => prev.filter(keyword => keyword.id !== keywordToRemove.id));
   };
 
   const handleSave = () => {
@@ -314,19 +318,17 @@ const KeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNextCl
                   Note: Business keywords are marked in blue
                 </Typography>
 
-                
-
                 <Box display="flex" justifyContent="space-between" alignItems="center">
-                <Button variant="outlined" onClick={handlePrivious}>
-                  Previous
-                </Button>
-                    <Button
-                      variant="contained"
-                      disabled={addedKeywords.length === 0}
-                      onClick={handleSaveAndNext}
-                    >
-                      Save & Next
-                    </Button>
+                  <Button variant="outlined" onClick={handlePrivious}>
+                    Previous
+                  </Button>
+                  <Button
+                    variant="contained"
+                    disabled={addedKeywords.length === 0}
+                    onClick={handleSaveAndNext}
+                  >
+                    Save & Next
+                  </Button>
                 </Box>
               </Box>
             </CardContent>

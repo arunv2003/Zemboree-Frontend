@@ -91,9 +91,7 @@ const EditListingPage = ({ params }) => {
                     },
                     displayHours: data.displayHours,
                     businessHours: data.businessHours,
-                    paymentOptions: {
-                        methods: data.paymentOptions?.methods
-                    },
+                    paymentOptions: data.paymentOptions,
                     bankerName: data.bankerName?._id,
                     keywordsFormData: data.keywords || [],
                     googleMapData: {

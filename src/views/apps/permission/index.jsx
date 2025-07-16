@@ -150,7 +150,9 @@ const PermissionView = ({ setviewAddRole }) => {
             columnHelper.accessor('permissions', {
                 header: 'Module Access',
                 cell: ({ row }) => <Typography color='text.primary'>
-                    {row.original.permissions ? Object.keys(row.original.permissions).join(', ') : ''}
+                    {row.original.permissions ? Object.keys(row.original.permissions).map((perm, index) => (
+                        <div key={index}>{perm}</div>
+                    )) : ''}
                 </Typography>
             }),
             columnHelper.accessor('action', {

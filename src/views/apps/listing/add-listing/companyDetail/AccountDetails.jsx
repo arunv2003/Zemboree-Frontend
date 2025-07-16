@@ -18,6 +18,7 @@ import OtpVerification from './OtpVerification'
 import subCategoryService from '@/services/category/subCategory.service'
 
 import { useAddListingFormContext } from '@/hooks/useAddListingForm'
+import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 
 const FormLayoutsSeparator = ({ nextHandle }) => {
   const [subCategories, setSubCategories] = useState([])
@@ -105,25 +106,27 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
-              <CustomTextField
-                fullWidth
-                type="text"
-                name="establishYear"
-                placeholder="Ex: 19XX"
-                label={
-                  <>
-                    Year Of Establishment <span style={{ color: 'red' }}>*</span>
-                  </>
-                }
-                value={companyFormData.establishYear}
-                onChange={handleCompanyChange('establishYear')}
-                error={!!companyErrors.establishYear}
-                helperText={companyErrors.establishYear}
-                inputProps={{
-                  maxLength: 4,
-                  inputMode: 'numeric',
-                  pattern: '[0-9]*'
+              <AppReactDatepicker
+                showYearPicker
+                selected={companyFormData.establishYear ? new Date(companyFormData.establishYear, 0) : null}
+                id='establish-year-picker'
+                dateFormat='yyyy'
+                onChange={date => {
+                  handleCompanyChange('establishYear')({ target: { value: date.getFullYear().toString() } })
                 }}
+                customInput={
+                  <CustomTextField
+                    fullWidth
+                    label={
+                      <>
+                        Year Of Establishment <span style={{ color: 'red' }}>*</span>
+                      </>
+                    }
+                    error={!!companyErrors.establishYear}
+                    helperText={companyErrors.establishYear}
+                  />
+                }
+                placeholderText="Ex: 19XX"
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>

@@ -1,5 +1,5 @@
 // Next Imports
-import { useParams } from 'next/navigation'
+import { useParams, usePathname } from 'next/navigation'
 
 // MUI Imports
 import { useTheme } from '@mui/material/styles'
@@ -37,6 +37,10 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
   const theme = useTheme()
   const verticalNavOptions = useVerticalNav()
   const params = useParams()
+  const pathname = usePathname()
+
+  console.log("Current Pathname:", pathname);
+
   const { hasPermission, user } = useAuth()
  
 
@@ -492,10 +496,10 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           <SubMenu label='Master'>
             <MenuItem href={`/${locale}/apps/utsav-package/voucher-list`}>Voucher Type List</MenuItem>
           </SubMenu>
-          <MenuItem activeUrl={[`/${locale}/apps/utsav-package/utsav-packages`,`/${locale}/apps/utsav-package/add-new`]} href={`/${locale}/apps/utsav-package/utsav-packages`}>Utsav Package List</MenuItem>
-          
-          <MenuItem activeUrl={[`/${locale}/apps/utsav-package/discount-code`,`/${locale}/apps/utsav-package/create-discount`]} href={`/${locale}/apps/utsav-package/discount-code `}>Discount List</MenuItem>
-          <MenuItem activeUrl={[`/${locale}/apps/utsav-package/all-order`,`/${locale}/apps/utsav-package/create-order`]} href={`/${locale}/apps/utsav-package/all-order`}>All Orders</MenuItem>
+          <MenuItem activeUrl={[`/${locale}/apps/utsav-package/utsav-packages`, `/${locale}/apps/utsav-package/add-new`]} href={`/${locale}/apps/utsav-package/utsav-packages`}>Utsav Package List</MenuItem>
+
+          <MenuItem activeUrl={[`/${locale}/apps/utsav-package/discount-code`, `/${locale}/apps/utsav-package/create-discount`]} href={`/${locale}/apps/utsav-package/discount-code `}>Discount List</MenuItem>
+          <MenuItem activeUrl={[`/${locale}/apps/utsav-package/all-order`, `/${locale}/apps/utsav-package/create-order`]} href={`/${locale}/apps/utsav-package/all-order`}>All Orders</MenuItem>
           <MenuItem href={`/${locale}/apps/utsav-package/members-list`}>Members List</MenuItem>
         </SubMenu>
         {/* Utsav package end */}
@@ -557,13 +561,13 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {/* END BUSINESS ENQUIRY SIDEBAR */}
 
         {/* follow up start */}
-        {(hasPermission('follow_up_master:view') || hasPermission('follow_up_team:view') || hasPermission('follow_up_meeting:view') || hasPermission('follow_up_call:view')) && <SubMenu label={'Follow Up'} icon={<i className='tabler-user-check' />}>
+        {(hasPermission('follow_up_master:view') || hasPermission('follow_up_team:view') || hasPermission('follow_up_meeting:view') || hasPermission('follow_up_call:view') || hasPermission('follow_up_call:global_view')) && <SubMenu label={'Follow Up'} icon={<i className='tabler-user-check' />}>
           {hasPermission('follow_up_master:view') && <MenuItem href={`/${locale}/apps/followup/master`}>Master</MenuItem>}
           {(hasPermission('follow_up_team:view') || hasPermission('follow_up_team:global_view')) && <MenuItem href={`/${locale}/apps/followup/teams`}>All Teams</MenuItem>}
-          {(hasPermission('follow_up_meeting:global_view') || hasPermission('follow_up_meeting:view')) && <MenuItem href={`/${locale}/apps/followup/all-meetings${user.userType === 'Employee' ? "/" + user.userId?._id : '/'}`}>All Meetings</MenuItem>}
+          {(hasPermission('follow_up_meeting:global_view') || hasPermission('follow_up_meeting:view')) && <MenuItem activeUrl={[`/${locale}/apps/followup/all-meetings/${user.userId?._id}`, `/${locale}/apps/followup/all-meetings`, `/${locale}/apps/followup/create`]} href={`/${locale}/apps/followup/all-meetings${user.userType === 'Employee' ? "/" + user.userId?._id : '/'}`}>All Meetings</MenuItem>}
           {(hasPermission('follow_up_meeting:view') || hasPermission('follow_up_meeting:global_view')) && <MenuItem activeUrl={[`/${locale}/apps/followup/scheduled/${user.userId?._id}`, `/${locale}/apps/followup/scheduled`]} href={`/${locale}/apps/followup/scheduled${user.userType === 'Employee' ? "/" + user.userId?._id : '/'}`}>Scheduled Meetings</MenuItem>}
-          {(hasPermission('follow_up_call:global_view') || hasPermission('follow_up_call:view')) && <MenuItem activeUrl={[`/${locale}/apps/followup/all-calls`, `/${locale}/apps/followup/create-call`]} href={`/${locale}/apps/followup/all-calls${user.userType === 'Employee' ? "/" + user.userId?._id : '/'}`}>All Calls</MenuItem>}
-          {(hasPermission('follow_up_call:global_view') || hasPermission('follow_up_call:view')) && <MenuItem activeUrl={[`/${locale}/apps/followup/scheduled-calls`, `/${locale}/apps/followup/edit/:id`]} href={`/${locale}/apps/followup/scheduled-calls${user.userType === 'Employee' ? "/" + user.userId?._id : '/'}`}>Scheduled Calls</MenuItem>}
+          {(hasPermission('follow_up_call:global_view') || hasPermission('follow_up_call:view')) && <MenuItem activeUrl={[`/${locale}/apps/followup/all-calls`, `/${locale}/apps/followup/create-call`, `${pathname.includes('/apps/followup/scheduled/edit/') ? pathname : null}`]} href={`/${locale}/apps/followup/all-calls${user.userType === 'Employee' ? "/" + user.userId?._id : '/'}`}>All Calls</MenuItem>}
+          {(hasPermission('follow_up_call:global_view') || hasPermission('follow_up_call:view')) && <MenuItem activeUrl={[`/${locale}/apps/followup/scheduled-calls`, `${pathname.includes('/apps/followup/scheduled-calls/edit/') ? pathname : null}`, `/${locale}/apps/followup/scheduled-calls/${user.userId?._id}`]} href={`/${locale}/apps/followup/scheduled-calls${user.userType === 'Employee' ? "/" + user.userId?._id : '/'}`}>Scheduled Calls</MenuItem>}
         </SubMenu >}
         {/* follow up end */}
 
@@ -580,12 +584,12 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             <SubMenu label='Master'>
 
 
-              <MenuItem  activeUrl={[`/${locale}/apps/custmore-tickets/predifiend-reply`,`/${locale}/apps/custmore-tickets/pre-definend`]} href={`/${locale}/apps/custmore-tickets/predifiend-reply`}>
+              <MenuItem activeUrl={[`/${locale}/apps/custmore-tickets/predifiend-reply`, `/${locale}/apps/custmore-tickets/pre-definend`]} href={`/${locale}/apps/custmore-tickets/predifiend-reply`}>
                 {'Predefined Reply'}
               </MenuItem>
             </SubMenu>}
-{/* apps/custmore-tickets/tickets-card */}
-          {hasPermission("support_system_all_tickets:view") && <MenuItem activeUrl={[`/${locale}/apps/custmore-tickets/tickets-card`,`/${locale}/apps/custmore-tickets/new-ticket`]} href={`/${locale}/apps/custmore-tickets/tickets-card`}>
+          {/* apps/custmore-tickets/tickets-card */}
+          {hasPermission("support_system_all_tickets:view") && <MenuItem activeUrl={[`/${locale}/apps/custmore-tickets/tickets-card`, `/${locale}/apps/custmore-tickets/new-ticket`]} href={`/${locale}/apps/custmore-tickets/tickets-card`}>
             {"All Ticket"}
           </MenuItem>}
         </SubMenu>}
@@ -637,7 +641,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {'Tag'}
             </MenuItem>
           </SubMenu>}
-          {hasPermission("blog_all_blogs:view") && <MenuItem activeUrl={[`/${locale}/apps/blogs/blog-list`,`/${locale}/apps/blogs/add-blog`]} href={`/${locale}/apps/blogs/blog-list`}>
+          {hasPermission("blog_all_blogs:view") && <MenuItem activeUrl={[`/${locale}/apps/blogs/blog-list`, `/${locale}/apps/blogs/add-blog`]} href={`/${locale}/apps/blogs/blog-list`}>
             {'Blog List'}
           </MenuItem>}
           {hasPermission("blog_approve:view") && <MenuItem href={`/${locale}/apps/blogs/approve-blogs`}>{"Blog Approval "}</MenuItem>}

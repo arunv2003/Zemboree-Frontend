@@ -33,9 +33,9 @@ import {
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import AddProductGroup from '@/components/dialogs/add-product-group/index.jsx'
-// Import Services
 import productGroupService from "@/services/product/productGroup"
 import { useAuth } from '@/contexts/AuthContext'
+import DeleteConfirmationDialog from '@/views/apps/deleteConfirmation'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -182,18 +182,20 @@ const ProductGroupTable = () => {
                     <div className='flex items-center'>
                         {hasPermission("product_manage_product_group:edit") &&
                             <IconButton >
-                                <i className='tabler-edit' onClick={() => handleEditProGroup(row.original)} />
+                                <i className='tabler-edit text-blue-500' onClick={() => handleEditProGroup(row.original)} />
                             </IconButton>}
                         {hasPermission("product_manage_product_group:delete") &&
-                            <IconButton >
-                                <i className='tabler-trash text-textSecondary' onClick={() => handleDelete(row.original._id)} />
-                            </IconButton>}
+                            <DeleteConfirmationDialog
+                                itemName="product group"
+                                onConfirm={() => handleDelete(row.original._id)}
+                                icon={<i className='tabler-trash text-red-500' />}
+                            />
+                        }
                     </div>
                 ),
                 enableSorting: false
             })
         ],
-        // eslint-disable-next-line react-hooks/exhaustive-deps
         [data]
     )
 

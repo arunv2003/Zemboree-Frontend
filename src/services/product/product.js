@@ -110,7 +110,7 @@ const productService = {
     },
 
     // GET ALL REJECTED PRODUCTS
-    getRejectedProduct: async () => {
+    getRejectedProduct: async (businessId) => {
         const token = sessionStorage.getItem('user_token')
 
         try {
@@ -119,7 +119,7 @@ const productService = {
                 // 'Content-Type': 'application/json'
             }
 
-            const response = await axios.get(`${BASE_URL}/admin/product/rejected-product`, { headers });
+            const response = await axios.get(`${BASE_URL}/admin/product/rejected-product/${businessId}`, { headers });
             return response.data
         } catch (error) {
             console.error('Error adding bank:', error)

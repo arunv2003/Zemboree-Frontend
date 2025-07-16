@@ -35,7 +35,7 @@ import { Chip } from '@mui/material'
 import AddNumberOfEmployee from '@components/dialogs/add-numberEmployee'
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
-
+import DeleteConfirmationDialog from '@/views/apps/deleteConfirmation'
 // import Services
 import employeeNoService from '@/services/business/employeeNo.service'
 
@@ -163,12 +163,15 @@ const NumerOfEmployeeTable = () => {
           <div className='flex items-center'>
             {hasPermission("listing_master:edit") &&
               <IconButton onClick={() => handleEditEmployee(row.original)}>
-                <i className='tabler-edit text-textSecondary' />
+                <i className='tabler-edit text-blue-500' />
               </IconButton>}
             {hasPermission("listing_master:delete") &&
-              <IconButton onClick={() => handleDeleteEmployee(row.original._id)}>
-                <i className='tabler-trash text-textSecondary' />
-              </IconButton>}
+              <DeleteConfirmationDialog
+                itemName="number of employee"
+                onConfirm={() => handleDeleteEmployee(row.original._id)}
+                icon={<i className='tabler-trash text-red-500' />}
+              />
+            }
           </div>
         ),
         enableSorting: false

@@ -204,7 +204,7 @@ const GoogleMapLocation = ({ nextHandle }) => {
         // 'establishment' typically limits to businesses, not general addresses.
         // If you specifically want businesses AND their full addresses, 'establishment' might exclude some address details.
         // For broad address search, 'geocode' is better.
-        types: ['geocode'], // Changed from 'establishment' to 'geocode' for broader address results
+        types: [], // Changed from 'establishment' to 'geocode' for broader address results
         fields: ['place_id', 'name', 'formatted_address', 'geometry', 'address_components'],
         componentRestrictions: { country: 'in' }
       })

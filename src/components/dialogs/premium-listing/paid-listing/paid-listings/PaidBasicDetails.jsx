@@ -24,17 +24,7 @@ const PaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextCl
         perDayPrice: data.perDayPrice || '',
         publishDate: format(data.publishDate || new Date(), 'yyyy-MM'),
         validity: data.validity || '',
-
     })
-
-
-    //  vendorId: data.vendorId || '',
-    //     FixedListing: data.FixedListing || '',
-    //     perDayPrice: data.perDayPrice || '',
-    //     publishDate: format(data.publishDate || new Date(), 'yyyy-MM'),
-    //     validity: data.validity || '',
-
-
 
     const [showInfo, setShowInfo] = useState(false)
     const [errors, setErrors] = useState({
@@ -50,11 +40,52 @@ const PaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextCl
     const searchRef = useRef(null)
     const [keyword, setKyeword] = useState()
 
+    // Add a ref to track if a vendor has been explicitly selected from the dropdown
+    const isVendorSelectedFromDropdown = useRef(false);
+
     useEffect(() => {
         getKeyKeyword(keyword)
     }, [keyword, getKeyKeyword])
 
+    // New useEffect to fetch vendor details and set keyword if vendorId is initially available
+    useEffect(() => {
+        const fetchVendorDetails = async () => {
+            if (formData.vendorId && !keyword) { // Only fetch if vendorId is present and keyword isn't already set
+                try {
+                    const response = await SearchVendar.getsearch({ search: formData.vendorId });
+                    if (response && Array.isArray(response.data) && response.data.length > 0) {
+                        const selectedItem = response.data.find(item => item.vendorId === formData.vendorId);
+                        if (selectedItem) {
+                            setKyeword(selectedItem.keywords);
+                            setFormData(prev => ({
+                                ...prev,
+                                companyName: selectedItem?.companyInfo?.companyName || '',
+                                phoneNo: selectedItem?.contactInfo?.phoneNo || '',
+                                email: selectedItem?.contactInfo?.email || '',
+                                metaCategory: selectedItem?.companyInfo?.businessCategory?.name || '',
+                                businessStatus: selectedItem?.companyInfo?.businessCategory?.status || ''
+                            }));
+                            setShowInfo(true);
+                        }
+                    }
+                } catch (error) {
+                    toast.error('Failed to fetch initial vendor details');
+                }
+            }
+        };
+
+        // If data.vendorId is initially passed and valid, fetch details
+        if (data.vendorId) {
+            fetchVendorDetails();
+        }
+    }, [data.vendorId, formData.vendorId, keyword]); // Depend on data.vendorId for initial load and formData.vendorId for updates
+
     const debouncedSearch = debounce(async (value) => {
+        if (isVendorSelectedFromDropdown.current) {
+            isVendorSelectedFromDropdown.current = false;
+            return;
+        }
+
         if (!value || value.length <= 2) {
             setSearchResults([])
             setShowDropdown(false)
@@ -76,11 +107,6 @@ const PaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextCl
             setShowDropdown(false)
         }
     }, 500)
-
-
-    useEffect(() => {
-        debouncedSearch(formData?.vendorId)
-    }, [formData?.vendorId])
 
 
     const validateForm = () => {
@@ -142,9 +168,9 @@ const PaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextCl
 
 
     const handleChange = (field, value) => {
+        isVendorSelectedFromDropdown.current = false;
         setFormData(prev => ({ ...prev, [field]: value }))
 
-        // Clear error when user starts typing
         if (errors[field]) {
             setErrors(prev => ({ ...prev, [field]: '' }))
         }
@@ -156,7 +182,6 @@ const PaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextCl
         if (selectedPackage) {
             try {
                 const today = new Date();
-                // Start from today's date, not the first day of the month
                 const publishDateStart = new Date(today);
                 const validityDateNum = Number(selectedPackage?.valideDate);
                 const validityDays = validityDateNum;
@@ -166,8 +191,8 @@ const PaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextCl
                 }
 
                 const formattedStart = format(publishDateStart, 'dd-MMM-yyyy');
-                const formattedEnd = format(expiryDate, 'dd-MMM-yyyy'); // Use expiryDate here, not validityDateNum
-                const validityDateRange = `${formattedStart}  To  ${formattedEnd}`;
+                const formattedEnd = format(expiryDate, 'dd-MMM-yyyy');
+                const validityDateRange = `${formattedStart} To ${formattedEnd}`;
                 setFormData(prev => ({
                     ...prev,
                     paidListingPackage: e.target.value,
@@ -175,7 +200,6 @@ const PaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextCl
                     validity: selectedPackage?.valideDate
                 }));
 
-                // ...rest of your code
             } catch (error) {
                 toast.error('Failed to calculate package dates');
                 setFormData(prev => ({
@@ -183,11 +207,10 @@ const PaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextCl
                     paidListingPackage: e.target.value,
                     perDayPrice: selectedPackage.price,
                     validity: 'Invalid date range'
-                }));
+                }))
             }
 
         } else {
-            // If package not found, clear perDayPrice and set paidListingPackage anyway
             setFormData(prev => ({
                 ...prev,
                 paidListingPackage: e.target.value,
@@ -199,10 +222,12 @@ const PaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextCl
 
 
     const handleVendorSelect = (item) => {
+        isVendorSelectedFromDropdown.current = true;
         setKyeword(item?.keywords)
         setFormData(prev => ({
             ...prev,
             vendorId: item.vendorId,
+            vendor:item._id,
             companyName: item?.companyInfo?.companyName || '',
             phoneNo: item?.contactInfo?.phoneNo || '',
             email: item?.contactInfo?.email || '',
@@ -233,7 +258,7 @@ const PaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextCl
             <CardContent>
                 <Grid container spacing={6}>
                     <Grid size={{ xs: 12, md: 12 }}>
-                        <CustomTextField
+                         <CustomTextField
                             fullWidth
                             label="Enter Parent ID or Mobile Number"
                             placeholder="Search Business "
@@ -340,11 +365,15 @@ const PaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextCl
                             error={!!errors.paidListingPackage}
                             helperText={errors.paidListingPackage}
                             SelectProps={{
-                                displayEmpty: true,
+                                // Conditionally render displayEmpty based on whether a package is selected
+                                displayEmpty: formData.paidListingPackage === "",
                                 renderValue: formData.paidListingPackage !== "" ? undefined : () => "Select Package"
                             }}
                         >
-                            <MenuItem value="">Select Package</MenuItem>
+                            {/* Conditionally render "Select Package" MenuItem */}
+                            {formData.paidListingPackage === "" && (
+                                <MenuItem value="">Select Package</MenuItem>
+                            )}
                             {packages.map((item) => (
                                 <MenuItem className='px-5' key={item._id || item.name} value={item.name}>
                                     {item.name}
