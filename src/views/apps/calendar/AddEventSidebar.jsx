@@ -1,4 +1,5 @@
-// React Imports
+'use client'
+
 import { useState, useEffect, forwardRef, useCallback } from 'react'
 
 // MUI Imports
@@ -12,24 +13,28 @@ import Typography from '@mui/material/Typography'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import FormControl from '@mui/material/FormControl'
 import FormControlLabel from '@mui/material/FormControlLabel'
+import TextField from '@mui/material/TextField'
+import Autocomplete from '@mui/material/Autocomplete'
 
-// Third-party Imports
+// Form + Scroll
 import { useForm, Controller } from 'react-hook-form'
 import PerfectScrollbar from 'react-perfect-scrollbar'
 
-// Component Imports
+// Custom Components
 import CustomTextField from '@core/components/mui/TextField'
-
-// Styled Component Imports
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 
-// Slice Imports
-import { addEvent, deleteEvent, updateEvent, selectedEvent, filterEvents } from '@/redux-store/slices/calendar'
+// Services
+import EmployeeService from '@/services/employee/EmployeeService.js'
+import CustomerService from '@/services/customers/createService.js'
+import HomeBannerRoute from '@/services/utsav/banner/HomeBannerServices.js'
+import calendarService from '@/services/calendar/calendar.service'
 
-// Vars
-const capitalize = string => string && string[0].toUpperCase() + string.slice(1)
 
-// Vars
+const capitalize = str => str && str[0].toUpperCase() + str.slice(1)
+
+const requesterTypes = ['Vendor', 'Customer', 'Employee']
+
 const defaultState = {
   url: '',
   title: '',
@@ -38,32 +43,22 @@ const defaultState = {
   description: '',
   endDate: new Date(),
   calendar: 'Business',
-  startDate: new Date()
+  startDate: new Date(),
+  requester: null
 }
 
-const AddEventSidebar = props => {
-  // Props
-  const { calendarStore, dispatch, addEventSidebarOpen, handleAddEventSidebarToggle } = props
-
-  // States
+const AddEventSidebar = ({
+  selectedEvent,
+  setEvents,
+  addEventSidebarOpen,
+  handleAddEventSidebarToggle
+}) => {
   const [values, setValues] = useState(defaultState)
-
-  // Refs
-  const PickersComponent = forwardRef(({ ...props }, ref) => {
-    return (
-      <CustomTextField
-        inputRef={ref}
-        fullWidth
-        {...props}
-        label={props.label || ''}
-        className='is-full'
-        error={props.error}
-      />
-    )
-  })
-
-  // Hooks
   const isBelowSmScreen = useMediaQuery(theme => theme.breakpoints.down('sm'))
+  const [requesterType, setRequesterType] = useState('')
+  const [inputValue, setInputValue] = useState('')
+  const [searchData, setSearchData] = useState([])
+  const [selectedUser, setSelectedUser] = useState(null)
 
   const {
     control,
@@ -73,39 +68,183 @@ const AddEventSidebar = props => {
     formState: { errors }
   } = useForm({ defaultValues: { title: '' } })
 
-  const resetToStoredValues = useCallback(() => {
-    if (calendarStore.selectedEvent !== null) {
-      const event = calendarStore.selectedEvent
+  const PickersComponent = forwardRef((props, ref) => (
+    <CustomTextField inputRef={ref} fullWidth {...props} label={props.label || ''} error={props.error} />
+  ))
 
-      setValue('title', event.title || '')
+  const resetToStoredValues = useCallback(() => {
+    if (selectedEvent !== null) {
+      const ext = selectedEvent.extendedProps || {}
+      const requester = Array.isArray(ext.requester) ? ext.requester[0] : ext.requester || null
+
+      setValue('title', selectedEvent.title || '')
       setValues({
-        url: event.url || '',
-        title: event.title || '',
-        allDay: event.allDay,
-        guests: event.extendedProps.guests || [],
-        description: event.extendedProps.description || '',
-        calendar: event.extendedProps.calendar || 'Business',
-        endDate: event.end !== null ? event.end : event.start,
-        startDate: event.start !== null ? event.start : new Date()
+        url: selectedEvent.url || '',
+        title: selectedEvent.title || '',
+        allDay: selectedEvent.allDay,
+        guests: ext.guests || [],
+        description: ext.description || '',
+        calendar: ext.calendar || 'Business',
+        endDate: selectedEvent.end ? new Date(selectedEvent.end) : new Date(selectedEvent.start),
+        startDate: selectedEvent.start ? new Date(selectedEvent.start) : new Date(),
+        requester: requester
       })
+
+      if (requester?.type) {
+        setRequesterType(requester.type)
+        setSelectedUser(requester)
+        setInputValue(getOptionLabel(requester))
+      }
     }
-  }, [setValue, calendarStore.selectedEvent])
+  }, [setValue, selectedEvent])
 
   const resetToEmptyValues = useCallback(() => {
     setValue('title', '')
     setValues(defaultState)
+    setRequesterType('')
+    setInputValue('')
+    setSearchData([])
+    setSelectedUser(null)
   }, [setValue])
 
   const handleSidebarClose = () => {
-    setValues(defaultState)
+    resetToEmptyValues()
     clearErrors()
-    dispatch(selectedEvent(null))
     handleAddEventSidebarToggle()
   }
 
-  const onSubmit = data => {
-    const modifiedEvent = {
-      url: values.url,
+  const fetchEvents = async () => {
+    try {
+      const res = await calendarService.getAllEvents()
+      setEvents(res?.data || [])
+    } catch {}
+  }
+
+const handleCreateEvent = async eventData => {
+  try {
+    const res = await calendarService.createEvent(eventData)
+    const created = res?.data
+    if (created) {
+      await fetchEvents()
+    }
+  } catch (err) {
+    console.error('Error creating event:', err)
+  }
+}
+
+
+  const handleUpdateEvent = async eventData => {
+    const id = selectedEvent?._def?.extendedProps?._id
+    if (!id) return
+    try {
+      const res = await calendarService.updateEvent(id, eventData)
+      const updated = res?.data
+      if (updated) {
+        setEvents(prev => prev.map(e => (e._id === updated._id ? { ...e, ...updated } : e)))
+      }
+    } catch {}
+  }
+
+  const handleDelete = async () => {
+    const id = selectedEvent?._def?.extendedProps?._id
+    if (!id) return
+    try {
+      await calendarService.deleteEvent(id)
+      await fetchEvents()
+      handleSidebarClose()
+    } catch {}
+  }
+
+  const handleSearch = async searchValue => {
+    if (!searchValue || searchValue.length < 3) {
+      setSearchData([])
+      return
+    }
+
+    try {
+      let response
+      if (requesterType === 'Vendor') {
+        response = await HomeBannerRoute.getsearch({ search: searchValue })
+      } else if (requesterType === 'Customer') {
+        response = await CustomerService.getSerchUser(searchValue)
+      } else if (requesterType === 'Employee') {
+        response = await EmployeeService.getEmployeeDetailsByMobile(searchValue)
+      }
+
+      const result = Array.isArray(response?.data) ? response.data : [response.data]
+      setSearchData(result)
+    } catch (error) {
+      console.error('Search failed:', error)
+      setSearchData([])
+    }
+  }
+
+  const getOptionLabel = option => {
+  if (!option || typeof option !== 'object') return ''
+
+  const type = option.type || requesterType
+
+  if (type === 'Vendor') {
+    const name = option?.contactInfo?.name?.trim()
+    const phone = option?.contactInfo?.phoneNo?.trim()
+    const id = option?.vendorId || option?._id
+    return [name, phone, id].filter(Boolean).join(' - ')
+  }
+
+  if (type === 'Customer') {
+    const name = `${option?.firstName || ''} ${option?.lastName || ''}`.trim()
+    const phone = option?.phone
+    const id = option?.userId || option?._id
+    return [name, phone, id].filter(Boolean).join(' - ')
+  }
+
+  if (type === 'Employee') {
+    const name = option?.name
+    const phone = option?.phone
+    const id = option?.employee_id || option?._id
+    return [name, phone, id].filter(Boolean).join(' - ')
+  }
+
+  return ''
+}
+
+
+  const handleSelect = (e, newValue) => {
+    setSelectedUser(newValue)
+    if (!newValue) return setValues(prev => ({ ...prev, requester: null }))
+
+    let selected = { name: '', mobile: '', email: '', id: '', type: requesterType }
+    if (requesterType === 'Vendor') {
+      selected = {
+        name: newValue?.contactInfo?.name || '',
+        mobile: newValue?.contactInfo?.phoneNo || '',
+        email: newValue?.contactInfo?.email || '',
+        id: newValue?.vendorId || '',
+        type: 'Vendor'
+      }
+    } else if (requesterType === 'Customer') {
+      selected = {
+        name: `${newValue?.firstName || ''} ${newValue?.lastName || ''}`.trim(),
+        mobile: newValue?.phone || '',
+        email: newValue?.email || '',
+        id: newValue?.userId || '',
+        type: 'Customer'
+      }
+    } else if (requesterType === 'Employee') {
+      selected = {
+        name: newValue?.name || '',
+        mobile: newValue?.phone || '',
+        email: newValue?.email || '',
+        id: newValue?.employee_id || '',
+        type: 'Employee'
+      }
+    }
+
+    setValues(prev => ({ ...prev, requester: selected }))
+  }
+
+  const onSubmit = async data => {
+    const eventPayload = {
       display: 'block',
       title: data.title,
       end: values.endDate,
@@ -113,31 +252,17 @@ const AddEventSidebar = props => {
       start: values.startDate,
       extendedProps: {
         calendar: capitalize(values.calendar),
-        guests: values.guests && values.guests.length ? values.guests : undefined,
-        description: values.description.length ? values.description : undefined
+        description: values.description,
+        requester: values.requester || null
       }
     }
 
-    if (
-      calendarStore.selectedEvent === null ||
-      (calendarStore.selectedEvent !== null && !calendarStore.selectedEvent.title.length)
-    ) {
-      dispatch(addEvent(modifiedEvent))
+    if (selectedEvent && selectedEvent.title?.length) {
+      await handleUpdateEvent(eventPayload)
     } else {
-      dispatch(updateEvent({ ...modifiedEvent, id: calendarStore.selectedEvent.id }))
+      await handleCreateEvent(eventPayload)
     }
 
-    dispatch(filterEvents())
-    handleSidebarClose()
-  }
-
-  const handleDeleteButtonClick = () => {
-    if (calendarStore.selectedEvent) {
-      dispatch(deleteEvent(calendarStore.selectedEvent.id))
-      dispatch(filterEvents())
-    }
-
-    // calendarApi.getEventById(calendarStore.selectedEvent.id).remove()
     handleSidebarClose()
   }
 
@@ -147,77 +272,34 @@ const AddEventSidebar = props => {
     }
   }
 
-  const RenderSidebarFooter = () => {
-    if (
-      calendarStore.selectedEvent === null ||
-      (calendarStore.selectedEvent && !calendarStore.selectedEvent.title.length)
-    ) {
-      return (
-        <div className='flex gap-4'>
-          <Button type='submit' variant='contained'>
-            Add
-          </Button>
-          <Button variant='outlined' color='secondary' onClick={resetToEmptyValues}>
-            Reset
-          </Button>
-        </div>
-      )
-    } else {
-      return (
-        <div className='flex gap-4'>
-          <Button type='submit' variant='contained'>
-            Update
-          </Button>
-          <Button variant='outlined' color='secondary' onClick={resetToStoredValues}>
-            Reset
-          </Button>
-        </div>
-      )
-    }
-  }
-
   const ScrollWrapper = isBelowSmScreen ? 'div' : PerfectScrollbar
 
   useEffect(() => {
-    if (calendarStore.selectedEvent !== null) {
+    if (selectedEvent) {
       resetToStoredValues()
     } else {
       resetToEmptyValues()
     }
-  }, [addEventSidebarOpen, resetToStoredValues, resetToEmptyValues, calendarStore.selectedEvent])
+  }, [addEventSidebarOpen, selectedEvent, resetToStoredValues, resetToEmptyValues])
 
   return (
-    <Drawer
-      anchor='right'
-      open={addEventSidebarOpen}
-      onClose={handleSidebarClose}
-      ModalProps={{ keepMounted: true }}
-      sx={{ '& .MuiDrawer-paper': { width: ['100%', 400] } }}
-    >
+    <Drawer anchor='right' open={addEventSidebarOpen} onClose={handleSidebarClose} ModalProps={{ keepMounted: true }}
+      sx={{ '& .MuiDrawer-paper': { width: ['100%', 400] } }}>
       <Box className='flex justify-between items-center sidebar-header plb-5 pli-6 border-be'>
-        <Typography variant='h5'>
-          {calendarStore.selectedEvent && calendarStore.selectedEvent.title.length ? 'Update Event' : 'Add Event'}
-        </Typography>
-        {calendarStore.selectedEvent && calendarStore.selectedEvent.title.length ? (
-          <Box className='flex items-center' sx={{ gap: calendarStore.selectedEvent !== null ? 1 : 0 }}>
-            <IconButton size='small' onClick={handleDeleteButtonClick}>
-              <i className='tabler-trash text-2xl text-textPrimary' />
+        <Typography variant='h5'>{selectedEvent?.title?.length ? 'Update Event' : 'Add Calendar'}</Typography>
+        <Box className='flex items-center gap-2'>
+          {selectedEvent?.title?.length > 0 && (
+            <IconButton size='small' onClick={handleDelete}>
+              <i className='tabler-trash bg-error text-2xl text-textPrimary' />
             </IconButton>
-            <IconButton size='small' onClick={handleSidebarClose}>
-              <i className='tabler-x text-2xl text-textPrimary' />
-            </IconButton>
-          </Box>
-        ) : (
+          )}
           <IconButton size='small' onClick={handleSidebarClose}>
             <i className='tabler-x text-2xl text-textPrimary' />
           </IconButton>
-        )}
+        </Box>
       </Box>
-      <ScrollWrapper
-        {...(isBelowSmScreen
-          ? { className: 'bs-full overflow-y-auto overflow-x-hidden' }
-          : { options: { wheelPropagation: false, suppressScrollX: true } })}
-      >
+
+      <ScrollWrapper>
         <Box className='sidebar-body plb-5 pli-6'>
           <form onSubmit={handleSubmit(onSubmit)} autoComplete='off' className='flex flex-col gap-6'>
             <Controller
@@ -234,13 +316,9 @@ const AddEventSidebar = props => {
                 />
               )}
             />
-            <CustomTextField
-              select
-              fullWidth
-              label='Calendar'
-              value={values.calendar}
-              onChange={e => setValues({ ...values, calendar: e.target.value })}
-            >
+
+            <CustomTextField select fullWidth label='Calendar' value={values.calendar}
+              onChange={e => setValues({ ...values, calendar: e.target.value })}>
               <MenuItem value='Personal'>Personal</MenuItem>
               <MenuItem value='Business'>Business</MenuItem>
               <MenuItem value='Family'>Family</MenuItem>
@@ -256,10 +334,11 @@ const AddEventSidebar = props => {
               startDate={values.startDate}
               showTimeSelect={!values.allDay}
               dateFormat={!values.allDay ? 'yyyy-MM-dd hh:mm' : 'yyyy-MM-dd'}
-              customInput={<PickersComponent label='Start Date' registername='startDate' />}
-              onChange={date => date !== null && setValues({ ...values, startDate: new Date(date) })}
+              customInput={<PickersComponent label='Start Date' />}
+              onChange={date => date && setValues({ ...values, startDate: new Date(date) })}
               onSelect={handleStartDate}
             />
+
             <AppReactDatepicker
               selectsEnd
               id='event-end-date'
@@ -269,62 +348,99 @@ const AddEventSidebar = props => {
               startDate={values.startDate}
               showTimeSelect={!values.allDay}
               dateFormat={!values.allDay ? 'yyyy-MM-dd hh:mm' : 'yyyy-MM-dd'}
-              customInput={<PickersComponent label='End Date' registername='endDate' />}
-              onChange={date => date !== null && setValues({ ...values, endDate: new Date(date) })}
+              customInput={<PickersComponent label='End Date' />}
+              onChange={date => date && setValues({ ...values, endDate: new Date(date) })}
             />
+
             <FormControl>
               <FormControlLabel
                 label='All Day'
-                control={
-                  <Switch checked={values.allDay} onChange={e => setValues({ ...values, allDay: e.target.checked })} />
-                }
+                control={<Switch checked={values.allDay} onChange={e => setValues({ ...values, allDay: e.target.checked })} />}
               />
             </FormControl>
-            <CustomTextField
-              fullWidth
-              type='url'
-              id='event-url'
-              label='Event URL'
-              value={values.url}
-              onChange={e => setValues({ ...values, url: e.target.value })}
-            />
-            <CustomTextField
-              fullWidth
-              select
-              label='Guests'
-              value={values.guests}
-              id='event-guests-select'
-              // eslint-disable-next-line lines-around-comment
-              // @ts-ignore
-              onChange={e => {
-                setValues({
-                  ...values,
-                  guests: typeof e.target.value === 'string' ? e.target.value.split(',') : e.target.value
-                })
-              }}
-              slotProps={{
-                select: {
-                  multiple: true
+
+            <Box display='flex' flexDirection='column' gap={2}>
+              <CustomTextField
+                select
+                fullWidth
+                label='Requester Type'
+                value={requesterType}
+                onChange={e => {
+                  const newType = e.target.value
+                  setRequesterType(newType)
+                  setInputValue('')
+                  setSearchData([])
+                  setSelectedUser(null)
+                  setValues(prev => ({ ...prev, requester: null }))
+                }}
+              >
+                {requesterTypes.map(type => (
+                  <MenuItem key={type} value={type}>
+                    {type}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+
+              <Autocomplete
+                fullWidth
+                disabled={!requesterType}
+                freeSolo
+                options={searchData}
+                inputValue={inputValue}
+                value={selectedUser}
+                getOptionLabel={getOptionLabel}
+                onInputChange={(e, newInputValue) => {
+                  setInputValue(newInputValue)
+                  if (newInputValue.length >= 3) {
+                    handleSearch(newInputValue)
+                  } else {
+                    setSearchData([])
+                  }
+                }}
+                onChange={handleSelect}
+                renderInput={params => (
+                  <TextField
+                    {...params}
+                    label={`Search ${requesterType || ''} (Name / ID / Mobile)`}
+                    helperText={
+                      !requesterType
+                        ? 'Please select requester type first'
+                        : inputValue.length > 0 && inputValue.length < 3
+                        ? 'Type at least 3 characters to search'
+                        : ''
+                    }
+                  />
+                )}
+                noOptionsText={
+                  !requesterType
+                    ? 'Please select requester type first'
+                    : inputValue.length < 3
+                    ? 'Type at least 3 characters to search'
+                    : `No ${requesterType.toLowerCase()}s found`
                 }
-              }}
-            >
-              <MenuItem value='bruce'>Bruce</MenuItem>
-              <MenuItem value='clark'>Clark</MenuItem>
-              <MenuItem value='diana'>Diana</MenuItem>
-              <MenuItem value='john'>John</MenuItem>
-              <MenuItem value='barry'>Barry</MenuItem>
-            </CustomTextField>
+              />
+            </Box>
+
             <CustomTextField
-              rows={4}
               multiline
               fullWidth
+              rows={4}
               label='Description'
-              id='event-description'
               value={values.description}
               onChange={e => setValues({ ...values, description: e.target.value })}
             />
-            <div className='flex items-center'>
-              <RenderSidebarFooter />
+
+            <div className='flex gap-4'>
+              <Button type='submit' variant='contained'>
+                {selectedEvent?.title?.length ? 'Update' : 'Add'}
+              </Button>
+              <Button
+                variant='outlined'
+                color='secondary'
+                onClick={selectedEvent?.title?.length ? resetToStoredValues : resetToEmptyValues}
+              >
+                Reset
+              </Button>
             </div>
           </form>
         </Box>

@@ -13,7 +13,7 @@ import { Menu, SubMenu, MenuItem, MenuSection } from '@menu/vertical-menu'
 // import { GenerateVerticalMenu } from '@components/GenerateMenu'
 // Hook Imports
 import useVerticalNav from '@menu/hooks/useVerticalNav'
-import { TbAd, TbMail, TbSpeakerphone, TbTicket } from 'react-icons/tb'
+import { TbAd, TbCalendar, TbMail, TbSpeakerphone, TbTicket } from 'react-icons/tb'
 
 // Styled Component Imports
 import StyledVerticalNavExpandIcon from '@menu/styles/vertical/StyledVerticalNavExpandIcon'
@@ -38,7 +38,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
   const verticalNavOptions = useVerticalNav()
   const params = useParams()
   const { hasPermission, user } = useAuth()
-  console.log("user id of employee", user.userId?._id);
+ 
 
 
   // Vars
@@ -625,6 +625,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         </SubMenu>}
         {/* End keyword side bar */}
 
+        
 
         {/* Start Blog Side bar Page */}
         {(hasPermission("blog_master:view") || hasPermission("blog_all_blogs:view") || hasPermission("blog_approve:view")) && <SubMenu label='Blog' icon={<i className='tabler-notes' />}>
@@ -642,6 +643,13 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           {hasPermission("blog_approve:view") && <MenuItem href={`/${locale}/apps/blogs/approve-blogs`}>{"Blog Approval "}</MenuItem>}
         </SubMenu>}
         {/* End Blog side bar Page */}
+
+        {/* Calendar side bar start here */}
+        {hasPermission("calendar:view") &&
+          <MenuItem href={`/${locale}/apps/calendar`} icon={<TbCalendar size={20} />}>
+            Calendar
+          </MenuItem>}
+        {/* Calendar side bar end here */}
 
         {/* Newsletter Subscription side bar */}
         {hasPermission("newsletter:view") &&
