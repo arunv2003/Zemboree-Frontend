@@ -99,7 +99,7 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
         donation: false,
         security: false,
     });
-        
+
 
 
 
@@ -245,7 +245,7 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
         if (!phoneRegex.test(formData.contact_number)) {
             newErrors.contact_number = 'Contact number must be 10 digits.'
         }
-    
+
 
 
 
@@ -416,12 +416,12 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
             main_image: data.image,
             about_us: data.about,
             area: data.location.area,
-            city: data.location.city._id,
-            state: data.location.state._id,
-            country: data.location.country._id,
+            city: data.location?.city?._id || '',
+            state: data.location?.state?._id || '',
+            country: data.location?.country?._id || '',
             contact_number: data.contact_number,
             about_temple: data.additional_info,
-            google_map_url: data.location.google_map_url
+            google_map_url: data.location?.google_map_url || ''
         }
         )
 
@@ -440,12 +440,7 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
 
         seteditTempleId(data._id)
 
-        if (data.location?.country) {
-            await getStatesbyId(data.location?.country._id); // await to ensure state list is populated
-        }
-        if (data.location) {
-            await getCityByStateId(data.location?.state._id); // await to ensure city list is populated
-        }
+
 
         setIsEditMode(true)
         setGoogleMapData(
@@ -472,11 +467,47 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
         setBannerImages(data.gallery_images.gallery)
         setGalleryImages(data.gallery_images.gallery)
         setDonationList(data.donation)
+        if (data.location?.country) {
+            await getStatesbyId(data.location?.country?._id); // await to ensure state list is populated
+        }
+        if (data.location) {
+            await getCityByStateId(data.location?.state?._id); // await to ensure city list is populated
+        }
     }
 
     // --- Form Reset Function ---
     const resetForm = () => {
         setFormData(initialFormData);
+        setSocialMediaData(initSocialMediaData);
+        setGoogleMapData(initGoogleMapData);
+        setSecurityFormData(initSecurityData);
+        setTimingFormData(inittimingFormData);
+        setBannerImages([]);
+        setGalleryImages([]);
+        setDonationList([]);
+        setDonationData(initDonationData);
+        setDonationErrors(getInitialErrors(initDonationData));
+        setSocialMediaErrors(getInitialErrors(initSocialMediaData));
+        setGoogleMapErrors(getInitialErrors(initGoogleMapData));
+        setTimingErrors(getInitialErrors(inittimingFormData));
+        setSecurityErrors(getInitialErrors(initSecurityData));
+        setImageId('');
+        setIsEditMode(false);
+        seteditTempleId('');
+        setTempleTabManager({
+            overview: true,
+            timing: false,
+            socialmedia: false,
+            gallery: false,
+            donation: false,
+            security: false,
+        });
+        setEmailVerified(false);
+        setMobileVerified(false);
+        // Reset errors
+
+        // Reset form errors
+
 
         setErrors(getInitialErrors(initialFormData));
 
@@ -528,7 +559,7 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
         router.push("/en/apps/spritual/hinduism/manage")
     }
     console.log("goofle map data", googleMapData);
-    
+
 
 
     // --- Context Value ---
