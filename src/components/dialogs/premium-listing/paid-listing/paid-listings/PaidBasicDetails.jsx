@@ -151,14 +151,12 @@ const PaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextCl
     }
 
     const handleSave = () => {
-        if (validateForm()) {
+        console.log(formData, 'Form Datavvvvvvv');
             besicFormData(formData)
             if (onsuccess) {
                 onsuccess()
             }
-        } else {
-            toast.error('Please fix the errors in the form')
-        }
+      
     }
 
     const handleSaveAndNext = () => {
