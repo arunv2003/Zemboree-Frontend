@@ -7,10 +7,12 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import DialogCloseButton from '@components/dialogs/DialogCloseButton'
 import CustomTextField from '@/@core/components/mui/TextField'
-import { Avatar, CircularProgress, TextField } from '@mui/material'
+import { Avatar, CircularProgress, Popover, TextField, Tooltip } from '@mui/material'
 import { toast } from 'react-toastify'
 import { useEffect, useState } from 'react'
 import Image from '../../../services/imageService'
+import GeminiService from '@/services/mail/GeminiService'
+import { BotIcon } from 'lucide-react'
 
 export const ComposeModal = ({ isForward, open, handleClose, SendMail, Compose, setCompose, ChangeFun, SaveDraft, isReply }) => {
     const [formErrors, setFormErrors] = useState({})
@@ -42,9 +44,8 @@ export const ComposeModal = ({ isForward, open, handleClose, SendMail, Compose, 
             setLoading(false);
         }
     };
-
     useEffect(() => {
-        if ((!isReply && !isForward) && open) {
+        if (open && !isReply && !isForward) {
             setCompose({
                 attachments: [],
                 to: '',
@@ -53,7 +54,7 @@ export const ComposeModal = ({ isForward, open, handleClose, SendMail, Compose, 
                 references: ''
             });
         }
-    }, [isReply, open, isForward]);
+    }, [open, isReply, isForward]);
 
 
 
@@ -98,6 +99,30 @@ export const ComposeModal = ({ isForward, open, handleClose, SendMail, Compose, 
         }));
     };
 
+
+    const [query, setquery] = useState('');
+    console.log(query, "ss")
+    const ai = async () => {
+        const response = await GeminiService.GetGemini(query);
+        console.log(response)
+        setCompose(prev => ({
+            ...prev,
+            message: response
+        }));
+    };
+
+    const [anchorEl, setAnchorEl] = useState(null);
+    const [aiOpen, setAiOpen] = useState(false);
+
+    const handleCloseAi = () => {
+        setAiOpen(false);
+        setAnchorEl(null);
+    };
+
+    const handleClickAi = (event) => {
+        setAnchorEl(event.currentTarget);
+        setAiOpen(true);
+    };
     return (
         <Dialog
             onClose={handleClose}
@@ -120,6 +145,29 @@ export const ComposeModal = ({ isForward, open, handleClose, SendMail, Compose, 
 
             <DialogContent>
                 <div>
+
+
+                    {/*  */}
+
+
+                    <Popover
+                        open={aiOpen}
+                        anchorEl={anchorEl}
+                        onClose={handleCloseAi}
+                        anchorOrigin={{
+                            vertical: 'bottom',
+                            horizontal: 'left',
+                        }}
+                    >
+                        <div className='flex '>
+
+                            <input type="text" className='w-96 p-5 m-2' name="query" onChange={(e) => setquery(e.target.value)} />
+                            <Button variant='tonal' size='small' onClick={ai}>Generate</Button>
+                        </div>
+                    </Popover>
+
+
+
                     <TextField
                         id='to'
                         label='To:'
@@ -149,11 +197,24 @@ export const ComposeModal = ({ isForward, open, handleClose, SendMail, Compose, 
                         id='message'
                         label='Message:'
                         name='message'
+                        value={Compose?.message || ''}
                         onChange={ChangeFun}
                         fullWidth
                         multiline
                         rows={4}
                     />
+
+                    <div className='flex justify-end mx-2'>
+
+                        <Tooltip title="Use Ai To Write Messages?">
+
+                            <BotIcon onClick={handleClickAi} />
+
+                        </Tooltip>
+
+                    </div>
+
+
 
                     <div className='m-2 flex flex-col border-2 rounded p-2'>
                         <label htmlFor='attachment'>Attachments:</label>
@@ -176,7 +237,7 @@ export const ComposeModal = ({ isForward, open, handleClose, SendMail, Compose, 
                                             alt={`attachment-${index}`}
                                             sx={{ width: 48, height: 48 }}
                                         />
-                                        <span className="truncate max-w-xs">{attachment.filename}</span>
+                                        <span className="truncate max-w-xs">{attachment?.filename}</span>
                                         <Button
                                             size="small"
                                             variant="outlined"

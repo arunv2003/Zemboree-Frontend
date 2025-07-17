@@ -1,4 +1,4 @@
-import { Avatar, Button, Card, Divider, Chip, TextField, MenuItem, Popover, Typography } from '@mui/material'
+import { Avatar, Button, Card, Divider, Chip, TextField, MenuItem, Popover, Typography, Tooltip } from '@mui/material'
 import { ChevronLeft, ChevronRight, ForwardIcon, Info, Mail, MoreVertical, ReplyIcon, Star, Tags, Trash2 } from 'lucide-react'
 import { ArrowBack as ArrowBackIcon, Download as DownloadIcon, StarBorder } from '@mui/icons-material'
 import React, { useEffect, useState } from 'react'
@@ -36,7 +36,10 @@ function renderTextWithLinks(text) {
     )
 }
 
-function EmailDetail({ email, handleClickOpen, setMails, thread, setisReply, setCompose, onBack, SaveMail, getLabelbyMsgId, fetchAllLabels, DeleteLabelbyMsgId, moveToTrash, setisForward, SaveStarred, GetallLabel }) {
+function EmailDetail({ email, handleClickOpen, setMails, thread, setisReply, setCompose, onBack, SaveMail, getLabelbyMsgId, fetchAllLabels, DeleteLabelbyMsgId, moveToTrash, setisForward, SaveStarred, GetallLabel, onNextEmail,
+    onPrevEmail,
+    hasNextEmail,
+    hasPrevEmail }) {
 
 
 
@@ -128,6 +131,62 @@ function EmailDetail({ email, handleClickOpen, setMails, thread, setisReply, set
     const isStarred = labelObj?.hasStarred ?? false;
 
 
+
+    const toggleLabel = async (label) => {
+        const isSelected = formData.labels.includes(label);
+        let updatedLabels;
+
+        if (isSelected) {
+            // Remove the label
+            updatedLabels = formData.labels.filter(l => l !== label);
+
+            // Call DeleteLabelbyMsgId to remove from backend
+            try {
+                const response = await DeleteLabelbyMsgId({
+                    messageid: email.messageId,
+                    labels: [label]
+                });
+
+                if (response.success) {
+                    toast.success(response.message);
+                }
+            } catch (err) {
+                console.error('Error deleting label:', err);
+                toast.error('Failed to remove label');
+                return; // Don't update state if backend fails
+            }
+        } else {
+            // Add the label
+            updatedLabels = [...formData.labels, label];
+
+            // Call SaveMail to add to backend
+            try {
+                const response = await SaveMail({
+                    messageid: email.messageId,
+                    labels: updatedLabels
+                });
+
+                if (response.success) {
+                    toast.success(response.message);
+                }
+            } catch (err) {
+                console.error('Error adding label:', err);
+                toast.error('Failed to add label');
+                return; // Don't update state if backend fails
+            }
+        }
+
+        // Update local state only after successful backend operation
+        setFormData(prev => ({
+            ...prev,
+            labels: updatedLabels
+        }));
+
+        // Refresh labels list
+        fetchAllLabels();
+    };
+
+
     if (!email) return <div className='bg-backgroundPaper p-6'>No email selected</div>
 
     return (
@@ -138,7 +197,10 @@ function EmailDetail({ email, handleClickOpen, setMails, thread, setisReply, set
                         <div className="flex items-center gap-2">
                             {/* <button onClick={onBack} className=" cursor-pointer"> */}
                             <div>
-                                <ChevronLeft onClick={onBack} className="w-5 h-5 cursor-pointer" />
+                                <Tooltip title="Back">
+
+                                    <ChevronLeft onClick={onBack} className="w-5 h-5 cursor-pointer" />
+                                </Tooltip>
                             </div>
                             {/* </button> */}
                             <p className="text-lg font-medium ">{email?.subject || '(No Subject)'}</p>
@@ -169,29 +231,56 @@ function EmailDetail({ email, handleClickOpen, setMails, thread, setisReply, set
                         </div>
 
                         <div className="flex items-center gap-2">
-                            <ChevronLeft className="w-4 h-4 text-gray-500 cursor-pointer" />
-                            <ChevronRight className="w-4 h-4 text-gray-500 cursor-pointer" />
+                            {/* move or back to next mail */}
+                            {/* <ChevronLeft className="w-4 h-4 text-gray-500 cursor-pointer" /> */}
+                            <Tooltip title="Previous Mail">
+
+                                <ChevronLeft size={20}
+                                    onClick={hasPrevEmail ? onPrevEmail : undefined}
+                                    className={`w-4 mx-2 h-4 cursor-pointer ${hasPrevEmail
+                                        ? 'text-gray-500 hover:text-primary'
+                                        : 'text-gray-300 cursor-default'
+                                        }`}
+                                />
+                            </Tooltip>
+
+                            <Tooltip title="Next Mail">
+
+                                <ChevronRight
+                                    onClick={hasNextEmail ? onNextEmail : undefined}
+                                    className={`w-4 h-4 cursor-pointer ${hasNextEmail
+                                        ? 'text-gray-500 hover:text-primary'
+                                        : 'text-gray-300 cursor-default'
+                                        }`}
+                                />
+                            </Tooltip>
                         </div>
                     </div>
 
                     <div className="flex items-center justify-between mt-4">
                         <div className="flex items-center gap-6 text-gray-600">
-                            <Trash2
-                                onClick={async () => {
-                                    await moveToTrash(email?.uid);
-                                    setMails((prev) => prev.filter((mail) => mail.uid !== email.uid));
-                                }}
-                                className="w-5 h-5 cursor-pointer hover:text-red-500"
-                            />
+                            <Tooltip title="Move To Trash">
+
+                                <Trash2
+                                    onClick={async () => {
+                                        await moveToTrash(email?.uid);
+                                        setMails((prev) => prev.filter((mail) => mail.uid !== email.uid));
+                                    }}
+                                    className="w-5 h-5 cursor-pointer hover:text-red-500"
+                                />
+                            </Tooltip>
                             {/* <Mail className="w-5 h-5 cursor-pointer hover:text-blue-500" /> */}
                             {/* <Info className="w-5 h-5 cursor-pointer hover:text-blue-500" /> */}
-                            <Tags
-                                className={`w-5 h-5 cursor-pointer hover:text-blue-500 ${showLabels ? 'text-blue-500' : ''}`}
-                                onClick={handleTagsClick}
-                            />
+
+                            <Tooltip title="Labels">
+
+                                <Tags
+                                    className={`w-5 h-5 cursor-pointer hover:text-blue-500 ${showLabels ? 'text-blue-500' : ''}`}
+                                    onClick={handleTagsClick}
+                                />
+                            </Tooltip>
 
                             {/* when click on tags then pop up only labels to select , not inside textfield then select */}
-
                             <Popover
                                 open={showLabels}
                                 anchorEl={tagsAnchorEl}
@@ -208,25 +297,25 @@ function EmailDetail({ email, handleClickOpen, setMails, thread, setisReply, set
                                 <div className="p-2 w-48">
                                     <div className="text-sm font-medium px-3 py-2">Labels</div>
                                     <MenuItem
-                                        onClick={() => handleChange({ target: { value: [...formData.labels, 'Private'] } })}
+                                        onClick={() => toggleLabel('Private')}
                                         selected={formData.labels.includes('Private')}
                                     >
                                         Private
                                     </MenuItem>
                                     <MenuItem
-                                        onClick={() => handleChange({ target: { value: [...formData.labels, 'Company'] } })}
+                                        onClick={() => toggleLabel('Company')}
                                         selected={formData.labels.includes('Company')}
                                     >
                                         Company
                                     </MenuItem>
                                     <MenuItem
-                                        onClick={() => handleChange({ target: { value: [...formData.labels, 'Important'] } })}
+                                        onClick={() => toggleLabel('Important')}
                                         selected={formData.labels.includes('Important')}
                                     >
                                         Important
                                     </MenuItem>
                                     <MenuItem
-                                        onClick={() => handleChange({ target: { value: [...formData.labels, 'Personal'] } })}
+                                        onClick={() => toggleLabel('Personal')}
                                         selected={formData.labels.includes('Personal')}
                                     >
                                         Personal
@@ -239,7 +328,7 @@ function EmailDetail({ email, handleClickOpen, setMails, thread, setisReply, set
                                                     <Chip
                                                         key={label}
                                                         label={label}
-                                                        onDelete={() => handleLabelDelete(label)}
+                                                        onDelete={() => toggleLabel(label)} // Now using toggleLabel for consistency
                                                         size="small"
                                                         color="primary"
                                                     />
@@ -263,8 +352,12 @@ function EmailDetail({ email, handleClickOpen, setMails, thread, setisReply, set
                                 }}
                             >
 
-                                {!isStarred && <StarBorder />}
-                                {isStarred && <StarBorder color='warning' />}
+                                {!isStarred && <Tooltip title='Move to Starred'>
+                                    <StarBorder />
+                                </Tooltip>}
+                                {isStarred && <Tooltip title='Remove From Starred'>
+                                    <StarBorder color='warning' />
+                                </Tooltip>}
                             </span>
 
 
@@ -432,8 +525,8 @@ function EmailDetail({ email, handleClickOpen, setMails, thread, setisReply, set
                             startIcon={<ForwardIcon size={20} />}
                             onClick={() => {
                                 handleClickOpen();
+                                setisForward(true);
                                 setisReply(false);
-                                setisForward(true)
                                 const data = {
                                     to: '',
                                     message: email?.message,

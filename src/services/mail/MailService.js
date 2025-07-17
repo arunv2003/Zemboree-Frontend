@@ -1,14 +1,18 @@
 'use client'
 
 import axios from 'axios';
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import { toast } from 'react-toastify';
 const BASE_URL = process.env.NEXT_PUBLIC_URL;
+
+
+
 
 const MailContext = createContext()
 
 
 export const MailProvider = ({ children }) => {
+
     // states
     const [Compose, setCompose] = useState({
 
@@ -28,6 +32,11 @@ export const MailProvider = ({ children }) => {
 
     console.log(Compose, "conetxt ")
 
+
+
+
+
+   
 
     // const handleImageChange = async (e) => {
     //     const { name, files } = e.target

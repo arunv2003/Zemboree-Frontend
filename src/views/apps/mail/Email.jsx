@@ -7,9 +7,10 @@ import {
     IconButton,
     Button,
     TextField,
-    CircularProgress
+    CircularProgress,
+    Tooltip
 } from '@mui/material'
-import { Star, StarBorder, Close, StarBorderRounded } from '@mui/icons-material'
+import { Star, StarBorder, Close, StarBorderRounded, AttachmentRounded } from '@mui/icons-material'
 import React, { useState, useEffect } from 'react'
 import { InboxIcon, MenuIcon, RotateCcw, SearchIcon, Trash2 } from 'lucide-react'
 import DraftsIcon from '@mui/icons-material/Drafts'
@@ -32,6 +33,10 @@ const Dot = ({ color }) => (
         }}
     />
 )
+
+
+
+
 
 function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId, GetallLabel, Mails, SaveMail, SentMails, setMails, fetchData, MoveTrash, RestoreMail, DeletePermanentMail, MarkSeen, getLabelbyMsgId, setisReply, setisForward, copyAlldata }) {
     const [mobileOpen, setMobileOpen] = useState(false)
@@ -193,7 +198,7 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
 
     const moveToTrash = async (item) => {
         console.log(item, "uids ");
-
+        // setMails(prev => prev.filter(mail => mail.uid !== uid));
         let fromFolder;
         if (InTrash) {
             fromFolder = "INBOX.Trash";
@@ -216,6 +221,11 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
 
 
     };
+
+
+
+
+
 
 
     const [InTrash, setInTrash] = useState(false)
@@ -280,20 +290,36 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
 
 
 
-    const handlePermanentDelete = async (item) => {
-        try {
+    // const handlePermanentDelete = async (item) => {
+    //     try {
 
-            const response = await DeletePermanentMail({ uid: item?.uid });
-            if (response.success == true) {
-                toast.success(response?.message)
-                setMails((prev) => prev.filter((mail) => mail.uid !== item.uid));
-                return;
+    //         const response = await DeletePermanentMail({ uid: item?.uid } || item);
+    //         if (response.success == true) {
+    //             toast.success(response?.message)
+    //             setMails((prev) => prev.filter((mail) => mail.uid !== item.uid));
+    //             return;
+    //         }
+    //     } catch (error) {
+    //         toast.error(error)
+    //     }
+
+    // }
+    const handlePermanentDelete = async (items) => {
+        try {
+            const uids = Array.isArray(items) ? items.map(i => i.uid) : [items.uid];
+
+            const response = await DeletePermanentMail({ uid: uids });
+
+            if (response.success === true) {
+                toast.success(response?.message || "Deleted successfully");
+                setMails(prev => prev.filter(mail => !uids.includes(mail.uid)));
+                setCheckedId([]);
             }
         } catch (error) {
-            toast.error(error)
+            toast.error("Failed to delete mail permanently");
+            console.error(error);
         }
-
-    }
+    };
 
 
     // const [starData, setStarData] = useState({
@@ -339,9 +365,6 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
     };
 
 
-
-
-
     console.log(CheckedId, "ddd")
 
 
@@ -353,9 +376,20 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
         return (
             mail.subject?.toLowerCase().includes(lowerQuery) ||
             mail.body?.toLowerCase().includes(lowerQuery) ||
-            mail.from?.toLowerCase().includes(lowerQuery)
+            mail.from?.toLowerCase().includes(lowerQuery) ||
+            mail.senderName.toLowerCase().includes(lowerQuery)
         );
     });
+
+    // store filtered data because when delete then immediate not updating ,here we are updating Mails but data is shows from filteredMail, so need a state 
+    const [StoredFilterdata, setStoredFilterdata] = useState([])
+    useEffect(() => {
+        setStoredFilterdata(filteredMails);
+    }, [Mails])
+
+
+
+
 
     const threadMessages = selectedEmail
         ? Mails.filter(
@@ -366,7 +400,27 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
         )
         : [];
 
+    // select all mail
+    const allSelected = filteredMails?.length > 0 &&
+        filteredMails.every(mail =>
+            CheckedId.some(item => item.uid === mail.uid));
 
+    // move previous or next mail form email detail
+    const [currentEmailIndex, setCurrentEmailIndex] = useState(0);
+
+    const handleNextEmail = () => {
+        if (currentEmailIndex < filteredMails.length - 1) {
+            setCurrentEmailIndex(currentEmailIndex + 1);
+            setSelectedEmail(filteredMails[currentEmailIndex + 1]);
+        }
+    };
+
+    const handlePrevEmail = () => {
+        if (currentEmailIndex > 0) {
+            setCurrentEmailIndex(currentEmailIndex - 1);
+            setSelectedEmail(filteredMails[currentEmailIndex - 1]);
+        }
+    };
 
     return (
         <div className='flex flex-row relative h-screen overflow-hidden'>
@@ -380,7 +434,7 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                             </IconButton>
                         </div>
                         <div className='m-2'>
-                            <Button variant='contained' className='w-full text-sm' onClick={() => { handleClickOpen(), setisReply(false) }} >Compose</Button>
+                            <Button variant='contained' className='w-full text-sm' onClick={() => { handleClickOpen(), setisReply(false), setCompose('') }} >Compose</Button>
                         </div>
 
 
@@ -531,7 +585,7 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
             {/* Desktop Sidebar */}
             <div className='hidden md:block w-1/5 h-full overflow-auto border-r rounded p-2 bg-backgroundPaper'>
                 <div className='m-2'>
-                    <Button variant='contained' className='w-full text-sm' onClick={() => { handleClickOpen(), setisReply(false) }}>Compose</Button>
+                    <Button variant='contained' className='w-full text-sm' onClick={() => { handleClickOpen(), setisReply(false), setCompose('') }}>Compose</Button>
                 </div>
 
                 <div className='m-2 flex gap-2 flex-col'>
@@ -688,6 +742,10 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                                         setisForward={setisForward}
                                         SaveStarred={SaveStarred}
                                         GetallLabel={GetallLabel}
+                                        onNextEmail={handleNextEmail}
+                                        onPrevEmail={handlePrevEmail}
+                                        hasNextEmail={currentEmailIndex < filteredMails.length - 1}
+                                        hasPrevEmail={currentEmailIndex > 0}
                                     />
 
 
@@ -733,38 +791,60 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
 
 
                                         <div className='flex flex-row items-center border-b py-1'>
-
-                                            <Checkbox className='ml-5'
-                                            // checked={CheckedId.some(obj => obj.uid === item.uid)}
-                                            // onClick={(e) => OnchangeCheck(e, item.uid)}
-                                            />
-
-
-
-                                            {CheckedId.length > 0 && (
-
-                                                <div className='flex justify-start' title='Move Selected Mails to Trash'>
-
-                                                    <Trash2
-                                                        size={20}
-                                                        className='m-2 text-red-500 cursor-pointer'
-                                                        onClick={() => {
-                                                            moveToTrash(CheckedId);
-                                                            setMails(prev => prev.filter(mail => !CheckedId.some(item => item.uid === mail.uid)));
+                                            {/* Select All Mails */}
+                                            <Tooltip title="Select All">
+                                                <Checkbox
+                                                    className='ml-5'
+                                                    checked={allSelected || false}
+                                                    indeterminate={CheckedId.length > 0 && !allSelected}
+                                                    onChange={(e) => {
+                                                        e.stopPropagation();
+                                                        if (e.target.checked) {
+                                                            setCheckedId(filteredMails.map(mail => ({ uid: mail.uid })));
+                                                        } else {
                                                             setCheckedId([]);
-                                                        }}
-                                                    />
+                                                        }
+                                                    }}
+                                                />
+                                            </Tooltip>
 
-
-
-
+                                            {/* If some emails are selected, show trash/delete icons */}
+                                            {CheckedId.length > 0 && (
+                                                <div className='flex justify-start items-center'>
+                                                    {InTrash ? (
+                                                        <Tooltip title="Delete Permanently">
+                                                            <Trash2
+                                                                size={20}
+                                                                className='m-2 text-red-500 cursor-pointer'
+                                                                onClick={(e) => {
+                                                                    handlePermanentDelete(CheckedId);
+                                                                    setMails(prev => prev.filter(mail => !CheckedId.some(item => item.uid === mail.uid)));
+                                                                    setCheckedId([]);
+                                                                }}
+                                                            />
+                                                        </Tooltip>
+                                                    ) : (
+                                                        <Tooltip title="Move to Trash">
+                                                            <Trash2
+                                                                size={20}
+                                                                className='m-2 text-red-500 cursor-pointer'
+                                                                onClick={() => {
+                                                                    moveToTrash(CheckedId);
+                                                                    setMails(prev => prev.filter(mail => !CheckedId.some(item => item.uid === mail.uid)));
+                                                                    setCheckedId([]);
+                                                                }}
+                                                            />
+                                                        </Tooltip>
+                                                    )}
                                                 </div>
                                             )}
                                         </div>
+
                                     </div>
 
 
-                                    {(filteredMails || []).map((item, i) => {
+
+                                    {(StoredFilterdata || []).map((item, i) => {
                                         const isSeen = item.flag?.includes("\\Seen");
 
                                         // Match labels using messageId
@@ -783,10 +863,13 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
 
                                                 <span className="mx-2">
                                                     {/* <Checkbox /> */}
-                                                    <Checkbox
-                                                        checked={CheckedId.some(obj => obj.uid === item.uid)}
-                                                        onClick={(e) => OnchangeCheck(e, item.uid)}
-                                                    />
+                                                    <Tooltip title="Select">
+
+                                                        <Checkbox
+                                                            checked={CheckedId.some(obj => obj.uid === item.uid)}
+                                                            onClick={(e) => OnchangeCheck(e, item.uid)}
+                                                        />
+                                                    </Tooltip>
 
 
 
@@ -802,7 +885,11 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                                                         (() => {
                                                             const labelObj = GetallLabel.find(label => label.messageid === item.messageId);
                                                             const isStarred = labelObj?.hasStarred ?? false;
-                                                            return isStarred ? <StarBorder color="warning" /> : <StarBorder />;
+                                                            return isStarred ? (<Tooltip title="Remove From Starred">
+                                                                <StarBorder color="warning" />
+                                                            </Tooltip>) : (<Tooltip title="Move To Starred">
+                                                                <StarBorder />
+                                                            </Tooltip>);
                                                         })()
                                                     }
                                                 </span>
@@ -836,51 +923,91 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                                                                 >
                                                                     {label}
                                                                 </span>
+
+
+                                                                // <span
+                                                                //     key={idx}
+                                                                //     className="text-xs px-2 py-0.5 rounded-full font-medium"
+                                                                //     style={{
+                                                                //         backgroundColor:
+                                                                //             label === 'Private' ? 'rgb(254 226 226)' :
+                                                                //                 label === 'Company' ? 'rgb(219 234 254)' :
+                                                                //                     label === 'Important' ? 'rgb(254 249 195)' :
+                                                                //                         'rgb(220 252 231)',
+                                                                //         color:
+                                                                //             label === 'Private' ? 'rgb(220 38 38)' :
+                                                                //                 label === 'Company' ? 'rgb(37 99 235)' :
+                                                                //                     label === 'Important' ? 'rgb(161 98 7)' :
+                                                                //                         'rgb(22 163 74)'
+                                                                //     }}
+                                                                // >
+                                                                //     {label}
+                                                                // </span>
                                                             ))}
                                                         </div>
                                                     </div>
                                                 </div>
 
-                                                <div>
-                                                    <p className='text-sm opacity-60 mx-4'>{new Date(item.date).toLocaleTimeString('gb')}</p>
+                                                {/* {console.log(item)} */}
+                                                <div className='flex justify-around items-center'>
+
+                                                    <div >
+                                                        {item?.attachments?.length > 0 && (
+                                                            <AttachmentRounded />
+                                                        )}
+                                                    </div>
+
+                                                    <div>
+                                                        <p className='text-sm opacity-60 mx-4'>{new Date(item.date).toLocaleTimeString('gb')}</p>
+                                                    </div>
                                                 </div>
 
 
                                                 {/* Actions */}
                                                 {InTrash ? (
                                                     <div className="opacity-0 mx-2 group-hover:opacity-100 transition-opacity duration-200 flex items-center ">
-                                                        <Trash2 size={20}
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                handlePermanentDelete(item);
-                                                            }}
+                                                        <Tooltip title="Delete Permanently">
+                                                            <Trash2 size={20}
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    handlePermanentDelete(item);
 
-                                                            className="text-red-500 hover:scale-110 transition-transform cursor-pointer"
-                                                        />
-                                                        <RotateCcw
-                                                            size={20}
-                                                            onClick={async (e) => {
-                                                                e.stopPropagation();
-                                                                const response = await RestoreMail({ uid: item?.uid });
-                                                                if (response?.success == true) {
-                                                                    toast.success(response?.message)
-                                                                    setMails((prev) => prev.filter((mail) => mail.uid !== item.uid));
-                                                                }
-                                                            }}
-                                                            className="text-green-500 mx-2 hover:scale-110 transition-transform cursor-pointer"
-                                                        />
+                                                                }}
+
+                                                                className="text-red-500 hover:scale-110 transition-transform cursor-pointer"
+                                                            />
+                                                        </Tooltip>
+
+                                                        <Tooltip title="Restore Mail">
+                                                            <RotateCcw
+                                                                size={20}
+                                                                onClick={async (e) => {
+                                                                    e.stopPropagation();
+                                                                    const response = await RestoreMail({ uid: item?.uid });
+                                                                    if (response?.success == true) {
+                                                                        toast.success(response?.message)
+                                                                        setMails((prev) => prev.filter((mail) => mail.uid !== item.uid));
+
+                                                                    }
+                                                                }}
+                                                                className="text-green-500 mx-2 hover:scale-110 transition-transform cursor-pointer"
+                                                            />
+                                                        </Tooltip>
                                                     </div>
                                                 ) : (
                                                     <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                                                        <Trash2
-                                                            size={20}
-                                                            onClick={async (e) => {
-                                                                e.stopPropagation();
-                                                                await moveToTrash(item);
-                                                                setMails((prev) => prev.filter((mail) => mail.uid !== item.uid));
-                                                            }}
-                                                            className="text-red-500 hover:scale-110 transition-transform cursor-pointer"
-                                                        />
+                                                        <Tooltip title="Move To Trash">
+                                                            <Trash2
+                                                                size={20}
+                                                                onClick={async (e) => {
+                                                                    e.stopPropagation();
+                                                                    moveToTrash(item?.uid);
+                                                                    setMails((prev) => prev.filter((mail) => mail.uid !== item.uid));
+                                                                    setStoredFilterdata((prev) => prev.filter((mail) => mail.uid !== item.uid));
+                                                                }}
+                                                                className="text-red-500 hover:scale-110 transition-transform cursor-pointer"
+                                                            />
+                                                        </Tooltip>
                                                     </div>
                                                 )}
                                             </div>
