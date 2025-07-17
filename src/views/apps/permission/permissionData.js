@@ -146,6 +146,7 @@ export const MODULES = [
     ]
   },
 
+  
   // event module
   {
     name: 'event', submodules: [
@@ -167,22 +168,68 @@ export const MODULES = [
     name: 'follow_up', submodules: [
       { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'team', permissions: ['view', 'global_view'] },
-
+      { name: 'meeting', permissions: ['view', 'add', 'edit', 'global_view'] },
+      { name: 'calls', permissions: ['view', 'add', 'edit', 'global_view'] }
     ]
   },
   {
-    name: "premium_listing", submodules: [
-      {name: 'paid_master', permissions: ['view', 'add', 'edit', 'delete']},
-      {name: 'paid_listing', permissions: ['view', 'add', 'edit', 'delete']},
-      {name: 'fixed_master', permissions: ['view', 'add', 'edit', 'delete']},
-      {name: 'fixed_listings', permissions: ['view', 'add', 'edit', 'delete']},
-      {name: 'banner_master', permissions: ['view', 'add', 'edit', 'delete']},
-      {name: 'banner_listings', permissions: ['view', 'add', 'edit', 'delete']},
-      {name: 'approvel_paid', permissions: ['view', 'add', 'edit', 'delete']},
-      {name: 'approvel_fixed', permissions: ['view', 'add', 'edit', 'delete']},
-      {name: 'approvel_banner', permissions: ['view', 'add', 'edit', 'delete']},
+    name: 'employees',
+    submodules: [
+      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'all_employees', permissions: ['view', 'add', 'edit', 'delete', 'global_view'] }
     ]
   },
+  //Support System
+  {
+    name: 'support_system',
+    submodules: [
+      { name: "all_tickets", permissions: ['view', 'add', 'edit', 'delete', 'global_view'] },
+      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
+    ]
+  },
+  {
+    name: 'bug', submodules: [
+      { name: 'all_bugs', permissions: ['view', 'add', 'edit', 'delete', 'global_view'] },
+      { name: 'category', permissions: ['view', 'add', 'edit', 'delete'] }
+    ]
+  },
+  {
+    name: 'todos',
+    submodules: [
+      // { name: 'master', permissions: ['view', 'add','edit','delete', 'global_view'] },
+      { name: 'all_todo', permissions: ['view'] }
+    ]
+    //   permissions: ['view', 'add', 'edit']
+  },
+  // announce module
+  { name: 'announce', permissions: ['view', 'add', 'edit', 'delete'] },
+  //keywords
+
+  {
+    name: 'keywords', submodules: [
+      { name: "manage", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "import", permissions: ['view', 'add'] },
+      { name: "report", permissions: ['view', 'add',] },
+    ]
+  },
+  {
+    name: 'blog', submodules: [
+      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'all_blogs', permissions: ['view', 'add', 'edit', 'delete', 'global_view'] },
+      { name: "approve", permissions: ['view', 'add', 'edit', 'delete'] }
+    ]
+  },
+   // newsletter module  
+  { name: 'newsletter', permissions: ['view', 'add', 'edit', 'delete'] },
+
+
+  {
+    name: 'role',
+    permissions: ['view', 'add', 'edit', 'global_view']
+  },
+
+
+
 
 
 
