@@ -140,11 +140,11 @@ const HinduismManage = ({ handleAddEmployee }) => {
 
       columnHelper.accessor('state', {
         header: 'State',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.location.state.name.toString()}</Typography>
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.location?.state?.name.toString() || 'N/A'}</Typography>
       }),
       columnHelper.accessor('city', {
         header: 'City',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.location.city.name.toString()}</Typography>
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.location?.city?.name.toString() || 'N/A'}</Typography>
       }),
       columnHelper.accessor('createdAt', {
         header: 'Added Date',
