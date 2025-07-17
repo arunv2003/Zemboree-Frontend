@@ -653,6 +653,15 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             Newsletter
           </MenuItem>
         }
+
+        {/* mail */}
+        {hasPermission("mail:view") && (
+          <MenuItem href={`/${locale}/apps/mail`} icon={<TbMail size={20} />}>
+            Email
+          </MenuItem>
+        )}
+
+
         {/* End Newsletter Subscription side bar */}
 
         {/* Role and Permission side bar */}
