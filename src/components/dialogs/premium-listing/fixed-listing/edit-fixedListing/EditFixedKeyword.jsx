@@ -19,8 +19,21 @@ import { Grid } from '@mui/system';
 const EditKeywordManager = ({ businessKeyword, handleKeyword, keywords, data, handleNext, handlePreviousClick }) => {
 
   console.log(data, "data?.keywords in EditKeywordManager");
-  
-  
+
+const [selectedBusinessKeywords, setSelectedBusinessKeywords] = useState([]);
+
+useEffect(() => {
+  if (Array.isArray(data)) {
+    const keywords = data.map(item => item.keyName);
+    setSelectedBusinessKeywords(keywords);
+  }
+}, [data]);
+
+
+
+
+  console.log(selectedBusinessKeywords, "selectedBusinessKeywords in EditKeywordManager");
+
 
 
   const [localBusinessKeyword, setLocalBusinessKeyword] = useState([]);
@@ -41,17 +54,19 @@ const EditKeywordManager = ({ businessKeyword, handleKeyword, keywords, data, ha
 
 
   useEffect(() => {
-    if (data?.keywords) {
-      const transformedKeywords = transformKeywords(data.keywords);
+    if (data) {
+      const transformedKeywords = transformKeywords(selectedBusinessKeywords);
+      console.log(transformedKeywords, 'transformedKeywords in EditKeywordManager');
+      
       setLocalBusinessKeyword(transformedKeywords);
       setAddedKeywords(transformedKeywords);
     }
-  }, [data?.keywords])
+  }, [data, selectedBusinessKeywords]);
 
-  // setKyeword(keywords)
 
-  // Transform raw keyword data into proper format
-  // Transform raw keyword data into proper format
+  console.log(addedKeywords,'addedKeywordsaddedKeywords');
+  
+
   const transformKeywords = (rawData) => {
     try {
       if (!rawData) return [];

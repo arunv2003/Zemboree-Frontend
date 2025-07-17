@@ -9,6 +9,7 @@ import EditBasicDetail from './EditFixedBasicDetail'
 import EditKeywordManager from './EditFixedKeyword'
 import EditLocationSelection from './EditFixedLocation'
 import EditFixedListingInvoice from './EditFixedAmount'
+import { state } from '@formkit/drag-and-drop'
 
 export default function EditFixedMultiTabForm({ setModalOpen, getFixedListing, FixedPosation }) {
 
@@ -35,6 +36,59 @@ export default function EditFixedMultiTabForm({ setModalOpen, getFixedListing, F
     amount: { TAX18: '', Subtotal: '', RoundOFF: '', EstimateTotal: '' }
   })
 
+
+
+
+  useEffect(() => {
+    if (!FixedPosation) return;
+
+    const {
+      basicDetails,
+      amount,
+      location
+    } = FixedPosation;
+
+    // Optional: Calculate total price from area budgets
+    const calculateTotalPrice = () => {
+      let total = 0;
+      if (location?.keywords?.length) {
+        location.keywords.forEach(keyword => {
+          keyword.areas?.forEach(area => {
+            total += Number(area.budget || 0);
+          });
+        });
+      }
+      return total;
+    };
+
+    setFormData({
+      basicDetails: {
+        vendorId: basicDetails?.vendorId || '',
+        validity: basicDetails?.validity || '',
+        publishDate: basicDetails?.publishDate || '',
+        perDayPrice: basicDetails?.perDayPrice || '',
+        FixedListing: basicDetails?.FixedListing || ''
+      },
+      status: 'PENDING',
+      keywords: [], // You can update this if needed
+      location: {
+        country: location?.country || '',
+        city: location?.city || '',
+        state: location?.state || '', // Not shown in image but defined in your schema
+        totalPrice: calculateTotalPrice(),
+        keywords: location?.keywords || []
+      },
+      amount: {
+        TAX18: amount?.TAX18 || '',
+        Subtotal: amount?.Subtotal || '',
+        RoundOFF: amount?.RoundOFF || '',
+        EstimateTotal: amount?.EstimateTotal || ''
+      }
+    });
+  }, [FixedPosation]);
+
+
+
   // Helper function to extract keywords in required format
   const extractKeywords = (keywords) => {
     if (!keywords) return [];
@@ -50,43 +104,8 @@ export default function EditFixedMultiTabForm({ setModalOpen, getFixedListing, F
   };
 
 
-  useEffect(() => {
-    if (FixedPosation) {
-      setFormData({
-        basicDetails: {
-          FixedListing: FixedPosation.basicDetails?.FixedListing || '',
-          vendorId: FixedPosation.basicDetails?.vendorId || '',
-          validity: FixedPosation.basicDetails?.validity || '',
-          publishDate: FixedPosation.basicDetails?.publishDate || '',
-          perDayPrice: FixedPosation.basicDetails?.perDayPrice || '',
-          companyName: FixedPosation.basicDetails?.companyName || '',
-        },
-        status: FixedPosation.status || 'PENDING',
-        location: {
-          country: FixedPosation.location?.country?._id || '', // Extract ID
-          city: FixedPosation.location?.city?._id || '',      // Extract ID
-          state: FixedPosation.location?.state?._id || '',    // Extract ID
-          keywords: extractKeywords(FixedPosation.location?.keywords)
-        },
-        amount: {
-          TAX18: FixedPosation.amount?.TAX18 || '',
-          Subtotal: FixedPosation.amount?.Subtotal || '',
-          RoundOFF: FixedPosation.amount?.RoundOFF || '',
-          EstimateTotal: FixedPosation.amount?.EstimateTotal || '',
-        },
-      });
-    }
-  }, [FixedPosation]);
-
-  const [location, setLocation] = useState({
-    displayLocation: '',
-    selectedAreas: [],
-    selectedCities: [],
-    selectedCity: '',
-    selectedState: ''
-  })
-
-  // Handler for basic details
+  console.log(formData, 'formData in EditFixedMultiTabForm');
+  
   const handleBasicDetails = basicDetailsData => {
     setFormData(prev => ({
       ...prev,
@@ -116,7 +135,6 @@ export default function EditFixedMultiTabForm({ setModalOpen, getFixedListing, F
   }
 
   const getKeyKeyword = keywords => {
-    console.log('getKeyKeyword called with:', keywords)
     setBusinessKeyword(keywords)
   }
 
@@ -227,21 +245,14 @@ export default function EditFixedMultiTabForm({ setModalOpen, getFixedListing, F
     }
   }
 
-  useEffect(() => {
-    if (FixedPosation?.location) {
-      setLocation({
-        displayLocation: FixedPosation?.location?.displayLocation || '',
-        selectedAreas: FixedPosation?.location?.selectedAreas || [],
-        selectedCities: FixedPosation?.location?.selectedCities || [],
-        selectedCity: FixedPosation?.location?.city?._id || '', // Assuming city stores _id directly
-        selectedState: FixedPosation?.location?.state?._id || '' // Assuming state stores _id directly
-      })
-    }
-  }, [FixedPosation?.location])
 
 
-  console.log(formData, 'formData');
-  
+
+
+console.log(formData, 'formData in EditFixedMultiTabForm after all updates');
+
+
+
 
   return (
     <Card className='shadow-none p-4'>
@@ -308,7 +319,8 @@ export default function EditFixedMultiTabForm({ setModalOpen, getFixedListing, F
         {tabIndex === 2 && (
           <EditLocationSelection
             handleNext={handleNextClick}
-            data={location} // Pass the separate location state
+            handlePreviousClick={handlePreviousClick}
+            data={FixedPosation} // Pass the separate location state
             GetLocution={GetLocution}
             onChange={handleChange('location')} // This handles general location fields
           />

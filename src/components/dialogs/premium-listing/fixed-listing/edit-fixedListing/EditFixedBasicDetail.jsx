@@ -29,12 +29,20 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handle
         businessStatus: '',
     })
 
+    const normalizePackageName = (name) => {
+        const mapping = {
+            "Second Paid Package": "Second Fixed Listing",
+            "First Paid Listing": "First Fixed Package"
+        };
+        return mapping[name] || name;
+    };
+
     useEffect(() => {
         if (data) {
             setFormData(prev => ({
                 ...prev,
                 vendorId: data.vendorId || '',
-                FixedListing: data.FixedListing || '',
+                FixedListing: normalizePackageName(data.FixedListing) || '',
                 perDayPrice: data.perDayPrice || '',
                 publishDate: data.publishDate ? format(parseISO(data.publishDate), 'yyyy-MM') : format(new Date(), 'yyyy-MM'),
                 validity: data.validity || '',
@@ -45,7 +53,8 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handle
                 businessStatus: data.businessStatus || ''
             }))
         }
-    }, [data])
+    }, [data]);
+
 
     const [showInfo, setShowInfo] = useState(false)
     const [errors, setErrors] = useState({
@@ -54,7 +63,7 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handle
         perDayPrice: '',
     })
 
-    const [urlLoading, setUrlLoding] = useState(false)
+
     const [searchResults, setSearchResults] = useState([])
     const [showDropdown, setShowDropdown] = useState(false)
     const [packages, setPackage] = useState([])
@@ -118,10 +127,6 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handle
         const { vendorId, FixedListing, perDayPrice } = formData
 
         if (!vendorId) newErrors.vendorId = 'Vendor ID or Mobile Number is required'
-        else if (!/^(\d{10}|[a-zA-Z0-9]+)$/.test(vendorId.toString().trim())) {
-            newErrors.vendorId = 'Enter a valid mobile number (10 digits) or ID'
-        }
-
         if (!FixedListing) newErrors.FixedListing = 'Banner package is required'
 
         if (!perDayPrice) newErrors.perDayPrice = 'Per day price is required'
@@ -137,9 +142,7 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handle
         if (validateForm()) {
             besicFormData(formData)
             if (onsuccess) onsuccess()
-        } else {
-            toast.error('Please fix the errors in the form')
-        }
+        } 
     }
 
     const handleNextClick = () => {
@@ -167,7 +170,7 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handle
 
                 setFormData(prev => ({
                     ...prev,
-                    FixedListing: e.target.value,
+                    FixedListing: e.target.value || data.FixedListing,
                     perDayPrice: selectedPackage.price,
                     validity: selectedPackage?.valideDate
                 }))
@@ -175,7 +178,7 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handle
                 toast.error('Failed to calculate package dates')
                 setFormData(prev => ({
                     ...prev,
-                    FixedListing: e.target.value,
+                    FixedListing: e.target.value || data.FixedListing,
                     perDayPrice: '',
                     validity: ''
                 }))
@@ -183,7 +186,7 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handle
         } else {
             setFormData(prev => ({
                 ...prev,
-                FixedListing: e.target.value,
+                FixedListing: e.target.value || data.FixedListing,
                 perDayPrice: '',
                 validity: ''
             }))
@@ -316,18 +319,22 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handle
                             select
                             fullWidth
                             label="Paid Package"
-                            value={formData.FixedListing || ""}
+                            className="text-start"
+                            value={formData.FixedListing}
                             onChange={handlePackageChange}
                             error={!!errors.FixedListing}
                             helperText={errors.FixedListing}
+                            SelectProps={{
+                                displayEmpty: true,
+                                renderValue: formData.FixedListing !== "" ? undefined : () => "Select Package"
+                            }}
                         >
                             <MenuItem value="">Select Package</MenuItem>
                             {packages.map((item) => (
-                                <MenuItem key={item._id || item.name} value={item.name}>
-                                    {item.name}
-                                </MenuItem>
+                                <MenuItem key={item._id || item.name} value={item.name}>{item.name}</MenuItem>
                             ))}
                         </CustomTextField>
+
                     </Grid>
 
                     <Grid size={{ xs: 12, md: 6 }}>
@@ -356,7 +363,6 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handle
                                 formData.vendorId === '' ||
                                 formData.FixedListing === '' ||
                                 formData.perDayPrice === '' ||
-                                urlLoading ||
                                 formData.validity === ''
                             }
                             onClick={handleNextClick}
