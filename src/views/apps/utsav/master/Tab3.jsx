@@ -147,7 +147,7 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
                 onChange={OnchangeCategory}
                 fullWidth
                 value={Categoryupdate.categoryname || ''}
-                multiline
+                // multiline
                 rows={1}
                 variant='outlined'
                 error={!!formErrors.categoryname}

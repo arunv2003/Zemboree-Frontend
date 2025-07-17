@@ -442,7 +442,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           {/* manage Events */}
           {hasPermission('event_manageEvents:view') && (
             <SubMenu label='Manage Event' icon={<CalendarDays size={20} />}>
-              {hasPermission("event_manageEvents:add") && <MenuItem href={`/${locale}/apps/event/manageEvents/add`}>Add Event</MenuItem>}
+              {/* {hasPermission("event_manageEvents:add") && <MenuItem href={`/${locale}/apps/event/manageEvents/add`}>Add Event</MenuItem>} */}
               {hasPermission("event_manageEvents:view") && <MenuItem href={`/${locale}/apps/event/manageEvents`}>Manage Events</MenuItem>}
               {hasPermission("event_manageEvents:view") && <MenuItem href={`/${locale}/apps/event/commission`}>Commission</MenuItem>}
             </SubMenu>

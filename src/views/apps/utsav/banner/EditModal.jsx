@@ -108,10 +108,10 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
         if (!data.validity) errors.validity = 'Validity in Days is required';
         if (!data.latitude) errors.latitude = 'Please select a location on the map';
         if (!data.longitude) errors.longitude = 'Please select a location on the map';
-        if (!data.country) errors.country = 'Country is required';
-        if (!data.state) errors.state = 'State is required';
-        if (!data.city) errors.city = 'City is required';
-        if (!data.area) errors.area = 'Area is required';
+        // if (!data.country) errors.country = 'Country is required';
+        // if (!data.state) errors.state = 'State is required';
+        // if (!data.city) errors.city = 'City is required';
+        // if (!data.area) errors.area = 'Area is required';
         if (!data.status) errors.status = 'Status is required';
 
         return errors;
@@ -623,7 +623,37 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
                         }
                     />
 
-                    <Grid item xs={6}>
+
+                    <Grid size={{ xs: 12, md: 2 }}>
+                        <CustomTextField
+                            className='w-96'
+                            id='location-search'
+                            label='Search Location'
+                            value={searchQuery}
+                            onChange={handleSearchChange}
+                            placeholder='Enter location name to find coordinates'
+                            InputProps={{
+                                endAdornment: (
+                                    <InputAdornment position="end">
+                                        <IconButton
+                                            edge="end"
+                                            onClick={searchLocation}
+                                            disabled={isSearching || !searchQuery.trim()}
+                                        >
+                                            <i className='tabler-search' />
+                                        </IconButton>
+                                    </InputAdornment>
+                                )
+                            }}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' && searchQuery.trim()) {
+                                    e.preventDefault()
+                                    searchLocation()
+                                }
+                            }}
+                        />
+                    </Grid>
+                    {/* <Grid item xs={6}>
                         <CustomTextField
                             select
                             className='w-96'
@@ -642,10 +672,10 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
                                 <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
                             ))}
                         </CustomTextField>
-                    </Grid>
+                    </Grid> */}
                 </div>
 
-                <div className='flex justify-between my-2'>
+                {/* <div className='flex justify-between my-2'>
                     <Grid size={{ xs: 3 }}>
                         <CustomTextField
                             select
@@ -690,10 +720,10 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
                             ))}
                         </CustomTextField>
                     </Grid>
-                </div>
+                </div> */}
 
                 <div className='flex justify-between my-2'>
-                    <Grid item xs={6}>
+                    {/* <Grid item xs={6}>
                         <CustomTextField
                             select
                             className='w-96'
@@ -710,37 +740,9 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
                                 <MenuItem key={area._id} value={area._id}>{area.name}</MenuItem>
                             ))}
                         </CustomTextField>
-                    </Grid>
+                    </Grid> */}
 
-                    <Grid size={{ xs: 12, md: 2 }}>
-                        <CustomTextField
-                            className='w-96'
-                            id='location-search'
-                            label='Search Location'
-                            value={searchQuery}
-                            onChange={handleSearchChange}
-                            placeholder='Enter location name to find coordinates'
-                            InputProps={{
-                                endAdornment: (
-                                    <InputAdornment position="end">
-                                        <IconButton
-                                            edge="end"
-                                            onClick={searchLocation}
-                                            disabled={isSearching || !searchQuery.trim()}
-                                        >
-                                            <i className='tabler-search' />
-                                        </IconButton>
-                                    </InputAdornment>
-                                )
-                            }}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter' && searchQuery.trim()) {
-                                    e.preventDefault()
-                                    searchLocation()
-                                }
-                            }}
-                        />
-                    </Grid>
+
                 </div>
 
                 {/* Map at the bottom */}

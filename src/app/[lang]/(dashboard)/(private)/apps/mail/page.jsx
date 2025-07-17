@@ -1,16 +1,19 @@
+'use client'
+
 import { ProtectedRoute } from '@/utils/ProtectedRoute'
 import React from 'react'
 import Mailpage from '@/views/apps/mail/Mailpage.jsx'
+import { MailProvider } from '@/services/mail/MailService'
 
-function page() {
+function Page() {
     return (
-
-        <>
-            <ProtectedRoute permission={'mail:view'}>
+        <ProtectedRoute permission={'mail:view'}>
+            <MailProvider>
                 <Mailpage />
-            </ProtectedRoute>
-        </>
+            </MailProvider>
+        </ProtectedRoute>
     )
 }
 
-export default page
+export default Page
+

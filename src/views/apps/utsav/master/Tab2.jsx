@@ -139,7 +139,7 @@ function Tab2({ getbill, statusStyles, billSortConfig, handleBillSort, billSearc
                 onChange={editbillchange}
                 value={billEditdata.billingtype || ''}
                 fullWidth
-                multiline
+                // multiline
                 rows={1} // Increase this for more height
                 variant='outlined'
                 error={!!formErrors1.billingtype}

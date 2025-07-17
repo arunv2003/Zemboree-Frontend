@@ -49,8 +49,11 @@ function Redeemhistory() {
     };
 
     useEffect(() => {
+        if (id) {
+            fetchCoupon();
 
-        fetchCoupon();
+        }
+
     }, [id]);
 
     // Fetch all users
@@ -59,6 +62,7 @@ function Redeemhistory() {
             const res = await userRegister.allusers();
             setAllUser(res.data);
         };
+
         fetchAllUsers();
     }, []);
 
@@ -72,6 +76,7 @@ function Redeemhistory() {
     const getUserByid = async (userId) => {
         const res = await userRegister.getsingle(userId);
         setShowUser(res.data);
+        // console.log(res.data, "ddkmk")
     };
 
 
@@ -83,7 +88,7 @@ function Redeemhistory() {
             customerId: sendCode.customerId,
         });
 
-        console.log(getcode, "dkdk")
+        // console.log(getcode, "dkdk")
         if (getcode.data == null) {
             setgetmsg(getcode);
             // console.log(getcode)
@@ -98,9 +103,9 @@ function Redeemhistory() {
     // console.log(getmsg)
     const getsubmitcode = () => {
         setsendCode({
-            couponcode: RedeemData.couponcode,
-            couponId: RedeemData.couponId,
-            customerId: RedeemData.customerId,
+            couponcode: RedeemData?.couponcode,
+            couponId: RedeemData?.couponId,
+            customerId: RedeemData?.customerId,
         });
     };
 
@@ -248,13 +253,13 @@ function Redeemhistory() {
 
                         {RedeemMsg?.message ? (
                             <div className='mx-2 text-center border-2 border-gray-500 rounded p-2'>
-                                {RedeemMsg.message}
+                                {RedeemMsg?.message}
                             </div>
                         ) : null}
 
                         {RedeemData?.message ? (
                             <div className='mx-2 text-center border-2 border-gray-500 rounded p-2'>
-                                {RedeemData.message}
+                                {RedeemData?.message}
                             </div>
                         ) : null}
                         {/* {getmsg ? (
@@ -265,7 +270,7 @@ function Redeemhistory() {
 
                         {getmsg?.message && (
                             <div className="mx-2 text-center border-2 border-gray-500 rounded p-2">
-                                {getmsg.message}
+                                {getmsg?.message}
                             </div>
                         )}
 
@@ -278,13 +283,13 @@ function Redeemhistory() {
                 <div className="flex flex-col">
                     <div className="border-2 border-gray-500 rounded p-2 m-2 w-96">
                         <p>
-                            <span className="font-bold m-2">User Email:</span> {ShowUser.email}
+                            <span className="font-bold m-2">User Email:</span> {ShowUser?.email}
                         </p>
                         <p>
-                            <span className="font-bold m-2">Name:</span> {ShowUser.firstName}
+                            <span className="font-bold m-2">Name:</span> {ShowUser?.firstName}
                         </p>
                         <p>
-                            <span className="font-bold m-2">City:</span> {ShowUser.city?.name}
+                            <span className="font-bold m-2">City:</span> {ShowUser?.city?.name}
                         </p>
                     </div>
                     <div className="border-2 border-gray-500 rounded p-2 m-2 w-96">

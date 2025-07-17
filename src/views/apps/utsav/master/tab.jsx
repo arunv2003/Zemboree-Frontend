@@ -511,7 +511,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
                 value={Editvoucher.vouchertype}
                 onChange={onchangeVoucher}
                 fullWidth
-                multiline
+                // multiline
                 rows={1} // Increase this for more height
                 variant='outlined'
                 error={!!formErrors.vouchertype}
@@ -588,7 +588,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
                 onChange={OnchangeBill}
                 value={Billdata.billingtype || ''}
                 fullWidth
-                multiline
+                // multiline
                 rows={1} // Increase this for more height
                 variant='outlined'
                 error={!!formErrors1.billingtype}
@@ -659,7 +659,7 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
                 onChange={OnchangeCategory}
                 fullWidth
                 value={Category.categoryname || ''}
-                multiline
+                // multiline
                 rows={1} // Increase this for more height
                 variant='outlined'
                 error={!!formErrors2.categoryname}
