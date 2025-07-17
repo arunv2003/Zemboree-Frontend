@@ -21,7 +21,7 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, paidListing 
         },
         status: "PENDING",
         keywords: { keywords: [] }, // Properly initialized
-        location: { displayLocation: '', selectedAreas: [], selectedCities: [], selectedCity: '', selectedState: '' },
+        location: { country: "", selectedCity: '', selectedState: '', area: [] },
         amount: { TAX18: '', Subtotal: '', RoundOFF: '', EstimateTotal: '' },
     });
 
@@ -32,6 +32,11 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, paidListing 
         selectedCity: '',
         selectedState: ''
     });
+
+
+    const handlePreviousClick = async () => {
+        setTabIndex(tabIndex - 1)
+    }
 
     useEffect(() => {
         if (paidListing?.basicDetails) {
@@ -179,6 +184,8 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, paidListing 
         if (tabIndex < 3) {
             setTabIndex(tabIndex + 1);
         } else {
+            console.log(formData, 'formData before submission');
+            
             const paidListingId = paidListing?._id
             const result = await PaidListingService.updatePaidListing(paidListingId, formData)
             setModalOpen(false)
@@ -190,19 +197,19 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, paidListing 
     useEffect(() => {
         if (paidListing?.location) {
             setLocation({
-                displayLocation: paidListing?.location?.displayLocation || '',
-                selectedAreas: paidListing?.location?.selectedAreas || [],
-                selectedCities: paidListing?.location?.selectedCities || [],
-                selectedCity: paidListing?.location?.selectedCity || '',
-                selectedState: paidListing?.location?.selectedState || ''
+                country: paidListing.location.country || null,
+                city: paidListing.location.city || null,
+                state: paidListing.location.state || null,
+                area: paidListing.location.area.map((area) => ({
+                    areaId: area._id || null,
+                    areaName: area.name || null,
+                })),
             });
         }
 
-    }, [paidListing?.location]);
+    }, [paidListing]);
 
 
-
-    console.log(formData, 'fffffffffffffffffffffffffffffffffff')
     return (
         <Card className="shadow-none p-4">
             <Tabs
@@ -267,7 +274,8 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, paidListing 
                 )}
                 {tabIndex === 1 && (
                     <EditPaidKeywordManager
-                        data={formData}
+                        handlePreviousClick={handlePreviousClick}
+                        data={formData?.keywords}
                         handleNextClick={handleNextClick}
                         onChange={handleChange('keywords')}
                         businessKeyword={businessKeyword}
@@ -277,6 +285,7 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, paidListing 
 
                 {tabIndex === 2 && (
                     <EditPaidLocationSelection
+                        handlePreviousClick={handlePreviousClick}
                         handleNextClick={handleNextClick}
                         data={location}
                         GetLocution={GetLocution}
@@ -286,6 +295,7 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, paidListing 
 
                 {tabIndex === 3 && (
                     <EditPaidListingInvoice
+                        handlePreviousClick={handlePreviousClick}
                         formData={formData}
                         getPrice={getPrice}
                         data={formData.amount}
@@ -293,32 +303,23 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, paidListing 
                     />
                 )}
 
-                <Box className="mt-6 flex gap-2">
-                    <Tooltip
-                        title={
-                            tabIndex === 0 && !isBasicDetailsValid() ? "Complete Basic Details" :
-                                tabIndex === 1 && !isKeywordsValid() ? "Complete Keywords" :
-                                    tabIndex === 2 && !isLocationValid() ? "Complete Location" :
-                                        tabIndex === 3 && !isAmountValid() ? "Complete Amount" : ""
-                        }
-                        placement="top"
-                    >
-                        <span>
-                            {tabIndex === 3 && <Button
-                                variant="contained"
-                                color="primary"
-                                onClick={handleNextClick}
-                                disabled={
-                                    (tabIndex === 0 && !isBasicDetailsValid()) ||
-                                    (tabIndex === 1 && !isKeywordsValid()) ||
-                                    (tabIndex === 2 && !isLocationValid()) ||
-                                    (tabIndex === 3 && !isAmountValid())
-                                }
-                            >
-                                {tabIndex === 3 ? 'Submit' : 'Next'}
-                            </Button>}
-                        </span>
-                    </Tooltip>
+                <Box className="mt-6 flex justify-between">
+                    {tabIndex >= 3 && (
+                        <Button variant="outlined" onClick={handlePreviousClick}>
+                            Previous
+                        </Button>
+                    )}
+
+                    <span>
+                        {tabIndex === 3 && <Button
+                            variant="contained"
+                            color="primary"
+                            onClick={handleNextClick}
+
+                        >
+                            {tabIndex === 3 ? 'Submit' : 'Next'}
+                        </Button>}
+                    </span>
                 </Box>
             </form>
         </Card>

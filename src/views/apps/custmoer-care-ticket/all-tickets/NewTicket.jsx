@@ -107,19 +107,20 @@ const NewTicket = () => {
 
   // Form state
   const [formData, setFormData] = useState({
-    ticketCode: '',
-    subject: '',
-    customRequester: '',
-    customerMobile: '',
-    customerEmail: '',
-    requesterType: '',
-    cc: '',
-    assignTo: '',
-    priority: 'High',
-    status: 'Pending',
-    customRequesterType: '',
-    selectedUser: ''
-  })
+  ticketCode: '',
+  subject: '',
+  customRequester: '',
+  customerMobile: '',
+  customerEmail: '',
+  requesterType: '',
+  cc: '',
+  assignTo: '',
+  priority: 'HIGH',        // ✅ Uppercase by default
+  status: 'PENDING',       // ✅ Uppercase by default
+  customRequesterType: '',
+  selectedUser: ''
+})
+
 
   const [selected, setSelected] = useState({
     name: '',
@@ -155,7 +156,7 @@ const NewTicket = () => {
       Placeholder.configure({ placeholder: 'Write something here...' }),
       TextAlign.configure({ types: ['heading', 'paragraph'] })
     ],
-    autofocus: true
+
   })
 
   useEffect(() => {
@@ -343,8 +344,9 @@ const NewTicket = () => {
     }
   }
 
-  const priorityOptions = ['High', 'Medium', 'Low']
-  const statusOptions = ['Open', 'Close', 'Pending']
+const priorityOptions = ['HIGH', 'MEDIUM', 'LOW']
+const statusOptions = ['OPEN', 'CLOSE', 'PENDING']
+
 
   // Function to handle changes in requester type and fetch user data
   const fetchReplies = async () => {
@@ -456,9 +458,9 @@ const NewTicket = () => {
 
 
   return (
-    <form onSubmit={onSubmit} className='w-full flex flex-col gap-4'>
+   
       <Card>
-        <CardHeader title='New Ticket' />
+        <CardHeader title={<Typography variant='h4'>New Ticket</Typography>} />
         <div className='flex flex-col md:flex-row gap-6 p-6'>
           <div className='w-full md:w-2/3 space-y-3'>
 
@@ -732,36 +734,44 @@ const NewTicket = () => {
             </TextField>
 
             {/* Priority and Status */}
-            <div className='flex items-start gap-4 w-full'>
-              {[
-                {
-                  label: 'Priority',
-                  value: formData.priority,
-                  onChange: handleInputChange('priority'),
-                  error: errors.priority,
-                  options: priorityOptions
-                },
-                {
-                  label: 'Status',
-                  value: formData.status,
-                  onChange: handleInputChange('status'),
-                  error: errors.status,
-                  options: statusOptions
-                }
-              ].map(({ label, value, onChange, error, options }) => (
-                <FormControl key={label} className='w-1/2' error={hasSubmitted && !!error}>
-                  <InputLabel>{label}</InputLabel>
-                  <Select value={value} onChange={onChange} label={label}>
-                    {options.map(option => (
-                      <MenuItem key={option} value={option}>
-                        {option}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                  <FormHelperText>{hasSubmitted ? error : ''}</FormHelperText>
-                </FormControl>
-              ))}
-            </div>
+           <div className='flex items-start gap-4 w-full'>
+  {[
+    {
+      label: 'Priority',
+      value: formData.priority,
+      field: 'priority',
+      error: errors.priority,
+      options: priorityOptions
+    },
+    {
+      label: 'Status',
+      value: formData.status,
+      field: 'status',
+      error: errors.status,
+      options: statusOptions
+    }
+  ].map(({ label, value, field, error, options }) => (
+    <FormControl key={label} className='w-1/2' error={hasSubmitted && !!error}>
+      <InputLabel>{label}</InputLabel>
+      <Select
+        value={value}
+        onChange={e => setFormData(prev => ({
+          ...prev,
+          [field]: e.target.value.toUpperCase()   // Always save in uppercase for backend validation
+        }))}
+        label={label}
+      >
+        {options.map(option => (
+          <MenuItem key={option} value={option.toUpperCase()}>   {/* Value: UPPERCASE */}
+            {option.charAt(0) + option.slice(1).toLowerCase()}    {/* Display: Capitalized */}
+          </MenuItem>
+        ))}
+      </Select>
+      <FormHelperText>{hasSubmitted ? error : ''}</FormHelperText>
+    </FormControl>
+  ))}
+</div>
+
 
             {/* Predefined reply */}
             <div className='mb-4 flex items-center gap-2 w-full'>
@@ -800,6 +810,8 @@ const NewTicket = () => {
               />
             </div>
 
+
+{/* here is css problem call unother compnents */}
             <div>
               <Typography>
                 Content / Description <span className='text-red-600'>*</span>
@@ -856,8 +868,6 @@ const NewTicket = () => {
                   </IconButton>
                 </Box>
               )}
-
-              {/* Attachment Display with Remove Icon */}
               {attachment && (
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <Typography variant='body2' sx={{ wordBreak: 'break-all' }}>
@@ -872,15 +882,17 @@ const NewTicket = () => {
 
             {/* Save Button */}
             <Box display='flex' justifyContent='flex-end' mb={2}>
-              <Button
-                type='submit'
-                disabled={imageUploaded || attachmentUploaded}
-                variant='contained'
-                sx={{ color: 'white' }}
-              >
-                Save & Send
-              </Button>
-            </Box>
+  <Button
+    onClick={onSubmit} // <-- trigger your submission function directly
+    disabled={imageUploaded || attachmentUploaded}
+    variant='contained'
+    sx={{ color: 'white' }}
+  >
+    Save
+  </Button>
+</Box>
+
+    
           </div>
           <Box className='w-full md:w-1/3'>
             <Card sx={{ maxWidth: 360, overflow: 'hidden' }} elevation={0}>
@@ -914,7 +926,7 @@ const NewTicket = () => {
 
         </div>
       </Card>
-    </form>
+
   )
 }
 

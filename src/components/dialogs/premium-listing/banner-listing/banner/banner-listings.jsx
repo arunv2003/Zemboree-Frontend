@@ -19,7 +19,7 @@ export default function MultiTabForm({ setModalOpen, getBanner }) {
     },
     status: "PENDING",
     keywords: { keywords: [] }, // Properly initialized
-    location: { displayLocation: '', selectedAreas: [], selectedCities: [], selectedCity: '', selectedState: '' },
+    location: { country: "", selectedCity: '', selectedState: '', area: [] },
     amount: { TAX18: '', Subtotal: '', RoundOFF: '', EstimateTotal: '' },
   });
   const [businessKeyword, setBusinessKeyword] = useState();
@@ -27,13 +27,9 @@ export default function MultiTabForm({ setModalOpen, getBanner }) {
 
 
 
-  console.log(formData, 'foooooooo');
-
-
 
   // Handler for basic details
   const handleBasicDetails = (basicDetailsData) => {
-    console.log(formData, 'foooooooo');
     setFormData((prev) => ({
       ...prev,
       basicDetails: {
@@ -151,8 +147,6 @@ export default function MultiTabForm({ setModalOpen, getBanner }) {
 
   const handlePreviousClick = async () => {
     setTabIndex(tabIndex - 1)
-
-
   }
 
   return (

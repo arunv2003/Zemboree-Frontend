@@ -212,7 +212,7 @@ const GoogleMapLocation = ({ nextHandle }) => {
 
     if (inputRef.current) {
       autocompleteRef.current = new window.google.maps.places.Autocomplete(inputRef.current, {
-        types: ['geocode'], // Use 'geocode' for addresses
+        types: [], // Use 'geocode' for addresses
         fields: ['geometry', 'name', 'formatted_address', 'address_components'], // Request name, formatted_address, and address_components
         componentRestrictions: { country: 'in' } // Restrict to India
       })
@@ -333,9 +333,9 @@ const GoogleMapLocation = ({ nextHandle }) => {
               <Button variant='outlined' onClick={handleUseCurrentLocation}>
                 Use Current Location
               </Button>
-              <Button variant='contained' type='submit'>
+              {/* <Button variant='contained' type='submit'>
                 Save & Next
-              </Button>
+              </Button> */}
             </Stack>
           </Stack>
         </Paper>

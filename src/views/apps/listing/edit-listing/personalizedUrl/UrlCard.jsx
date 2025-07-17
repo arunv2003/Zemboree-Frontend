@@ -105,11 +105,11 @@ const PersonalizedUrlForm = ({ nextHandle }) => {
           </Alert>
         )}
 
-        <Box display='flex' gap={2}>
+        {/* <Box display='flex' gap={2}>
           <Button variant='contained' color='primary' onClick={handleSubmit}>
             Save
           </Button>
-        </Box>
+        </Box> */}
       </CardContent>
     </Card>
   )

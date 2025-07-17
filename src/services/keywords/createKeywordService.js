@@ -87,7 +87,6 @@ const KeywordService = {
 
     },
     getKeywordByCategoryId: async (id) => {
-
         const token = sessionStorage.getItem('user_token')
         try {
             const headers = {
@@ -95,6 +94,19 @@ const KeywordService = {
             }
 
             const response = await axios.get(`${BASE_URL}/keyword/categoty-keyword/${id}`, { headers })
+            return response.data
+        } catch (error) {
+            toast.error(error?.response?.data?.message)
+            throw error
+        }
+    },
+    updatePrice: async (id, data) => {
+        const token = sessionStorage.getItem('user_token')
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+            }
+            const response = await axios.put(`${BASE_URL}/keyword/update-price/${id}`, data, { headers })
             return response.data
         } catch (error) {
             toast.error(error?.response?.data?.message)

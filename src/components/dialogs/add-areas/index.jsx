@@ -11,8 +11,6 @@ import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import MenuItem from '@mui/material/MenuItem'
-import InputAdornment from '@mui/material/InputAdornment'
-import IconButton from '@mui/material/IconButton'
 import Script from 'next/script'
 
 // Component Imports
@@ -25,7 +23,6 @@ import countryService from '@/services/location/country.services'
 import stateService from '@/services/location/state.services'
 import cityService from '@/services/location/city.service'
 import areaService from '@/services/location/area.services'
-import Image from '@/services/imageService'
 
 // Toast (assumed)
 import { toast } from 'react-toastify'
@@ -36,7 +33,7 @@ const initialData = {
   city: '',
   name: '',
   status: 'INACTIVE',
-  image: '',
+  // image: '',
   latitude: '',
   longitude: ''
 }
@@ -51,8 +48,8 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
   const [fileName, setFileName] = useState('')
   const [file, setFile] = useState(null)
   const [isEditMode, setIsEditMode] = useState(false)
-  const [originalImage, setOriginalImage] = useState('')
-  const [imageLoader, setimageLoader] = useState(false)
+  // const [originalImage, setOriginalImage] = useState('')
+  // const [imageLoader, setimageLoader] = useState(false)
 
   const fileInputRef = useRef(null)
 
@@ -65,13 +62,12 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
         city: data.city?._id || data.city || '',
         name: data.name || '',
         status: data.status || 'INACTIVE',
-        image: data.image || '',
+        // image: data.image || '',
         latitude: data.latitude || '',
         longitude: data.longitude || ''
       })
-      setOriginalImage(data.image || '')
-      setFileName(data.image ? 'Current image' : '')
-
+      // setOriginalImage(data.image || '')
+      // setFileName(data.image ? 'Current image' : '')
       // Load dependent data
       if (data.country?._id || data.country) {
         getStates(data.country?._id || data.country).then(() => {
@@ -87,7 +83,7 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
       setFile(null)
       if (fileInputRef.current) fileInputRef.current.value = null
     }
-  }, [data])
+  }, [data, open])
 
   const handleClose = () => {
     setOpen(false)
@@ -98,41 +94,41 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
     if (fileInputRef.current) fileInputRef.current.value = null
   }
 
-  const handleFileUpload = async (e) => {
-    try {
-      setimageLoader(true)
+  // const handleFileUpload = async (e) => {
+  //   try {
+  //     // setimageLoader(true)
 
-      const selectedFile = e.target.files?.[0]
-      if (!selectedFile) {
-        setFile(null)
-        setFileName('')
-        return
-      }
+  //     const selectedFile = e.target.files?.[0]
+  //     if (!selectedFile) {
+  //       setFile(null)
+  //       setFileName('')
+  //       return
+  //     }
 
-      const formData = new FormData()
-      formData.append('image', selectedFile)
+  //     const formData = new FormData()
+  //     formData.append('image', selectedFile)
 
-      const imageUrls = await Image.uploadImage(formData)
+  //     const imageUrls = await Image.uploadImage(formData)
 
-      if (imageUrls?.data?.url) {
-        setFileName(selectedFile.name)
-        setFile(selectedFile)
-        setUserData(prev => ({
-          ...prev,
-          image: imageUrls.data.url
-        }))
-      } else {
-        throw new Error('Image URL not received')
-      }
-    } catch (error) {
-      console.error('Error uploading image:', error)
-      toast.error('Error uploading image')
-      setFile(null)
-      setFileName('')
-    } finally {
-      setimageLoader(false)
-    }
-  }
+  //     if (imageUrls?.data?.url) {
+  //       setFileName(selectedFile.name)
+  //       setFile(selectedFile)
+  //       setUserData(prev => ({
+  //         ...prev,
+  //         image: imageUrls.data.url
+  //       }))
+  //     } else {
+  //       throw new Error('Image URL not received')
+  //     }
+  //   } catch (error) {
+  //     console.error('Error uploading image:', error)
+  //     toast.error('Error uploading image')
+  //     setFile(null)
+  //     setFileName('')
+  //   } finally {
+  //     setimageLoader(false)
+  //   }
+  // }
 
   const getCountries = async () => {
     try {
@@ -186,7 +182,7 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
       city: userData.city,
       name: userData.name,
       status: userData.status,
-      image: userData.image || '',
+      // image: userData.image || '',
       latitude: userData.latitude || '',
       longitude: userData.longitude || ''
     }
@@ -325,7 +321,7 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
                   ))}
                 </CustomTextField>
               </Grid>
-              <Grid size={{ xs: 12, sm: 6 }}>
+              {/* <Grid size={{ xs: 12, sm: 6 }}>
                 <div className='flex items-end gap-4'>
                   <CustomTextField
                     label='Area Logo'
@@ -363,7 +359,7 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
                     Current image will be retained if no new file is selected
                   </div>
                 )}
-              </Grid>
+              </Grid> */}
             </Grid>
           </DialogContent>
           <DialogContent className='overflow-visible sm:pli-16'>
@@ -371,11 +367,11 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
           </DialogContent>
 
           <DialogActions className='justify-center pbs-0 sm:pbe-16 sm:pli-16'>
-            {!imageLoader && (
-              <Button variant='contained' type='submit'>
-                Submit
-              </Button>
-            )}
+            {/* {!imageLoader && ( */}
+            <Button variant='contained' type='submit'>
+              Submit
+            </Button>
+            {/* )} */}
             <Button variant='tonal' color='secondary' onClick={handleClose}>
               Cancel
             </Button>

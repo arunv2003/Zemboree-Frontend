@@ -96,170 +96,201 @@ const UpdateProductTable = ({ reviewsData }) => {
     const [stateList, setStateList] = useState([])
     const [cityList, setCityList] = useState([])
     const [areaList, setAreaList] = useState([])
+    const [textSearch, setTextSearch] = useState('')
+
 
     const [selectedCountry, setSelectedCountry] = useState('')
     const [selectedState, setSelectedState] = useState('')
     const [selectedCity, setSelectedCity] = useState('')
     const [selectedArea, setSelectedArea] = useState('')
 
-    // Hooks
-    const { lang: locale } = useParams()
+    const productStatusObj = {
+        APPROVED: { title: 'APPROVED', color: 'success' },
+        PENDING: { title: 'PENDING', color: 'warning' },
+        REJECTED: { title: 'REJECTED', color: 'error' },
+    }
 
     // Fetch country data on mount
-    useEffect(() => {
-        const fetchCountries = async () => {
-            try {
-                const res = await countryService.getCountries()
-                if (res?.data) {
-                    setCountryList(res.data)
-                }
-            } catch (error) {
-                console.error('Failed to fetch countries:', error)
-            }
-        }
+    // useEffect(() => {
+    //     const fetchCountries = async () => {
+    //         try {
+    //             const res = await countryService.getCountries()
+    //             if (res?.data) {
+    //                 setCountryList(res.data)
+    //             }
+    //         } catch (error) {
+    //             console.error('Failed to fetch countries:', error)
+    //         }
+    //     }
 
-        fetchCountries()
-    }, [])
+    //     fetchCountries()
+    // }, [])
 
     // Fetch states when country changes
-    useEffect(() => {
-        const fetchStates = async () => {
-            if (!selectedCountry) {
-                setStateList([])
-                setSelectedState('')
-                return
-            }
+    // useEffect(() => {
+    //     const fetchStates = async () => {
+    //         if (!selectedCountry) {
+    //             setStateList([])
+    //             setSelectedState('')
+    //             return
+    //         }
 
-            try {
-                const res = await stateService.getStateById(selectedCountry)
-                if (res?.data) {
-                    setStateList(res.data)
-                }
-            } catch (error) {
-                console.error('Failed to fetch states:', error)
-            }
-        }
+    //         try {
+    //             const res = await stateService.getStateById(selectedCountry)
+    //             if (res?.data) {
+    //                 setStateList(res.data)
+    //             }
+    //         } catch (error) {
+    //             console.error('Failed to fetch states:', error)
+    //         }
+    //     }
 
-        fetchStates()
-    }, [selectedCountry])
+    //     fetchStates()
+    // }, [selectedCountry])
 
     // Fetch cities when state changes
-    useEffect(() => {
-        const fetchCities = async () => {
-            if (!selectedState) {
-                setCityList([])
-                setSelectedCity('')
-                return
-            }
+    // useEffect(() => {
+    //     const fetchCities = async () => {
+    //         if (!selectedState) {
+    //             setCityList([])
+    //             setSelectedCity('')
+    //             return
+    //         }
 
-            try {
-                const res = await cityService.getCityById(selectedState)
-                if (res?.data) {
-                    setCityList(res.data)
-                }
-            } catch (error) {
-                console.error('Failed to fetch cities:', error)
-            }
-        }
+    //         try {
+    //             const res = await cityService.getCityById(selectedState)
+    //             if (res?.data) {
+    //                 setCityList(res.data)
+    //             }
+    //         } catch (error) {
+    //             console.error('Failed to fetch cities:', error)
+    //         }
+    //     }
 
-        fetchCities()
-    }, [selectedState])
+    //     fetchCities()
+    // }, [selectedState])
 
     // Fetch areas when city changes
-    useEffect(() => {
-        const fetchAreas = async () => {
-            if (!selectedCity) {
-                setAreaList([])
-                setSelectedArea('')
-                return
-            }
+    // useEffect(() => {
+    //     const fetchAreas = async () => {
+    //         if (!selectedCity) {
+    //             setAreaList([])
+    //             setSelectedArea('')
+    //             return
+    //         }
 
-            try {
-                const res = await areaService.getAreaById(selectedCity)
-                if (res?.data) {
-                    setAreaList(res.data)
-                }
-            } catch (error) {
-                console.error('Failed to fetch areas:', error)
-            }
-        }
+    //         try {
+    //             const res = await areaService.getAreaById(selectedCity)
+    //             if (res?.data) {
+    //                 setAreaList(res.data)
+    //             }
+    //         } catch (error) {
+    //             console.error('Failed to fetch areas:', error)
+    //         }
+    //     }
 
-        fetchAreas()
-    }, [selectedCity])
+    //     fetchAreas()
+    // }, [selectedCity])
 
-    const handleCountryChange = (e) => {
-        setSelectedCountry(e.target.value)
-        setSelectedState('')
-        setSelectedCity('')
-        setSelectedArea('')
-    }
+    // const handleCountryChange = (e) => {
+    //     setSelectedCountry(e.target.value)
+    //     setSelectedState('')
+    //     setSelectedCity('')
+    //     setSelectedArea('')
+    // }
 
-    const handleStateChange = (e) => {
-        setSelectedState(e.target.value)
-        setSelectedCity('')
-        setSelectedArea('')
-    }
+    // const handleStateChange = (e) => {
+    //     setSelectedState(e.target.value)
+    //     setSelectedCity('')
+    //     setSelectedArea('')
+    // }
 
-    const handleCityChange = (e) => {
-        setSelectedCity(e.target.value)
-        setSelectedArea('')
-    }
+    // const handleCityChange = (e) => {
+    //     setSelectedCity(e.target.value)
+    //     setSelectedArea('')
+    // }
 
-    const handleAreaChange = (e) => {
-        setSelectedArea(e.target.value)
-    }
+    // const handleAreaChange = (e) => {
+    //     setSelectedArea(e.target.value)
+    // }
 
-    const handlePhoneSearch = async () => {
-        if (!phone) {
-            toast.error("Please Enter Phone")
-            return
+    // const handlePhoneSearch = async () => {
+    //     if (!phone) {
+    //         toast.error("Please Enter Phone")
+    //         return
+    //     }
+
+    //     try {
+    //         const res = await manageBusinessService.getBusinessByNumber(phone)
+    //         if (res?.data) {
+    //             const businessArray = [res.data]
+    //             setAllData(businessArray)
+    //             setData(businessArray)
+    //         } else {
+    //             setAllData([])
+    //             setData([])
+    //             toast.info(res?.data?.errors || "Something went wrong")
+    //         }
+    //     } catch (error) {
+    //         const errorMessage = error.response?.data?.message || error.message || "Something went wrong"
+    //         // toast.error(errorMessage)
+    //     }
+    // }
+
+    // const handleLocationSearch = async () => {
+    //     try {
+    //         let queryParams = {}
+
+    //         if (selectedCountry) queryParams.country = selectedCountry
+    //         if (selectedState) queryParams.state = selectedState
+    //         if (selectedCity) queryParams.city = selectedCity
+    //         if (selectedArea) queryParams.area = selectedArea
+
+    //         if (Object.keys(queryParams).length === 0) {
+    //             toast.error("Please select at least one location filter")
+    //             return
+    //         }
+
+    //         const res = await manageBusinessService.getBusinessByLocation(queryParams)
+    //         if (res?.data?.length > 0) {
+    //             setAllData(res.data)
+    //             setData(res.data)
+    //         } else {
+    //             setAllData([])
+    //             setData([])
+    //             toast.info(res?.data?.errors || "Business Not Found ")
+    //         }
+    //     } catch (error) {
+    //         const errorMessage = error.response?.data?.message || error.message || "Something went wrong"
+    //         toast.error(errorMessage)
+    //     }
+    // }
+
+    const handleTextSearchChange = async (e) => {
+        const value = e.target.value;
+        setTextSearch(value);
+
+        if (!value || value == '') {
+            setAllData([]);
+            setData([]);
+            return;
         }
 
         try {
-            const res = await manageBusinessService.getBusinessByNumber(phone)
-            if (res?.data) {
-                const businessArray = [res.data]
-                setAllData(businessArray)
-                setData(businessArray)
-            } else {
-                setAllData([])
-                setData([])
-                toast.info(res?.data?.errors || "Something went wrong")
-            }
-        } catch (error) {
-            const errorMessage = error.response?.data?.message || error.message || "Something went wrong"
-            // toast.error(errorMessage)
-        }
-    }
-
-    const handleLocationSearch = async () => {
-        try {
-            let queryParams = {}
-
-            if (selectedCountry) queryParams.country = selectedCountry
-            if (selectedState) queryParams.state = selectedState
-            if (selectedCity) queryParams.city = selectedCity
-            if (selectedArea) queryParams.area = selectedArea
-
-            if (Object.keys(queryParams).length === 0) {
-                toast.error("Please select at least one location filter")
-                return
-            }
-
-            const res = await manageBusinessService.getBusinessByLocation(queryParams)
+            const res = await manageBusinessService.getBusinessByLocation(value);
             if (res?.data?.length > 0) {
-                setAllData(res.data)
-                setData(res.data)
+                setAllData(res.data);
+                setData(res.data);
             } else {
-                setAllData([])
-                setData([])
-                toast.info(res?.data?.errors || "Business Not Found ")
+                setAllData([]);
+                setData([]);
+                toast.info("No businesses found for this search");
             }
         } catch (error) {
-            const errorMessage = error.response?.data?.message || error.message || "Something went wrong"
-            toast.error(errorMessage)
+            const errorMessage = error.response?.data?.message || error.message || "Something went wrong";
+            // toast.error(errorMessage);
         }
-    }
+    };
 
     const handleEditListing = id => {
         router.push(`/en/apps/product/add-product/${id}`)
@@ -317,19 +348,19 @@ const UpdateProductTable = ({ reviewsData }) => {
                     </div>
                 )
             }),
-            columnHelper.accessor('status', {
-                header: 'Status',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <Chip
-                            label={row.original.status}
-                            variant='tonal'
-                            color={row.original.status === 'Published' ? 'success' : 'warning'}
-                            size='small'
-                        />
-                    </div>
-                )
-            }),
+            // columnHelper.accessor('status', {
+            //     header: 'Status',
+            //     cell: ({ row }) => (
+            //         <div className='flex items-center gap-3'>
+            //             <Chip
+            //                 label={productStatusObj[row.original.status].title}
+            //                 variant='tonal'
+            //                 color={productStatusObj[row.original.status].color}
+            //                 size='small'
+            //             />
+            //         </div>
+            //     )
+            // }),
             columnHelper.accessor('actions', {
                 header: 'Actions',
                 cell: ({ row }) => (
@@ -381,7 +412,7 @@ const UpdateProductTable = ({ reviewsData }) => {
                     <Typography variant='h4' gutterBottom align='center' className='py-4'>
                         Search Vendors
                     </Typography>
-                    <Grid container spacing={4} sx={{ my: 5 }}>
+                    {/* <Grid container spacing={4} sx={{ my: 5 }}>
                         <Grid size={{ xs: 12, md: 1 }}></Grid>
                         <Grid size={{ xs: 12, md: 2 }}>
                             <CustomTextField
@@ -472,12 +503,22 @@ const UpdateProductTable = ({ reviewsData }) => {
                                 Search Business
                             </Button>
                         </Grid>
-                    </Grid>
-                    <Typography align='center' sx={{ my: 5 }}>
+                    </Grid> */}
+                    {/* <Typography align='center' sx={{ my: 5 }}>
                         OR
-                    </Typography>
+                    </Typography> */}
                     <Grid container spacing={2} justifyContent='center'>
-                        <Grid size={{ xs: 12, md: 3 }}>
+                        <Grid item xs={12} md={4}>
+                            <CustomTextField
+                                fullWidth
+                                label='Search business by location OR phone number'
+                                value={textSearch}
+                                variant='outlined'
+                                onChange={handleTextSearchChange}
+                                placeholder='Type location or phone number'
+                            />
+                        </Grid>
+                        {/* <Grid size={{ xs: 12, md: 3 }}>
                             <CustomTextField
                                 fullWidth
                                 label='Mobile Number'
@@ -496,7 +537,7 @@ const UpdateProductTable = ({ reviewsData }) => {
                             >
                                 Search Business
                             </Button>
-                        </Grid>
+                        </Grid> */}
                     </Grid>
                 </CardContent>
 

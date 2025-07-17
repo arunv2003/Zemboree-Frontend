@@ -38,10 +38,8 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // Import Services
 import categoryService from '@/services/category/category.service'
-
-// Style Imports
+import DeleteConfirmationDialog from '@/views/apps/deleteConfirmation'
 import tableStyles from '@core/styles/table.module.css'
-import { getLocalizedUrl } from '@/utils/i18n'
 import { toast } from 'react-toastify'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -213,21 +211,19 @@ const ViewCategoryTable = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            {/* <IconButton onClick={() => handleViewCategory(row)}>
-              <i className='tabler-eye' />
-            </IconButton> */}
             <IconButton onClick={() => handleEditCategory(row.original._id)}>
-              <i className='tabler-edit' />
+              <i className='tabler-edit text-blue-500' />
             </IconButton>
-            <IconButton onClick={() => handleDelete(row.original._id)}>
-              <i className='tabler-trash text-textSecondary' />
-            </IconButton>
+            <DeleteConfirmationDialog
+              itemName="category"
+              onConfirm={() => handleDelete(row.original._id)}
+              icon={<i className='tabler-trash text-red-500' />}
+            />
           </div>
         ),
         enableSorting: false
       })
     ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [data]
   )
 

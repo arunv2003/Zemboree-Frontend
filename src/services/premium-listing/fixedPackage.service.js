@@ -35,6 +35,24 @@ const fixedPackage = {
             toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
+    },
+    getKeyWordDetails: async (name) => {
+        try {
+            const response = await axios.get(`${BASE_URL}/keyword/get-keydetails/${name}`, { headers })
+            return response.data
+        } catch (error) {
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
+    getKeyWordDetailsByArea: async (data) => {
+        try {
+            const response = await axios.post(`${BASE_URL}/keyword/get-details`, data, { headers })
+            return response.data
+        } catch (error) {
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
     }
 }
 

@@ -2,26 +2,21 @@
 
 // React Imports
 import { useEffect, useMemo, useState } from 'react'
-
-// Next Imports
-import Link from 'next/link'
 import { useParams } from 'next/navigation'
 
 // MUI Imports
 import Card from '@mui/material/Card'
 import Button from '@mui/material/Button'
-import Checkbox from '@mui/material/Checkbox'
 import Chip from '@mui/material/Chip'
 import MenuItem from '@mui/material/MenuItem'
 import TablePagination from '@mui/material/TablePagination'
 import Typography from '@mui/material/Typography'
 import { useAuth } from '@/contexts/AuthContext'
-
+import DeleteConfirmationDialog from '../../deleteConfirmation'
 import manageBusinessService from '@/services/business/manageBusiness.service'
 
 // Third-party Imports
 import classnames from 'classnames'
-import { rankItem } from '@tanstack/match-sorter-utils'
 import {
   createColumnHelper,
   flexRender,
@@ -36,13 +31,8 @@ import {
 } from '@tanstack/react-table'
 
 // Component Imports
-import CustomAvatar from '@core/components/mui/Avatar'
-import OptionMenu from '@core/components/option-menu'
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
-
-// Util Imports
-import { getLocalizedUrl } from '@/utils/i18n'
 import tableStyles from '@core/styles/table.module.css'
 import { IconButton } from '@mui/material'
 import { toast } from 'react-toastify'
@@ -57,9 +47,9 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
     row.original?.companyInfo?.companyName?.toLowerCase() || '',
     row.original?.contactInfo?.email?.toLowerCase() || '',
     row.original?.contactInfo?.phoneNo?.toString().toLowerCase() || '',
-    row.original.companyInfo?.businessCategory?.name?.toLowerCase() || '',
-    row.original.locationInfo?.city?.name?.toLowerCase() || '',
-    row.original.status?.toLowerCase() || ''
+    row.original?.companyInfo?.businessCategory?.name?.toLowerCase() || '',
+    row.original?.locationInfo?.city?.name?.toLowerCase() || '',
+    row.original?.status?.toLowerCase() || ''
   ];
 
   // Check if any field contains the search value
@@ -119,22 +109,12 @@ const ListingApprovalTable = () => {
       const response = await manageBusinessService.getAllBusiness()
       console.log(response.data, "response");
       setData(response.data)
+      setAllData(response.data)
       // setGlobalFilter(response.data)
 
     } catch (error) {
       const errorMessage = error.response?.data?.message || error.message || "Something went wrong";
       toast.error(errorMessage);
-    }
-  }
-
-  // handleDeleteBusiness
-  const handleDeleteBusiness = async id => {
-    const res = await manageBusinessService.deleteBusinss(id)
-    if (res.statusCode == 200 || res.statusCode == 201) {
-      toast.success('Business Deleted')
-      getAllBusiness()
-    } else {
-      toast.error('Something Went Wrong')
     }
   }
 
@@ -234,13 +214,13 @@ const ListingApprovalTable = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col items-start'>
-              <Typography variant='body2'>{row.original.locationInfo?.city?.name || "N/A"}</Typography>
+              <Typography variant='body2'>{row.original.locationInfo?.city || "N/A"}</Typography>
             </div>
           </div>
         )
       }),
       columnHelper.accessor('createDate', {
-        header: 'Create Date',
+        header: 'Created Date',
         sortingFn: (rowA, rowB) => {
           const dateA = new Date(rowA.original.date)
           const dateB = new Date(rowB.original.date)
@@ -257,16 +237,6 @@ const ListingApprovalTable = () => {
           return <Typography>{date}</Typography>
         }
       }),
-      columnHelper.accessor('lastUpdateBy', {
-        header: 'Last Update By',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            <div className='flex flex-col items-start'>
-              <Typography variant='body2'>{'update by'}</Typography>
-            </div>
-          </div>
-        )
-      }),
       columnHelper.accessor('lastUpdateDate', {
         header: 'Last Update Date',
         sortingFn: (rowA, rowB) => {
@@ -281,9 +251,18 @@ const ListingApprovalTable = () => {
             day: '2-digit',
             year: 'numeric'
           })
-
           return <Typography>{date}</Typography>
         }
+      }),
+      columnHelper.accessor('lastUpdateBy', {
+        header: 'Last Update By',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            <div className='flex flex-col items-start'>
+              <Typography variant='body2'>{`${row?.original?.updatedBy?.firstName || 'N/A'} ${row?.original?.updatedBy?.lastName || ''}`}</Typography>
+            </div>
+          </div>
+        )
       }),
       columnHelper.accessor('lastActive', {
         header: 'Last Active',
@@ -316,20 +295,59 @@ const ListingApprovalTable = () => {
       }),
       columnHelper.accessor('actions', {
         header: 'Actions',
-        cell: ({ row }) => (
-          <div className='flex items-center'>
-            {hasPermission("listing_all_listing:edit") &&
-              <IconButton onClick={() => handleViewBusiness(row.original)}>
-                <i className='tabler-binoculars' />
-              </IconButton>}
-            {hasPermission("listing_all_listing:delete") &&
-              <IconButton onClick={() => handleDeleteBusiness(row.original._id)}>
-                <i className='tabler-trash text-textSecondary' />
-              </IconButton>}
-          </div>
-        ),
+        cell: ({ row }) => {
+          const [isDeleting, setIsDeleting] = useState(false);
+
+          const deleteBusiness = async () => {
+            setIsDeleting(true);
+            try {
+              const res = await manageBusinessService.deleteBusinss(row.original._id);
+              if (res.statusCode == 200 || res.statusCode == 201) {
+                toast.success('Business Deleted')
+                getAllBusiness()
+              } else {
+                toast.error('Something Went Wrong')
+              }
+            } finally {
+              setIsDeleting(false);
+            }
+          };
+
+          return (
+            <div className='flex items-center gap-1'>
+              {hasPermission("listing_all_listing:edit") &&
+                <IconButton onClick={() => handleViewBusiness(row.original)}>
+                  <i className='tabler-eye text-blue-500' />
+                </IconButton>}
+
+              {hasPermission("listing_all_listing:delete") &&
+                <DeleteConfirmationDialog
+                  itemName="business"
+                  onConfirm={deleteBusiness}
+                  isLoading={isDeleting}
+                />}
+            </div>
+          );
+        },
         enableSorting: false
       })
+      // columnHelper.accessor('actions', {
+      //   header: 'Actions',
+      //   cell: ({ row }) => (
+      //     <div className='flex items-center'>
+      //       {hasPermission("listing_all_listing:edit") &&
+      //         <IconButton onClick={() => handleViewBusiness(row.original)}>
+      //           <i className='tabler-eye text-blue-500' />
+      //         </IconButton>}
+      //       {hasPermission("listing_all_listing:delete") &&
+      //         <IconButton onClick={() => handleDeleteBusiness(row.original._id)}>
+      //           <i className='tabler-trash text-red-500' />
+      //         </IconButton>}
+      //     </div>
+      //   ),
+      //   enableSorting: false
+      // })
+
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [data]
@@ -374,41 +392,61 @@ const ListingApprovalTable = () => {
     setData(data)
   }, [status, allData, setData])
 
+  useEffect(() => {
+    const filteredData = allData?.filter(business => {
+      if (status !== 'All' && business.status !== status) return false;
+      return true;
+    });
+    setData(filteredData);
+  }, [status, allData]);
+
+
   return (
     <>
       <Card>
-        <div className='flex flex-wrap justify-between gap-4 p-6'>
-          <DebouncedInput
-            value={globalFilter ?? ''}
-            onChange={value => setGlobalFilter(String(value))}
-            placeholder='Search List Here'
-            className='max-sm:is-full'
-          />
-          <div className='flex max-sm:flex-col sm:items-center gap-4 max-sm:is-full'>
+        <div className='grid grid-cols-12 gap-4 p-6 items-center'>
+          <div className='col-span-2' />  {/* Left spacer */}
+
+          <div className='col-span-3'>
+            <DebouncedInput
+              value={globalFilter ?? ''}
+              onChange={value => setGlobalFilter(String(value))}
+              placeholder='Search List Here'
+              className='w-full'
+            />
+          </div>
+
+          <div className='col-span-3'>
+            <CustomTextField
+              select
+              fullWidth
+              value={status}
+              onChange={e => setStatus(e.target.value)}
+            >
+              <MenuItem value='All'>All</MenuItem>
+              <MenuItem value='PENDING'>Pending</MenuItem>
+              <MenuItem value='APPROVED'>Approved</MenuItem>
+              <MenuItem value='REJECTED'>Rejected</MenuItem>
+            </CustomTextField>
+          </div>
+
+          <div className='col-span-2'>
             <CustomTextField
               select
               value={table.getState().pagination.pageSize}
               onChange={e => table.setPageSize(Number(e.target.value))}
-              className='sm:is-[140px] flex-auto is-full'
+              fullWidth
             >
               <MenuItem value='10'>10</MenuItem>
               <MenuItem value='25'>25</MenuItem>
               <MenuItem value='50'>50</MenuItem>
             </CustomTextField>
-            {/* <CustomTextField
-              select
-              fullWidth
-              value={status}
-              onChange={e => setStatus(e.target.value)}
-              className='is-full sm:is-[140px] flex-auto'
-            >
-              <MenuItem value='All'>All</MenuItem>
-              <MenuItem value='Published'>Published</MenuItem>
-              <MenuItem value='Pending'>Pending</MenuItem>
-            </CustomTextField> */}
+          </div>
+
+          <div className='col-span-2'>
             <Button
               variant='tonal'
-              className='max-sm:is-full'
+              fullWidth
               startIcon={<i className='tabler-upload' />}
               color='secondary'
             >
@@ -416,6 +454,7 @@ const ListingApprovalTable = () => {
             </Button>
           </div>
         </div>
+
         <div className='overflow-x-auto'>
           <table className={tableStyles.table}>
             <thead>

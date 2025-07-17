@@ -10,11 +10,7 @@ import Button from '@mui/material/Button'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
-import Chip from '@mui/material/Chip'
 import MenuItem from '@mui/material/MenuItem'
-import Typography from '@mui/material/Typography'
-import Switch from '@mui/material/Switch'
-import { FormControlLabel } from '@mui/material'
 import InputAdornment from '@mui/material/InputAdornment'
 import IconButton from '@mui/material/IconButton'
 import { toast } from 'react-toastify'
@@ -154,8 +150,8 @@ const AddStatesInfo = ({ open, setOpen, data, onSuccess }) => {
         throw new Error('Unexpected response')
       }
     } catch (err) {
-      console.error('Error:', err)
-      toast.error(`Failed to ${data?._id ? 'update' : 'create'} state. ${err.message}`)
+      // console.error('Error:', err)
+      toast.error(err?.response?.data?.message || "something went wrong")
     }
   }
 

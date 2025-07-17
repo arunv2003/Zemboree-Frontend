@@ -37,17 +37,16 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import countryService from '@/services/location/country.services'
 import { useAuth } from '@/contexts/AuthContext'
 
-// Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import AddCountry from '@/components/dialogs/add-country/add'
 import OpenDialogOnElementClick from '@components/dialogs/OpenDialogOnElementClick'
 import AddCountryInfo from '@/components/dialogs/add-country/add'
+import DeleteConfirmationDialog from '@/views/apps/deleteConfirmation'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   // Rank the item
   const itemRank = rankItem(row.getValue(columnId), value)
 
-  // Store the itemRank info
   addMeta({
     itemRank
   })
@@ -178,12 +177,15 @@ const CountryListTable = () => {
           <div className='flex items-center'>
             {hasPermission("listing_master:edit") &&
               <IconButton onClick={() => handleEditCountry(row.original)}>
-                <i className='tabler-edit' />
+                <i className='tabler-edit text-blue-500' />
               </IconButton>}
-            {hasPermission("listing_master:delete") &&
-              <IconButton onClick={() => handleDelete(row.original._id)}>
-                <i className='tabler-trash text-textSecondary' />
-              </IconButton>}
+            {hasPermission("listing_master:delete") && (
+              <DeleteConfirmationDialog
+                itemName="country"
+                onConfirm={() => handleDelete(row.original._id)}
+                icon={<i className='tabler-trash text-red-500' />}
+              />
+            )}
           </div>
         ),
         enableSorting: false

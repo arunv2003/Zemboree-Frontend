@@ -90,7 +90,89 @@ const approvalService = {
             console.error('Error adding category:', error)
             throw error
         }
-    }
+    },
+
+    getSingleBusinessImages: async (businessId) => {
+        const token = sessionStorage.getItem('user_token')
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+                // 'Content-Type': 'application/json'
+            }
+
+            const response = await axios.get(`${BASE_URL}/admin/approval/business/${businessId}`, { headers })
+            return response.data
+        } catch (error) {
+            console.error('Error fetching business:', error)
+            throw error
+        }
+    },
+
+    getPendingImageBusiness: async () => {
+        const token = sessionStorage.getItem('user_token')
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+                // 'Content-Type': 'application/json'
+            }
+
+            const response = await axios.get(`${BASE_URL}/admin/approval/pending-image-business`, { headers })
+            return response.data
+        } catch (error) {
+            console.error('Error fetching product:', error)
+            throw error
+        }
+    },
+
+    getPendingBusiness: async () => {
+        const token = sessionStorage.getItem('user_token')
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+            }
+
+            const response = await axios.get(`${BASE_URL}/admin/approval/pending-business`, { headers })
+            return response.data
+        } catch (error) {
+            console.error('Error fetching product:', error)
+            throw error
+        }
+    },
+
+    getPendingProduct: async () => {
+        const token = sessionStorage.getItem('user_token')
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+            }
+            const response = await axios.get(`${BASE_URL}/admin/approval/pending-product`, { headers })
+            return response.data
+        } catch (error) {
+            console.error('Error fetching product:', error)
+            throw error
+        }
+    },
+
+    allPoductImageApprove: async (productId, requestBody) => {
+        const token = sessionStorage.getItem('user_token')
+        console.log(token, "token token");
+
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                // 'Content-Type': 'application/json'
+            };
+            console.log(headers, "headers headers");
+
+            const response = await axios.put(`${BASE_URL}/admin/approval/all-product-image/${productId}`, requestBody, { headers })
+            console.log(response.data, "response.data");
+
+            return response.data
+        } catch (error) {
+            console.error('Error adding category:', error)
+            throw error
+        }
+    },
 
 }
 

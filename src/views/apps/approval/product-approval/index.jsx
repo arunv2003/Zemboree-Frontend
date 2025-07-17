@@ -36,6 +36,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import ViewApprovalDetail from '@/components/dialogs/view-product/index'
 // Import Services
 import productService from "@/services/product/product"
+import approvalService from '@/services/approval/approval.service'
 import { useAuth } from '@/contexts/AuthContext'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -96,7 +97,7 @@ const ViewProductTable = () => {
     }, [])
 
     const handleGetProduct = async () => {
-        const res = await productService.getAllProduct()
+        const res = await approvalService.getPendingProduct()
         console.log(res?.data, "data data data");
 
         setData(res?.data)
@@ -142,6 +143,18 @@ const ViewProductTable = () => {
                     )
                 }
             }),
+            columnHelper.accessor(
+                row => row?.businessId?.vendorId ?? '',
+                {
+                    id: 'vendorId',
+                    header: 'Vendor Id',
+                    cell: ({ getValue }) => (
+                        <Typography className='font-medium' color='text.primary'>
+                            {getValue()}
+                        </Typography>
+                    )
+                }
+            ),
             columnHelper.accessor('name', {
                 header: 'Product Name',
                 cell: ({ row }) => (
@@ -168,14 +181,23 @@ const ViewProductTable = () => {
             }),
             columnHelper.accessor('status', {
                 header: 'Status',
-                cell: ({ row }) => (
-                    <Chip
-                        label={productStatusObj[row?.original?.status]?.title}
-                        variant='tonal'
-                        color={productStatusObj[row?.original?.status]?.color}
-                        size='small'
-                    />
-                )
+                cell: ({ row }) => {
+                    const product = row.original;
+
+                    const hasPendingImage = product.images?.some(img => img.status === 'PENDING');
+                    const isPending = product.status === 'PENDING' || hasPendingImage;
+
+                    const displayStatus = isPending ? 'PENDING' : product.status;
+
+                    return (
+                        <Chip
+                            label={productStatusObj[displayStatus]?.title || 'UNKNOWN'}
+                            variant='tonal'
+                            color={productStatusObj[displayStatus]?.color || 'default'}
+                            size='small'
+                        />
+                    );
+                }
             }),
             columnHelper.accessor('image', {
                 header: 'Image',
@@ -191,7 +213,7 @@ const ViewProductTable = () => {
                     <div className='flex items-center'>
                         {hasPermission("product_manage_product_group:edit") &&
                             <IconButton >
-                                <i className='tabler-binoculars' onClick={() => handleViewProduct(row.original, row.original?.images)} />
+                                <i className='tabler-eye text-blue-500' onClick={() => handleViewProduct(row.original, row.original?.images)} />
                             </IconButton>}
                         {/* {hasPermission("product_manage_product_group:delete") &&
                             <IconButton >

@@ -193,15 +193,15 @@ const ListTable = () => {
           <div className='flex gap-2'>
             {hasPermission("bug_all_bugs:view") && <button
               onClick={() => { setOpenView(true); setViewData(row.original) }}
-              className='text-blue-600 tabler-eye text-xl cursor-pointer'
+              className='text-primary tabler-eye text-xl cursor-pointer'
             ></button>}
             {hasPermission("bug_all_bugs:edit") && <button
               onClick={() => { setOpen(true); setEditValue(row.original) }}
-              className='text-blue-600 tabler-edit text-xl cursor-pointer'
+              className='text-primary tabler-edit text-xl cursor-pointer'
             ></button>}
             {hasPermission("bug_all_bugs:delete") && <button
               onClick={() => handleDelete(row.original._id)}
-              className='text-red-500 tabler-trash text-xl cursor-pointer'
+              className='text-error tabler-trash text-xl cursor-pointer'
             ></button>}
           </div>
         ),
@@ -299,11 +299,12 @@ const ListTable = () => {
           </div>
 
           <div className='flex flex-wrap gap-4 justify-between items-center w-full sm:w-auto'>
+            <Typography>Status</Typography>
             <CustomTextField
               select
               value={statusFilter}
               onChange={e => setStatusFilter(e.target.value)}
-              label='Status'
+              // label='Status'
               size='small'
               className='min-w-[120px]'
             >

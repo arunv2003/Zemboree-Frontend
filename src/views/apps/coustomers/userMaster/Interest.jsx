@@ -52,13 +52,12 @@ const InterestForm = () => {
     defaultValues: {
       name: '',
       image: '',
-      status: 'Inactive'
+      status: 'INACTIVE'
     }
   })
 
   const getInterestdata = async () => {
     const result = await interest.getAllInterest()
-    console.log(result, 'dsdsdsdsddsdsd')
     setgetInterest(result.data)
   }
 

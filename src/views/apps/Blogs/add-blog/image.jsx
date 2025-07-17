@@ -11,7 +11,6 @@ import Image from "@/services/imageService"
 
 const FileUploaderMultiple = ({ onFileChange }) => {
     const [files, setFiles] = useState([])
-    // console.log(files[0]?.url, 'files')
 
     const { getRootProps, getInputProps } = useDropzone({
         onDrop: async (acceptedFiles) => {

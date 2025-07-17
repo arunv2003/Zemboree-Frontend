@@ -19,7 +19,7 @@ import MeetingStatus from './tabs/MeetingStatus/MeetingStatus'
 
 const FollowUpMaster = () => {
   // States
-  const [value, setValue] = useState('1')
+  const [value, setValue] = useState('2')
 
   const handleChange = (event, newValue) => {
     setValue(newValue)
@@ -51,11 +51,11 @@ const FollowUpMaster = () => {
           aria-label='customized tabs example'
           // sx={{ borderBottom: isBelowLg ? 1 : 0, borderRight: isBelowLg ? 0 : 1, borderColor: 'divider' }}
         >
-          <Tab value='1' label='Service Name' sx={tabSx} />
+          {/* <Tab value='1' label='Service Name' sx={tabSx} /> */}
           <Tab value='2' label='Meeting Label' sx={tabSx} />
-          <Tab value='3' label='Call Label' sx={tabSx} />
-          <Tab value='4' label='Call Status' sx={tabSx} />
-          <Tab value='5' label='Meeting Status' sx={tabSx} />
+          {/* <Tab value='3' label='Call Label' sx={tabSx} /> */}
+          {/* <Tab value='4' label='Call Status' sx={tabSx} /> */}
+          {/* <Tab value='5' label='Meeting Status' sx={tabSx} /> */}
         </CustomTabList>
         <TabPanel value='1' sx={{ width: '100%' }}>
           <ServiceName />

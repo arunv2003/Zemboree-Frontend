@@ -32,16 +32,12 @@ import {
   getSortedRowModel
 } from '@tanstack/react-table'
 
-// Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
-
-// Import Services
 import subCategoryService from '@/services/category/subCategory.service'
-
-// Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import { toast } from 'react-toastify'
+import DeleteConfirmationDialog from '@/views/apps/deleteConfirmation'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -218,15 +214,17 @@ const SubCategoryTable = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center'>
-            <IconButton onClick={() => handleView(row)}>
+            {/* <IconButton onClick={() => handleView(row)}>
               <i className='tabler-eye' />
-            </IconButton>
+            </IconButton> */}
             <IconButton onClick={() => handleEditCategory(row.original._id)}>
-              <i className='tabler-edit' />
+              <i className='tabler-edit text-blue-500' />
             </IconButton>
-            <IconButton onClick={() => handleDelete(row.original._id)}>
-              <i className='tabler-trash text-textSecondary' />
-            </IconButton>
+            <DeleteConfirmationDialog
+              itemName="sub category"
+              onConfirm={() => handleDelete(row.original._id)}
+              icon={<i className='tabler-trash text-red-500' />}
+            />
           </div>
         ),
         enableSorting: false

@@ -17,6 +17,7 @@ import TablePagination from '@mui/material/TablePagination'
 import Typography from '@mui/material/Typography'
 
 import manageBusinessService from '@/services/business/manageBusiness.service'
+import approvalService from '@/services/approval/approval.service'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -40,7 +41,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import tableStyles from '@core/styles/table.module.css'
 import { IconButton } from '@mui/material'
 import { toast } from 'react-toastify'
-import ViewBusinessDetail from '@/components/dialogs/view-business/index.jsx'
+import ApproveBusinessDetail from '@/components/dialogs/approve-business/index'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
     const searchValue = value.toLowerCase();
@@ -109,7 +110,7 @@ const ListingApprovalTable = () => {
 
     const getAllBusiness = async (req, res) => {
         try {
-            const response = await manageBusinessService.getAllBusiness()
+            const response = await approvalService.getPendingBusiness()
             console.log(response.data, "response");
             setData(response.data)
             // setGlobalFilter(response.data)
@@ -121,15 +122,15 @@ const ListingApprovalTable = () => {
     }
 
     // handleDeleteBusiness
-    const handleDeleteBusiness = async id => {
-        const res = await manageBusinessService.deleteBusinss(id)
-        if (res.statusCode == 200 || res.statusCode == 201) {
-            toast.success('Business Deleted')
-            getAllBusiness()
-        } else {
-            toast.error('Something Went Wrong')
-        }
-    }
+    // const handleDeleteBusiness = async id => {
+    //     const res = await manageBusinessService.deleteBusinss(id)
+    //     if (res.statusCode == 200 || res.statusCode == 201) {
+    //         toast.success('Business Deleted')
+    //         getAllBusiness()
+    //     } else {
+    //         toast.error('Something Went Wrong')
+    //     }
+    // }
 
     const handleViewBusiness = data => {
         setShowData(data)
@@ -236,7 +237,7 @@ const ListingApprovalTable = () => {
                 cell: ({ row }) => (
                     <div className='flex items-center'>
                         <IconButton onClick={() => handleViewBusiness(row.original)}>
-                            <i className='tabler-binoculars' />
+                            <i className='tabler-eye text-blue-500' />
                         </IconButton>
                         {/* <IconButton onClick={() => handleDeleteBusiness(row.original._id)}>
                             <i className='tabler-trash text-textSecondary' />
@@ -385,7 +386,7 @@ const ListingApprovalTable = () => {
                     }}
                 />
             </Card>
-            <ViewBusinessDetail open={open} setOpen={setOpen} data={showData} onSuccess={getAllBusiness} />
+            <ApproveBusinessDetail open={open} setOpen={setOpen} data={showData} onSuccess={getAllBusiness} />
         </>
     )
 }

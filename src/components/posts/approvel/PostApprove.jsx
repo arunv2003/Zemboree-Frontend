@@ -37,7 +37,7 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
         langCoordinate: ''
     })
 
-    console.log(EditSelectedPost, 'assasasasasasasasasa')
+
 
     // State for vendor data and search
     const [vendorData, setVendorData] = useState([])

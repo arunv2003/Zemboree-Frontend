@@ -58,13 +58,7 @@ const VoucherEdit = ({ voucherTypeData, onClose, fetchVoucherTypes }) => {
             </Grid>
             <Grid item xs={12}>
               <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
-                <Button
-                  type='button'
-                  variant='outlined'
-                  onClick={() => setVoucherType(voucherTypeData?.voucherType || '')}
-                >
-                  Reset
-                </Button>
+                
                 <Button type='submit' variant='contained' color='primary' sx={{ color: 'white' }}>
                   Update
                 </Button>

@@ -1,5 +1,5 @@
 // React Imports
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef, useCallback } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -9,9 +9,9 @@ import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import CloseIcon from '@mui/icons-material/Close'
 import MenuItem from '@mui/material/MenuItem'
-import { Divider, Paper, Box, IconButton, debounce, Tabs } from '@mui/material'
-import SearchVendar from '@/services/utsav/banner/HomeBannerServices'
-import GetPackages from "@/services/premium-listing/fixedPackage.service"
+import { Divider, Paper, Box, IconButton, debounce } from '@mui/material'
+import SearchVendar from '@/services/utsav/banner/HomeBannerServices' // Assuming this service has a method for single vendor lookup
+import GetPackages from "@/services/premium-listing/paidPackage.service"
 import { toast } from 'react-toastify'
 import { parseISO, isValid, intervalToDuration, addMonths, format, addDays } from 'date-fns'
 import CustomTextField from '@core/components/mui/TextField'
@@ -23,9 +23,15 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
         perDayPrice: data.perDayPrice || '',
         publishDate: format(data.publishDate || new Date(), 'yyyy-MM'),
         validity: data.validity || '',
+        vender: data.vender || null,
+        companyName: data.companyName || '',
+        phoneNo: data.phoneNo || '',
+        email: data.email || '',
+        metaCategory: data.metaCategory || '',
+        businessStatus: data.businessStatus || ''
     })
 
-    const [showInfo, setShowInfo] = useState(false)
+    const [showInfo, setShowInfo] = useState(!!data.vender)
     const [errors, setErrors] = useState({
         vendorId: '',
         FixedListing: '',
@@ -38,52 +44,96 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
     const searchRef = useRef(null)
     const [keyword, setKyeword] = useState()
 
+    // Memoize debouncedSearch to prevent re-creation on every render
+    const debouncedSearch = useCallback(
+        debounce(async (value) => {
+            if (formData.vender && value === formData.vendorId) {
+                return;
+            }
+
+            if (!value || value.length <= 2) {
+                setSearchResults([])
+                setShowDropdown(false)
+                return
+            }
+
+            try {
+                const response = await SearchVendar.getsearch({ search: value })
+                if (response && Array.isArray(response.data)) {
+                    setSearchResults(response.data)
+                    setShowDropdown(true)
+                } else {
+                    setSearchResults([])
+                    setShowDropdown(false)
+                }
+            } catch (error) {
+                toast.error('Failed to fetch search results')
+                setSearchResults([])
+                setShowDropdown(false)
+            }
+        }, 500),
+        [formData.vender, formData.vendorId]
+    );
+
+    // Effect for triggering search based on formData.vendorId (for user input)
+    useEffect(() => {
+        if (!formData.vender || (formData.vender && formData.vendorId !== data.vendorId)) {
+            debouncedSearch(formData.vendorId);
+        } else if (formData.vender && data.vendorId && !showInfo) {
+            setShowInfo(true);
+        }
+    }, [formData.vendorId, formData.vender, data.vendorId, debouncedSearch, showInfo]);
+
+    useEffect(() => {
+        const fetchVendorKeywords = async () => {
+            if (!formData.vendorId || keyword) return;
+
+            try {
+                const response = await SearchVendar.getsearch({ search: formData.vendorId });
+                const selectedItem = response?.data?.find(item => item.vendorId === formData.vendorId);
+
+                if (selectedItem) {
+                    setFormData(prev => ({
+                        ...prev,
+                        vender: selectedItem._id,
+                        companyName: selectedItem?.companyInfo?.companyName || '',
+                        phoneNo: selectedItem?.contactInfo?.phoneNo || '',
+                        email: selectedItem?.contactInfo?.email || '',
+                        metaCategory: selectedItem?.companyInfo?.businessCategory?.name || '',
+                        businessStatus: selectedItem?.companyInfo?.businessCategory?.status || ''
+                    }));
+
+                    if (selectedItem.keywords) {
+                        setKyeword(selectedItem.keywords);
+                    }
+                    setShowInfo(true);
+                } else if (data.keywords) {
+                    setKyeword(data.keywords);
+                }
+            } catch (error) {
+                console.error("Error auto-fetching vendor keywords:", error);
+            }
+        };
+
+        fetchVendorKeywords();
+    }, [formData.vendorId, keyword, data.keywords]);
+
     useEffect(() => {
         getKeyKeyword(keyword)
     }, [keyword, getKeyKeyword])
 
-    const debouncedSearch = debounce(async (value) => {
-        if (!value || value.length <= 2) {
-            setSearchResults([])
-            setShowDropdown(false)
-            return
-        }
-
-        try {
-            const response = await SearchVendar.getsearch({ search: value })
-            if (response && Array.isArray(response.data)) {
-                setSearchResults(response.data)
-                setShowDropdown(true)
-            } else {
-                setSearchResults([])
-                setShowDropdown(false)
-            }
-        } catch (error) {
-            toast.error('Failed to fetch search results')
-            setSearchResults([])
-            setShowDropdown(false)
-        }
-    }, 500)
-
-
-    useEffect(() => {
-        debouncedSearch(formData.vendorId)
-    }, [formData.vendorId])
 
     const validateForm = () => {
         const newErrors = {}
         const { vendorId, FixedListing, perDayPrice } = formData
 
-        // Vendor ID validation
         if (!vendorId) newErrors.vendorId = 'Vendor ID or Mobile Number is required'
         else if (!/^(\d{10}|[a-zA-Z0-9]+)$/.test(vendorId.toString().trim())) {
             newErrors.vendorId = 'Enter a valid mobile number (10 digits) or ID'
         }
 
-        // Banner Package validation
-        if (!FixedListing) newErrors.FixedListing = 'Banner package is required'
+        if (!FixedListing) newErrors.FixedListing = 'Paid package is required'
 
-        // Per Day Price validation
         if (!perDayPrice) newErrors.perDayPrice = 'Per day price is required'
         else if (isNaN(perDayPrice) || Number(perDayPrice) <= 0) {
             newErrors.perDayPrice = 'Please enter a valid positive number'
@@ -92,8 +142,6 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
         setErrors(newErrors)
         return Object.keys(newErrors).length === 0
     }
-
-
 
     const handleSave = () => {
         if (validateForm()) {
@@ -114,7 +162,21 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
     const handleChange = (field, value) => {
         setFormData(prev => ({ ...prev, [field]: value }))
 
-        // Clear error when user starts typing
+        if (field === 'vendorId' && formData.vender && value !== formData.vendorId) {
+            setFormData(prev => ({
+                ...prev,
+                vender: null, // Clear the selected vender ID
+                // Optionally clear other display info if you want it to disappear immediately
+                companyName: '',
+                phoneNo: '',
+                email: '',
+                metaCategory: '',
+                businessStatus: ''
+            }));
+            setShowInfo(false); // Hide the display info card
+            setKyeword(undefined); // Clear keywords
+        }
+
         if (errors[field]) {
             setErrors(prev => ({ ...prev, [field]: '' }))
         }
@@ -126,7 +188,6 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
         if (selectedPackage) {
             try {
                 const today = new Date();
-                // Start from today's date, not the first day of the month
                 const publishDateStart = new Date(today);
                 const validityDateNum = Number(selectedPackage?.valideDate);
                 const validityDays = validityDateNum;
@@ -136,8 +197,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
                 }
 
                 const formattedStart = format(publishDateStart, 'dd-MMM-yyyy');
-                const formattedEnd = format(expiryDate, 'dd-MMM-yyyy'); // Use expiryDate here, not validityDateNum
-                const validityDateRange = `${formattedStart}  To  ${formattedEnd}`;
+                const formattedEnd = format(expiryDate, 'dd-MMM-yyyy');
                 setFormData(prev => ({
                     ...prev,
                     FixedListing: e.target.value,
@@ -145,7 +205,6 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
                     validity: selectedPackage?.valideDate
                 }));
 
-                // ...rest of your code
             } catch (error) {
                 toast.error('Failed to calculate package dates');
                 setFormData(prev => ({
@@ -157,7 +216,6 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
             }
 
         } else {
-            // If package not found, clear perDayPrice and set FixedListing anyway
             setFormData(prev => ({
                 ...prev,
                 FixedListing: e.target.value,
@@ -167,12 +225,12 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
         }
     }
 
-
     const handleVendorSelect = (item) => {
-        setKyeword(item?.keywords)
+        setKyeword(item?.keywords) // This is already correctly setting keywords on explicit selection
         setFormData(prev => ({
             ...prev,
             vendorId: item.vendorId,
+            vender: item?._id,
             companyName: item?.companyInfo?.companyName || '',
             phoneNo: item?.contactInfo?.phoneNo || '',
             email: item?.contactInfo?.email || '',
@@ -186,7 +244,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
 
     const getPackage = async () => {
         try {
-            const Packages = await GetPackages.getAllFixedPackage()
+            const Packages = await GetPackages.getAllPaidPackage()
             setPackage(Packages?.data || [])
         } catch (error) {
             console.error('Error fetching packages:', error)
@@ -209,13 +267,46 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
                             placeholder="Search Business "
                             value={formData.vendorId}
                             onChange={(e) => {
-                                const value = e.target.value
-                                handleChange('vendorId', value)
-                                debouncedSearch(value)
+                                const value = e.target.value;
+                                handleChange('vendorId', value);
+
+                                if (value.length > 2 && (!formData.vender || value !== data.vendorId)) {
+                                    debouncedSearch(value);
+                                } else if (value.length <= 2) {
+                                    setSearchResults([]);
+                                    setShowDropdown(false);
+                                } else if (formData.vender && value === data.vendorId) {
+                                    setShowDropdown(false);
+                                }
                             }}
                             error={!!errors.vendorId}
                             helperText={errors.vendorId}
                             inputRef={searchRef}
+                            InputProps={{
+                                endAdornment: formData.vender && (
+                                    <IconButton
+                                        onClick={() => {
+                                            setFormData(prev => ({
+                                                ...prev,
+                                                vendorId: '',
+                                                vender: null,
+                                                companyName: '',
+                                                phoneNo: '',
+                                                email: '',
+                                                metaCategory: '',
+                                                businessStatus: ''
+                                            }));
+                                            setShowInfo(false);
+                                            setSearchResults([]);
+                                            setShowDropdown(false);
+                                            setKyeword(undefined); // Clear keywords when clearing vendor
+                                        }}
+                                        edge="end"
+                                    >
+                                        <CloseIcon />
+                                    </IconButton>
+                                ),
+                            }}
                         />
                     </Grid>
                     {showDropdown && searchResults.length > 0 && (
@@ -255,13 +346,12 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
                                     </Typography>
                                 </Box>
                             ))}
-
                         </Paper>
                     )}
 
                     {showInfo && (
                         <Card className='w-full p-10 flex flex-col'>
-                            <Grid size={{ xs: 12, md: 6 }}>
+                            <Grid size={{ xs: 12, md: 12 }}>
                                 <Divider className='my-6' />
                                 <Typography variant='h6' className='mb-4'>Display Info</Typography>
                             </Grid>
@@ -305,7 +395,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
                             className="text-start"
                             select
                             fullWidth
-                            label="Banner Package"
+                            label="Paid Package"
                             value={formData.FixedListing}
                             onChange={handlePackageChange}
                             error={!!errors.FixedListing}

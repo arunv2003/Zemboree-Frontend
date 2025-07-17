@@ -233,7 +233,7 @@ const Managekeyword = ({ datas, onSuccess }) => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center gap-2'>
-           {hasPermission("keywords_manage:view") &&  <IconButton
+            {hasPermission("keywords_manage:view") && <IconButton
               onClick={() => {
                 setModalMode('view')
                 handleSingleKeyword(row.original)
@@ -245,11 +245,11 @@ const Managekeyword = ({ datas, onSuccess }) => {
                 <i className='tabler-hand-move text-orange-500 text-2xl cursor-pointer' />
               </Tooltip>
             </IconButton>
-}
-           {hasPermission("keywords_manage:add") && <IconButton
+            }
+            {hasPermission("keywords_manage:add") && <IconButton
               onClick={() => {
                 setModalMode('view')
-                setSelectedUser(row)
+                setSelectedUser(row.original)
                 setModalOpen(true)
               }}
             >
@@ -268,7 +268,7 @@ const Managekeyword = ({ datas, onSuccess }) => {
                 <i className='tabler-edit text-blue-600 text-2xl cursor-pointer' />
               </Tooltip>
             </IconButton>}
-            {hasPermission("keywords_manage:delete") &&<IconButton onClick={() => handleDelete(row.original)}>
+            {hasPermission("keywords_manage:delete") && <IconButton onClick={() => handleDelete(row.original)}>
               <Tooltip title='Delete' placement='top-end'>
                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
               </Tooltip>
@@ -383,7 +383,7 @@ const Managekeyword = ({ datas, onSuccess }) => {
         </DialogCloseButton>
 
         <DialogTitle variant='h4' className='flex gap-2 flex-col text-center sm:pbs-16 sm:pbe-6 sm:pli-16'>
-          <AddMoney />
+          <AddMoney  selectedKeyword={selectedUser}/>
         </DialogTitle>
       </Dialog>
 

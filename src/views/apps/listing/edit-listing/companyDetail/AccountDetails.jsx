@@ -19,6 +19,7 @@ import { useUpdateListingFormContext } from '@/hooks/updateListingForm'
 // Components Imports
 import CustomTextField from '@core/components/mui/TextField'
 import OtpVerification from './OtpVerification'
+import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 
 const FormLayoutsSeparator = () => {
   const [subCategories, setSubCategories] = useState([])
@@ -34,11 +35,12 @@ const FormLayoutsSeparator = () => {
     handleContactChange,
     businessNature,
     legalStatus,
+    turnover,
     employeeNumber,
     category,
     setContactVerified
   } = useUpdateListingFormContext()
-  console.log(companyFormData, "companyFormData ddd companyFormData");
+  console.log(turnover, "turnover turnover turnover");
 
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -95,15 +97,22 @@ const FormLayoutsSeparator = () => {
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
-              <CustomTextField
-                fullWidth
-                type='text'
-                name='establishYear'
-                label='Year Of Establishment'
-                value={companyFormData.establishYear}
-                onChange={handleCompanyChange('establishYear')}
-                error={!!companyErrors.establishYear}
-                helperText={companyErrors.establishYear}
+              <AppReactDatepicker
+                showYearPicker
+                selected={companyFormData.establishYear ? new Date(companyFormData.establishYear, 0) : null}
+                id='establish-year-picker'
+                dateFormat='yyyy'
+                onChange={date => {
+                  handleCompanyChange('establishYear')({ target: { value: date.getFullYear().toString() } })
+                }}
+                customInput={
+                  <CustomTextField
+                    fullWidth
+                    label='Year Of Establishment'
+                    error={!!companyErrors.establishYear}
+                    helperText={companyErrors.establishYear}
+                  />
+                }
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
@@ -212,6 +221,22 @@ const FormLayoutsSeparator = () => {
                 value={companyFormData.companyWebsite}
                 onChange={handleCompanyChange('companyWebsite')}
               />
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <CustomTextField
+                select
+                fullWidth
+                label='Yearly Turnover'
+                value={companyFormData.gstTurnOver}
+                onChange={handleCompanyChange('gstTurnOver')}
+                error={!!companyErrors.gstTurnOver}
+                helperText={companyErrors.gstTurnOver}
+              >
+                <MenuItem value='' disabled>Select Yearly Turnover</MenuItem>
+                {turnover && turnover.map((item) => (
+                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                ))}
+              </CustomTextField>
             </Grid>
             <Grid size={{ xs: 12 }}>
               <CustomTextField
@@ -326,11 +351,11 @@ const FormLayoutsSeparator = () => {
           </Grid>
         </CardContent>
         <Divider />
-        <CardActions>
+        {/* <CardActions>
           <Button type='submit' variant='contained' className='mie-2'>
             Update
           </Button>
-        </CardActions>
+        </CardActions> */}
       </form>
     </Card>
   )

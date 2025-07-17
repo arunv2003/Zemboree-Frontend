@@ -1,5 +1,5 @@
 // React Imports
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef, useCallback } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -46,28 +46,45 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
         getKeyKeyword(keyword)
     }, [keyword, getKeyKeyword])
 
-    const debouncedSearch = debounce(async (value) => {
-        if (!value || value.length <= 2) {
-            setSearchResults([])
-            setShowDropdown(false)
-            return
-        }
+    const debouncedSearch = useCallback(
+        debounce(async (value) => {
+            if (formData.vender && value === formData.vendorId) {
+                return;
+            }
 
-        try {
-            const response = await SearchVendar.getsearch({ search: value })
-            if (response && Array.isArray(response.data)) {
-                setSearchResults(response.data)
-                setShowDropdown(true)
-            } else {
+            if (!value || value.length <= 2) {
+                setSearchResults([])
+                setShowDropdown(false)
+                return
+            }
+
+            try {
+                const response = await SearchVendar.getsearch({ search: value })
+                if (response && Array.isArray(response.data)) {
+                    setSearchResults(response.data)
+                    setShowDropdown(true)
+                } else {
+                    setSearchResults([])
+                    setShowDropdown(false)
+                }
+            } catch (error) {
+                toast.error('Failed to fetch search results')
                 setSearchResults([])
                 setShowDropdown(false)
             }
-        } catch (error) {
-            toast.error('Failed to fetch search results')
-            setSearchResults([])
-            setShowDropdown(false)
+        }, 500),
+        [formData.vender, formData.vendorId]
+    );
+
+    // This useEffect will run when formData.vendorId is available and not empty
+    useEffect(() => {
+        if (formData.vendorId) {
+            setShowInfo(true); // Set showInfo to true when vendorId is available
+        } else {
+            setShowInfo(false); // Optionally set to false if vendorId becomes empty
         }
-    }, 500)
+    }, [formData.vendorId]);
+
 
     const validateForm = () => {
         const newErrors = {}
@@ -125,6 +142,9 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
     }
 
     const handleSaveAndNext = () => {
+
+ 
+
         handleNextClick()
         handleSave()
     }
@@ -140,9 +160,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
 
 
 
-    useEffect(() => {
-        debouncedSearch(formData.vendorId)
-    }, [formData.vendorId])
+
 
 
     const handlePackageChange = (e) => {
@@ -208,6 +226,41 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
         setSearchResults([])
         setShowInfo(true)
     }
+
+    useEffect(() => {
+  const fetchVendorKeywords = async () => {
+    if (!formData.vendorId || keyword) return;
+
+    try {
+      const response = await SearchVendar.getsearch({ search: formData.vendorId });
+      const selectedItem = response?.data?.find(item => item.vendorId === formData.vendorId);
+
+      if (selectedItem) {
+        setFormData(prev => ({
+          ...prev,
+          vender: selectedItem._id,
+          companyName: selectedItem?.companyInfo?.companyName || '',
+          phoneNo: selectedItem?.contactInfo?.phoneNo || '',
+          email: selectedItem?.contactInfo?.email || '',
+          metaCategory: selectedItem?.companyInfo?.businessCategory?.name || '',
+          businessStatus: selectedItem?.companyInfo?.businessCategory?.status || ''
+        }));
+
+        if (selectedItem.keywords) {
+          setKyeword(selectedItem.keywords);
+        }
+        setShowInfo(true);
+      } else if (data.keywords) {
+        setKyeword(data.keywords);
+      }
+    } catch (error) {
+      console.error("Error auto-fetching vendor keywords:", error);
+    }
+  };
+
+  fetchVendorKeywords();
+}, [formData.vendorId, keyword, data.keywords]);
+
 
     const getPackage = async () => {
         try {
@@ -401,7 +454,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
                                         sx={{ width: 80, height: 80 }}
                                     >
                                         <img
-                                            src={formData.image}
+                                            src={formData.image||null}
                                             alt="Preview"
                                             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                                         />
@@ -429,7 +482,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
                     </Grid>
 
                     <Grid size={{ xs: 12, md: 12 }}>
-                        
+
                         <Button
                             variant="contained"
                             color="primary"

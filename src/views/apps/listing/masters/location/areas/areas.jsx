@@ -7,13 +7,10 @@ import { useParams } from 'next/navigation'
 
 // MUI Imports
 import Card from '@mui/material/Card'
-import CardHeader from '@mui/material/CardHeader'
 import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
-import Checkbox from '@mui/material/Checkbox'
 import Divider from '@mui/material/Divider'
 import IconButton from '@mui/material/IconButton'
-import Switch from '@mui/material/Switch'
 import MenuItem from '@mui/material/MenuItem'
 import TablePagination from '@mui/material/TablePagination'
 import Typography from '@mui/material/Typography'
@@ -39,9 +36,7 @@ import {
 import AddAreas from '@components/dialogs/add-areas'
 
 // import TableFilters from '../TableFilters'
-import CustomAvatar from '@core/components/mui/Avatar'
 import CustomTextField from '@core/components/mui/TextField'
-import OptionMenu from '@core/components/option-menu'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // import services
@@ -52,6 +47,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import tableStyles from '@core/styles/table.module.css'
 import OpenDialogOnElementClick from '@components/dialogs/OpenDialogOnElementClick'
 import AddAreaInfo from '@/components/dialogs/add-areas/index'
+import DeleteConfirmationDialog from '@/views/apps/deleteConfirmation'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -128,14 +124,6 @@ const AreasListTable = () => {
 
   const columns = useMemo(
     () => [
-      columnHelper.accessor('image', {
-        header: 'Image',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            <img src={`${row.original.image}`} width={38} height={38} className='rounded bg-actionHover' />
-          </div>
-        )
-      }),
       columnHelper.accessor('name', {
         header: 'Name',
         cell: ({ row }) => <Typography>{row.original.name}</Typography>
@@ -157,12 +145,14 @@ const AreasListTable = () => {
           <div className='flex items-center'>
             {hasPermission("listing_master:edit") &&
               <IconButton onClick={() => handleEditArea(row.original._id)}>
-                <i className='tabler-edit' />
+                <i className='tabler-edit text-blue-500' />
               </IconButton>}
             {hasPermission("listing_master:delete") &&
-              <IconButton onClick={() => handleDelete(row.original._id)}>
-                <i className='tabler-trash text-textSecondary' />
-              </IconButton>}
+              <DeleteConfirmationDialog
+                itemName="area"
+                onConfirm={() => handleDelete(row.original._id)}
+                icon={<i className='tabler-trash text-red-500' />}
+              />}
           </div>
         ),
         enableSorting: false

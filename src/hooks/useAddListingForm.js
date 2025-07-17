@@ -18,7 +18,7 @@ const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Satur
 // Then your existing initTimingFormData
 const initTimingFormData = {
   bankerName: '',
-  displayHours: true,
+  // displayHours: true,
   payments: ['cash', 'cheques'],
   timings: Object.fromEntries(
     weekDays.map(day => [
@@ -60,7 +60,7 @@ const initialFormData = {
   area: '',
   pincode: '',
   address: '',
-  displayHours: '',
+  // displayHours: '',
   day: '',
   openTime: '',
   closeTime: '',
@@ -94,13 +94,9 @@ const initialFormData = {
     youTube: '',
     pinterest: ''
   },
-  businessImages: [
-    {
-      images: ''
-    }
-  ],
-  logo: '',
+  logoImage: '',
   coverImage: '',
+  businessImages: [],
   latitude: '',
   longitude: '',
   passwordData: {
@@ -216,8 +212,10 @@ export const AddListingProvider = ({ onSuccess, children }) => {
   const [keywordsFormData, setKeywordsFormData] = useState(initKeywordsFormData)
   const [keywordsErrors, setKeywordsErrors] = useState(getInitialErrors(initKeywordsFormData))
 
-  const [imageData, setImageData] = useState(initImageData)
-  const [imageErrors, setImageErrors] = useState({})
+  const [logoImage, setLogoImage] = useState(null);
+  const [coverImage, setCoverImage] = useState(null);
+  const [businessImageList, setBusinessImageList] = useState([]);
+  const [galleryErrors, setGalleryErrors] = useState({});
 
   const [googleMapData, setGoogleMapData] = useState(initGoogleMapData)
   const [googleMapErrors, setGoogleMapErrors] = useState(initGoogleMapData)
@@ -246,16 +244,16 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     contactFormData,
     url: urlFormData.url,
     locationFormData,
-    displayHours: timingFormData.displayHours,
+    // displayHours: timingFormData.displayHours,
     businessHours: timingFormData.timings,
     paymentOptions: timingFormData.payments,
     bankerName: timingFormData.bankerName,
     keywordsFormData,
     googleMapData,
     socialLinksData,
-    businessImages: imageData.businessImages,
-    logo: imageData.logo,
-    coverImage: imageData.coverImage,
+    businessImages: businessImageList,
+    logo: logoImage,
+    coverImage: coverImage,
     passwordData,
   }
 
@@ -484,10 +482,10 @@ export const AddListingProvider = ({ onSuccess, children }) => {
       valid = false
     }
 
-    if (!contactFormData.email.trim()) {
-      newErrors.email = 'Email is required'
-      valid = false
-    }
+    // if (!contactFormData.email.trim()) {
+    //   newErrors.email = 'Email is required'
+    //   valid = false
+    // }
 
     if (!contactFormData.phoneNo || !contactFormData.phoneNo.trim()) {
       newErrors.phoneNo = 'Phone Number is required';
@@ -564,7 +562,7 @@ export const AddListingProvider = ({ onSuccess, children }) => {
       valid = false
     }
 
-    if (timingFormData.displayHours) {
+    if (timingFormData) {
       // Validate timings if displayHours is true
       for (const day of weekDays) {
         const dayTiming = timingFormData.timings[day]
@@ -603,30 +601,14 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     return valid
   }
 
-  const validateImages = () => {
-    const { businessImages, logo, coverImage } = imageData
-    let valid = true
-    const errors = {}
-
-    if (!businessImages.length) {
-      errors.businessImages = 'At least one business image is required'
-      valid = false
-    }
-
-    if (!logo) {
-      errors.logo = 'Logo is required'
-      valid = false
-    }
-
-    if (!coverImage) {
-      errors.coverImage = 'Cover image is required'
-      valid = false
-    }
-
-    setImageErrors(errors)
-
-    return valid
-  }
+  const validateGallery = () => {
+    const errors = {};
+    if (!logoImage) errors.logoImage = ' Image is required';
+    if (!coverImage) errors.coverImage = 'Image is required';
+    if (businessImageList.length === 0) errors.businessImageList = 'At least one business image is required';
+    setGalleryErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
 
   const validateGoogleMap = () => {
     const newErrors = getInitialErrors(initGoogleMapData)
@@ -645,138 +627,6 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     setGoogleMapErrors(newErrors)
 
     return valid
-  }
-
-  const [uploadingStatus, setUploadingStatus] = useState({
-    businessImages: false,
-    logo: false,
-    coverImage: false,
-  });
-
-  const [isImageUploading, setIsImageUploading] = React.useState(false);
-
-  // Inside your useAddListingFormContext or the component/hook managing these states
-  const checkOverallUploadingStatus = (currentUploadingStatus) => {
-    return Object.values(currentUploadingStatus).some(status => status === true);
-  };
-
-  const handleBusinessImagesChange = async (e) => {
-    const files = Array.from(e.target.files || []);
-    const uploadedUrls = [];
-
-    // Set businessImages to true and then update global isImageUploading
-    setUploadingStatus(prev => {
-      const newState = { ...prev, businessImages: true };
-      // Set global status to true if any upload is active
-      setIsImageUploading(checkOverallUploadingStatus(newState));
-      return newState;
-    });
-    setImageErrors(prev => ({ ...prev, businessImages: '' }));
-
-    for (const file of files) {
-      const formData = new FormData();
-      formData.append('image', file);
-      try {
-        const res = await Image.uploadImage(formData);
-        if (res?.data?.url) uploadedUrls.push(res.data.url);
-      } catch (err) {
-        setImageErrors(prev => ({ ...prev, businessImages: 'Failed to upload one or more business images.' }));
-        console.error('Business image upload failed', err);
-      }
-      // No setIsImageUploading here because multiple files might still be uploading
-    }
-
-    // After all files in this batch are processed:
-    setUploadingStatus(prev => {
-      const newState = { ...prev, businessImages: false };
-      // Update global status after this specific upload is done
-      setIsImageUploading(checkOverallUploadingStatus(newState));
-      return newState;
-    });
-
-    setImageData(prev => ({
-      ...prev,
-      businessImages: [...prev.businessImages, ...uploadedUrls]
-    }));
-    // Removed setIsImageUploading(false) from here as it's now handled by setUploadingStatus callback
-  };
-
-  const handleLogoChange = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    // Set logo to true and then update global isImageUploading
-    setUploadingStatus(prev => {
-      const newState = { ...prev, logo: true };
-      setIsImageUploading(checkOverallUploadingStatus(newState));
-      return newState;
-    });
-    setImageErrors(prev => ({ ...prev, logo: '' }));
-
-    const formData = new FormData();
-    formData.append('image', file);
-
-    try {
-      const res = await Image.uploadImage(formData);
-      if (res?.data?.url) {
-        setImageData(prev => ({ ...prev, logo: res.data.url }));
-      }
-    } catch (err) {
-      console.error('Logo upload failed', err);
-      setImageErrors(prev => ({ ...prev, logo: 'Failed to upload logo.' }));
-    } finally {
-      // Always update status in finally block
-      setUploadingStatus(prev => {
-        const newState = { ...prev, logo: false };
-        setIsImageUploading(checkOverallUploadingStatus(newState)); // Update global status
-        return newState;
-      });
-      // Removed setIsImageUploading(false) from here
-    }
-  };
-
-  const handleCoverImageChange = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    // Set coverImage to true and then update global isImageUploading
-    setUploadingStatus(prev => {
-      const newState = { ...prev, coverImage: true };
-      setIsImageUploading(checkOverallUploadingStatus(newState));
-      return newState;
-    });
-    setImageErrors(prev => ({ ...prev, coverImage: '' }));
-
-    const formData = new FormData();
-    formData.append('image', file);
-
-    try {
-      const res = await Image.uploadImage(formData);
-      if (res?.data?.url) {
-        setImageData(prev => ({ ...prev, coverImage: res.data.url }));
-      }
-    } catch (err) {
-      console.error('Cover image upload failed', err);
-      setImageErrors(prev => ({ ...prev, coverImage: 'Failed to upload cover image.' }));
-    } finally {
-      // Always update status in finally block
-      setUploadingStatus(prev => {
-        const newState = { ...prev, coverImage: false };
-        setIsImageUploading(checkOverallUploadingStatus(newState)); // Update global status
-        return newState;
-      });
-      // Removed setIsImageUploading(false) from here
-    }
-  };
-
-  const removeBusinessImage = index => {
-    setImageData(prev => {
-      const updated = [...prev.businessImages]
-
-      updated.splice(index, 1)
-
-      return { ...prev, businessImages: updated }
-    })
   }
 
   const validatePassword = () => {
@@ -810,15 +660,6 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     setPasswordErrors(newErrors)
 
     return valid
-  }
-
-  const isValidUrl = url => {
-    try {
-      new URL(url)
-      return true
-    } catch {
-      return false
-    }
   }
 
   // Add these handler functions
@@ -1039,15 +880,18 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     keywordsErrors,
     validateKeywords,
 
-    imageData,
-    imageErrors,
-    handleBusinessImagesChange,
-    handleLogoChange,
-    handleCoverImageChange,
-    removeBusinessImage,
-    validateImages,
-    isImageUploading,
-    uploadingStatus,
+    // imageErrors,
+    // handleBusinessImagesChange,
+    // handleCoverImageChange,
+    logoImage,
+    setLogoImage,
+    coverImage,
+    setCoverImage,
+    businessImageList,
+    setBusinessImageList,
+    galleryErrors,
+    setGalleryErrors,
+    validateGallery,
 
     handleGoogleMapChange,
     googleMapData,

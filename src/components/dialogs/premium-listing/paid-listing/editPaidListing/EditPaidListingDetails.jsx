@@ -7,15 +7,15 @@ import Grid from '@mui/material/Grid2'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
-import CloseIcon from '@mui/icons-material/Close'
-import MenuItem from '@mui/material/MenuItem'
-import { Divider, Paper, Box, IconButton, debounce, Tabs } from '@mui/material'
+import { Divider, Paper, debounce, Tabs, MenuItem } from '@mui/material'
+
+// Services & Utils
 import SearchVendar from '@/services/utsav/banner/HomeBannerServices'
 import GetPaidPackages from "@/services/premium-listing/paidPackage.service"
-import { toast } from 'react-toastify'
-import { parseISO, isValid, intervalToDuration, addMonths, format, addDays } from 'date-fns'
-import CustomTextField from '@core/components/mui/TextField'
 import ImageCloud from '@/services/imageService'
+import { toast } from 'react-toastify'
+import { parseISO, isValid, addDays, format } from 'date-fns'
+import CustomTextField from '@core/components/mui/TextField'
 
 const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handleNextClick }) => {
     const [formData, setFormData] = useState({
@@ -24,27 +24,26 @@ const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, ha
         perDayPrice: '',
         publishDate: format(new Date(), 'yyyy-MM'),
         validity: '',
+        image: ''
     })
 
     const [showInfo, setShowInfo] = useState(false)
-    const [errors, setErrors] = useState({
-        vendorId: '',
-        paidListingPackage: '',
-        perDayPrice: '',
-    })
+    const [errors, setErrors] = useState({})
     const [image, setImage] = useState(null)
     const [urlLoading, setUrlLoding] = useState(false)
     const [searchResults, setSearchResults] = useState([])
     const [showDropdown, setShowDropdown] = useState(false)
     const [packages, setPackage] = useState([])
-    const searchRef = useRef(null)
     const [keyword, setKyeword] = useState()
+    const searchRef = useRef(null)
+
+    useEffect(() => { getKeyKeyword(keyword) }, [keyword, getKeyKeyword])
 
     useEffect(() => {
-        getKeyKeyword(keyword)
-    }, [keyword, getKeyKeyword])
-
-
+        if (formData.vendorId) {
+            setKyeword(formData.vendorId)
+        }
+    }, [formData.vendorId])
 
     useEffect(() => {
         if (data) {
@@ -55,11 +54,23 @@ const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, ha
                 publishDate: data?.publishDate ? format(parseISO(data.publishDate), 'yyyy-MM') : format(new Date(), 'yyyy-MM'),
                 validity: data?.validity || '',
                 image: data?.image || '',
+                vendor: data._id,
+                companyName: data?.companyInfo?.companyName || '',
+                phoneNo: data?.contactInfo?.phoneNo || '',
+                email: data?.contactInfo?.email || '',
+                metaCategory: data?.companyInfo?.businessCategory?.name || '',
+                businessStatus: data?.companyInfo?.businessCategory?.status || ''
             })
             setShowInfo(true)
             setImage(data?.image || null)
         }
     }, [data])
+
+    // Fetch vendors by search term
+    const fetchVendorDetails = async (searchValue) => {
+        const response = await SearchVendar.getsearch({ search: searchValue })
+        return response?.data || []
+    }
 
     const debouncedSearch = debounce(async (value) => {
         if (!value || value.length <= 2) {
@@ -67,11 +78,10 @@ const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, ha
             setShowDropdown(false)
             return
         }
-
         try {
-            const response = await SearchVendar.getsearch({ search: value })
-            if (response && Array.isArray(response.data)) {
-                setSearchResults(response.data)
+            const vendors = await fetchVendorDetails(value)
+            if (vendors.length) {
+                setSearchResults(vendors)
                 setShowDropdown(true)
             } else {
                 setSearchResults([])
@@ -83,23 +93,17 @@ const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, ha
             setShowDropdown(false)
         }
     }, 500)
-    useEffect(() => {
-        debouncedSearch(formData.vendorId)
-    }, [formData.vendorId])
+
     const validateForm = () => {
         const newErrors = {}
         const { vendorId, paidListingPackage, perDayPrice } = formData
 
-        // Vendor ID validation
         if (!vendorId) newErrors.vendorId = 'Vendor ID or Mobile Number is required'
         else if (!/^(\d{10}|[a-zA-Z0-9]+)$/.test(vendorId.toString().trim())) {
             newErrors.vendorId = 'Enter a valid mobile number (10 digits) or ID'
         }
 
-        // Banner Package validation
         if (!paidListingPackage) newErrors.paidListingPackage = 'Banner package is required'
-
-        // Per Day Price validation
         if (!perDayPrice) newErrors.perDayPrice = 'Per day price is required'
         else if (isNaN(perDayPrice) || Number(perDayPrice) <= 0) {
             newErrors.perDayPrice = 'Please enter a valid positive number'
@@ -111,95 +115,17 @@ const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, ha
 
     const UploadImage = async (image) => {
         setUrlLoding(true)
-        const formData = new FormData()
-
-        formData.append('image', image)
+        const formDataUpload = new FormData()
+        formDataUpload.append('image', image)
         try {
-            const Image = await ImageCloud.uploadImage(formData)
-            setFormData(prev => ({
-                ...prev,
-                image: Image.data.url
-            }))
-        } catch (error) {
+            const Image = await ImageCloud.uploadImage(formDataUpload)
+            setFormData(prev => ({ ...prev, image: Image.data.url }))
+        } catch {
             toast.error('Failed to upload image')
         } finally {
             setUrlLoding(false)
         }
     }
-
-    const handleSave = () => {
-        if (validateForm()) {
-            besicFormData(formData)
-            if (onsuccess) {
-                onsuccess()
-            }
-        } else {
-            toast.error('Please fix the errors in the form')
-        }
-    }
-
-    const handleSaveAndNext = () => {
-        handleSave();
-        handleNextClick();
-    };
-
-
-    const handleChange = (field, value) => {
-        setFormData(prev => ({ ...prev, [field]: value }))
-
-        // Clear error when user starts typing
-        if (errors[field]) {
-            setErrors(prev => ({ ...prev, [field]: '' }))
-        }
-    }
-
-    const handlePackageChange = (e) => {
-        const selectedPackage = packages.find(pkg => pkg.name === e.target.value)
-
-        if (selectedPackage) {
-            try {
-                const today = new Date();
-                // Start from today's date, not the first day of the month
-                const publishDateStart = new Date(today);
-                const validityDateNum = Number(selectedPackage?.valideDate);
-                const validityDays = validityDateNum;
-                const expiryDate = addDays(publishDateStart, validityDays);
-                if (!isValid(expiryDate)) {
-                    throw new Error('Invalid expiry date calculation');
-                }
-
-                const formattedStart = format(publishDateStart, 'dd-MMM-yyyy');
-                const formattedEnd = format(expiryDate, 'dd-MMM-yyyy'); // Use expiryDate here, not validityDateNum
-                const validityDateRange = `${formattedStart}  To  ${formattedEnd}`;
-                setFormData(prev => ({
-                    ...prev,
-                    paidListingPackage: e.target.value,
-                    perDayPrice: selectedPackage.price,
-                    validity: selectedPackage?.valideDate
-                }));
-
-                // ...rest of your code
-            } catch (error) {
-                toast.error('Failed to calculate package dates');
-                setFormData(prev => ({
-                    ...prev,
-                    paidListingPackage: e.target.value,
-                    perDayPrice: selectedPackage.price,
-                    validity: 'Invalid date range'
-                }));
-            }
-
-        } else {
-            // If package not found, clear perDayPrice and set paidListingPackage anyway
-            setFormData(prev => ({
-                ...prev,
-                paidListingPackage: e.target.value,
-                perDayPrice: '',
-                validity: ''
-            }))
-        }
-    }
-
 
     const handleVendorSelect = (item) => {
         setKyeword(item?.keywords)
@@ -217,29 +143,116 @@ const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, ha
         setShowInfo(true)
     }
 
+    const handleSaveAndNext = async () => {
+        if (validateForm()) {
+            try {
+                // Fetch latest vendor details again
+                const vendors = await fetchVendorDetails(formData.vendorId);
+                const vendorData = vendors.find(item => item.vendorId === formData.vendorId);
+
+                if (!vendorData) {
+                    toast.error('Vendor details not found');
+                    return;
+                }
+
+
+                console.log(vendorData?.companyInfo,'vendorData?.companyInfovendorData?.companyInfo');
+                
+
+
+                // Merge vendor details with existing formData
+                const updatedData = {
+                    ...formData,
+                    companyName: vendorData?.companyInfo?.companyName || '',
+                    phoneNo: vendorData?.contactInfo?.phoneNo || '',
+                    vendor: vendorData._id,
+                    email: vendorData?.contactInfo?.email || '',
+                    metaCategory: vendorData?.companyInfo?.businessCategory?.name || '',
+                    businessStatus: vendorData?.companyInfo?.businessCategory?.status || ''
+                };
+
+                // Update state for UI
+                setFormData(updatedData);
+                setShowInfo(true);
+
+                // Pass updated data to parent
+                besicFormData(updatedData);
+
+                if (onsuccess) onsuccess();
+                handleNextClick();
+            } catch (error) {
+                toast.error('Failed to fetch vendor details');
+                console.error(error);
+            }
+        } else {
+            toast.error('Please fix the errors in the form');
+        }
+    };
+
+
+    const handleChange = (field, value) => {
+        setFormData(prev => ({ ...prev, [field]: value }))
+        if (errors[field]) {
+            setErrors(prev => ({ ...prev, [field]: '' }))
+        }
+    }
+
+    const handlePackageChange = (e) => {
+        const selectedPackage = packages.find(pkg => pkg.name === e.target.value)
+        if (selectedPackage) {
+            try {
+                const today = new Date()
+                const publishDateStart = new Date(today)
+                const validityDays = Number(selectedPackage?.valideDate)
+                const expiryDate = addDays(publishDateStart, validityDays)
+                if (!isValid(expiryDate)) throw new Error('Invalid expiry date calculation')
+
+                setFormData(prev => ({
+                    ...prev,
+                    paidListingPackage: e.target.value,
+                    perDayPrice: selectedPackage.price,
+                    validity: selectedPackage?.valideDate
+                }))
+            } catch {
+                toast.error('Failed to calculate package dates')
+                setFormData(prev => ({
+                    ...prev,
+                    paidListingPackage: e.target.value,
+                    perDayPrice: selectedPackage.price,
+                    validity: 'Invalid date range'
+                }))
+            }
+        } else {
+            setFormData(prev => ({
+                ...prev,
+                paidListingPackage: e.target.value,
+                perDayPrice: '',
+                validity: ''
+            }))
+        }
+    }
+
     const getPackage = async () => {
         try {
             const Packages = await GetPaidPackages.getAllPaidPackage()
             setPackage(Packages?.data || [])
-        } catch (error) {
-            console.error('Error fetching packages:', error)
+        } catch {
+            console.error('Error fetching packages')
             setPackage([])
         }
     }
 
-    useEffect(() => {
-        getPackage()
-    }, [])
+    useEffect(() => { getPackage() }, [])
 
     return (
         <Card className='shadow-none'>
             <CardContent>
                 <Grid container spacing={6}>
-                    <Grid size={{ xs: 12, md: 12 }}>
+                    <Grid size={{ xs: 12 }}>
                         <CustomTextField
                             fullWidth
                             label="Enter Parent ID or Mobile Number"
-                            placeholder="Search Business "
+                            placeholder="Search Business"
                             value={formData.vendorId}
                             onChange={(e) => {
                                 const value = e.target.value
@@ -251,6 +264,7 @@ const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, ha
                             inputRef={searchRef}
                         />
                     </Grid>
+
                     {showDropdown && searchResults.length > 0 && (
                         <Paper
                             style={{
@@ -264,7 +278,7 @@ const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, ha
                             elevation={3}
                         >
                             {searchResults.map((item, index) => (
-                                <Tabs 
+                                <Tabs
                                     key={index}
                                     p={1.5}
                                     sx={{
@@ -286,55 +300,37 @@ const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, ha
                                     <Typography variant="body2" sx={{ width: '40%', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                         {item?.companyInfo?.companyName || 'N/A'}
                                     </Typography>
-                                </Tabs >
+                                </Tabs>
                             ))}
                         </Paper>
                     )}
 
                     {showInfo && (
                         <Card className='w-full p-10 flex flex-col'>
-                            <Grid size={{ xs: 12, md: 12 }}>
+                            <Grid size={{ xs: 12 }}>
                                 <Divider className='my-6' />
                                 <Typography variant='h6' className='mb-4'>Display Info</Typography>
                             </Grid>
-
                             <Grid container spacing={2}>
-                                <Grid size={{ xs: 12, md: 6 }} className='flex justify-between'>
-                                    <Typography variant="subtitle2" className='font-bold'>Vendor ID</Typography>
-                                    <Typography variant="body1">{formData.vendorId}</Typography>
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 6 }} className='flex justify-between'>
-                                    <Typography variant="subtitle2" className='font-bold'>Mobile</Typography>
-                                    <Typography variant="body1">{formData.phoneNo}</Typography>
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 6 }} className='flex justify-between'>
-                                    <Typography variant="subtitle2" className='font-bold'>Business Name</Typography>
-                                    <Typography variant="body1">{formData.companyName}</Typography>
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 6 }} className='flex justify-between'>
-                                    <Typography variant="subtitle2" className='font-bold'>Email ID</Typography>
-                                    <Typography variant="body1">{formData.email}</Typography>
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 6 }} className='flex justify-between'>
-                                    <Typography variant="subtitle2" className='font-bold'>Meta Category</Typography>
-                                    <Typography variant="body1">{formData.metaCategory}</Typography>
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 6 }} className='flex justify-between'>
-                                    <Typography variant="subtitle2" className='font-bold'>Business Status</Typography>
-                                    <Typography variant="body1">{formData.businessStatus}</Typography>
-                                </Grid>
+                                {[
+                                    { label: 'Vendor ID', value: formData.vendorId },
+                                    { label: 'Mobile', value: formData.phoneNo },
+                                    { label: 'Business Name', value: formData.companyName },
+                                    { label: 'Email ID', value: formData.email },
+                                    { label: 'Meta Category', value: formData.metaCategory },
+                                    { label: 'Business Status', value: formData.businessStatus }
+                                ].map((info, idx) => (
+                                    <Grid key={idx} size={{ xs: 12, md: 6 }} className='flex justify-between'>
+                                        <Typography variant="subtitle2" className='font-bold'>{info.label}</Typography>
+                                        <Typography variant="body1">{info.value}</Typography>
+                                    </Grid>
+                                ))}
                             </Grid>
                         </Card>
                     )}
 
                     <Grid size={{ xs: 12, md: 6 }}>
                         <CustomTextField
-                            className="text-start"
                             select
                             fullWidth
                             label="Banner Package"
@@ -349,9 +345,7 @@ const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, ha
                         >
                             <MenuItem value="">Select Package</MenuItem>
                             {packages.map((item) => (
-                                <MenuItem className='px-5' key={item._id || item.name} value={item.name}>
-                                    {item.name}
-                                </MenuItem>
+                                <MenuItem key={item._id || item.name} value={item.name}>{item.name}</MenuItem>
                             ))}
                         </CustomTextField>
                     </Grid>
@@ -377,16 +371,15 @@ const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, ha
                         />
                     </Grid>
 
-                    <Grid size={{ xs: 12, md: 12 }}>
+                    <Grid size={{ xs: 12 }}>
                         <Button
                             variant="contained"
                             color="primary"
-                            disabled={formData.vendorId === '' || formData.paidListingPackage === '' || formData.perDayPrice === ''}
+                            disabled={!formData.vendorId || !formData.paidListingPackage || !formData.perDayPrice}
                             onClick={handleSaveAndNext}
                         >
                             Save & Next
                         </Button>
-
                     </Grid>
                 </Grid>
             </CardContent>
