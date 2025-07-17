@@ -186,11 +186,11 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, paidListing 
         } else {
             console.log(formData, 'formData before submission');
             
-            // const paidListingId = paidListing?._id
-            // const result = await PaidListingService.updatePaidListing(paidListingId, formData)
-            // setModalOpen(false)
-            // toast.success(result?.message)
-            // getBanner()
+            const paidListingId = paidListing?._id
+            const result = await PaidListingService.updatePaidListing(paidListingId, formData)
+            setModalOpen(false)
+            toast.success(result?.message)
+            getBanner()
         }
     };
 
@@ -210,8 +210,6 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, paidListing 
     }, [paidListing]);
 
 
-
-    console.log(formData, 'fffffffffffffffffffffffffffffffffff')
     return (
         <Card className="shadow-none p-4">
             <Tabs

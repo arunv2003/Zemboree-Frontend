@@ -1,33 +1,82 @@
-'use client';
+'use client'
 
-import { useEffect, useState } from 'react';
-import { Tabs, Tab, Box, Button, Card, Tooltip } from '@mui/material';
-import { toast } from 'react-toastify';
-import FixedListings from "@/services/premium-listing/fixedListing.service"
-import { set } from 'date-fns';
-import EditBasicDetail from './EditFixedBasicDetail';
-import EditKeywordManager from './EditFixedKeyword';
-import EditLocationSelection from './EditFixedLocation';
-import EditFixedListingInvoice from './EditFixedAmount';
+import { useEffect, useState } from 'react'
+import { Tabs, Tab, Box, Button, Card, Tooltip } from '@mui/material'
+import { toast } from 'react-toastify'
+import FixedListings from '@/services/premium-listing/fixedListing.service'
+import { set } from 'date-fns' // This import seems unused and can likely be removed
+import EditBasicDetail from './EditFixedBasicDetail'
+import EditKeywordManager from './EditFixedKeyword'
+import EditLocationSelection from './EditFixedLocation'
+import EditFixedListingInvoice from './EditFixedAmount'
 
 export default function EditFixedMultiTabForm({ setModalOpen, getFixedListing, FixedPosation }) {
 
-  console.log(FixedPosation,'FixedPosationFixedPosation');
-  
-
-
-  const [tabIndex, setTabIndex] = useState(0);
-  const [businessKeyword, setBusinessKeyword] = useState();
+  const [tabIndex, setTabIndex] = useState(0)
+  const [businessKeyword, setBusinessKeyword] = useState()
   // Form state for all tabs with proper initialization
   const [formData, setFormData] = useState({
     basicDetails: {
-      vendorId: '', validity: '', publishDate: "", perDayPrice: "", FixedListing: ""
+      vendorId: '',
+      validity: '',
+      publishDate: '',
+      perDayPrice: '',
+      FixedListing: ''
     },
-    status: "PENDING",
-    keywords: { keywords: [] }, // Properly initialized
-    location: { displayLocation: '', selectedAreas: [], selectedCities: [], selectedCity: '', selectedState: '' },
-    amount: { TAX18: '', Subtotal: '', RoundOFF: '', EstimateTotal: '' },
-  });
+    status: 'PENDING',
+    keywords: [],
+    location: {
+      country: '',
+      city: '',
+      state: '',
+      totalPrice: '',
+      keywords: []
+    },
+    amount: { TAX18: '', Subtotal: '', RoundOFF: '', EstimateTotal: '' }
+  })
+
+  // Helper function to extract keywords in required format
+  const extractKeywords = (keywords) => {
+    if (!keywords) return [];
+
+    return keywords.map(kw => ({
+      keyName: kw.keyName,
+      areas: kw.areas.map(area => ({
+        areaId: area.areaId?._id || '',
+        position: area.position || '',
+        budget: area.budget || 0
+      }))
+    }));
+  };
+
+
+  useEffect(() => {
+    if (FixedPosation) {
+      setFormData({
+        basicDetails: {
+          FixedListing: FixedPosation.basicDetails?.FixedListing || '',
+          vendorId: FixedPosation.basicDetails?.vendorId || '',
+          validity: FixedPosation.basicDetails?.validity || '',
+          publishDate: FixedPosation.basicDetails?.publishDate || '',
+          perDayPrice: FixedPosation.basicDetails?.perDayPrice || '',
+          companyName: FixedPosation.basicDetails?.companyName || '',
+        },
+        status: FixedPosation.status || 'PENDING',
+        location: {
+          country: FixedPosation.location?.country?._id || '', // Extract ID
+          city: FixedPosation.location?.city?._id || '',      // Extract ID
+          state: FixedPosation.location?.state?._id || '',    // Extract ID
+          keywords: extractKeywords(FixedPosation.location?.keywords)
+        },
+        amount: {
+          TAX18: FixedPosation.amount?.TAX18 || '',
+          Subtotal: FixedPosation.amount?.Subtotal || '',
+          RoundOFF: FixedPosation.amount?.RoundOFF || '',
+          EstimateTotal: FixedPosation.amount?.EstimateTotal || '',
+        },
+      });
+    }
+  }, [FixedPosation]);
 
   const [location, setLocation] = useState({
     displayLocation: '',
@@ -35,164 +84,148 @@ export default function EditFixedMultiTabForm({ setModalOpen, getFixedListing, F
     selectedCities: [],
     selectedCity: '',
     selectedState: ''
-  });
-
-  useEffect(() => {
-    if (FixedPosation?.basicDetails) {
-      setFormData((prev) => ({
-        ...prev,
-        basicDetails: {
-          ...prev.basicDetails,
-          FixedListing: FixedPosation?.basicDetails?.FixedListing || '',
-          vendorId: FixedPosation?.basicDetails?.vendorId || '',
-          validity: FixedPosation?.basicDetails?.validity || '',
-          publishDate: FixedPosation?.basicDetails?.publishDate || '',
-          perDayPrice: FixedPosation?.basicDetails?.perDayPrice || ''
-        },
-      }));
-    }
-    if (FixedPosation?.keywords) {
-      setFormData(prev => ({
-        ...prev,
-        keywords: FixedPosation.keywords.map(element => element)
-      }));
-    }
-    if (FixedPosation?.amount) {
-      setFormData((prev) => ({
-        ...prev,
-        amount: {
-          ...prev.amount,
-          TAX18: FixedPosation?.amount?.TAX18 || '',
-          Subtotal: FixedPosation?.amount?.Subtotal || '',
-          RoundOFF: FixedPosation?.amount?.RoundOFF || '',
-          EstimateTotal: FixedPosation?.amount?.EstimateTotal || ''
-        },
-      }))
-    }
-  }, [FixedPosation]);
-
-
-
-  
+  })
 
   // Handler for basic details
-  const handleBasicDetails = (basicDetailsData) => {
-    setFormData((prev) => ({
+  const handleBasicDetails = basicDetailsData => {
+    setFormData(prev => ({
       ...prev,
       basicDetails: {
         ...prev.basicDetails,
-        ...basicDetailsData,
-      },
-    }));
-  };
+        ...basicDetailsData
+      }
+    }))
+  }
 
-  // Safe handler for keywords
-  const handleKeyword = async (keywords) => {
-    const keywordNames = keywords.map((element) => element?.name);
-
-    setFormData((prev) => ({
+  // Safe handler for keywords - CORRECTED
+  const handleKeyword = async keywords => {
+    setFormData(prev => ({
       ...prev,
-      keywords: keywordNames, // Storing an array of names
-    }));
-  };
+      location: {
+        ...prev.location,
+        keywords: keywords
+      }
+    }))
+  }
 
-
-  const GetLocution = async (LocutionData) => {
-    setFormData((prev) => ({
+  const GetLocution = async LocutionData => {
+    setFormData(prev => ({
       ...prev,
       location: LocutionData
     }))
-
   }
 
-
-  const getKeyKeyword = (keywords) => {
+  const getKeyKeyword = keywords => {
+    console.log('getKeyKeyword called with:', keywords)
     setBusinessKeyword(keywords)
-  };
-
+  }
 
   // Robust validation functions
   const isBasicDetailsValid = () => {
-    const { vendorId, validity, perDayPrice } = formData.basicDetails || {};
-    return vendorId && validity && perDayPrice;
-  };
+    const { vendorId, validity, perDayPrice } = formData.basicDetails || {}
+    return vendorId && validity && perDayPrice
+  }
 
-
-  const getPrice = (priceDetail) => {
-    setFormData((prev) => ({
+  const getPrice = priceDetail => {
+    setFormData(prev => ({
       ...prev,
       amount: priceDetail
     }))
   }
 
-
-
   const isKeywordsValid = () => {
-    const keywords = formData.keywords;
-    return Array.isArray(keywords) && keywords.length > 0;
-  };
+    // Validate keywords within the location object
+    const keywords = formData.location.keywords
+    return Array.isArray(keywords) && keywords.length > 0
+  }
 
   const isLocationValid = () => {
-    const { displayLocation, selectedAreas, selectedCities, selectedCity } = formData.location || {};
-    return displayLocation;
-  };
+    // Check if country, city, or state is selected, and keywords are present
+    const { country, city, state, keywords } = formData.location || {}
+    return (country || city || state) && Array.isArray(keywords) && keywords.length > 0;
+  }
 
   const isAmountValid = () => {
-    const { TAX18, Subtotal, RoundOFF, EstimateTotal } = formData.amount || {};
-    return TAX18 && Subtotal && RoundOFF && EstimateTotal;
-  };
+    const { TAX18, Subtotal, RoundOFF, EstimateTotal } = formData.amount || {}
+    return TAX18 && Subtotal && RoundOFF && EstimateTotal
+  }
 
   // Tab disable logic with proper checks
-  const getTabDisabledState = (tabNumber) => {
+  const getTabDisabledState = tabNumber => {
     switch (tabNumber) {
-      case 1: return !isBasicDetailsValid();
-      case 2: return !isBasicDetailsValid() || !isKeywordsValid();
-      case 3: return !isBasicDetailsValid() || !isKeywordsValid() || !isLocationValid();
-      default: return false;
+      case 1: // Keywords tab
+        return !isBasicDetailsValid()
+      case 2: // Location tab
+        return !isBasicDetailsValid() || !isKeywordsValid()
+      case 3: // Amount tab
+        return !isBasicDetailsValid() || !isKeywordsValid() || !isLocationValid()
+      default:
+        return false
     }
-
-
-  };
+  }
 
   // Safe tab change handler
   const handleTabChange = (event, newValue) => {
     if (getTabDisabledState(newValue)) {
-      return;
+      return
     }
-    setTabIndex(newValue);
-  };
+    setTabIndex(newValue)
+  }
 
-  // Generic change handler
-  const handleChange = (section, field) => (event) => {
+  // Generic change handler (primarily for basicDetails and amount, location is handled by GetLocution)
+  const handleChange = (section, field) => event => {
     setFormData(prev => ({
       ...prev,
       [section]: {
         ...prev[section],
-        [field]: event.target.value,
-      },
-    }));
-  };
+        [field]: event.target.value
+      }
+    }))
+  }
 
+  const handlePreviousClick = async () => {
+    setTabIndex(tabIndex - 1)
+  }
   // Next button handler with validation
-  const handleNextClick = async (e) => {
-    let currentTabValid = false;
+  const handleNextClick = async e => {
+    let currentTabValid = false
     switch (tabIndex) {
-      case 0: currentTabValid = isBasicDetailsValid(); break;
-      case 1: currentTabValid = isKeywordsValid(); break;
-      case 2: currentTabValid = isLocationValid(); break;
-      case 3: currentTabValid = isAmountValid(); break;
-      default: currentTabValid = false;
+      case 0:
+        currentTabValid = isBasicDetailsValid()
+        break
+      case 1:
+        currentTabValid = isKeywordsValid()
+        break
+      case 2:
+        currentTabValid = isLocationValid()
+        break
+      case 3:
+        currentTabValid = isAmountValid()
+        break
+      default:
+        currentTabValid = false
     }
+
+    if (!currentTabValid && tabIndex < 3) {
+      // Prevent moving to the next tab if current tab is not valid
+      let errorMessage = '';
+      if (tabIndex === 0) errorMessage = 'Please complete Basic Details before proceeding.';
+      else if (tabIndex === 1) errorMessage = 'Please complete Keywords before proceeding.';
+      else if (tabIndex === 2) errorMessage = 'Please complete Location before proceeding.';
+      toast.error(errorMessage);
+      return;
+    }
+
     if (tabIndex < 3) {
-      setTabIndex(tabIndex + 1);
+      setTabIndex(tabIndex + 1)
     } else {
-      const id=FixedPosation?._id
-      const result = await FixedListings.updateFixedListing(id,formData)
+      const id = FixedPosation?._id
+      const result = await FixedListings.updateFixedListing(id, formData)
       setModalOpen(false)
       toast.success(result?.message)
       getFixedListing()
     }
-  };
+  }
 
   useEffect(() => {
     if (FixedPosation?.location) {
@@ -200,62 +233,53 @@ export default function EditFixedMultiTabForm({ setModalOpen, getFixedListing, F
         displayLocation: FixedPosation?.location?.displayLocation || '',
         selectedAreas: FixedPosation?.location?.selectedAreas || [],
         selectedCities: FixedPosation?.location?.selectedCities || [],
-        selectedCity: FixedPosation?.location?.selectedCity || '',
-        selectedState: FixedPosation?.location?.selectedState || ''
-      });
+        selectedCity: FixedPosation?.location?.city?._id || '', // Assuming city stores _id directly
+        selectedState: FixedPosation?.location?.state?._id || '' // Assuming state stores _id directly
+      })
     }
+  }, [FixedPosation?.location])
 
-  }, [FixedPosation?.location]);
 
+  console.log(formData, 'formData');
+  
 
   return (
-    <Card className="shadow-none p-4">
-      <Tabs
-        value={tabIndex}
-        onChange={handleTabChange}
-        textColor="primary"
-        indicatorColor="primary"
-        className="mb-6"
-      >
-        <Tab label="Basic Details" />
-        <Tooltip
-          title={!isBasicDetailsValid() ? "Complete Basic Details first" : ""}
-          placement="top"
-        >
+    <Card className='shadow-none p-4'>
+      <Tabs value={tabIndex} onChange={handleTabChange} textColor='primary' indicatorColor='primary' className='mb-6'>
+        <Tab label='Basic Details' />
+        <Tooltip title={!isBasicDetailsValid() ? 'Complete Basic Details first' : ''} placement='top'>
           <span>
-            <Tab
-              label="Keywords"
-              disabled={getTabDisabledState(1)}
-            />
+            <Tab label='Keywords' disabled={getTabDisabledState(1)} />
           </span>
         </Tooltip>
         <Tooltip
           title={
-            !isBasicDetailsValid() ? "Complete Basic Details first" :
-              !isKeywordsValid() ? "Complete Keywords first" : ""
+            !isBasicDetailsValid()
+              ? 'Complete Basic Details first'
+              : !isKeywordsValid()
+                ? 'Complete Keywords first'
+                : ''
           }
-          placement="top"
+          placement='top'
         >
           <span>
-            <Tab
-              label="Location"
-              disabled={getTabDisabledState(2)}
-            />
+            <Tab label='Location' disabled={getTabDisabledState(2)} />
           </span>
         </Tooltip>
         <Tooltip
           title={
-            !isBasicDetailsValid() ? "Complete Basic Details first" :
-              !isKeywordsValid() ? "Complete Keywords first" :
-                !isLocationValid() ? "Complete Location first" : ""
+            !isBasicDetailsValid()
+              ? 'Complete Basic Details first'
+              : !isKeywordsValid()
+                ? 'Complete Keywords first'
+                : !isLocationValid()
+                  ? 'Complete Location first'
+                  : ''
           }
-          placement="top"
+          placement='top'
         >
           <span>
-            <Tab
-              label="Amount"
-              disabled={getTabDisabledState(3)}
-            />
+            <Tab label='Amount' disabled={getTabDisabledState(3)} />
           </span>
         </Tooltip>
       </Tabs>
@@ -272,9 +296,10 @@ export default function EditFixedMultiTabForm({ setModalOpen, getFixedListing, F
         )}
         {tabIndex === 1 && (
           <EditKeywordManager
+            handlePreviousClick={handlePreviousClick}
             handleNext={handleNextClick}
-            data={formData}
-            onChange={handleChange('keywords')}
+            data={formData.location.keywords} // Pass the keywords from location
+            onChange={handleChange('location')} // This might not be needed if handleKeyword is precise
             businessKeyword={businessKeyword}
             handleKeyword={handleKeyword}
           />
@@ -283,23 +308,23 @@ export default function EditFixedMultiTabForm({ setModalOpen, getFixedListing, F
         {tabIndex === 2 && (
           <EditLocationSelection
             handleNext={handleNextClick}
-            data={location}
+            data={location} // Pass the separate location state
             GetLocution={GetLocution}
-            onChange={handleChange('location')}
+            onChange={handleChange('location')} // This handles general location fields
           />
         )}
 
         {tabIndex === 3 && (
           <EditFixedListingInvoice
             handleNext={handleNextClick}
-            formData={formData}
+            formData={formData} // Pass entire formData if needed by invoice
             getPrice={getPrice}
             data={formData.amount}
             onChange={handleChange('amount')}
           />
         )}
 
-        <Box className="mt-6 flex gap-2">
+        <Box className='mt-6 flex gap-2'>
           {/* {tabIndex > 0 && (
             <Button variant="outlined" onClick={handlePreviousClick}>
               Previous
@@ -307,31 +332,31 @@ export default function EditFixedMultiTabForm({ setModalOpen, getFixedListing, F
           )} */}
           <Tooltip
             title={
-              tabIndex === 0 && !isBasicDetailsValid() ? "Complete Basic Details" :
-                tabIndex === 1 && !isKeywordsValid() ? "Complete Keywords" :
-                  tabIndex === 2 && !isLocationValid() ? "Complete Location" :
-                    tabIndex === 3 && !isAmountValid() ? "Complete Amount" : ""
+              tabIndex === 0 && !isBasicDetailsValid()
+                ? 'Complete Basic Details'
+                : tabIndex === 1 && !isKeywordsValid()
+                  ? 'Complete Keywords'
+                  : tabIndex === 2 && !isLocationValid()
+                    ? 'Complete Location'
+                    : tabIndex === 3 && !isAmountValid()
+                      ? 'Complete Amount'
+                      : ''
             }
-            placement="top"
+            placement='top'
           >
-            <span>
-              {tabIndex === 3 && <Button
-                variant="contained"
-                color="primary"
+            {tabIndex >= 3 && <span>
+              {/* The "Next" button logic is handled within handleNextClick to also submit */}
+              <Button
+                variant='contained'
+                color='primary'
                 onClick={handleNextClick}
-                disabled={
-                  (tabIndex === 0 && !isBasicDetailsValid()) ||
-                  (tabIndex === 1 && !isKeywordsValid()) ||
-                  (tabIndex === 2 && !isLocationValid()) ||
-                  (tabIndex === 3 && !isAmountValid())
-                }
               >
-                {tabIndex === 3 ? 'Submit' : 'Next'}
-              </Button>}
-            </span>
+                'Submit'
+              </Button>
+            </span>}
           </Tooltip>
         </Box>
       </form>
     </Card>
-  );
+  )
 }
