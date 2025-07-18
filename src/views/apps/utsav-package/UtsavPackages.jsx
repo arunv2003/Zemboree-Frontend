@@ -23,6 +23,7 @@ import createUtsavPackage from '@/services/utsav-packages/utsavPackageService'
 import PackageEdit from '@/components/dialogs/utsav-package/packageEdit'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import { useAuth } from '@/contexts/AuthContext'
+import DeleteConfirmationDialog from '../deleteConfirmation'
 
 const columnHelper = createColumnHelper()
 
@@ -162,11 +163,15 @@ const UtsavPackages = () => {
                 <i className='tabler-edit' />
               </Button>
             )}
-            {hasPermission('utsav_package_utsav_packages_list:delete') && (
-              <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
-                <i className='tabler-trash' />
-              </Button>
-            )}
+
+
+            {hasPermission('utsav_package_utsav_packages_list:delete')&& (
+                                   <DeleteConfirmationDialog
+                                     itemName='Utsav Package '
+                                     onConfirm={() =>  handleDelete(row.original._id)}
+                                     icon={<i className='tabler-trash text-2xl text-error' />}
+                                   />
+                                 )} 
           </div>
         )
       })

@@ -99,6 +99,7 @@ function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
   const totalPages = Math.ceil(sortedData.length / itemsPerPage);
 
   const { lang } = useParams();
+  console.log(lang, "djdjd")
 
   return (
     <>
@@ -119,7 +120,7 @@ function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
           </div>
           <div className='flex justify-end m-5'>
             {hasPermission('utsav_manage_utsav:add') && (
-              <Link href="/${lang}/apps/utsav/managecoupon/addcoupon" passHref>
+              <Link href={`/${lang}/apps/utsav/managecoupon/addcoupon`} passHref>
                 <Button variant="contained">
                   Add Utsav
                 </Button>

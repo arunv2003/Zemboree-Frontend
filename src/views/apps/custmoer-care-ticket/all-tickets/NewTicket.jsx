@@ -34,13 +34,9 @@ import allTicketService from '@/services/custmore-care-ticket/allTicketService'
 import { toast } from 'react-toastify'
 import EmployeeService from '@/services/employee/EmployeeService.js'
 import CustomerService from '@/services/customers/createService.js'
+import HomeBannerRoute from '@/services/utsav/banner/HomeBannerServices'
 import Image from '@/services/imageService'
 import predefinedService from '@/services/custmore-care-ticket/predefinedService'
-import HomeBannerRoute from '@/services/utsav/banner/HomeBannerServices'
-
-
-
-
 
 const EditorToolbar = ({ editor }) => {
   if (!editor) return null
@@ -84,7 +80,6 @@ const EditorToolbar = ({ editor }) => {
     }
   ]
 
-
   return (
     <div className='flex flex-wrap gap-x-3 gap-y-1 pb-6 pe-4 ps-6'>
       {buttons.map((btn, idx) => (
@@ -107,20 +102,19 @@ const NewTicket = () => {
 
   // Form state
   const [formData, setFormData] = useState({
-  ticketCode: '',
-  subject: '',
-  customRequester: '',
-  customerMobile: '',
-  customerEmail: '',
-  requesterType: '',
-  cc: '',
-  assignTo: '',
-  priority: 'HIGH',        // ✅ Uppercase by default
-  status: 'PENDING',       // ✅ Uppercase by default
-  customRequesterType: '',
-  selectedUser: ''
-})
-
+    ticketCode: '',
+    subject: '',
+    customRequester: '',
+    customerMobile: '',
+    customerEmail: '',
+    requesterType: '',
+    cc: '',
+    assignTo: '',
+    priority: 'HIGH', // ✅ Uppercase by default
+    status: 'PENDING', // ✅ Uppercase by default
+    customRequesterType: '',
+    selectedUser: ''
+  })
 
   const [selected, setSelected] = useState({
     name: '',
@@ -155,8 +149,7 @@ const NewTicket = () => {
       Underline,
       Placeholder.configure({ placeholder: 'Write something here...' }),
       TextAlign.configure({ types: ['heading', 'paragraph'] })
-    ],
-
+    ]
   })
 
   useEffect(() => {
@@ -170,7 +163,7 @@ const NewTicket = () => {
   }, [editor])
 
   // Function to clear specific field errors
-  const clearFieldErrors = (fields) => {
+  const clearFieldErrors = fields => {
     setErrors(prev => {
       const newErrors = { ...prev }
       fields.forEach(field => {
@@ -344,9 +337,8 @@ const NewTicket = () => {
     }
   }
 
-const priorityOptions = ['HIGH', 'MEDIUM', 'LOW']
-const statusOptions = ['OPEN', 'CLOSE', 'PENDING']
-
+  const priorityOptions = ['HIGH', 'MEDIUM', 'LOW']
+  const statusOptions = ['OPEN', 'CLOSE', 'PENDING']
 
   // Function to handle changes in requester type and fetch user data
   const fetchReplies = async () => {
@@ -456,477 +448,464 @@ const statusOptions = ['OPEN', 'CLOSE', 'PENDING']
     }
   }
 
-
   return (
-   
-      <Card>
-        <CardHeader title={<Typography variant='h4'>New Ticket</Typography>} />
-        <div className='flex flex-col md:flex-row gap-6 p-6'>
-          <div className='w-full md:w-2/3 space-y-3'>
+    <Card>
+      <CardHeader title={<Typography variant='h4'>New Ticket</Typography>} />
+      <div className='flex flex-col md:flex-row gap-6 p-6'>
+        <div className='w-full md:w-2/3 space-y-3'>
+          {/* Subject */}
+          <TextField
+            label='Subject*'
+            fullWidth
+            value={formData.subject}
+            onChange={handleInputChange('subject')}
+            error={hasSubmitted && !!errors.subject}
+            helperText={hasSubmitted ? errors.subject : ''}
+          />
 
-            {/* Subject */}
-            <TextField
-              label='Subject*'
-              fullWidth
-              value={formData.subject}
-              onChange={handleInputChange('subject')}
-              error={hasSubmitted && !!errors.subject}
-              helperText={hasSubmitted ? errors.subject : ''}
-            />
+          {/* Requester Type */}
+          <TextField
+            select
+            label='Requestor type*'
+            fullWidth
+            value={formData.requesterType}
+            onChange={handleInputChange('requesterType')}
+            error={hasSubmitted && !!errors.requesterType}
+            helperText={hasSubmitted ? errors.requesterType : ''}
+          >
+            <MenuItem value='Vendor'>Vendor</MenuItem>
+            <MenuItem value='Customer'>Customer</MenuItem>
+            <MenuItem value='Employee'>Employee</MenuItem>
+          </TextField>
 
-            {/* Requester Type */}
-            <TextField
-              select
-              label='Requestor type*'
-              fullWidth
-              value={formData.requesterType}
-              onChange={handleInputChange('requesterType')}
-              error={hasSubmitted && !!errors.requesterType}
-              helperText={hasSubmitted ? errors.requesterType : ''}
-            >
-              <MenuItem value='Vendor'>Vendor</MenuItem>
-              <MenuItem value='Customer'>Customer</MenuItem>
-              <MenuItem value='Employee'>Employee</MenuItem>
-              <MenuItem value='Other'>Other</MenuItem>
-            </TextField>
-
-            {/* Custom Requester Type */}
-            {formData.requesterType === 'Other' && (
-              <Box mt={2}>
-                <TextField
-                  label='Specify Requestor Type*'
-                  fullWidth
-                  value={formData.customRequesterType}
-                  onChange={handleInputChange('customRequesterType')}
-                  error={hasSubmitted && !!errors.customRequesterType}
-                  helperText={hasSubmitted ? errors.customRequesterType : ''}
-                />
-              </Box>
-            )}
-
-            {/* Search Autocomplete */}
-            <div className='flex flex-col gap-2 my-2'>
-              <Autocomplete
+          {/* Custom Requester Type */}
+          {formData.requesterType === 'Other' && (
+            <Box mt={2}>
+              <TextField
+                label='Specify Requestor Type*'
                 fullWidth
-                freeSolo
-                disabled={!formData.requesterType}
-                options={searchData}
-                inputValue={inputValue}
-                value={formData.selectedUser}
-                getOptionLabel={option => {
-                  if (!option || typeof option !== 'object') return ''
-                  if (formData.requesterType === 'Vendor') {
-                    return `${option.companyInfo?.companyName || ''} - ${option.contactInfo?.phoneNo || ''}`
-                  } else if (formData.requesterType === 'Customer') {
-                    return `${option.firstName || ''} ${option.lastName || ''} - ${option.phone || ''}`.trim()
-                  } else if (formData.requesterType === 'Employee') {
-                    return `${option.name || ''} - ${option.phone || ''}`
-                  }
-                  return ''
-                }}
-                filterOptions={(options, state) => {
-                  const input = state.inputValue.toLowerCase()
-                  return options.filter(option => {
-                    if (formData.requesterType === 'Vendor') {
-                      const companyName = option.companyInfo?.companyName?.toLowerCase() || ''
-                      const vendorId = option.vendorId?.toLowerCase() || ''
-                      const phoneNo = option.contactInfo?.phoneNo?.toLowerCase() || ''
-                      return companyName.includes(input) || vendorId.includes(input) || phoneNo.includes(input)
-                    } else if (formData.requesterType === 'Customer') {
-                      const firstName = option.firstName?.toLowerCase() || ''
-                      const lastName = option.lastName?.toLowerCase() || ''
-                      const phone = option.phone?.toLowerCase() || ''
-                      const userId = option.userId?.toLowerCase() || ''
-                      const email = option.email?.toLowerCase() || ''
-                      return (
-                        firstName.includes(input) ||
-                        lastName.includes(input) ||
-                        userId.includes(input) ||
-                        phone.includes(input) ||
-                        email.includes(input)
-                      )
-                    } else if (formData.requesterType === 'Employee') {
-                      const name = option.name?.toLowerCase() || ''
-                      const phone = option.phone?.toLowerCase() || ''
-                      const email = option.email?.toLowerCase() || ''
-                      const emp = option.employee_id?.toLowerCase() || ''
-                      return (
-                        name.includes(input) || phone.includes(input) || email.includes(input) || emp.includes(input)
-                      )
-                    }
-                    return false
-                  })
-                }}
-                onInputChange={(event, newInputValue) => {
-                  setInputValue(newInputValue)
-                  if (newInputValue.length >= 3) {
-                    handleSearch(newInputValue)
-                  }
-                }}
-                onChange={(event, newValue) => {
-                  setFormData(prev => ({ ...prev, selectedUser: newValue || '' }))
-
-                  if (!newValue) return
-
-                  let selectedData = newValue
-                  if (formData.requesterType === 'Vendor') {
-                    setSelected({
-                      name: selectedData?.contactInfo?.name || 'Admin',
-                      businessName: selectedData?.companyInfo?.companyName || '',
-                      city: selectedData?.locationInfo?.city || '',
-                      pincode: selectedData?.locationInfo?.pincode || '',
-                      parentId: selectedData?.vendorId || ''
-                    })
-                    setFormData(prev => ({
-                      ...prev,
-                      customerMobile: selectedData?.contactInfo?.phoneNo || '',
-                      customerEmail: selectedData?.contactInfo?.email || '',
-                      cc: selectedData?.contactInfo?.email || '',
-                      customRequester: selectedData?.contactInfo?.name || 'Admin'
-                    }))
-                    // Clear errors for auto-populated fields
-                    clearFieldErrors(['customerMobile', 'customerEmail', 'cc', 'customRequester'])
-
-                  } else if (formData.requesterType === 'Customer') {
-                    setSelected({
-                      name: `${selectedData?.firstName || ''} ${selectedData?.lastName || ''}`.trim() || 'Admin',
-                      businessName: selectedData?.companyInfo?.companyName || '',
-                      city: selectedData?.city || '',
-                      pincode: selectedData?.pincode || '',
-                      parentId: selectedData?.userId || ''
-                    })
-                    setFormData(prev => ({
-                      ...prev,
-                      customerMobile: selectedData?.phone || '',
-                      customerEmail: selectedData?.email || '',
-                      cc: selectedData?.email || '',
-                      customRequester: `${selectedData?.firstName || ''} ${selectedData?.lastName || ''}`.trim()
-                    }))
-                    // Clear errors for auto-populated fields
-                    clearFieldErrors(['customerMobile', 'customerEmail', 'cc', 'customRequester'])
-
-                  } else if (formData.requesterType === 'Employee') {
-                    setSelected({
-                      name: selectedData?.name || 'Admin',
-                      businessName: selectedData?.companyInfo?.companyName || '',
-                      city: selectedData?.address?.city || '',
-                      pincode: selectedData?.address?.pincode || '',
-                      parentId: selectedData?.employee_id || ''
-                    })
-                    setFormData(prev => ({
-                      ...prev,
-                      customerMobile: selectedData?.phone || '',
-                      customerEmail: selectedData?.email || '',
-                      cc: selectedData?.email || '',
-                      customRequester: selectedData?.name || ''
-                    }))
-
-                    clearFieldErrors(['customerMobile', 'customerEmail', 'cc', 'customRequester'])
-                  }
-                }}
-                renderInput={params => (
-                  // 
-                  <TextField
-                    {...params}
-                    label={` Search by name or mobile or Id ${formData.requesterType}`}
-                    helperText={
-                      !formData.requesterType
-
-                    }
-                  />
-                )}
-                renderOption={(props, option, { index }) => {
-                  if (!formData.requesterType) return <li {...props} key={`empty-${index}`}></li>
-
-                  const uniqueKey = getOptionKey(option, formData.requesterType)
-
-                  return (
-                    <li {...props} key={uniqueKey}>
-                      {formData.requesterType === 'Vendor' && (
-                        <div>
-                          <div>{option.companyInfo?.companyName}</div>
-                          <div style={{ fontSize: '0.875rem', color: 'gray' }}>
-                            {option.vendorId} - {option.contactInfo?.phoneNo}
-                          </div>
-                        </div>
-                      )}
-                      {/*  */}
-                      {formData.requesterType === 'Customer' && (
-                        <div>
-                          <div>
-                            {option.firstName} {option.lastName}
-                          </div>
-                          <div style={{ fontSize: '0.875rem', color: 'gray' }}>
-                            {option.phone} - {option.userId}
-                          </div>
-                        </div>
-                      )}
-                      {formData.requesterType === 'Employee' && (
-                        <div>
-                          <div>{option.name}</div>
-                          <div style={{ fontSize: '0.875rem', color: 'gray' }}>
-                            {option.phone} - {option.employee_id}
-                          </div>
-                        </div>
-                      )}
-                    </li>
-                  )
-                }}
-                noOptionsText={
-                  !formData.requesterType
-                    ? 'Please select a requester type first'
-                    : inputValue.length < 3
-                      ? 'Type at least 3 characters to search'
-                      : `No ${formData.requesterType.toLowerCase()}s found`
-                }
+                value={formData.customRequesterType}
+                onChange={handleInputChange('customRequesterType')}
+                error={hasSubmitted && !!errors.customRequesterType}
+                helperText={hasSubmitted ? errors.customRequesterType : ''}
               />
-            </div>
+            </Box>
+          )}
 
-            {/* Mobile Number */}
-            <TextField
-              label='Mobile Number *'
+          {/* Search Autocomplete */}
+          <div className='flex flex-col gap-2 my-2'>
+            <Autocomplete
               fullWidth
-              value={formData.customerMobile}
-              onChange={handleInputChange('customerMobile')}
-              error={hasSubmitted && !!errors.customerMobile}
-              helperText={hasSubmitted ? errors.customerMobile : ''}
-            />
-
-            {/* Customer Email */}
-            <TextField
-              label='Customer Email *'
-              fullWidth
-              value={formData.customerEmail}
-              onChange={handleInputChange('customerEmail')}
-              error={hasSubmitted && !!errors.customerEmail}
-              helperText={hasSubmitted ? errors.customerEmail : ''}
-            />
-
-            {/* CC */}
-            <TextField
-              label='Cc'
-              fullWidth
-              // value={formData.cc}
-              onChange={handleInputChange('cc')}
-            />
-
-            {/* Assign To */}
-            <TextField
-              select
-              label='Assign to Employee*'
-              fullWidth
-              value={formData.assignTo}
-              onChange={e => {
-                setFormData({ ...formData, assignTo: e.target.value })
-
-                if (errors.assignTo) {
-                  setErrors(prev => ({ ...prev, assignTo: undefined }))
+              freeSolo
+              disabled={!formData.requesterType}
+              options={searchData}
+              inputValue={inputValue}
+              value={formData.selectedUser}
+              getOptionLabel={option => {
+                if (!option || typeof option !== 'object') return ''
+                if (formData.requesterType === 'Vendor') {
+                  return `${option.companyInfo?.companyName || ''} - ${option.contactInfo?.phoneNo || ''}`
+                } else if (formData.requesterType === 'Customer') {
+                  return `${option.firstName || ''} ${option.lastName || ''} - ${option.phone || ''}`.trim()
+                } else if (formData.requesterType === 'Employee') {
+                  return `${option.name || ''} - ${option.phone || ''}`
+                }
+                return ''
+              }}
+              filterOptions={(options, state) => {
+                const input = state.inputValue.toLowerCase()
+                return options.filter(option => {
+                  if (formData.requesterType === 'Vendor') {
+                    const companyName = option.companyInfo?.companyName?.toLowerCase() || ''
+                    const vendorId = option.vendorId?.toLowerCase() || ''
+                    const phoneNo = option.contactInfo?.phoneNo?.toLowerCase() || ''
+                    return companyName.includes(input) || vendorId.includes(input) || phoneNo.includes(input)
+                  } else if (formData.requesterType === 'Customer') {
+                    const firstName = option.firstName?.toLowerCase() || ''
+                    const lastName = option.lastName?.toLowerCase() || ''
+                    const phone = option.phone?.toLowerCase() || ''
+                    const userId = option.userId?.toLowerCase() || ''
+                    const email = option.email?.toLowerCase() || ''
+                    return (
+                      firstName.includes(input) ||
+                      lastName.includes(input) ||
+                      userId.includes(input) ||
+                      phone.includes(input) ||
+                      email.includes(input)
+                    )
+                  } else if (formData.requesterType === 'Employee') {
+                    const name = option.name?.toLowerCase() || ''
+                    const phone = option.phone?.toLowerCase() || ''
+                    const email = option.email?.toLowerCase() || ''
+                    const emp = option.employee_id?.toLowerCase() || ''
+                    return name.includes(input) || phone.includes(input) || email.includes(input) || emp.includes(input)
+                  }
+                  return false
+                })
+              }}
+              onInputChange={(event, newInputValue) => {
+                setInputValue(newInputValue)
+                if (newInputValue.length >= 3) {
+                  handleSearch(newInputValue)
                 }
               }}
-              error={hasSubmitted && !!errors.assignTo}
-              helperText={hasSubmitted ? errors.assignTo : ''}
-            >
-              {employees.map(emp => (
-                <MenuItem key={emp._id || emp.name || emp.mobile} value={emp.name}>
-                  {emp.name || emp.fullName || emp.mobile}
-                </MenuItem>
-              ))}
-            </TextField>
+              onChange={(event, newValue) => {
+                setFormData(prev => ({ ...prev, selectedUser: newValue || '' }))
 
-            {/* Priority and Status */}
-           <div className='flex items-start gap-4 w-full'>
-  {[
-    {
-      label: 'Priority',
-      value: formData.priority,
-      field: 'priority',
-      error: errors.priority,
-      options: priorityOptions
-    },
-    {
-      label: 'Status',
-      value: formData.status,
-      field: 'status',
-      error: errors.status,
-      options: statusOptions
-    }
-  ].map(({ label, value, field, error, options }) => (
-    <FormControl key={label} className='w-1/2' error={hasSubmitted && !!error}>
-      <InputLabel>{label}</InputLabel>
-      <Select
-        value={value}
-        onChange={e => setFormData(prev => ({
-          ...prev,
-          [field]: e.target.value.toUpperCase()   // Always save in uppercase for backend validation
-        }))}
-        label={label}
-      >
-        {options.map(option => (
-          <MenuItem key={option} value={option.toUpperCase()}>   {/* Value: UPPERCASE */}
-            {option.charAt(0) + option.slice(1).toLowerCase()}    {/* Display: Capitalized */}
-          </MenuItem>
-        ))}
-      </Select>
-      <FormHelperText>{hasSubmitted ? error : ''}</FormHelperText>
-    </FormControl>
-  ))}
-</div>
+                if (!newValue) return
 
+                let selectedData = newValue
+                if (formData.requesterType === 'Vendor') {
+                  setSelected({
+                    name: selectedData?.contactInfo?.name || 'Admin',
+                    businessName: selectedData?.companyInfo?.companyName || '',
+                    city: selectedData?.locationInfo?.city || '',
+                    pincode: selectedData?.locationInfo?.pincode || '',
+                    parentId: selectedData?.vendorId || ''
+                  })
+                  setFormData(prev => ({
+                    ...prev,
+                    customerMobile: selectedData?.contactInfo?.phoneNo || '',
+                    customerEmail: selectedData?.contactInfo?.email || '',
+                    cc: selectedData?.contactInfo?.email || '',
+                    customRequester: selectedData?.contactInfo?.name || 'Admin'
+                  }))
+                  // Clear errors for auto-populated fields
+                  clearFieldErrors(['customerMobile', 'customerEmail', 'cc', 'customRequester'])
+                } else if (formData.requesterType === 'Customer') {
+                  setSelected({
+                    name: `${selectedData?.firstName || ''} ${selectedData?.lastName || ''}`.trim() || 'Admin',
+                    businessName: selectedData?.companyInfo?.companyName || '',
+                    city: selectedData?.city || '',
+                    pincode: selectedData?.pincode || '',
+                    parentId: selectedData?.userId || ''
+                  })
+                  setFormData(prev => ({
+                    ...prev,
+                    customerMobile: selectedData?.phone || '',
+                    customerEmail: selectedData?.email || '',
+                    cc: selectedData?.email || '',
+                    customRequester: `${selectedData?.firstName || ''} ${selectedData?.lastName || ''}`.trim()
+                  }))
+                  // Clear errors for auto-populated fields
+                  clearFieldErrors(['customerMobile', 'customerEmail', 'cc', 'customRequester'])
+                } else if (formData.requesterType === 'Employee') {
+                  setSelected({
+                    name: selectedData?.name || 'Admin',
+                    businessName: selectedData?.companyInfo?.companyName || '',
+                    city: selectedData?.address?.city || '',
+                    pincode: selectedData?.address?.pincode || '',
+                    parentId: selectedData?.employee_id || ''
+                  })
+                  setFormData(prev => ({
+                    ...prev,
+                    customerMobile: selectedData?.phone || '',
+                    customerEmail: selectedData?.email || '',
+                    cc: selectedData?.email || '',
+                    customRequester: selectedData?.name || ''
+                  }))
 
-            {/* Predefined reply */}
-            <div className='mb-4 flex items-center gap-2 w-full'>
-              <Autocomplete
-                multiple
-                freeSolo={false}
-                fullWidth
-                options={results}
-                getOptionLabel={option => option.name || ''}
-                value={[]}
-                inputValue={searchTerm}
-                onInputChange={(event, newInputValue, reason) => {
-                  if (reason === 'input') {
-                    setSearchTerm(newInputValue)
-                    setShowReplyList(true)
-                  }
-                }}
-                open={showReplyList}
-                onOpen={() => {
-                  fetchReplies()
-                  setShowReplyList(true)
-                }}
-                onClose={() => setShowReplyList(false)}
-                onChange={(event, newValue, reason) => {
-                  if (reason === 'selectOption' && newValue.length > 0) {
-                    const lastSelected = newValue[newValue.length - 1]
-                    if (lastSelected?.name) {
-                      handleAppendContent(lastSelected)
-                    }
-                  }
-                  clearFieldErrors(['editor'])
-                }}
-                renderInput={params => (
-                  <TextField {...params} label='Select Predefined Reply' variant='outlined' size='medium' />
-                )}
-              />
-            </div>
-
-
-{/* here is css problem call unother compnents */}
-            <div>
-              <Typography>
-                Content / Description <span className='text-red-600'>*</span>
-              </Typography>
-              {hasSubmitted && errors.editor && (
-                <FormHelperText error className='mb-2'>
-                  {errors.editor}
-                </FormHelperText>
+                  clearFieldErrors(['customerMobile', 'customerEmail', 'cc', 'customRequester'])
+                }
+              }}
+              renderInput={params => (
+                //
+                <TextField
+                  {...params}
+                  label={` Search by name or mobile or Id ${formData.requesterType}`}
+                  helperText={!formData.requesterType}
+                />
               )}
-              <Card className='p-0 border shadow-none'>
-                <CardContent className='p-0'>
-                  <EditorToolbar editor={editor} />
-                  <Divider />
-                  <EditorContent editor={editor} className='min-h-[135px] overflow-y-auto flex px-6 py-4' />
-                </CardContent>
-              </Card>
-            </div>
+              renderOption={(props, option, { index }) => {
+                if (!formData.requesterType) return <li {...props} key={`empty-${index}`}></li>
 
-            {/* File Uploads */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <input
-                type='file'
-                id='file-upload'
-                hidden
-                accept='image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt'
-                onChange={e => {
-                  const file = e.target.files?.[0]
-                  if (file) handleFileUpload(file)
-                  e.target.value = '' // reset input so same file can be uploaded again if needed
-                }}
-              />
-              <label htmlFor='file-upload'>
-                <Button variant='outlined' component='span'>
-                  Upload File
-                </Button>
-              </label>
+                const uniqueKey = getOptionKey(option, formData.requesterType)
 
-              {/* Image Preview with Remove Icon */}
-              {files && (
-                <Box sx={{ position: 'relative', display: 'inline-block' }}>
-                  <img
-                    src={files}
-                    alt='Uploaded'
-                    className='w-20 h-20 object-cover rounded border'
-                    style={{ display: 'block' }}
-                  />
-                  <IconButton
-                    size='small'
-                    sx={{ position: 'absolute', top: 0, right: 0, bgcolor: 'rgba(255,255,255,0.7)' }}
-                    onClick={handleRemoveFile}
-                    aria-label='Remove uploaded image'
-                  >
-                    <CloseIcon fontSize='small' />
-                  </IconButton>
-                </Box>
-              )}
-              {attachment && (
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <Typography variant='body2' sx={{ wordBreak: 'break-all' }}>
-                    {attachment.split('/').pop()}
-                  </Typography>
-                  <IconButton size='small' onClick={handleRemoveAttachment} aria-label='Remove uploaded attachment'>
-                    <CloseIcon fontSize='small' />
-                  </IconButton>
-                </Box>
-              )}
-            </Box>
-
-            {/* Save Button */}
-            <Box display='flex' justifyContent='flex-end' mb={2}>
-  <Button
-    onClick={onSubmit} // <-- trigger your submission function directly
-    disabled={imageUploaded || attachmentUploaded}
-    variant='contained'
-    sx={{ color: 'white' }}
-  >
-    Save
-  </Button>
-</Box>
-
-    
+                return (
+                  <li {...props} key={uniqueKey}>
+                    {formData.requesterType === 'Vendor' && (
+                      <div>
+                        <div>{option.companyInfo?.companyName}</div>
+                        <div style={{ fontSize: '0.875rem', color: 'gray' }}>
+                          {option.vendorId} - {option.contactInfo?.phoneNo}
+                        </div>
+                      </div>
+                    )}
+                    {/*  */}
+                    {formData.requesterType === 'Customer' && (
+                      <div>
+                        <div>
+                          {option.firstName} {option.lastName}
+                        </div>
+                        <div style={{ fontSize: '0.875rem', color: 'gray' }}>
+                          {option.phone} - {option.userId}
+                        </div>
+                      </div>
+                    )}
+                    {formData.requesterType === 'Employee' && (
+                      <div>
+                        <div>{option.name}</div>
+                        <div style={{ fontSize: '0.875rem', color: 'gray' }}>
+                          {option.phone} - {option.employee_id}
+                        </div>
+                      </div>
+                    )}
+                  </li>
+                )
+              }}
+              noOptionsText={
+                !formData.requesterType
+                  ? 'Please select a requester type first'
+                  : inputValue.length < 3
+                    ? 'Type at least 3 characters to search'
+                    : `No ${formData.requesterType.toLowerCase()}s found`
+              }
+            />
           </div>
-          <Box className='w-full md:w-1/3'>
-            <Card sx={{ maxWidth: 360, overflow: 'hidden' }} elevation={0}>
-              <CardContent>
-                <Typography variant='h6' color='primary' gutterBottom>
-                  INFO
-                </Typography>
-                <Typography variant='body2' color='text.secondary' mb={3}>
-                  <strong>Name :</strong> {selected?.name || 'N/A'}
-                </Typography>
 
-                {/* Show business name only if Vendor is selected */}
-                {formData.requesterType === 'Vendor' && (
-                  <Typography variant='body2' color='text.secondary' mb={2}>
-                    <strong>Business name :</strong> {selected?.businessName || 'N/A'}
-                  </Typography>
-                )}
+          {/* Mobile Number */}
+          <TextField
+            label='Mobile Number *'
+            fullWidth
+            value={formData.customerMobile}
+            onChange={handleInputChange('customerMobile')}
+            error={hasSubmitted && !!errors.customerMobile}
+            helperText={hasSubmitted ? errors.customerMobile : ''}
+          />
 
-                <Typography variant='body2' color='text.secondary' mb={2}>
-                  <strong>City :</strong> {selected?.city?.name || 'N/A'}
-                </Typography>
-                <Typography variant='body2' color='text.secondary' mb={2}>
-                  <strong>Pincode :</strong> {selected?.pincode || 'N/A'}
-                </Typography>
-                <Typography variant='body2' color='text.secondary' mb={2}>
-                  <strong>Parent Id :</strong> {selected?.parentId || 'N/A'}
-                </Typography>
+          {/* Customer Email */}
+          <TextField
+            label='Customer Email *'
+            fullWidth
+            value={formData.customerEmail}
+            onChange={handleInputChange('customerEmail')}
+            error={hasSubmitted && !!errors.customerEmail}
+            helperText={hasSubmitted ? errors.customerEmail : ''}
+          />
+
+          {/* CC */}
+          <TextField
+            label='Cc'
+            fullWidth
+            // value={formData.cc}
+            onChange={handleInputChange('cc')}
+          />
+
+          {/* Assign To */}
+          <TextField
+            select
+            label='Assign to Employee*'
+            fullWidth
+            value={formData.assignTo}
+            onChange={e => {
+              setFormData({ ...formData, assignTo: e.target.value })
+
+              if (errors.assignTo) {
+                setErrors(prev => ({ ...prev, assignTo: undefined }))
+              }
+            }}
+            error={hasSubmitted && !!errors.assignTo}
+            helperText={hasSubmitted ? errors.assignTo : ''}
+          >
+            {employees.map(emp => (
+              <MenuItem key={emp._id || emp.name || emp.mobile} value={emp.name}>
+                {emp.name || emp.fullName || emp.mobile}
+              </MenuItem>
+            ))}
+          </TextField>
+
+          {/* Priority and Status */}
+          <div className='flex items-start gap-4 w-full'>
+            {[
+              {
+                label: 'Priority',
+                value: formData.priority,
+                field: 'priority',
+                error: errors.priority,
+                options: priorityOptions
+              },
+              {
+                label: 'Status',
+                value: formData.status,
+                field: 'status',
+                error: errors.status,
+                options: statusOptions
+              }
+            ].map(({ label, value, field, error, options }) => (
+              <FormControl key={label} className='w-1/2' error={hasSubmitted && !!error}>
+                <InputLabel>{label}</InputLabel>
+                <Select
+                  value={value}
+                  onChange={e =>
+                    setFormData(prev => ({
+                      ...prev,
+                      [field]: e.target.value.toUpperCase() // Always save in uppercase for backend validation
+                    }))
+                  }
+                  label={label}
+                >
+                  {options.map(option => (
+                    <MenuItem key={option} value={option.toUpperCase()}>
+                      {' '}
+                      {/* Value: UPPERCASE */}
+                      {option.charAt(0) + option.slice(1).toLowerCase()} {/* Display: Capitalized */}
+                    </MenuItem>
+                  ))}
+                </Select>
+                <FormHelperText>{hasSubmitted ? error : ''}</FormHelperText>
+              </FormControl>
+            ))}
+          </div>
+
+          {/* Predefined reply */}
+          <div className='mb-4 flex items-center gap-2 w-full'>
+            <Autocomplete
+              multiple
+              freeSolo={false}
+              fullWidth
+              options={results}
+              getOptionLabel={option => option.name || ''}
+              value={[]}
+              inputValue={searchTerm}
+              onInputChange={(event, newInputValue, reason) => {
+                if (reason === 'input') {
+                  setSearchTerm(newInputValue)
+                  setShowReplyList(true)
+                }
+              }}
+              open={showReplyList}
+              onOpen={() => {
+                fetchReplies()
+                setShowReplyList(true)
+              }}
+              onClose={() => setShowReplyList(false)}
+              onChange={(event, newValue, reason) => {
+                if (reason === 'selectOption' && newValue.length > 0) {
+                  const lastSelected = newValue[newValue.length - 1]
+                  if (lastSelected?.name) {
+                    handleAppendContent(lastSelected)
+                  }
+                }
+                clearFieldErrors(['editor'])
+              }}
+              renderInput={params => (
+                <TextField {...params} label='Select Predefined Reply' variant='outlined' size='medium' />
+              )}
+            />
+          </div>
+
+          {/* here is css problem call unother compnents */}
+          <div>
+            <Typography>
+              Content / Description <span className='text-red-600'>*</span>
+            </Typography>
+            {hasSubmitted && errors.editor && (
+              <FormHelperText error className='mb-2'>
+                {errors.editor}
+              </FormHelperText>
+            )}
+            <Card className='p-0 border shadow-none'>
+              <CardContent className='p-0'>
+                <EditorToolbar editor={editor} />
+                <Divider />
+                <EditorContent editor={editor} className='min-h-[135px] overflow-y-auto flex px-6 py-4' />
               </CardContent>
             </Card>
+          </div>
+
+          {/* File Uploads */}
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <input
+              type='file'
+              id='file-upload'
+              hidden
+              accept='image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt'
+              onChange={e => {
+                const file = e.target.files?.[0]
+                if (file) handleFileUpload(file)
+                e.target.value = '' // reset input so same file can be uploaded again if needed
+              }}
+            />
+            <label htmlFor='file-upload'>
+              <Button variant='outlined' component='span'>
+                Upload File
+              </Button>
+            </label>
+
+            {/* Image Preview with Remove Icon */}
+            {files && (
+              <Box sx={{ position: 'relative', display: 'inline-block' }}>
+                <img
+                  src={files}
+                  alt='Uploaded'
+                  className='w-20 h-20 object-cover rounded border'
+                  style={{ display: 'block' }}
+                />
+                <IconButton
+                  size='small'
+                  sx={{ position: 'absolute', top: 0, right: 0, bgcolor: 'rgba(255,255,255,0.7)' }}
+                  onClick={handleRemoveFile}
+                  aria-label='Remove uploaded image'
+                >
+                  <CloseIcon fontSize='small' />
+                </IconButton>
+              </Box>
+            )}
+            {attachment && (
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Typography variant='body2' sx={{ wordBreak: 'break-all' }}>
+                  {attachment.split('/').pop()}
+                </Typography>
+                <IconButton size='small' onClick={handleRemoveAttachment} aria-label='Remove uploaded attachment'>
+                  <CloseIcon fontSize='small' />
+                </IconButton>
+              </Box>
+            )}
           </Box>
 
+          {/* Save Button */}
+          <Box display='flex' justifyContent='flex-end' mb={2}>
+            <Button
+              onClick={onSubmit} // <-- trigger your submission function directly
+              disabled={imageUploaded || attachmentUploaded}
+              variant='contained'
+              sx={{ color: 'white' }}
+            >
+              Save
+            </Button>
+          </Box>
         </div>
-      </Card>
+        <Box className='w-full md:w-1/3'>
+          <Card sx={{ maxWidth: 360, overflow: 'hidden' }} elevation={0}>
+            <CardContent>
+              <Typography variant='h6' color='primary' gutterBottom>
+                INFO
+              </Typography>
+              <Typography variant='body2' color='text.secondary' mb={3}>
+                <strong>Name :</strong> {selected?.name || 'N/A'}
+              </Typography>
 
+              {/* Show business name only if Vendor is selected */}
+              {formData.requesterType === 'Vendor' && (
+                <Typography variant='body2' color='text.secondary' mb={2}>
+                  <strong>Business name :</strong> {selected?.businessName || 'N/A'}
+                </Typography>
+              )}
+
+              <Typography variant='body2' color='text.secondary' mb={2}>
+                <strong>City :</strong> {selected?.city?.name || 'N/A'}
+              </Typography>
+              <Typography variant='body2' color='text.secondary' mb={2}>
+                <strong>Pincode :</strong> {selected?.pincode || 'N/A'}
+              </Typography>
+              <Typography variant='body2' color='text.secondary' mb={2}>
+                <strong>Parent Id :</strong> {selected?.parentId || 'N/A'}
+              </Typography>
+            </CardContent>
+          </Card>
+        </Box>
+      </div>
+    </Card>
   )
 }
 

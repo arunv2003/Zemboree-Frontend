@@ -119,6 +119,15 @@ export const MODULES = [
       { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] }
     ]
   },
+
+  // announce module
+  { name: 'announce', permissions: ['view', 'add', 'edit', 'delete'] },
+
+  // newsletter module  
+  { name: 'newsletter', permissions: ['view', 'add', 'edit', 'delete'] },
+
+  { name: 'mail', permissions: ['view', 'add', 'edit', 'delete'] },
+
   // quiz module
   {
     name: 'quiz', submodules: [
@@ -136,37 +145,24 @@ export const MODULES = [
       { name: 'activity_tracker', permissions: ['view', 'add'] }
     ]
   },
+
+  
+  // event module
   {
-    name: 'utsav_package',
-    submodules: [
-      { name: "voucher_type_list", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "utsav_packages_list", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "discount_List", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "All_orders", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "members_list", permissions: ['view', 'add', 'edit', 'delete'] }
+    name: 'event', submodules: [
+      // { name: 'dashboard', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'masters', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "manageEvents", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "withdraw_requests", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "event_approval", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "event_report", permissions: ['view', 'add', 'edit', 'delete'] }
+
     ]
   },
-  {
-    name: "premium_listing", submodules: [
-      { name: 'paid_master', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: 'paid_listing', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: 'fixed_master', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: 'fixed_listings', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: 'banner_master', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: 'banner_listings', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: 'approvel_paid', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: 'approvel_fixed', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: 'approvel_banner', permissions: ['view', 'add', 'edit', 'delete'] },
-    ]
-  },
-  {
-    name: 'enquiry',
-    submodules: [
-      { name: 'all_enquiry', permissions: ['view'] },
-      { name: 'enq_distribution', permissions: ['view'] },
-      { name: 'conf_distribution', permissions: ['view'] },
-    ]
-  },
+
+
+
+
   // follow up module
   {
     name: 'follow_up', submodules: [
@@ -191,6 +187,13 @@ export const MODULES = [
       { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
     ]
   },
+   {
+    name: 'event_calendar',
+    submodules: [
+      { name: "calendar", permissions: ['view', 'add', 'edit', 'delete', 'global_view'] },
+    ]
+  },
+
   {
     name: 'bug', submodules: [
       { name: 'all_bugs', permissions: ['view', 'add', 'edit', 'delete', 'global_view'] },
@@ -231,6 +234,9 @@ export const MODULES = [
     name: 'role',
     permissions: ['view', 'add', 'edit', 'global_view']
   },
+
+
+
 
 
 

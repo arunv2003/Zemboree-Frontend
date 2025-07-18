@@ -414,7 +414,7 @@ function Show() {
             setSearchValue('')
             setImageName('')
             setGalleryImageName('')
-            router.push('/apps/event/manageEvents')
+            router.push('/en/apps/event/approval')
         }
     }
 

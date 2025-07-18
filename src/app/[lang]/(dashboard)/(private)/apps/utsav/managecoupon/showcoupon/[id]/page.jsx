@@ -1,9 +1,13 @@
+import { ProtectedRoute } from '@/utils/ProtectedRoute'
 import Showcoupon from '@/views/apps/utsav/managecoupon/showcoupon'
 import React from 'react'
 
 function page() {
   return (
-    <Showcoupon/>
+    <ProtectedRoute permission={'utsav_manage_utsav:view'} >
+      <Showcoupon />
+
+    </ProtectedRoute>
   )
 }
 

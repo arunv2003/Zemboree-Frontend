@@ -45,7 +45,7 @@ function PromotionalTable({ handleClickOpen, getdata, PromotionalData }) {
     const [order, setOrder] = useState('asc')
     const [orderBy, setOrderBy] = useState('bannerId')
 
-    const {hasPermission} = useAuth();
+    const { hasPermission } = useAuth();
     const itemsPerPage = 10
 
     // Sorting function
@@ -152,7 +152,7 @@ function PromotionalTable({ handleClickOpen, getdata, PromotionalData }) {
                                     Category
                                 </TableSortLabel>
                             </TableCell>
-                            <TableCell className='p-2'>
+                            {/* <TableCell className='p-2'>
                                 <TableSortLabel
                                     active={orderBy === 'state.name'}
                                     direction={orderBy === 'state.name' ? order : 'asc'}
@@ -178,7 +178,7 @@ function PromotionalTable({ handleClickOpen, getdata, PromotionalData }) {
                                 >
                                     Area
                                 </TableSortLabel>
-                            </TableCell>
+                            </TableCell> */}
                             <TableCell className='p-2'>
                                 <TableSortLabel
                                     active={orderBy === 'longitude'}
@@ -195,6 +195,15 @@ function PromotionalTable({ handleClickOpen, getdata, PromotionalData }) {
                                     onClick={() => handleRequestSort('latitude')}
                                 >
                                     Latitude
+                                </TableSortLabel>
+                            </TableCell>
+                            <TableCell className='p-2'>
+                                <TableSortLabel
+                                    active={orderBy === 'status'}
+                                    direction={orderBy === 'status' ? order : 'asc'}
+                                    onClick={() => handleRequestSort('status')}
+                                >
+                                    Status
                                 </TableSortLabel>
                             </TableCell>
                             <TableCell className='p-2'>Action</TableCell>
@@ -214,9 +223,9 @@ function PromotionalTable({ handleClickOpen, getdata, PromotionalData }) {
                                     <Avatar src={item.webBanner} alt='' />
                                 </TableCell>
                                 <TableCell className='p-2'><div className='font-medium'>{item?.category?.categoryname}</div></TableCell>
-                                <TableCell className='p-2'><div className='font-medium'>{item.state?.name}</div></TableCell>
-                                <TableCell className='p-2'><div className='font-medium'>{item.city?.name}</div></TableCell>
-                                <TableCell className='p-2'><div className='font-medium'>{item.area?.name}</div></TableCell>
+                                {/* <TableCell className='p-2'><div className='font-medium'>{item.state?.name}</div></TableCell> */}
+                                {/* <TableCell className='p-2'><div className='font-medium'>{item.city?.name}</div></TableCell> */}
+                                {/* <TableCell className='p-2'><div className='font-medium'>{item.area?.name}</div></TableCell> */}
                                 <TableCell className='p-2'><div className='font-medium'>{item?.longitude}</div></TableCell>
                                 <TableCell className='p-2'><div className='font-medium'>{item?.latitude}</div></TableCell>
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
