@@ -23,6 +23,8 @@ import { toast } from 'react-toastify';
 import { ChevronRight } from 'lucide-react';
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton';
 import OrdersEdit from '@/components/dialogs/utsav-package-order/orderEdit';
+import DeleteConfirmationDialog from '../deleteConfirmation';
+
 
 const OrdersDialog = ({ open, onClose, order }) => {
   if (!order) return null;
@@ -202,11 +204,19 @@ const AllOrders = () => {
     </Button>
   )}
 
-  {hasPermission("utsav_package_All_orders:delete") && (
+  {/* {hasPermission("utsav_package_All_orders:delete") && (
     <Button size='small' color='error' onClick={() => handleDelete(_id)}>
       <i className='tabler-trash' />
-    </Button>
-  )}
+    </Button> */}
+
+
+{hasPermission("utsav_package_All_orders:delete")&& (
+             <DeleteConfirmationDialog
+               itemName='Order list'
+               onConfirm={() =>  handleDelete(_id)}
+               icon={<i className='tabler-trash text-2xl text-error' />}
+             />
+           )} 
 </Box>
 
         );

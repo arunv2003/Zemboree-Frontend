@@ -92,6 +92,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetDailyQuizFun }) => {
                         className='m-2 w-96'
                         minDate={new Date()}
                         id='basic-input'
+                        dateFormat='dd/MM/yyyy'
                         onChange={(date) => setAdddata({ ...Adddata, date: date })}
                         placeholderText='Click to select a date'
                         customInput={

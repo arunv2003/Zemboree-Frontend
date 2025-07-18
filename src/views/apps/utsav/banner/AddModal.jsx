@@ -72,10 +72,10 @@ function AddModal({ open, getdata, handleClose }) {
         if (!data.validity) errors.validity = 'Validity in Days is required';
         if (!data.latitude) errors.latitude = 'Please select a location on the map';
         if (!data.longitude) errors.longitude = 'Please select a location on the map';
-        if (!data.country) errors.country = 'Country is required';
-        if (!data.state) errors.state = 'State is required';
-        if (!data.city) errors.city = 'City is required';
-        if (!data.area) errors.area = 'Area is required';
+        // if (!data.country) errors.country = 'Country is required';
+        // if (!data.state) errors.state = 'State is required';
+        // if (!data.city) errors.city = 'City is required';
+        // if (!data.area) errors.area = 'Area is required';
         if (!data.BusinessId) errors.BusinessId = 'Business is required';
         if (!data.status) errors.status = 'Status is required';
         if (!image.mobBanner) errors.mobBanner = 'Mobile banner is required';
@@ -235,10 +235,7 @@ function AddModal({ open, getdata, handleClose }) {
         formData.append("validity", AddData.validity);
         formData.append("latitude", AddData.latitude);
         formData.append("longitude", AddData.longitude);
-        formData.append("country", AddData.country);
-        formData.append("state", AddData.state);
-        formData.append("city", AddData.city);
-        formData.append("area", AddData.area);
+
         formData.append("status", AddData.status);
         // formData.append("BusinessId", AddData.BusinessId);
         formData.append("mobBanner", image.mobBanner);
@@ -307,32 +304,30 @@ function AddModal({ open, getdata, handleClose }) {
                 </DialogCloseButton>
             </DialogTitle>
             <DialogContent>
-                <div className='flex justify-between my-2'>
-                    <div >
-                        <CustomTextField
-                            className=' w-96'
-                            select
-                            name='category'
-                            label='Utsav Category'
-                            id='controlled-select'
-                            value={AddData.category}
-                            onChange={e => setAddData({ ...AddData, category: e.target.value })}
-                            error={!!formErrors.category}
-                            helperText={formErrors.category}
-                        >
-                            {[...new Map(categoryTypes.map(item => [item.categoryname, item])).values()]
-                                .filter(type => type.status === 'ACTIVE')
-                                .map(type => (
-                                    <MenuItem key={type._id} value={type._id}>
-                                        {type.categoryname}
-                                    </MenuItem>
-                                ))}
-                        </CustomTextField>
-                    </div>
-
+                {/* Category & Validity */}
+                <div className='flex flex-col md:flex-row justify-between gap-4 my-2'>
+                    <CustomTextField
+                        className='w-full md:w-[24rem]'
+                        select
+                        name='category'
+                        label='Utsav Category'
+                        id='controlled-select'
+                        value={AddData.category}
+                        onChange={e => setAddData({ ...AddData, category: e.target.value })}
+                        error={!!formErrors.category}
+                        helperText={formErrors.category}
+                    >
+                        {[...new Map(categoryTypes.map(item => [item.categoryname, item])).values()]
+                            .filter(type => type.status === 'ACTIVE')
+                            .map(type => (
+                                <MenuItem key={type._id} value={type._id}>
+                                    {type.categoryname}
+                                </MenuItem>
+                            ))}
+                    </CustomTextField>
 
                     <CustomTextField
-                        className='w-96'
+                        className='w-full md:w-[24rem]'
                         name='validity'
                         type="number"
                         inputProps={{ min: 0 }}
@@ -344,83 +339,70 @@ function AddModal({ open, getdata, handleClose }) {
                     />
                 </div>
 
-                <div className='flex justify-between'>
-                    {/* Web thumbnail section */}
-                    <div>
-                        <label htmlFor='webBanner' className='text-sm'>
-                            Web Banner Image
-                        </label>
-                        <div>
-                            <Button
-                                variant='outlined'
-                                component='label'
-                                className='w-96'
-                                error={!!formErrors.webBanner}
-                            >
-                                Upload File
-                                <input type='file' hidden name='webBanner' onChange={onchangeimage} />
-                            </Button>
-                            {image.webBanner && (
-                                <Typography variant='body2' className='mt-2 text-green-700 truncate inline-block w-96 align-bottom '>
-                                    Selected: {image.webBanner}
-                                </Typography>
-                            )}
-                            {formErrors.webBanner && (
-                                <Typography variant='body2' color="error">
-                                    {formErrors.webBanner}
-                                </Typography>
-                            )}
-                        </div>
+                {/* Banner Uploads */}
+                <div className='flex flex-col md:flex-row justify-between gap-4 my-2'>
+                    <div className='w-full md:w-[24rem]'>
+                        <label htmlFor='webBanner' className='text-sm'>Web Banner Image</label>
+                        <Button
+                            variant='outlined'
+                            component='label'
+                            className='w-full'
+                            error={!!formErrors.webBanner}
+                        >
+                            Upload File
+                            <input type='file' hidden name='webBanner' onChange={onchangeimage} />
+                        </Button>
+                        {image.webBanner && (
+                            <Typography variant='body2' className='mt-2 text-green-700 truncate'>
+                                Selected: {image.webBanner}
+                            </Typography>
+                        )}
+                        {formErrors.webBanner && (
+                            <Typography variant='body2' color="error">{formErrors.webBanner}</Typography>
+                        )}
                     </div>
 
-                    <div>
-                        <label htmlFor='mobbanner' className='text-sm'>
-                            Mob Banner Image
-                        </label>
-                        <div>
-                            <Button
-                                variant='outlined'
-                                component='label'
-                                className='w-96'
-                                error={!!formErrors.mobBanner}
-                            >
-                                Upload File
-                                <input type='file' hidden name='mobBanner' onChange={onchangeimage} />
-                            </Button>
-
-                            {image.mobBanner && (
-                                <Typography variant='body2' className='mt-2 text-green-700 truncate inline-block w-52 align-bottom'>
-                                    Selected: {image.mobBanner}
-                                </Typography>
-                            )}
-                            {formErrors.mobBanner && (
-                                <Typography variant='body2' color="error">
-                                    {formErrors.mobBanner}
-                                </Typography>
-                            )}
-                        </div>
+                    <div className='w-full md:w-[24rem]'>
+                        <label htmlFor='mobBanner' className='text-sm'>Mob Banner Image</label>
+                        <Button
+                            variant='outlined'
+                            component='label'
+                            className='w-full'
+                            error={!!formErrors.mobBanner}
+                        >
+                            Upload File
+                            <input type='file' hidden name='mobBanner' onChange={onchangeimage} />
+                        </Button>
+                        {image.mobBanner && (
+                            <Typography variant='body2' className='mt-2 text-green-700 truncate'>
+                                Selected: {image.mobBanner}
+                            </Typography>
+                        )}
+                        {formErrors.mobBanner && (
+                            <Typography variant='body2' color="error">{formErrors.mobBanner}</Typography>
+                        )}
                     </div>
                 </div>
-                {/* search */}
-                <div className='flex justify-between my-2'>
+
+                {/* Business & Country */}
+                <div className='flex flex-col md:flex-row justify-between gap-4 my-2'>
                     <Autocomplete
-                        className="w-96"
+                        className='w-full md:w-[24rem]'
                         freeSolo
                         options={SearchData}
                         filterOptions={(options, state) => {
-                            const input = state.inputValue.toLowerCase();
+                            const input = state.inputValue.toLowerCase()
                             return options.filter((option) => {
-                                const companyName = option.companyInfo?.companyName?.toLowerCase() || '';
-                                const vendorId = option.vendorId?.toLowerCase() || '';
-                                const phoneNo = option.contactInfo?.phoneNo?.toLowerCase() || '';
+                                const companyName = option.companyInfo?.companyName?.toLowerCase() || ''
+                                const vendorId = option.vendorId?.toLowerCase() || ''
+                                const phoneNo = option.contactInfo?.phoneNo?.toLowerCase() || ''
                                 return (
                                     companyName.includes(input) ||
                                     vendorId.includes(input) ||
                                     phoneNo.includes(input)
-                                );
-                            });
+                                )
+                            })
                         }}
-
                         getOptionLabel={(option) =>
                             option.companyInfo?.companyName ||
                             option.vendorId ||
@@ -428,28 +410,22 @@ function AddModal({ open, getdata, handleClose }) {
                             ''
                         }
                         onInputChange={(event, newInputValue) => {
-                            setInputValue(newInputValue);
-                            handleSearch(newInputValue);
+                            setInputValue(newInputValue)
+                            handleSearch(newInputValue)
                         }}
                         onChange={(event, newValue) => {
                             if (newValue && newValue._id) {
-                                setAddData(prev => ({
-                                    ...prev,
-                                    BusinessId: newValue._id
-                                }));
-                                setFormErrors(prev => ({ ...prev, BusinessId: '' }));
+                                setAddData(prev => ({ ...prev, BusinessId: newValue._id }))
+                                setFormErrors(prev => ({ ...prev, BusinessId: '' }))
                             }
                         }}
                         renderInput={(params) => (
                             <CustomTextField
                                 {...params}
-                                className='w-96'
-
+                                className='w-full md:w-[24rem]'
                                 label="Search Business"
                                 variant="outlined"
                                 placeholder="Type at least 3 characters"
-                            // error={!!formErrors.BusinessId}
-                            // helperText={formErrors.BusinessId}
                             />
                         )}
                         renderOption={(props, option) => (
@@ -464,139 +440,122 @@ function AddModal({ open, getdata, handleClose }) {
                         }
                     />
 
-                    {/*  */}
 
-                    {/* <Grid size={{ xs: 12, md: 2 }}>
-                        <CustomTextField id='form-props-search'
-                            className='w-96'
-                            label='Search field'
-                            name='searchvalue'
-                            onChange={onSearch}
-                            type='search' />
-                    </Grid> */}
+                    <CustomTextField
+                        className='w-full md:w-[24rem]'
+                        id='location-search'
+                        label='Search Location'
+                        value={searchQuery}
+                        onChange={handleSearchChange}
+                        placeholder='Enter location name to find coordinates'
+                        InputProps={{
+                            endAdornment: (
+                                <InputAdornment position="end">
+                                    <IconButton
+                                        edge="end"
+                                        onClick={searchLocation}
+                                        disabled={isSearching || !searchQuery.trim()}
+                                    >
+                                        <i className='tabler-search' />
+                                    </IconButton>
+                                </InputAdornment>
+                            )
+                        }}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' && searchQuery.trim()) {
+                                e.preventDefault()
+                                searchLocation()
+                            }
+                        }}
+                    />
 
 
-
-                    <Grid item xs={6}>
-                        <CustomTextField
-                            select
-                            className='w-96'
-                            label="Country"
-                            name='country'
-                            value={AddData.country}
-                            error={!!formErrors.country}
-                            helperText={formErrors.country}
-                            onChange={(e) => {
-                                handleChange(e)
-                                states(e.target.value)
-                            }}
-                        >
-                            <MenuItem value='' disabled>Select Country</MenuItem>
-                            {country.map((item) => (
-                                <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                            ))}
-                        </CustomTextField>
-                    </Grid>
+                    {/* <CustomTextField
+                        select
+                        className='w-full md:w-[24rem]'
+                        label="Country"
+                        name='country'
+                        value={AddData.country}
+                        error={!!formErrors.country}
+                        helperText={formErrors.country}
+                        onChange={(e) => {
+                            handleChange(e)
+                            states(e.target.value)
+                        }}
+                    >
+                        <MenuItem value='' disabled>Select Country</MenuItem>
+                        {country.map((item) => (
+                            <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                        ))}
+                    </CustomTextField> */}
                 </div>
 
-                <div className='flex justify-between my-2'>
-                    <Grid item xs={6}>
-                        <CustomTextField
-                            select
-                            className='w-96'
-                            label="State"
-                            name='state'
-                            value={AddData.state}
-                            error={!!formErrors.state}
-                            helperText={formErrors.state}
-                            onChange={(e) => {
-                                handleChange(e)
-                                citys(e.target.value)
-                            }}
-                            disabled={!AddData.country}
-                        >
-                            <MenuItem value='' disabled>Select State</MenuItem>
-                            {state.map((item) => (
-                                <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                            ))}
-                        </CustomTextField>
-                    </Grid>
+                {/* State & City */}
+                {/* <div className='flex flex-col md:flex-row justify-between gap-4 my-2'>
+                    <CustomTextField
+                        select
+                        className='w-full md:w-[24rem]'
+                        label="State"
+                        name='state'
+                        value={AddData.state}
+                        error={!!formErrors.state}
+                        helperText={formErrors.state}
+                        onChange={(e) => {
+                            handleChange(e)
+                            citys(e.target.value)
+                        }}
+                        disabled={!AddData.country}
+                    >
+                        <MenuItem value='' disabled>Select State</MenuItem>
+                        {state.map((item) => (
+                            <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                        ))}
+                    </CustomTextField>
 
-                    <Grid item xs={6}>
-                        <CustomTextField
-                            select
-                            className='w-96'
-                            label="City"
-                            name='city'
-                            value={AddData.city}
-                            error={!!formErrors.city}
-                            helperText={formErrors.city}
-                            onChange={(e) => {
-                                handleChange(e)
-                                area(e.target.value)
-                            }}
-                            disabled={!AddData.state}
-                        >
-                            <MenuItem value='' disabled>Select City</MenuItem>
-                            {allCitys.map((city) => (
-                                <MenuItem key={city._id} value={city._id}>{city.name}</MenuItem>
-                            ))}
-                        </CustomTextField>
-                    </Grid>
+                    <CustomTextField
+                        select
+                        className='w-full md:w-[24rem]'
+                        label="City"
+                        name='city'
+                        value={AddData.city}
+                        error={!!formErrors.city}
+                        helperText={formErrors.city}
+                        onChange={(e) => {
+                            handleChange(e)
+                            area(e.target.value)
+                        }}
+                        disabled={!AddData.state}
+                    >
+                        <MenuItem value='' disabled>Select City</MenuItem>
+                        {allCitys.map((city) => (
+                            <MenuItem key={city._id} value={city._id}>{city.name}</MenuItem>
+                        ))}
+                    </CustomTextField>
+                </div> */}
+
+                {/* Area & Location Search */}
+                <div className='flex flex-col md:flex-row justify-between gap-4 my-2'>
+                    {/* <CustomTextField
+                        select
+                        className='w-full md:w-[24rem]'
+                        label='Area'
+                        name='area'
+                        value={AddData.area}
+                        error={!!formErrors.area}
+                        helperText={formErrors.area}
+                        onChange={handleChange}
+                        disabled={!AddData.city}
+                    >
+                        <MenuItem value='' disabled>Select Area</MenuItem>
+                        {allArea.map((area) => (
+                            <MenuItem key={area._id} value={area._id}>{area.name}</MenuItem>
+                        ))}
+                    </CustomTextField> */}
+
+
                 </div>
 
-                <div className='flex justify-between my-2'>
-                    <Grid item xs={6}>
-                        <CustomTextField
-                            select
-                            className='w-96'
-                            label='Area'
-                            name='area'
-                            value={AddData.area}
-                            error={!!formErrors.area}
-                            helperText={formErrors.area}
-                            onChange={handleChange}
-                            disabled={!AddData.city}
-                        >
-                            <MenuItem value='' disabled>Select Area</MenuItem>
-                            {allArea.map((area) => (
-                                <MenuItem key={area._id} value={area._id}>{area.name}</MenuItem>
-                            ))}
-                        </CustomTextField>
-                    </Grid>
-
-                    <Grid size={{ xs: 12, md: 2 }}>
-                        <CustomTextField
-                            className='w-96'
-                            id='location-search'
-                            label='Search Location'
-                            value={searchQuery}
-                            onChange={handleSearchChange}
-                            placeholder='Enter location name to find coordinates'
-                            InputProps={{
-                                endAdornment: (
-                                    <InputAdornment position="end">
-                                        <IconButton
-                                            edge="end"
-                                            onClick={searchLocation}
-                                            disabled={isSearching || !searchQuery.trim()}
-                                        >
-                                            <i className='tabler-search' />
-                                        </IconButton>
-                                    </InputAdornment>
-                                )
-                            }}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter' && searchQuery.trim()) {
-                                    e.preventDefault()
-                                    searchLocation()
-                                }
-                            }}
-                        />
-                    </Grid>
-                </div>
-
-                {/* Map at the bottom */}
+                {/* Map */}
                 <div className='h-96 w-full border rounded-lg overflow-hidden mt-4'>
                     <MapWithNoSSR
                         onPositionSelect={handleMapClick}
@@ -604,29 +563,34 @@ function AddModal({ open, getdata, handleClose }) {
                     />
                 </div>
 
-                <div className='flex justify-between my-2'>
+                {/* Latitude & Longitude */}
+                <div className='flex flex-col md:flex-row justify-between gap-4 my-2'>
                     <CustomTextField
-                        className='w-96'
+                        className='w-full md:w-[24rem]'
                         label='Latitude'
                         value={AddData.latitude || ''}
                         InputProps={{ readOnly: true }}
                         error={!!formErrors.latitude}
                         helperText={formErrors.latitude}
+                        disabled
                     />
+
                     <CustomTextField
-                        className='w-96'
+                        className='w-full md:w-[24rem]'
                         label='Longitude'
                         value={AddData.longitude || ''}
                         error={!!formErrors.longitude}
                         helperText={formErrors.longitude}
                         InputProps={{ readOnly: true }}
+                        disabled
                     />
                 </div>
 
-                <div>
+                {/* Status */}
+                <div className='my-2'>
                     <CustomTextField
                         select
-                        className='w-96'
+                        className='w-full md:w-[24rem]'
                         name='status'
                         label='Status'
                         value={AddData.status}
@@ -638,6 +602,7 @@ function AddModal({ open, getdata, handleClose }) {
                         <MenuItem value='PENDING'>PENDING</MenuItem>
                     </CustomTextField>
                 </div>
+
             </DialogContent>
             <DialogActions>
 

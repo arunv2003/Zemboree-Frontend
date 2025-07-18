@@ -1,17 +1,19 @@
-// React Imports
-import { useEffect, useRef } from 'react'
+'use client'
 
-// MUI Imports
+import { useEffect, useRef, useState } from 'react'
+
+// MUI
 import { useTheme } from '@mui/material/styles'
-import 'bootstrap-icons/font/bootstrap-icons.css'
+
+// FullCalendar Plugins
 import FullCalendar from '@fullcalendar/react'
 import listPlugin from '@fullcalendar/list'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import interactionPlugin from '@fullcalendar/interaction'
 
-// Slice Imports
-import { filterEvents, selectedEvent, updateEvent } from '@/redux-store/slices/calendar'
+// Service
+import calendarService from '@/services/calendar/calendar.service'
 
 const blankEvent = {
   title: '',
@@ -26,37 +28,48 @@ const blankEvent = {
   }
 }
 
-const Calendar = props => {
-  // Props
-  const {
-    calendarStore,
-    calendarApi,
-    setCalendarApi,
-    calendarsColor,
-    dispatch,
-    handleAddEventSidebarToggle,
-    handleLeftSidebarToggle
-  } = props
-
-  // Refs
+const Calendar = ({
+  calendarsColor,
+  handleLeftSidebarToggle,
+  selectedCalendars,            // ✅ from parent
+  setCalendarApi: setParentCalendarApi,
+  setSelectedEvent,
+  events,
+  setEvents,
+  fetchEvents
+}) => {
+  const theme = useTheme()
   const calendarRef = useRef()
 
-  // Hooks
-  const theme = useTheme()
+  const [calendarApi, setCalendarApi] = useState(null)
+  const [filteredEvents, setFilteredEvents] = useState([])
 
   useEffect(() => {
-    if (calendarApi === null) {
-      // @ts-ignore
-      setCalendarApi(calendarRef.current?.getApi())
+    if (!calendarApi) {
+      const api = calendarRef.current?.getApi()
+      setCalendarApi(api)
+      setParentCalendarApi(api)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [calendarApi, setParentCalendarApi])
 
-  // calendarOptions(Props)
+  useEffect(() => {
+    const filtered = events.filter(event =>
+      selectedCalendars.includes(event.extendedProps?.calendar?.trim())
+    )
+    setFilteredEvents(filtered)
+  }, [events, selectedCalendars])
+
   const calendarOptions = {
-    events: calendarStore.events,
+    ref: calendarRef,
+    events: filteredEvents,   
     plugins: [interactionPlugin, dayGridPlugin, timeGridPlugin, listPlugin],
     initialView: 'dayGridMonth',
+    editable: true,
+    eventResizableFromStart: true,
+    dragScroll: true,
+    navLinks: true,
+    dayMaxEvents: 2,
+    direction: theme.direction,
     headerToolbar: {
       start: 'sidebarToggle, prev, next, title',
       end: 'dayGridMonth,timeGridWeek,timeGridDay,listMonth'
@@ -66,103 +79,70 @@ const Calendar = props => {
         titleFormat: { year: 'numeric', month: 'short', day: 'numeric' }
       }
     },
-
-    /*
-          Enable dragging and resizing event
-          ? Docs: https://fullcalendar.io/docs/editable
-        */
-    editable: true,
-
-    /*
-          Enable resizing event from start
-          ? Docs: https://fullcalendar.io/docs/eventResizableFromStart
-        */
-    eventResizableFromStart: true,
-
-    /*
-          Automatically scroll the scroll-containers during event drag-and-drop and date selecting
-          ? Docs: https://fullcalendar.io/docs/dragScroll
-        */
-    dragScroll: true,
-
-    /*
-          Max number of events within a given day
-          ? Docs: https://fullcalendar.io/docs/dayMaxEvents
-        */
-    dayMaxEvents: 2,
-
-    /*
-          Determines if day names and week names are clickable
-          ? Docs: https://fullcalendar.io/docs/navLinks
-        */
-    navLinks: true,
-    eventClassNames({ event: calendarEvent }) {
-      // @ts-ignore
-      const colorName = calendarsColor[calendarEvent._def.extendedProps.calendar]
-
-      return [
-        // Background Color
-        `event-bg-${colorName}`
-      ]
+    eventClassNames({ event }) {
+      const colorName = calendarsColor[event._def.extendedProps.calendar]
+      return [`event-bg-${colorName}`]
     },
-    eventClick({ event: clickedEvent, jsEvent }) {
+    eventClick({ event, jsEvent }) {
       jsEvent.preventDefault()
-      dispatch(selectedEvent(clickedEvent))
-      handleAddEventSidebarToggle()
-
-      if (clickedEvent.url) {
-        // Open the URL in a new tab
-        window.open(clickedEvent.url, '_blank')
-      }
-
-      //* Only grab required field otherwise it goes in infinity loop
-      //! Always grab all fields rendered by form (even if it get `undefined`)
-      // event.value = grabEventDataFromEventApi(clickedEvent)
-      // isAddNewEventSidebarActive.value = true
+      setSelectedEvent(event)
+      if (event.url) window.open(event.url, '_blank')
     },
     customButtons: {
       sidebarToggle: {
         icon: 'tabler tabler-menu-2',
-        click() {
-          handleLeftSidebarToggle()
-        }
+        click: handleLeftSidebarToggle
       }
     },
     dateClick(info) {
-      const ev = { ...blankEvent }
-
-      ev.start = info.date
-      ev.end = info.date
-      ev.allDay = true
-      dispatch(selectedEvent(ev))
-      handleAddEventSidebarToggle()
+      const newEvent = {
+        ...blankEvent,
+        start: info.date,
+        end: info.date,
+        allDay: true
+      }
+      setSelectedEvent(newEvent)
     },
-
-    /*
-          Handle event drop (Also include dragged event)
-          ? Docs: https://fullcalendar.io/docs/eventDrop
-          ? We can use `eventDragStop` but it doesn't return updated event so we have to use `eventDrop` which returns updated event
-        */
-    eventDrop({ event: droppedEvent }) {
-      dispatch(updateEvent(droppedEvent))
-      dispatch(filterEvents())
+    eventDrop: async ({ event }) => {
+      try {
+        await calendarService.updateEvent(event.id, {
+          title: event.title,
+          start: event.start,
+          end: event.end,
+          allDay: event.allDay
+        })
+        fetchEvents()
+      } catch (err) {
+       
+      }
     },
-
-    /*
-          Handle event resize
-          ? Docs: https://fullcalendar.io/docs/eventResize
-        */
-    eventResize({ event: resizedEvent }) {
-      dispatch(updateEvent(resizedEvent))
-      dispatch(filterEvents())
-    },
-
-    // @ts-ignore
-    ref: calendarRef,
-    direction: theme.direction
+    eventResize: async ({ event }) => {
+      try {
+        await calendarService.updateEvent(event.id, {
+          title: event.title,
+          start: event.start,
+          end: event.end,
+          allDay: event.allDay
+        })
+        fetchEvents()
+      } catch (err) {
+        console.error('Event resize update failed', err)
+      }
+    }
   }
 
   return <FullCalendar {...calendarOptions} />
+   // <AddEventSidebar
+      //   selectedEvent={selectedEventLocal}
+      //   setSelectedEvent={setSelectedEventLocal}
+      //   events={events}
+      //   fetchEvents={() => fetchEvents()}
+      //   setEvents={setEvents}
+      //   addEventSidebarOpen={addEventSidebarOpen}
+      //   handleAddEventSidebarToggle={handleAddEventSidebarToggle}
+      // />
 }
 
 export default Calendar
+
+

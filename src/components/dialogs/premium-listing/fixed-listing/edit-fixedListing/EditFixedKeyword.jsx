@@ -16,7 +16,26 @@ import CloseIcon from '@mui/icons-material/Close';
 import Keywords from "@/services/keywords/createKeywordService"
 import { Grid } from '@mui/system';
 
-const EditKeywordManager = ({ businessKeyword, handleKeyword, keywords, data ,handleNext}) => {
+const EditKeywordManager = ({ businessKeyword, handleKeyword, keywords, data, handleNext, handlePreviousClick }) => {
+
+  console.log(data, "data?.keywords in EditKeywordManager");
+
+const [selectedBusinessKeywords, setSelectedBusinessKeywords] = useState([]);
+
+useEffect(() => {
+  if (Array.isArray(data)) {
+    const keywords = data.map(item => item.keyName);
+    setSelectedBusinessKeywords(keywords);
+  }
+}, [data]);
+
+
+
+
+  console.log(selectedBusinessKeywords, "selectedBusinessKeywords in EditKeywordManager");
+
+
+
   const [localBusinessKeyword, setLocalBusinessKeyword] = useState([]);
   const [allKeyword, setAllKeywordRaw] = useState([]);
   const [localAllKeyword, setLocalAllKeyword] = useState([]);
@@ -35,17 +54,19 @@ const EditKeywordManager = ({ businessKeyword, handleKeyword, keywords, data ,ha
 
 
   useEffect(() => {
-    if (data?.keywords) {
-      const transformedKeywords = transformKeywords(data.keywords);
+    if (data) {
+      const transformedKeywords = transformKeywords(selectedBusinessKeywords);
+      console.log(transformedKeywords, 'transformedKeywords in EditKeywordManager');
+      
       setLocalBusinessKeyword(transformedKeywords);
       setAddedKeywords(transformedKeywords);
     }
-  }, [data?.keywords])
+  }, [data, selectedBusinessKeywords]);
 
-  // setKyeword(keywords)
 
-  // Transform raw keyword data into proper format
-  // Transform raw keyword data into proper format
+  console.log(addedKeywords,'addedKeywordsaddedKeywords');
+  
+
   const transformKeywords = (rawData) => {
     try {
       if (!rawData) return [];
@@ -141,20 +162,20 @@ const EditKeywordManager = ({ businessKeyword, handleKeyword, keywords, data ,ha
   };
 
   const handleAddKeywords = () => {
-  setAddedKeywords(prev => [
-    ...prev,
-    ...selectedKeywords.filter(
-      selected =>
-        !prev.some(
-          added =>
-            (added._id && selected._id && added._id === selected._id) ||
-            added.id === selected.id ||
-            added.name.toLowerCase() === selected.name.toLowerCase()
-        )
-    )
-  ]);
-  setSelectedKeywords([]);
-};
+    setAddedKeywords(prev => [
+      ...prev,
+      ...selectedKeywords.filter(
+        selected =>
+          !prev.some(
+            added =>
+              (added._id && selected._id && added._id === selected._id) ||
+              added.id === selected.id ||
+              added.name.toLowerCase() === selected.name.toLowerCase()
+          )
+      )
+    ]);
+    setSelectedKeywords([]);
+  };
 
 
   const handleSave = () => {
@@ -165,7 +186,7 @@ const EditKeywordManager = ({ businessKeyword, handleKeyword, keywords, data ,ha
     setSelectedKeywords(prev => prev.filter(k => k.id !== keyword.id));
   };
 
-  const handleNextClick=async()=>{
+  const handleSaveAndNext = async () => {
     handleSave()
     handleNext()
   }
@@ -323,18 +344,16 @@ const EditKeywordManager = ({ businessKeyword, handleKeyword, keywords, data ,ha
                 <Divider className="my-4" />
 
                 <Box display="flex" justifyContent="space-between" alignItems="center">
-                  <Typography variant="body2">
-                    <strong>{addedKeywords.length}</strong> keywords added
-                  </Typography>
-                  {addedKeywords.length > 0 && (
-                    <Button
-                      variant="contained"
-                      size="small"
-                      onClick={handleNextClick}
-                    >
-                      Save & Next
-                    </Button>
-                  )}
+                  <Button variant="outlined" onClick={() => handlePreviousClick()}>
+                    Previous
+                  </Button>
+                  <Button
+                    variant="contained"
+                    disabled={addedKeywords.length === 0}
+                    onClick={handleSaveAndNext}
+                  >
+                    Save & Next
+                  </Button>
                 </Box>
               </Box>
             </CardContent>

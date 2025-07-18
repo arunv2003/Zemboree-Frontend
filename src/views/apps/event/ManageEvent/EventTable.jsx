@@ -369,12 +369,12 @@ function EventTable({ quizType, setQuizType, getEventData }) {
                                 ))}
                             </Select>
                         </FormControl>
-                        {/* {hasPermission('event_manageEvents:add') && (
+                        {hasPermission('event_manageEvents:add') && (
 
                             <Link href={`/${lang}/apps/event/manageEvents/add`} className='cursor-pointer'>
                                 <Button variant='contained'>Add Event</Button>
                             </Link>
-                        )} */}
+                        )}
                     </div>
                 </div>
                 <Table className={tableStyles.table}>
@@ -473,6 +473,18 @@ function EventTable({ quizType, setQuizType, getEventData }) {
                                 </TableCell>
                                 <TableCell className='p-2'>{row?.is_feature}</TableCell>
                                 <TableCell className='p-2 flex items-center flex-row'>
+
+
+
+                                    {hasPermission('event_manageEvents:view') &&
+                                        <Link href={`/${lang}/apps/event/manageEvents/show/${row._id}`} className='cursor-pointer'>
+                                            <Eye
+                                                className='text-blue-500 mx-2 mt-1 size-5 cursor-pointer hover:scale-110 transition'
+                                            />
+                                        </Link>
+                                    }
+
+
                                     {hasPermission('event_manageEvents:edit') && (
                                         row.status !== "ACTIVE" ? (
                                             <Link
@@ -496,14 +508,6 @@ function EventTable({ quizType, setQuizType, getEventData }) {
                                         )
                                     )}
 
-
-                                    {hasPermission('event_manageEvents:view') &&
-                                        <Link href={`/${lang}/apps/event/manageEvents/show/${row._id}`} className='cursor-pointer'>
-                                            <Eye
-                                                className='text-blue-500 mx-2 mt-1 size-5 cursor-pointer hover:scale-110 transition'
-                                            />
-                                        </Link>
-                                    }
                                     {hasPermission('event_manageEvents:delete') && (
                                         row.status !== "ACTIVE" ? (
                                             <Tooltip title="Delete Event">

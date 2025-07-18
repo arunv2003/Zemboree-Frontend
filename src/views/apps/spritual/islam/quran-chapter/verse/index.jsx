@@ -38,11 +38,12 @@ import { Grid } from '@mui/system'
 
 import { useParams, useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
-import { Chip } from '@mui/material'
+import { Box, Chip, Stack, styled, Table, TableBody, TableCell, TableHead, TableRow, Tooltip } from '@mui/material'
 
 import ModalMusicPlayer from '@/components/dialogs/audio-player'
 import { QuranVerseService } from '@/services/spritual/islamQuranChapterService'
 import IslamQuranVerseModal from '@/components/dialogs/islam-quran-verse'
+import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd'
 
 // Vars
 const colors = {
@@ -54,6 +55,29 @@ const colors = {
     ACTIVE: 'success',
     INACTIVE: 'error'
 }
+
+// Styled Components for a polished look
+const StyledTableCell = styled(TableCell)(({ theme }) => ({
+    padding: '12px 16px',
+    borderColor: theme.palette.divider
+}))
+
+const StyledTableRow = styled(TableRow)(({ theme }) => ({
+    '&:hover': {
+        backgroundColor: theme.palette.action.hover
+    },
+    // hide last border
+    '&:last-of-type td, &:last-of-type th': {
+        border: 0
+    }
+}))
+
+const TableHeaderCell = styled(StyledTableCell)(({ theme }) => ({
+    backgroundColor: theme.palette.background.paper,
+    fontWeight: 600,
+    color: theme.palette.text.primary
+}))
+
 
 
 
@@ -106,7 +130,7 @@ const QuranVerses = () => {
             const response = await QuranVerseService.getAll(id)
             console.log('Fetched data:', response.data);
             setData(response.data)
-            setReciterName(response.data[0].chapter_id.english_chapter_name)
+            setReciterName(response.data[0]?.chapter_id.english_chapter_name || 'Unknown Chapter')
         } catch (error) {
             console.error('Error fetching data:', error)
         } finally {
@@ -162,6 +186,19 @@ const QuranVerses = () => {
 
     const columns = useMemo(
         () => [
+            columnHelper.display({
+                id: 'drag',
+                header: '',
+                size: 40,
+                cell: () => (
+                    <Tooltip title='Drag to reorder'>
+                        <Box sx={{ cursor: 'grab', textAlign: 'center' }}>
+                            <i className='tabler-grip-vertical' />
+                        </Box>
+                    </Tooltip>
+                ),
+                enableSorting: false
+            }),
             columnHelper.accessor('sorting_no', {
                 header: 'Sorting Number',
                 cell: ({ row }) => <Chip
@@ -224,6 +261,38 @@ const QuranVerses = () => {
         []
     )
 
+    const handleDragEnd = async result => {
+        if (!result.destination) return
+        // i want to swap the sorting_no of the chapters based on the drag and drop and also adjust the order of remaining chapters
+        const oldIndex = result.source.index
+        const newIndex = result.destination.index
+        if (oldIndex === newIndex) return
+
+        console.log(result, 'Drag End Result');
+
+
+        const updatedOrder = [...data]
+        const [movedItem] = updatedOrder.splice(oldIndex, 1)
+        updatedOrder.splice(newIndex, 0, movedItem)
+        updatedOrder.forEach((item, index) => {
+            item.sorting_no = index + 1
+        })
+        console.log('Updated Order:', updatedOrder);
+
+        setData(updatedOrder)
+
+
+        try {
+            const orderPayload = updatedOrder.map(({ _id, sorting_no }) => ({ _id, sorting_no }))
+            await QuranVerseService.updateOrder(updatedOrder)
+            toast.success('Chapter order updated.')
+        } catch (err) {
+            console.error('Reordering failed', err)
+            toast.error('Failed to update order. Reverting changes.')
+            setData(data) // Revert on failure
+        }
+    }
+
     const table = useReactTable({
         data: data,
         columns,
@@ -257,7 +326,7 @@ const QuranVerses = () => {
             <div className='flex flex-col md:flex-row w-full justify-between items-center'>
                 <div>
                     <Typography variant='h4' className='mbe-1'>
-                       Manage Verses {reciterName}
+                        Manage Verses {reciterName}
                     </Typography>
                 </div>
             </div>
@@ -289,61 +358,79 @@ const QuranVerses = () => {
                                     placeholder='Search Verses...'
                                     className='max-sm:is-full'
                                 />
-                                {hasPermission('spiritual_islam_quran_chapters:add') && <Button variant='contained' onClick={() => {setOpen(true); setEditValue(null)}}>
+                                {hasPermission('spiritual_islam_quran_chapters:add') && <Button variant='contained' onClick={() => { setOpen(true); setEditValue(null) }}>
                                     Add Verse
                                 </Button>}
                             </div>
                         </CardContent>
                         <div className='overflow-x-auto'>
-                            <table className={tableStyles.table}>
-                                <thead>
+                            <Table>
+                                <TableHead>
                                     {table.getHeaderGroups().map(headerGroup => (
-                                        <tr key={headerGroup.id}>
+                                        <TableRow key={headerGroup.id}>
                                             {headerGroup.headers.map(header => (
-                                                <th key={header.id}>
+                                                <TableHeaderCell key={header.id} sx={{ width: header.getSize() }}>
                                                     {header.isPlaceholder ? null : (
-                                                        <div
-                                                            className={classnames({
-                                                                'flex items-center': header.column.getIsSorted(),
-                                                                'cursor-pointer select-none': header.column.getCanSort()
-                                                            })}
+                                                        <Stack
+                                                            direction='row'
+                                                            alignItems='center'
                                                             onClick={header.column.getToggleSortingHandler()}
+                                                            sx={{ cursor: header.column.getCanSort() ? 'pointer' : 'default', userSelect: 'none' }}
                                                         >
                                                             {flexRender(header.column.columnDef.header, header.getContext())}
                                                             {{
-                                                                asc: <i className='tabler-chevron-up text-xl' />,
-                                                                desc: <i className='tabler-chevron-down text-xl' />
+                                                                asc: <i className='tabler-chevron-up text-sm' />,
+                                                                desc: <i className='tabler-chevron-down text-sm' />
                                                             }[header.column.getIsSorted()] ?? null}
-                                                        </div>
+                                                        </Stack>
                                                     )}
-                                                </th>
+                                                </TableHeaderCell>
                                             ))}
-                                        </tr>
+                                        </TableRow>
                                     ))}
-                                </thead>
-                                {table.getFilteredRowModel().rows.length === 0 ? (
-                                    <tbody>
-                                        <tr>
-                                            <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                                                No data available
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                ) : (
-                                    <tbody>
-                                        {table
-                                            .getRowModel()
-                                            .rows.slice(0, table.getState().pagination.pageSize)
-                                            .map(row => (
-                                                <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                                                    {row.getVisibleCells().map(cell => (
-                                                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                                                    ))}
-                                                </tr>
-                                            ))}
-                                    </tbody>
-                                )}
-                            </table>
+                                </TableHead>
+                                <DragDropContext onDragEnd={handleDragEnd}>
+                                    <Droppable droppableId='quran-table-body'>
+                                        {provided => (
+                                            <TableBody ref={provided.innerRef} {...provided.droppableProps}>
+                                                {table.getRowModel().rows.length > 0 ? (
+                                                    table.getRowModel().rows.map((row, index) => (
+                                                        <Draggable key={row.original._id} draggableId={row.original._id} index={index}>
+                                                            {(provided, snapshot) => (
+                                                                <StyledTableRow
+                                                                    ref={provided.innerRef}
+                                                                    {...provided.draggableProps}
+                                                                    {...provided.dragHandleProps}
+                                                                    sx={{
+                                                                        ...provided.draggableProps.style,
+                                                                        backgroundColor: snapshot.isDragging
+                                                                            ? 'action.selected'
+                                                                            : 'inherit',
+                                                                        boxShadow: snapshot.isDragging ? 5 : 0
+                                                                    }}
+                                                                >
+                                                                    {row.getVisibleCells().map(cell => (
+                                                                        <StyledTableCell key={cell.id}>
+                                                                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                                                        </StyledTableCell>
+                                                                    ))}
+                                                                </StyledTableRow>
+                                                            )}
+                                                        </Draggable>
+                                                    ))
+                                                ) : (
+                                                    <TableRow>
+                                                        <TableCell colSpan={columns.length} align='center'>
+                                                            <Typography p={4}>No chapters found.</Typography>
+                                                        </TableCell>
+                                                    </TableRow>
+                                                )}
+                                                {provided.placeholder}
+                                            </TableBody>
+                                        )}
+                                    </Droppable>
+                                </DragDropContext>
+                            </Table>
                         </div>
                         <TablePagination
                             component={() => <TablePaginationComponent table={table} />}

@@ -72,7 +72,7 @@ const getInitialErrors = (fields) => {
 const EmployeeFormContext = createContext();
 
 // --- Create Provider Component ---
-export const EmployeeFormProvider = ({ children, onSuccess }) => {
+export const EmployeeFormProvider = ({ children, onSuccess  }) => {
     const [formData, setFormData] = useState(initialFormData)
     const [emailConfig, setEmailConfig] = useState(init_email_configuration)
     const [emailConfigErrors, setEmailConfigErrors] = useState(getInitialErrors(init_email_configuration))
@@ -453,9 +453,10 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
         setEmailConfig(init_email_configuration);
     };
 
-    const handleLoadData = async (data) => {
+    const handleLoadData = async (id) => {
+        const {data} = await EmployeeService.getEmployeeById(id);
         if (!data) return;
-        console.log('Received Data:', data)
+        console.log('Received Data:', data.reportingto)
         setIsEditMode(true);
         seteditEmployeeId(data._id)
 
@@ -466,9 +467,9 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
             email: data.email || '',
             phone: data.phone || '',
             address: data.address?.street || '',
-            country: data.address?.country._id || '',
-            state: data.address?.state._id || '',
-            city: data.address?.city._id || '',
+            country: data.address?.country?._id || '',
+            state: data.address?.state?._id || '',
+            city: data.address?.city?._id || '',
             pincode: data.address?.pincode || '',
             gender: data.gender?._id,
             dob: data.dob.split('T')[0] || '',
@@ -525,8 +526,6 @@ export const EmployeeFormProvider = ({ children, onSuccess }) => {
         setDocumentList(docs || [])
 
     }
-
-    console.log(formData);
 
     const handleSubmit = async (e) => {
         e.preventDefault()

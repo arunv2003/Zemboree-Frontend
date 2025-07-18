@@ -151,14 +151,12 @@ const PaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextCl
     }
 
     const handleSave = () => {
-        if (validateForm()) {
+        console.log(formData, 'Form Datavvvvvvv');
             besicFormData(formData)
             if (onsuccess) {
                 onsuccess()
             }
-        } else {
-            toast.error('Please fix the errors in the form')
-        }
+      
     }
 
     const handleSaveAndNext = () => {
@@ -227,6 +225,7 @@ const PaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextCl
         setFormData(prev => ({
             ...prev,
             vendorId: item.vendorId,
+            vendor:item._id,
             companyName: item?.companyInfo?.companyName || '',
             phoneNo: item?.contactInfo?.phoneNo || '',
             email: item?.contactInfo?.email || '',
@@ -257,7 +256,7 @@ const PaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextCl
             <CardContent>
                 <Grid container spacing={6}>
                     <Grid size={{ xs: 12, md: 12 }}>
-                        <CustomTextField
+                         <CustomTextField
                             fullWidth
                             label="Enter Parent ID or Mobile Number"
                             placeholder="Search Business "
@@ -265,6 +264,7 @@ const PaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextCl
                             onChange={(e) => {
                                 const value = e.target.value
                                 handleChange('vendorId', value)
+                                debouncedSearch(value)
                             }}
                             error={!!errors.vendorId}
                             helperText={errors.vendorId}

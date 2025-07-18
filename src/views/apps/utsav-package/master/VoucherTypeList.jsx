@@ -35,6 +35,7 @@ import voucherTypeService from '@/services/utsav-packages/voucherTypeService'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import { useForm } from 'react-hook-form'
 import CustomTextField from '@/@core/components/mui/TextField'
+import DeleteConfirmationDialog from '../../deleteConfirmation'
 
 const columnHelper = createColumnHelper()
 
@@ -92,18 +93,28 @@ const VoucherTypePage = () => {
         cell: ({ row }) => (
           <div className='flex justify-end'>
             {hasPermission('utsav_package_voucher_type_list:edit') && (
-              <Button size='small' onClick={() => {
-                setSelectedVoucher(row.original)
-                setEditDialogOpen(true)
-              }}>
+              <Button
+                size='small'
+                onClick={() => {
+                  setSelectedVoucher(row.original)
+                  setEditDialogOpen(true)
+                }}
+              >
                 <i className='tabler-edit' />
               </Button>
             )}
             {hasPermission('utsav_package_voucher_type_list:delete') && (
+              <DeleteConfirmationDialog
+                itemName='Utsav Package Voucher Type'
+                onConfirm={() => handleDelete(row.original._id)}
+                icon={<i className='tabler-trash text-2xl text-error' />}
+              />
+            )}
+            {/* {hasPermission('utsav_package_voucher_type_list:delete') && (
               <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
                 <i className='tabler-trash' />
               </Button>
-            )}
+            )} */}
           </div>
         ),
         meta: { align: 'right' }
@@ -125,7 +136,12 @@ const VoucherTypePage = () => {
   })
 
   const AddVoucherForm = ({ onClose }) => {
-    const { register, handleSubmit, formState: { errors, isValid }, reset } = useForm({ mode: 'onChange' })
+    const {
+      register,
+      handleSubmit,
+      formState: { errors, isValid },
+      reset
+    } = useForm({ mode: 'onChange' })
 
     const onSubmit = async formData => {
       try {
@@ -140,43 +156,37 @@ const VoucherTypePage = () => {
     }
 
     return (
-     <Box
-  component='form'
-  onSubmit={handleSubmit(onSubmit)}
-  sx={{
-    p: { xs: 3, sm: 4 },
-    width: '100%'
-  }}
->
-  <Typography variant='h4' mb={2} sx={{ fontWeight: 600 }}>
-    Add New Voucher Type
-  </Typography>
-
-  <Grid container spacing={2}>
-    <Grid item xs={12}>
-      <CustomTextField
-        fullWidth
-        label='Voucher Type'
-        placeholder='Enter Voucher Type'
-        {...register('voucherType', { required: 'Voucher type is required' })}
-        error={!!errors.voucherType}
-        helperText={errors.voucherType?.message}
-      />
-    </Grid>
-
-    <Grid item xs={12} display='flex' justifyContent='flex-end'>
-      <Button
-        variant='contained'
-        type='submit'
-        disabled={!isValid}
-        sx={{ color: 'white', minWidth: 150 }}
+      <Box
+        component='form'
+        onSubmit={handleSubmit(onSubmit)}
+        sx={{
+          p: { xs: 3, sm: 4 },
+          width: '100%'
+        }}
       >
-        Add Voucher Type
-      </Button>
-    </Grid>
-  </Grid>
-</Box>
+        <Typography variant='h4' mb={2} sx={{ fontWeight: 600 }}>
+          Add New Voucher Type
+        </Typography>
 
+        <Grid container spacing={2}>
+          <Grid item xs={12}>
+            <CustomTextField
+              fullWidth
+              label='Voucher Type'
+              placeholder='Enter Voucher Type'
+              {...register('voucherType', { required: 'Voucher type is required' })}
+              error={!!errors.voucherType}
+              helperText={errors.voucherType?.message}
+            />
+          </Grid>
+
+          <Grid item xs={12} display='flex' justifyContent='flex-end'>
+            <Button variant='contained' type='submit' disabled={!isValid} sx={{ color: 'white', minWidth: 150 }}>
+              Add Voucher Type
+            </Button>
+          </Grid>
+        </Grid>
+      </Box>
     )
   }
 
@@ -208,7 +218,9 @@ const VoucherTypePage = () => {
 
     return (
       <Box component='form' onSubmit={handleSubmit} sx={{ p: 4 }}>
-        <Typography variant='h5' mb={3}>Update Voucher Type</Typography>
+        <Typography variant='h5' mb={3}>
+          Update Voucher Type
+        </Typography>
         <Grid container spacing={3}>
           <Grid item xs={12}>
             <CustomTextField
@@ -264,9 +276,7 @@ const VoucherTypePage = () => {
             {table.getHeaderGroups().map(headerGroup => (
               <tr key={headerGroup.id}>
                 {headerGroup.headers.map(header => (
-                  <th key={header.id}>
-                    {flexRender(header.column.columnDef.header, header.getContext())}
-                  </th>
+                  <th key={header.id}>{flexRender(header.column.columnDef.header, header.getContext())}</th>
                 ))}
               </tr>
             ))}
@@ -276,7 +286,10 @@ const VoucherTypePage = () => {
               table.getRowModel().rows.map(row => (
                 <tr key={row.id}>
                   {row.getVisibleCells().map(cell => (
-                    <td key={cell.id} style={{ textAlign: cell.column.columnDef.meta?.align === 'right' ? 'right' : 'left' }}>
+                    <td
+                      key={cell.id}
+                      style={{ textAlign: cell.column.columnDef.meta?.align === 'right' ? 'right' : 'left' }}
+                    >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>
                   ))}
@@ -284,7 +297,9 @@ const VoucherTypePage = () => {
               ))
             ) : (
               <tr>
-                <td colSpan={columns.length} className='text-center'>No voucher types found.</td>
+                <td colSpan={columns.length} className='text-center'>
+                  No voucher types found.
+                </td>
               </tr>
             )}
           </tbody>

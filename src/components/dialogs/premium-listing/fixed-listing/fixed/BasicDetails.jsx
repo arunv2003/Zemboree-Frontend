@@ -144,13 +144,9 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
     }
 
     const handleSave = () => {
-        if (validateForm()) {
-            besicFormData(formData)
-            if (onsuccess) {
-                onsuccess()
-            }
-        } else {
-            toast.error('Please fix the errors in the form')
+        besicFormData(formData)
+        if (onsuccess) {
+            onsuccess()
         }
     }
 
