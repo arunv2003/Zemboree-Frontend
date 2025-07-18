@@ -99,11 +99,11 @@ function Showcoupon() {
           </DialogCloseButton>
         </DialogTitle>
         <DialogContent>
-          <Typography>
+          {/* <Typography> */}
 
 
 
-          </Typography>
+          {/* </Typography> */}
         </DialogContent>
         <DialogActions>
           <Button onClick={handleClose} variant='contained'>
@@ -153,7 +153,7 @@ function Showcoupon() {
 
                   {/* overview */}
                   <TabPanel value='1'>
-                    <Typography className='flex mx-6 mt-0 flex-col'>
+                    <Typography className='flex mx-6 mt-0 flex-col' component={'div'}>
                       <p className='m-2'>
                         <span className='font-bold mx-2'>Coupon ID:</span>
                         {showcoupon.couponId}
@@ -217,9 +217,9 @@ function Showcoupon() {
 
                   {/* Validity */}
                   <TabPanel value='3'>
-                    <Typography className='flex mx-6 mt-0 flex-col'>
+                    <Typography className='flex mx-6 mt-0 flex-col' component={'div'}>
                       <p className='m-2'>
-                        <span className='font-bold mx-2'>Expiry Date:</span> {expiryDateFun(showcoupon.expiryDate)}
+                        <span className='font-bold mx-2'>Expiry Date:</span> {expiryDateFun(showcoupon?.expiryDate)}
                       </p>
                       <p className='m-2'>
                         <span className='font-bold mx-2'>Redeem Days:</span>
@@ -246,7 +246,7 @@ function Showcoupon() {
 
                   {/* Discounts */}
                   <TabPanel value='4'>
-                    <Typography className='flex mx-6 mt-0 flex-col'>
+                    <Typography className='flex mx-6 mt-0 flex-col' component={'div'}>
                       <p className='m-2'>
                         <span className='font-bold mx-2'>Discount Type:</span> {showcoupon.discountType}
                       </p>
@@ -259,13 +259,13 @@ function Showcoupon() {
                   {/* Redeem */}
 
                   <TabPanel value='5'>
-                    <Typography className='flex mx-6 mt-0 flex-col'>
+                    <Typography className='flex mx-6 mt-0 flex-col' component={'div'}>
 
 
 
 
 
-                      <Historytable id={showcoupon._id} />
+                      <Historytable id={showcoupon?._id} />
                       {/* <Link href={`/apps/utsav/managecoupon/${id}`}><button>click</button></Link> */}
 
 
@@ -277,28 +277,28 @@ function Showcoupon() {
                   {/* vendor Detail */}
 
                   <TabPanel value='6'>
-                    <Typography className='flex mx-6 mt-0 flex-col'>
+                    <Typography className='flex mx-6 mt-0 flex-col' component={'div'}>
                       <p className='m-2'>
-                        <span className='font-bold mx-2'>ID:</span> {showcoupon.couponId}
+                        <span className='font-bold mx-2'>ID:</span> {showcoupon?.BusinessId?.vendorId}
                       </p>
 
                       <p className='m-2'>
-                        <span className='font-bold mx-2'>Name:</span> {showcoupon?.BusinessId?.companyInfo?.companyCeo}
+                        <span className='font-bold mx-2'>Name:</span> {showcoupon?.BusinessId?.companyInfo?.companyName}
                       </p>
 
                       <p className='m-2'>
-                        <span className='font-bold mx-2'>Country:</span>{showcoupon?.BusinessId?.locationInfo?.country?.name}
+                        <span className='font-bold mx-2'>Country:</span>{showcoupon?.BusinessId?.locationInfo?.country}
                       </p>
 
                       {/* </p> */}
                       <p className='m-2'>
-                        <span className='font-bold mx-2'>State:</span> {showcoupon?.BusinessId?.locationInfo?.state?.name}
+                        <span className='font-bold mx-2'>State:</span> {showcoupon?.BusinessId?.locationInfo?.state}
                       </p>
                       <p className='m-2'>
-                        <span className='font-bold mx-2'>City:</span> {showcoupon?.BusinessId?.locationInfo?.city?.name}
+                        <span className='font-bold mx-2'>City:</span> {showcoupon?.BusinessId?.locationInfo?.city}
                       </p>
                       <p className='m-2'>
-                        <span className='font-bold mx-2'>Area:</span> {showcoupon?.BusinessId?.locationInfo?.area?.name}
+                        <span className='font-bold mx-2'>Area:</span> {showcoupon?.BusinessId?.locationInfo?.area}
                       </p>
                     </Typography>
                   </TabPanel>

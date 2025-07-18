@@ -131,20 +131,15 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
     }
 
     const handleSave = () => {
-        if (validateForm()) {
-            besicFormData(formData)
-            if (onsuccess) {
-                onsuccess()
-            }
-        } else {
-            toast.error('Please fix the errors in the form')
+
+        besicFormData(formData)
+        if (onsuccess) {
+            onsuccess()
         }
+
     }
 
     const handleSaveAndNext = () => {
-
- 
-
         handleNextClick()
         handleSave()
     }
@@ -228,38 +223,38 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
     }
 
     useEffect(() => {
-  const fetchVendorKeywords = async () => {
-    if (!formData.vendorId || keyword) return;
+        const fetchVendorKeywords = async () => {
+            if (!formData.vendorId || keyword) return;
 
-    try {
-      const response = await SearchVendar.getsearch({ search: formData.vendorId });
-      const selectedItem = response?.data?.find(item => item.vendorId === formData.vendorId);
+            try {
+                const response = await SearchVendar.getsearch({ search: formData.vendorId });
+                const selectedItem = response?.data?.find(item => item.vendorId === formData.vendorId);
 
-      if (selectedItem) {
-        setFormData(prev => ({
-          ...prev,
-          vender: selectedItem._id,
-          companyName: selectedItem?.companyInfo?.companyName || '',
-          phoneNo: selectedItem?.contactInfo?.phoneNo || '',
-          email: selectedItem?.contactInfo?.email || '',
-          metaCategory: selectedItem?.companyInfo?.businessCategory?.name || '',
-          businessStatus: selectedItem?.companyInfo?.businessCategory?.status || ''
-        }));
+                if (selectedItem) {
+                    setFormData(prev => ({
+                        ...prev,
+                        vender: selectedItem._id,
+                        companyName: selectedItem?.companyInfo?.companyName || '',
+                        phoneNo: selectedItem?.contactInfo?.phoneNo || '',
+                        email: selectedItem?.contactInfo?.email || '',
+                        metaCategory: selectedItem?.companyInfo?.businessCategory?.name || '',
+                        businessStatus: selectedItem?.companyInfo?.businessCategory?.status || ''
+                    }));
 
-        if (selectedItem.keywords) {
-          setKyeword(selectedItem.keywords);
-        }
-        setShowInfo(true);
-      } else if (data.keywords) {
-        setKyeword(data.keywords);
-      }
-    } catch (error) {
-      console.error("Error auto-fetching vendor keywords:", error);
-    }
-  };
+                    if (selectedItem.keywords) {
+                        setKyeword(selectedItem.keywords);
+                    }
+                    setShowInfo(true);
+                } else if (data.keywords) {
+                    setKyeword(data.keywords);
+                }
+            } catch (error) {
+                console.error("Error auto-fetching vendor keywords:", error);
+            }
+        };
 
-  fetchVendorKeywords();
-}, [formData.vendorId, keyword, data.keywords]);
+        fetchVendorKeywords();
+    }, [formData.vendorId, keyword, data.keywords]);
 
 
     const getPackage = async () => {
@@ -454,7 +449,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
                                         sx={{ width: 80, height: 80 }}
                                     >
                                         <img
-                                            src={formData.image||null}
+                                            src={formData.image || null}
                                             alt="Preview"
                                             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                                         />

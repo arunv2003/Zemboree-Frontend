@@ -22,19 +22,9 @@ import StyledVerticalNavExpandIcon from '@menu/styles/vertical/StyledVerticalNav
 import menuItemStyles from '@core/styles/vertical/menuItemStyles'
 import menuSectionStyles from '@core/styles/vertical/menuSectionStyles'
 import { useAuth } from '@/contexts/AuthContext'
-import EventIcon from '@mui/icons-material/Event'
-import {
-  BarChart2,
-  BookOpenCheck,
-  BrainCircuit,
-  CalendarDays,
-  CheckCircle,
-  FileCheck,
-  FileQuestion,
-  ListTree,
-  Puzzle,
-  Trophy
-} from 'lucide-react'
+import EventIcon from '@mui/icons-material/Event';
+import { BarChart2, BookOpenCheck, BrainCircuit, CalendarDays, CheckCircle, FileCheck, FileQuestion, ListTree, Mail, Puzzle, Trophy } from 'lucide-react'
+
 
 const RenderExpandIcon = ({ open, transitionDuration }) => (
   <StyledVerticalNavExpandIcon open={open} transitionDuration={transitionDuration}>
@@ -991,6 +981,15 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             Newsletter
           </MenuItem>
         )}
+
+        {/* mail */}
+        {hasPermission("mail:view") && (
+          <MenuItem href={`/${locale}/apps/mail`} icon={<TbMail size={20} />}>
+            Email
+          </MenuItem>
+        )}
+
+
         {/* End Newsletter Subscription side bar */}
 
         {/* Role and Permission side bar */}

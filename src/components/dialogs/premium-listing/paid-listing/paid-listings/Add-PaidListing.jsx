@@ -147,6 +147,8 @@ export default function PaidMultiTabForm({ setModalOpen, getBanner }) {
   };
 
 
+  console.log(formData, 'Form Datand nsbds dsjhdns nma');
+  
 
   const handlePreviousClick = async () => {
     setTabIndex(tabIndex - 1)

@@ -22,6 +22,7 @@ const IslamSetting = () => {
     const defaultChant = { title: '', audioURL: '', web_image: '', mobile_image: '' }
 
     const [settings, setSettings] = useState({
+        home: { ...defaultImage },
         home_page: { ...defaultImage },
         featured: {
             sifat: { ...defaultImage },
@@ -164,6 +165,15 @@ const IslamSetting = () => {
                 <Typography variant="h4">Islam Settings</Typography>
             </Grid>
 
+            {/* Home Section */}
+            <Grid item xs={12}>
+                <Card className="p-4">
+                    <Typography variant="h6">Icons</Typography>
+                    <Grid container spacing={2}>
+                        {renderImageFields('home')}
+                    </Grid>
+                </Card>
+            </Grid>
             {/* Home Section */}
             <Grid item xs={12}>
                 <Card className="p-4">

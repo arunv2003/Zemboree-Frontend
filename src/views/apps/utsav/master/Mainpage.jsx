@@ -58,14 +58,15 @@ function Utsavmaster() {
     try {
       let response = await voucherRoute.PostVoucher(voucher);
 
-      if (response?.statusCode === 400) {
-        toast.error(response.message || "Failed to add voucher");
+      if (response?.success == true) {
+        toast.success(response.message || "Failed to add voucher");
+        handleClose();
+        fetchData();
         return;
       }
 
       toast.success("Voucher Added");
       handleClose();
-      fetchData();
       setvoucher({});
     } catch (error) {
       console.error("Voucher submission error:", error);

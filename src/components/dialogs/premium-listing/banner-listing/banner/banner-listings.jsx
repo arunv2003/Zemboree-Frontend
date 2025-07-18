@@ -48,6 +48,7 @@ export default function MultiTabForm({ setModalOpen, getBanner }) {
       keywords: keywordNames, // Storing an array of names
     }));
   };
+console.log(formData,'formData');
 
 
   const GetLocution = async (LocationData) => {

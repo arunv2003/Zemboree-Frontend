@@ -1,5 +1,5 @@
 // React Imports
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef, useCallback } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -7,13 +7,12 @@ import Grid from '@mui/material/Grid2'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
-import CloseIcon from '@mui/icons-material/Close'
 import MenuItem from '@mui/material/MenuItem'
-import { Divider, Paper, Box, IconButton, debounce } from '@mui/material'
-import SearchVendar from '@/services/utsav/banner/HomeBannerServices'
+import { Divider, Paper, Box, debounce } from '@mui/material'
+import SearchVendar from '@/services/utsav/banner/HomeBannerServices' // API service for vendor search
 import GetPackages from "@/services/premium-listing/fixedPackage.service"
 import { toast } from 'react-toastify'
-import { parseISO, isValid, intervalToDuration, addMonths, format, addDays } from 'date-fns'
+import { parseISO, isValid, addDays, format } from 'date-fns'
 import CustomTextField from '@core/components/mui/TextField'
 
 const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handleNext }) => {
@@ -23,8 +22,40 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handle
         perDayPrice: '',
         publishDate: format(new Date(), 'yyyy-MM'),
         validity: '',
-
+        companyName: '',
+        phoneNo: '',
+        email: '',
+        metaCategory: '',
+        businessStatus: '',
     })
+
+    const normalizePackageName = (name) => {
+        const mapping = {
+            "Second Paid Package": "Second Fixed Listing",
+            "First Paid Listing": "First Fixed Package"
+        };
+        return mapping[name] || name;
+    };
+
+    useEffect(() => {
+        if (data) {
+            setFormData(prev => ({
+                ...prev,
+                vendorId: data.vendorId || '',
+                FixedListing: normalizePackageName(data.FixedListing) || '',
+                perDayPrice: data.perDayPrice || '',
+                publishDate: data.publishDate ? format(parseISO(data.publishDate), 'yyyy-MM') : format(new Date(), 'yyyy-MM'),
+                validity: data.validity || '',
+                companyName: data.companyName || '',
+                phoneNo: data.phoneNo || '',
+                email: data.email || '',
+                metaCategory: data.metaCategory || '',
+                businessStatus: data.businessStatus || ''
+            }))
+        }
+    }, [data]);
+
+
     const [showInfo, setShowInfo] = useState(false)
     const [errors, setErrors] = useState({
         vendorId: '',
@@ -32,106 +63,95 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handle
         perDayPrice: '',
     })
 
-    useEffect(() => {
-        if (data) {
-            setFormData({
-                vendorId: data?.vendorId || '',
-                FixedListing: data?.FixedListing || '',
-                perDayPrice: data?.perDayPrice || '',
-                publishDate: data?.publishDate ? format(parseISO(data.publishDate), 'yyyy-MM') : format(new Date(), 'yyyy-MM'),
-                validity: data?.validity || '',
-            })
-            setShowInfo(true)
-        }
-    }, [data])
 
-    console.log(formData, 'formData');
-
-
-    const [urlLoading, setUrlLoding] = useState(false)
     const [searchResults, setSearchResults] = useState([])
     const [showDropdown, setShowDropdown] = useState(false)
     const [packages, setPackage] = useState([])
     const searchRef = useRef(null)
-    const [keyword, setKyeword] = useState()
 
-    useEffect(() => {
-        getKeyKeyword(keyword)
-    }, [keyword, getKeyKeyword])
+    // ✅ Debounced manual search
+    const debouncedSearch = useCallback(
+        debounce(async (value) => {
+            if (!value || value.length <= 2) {
+                setSearchResults([])
+                setShowDropdown(false)
+                return
+            }
 
-    const debouncedSearch = debounce(async (value) => {
-        if (!value || value.length <= 2) {
-            setSearchResults([])
-            setShowDropdown(false)
-            return
-        }
-
-        try {
-            const response = await SearchVendar.getsearch({ search: value })
-            if (response && Array.isArray(response.data)) {
-                setSearchResults(response.data)
-                setShowDropdown(true)
-            } else {
+            try {
+                const response = await SearchVendar.getsearch({ search: value })
+                if (response && Array.isArray(response.data)) {
+                    setSearchResults(response.data)
+                    setShowDropdown(true)
+                } else {
+                    setSearchResults([])
+                    setShowDropdown(false)
+                }
+            } catch (error) {
+                toast.error('Failed to fetch search results')
                 setSearchResults([])
                 setShowDropdown(false)
             }
-        } catch (error) {
-            toast.error('Failed to fetch search results')
-            setSearchResults([])
-            setShowDropdown(false)
-        }
-    }, 500)
+        }, 500),
+        []
+    )
 
+    // ✅ Auto search & select vendor if vendorId is pre-filled
     useEffect(() => {
-        debouncedSearch(formData.vendorId)
+        const autoSearchVendor = async () => {
+            if (formData.vendorId && formData.vendorId.length > 2) {
+                try {
+                    const response = await SearchVendar.getsearch({ search: formData.vendorId })
+                    if (response && Array.isArray(response.data) && response.data.length > 0) {
+                        const firstVendor = response.data[0]
+
+                        // Auto-select vendor
+                        handleVendorSelect(firstVendor)
+
+                        // Pass keywords to parent
+                        if (firstVendor.keywords && Array.isArray(firstVendor.keywords)) {
+                            getKeyKeyword(firstVendor.keywords)
+                        }
+                    }
+                } catch (error) {
+                    console.error('Auto vendor fetch failed:', error)
+                }
+            }
+        }
+
+        autoSearchVendor()
     }, [formData.vendorId])
 
     const validateForm = () => {
         const newErrors = {}
         const { vendorId, FixedListing, perDayPrice } = formData
 
-        // Vendor ID validation
         if (!vendorId) newErrors.vendorId = 'Vendor ID or Mobile Number is required'
-        else if (!/^(\d{10}|[a-zA-Z0-9]+)$/.test(vendorId.toString().trim())) {
-            newErrors.vendorId = 'Enter a valid mobile number (10 digits) or ID'
-        }
-
-        // Banner Package validation
         if (!FixedListing) newErrors.FixedListing = 'Banner package is required'
 
-        // Per Day Price validation
         if (!perDayPrice) newErrors.perDayPrice = 'Per day price is required'
         else if (isNaN(perDayPrice) || Number(perDayPrice) <= 0) {
             newErrors.perDayPrice = 'Please enter a valid positive number'
         }
 
-
         setErrors(newErrors)
         return Object.keys(newErrors).length === 0
     }
 
-
-
     const handleSave = () => {
         if (validateForm()) {
             besicFormData(formData)
-            if (onsuccess) {
-                onsuccess()
-            }
-        } else {
-            toast.error('Please fix the errors in the form')
-        }
+            if (onsuccess) onsuccess()
+        } 
     }
 
     const handleNextClick = () => {
-        handleNext()
         handleSave()
+        handleNext()
     }
 
     const handleChange = (field, value) => {
         setFormData(prev => ({ ...prev, [field]: value }))
-
-        // Clear error when user starts typing
         if (errors[field]) {
             setErrors(prev => ({ ...prev, [field]: '' }))
         }
@@ -142,60 +162,48 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handle
 
         if (selectedPackage) {
             try {
-                const today = new Date();
-                // Start from today's date, not the first day of the month
-                const publishDateStart = new Date(today);
-                const validityDateNum = Number(selectedPackage?.valideDate);
-                const validityDays = validityDateNum;
-                const expiryDate = addDays(publishDateStart, validityDays);
-                if (!isValid(expiryDate)) {
-                    throw new Error('Invalid expiry date calculation');
-                }
+                const today = new Date()
+                const validityDateNum = Number(selectedPackage?.valideDate)
+                const expiryDate = addDays(today, validityDateNum)
 
-                const formattedStart = format(publishDateStart, 'dd-MMM-yyyy');
-                const formattedEnd = format(expiryDate, 'dd-MMM-yyyy'); // Use expiryDate here, not validityDateNum
-                const validityDateRange = `${formattedStart}  To  ${formattedEnd}`;
+                if (!isValid(expiryDate)) throw new Error('Invalid expiry date calculation')
+
                 setFormData(prev => ({
                     ...prev,
-                    FixedListing: e.target.value,
+                    FixedListing: e.target.value || data.FixedListing,
                     perDayPrice: selectedPackage.price,
                     validity: selectedPackage?.valideDate
-                }));
-
-                // ...rest of your code
+                }))
             } catch (error) {
-                toast.error('Failed to calculate package dates');
+                toast.error('Failed to calculate package dates')
                 setFormData(prev => ({
                     ...prev,
-                    FixedListing: e.target.value,
-                    perDayPrice: selectedPackage.price,
-                    validity: 'Invalid date range'
-                }));
+                    FixedListing: e.target.value || data.FixedListing,
+                    perDayPrice: '',
+                    validity: ''
+                }))
             }
-
         } else {
-            // If package not found, clear perDayPrice and set FixedListing anyway
             setFormData(prev => ({
                 ...prev,
-                FixedListing: e.target.value,
+                FixedListing: e.target.value || data.FixedListing,
                 perDayPrice: '',
                 validity: ''
             }))
         }
     }
 
-
     const handleVendorSelect = (item) => {
-        setKyeword(item?.keywords)
-        setFormData(prev => ({
-            ...prev,
+        const newFormData = {
+            ...formData,
             vendorId: item.vendorId,
             companyName: item?.companyInfo?.companyName || '',
             phoneNo: item?.contactInfo?.phoneNo || '',
             email: item?.contactInfo?.email || '',
             metaCategory: item?.companyInfo?.businessCategory?.name || '',
             businessStatus: item?.companyInfo?.businessCategory?.status || ''
-        }))
+        }
+        setFormData(newFormData)
         setShowDropdown(false)
         setSearchResults([])
         setShowInfo(true)
@@ -235,6 +243,7 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handle
                             inputRef={searchRef}
                         />
                     </Grid>
+
                     {showDropdown && searchResults.length > 0 && (
                         <Paper
                             style={{
@@ -247,18 +256,7 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handle
                             }}
                             elevation={3}
                         >
-                            <Box
-                                sx={{
-                                    overflowX: {
-                                        xs: 'auto', // Enable horizontal scroll on xs
-                                        sm: 'auto', // Enable horizontal scroll on sm
-                                        md: 'auto', // Enable horizontal scroll on md
-                                        lg: 'hidden' // No scroll on lg+
-                                    },
-                                    display: 'block', // required for horizontal scroll
-                                    whiteSpace: 'nowrap' // prevent wrapping
-                                }}
-                            >
+                            <Box sx={{ display: 'block', whiteSpace: 'nowrap' }}>
                                 {searchResults.map((item, index) => (
                                     <Box
                                         key={index}
@@ -270,66 +268,30 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handle
                                             justifyContent: 'space-between',
                                             gap: 2,
                                             alignItems: 'center',
-                                            minWidth: 600 // ensure it overflows on small screens
+                                            minWidth: 600
                                         }}
-                                        onClick={() => handleVendorSelect(item)}
+                                        onClick={() => {
+                                            handleVendorSelect(item)
+                                            if (item.keywords) getKeyKeyword(item.keywords)
+                                        }}
                                     >
-                                        <Typography variant="body2" sx={{ width: '30%', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                            {item.vendorId}
-                                        </Typography>
-                                        <Typography variant="body2" sx={{ width: '30%', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                            {item?.contactInfo?.phoneNo ? `(${item.contactInfo.phoneNo})` : ''}
-                                        </Typography>
-                                        <Typography variant="body2" sx={{ width: '40%', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                            {item?.companyInfo?.companyName || 'N/A'}
-                                        </Typography>
+                                        <Typography variant="body2">{item.vendorId}</Typography>
+                                        <Typography variant="body2">{item?.contactInfo?.phoneNo}</Typography>
+                                        <Typography variant="body2">{item?.companyInfo?.companyName || 'N/A'}</Typography>
                                     </Box>
                                 ))}
                             </Box>
                         </Paper>
                     )}
 
-
                     {showInfo && (
                         <Card className="w-full p-10 flex flex-col">
-                            {/* Header */}
-                            <Grid container>
-                                <Grid size={{xs:12,md:12}}>
-                                    <Divider className="my-6" />
-                                    <Typography variant="h6" className="mb-4">
-                                        Display Info
-                                    </Typography>
-                                </Grid>
-                            </Grid>
-
-                            {/* Responsive Scroll Wrapper */}
-                            <Box
-                                sx={{
-                                    overflowX: {
-                                        xs: 'auto',
-                                        sm: 'auto',
-                                        md: 'auto',
-                                        lg: 'visible',
-                                    },
-                                    width: '100%',
-                                }}
-                            >
-                                <Grid
-                                    container
-                                    spacing={2}
-                                    sx={{
-                                        minWidth: {
-                                            xs: 600,
-                                            sm: 800,
-                                            md: 1000,
-                                            lg: '100%',
-                                        },
-                                        flexWrap: {
-                                            xs: 'nowrap',
-                                            lg: 'wrap',
-                                        },
-                                    }}
-                                >
+                            <Divider className="my-6" />
+                            <Typography variant="h6" className="mb-4">
+                                Display Info
+                            </Typography>
+                            <Box sx={{ width: '100%' }}>
+                                <Grid container spacing={2}>
                                     {[
                                         { label: 'Vendor ID', value: formData.vendorId },
                                         { label: 'Mobile', value: formData.phoneNo },
@@ -338,43 +300,11 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handle
                                         { label: 'Meta Category', value: formData.metaCategory },
                                         { label: 'Business Status', value: formData.businessStatus },
                                     ].map((field, index) => (
-                                        <Grid
-                                            key={index}
-                                            item
-                                            xs={12}
-                                            sm={6}
-                                            md={4}
-                                            lg={4}
-                                            sx={{
-                                                minWidth: { sm: 250, md: 300 },
-                                                display: 'flex',
-                                                flexDirection: {
-                                                    xs: 'column', // stack on xs
-                                                    sm: 'row',    // side by side on sm
-                                                    md: 'column', // stack on md
-                                                    lg: 'row',    // side by side on lg+
-                                                },
-                                                justifyContent: 'space-between',
-                                                alignItems: 'flex-start',
-                                                gap: 0.5,
-                                                px: 2,
-                                            }}
-                                        >
-                                            <Typography
-                                                variant="subtitle2"
-                                                sx={{ fontWeight: 'bold', whiteSpace: 'nowrap' }}
-                                            >
+                                        <Grid key={index} item xs={12} sm={6} md={4}>
+                                            <Typography variant="subtitle2" sx={{ fontWeight: 'bold' }}>
                                                 {field.label}
                                             </Typography>
-                                            <Typography
-                                                variant="body2"
-                                                sx={{
-                                                    overflow: 'hidden',
-                                                    textOverflow: 'ellipsis',
-                                                    whiteSpace: 'nowrap',
-                                                    color: 'text.secondary',
-                                                }}
-                                            >
+                                            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                                                 {field.value || '—'}
                                             </Typography>
                                         </Grid>
@@ -384,31 +314,24 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handle
                         </Card>
                     )}
 
-
-
                     <Grid size={{ xs: 12, md: 6 }}>
                         <CustomTextField
-                            className="text-start"
                             select
                             fullWidth
                             label="Paid Package"
-                            value={formData.FixedListing || ""}
+                            className="text-start"
+                            value={formData.FixedListing}
                             onChange={handlePackageChange}
                             error={!!errors.FixedListing}
                             helperText={errors.FixedListing}
                             SelectProps={{
                                 displayEmpty: true,
-                                renderValue: (selected) => {
-                                    if (!selected) return "Select Package";
-                                    return selected;
-                                }
+                                renderValue: formData.FixedListing !== "" ? undefined : () => "Select Package"
                             }}
                         >
                             <MenuItem value="">Select Package</MenuItem>
                             {packages.map((item) => (
-                                <MenuItem className='px-5' key={item._id || item.name} value={item.name}>
-                                    {item.name}
-                                </MenuItem>
+                                <MenuItem key={item._id || item.name} value={item.name}>{item.name}</MenuItem>
                             ))}
                         </CustomTextField>
 
@@ -419,12 +342,8 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handle
                             fullWidth
                             label="Per Day Price"
                             value={formData.perDayPrice ? `₹ ${formData.perDayPrice}` : ''}
-                            onChange={e => handleChange('perDayPrice', e.target.value)}
-                            type="text"
                             disabled
                         />
-
-
                     </Grid>
 
                     <Grid size={{ xs: 12, md: 6 }}>
@@ -436,13 +355,16 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handle
                         />
                     </Grid>
 
-
-
                     <Grid size={{ xs: 12, md: 12 }}>
                         <Button
                             variant="contained"
                             color="primary"
-                            disabled={formData.vendorId === '' || formData.FixedListing === '' || formData.perDayPrice === '' || urlLoading || formData.validity === ''}
+                            disabled={
+                                formData.vendorId === '' ||
+                                formData.FixedListing === '' ||
+                                formData.perDayPrice === '' ||
+                                formData.validity === ''
+                            }
                             onClick={handleNextClick}
                         >
                             Save & Next
