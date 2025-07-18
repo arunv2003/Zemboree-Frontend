@@ -32,6 +32,7 @@ import {
   createColumnHelper
 } from '@tanstack/react-table'
 import { rankItem } from '@tanstack/match-sorter-utils'
+import DeleteConfirmationDialog from '../../deleteConfirmation'
 
 const columnHelper = createColumnHelper()
 
@@ -83,30 +84,41 @@ const PredefinedReplyPage = () => {
     router.push('/en/apps/custmore-tickets/pre-definend')
   }
 
-  const columns = useMemo(() => [
-    columnHelper.accessor('name', {
-      header: () => <Typography sx={{ textAlign: 'left' }}>PREDEFINED REPLY NAME</Typography>,
-      cell: info => <Typography sx={{ textAlign: 'left' }}>{info.getValue()}</Typography>
-    }),
-    columnHelper.display({
-      id: 'actions',
-      header: () => <Typography sx={{ textAlign: 'right', width: '100%' }}>ACTIONS</Typography>,
-      cell: ({ row }) => (
-        <Box className='flex justify-end gap-2'>
-          {hasPermission('support_system_master:edit') && (
-            <IconButton size='medium' color='primary' onClick={() => handleEdit(row.original)}>
-              <i className='tabler-edit' />
-            </IconButton>
-          )}
-          {hasPermission('support_system_master:delete') && (
+  const columns = useMemo(
+    () => [
+      columnHelper.accessor('name', {
+        header: () => <Typography sx={{ textAlign: 'left' }}>PREDEFINED REPLY NAME</Typography>,
+        cell: info => <Typography sx={{ textAlign: 'left' }}>{info.getValue()}</Typography>
+      }),
+      columnHelper.display({
+        id: 'actions',
+        header: () => <Typography sx={{ textAlign: 'right', width: '100%' }}>ACTIONS</Typography>,
+        cell: ({ row }) => (
+          <Box className='flex justify-end gap-2'>
+            {hasPermission('support_system_master:edit') && (
+              <IconButton size='medium' color='primary' onClick={() => handleEdit(row.original)}>
+                <i className='tabler-edit' />
+              </IconButton>
+            )}
+
+            {hasPermission('support_system_master:delete') && (
+              <DeleteConfirmationDialog
+                itemName='Predefined Reply'
+                onConfirm={() => handleDelete(row.original._id)}
+                icon={<i className='tabler-trash text-2xl text-error' />}
+              />
+            )}
+            {/* {hasPermission('support_system_master:delete') && (
             <IconButton size='medium' color='error' onClick={() => handleDelete(row.original._id)}>
               <i className='tabler-trash' />
             </IconButton>
-          )}
-        </Box>
-      )
-    })
-  ], [hasPermission])
+          )} */}
+          </Box>
+        )
+      })
+    ],
+    [hasPermission]
+  )
 
   const table = useReactTable({
     data,
@@ -123,7 +135,11 @@ const PredefinedReplyPage = () => {
   return (
     <Card>
       <CardHeader
-        title={<Typography variant='h4' sx={{ whiteSpace: 'nowrap' }}>Predefined Replies</Typography>}
+        title={
+          <Typography variant='h4' sx={{ whiteSpace: 'nowrap' }}>
+            Predefined Replies
+          </Typography>
+        }
         action={
           <Box
             sx={{
@@ -235,11 +251,7 @@ const PredefinedReplyPage = () => {
       >
         <DialogContent sx={{ px: 4 }}>
           {selectedReply && (
-            <EditPreDefine
-              data={selectedReply}
-              setOpenPreDefine={setOpenPreDefine}
-              fetchReplies={fetchReplies}
-            />
+            <EditPreDefine data={selectedReply} setOpenPreDefine={setOpenPreDefine} fetchReplies={fetchReplies} />
           )}
         </DialogContent>
       </Dialog>
