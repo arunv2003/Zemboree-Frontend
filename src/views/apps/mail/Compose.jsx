@@ -6,13 +6,15 @@ import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import DialogCloseButton from '@components/dialogs/DialogCloseButton'
-import CustomTextField from '@/@core/components/mui/TextField'
 import { Avatar, CircularProgress, Popover, TextField, Tooltip } from '@mui/material'
 import { toast } from 'react-toastify'
 import { useEffect, useState } from 'react'
 import Image from '../../../services/imageService'
 import GeminiService from '@/services/mail/GeminiService'
 import { BotIcon } from 'lucide-react'
+import CloseIcon from '@mui/icons-material/Close';
+
+
 
 export const ComposeModal = ({ isForward, open, handleClose, SendMail, Compose, setCompose, ChangeFun, SaveDraft, isReply }) => {
     const [formErrors, setFormErrors] = useState({})
@@ -51,16 +53,18 @@ export const ComposeModal = ({ isForward, open, handleClose, SendMail, Compose, 
                 to: '',
                 subject: '',
                 inReplyTo: '',
-                references: ''
+                // references: ''
             });
         }
     }, [open, isReply, isForward]);
 
 
-
+    const [SaveDraftLoading, setSaveDraftLoading] = useState(false);
     const saveDraftFun = async () => {
+        setSaveDraftLoading(true);
         const response = await SaveDraft()
         if (response.success === true) {
+            setSaveDraftLoading(false);
             toast.success(response?.message)
             handleClose()
         }
@@ -100,37 +104,56 @@ export const ComposeModal = ({ isForward, open, handleClose, SendMail, Compose, 
     };
 
 
+    const [IsBotLoading, setIsBotLoading] = useState(false);
     const [query, setquery] = useState('');
-    console.log(query, "ss")
+    // console.log(query, "ss")
     const ai = async () => {
+        setIsBotLoading(true)
         const response = await GeminiService.GetGemini(query);
-        console.log(response)
-        setCompose(prev => ({
-            ...prev,
-            message: response
-        }));
+        // console.log(response)
+
+        if (response?.text) {
+            setIsBotLoading(false)
+            setCompose(prev => ({
+                ...prev,
+                message: response.text
+            }));
+            return;
+        }
+        setIsBotLoading(false)
     };
 
-    const [anchorEl, setAnchorEl] = useState(null);
+
     const [aiOpen, setAiOpen] = useState(false);
 
     const handleCloseAi = () => {
         setAiOpen(false);
-        setAnchorEl(null);
+
     };
 
     const handleClickAi = (event) => {
-        setAnchorEl(event.currentTarget);
         setAiOpen(true);
     };
+
+
+
+
     return (
         <Dialog
             onClose={handleClose}
             aria-labelledby='customized-dialog-title'
             open={open}
-            fullWidth
+            // fullWidth
             closeAfterTransition={false}
-            PaperProps={{ sx: { overflow: 'visible' } }}
+            fullWidth
+            maxWidth={false} // Disable default MUI width constraints
+            PaperProps={{
+                sx: {
+                    overflow: 'visible',
+                    width: '900px', // or '1000px', '80vw', etc.
+                    maxWidth: '90vw', // optional: limit it responsively
+                }
+            }}
         >
             <DialogTitle id='customized-dialog-title'>
                 <Typography variant='h5' component='span'>
@@ -148,23 +171,6 @@ export const ComposeModal = ({ isForward, open, handleClose, SendMail, Compose, 
 
 
                     {/*  */}
-
-
-                    <Popover
-                        open={aiOpen}
-                        anchorEl={anchorEl}
-                        onClose={handleCloseAi}
-                        anchorOrigin={{
-                            vertical: 'bottom',
-                            horizontal: 'left',
-                        }}
-                    >
-                        <div className='flex '>
-
-                            <input type="text" className='w-96 p-5 m-2' name="query" onChange={(e) => setquery(e.target.value)} />
-                            <Button variant='tonal' size='small' onClick={ai}>Generate</Button>
-                        </div>
-                    </Popover>
 
 
 
@@ -201,14 +207,49 @@ export const ComposeModal = ({ isForward, open, handleClose, SendMail, Compose, 
                         onChange={ChangeFun}
                         fullWidth
                         multiline
-                        rows={4}
+                        rows={8}
                     />
+
+
+
+
+
+
+                    {aiOpen && (
+                        <>
+                            <TextField
+                                className='m-2 mt-4'
+
+                                label='Ai'
+                                name="query"
+                                onChange={(e) => setquery(e.target.value)}
+                                fullWidth
+                                multiline
+                                rows={2}
+                            />
+                            <div className='flex items-center'>
+                                <Tooltip title="Click To Generate">
+
+                                    <Button variant='tonal' className='mx-2' size='small' onClick={ai} startIcon={IsBotLoading && <CircularProgress size={18} color='inherit' />} disabled={IsBotLoading}>Generate</Button>
+                                </Tooltip>
+
+                                <Tooltip title="Close Ai">
+
+                                    < CloseIcon className='cursor-pointer' onClick={handleCloseAi} />
+                                </Tooltip>
+                            </div>
+                        </>
+                    )}
+
+
+
+
 
                     <div className='flex justify-end mx-2'>
 
                         <Tooltip title="Use Ai To Write Messages?">
 
-                            <BotIcon onClick={handleClickAi} />
+                            <BotIcon className='cursor-pointer' onClick={handleClickAi} />
 
                         </Tooltip>
 
@@ -217,15 +258,19 @@ export const ComposeModal = ({ isForward, open, handleClose, SendMail, Compose, 
 
 
                     <div className='m-2 flex flex-col border-2 rounded p-2'>
+
                         <label htmlFor='attachment'>Attachments:</label>
-                        <input
-                            type='file'
-                            id='attachment'
-                            name='attachments'
-                            className='my-2'
-                            multiple
-                            onChange={handleFileChange}
-                        />
+                        <Tooltip title="Please Attach Pdf or Images">
+
+                            <input
+                                type='file'
+                                id='attachment'
+                                name='attachments'
+                                className='my-2'
+                                multiple
+                                onChange={handleFileChange}
+                            />
+                        </Tooltip>
 
                         {/* Preview uploaded files */}
                         {Array.isArray(Compose?.attachments) && Compose.attachments.length > 0 && (
@@ -256,29 +301,42 @@ export const ComposeModal = ({ isForward, open, handleClose, SendMail, Compose, 
             </DialogContent>
 
             <DialogActions className='flex justify-between items-center flex-wrap'>
+
                 <div>
-                    <Button variant='contained' onClick={saveDraftFun}>
-                        Save As Draft
-                    </Button>
+                    <Tooltip title="Click To Save As Draft">
+
+                        <Button variant='contained' onClick={saveDraftFun} startIcon={(SaveDraftLoading) && <CircularProgress size={18} color='inherit' />} disabled={SaveDraftLoading} >
+                            Save As Draft
+                        </Button>
+                    </Tooltip>
                 </div>
                 <div className='flex flex-wrap mt-2'>
-                    <Button onClick={handleClose} variant='tonal' color='secondary'>
-                        Close
-                    </Button>
+                    <Tooltip title="Click To Send">
+
+                        <Button
+                            onClick={handleSubmit}
+                            variant='contained'
+                            disabled={loading}
+                            startIcon={loading && <CircularProgress size={18} color='inherit' />}
+                        >
+                            {loading ? 'Sending...' : 'Send'}
+                        </Button>
+                    </Tooltip>
+
+                    {/* 
+                    <Tooltip title="Close?">
+
+                        <Button onClick={handleClose} variant='tonal' color='secondary'>
+                            Close
+                        </Button>
+                    </Tooltip> */}
+
                     {/* <Button onClick={handleSubmit} variant='contained'>
                         Send
                     </Button> */}
 
-                    <Button
-                        onClick={handleSubmit}
-                        variant='contained'
-                        disabled={loading}
-                        startIcon={loading && <CircularProgress size={18} color='inherit' />}
-                    >
-                        {loading ? 'Sending...' : 'Send'}
-                    </Button>
                 </div>
             </DialogActions>
-        </Dialog>
+        </Dialog >
     )
 }

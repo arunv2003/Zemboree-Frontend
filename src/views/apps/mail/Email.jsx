@@ -385,12 +385,15 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
     const [StoredFilterdata, setStoredFilterdata] = useState([])
     useEffect(() => {
         setStoredFilterdata(filteredMails);
-    }, [Mails])
+    }, [Mails, searchQuery])
 
 
 
 
+    console.log(selectedEmail, "dhhh"
+    )
 
+    
     const threadMessages = selectedEmail
         ? Mails.filter(
             msg =>
@@ -446,7 +449,7 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
 
                             <Button
                                 className={`flex justify-start w-full text-sm mx-2 ${getActiveClass(InInbox)}`}
-                                onClick={() => { handleInbox(); InboxFun(); }}
+                                onClick={() => { handleInbox(); InboxFun(); handleBackToList() }}
                                 startIcon={<InboxIcon size={20} />}
                             >
                                 <span>Inbox</span>
@@ -464,7 +467,7 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                             )}
                             <Button
                                 className={`flex justify-start w-full text-sm mx-2 ${getActiveClass(InSend)}`}
-                                onClick={() => { handleSent('sent'); SentFun() }}
+                                onClick={() => { handleSent('sent'); SentFun(); handleBackToList() }}
                                 startIcon={<i className='tabler-send' size={20} />}
                             >
                                 Send
@@ -480,7 +483,7 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
 
                             <Button
                                 className={`flex justify-start w-full text-sm mx-2 ${getActiveClass(InDraft)}`}
-                                onClick={() => { handleSent('draft'); DraftFun(); }}
+                                onClick={() => { handleSent('draft'); DraftFun(); handleBackToList() }}
                                 startIcon={<DraftsIcon size={20} />}
                             >
                                 Draft
@@ -494,7 +497,7 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                             )}
                             <Button
                                 className={`flex justify-start w-full text-sm mx-2 ${getActiveClass(Starred)}`}
-                                onClick={() => { handleSent('starred'); StarredFun(); }}
+                                onClick={() => { handleSent('starred'); StarredFun(); handleBackToList() }}
                                 startIcon={<StarBorderRounded size={20} />}
                             >
                                 Starred
@@ -509,7 +512,7 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                             )}
                             <Button
                                 className={`flex justify-start w-full text-sm mx-2 ${getActiveClass(InTrash)}`}
-                                onClick={() => { handleSent('trash'); TrashFun(); }}
+                                onClick={() => { handleSent('trash'); TrashFun(); handleBackToList() }}
                                 startIcon={<i className='tabler-trash' size={20} />}
                             >
                                 Trash
@@ -606,8 +609,8 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                         )}
 
                         <Button
-                            className={`flex justify-start w-full text-sm mx-2 ${getActiveClass(InInbox)}`}
-                            onClick={() => { handleInbox(); InboxFun(); }}
+                            className={`flex justify-start w-full text-sm mx-2 bg-backgroundPaper ${getActiveClass(InInbox)}`}
+                            onClick={() => { handleInbox(); InboxFun(); handleBackToList() }}
                             startIcon={<InboxIcon size={20} />}
                         >
                             <span>Inbox</span>
@@ -625,7 +628,7 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                         )}
                         <Button
                             className={`flex justify-start w-full text-sm mx-2 ${getActiveClass(InSend)}`}
-                            onClick={() => { handleSent('sent'); SentFun() }}
+                            onClick={() => { handleSent('sent'); SentFun(); handleBackToList() }}
                             startIcon={<i className='tabler-send' size={20} />}
                         >
                             Send
@@ -641,7 +644,7 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
 
                         <Button
                             className={`flex justify-start w-full text-sm mx-2 ${getActiveClass(InDraft)}`}
-                            onClick={() => { handleSent('draft'); DraftFun(); }}
+                            onClick={() => { handleSent('draft'); DraftFun(); handleBackToList() }}
                             startIcon={<DraftsIcon size={20} />}
                         >
                             Draft
@@ -655,7 +658,7 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                         )}
                         <Button
                             className={`flex justify-start w-full text-sm mx-2 ${getActiveClass(Starred)}`}
-                            onClick={() => { handleSent('starred'); StarredFun(); }}
+                            onClick={() => { handleSent('starred'); StarredFun(); handleBackToList() }}
                             startIcon={<StarBorderRounded size={20} />}
                         >
                             Starred
@@ -670,7 +673,7 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                         )}
                         <Button
                             className={`flex justify-start w-full text-sm mx-2 ${getActiveClass(InTrash)}`}
-                            onClick={() => { handleSent('trash'); TrashFun(); }}
+                            onClick={() => { handleSent('trash'); TrashFun(); handleBackToList() }}
                             startIcon={<i className='tabler-trash' size={20} />}
                         >
                             Trash
