@@ -55,7 +55,7 @@ const AddvoucherModal = ({ open, SubmitVoucher, handleClose, OnchangeVoucher, vo
                 value={voucher.vouchertype || ''}
                 onChange={OnchangeVoucher}
                 fullWidth
-                multiline
+                // multiline
                 rows={1} // Increase this for more height
                 variant='outlined'
                 error={!!formErrors.vouchertype}

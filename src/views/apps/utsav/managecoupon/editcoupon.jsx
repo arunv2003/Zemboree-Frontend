@@ -491,7 +491,7 @@ const AddcouponModal = () => {
           <div className='m-4'>
             <label htmlFor='redeemdays'>Redeem Days</label>
             <FormGroup row>
-              {['sun', 'mon', 'tues', 'wed', 'thur', 'fri', 'sat'].map(day => (
+              {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(day => (
                 <FormControlLabel
                   key={day}
                   control={

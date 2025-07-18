@@ -139,16 +139,20 @@ const Show = ({ handleShowClose, handleShowOpen, ShowOpen, ModalShowdata }) => {
             {/* designation */}
             <div className='m-4'>
               <CustomTextField
-
                 label='Designation'
-                value={ModalShowdata?.designation?.name}
+                value={
+                  Array.isArray(ModalShowdata?.designation)
+                    ? ModalShowdata.designation.map(d => d.name).join(', ')
+                    : ModalShowdata?.designation?.name || ''
+                }
                 disabled
                 fullWidth
                 multiline
-                rows={1} // Increase this for more height
+                rows={4} // or increase if designations are long
                 variant='outlined'
               />
             </div>
+
 
 
 

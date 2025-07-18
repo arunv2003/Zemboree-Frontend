@@ -9,7 +9,7 @@ import RedeemDateDropdown from './RedeemDateDropdown'
 
 function Historytable({ id }) {
 
-    console.log(id);
+    // console.log(id);
     // const data = [
     //     {
     //         user_id: 1,
@@ -43,8 +43,8 @@ function Historytable({ id }) {
 
     const getHistory = async () => {
         const history = await RedeemRoute.getRedeemHistory(id);
-        console.log(history)
-        setdata(history.data);
+        // console.log(history)
+        setdata(history?.data || []);
     }
 
     useEffect(() => {
@@ -120,22 +120,22 @@ function Historytable({ id }) {
                             <TableBody key={index}>
                                 <TableRow className='border-b'>
                                     <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                                        <div className='font-medium'>{item.customerId.userId}</div>
+                                        <div className='font-medium'>{item?.customerId?.userId}</div>
                                     </TableCell>
                                     <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
                                         <div className='font-medium'>
-                                            {item.customerId.firstName} {item.customerId.lastName}
+                                            {item?.customerId?.firstName} {item?.customerId?.lastName}
                                         </div>
                                     </TableCell>
                                     <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                                        <div className='font-medium'>{item.couponcode}</div>
+                                        <div className='font-medium'>{item?.couponcode}</div>
                                     </TableCell>
                                     <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                        {Array.isArray(item.redeemAt) && item.redeemAt.length > 2 ? (
+                                        {Array.isArray(item?.redeemAt) && item?.redeemAt.length > 2 ? (
                                             <RedeemDateDropdown dates={item.redeemAt} />
                                         ) : (
                                             <div className='font-medium'>
-                                                {expiryDateFun(item.redeemAt)}
+                                                {expiryDateFun(item?.redeemAt)}
                                             </div>
                                         )}
                                     </TableCell>

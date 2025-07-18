@@ -60,6 +60,8 @@ export default function AnnouceMain() {
   }, []);
 
 
+
+
   const { hasPermission } = useAuth();
   // announcement from modal
   const [open, setOpen] = useState(false)
@@ -78,7 +80,7 @@ export default function AnnouceMain() {
     expiryDatetime: '',
     branch: '',
     department: '',
-    designation: '',
+    designation: [],
 
   })
 
@@ -227,6 +229,8 @@ export default function AnnouceMain() {
     // console.log(result)
   }
 
+  console.log(EditData, "dddddddddddd")
+
   // updatereq
   const updatereq = async id => {
     const errors = validateFields(EditData)
@@ -297,10 +301,10 @@ export default function AnnouceMain() {
     branchFun();
     departmentFun();
     designationFun();
-  }, []);
+  }, [open, Editopen]);
 
 
-
+  console.log(Alldata, "ddjjd")
 
   return (
     <div className='p-6 shadow '>
@@ -441,7 +445,7 @@ export default function AnnouceMain() {
                   .filter(type => type.status === 'ACTIVE')
                   .map(type => (
                     <MenuItem key={type._id} value={type._id}>
-                      {type.name}
+                      {type?.name}
                     </MenuItem>
                   ))}
               </CustomTextField>
@@ -453,13 +457,28 @@ export default function AnnouceMain() {
             <CustomTextField
               fullWidth
               select
+              multiple
               name='designation'
               label='Designation'
-              id='controlled-select'
-              value={Alldata.designation?._id || Alldata.designation || ''}
-              onChange={e => setAlldata({ ...Alldata, designation: e.target.value })}
+              id='controlled-multiselect'
+              value={Array.isArray(Alldata.designation) ? Alldata.designation : []}
+              onChange={e => {
+                const selected = e.target.value;
+                setAlldata({ ...Alldata, designation: selected });
+              }}
               error={!!formErrors.designation}
               helperText={formErrors.designation}
+              SelectProps={{
+                multiple: true,
+                renderValue: selected => {
+                  // You can format display text here (e.g., names instead of IDs)
+                  const selectedNames = designation
+                    .filter(d => selected.includes(d._id))
+                    .map(d => d.name)
+                    .join(', ');
+                  return selectedNames;
+                }
+              }}
             >
               {[...new Map(designation.map(item => [item.name, item])).values()]
                 .filter(type => type.status === 'ACTIVE')
@@ -470,7 +489,6 @@ export default function AnnouceMain() {
                 ))}
             </CustomTextField>
           </div>
-
           <div className='m-4'>
             <CustomTextField
               className='my-2'
@@ -655,13 +673,31 @@ export default function AnnouceMain() {
             <CustomTextField
               fullWidth
               select
+              multiple
               name='designation'
               label='Designation'
-              id='controlled-select'
-              value={EditData.designation?._id || EditData.designation || ''}
-              onChange={e => setEditData({ ...EditData, designation: e.target.value })}
+              id='controlled-multiselect'
+              value={
+                Array.isArray(EditData?.designation)
+                  ? EditData.designation.map(d => typeof d === 'object' ? d._id : d)
+                  : []
+              }
+              onChange={e => {
+                const selected = e.target.value; // Array of IDs
+                setEditData({ ...EditData, designation: selected });
+              }}
               error={!!formErrors.designation}
               helperText={formErrors.designation}
+              SelectProps={{
+                multiple: true,
+                renderValue: selected => {
+                  const selectedNames = designation
+                    .filter(d => selected.includes(d._id))
+                    .map(d => d.name)
+                    .join(', ');
+                  return selectedNames;
+                }
+              }}
             >
               {[...new Map(designation.map(item => [item.name, item])).values()]
                 .filter(type => type.status === 'ACTIVE')
@@ -672,6 +708,8 @@ export default function AnnouceMain() {
                 ))}
             </CustomTextField>
           </div>
+
+
 
 
           <div className='m-4'>

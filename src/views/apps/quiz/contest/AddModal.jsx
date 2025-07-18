@@ -95,13 +95,21 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata }) => {
     useEffect(() => {
         if (open) {
             setAdddata({
-                status: "INACTIVE",
-                // Add other default fields if needed
+                sortingNo: '',
+                name: '',
+                startDate: '',
+                endDate: '',
+                entryFee: '',
+                status: 'INACTIVE',
+                terms: '',
+                numWinners: 0,
+                winnerPrizes: [] // ✅ Ensure it's always an array
             });
             setFormErrors({});
             setImage({ icon: null, name: '' });
         }
     }, [open]);
+
 
 
     // handle submit
