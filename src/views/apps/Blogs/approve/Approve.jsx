@@ -7,16 +7,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 // MUI Imports
-import {
-  Box,
-  Button,
-  Card,
-  CardHeader,
-  Chip,
-  Typography,
-  Tabs,
-  Tab
-} from '@mui/material'
+import { Box, Button, Card, CardHeader, Chip, Typography, Tabs, Tab } from '@mui/material'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -47,6 +38,7 @@ import { useAuth } from '@/contexts/AuthContext'
 
 // Toast
 import { toast } from 'react-toastify'
+import DeleteConfirmationDialog from '../../deleteConfirmation'
 
 const columnHelper = createColumnHelper()
 
@@ -103,7 +95,7 @@ const BlogApprove = () => {
     blogList()
   }, [])
 
-  const deleteBlog = async (id) => {
+  const deleteBlog = async id => {
     try {
       await blogService.deleteBlog(id)
       toast.success('Blog deleted successfully')
@@ -126,7 +118,7 @@ const BlogApprove = () => {
     setData(originalData.filter(item => item.status === 'ACTIVE'))
   }
 
-  const handleEdit = (id) => {
+  const handleEdit = id => {
     router.push(`/en/apps/blogs/update-approvel/${id}`)
   }
 
@@ -142,88 +134,95 @@ const BlogApprove = () => {
     tabHandlers[newValue]?.()
   }
 
-  const columns = useMemo(() => [
-    columnHelper.display({
-      id: 'index',
-      header: 'Blog Id',
-      cell: ({ table, row }) => {
-        const pageIndex = table.getState().pagination.pageIndex
-        const pageSize = table.getState().pagination.pageSize
-        const rowsInPage = table.getRowModel().rows
-        const currentRowIndex = rowsInPage.findIndex(r => r.id === row.id)
-        const displayIndex = pageIndex * pageSize + currentRowIndex + 1
-        return (
-          <Typography className='font-medium' color='text.primary'>
-            {displayIndex}
-          </Typography>
+  const columns = useMemo(
+    () => [
+      columnHelper.display({
+        id: 'index',
+        header: 'Blog Id',
+        cell: ({ table, row }) => {
+          const pageIndex = table.getState().pagination.pageIndex
+          const pageSize = table.getState().pagination.pageSize
+          const rowsInPage = table.getRowModel().rows
+          const currentRowIndex = rowsInPage.findIndex(r => r.id === row.id)
+          const displayIndex = pageIndex * pageSize + currentRowIndex + 1
+          return (
+            <Typography className='font-medium' color='text.primary'>
+              {displayIndex}
+            </Typography>
+          )
+        }
+      }),
+      columnHelper.accessor('authorName', {
+        header: 'Author Name',
+        cell: info => info.getValue()
+      }),
+      columnHelper.accessor('blogTitle', {
+        header: 'Blog Title',
+        cell: info => info.getValue()
+      }),
+      columnHelper.accessor('createdAt', {
+        header: 'Approve Date',
+        cell: info => {
+          const date = new Date(info.getValue())
+          return date.toLocaleDateString('en-GB', {
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric'
+          })
+        }
+      }),
+      columnHelper.accessor('createdBy', {
+        header: 'Approved By',
+        cell: info => {
+          const createdBy = info.getValue()
+          return `${createdBy.firstName} ${createdBy.lastName}`
+        }
+      }),
+      columnHelper.accessor('status', {
+        header: 'Status',
+        cell: ({ row }) => {
+          const status = row.original.status
+          const statusData = productStatusObj[status]
+          return statusData ? (
+            <Chip label={statusData.title} variant='tonal' color={statusData.color} size='small' />
+          ) : (
+            <Chip label='Unknown' variant='outlined' color='default' size='small' />
+          )
+        }
+      }),
+      columnHelper.accessor('actions', {
+        header: 'Actions',
+        enableSorting: false,
+        cell: ({ row }) => (
+          <div className='flex items-center'>
+            {hasPermission('blog_all_blogs:edit') && (
+              <Button
+                size='small'
+                onClick={row.original.status !== 'ACTIVE' ? () => handleEdit(row.original._id) : undefined}
+                disabled={row.original.status === 'ACTIVE'}
+              >
+                <i className='tabler-edit' />
+              </Button>
+            )}
+
+            {hasPermission('blog_all_blogs:delete') && (
+              <DeleteConfirmationDialog
+                itemName='Blog Approve'
+                onConfirm={() => deleteBlog(row.original._id)}
+                icon={<i className='tabler-trash text-2xl text-error' />}
+              />
+            )}
+            {/* {hasPermission('blog_all_blogs:delete') && (
+              <Button size='small' color='error' onClick={() => deleteBlog(row.original._id)}>
+                <i className='tabler-trash' />
+              </Button>
+            )} */}
+          </div>
         )
-      }
-    }),
-    columnHelper.accessor('authorName', {
-      header: 'Author Name',
-      cell: info => info.getValue()
-    }),
-    columnHelper.accessor('blogTitle', {
-      header: 'Blog Title',
-      cell: info => info.getValue()
-    }),
-    columnHelper.accessor('createdAt', {
-      header: 'Approve Date',
-      cell: info => {
-        const date = new Date(info.getValue())
-        return date.toLocaleDateString('en-GB', {
-          day: '2-digit',
-          month: 'long',
-          year: 'numeric'
-        })
-      }
-    }),
-    columnHelper.accessor('createdBy', {
-      header: 'Approved By',
-      cell: info => {
-        const createdBy = info.getValue()
-        return `${createdBy.firstName} ${createdBy.lastName}`
-      }
-    }),
-    columnHelper.accessor('status', {
-      header: 'Status',
-      cell: ({ row }) => {
-        const status = row.original.status
-        const statusData = productStatusObj[status]
-        return statusData ? (
-          <Chip label={statusData.title} variant='tonal' color={statusData.color} size='small' />
-        ) : (
-          <Chip label='Unknown' variant='outlined' color='default' size='small' />
-        )
-      }
-    }),
-    columnHelper.accessor('actions', {
-      header: 'Actions',
-      enableSorting: false,
-      cell: ({ row }) => (
-        <div className='flex items-center'>
-          {hasPermission("blog_all_blogs:edit") && (
-            <Button
-              size='small'
-              onClick={row.original.status !== 'ACTIVE' ? () => handleEdit(row.original._id) : undefined}
-              disabled={row.original.status === 'ACTIVE'}
-            >
-              <i className='tabler-edit' />
-            </Button>
-          )}
-          {hasPermission("blog_all_blogs:delete") && (
-            <Button
-              size='small'
-              color='error'
-              onClick={() => deleteBlog(row.original._id)}
-            >
-              <i className='tabler-trash' />
-            </Button>
-          )}
-        </div>
-      )
-    })
-  ], [hasPermission])
+      })
+    ],
+    [hasPermission]
+  )
 
   const table = useReactTable({
     data,
@@ -254,9 +253,7 @@ const BlogApprove = () => {
             width='100%'
             flexWrap='wrap'
           >
-            <Typography variant='h4' >
-              Approve Blog
-            </Typography>
+            <Typography variant='h4'>Approve Blog</Typography>
 
             <Box
               sx={{
@@ -273,7 +270,7 @@ const BlogApprove = () => {
                 size='small'
                 sx={{ width: { xs: '100%', sm: '300px' } }}
               />
-              {hasPermission("blog_all_approve:search") && (
+              {hasPermission('blog_all_approve:search') && (
                 <Button variant='contained' sx={{ color: 'white' }}>
                   Search
                 </Button>
@@ -313,10 +310,10 @@ const BlogApprove = () => {
                         onClick={header.column.getToggleSortingHandler()}
                       >
                         {flexRender(header.column.columnDef.header, header.getContext())}
-                        {({
+                        {{
                           asc: <ChevronRight fontSize='1.25rem' className='-rotate-90' />,
                           desc: <ChevronRight fontSize='1.25rem' className='rotate-90' />
-                        }[header.column.getIsSorted()] ?? null)}
+                        }[header.column.getIsSorted()] ?? null}
                       </div>
                     )}
                   </th>
@@ -337,9 +334,7 @@ const BlogApprove = () => {
               {table.getRowModel().rows.map(row => (
                 <tr key={row.id}>
                   {row.getVisibleCells().map(cell => (
-                    <td key={cell.id}>
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </td>
+                    <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                   ))}
                 </tr>
               ))}

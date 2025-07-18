@@ -47,6 +47,7 @@ import { toast } from 'react-toastify'
 import NewTicketEdit from '@/components/dialogs/new-ticket/NewTicketEdit'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import { useAuth } from '@/contexts/AuthContext'
+import DeleteConfirmationDialog from '../../deleteConfirmation'
 
 const columnHelper = createColumnHelper()
 
@@ -128,55 +129,67 @@ const TicketList = ({ onTicketChange }) => {
     router.push('/en/apps/custmore-tickets/new-ticket')
   }
 
-  const columns = useMemo(() => [
-    columnHelper.accessor('ticketCode', {
-      header: 'Ticket Code',
-      cell: info => <Typography className='font-medium' color='text.primary'>{info.getValue()}</Typography>
-    }),
-    columnHelper.accessor('subject', { header: 'Subject', cell: info => info.getValue() }),
-    columnHelper.accessor('customRequester', { header: 'Requester Name', cell: info => info.getValue() }),
-    columnHelper.accessor('requesterType', { header: 'Requester Type', cell: info => info.getValue() }),
-    columnHelper.accessor('createdAt', {
-      header: 'Date Created',
-      cell: info => new Date(info.getValue()).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })
-    }),
-    columnHelper.accessor('updatedAt', {
-      header: 'Last Reply',
-      cell: info => new Date(info.getValue()).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })
-    }),
-    columnHelper.accessor('assignTo', { header: 'Assign To', cell: info => info.getValue() || 'Unassigned' }),
-    columnHelper.accessor('priority', { header: 'Priority', cell: info => info.getValue() || 'Normal' }),
-    columnHelper.accessor('status', {
-      header: 'Status',
-      cell: ({ row }) => {
-        const status = row.original.status?.toUpperCase()
-        const statusData = productStatusObj[status]
-        return statusData ? (
-          <Chip label={statusData.title} variant='tonal' color={statusData.color} size='small' />
-        ) : (
-          <Chip label={status || 'UNKNOWN'} variant='outlined' color='default' size='small' />
+  const columns = useMemo(
+    () => [
+      columnHelper.accessor('ticketCode', {
+        header: 'Ticket Code',
+        cell: info => (
+          <Typography className='font-medium' color='text.primary'>
+            {info.getValue()}
+          </Typography>
         )
-      }
-    }),
-    columnHelper.accessor('actions', {
-      header: 'Actions',
-      cell: ({ row }) => (
-        <Box className='flex items-center gap-2'>
-          {hasPermission('support_system_all_tickets:edit') && (
-            <Button size='small' onClick={() => handleEdit(row.original)}>
-              <i className='tabler-edit' />
-            </Button>
-          )}
-          {hasPermission('support_system_all_tickets:delete') && (
-            <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
-              <i className='tabler-trash' />
-            </Button>
-          )}
-        </Box>
-      ),
-      enableSorting: false
-    })
-  ], [hasPermission])
+      }),
+      columnHelper.accessor('subject', { header: 'Subject', cell: info => info.getValue() }),
+      columnHelper.accessor('customRequester', { header: 'Requester Name', cell: info => info.getValue() }),
+      columnHelper.accessor('requesterType', { header: 'Requester Type', cell: info => info.getValue() }),
+      columnHelper.accessor('createdAt', {
+        header: 'Date Created',
+        cell: info =>
+          new Date(info.getValue()).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })
+      }),
+      columnHelper.accessor('updatedAt', {
+        header: 'Last Reply',
+        cell: info =>
+          new Date(info.getValue()).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })
+      }),
+      columnHelper.accessor('assignTo', { header: 'Assign To', cell: info => info.getValue() || 'Unassigned' }),
+      columnHelper.accessor('priority', { header: 'Priority', cell: info => info.getValue() || 'Normal' }),
+      columnHelper.accessor('status', {
+        header: 'Status',
+        cell: ({ row }) => {
+          const status = row.original.status?.toUpperCase()
+          const statusData = productStatusObj[status]
+          return statusData ? (
+            <Chip label={statusData.title} variant='tonal' color={statusData.color} size='small' />
+          ) : (
+            <Chip label={status || 'UNKNOWN'} variant='outlined' color='default' size='small' />
+          )
+        }
+      }),
+      columnHelper.accessor('actions', {
+        header: 'Actions',
+        cell: ({ row }) => (
+          <Box className='flex items-center gap-2'>
+            {hasPermission('support_system_all_tickets:edit') && (
+              <Button size='small' onClick={() => handleEdit(row.original)}>
+                <i className='tabler-edit' />
+              </Button>
+            )}
+
+            {hasPermission('support_system_all_tickets:delete') && (
+              <DeleteConfirmationDialog
+                itemName='Ticket'
+                onConfirm={() => handleDelete(row.original._id)}
+                icon={<i className='tabler-trash text-2xl text-error' />}
+              />
+            )}
+          </Box>
+        ),
+        enableSorting: false
+      })
+    ],
+    [hasPermission]
+  )
 
   const table = useReactTable({
     data,
@@ -196,7 +209,11 @@ const TicketList = ({ onTicketChange }) => {
     <>
       <Card>
         <CardHeader
-          title={<Typography variant='h4' sx={{ whiteSpace: 'nowrap' }}>All Tickets</Typography>}
+          title={
+            <Typography variant='h4' sx={{ whiteSpace: 'nowrap' }}>
+              All Tickets
+            </Typography>
+          }
           action={
             <Box
               sx={{
@@ -213,7 +230,7 @@ const TicketList = ({ onTicketChange }) => {
               <DebouncedInput
                 value={globalFilter ?? ''}
                 onChange={value => setGlobalFilter(String(value))}
-                placeholder="Search all columns..."
+                placeholder='Search all columns...'
                 sx={{
                   minWidth: { xs: '100%', sm: 250 },
                   maxWidth: { xs: '100%', sm: 300 }
@@ -221,7 +238,7 @@ const TicketList = ({ onTicketChange }) => {
               />
               {hasPermission('support_system_all_tickets:add') && (
                 <Button
-                  variant="contained"
+                  variant='contained'
                   onClick={handleAdd}
                   sx={{
                     color: 'white',
@@ -261,11 +278,12 @@ const TicketList = ({ onTicketChange }) => {
                           onClick={header.column.getToggleSortingHandler()}
                         >
                           {flexRender(header.column.columnDef.header, header.getContext())}
-                          {header.column.getIsSorted() && (
-                            header.column.getIsSorted() === 'asc'
-                              ? <ChevronRight className='-rotate-90' />
-                              : <ChevronRight className='rotate-90' />
-                          )}
+                          {header.column.getIsSorted() &&
+                            (header.column.getIsSorted() === 'asc' ? (
+                              <ChevronRight className='-rotate-90' />
+                            ) : (
+                              <ChevronRight className='rotate-90' />
+                            ))}
                         </div>
                       )}
                     </th>
