@@ -121,7 +121,7 @@ const SidebarLeft = props => {
       <Divider className='is-full' />
 
       <div className='flex flex-col p-6 is-full'>
-        <Typography variant='h4' className='mbe-4'>
+        <Typography variant='h5' className='mbe-4'>
           Filters
         </Typography>
 

@@ -666,15 +666,15 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             )}
 
             {hasPermission('utsav_package_utsav_packages_list:view') && (
-              <MenuItem href={`/${locale}/apps/utsav-package/utsav-packages`}>Utsav Package List</MenuItem>
+              <MenuItem activeUrl={[`/${locale}/apps/utsav-package/utsav-packages`,`/${locale}/apps/utsav-package/add-new`]} href={`/${locale}/apps/utsav-package/utsav-packages`}>Utsav Package List</MenuItem>
             )}
 
             {hasPermission('utsav_package_discount_List:view') && (
-              <MenuItem href={`/${locale}/apps/utsav-package/discount-code`}>Discount List</MenuItem>
+              <MenuItem activeUrl={[`/${locale}/apps/utsav-package/discount-code`,`/${locale}/apps/utsav-package/create-discount`]} href={`/${locale}/apps/utsav-package/discount-code `}>Discount List</MenuItem>
             )}
 
             {hasPermission('utsav_package_All_orders:view') && (
-              <MenuItem href={`/${locale}/apps/utsav-package/all-order`}>All Orders</MenuItem>
+              <MenuItem activeUrl={[`/${locale}/apps/utsav-package/all-order`,`/${locale}/apps/utsav-package/create-order`]} href={`/${locale}/apps/utsav-package/all-order`}>All Orders</MenuItem>
             )}
 
             {hasPermission('utsav_package_members_list:view') && (

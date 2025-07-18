@@ -15,6 +15,7 @@ import FormControl from '@mui/material/FormControl'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import TextField from '@mui/material/TextField'
 import Autocomplete from '@mui/material/Autocomplete'
+import Checkbox from '@mui/material/Checkbox'
 
 // Form + Scroll
 import { useForm, Controller } from 'react-hook-form'
@@ -33,6 +34,7 @@ import DeleteConfirmationDialog from '../deleteConfirmation'
 
 import { rowGap } from '@mui/system'
 import { useAuth } from '@/contexts/AuthContext'
+import { CheckCircle, FiberManualRecord } from '@mui/icons-material'
 
 const capitalize = str => str && str[0].toUpperCase() + str.slice(1)
 
@@ -50,12 +52,7 @@ const defaultState = {
   requester: null
 }
 
-const AddEventSidebar = ({
-  selectedEvent,
-  setEvents,
-  addEventSidebarOpen,
-  handleAddEventSidebarToggle
-}) => {
+const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handleAddEventSidebarToggle }) => {
   const [values, setValues] = useState(defaultState)
   const isBelowSmScreen = useMediaQuery(theme => theme.breakpoints.down('sm'))
   const [requesterType, setRequesterType] = useState('')
@@ -69,13 +66,13 @@ const AddEventSidebar = ({
     clearErrors,
     handleSubmit,
     formState: { errors }
-  } = useForm({ defaultValues: { title: '' } })
+  } = useForm({ defaultValues: { title: '', requesterType: '', requester: null } })
 
   const PickersComponent = forwardRef((props, ref) => (
     <CustomTextField inputRef={ref} fullWidth {...props} label={props.label || ''} error={props.error} />
   ))
 
-   const { hasPermission } = useAuth()
+  const { hasPermission } = useAuth()
   const resetToStoredValues = useCallback(() => {
     if (selectedEvent !== null) {
       const ext = selectedEvent.extendedProps || {}
@@ -121,7 +118,7 @@ const AddEventSidebar = ({
     try {
       const res = await calendarService.getAllEvents()
       setEvents(res?.data || [])
-    } catch { }
+    } catch {}
   }
 
   const handleCreateEvent = async eventData => {
@@ -136,7 +133,6 @@ const AddEventSidebar = ({
     }
   }
 
-
   const handleUpdateEvent = async eventData => {
     const id = selectedEvent?._def?.extendedProps?._id
     if (!id) return
@@ -146,7 +142,7 @@ const AddEventSidebar = ({
       if (updated) {
         setEvents(prev => prev.map(e => (e._id === updated._id ? { ...e, ...updated } : e)))
       }
-    } catch { }
+    } catch {}
   }
 
   const handleDelete = async () => {
@@ -156,7 +152,7 @@ const AddEventSidebar = ({
       await calendarService.deleteEvent(id)
       await fetchEvents()
       handleSidebarClose()
-    } catch { }
+    } catch {}
   }
 
   const handleSearch = async searchValue => {
@@ -211,7 +207,6 @@ const AddEventSidebar = ({
 
     return ''
   }
-
 
   const handleSelect = (e, newValue) => {
     setSelectedUser(newValue)
@@ -287,10 +282,15 @@ const AddEventSidebar = ({
   }, [addEventSidebarOpen, selectedEvent, resetToStoredValues, resetToEmptyValues])
 
   return (
-    <Drawer anchor='right' open={addEventSidebarOpen} onClose={handleSidebarClose} ModalProps={{ keepMounted: true }}
-      sx={{ '& .MuiDrawer-paper': { width: ['100%', 400] } }}>
+    <Drawer
+      anchor='right'
+      open={addEventSidebarOpen}
+      onClose={handleSidebarClose}
+      ModalProps={{ keepMounted: true }}
+      sx={{ '& .MuiDrawer-paper': { width: ['100%', 400] } }}
+    >
       <Box className='flex justify-between items-center sidebar-header plb-5 pli-6 border-be'>
-       <Typography variant='h5'>{selectedEvent?.title?.length ? 'Update Event' : 'Add Calendar'}</Typography>
+        <Typography variant='h5'>{selectedEvent?.title?.length ? 'Update Calendar' : 'Add Calendar'}</Typography>
         <Box className='flex items-center gap-2'>
           {selectedEvent?.title?.length > 0 && hasPermission('event_calendar_calendar:delete') && (
             <DeleteConfirmationDialog
@@ -299,7 +299,7 @@ const AddEventSidebar = ({
               icon={<i className='tabler-trash text-2xl text-error' />}
             />
           )}
-          
+
           <IconButton size='small' onClick={handleSidebarClose}>
             <i className='tabler-x text-2xl text-textPrimary' />
           </IconButton>
@@ -324,13 +324,43 @@ const AddEventSidebar = ({
               )}
             />
 
-            <CustomTextField select fullWidth label='Calendar' value={values.calendar}
-              onChange={e => setValues({ ...values, calendar: e.target.value })}>
-              <MenuItem value='Personal'>Personal</MenuItem>
-              <MenuItem value='Business'>Business</MenuItem>
-              <MenuItem value='Family'>Family</MenuItem>
-              <MenuItem value='Holiday'>Holiday</MenuItem>
-              <MenuItem value='ETC'>ETC</MenuItem>
+            <CustomTextField
+              select
+              fullWidth
+              label='Calendar'
+              value={values.calendar}
+              onChange={e => setValues({ ...values, calendar: e.target.value })}
+            >
+              <MenuItem value='Personal'>
+                <Box display='flex' alignItems='center' gap={1}>
+                  <FiberManualRecord fontSize='extrasmall' color='error' />
+                  Personal
+                </Box>
+              </MenuItem>
+              <MenuItem value='Business'>
+                <Box display='flex' alignItems='center' gap={1}>
+                  <FiberManualRecord fontSize='extrasmall' color='primary' />
+                  Business
+                </Box>
+              </MenuItem>
+              <MenuItem value='Family'>
+                <Box display='flex' alignItems='center' gap={1}>
+                  {' '}
+                  <FiberManualRecord fontSize='extrasmall' color='warning' /> Family
+                </Box>{' '}
+              </MenuItem>
+              <MenuItem value='Holiday'>
+                <Box display='flex' alignItems='center' gap={1}>
+                  <FiberManualRecord fontSize='extrasmall' color='success' />
+                  Holiday
+                </Box>
+              </MenuItem>
+              <MenuItem value='ETC'>
+                <Box display='flex' alignItems='center' gap={1}>
+                  <FiberManualRecord fontSize='extrasmall' color='info' />
+                  ETC
+                </Box>
+              </MenuItem>
             </CustomTextField>
 
             <AppReactDatepicker
@@ -362,69 +392,101 @@ const AddEventSidebar = ({
             <FormControl>
               <FormControlLabel
                 label='All Day'
-                control={<Switch checked={values.allDay} onChange={e => setValues({ ...values, allDay: e.target.checked })} />}
+                control={
+                  <Switch checked={values.allDay} onChange={e => setValues({ ...values, allDay: e.target.checked })} />
+                }
               />
             </FormControl>
 
             <Box display='flex' flexDirection='column' gap={2}>
-              <CustomTextField
-                select
-                fullWidth
-                label='Requester Type'
-                value={requesterType}
-                onChange={e => {
-                  const newType = e.target.value
-                  setRequesterType(newType)
-                  setInputValue('')
-                  setSearchData([])
-                  setSelectedUser(null)
-                  setValues(prev => ({ ...prev, requester: null }))
-                }}
-              >
-                {requesterTypes.map(type => (
+              <Controller
+                name='requesterType'
+                control={control}
+                rules={{ required: true }}
+                render={({ field: { value, onChange } }) => (
+                  <CustomTextField
+                    select
+                    fullWidth
+                    label='Requester Type'
+                    value={value}
+                    onChange={e => {
+                      const newType = e.target.value
+                      onChange(newType) // update react-hook-form
+                      setRequesterType(newType) // local state for logic
+                      setInputValue('')
+                      setSearchData([])
+                      setSelectedUser(null)
+                      setValues(prev => ({ ...prev, requester: null }))
+                    }}
+                    error={!!errors.requesterType}
+                    helperText={errors.requesterType ? 'This field is required' : ''}
+                  >
+                    {requesterTypes.map(type => (
+                      <MenuItem key={type} value={type}>
+                        {type}
+                      </MenuItem>
+                    ))}
+                  </CustomTextField>
+                )}
+              />
+
+              {/* {requesterTypes.map(type => (
                   <MenuItem key={type} value={type}>
                     {type}
                   </MenuItem>
                 ))}
-              </CustomTextField>
+              </CustomTextField> */}
 
-              <Autocomplete
-                fullWidth
-                disabled={!requesterType}
-                freeSolo
-                options={searchData}
-                inputValue={inputValue}
-                value={selectedUser}
-                getOptionLabel={getOptionLabel}
-                onInputChange={(e, newInputValue) => {
-                  setInputValue(newInputValue)
-                  if (newInputValue.length >= 3) {
-                    handleSearch(newInputValue)
-                  } else {
-                    setSearchData([])
-                  }
-                }}
-                onChange={handleSelect}
-                renderInput={params => (
-                  <TextField
-                    {...params}
-                    label={`Search ${requesterType || ''} (Name / ID / Mobile)`}
-                    helperText={
+              <Controller
+                name='requester'
+                control={control}
+                rules={{ required: true }}
+                render={({ field: { onChange, value }, fieldState: { error } }) => (
+                  <Autocomplete
+                    fullWidth
+                    disabled={!requesterType}
+                    freeSolo
+                    options={searchData}
+                    inputValue={inputValue}
+                    value={value}
+                    getOptionLabel={getOptionLabel}
+                    onInputChange={(e, newInputValue) => {
+                      setInputValue(newInputValue)
+                      if (newInputValue.length >= 3) {
+                        handleSearch(newInputValue)
+                      } else {
+                        setSearchData([])
+                      }
+                    }}
+                    onChange={(e, newValue) => {
+                      onChange(newValue) // update react-hook-form
+                      setSelectedUser(newValue) // local state (optional)
+                    }}
+                    renderInput={params => (
+                      <TextField
+                        {...params}
+                        label={`Search ${requesterType || ''} (Name / ID / Mobile)`}
+                        error={!!error}
+                        helperText={
+                          error
+                            ? 'This field is required'
+                            : !requesterType
+                              ? 'Please select requester type first'
+                              : inputValue.length > 0 && inputValue.length < 3
+                                ? 'Type at least 3 characters to search'
+                                : ''
+                        }
+                      />
+                    )}
+                    noOptionsText={
                       !requesterType
                         ? 'Please select requester type first'
-                        : inputValue.length > 0 && inputValue.length < 3
+                        : inputValue.length < 3
                           ? 'Type at least 3 characters to search'
-                          : ''
+                          : `No ${requesterType.toLowerCase()}s found`
                     }
                   />
                 )}
-                noOptionsText={
-                  !requesterType
-                    ? 'Please select requester type first'
-                    : inputValue.length < 3
-                      ? 'Type at least 3 characters to search'
-                      : `No ${requesterType.toLowerCase()}s found`
-                }
               />
             </Box>
 
@@ -438,9 +500,11 @@ const AddEventSidebar = ({
             />
 
             <div className='flex gap-4'>
-              {hasPermission('event_calendar_calendar:edit') && <Button type='submit' variant='contained'>
-                {selectedEvent?.title?.length ? 'Update' : 'Add'}
-              </Button>}
+              {hasPermission('event_calendar_calendar:edit') && (
+                <Button type='submit' variant='contained'>
+                  {selectedEvent?.title?.length ? 'Update' : 'Add'}
+                </Button>
+              )}
               <Button
                 variant='outlined'
                 color='secondary'

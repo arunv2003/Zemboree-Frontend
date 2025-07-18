@@ -37,6 +37,7 @@ import styles from '@core/styles/table.module.css'
 import discountCode from '@/services/utsav-packages/discountCode.service'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import { useAuth } from '@/contexts/AuthContext'
+import DeleteConfirmationDialog from '../deleteConfirmation'
 
 const productStatusObj = {
   active: { title: 'ACTIVE', color: 'success' },
@@ -170,11 +171,20 @@ const DiscountCode = () => {
               <i className='tabler-edit' />
             </Button>
           )}
-          {hasPermission("utsav_package_discount_List:delete") && (
+
+
+          {hasPermission("utsav_package_discount_List:delete")&& (
+                       <DeleteConfirmationDialog
+                         itemName='Discount List'
+                         onConfirm={() =>  handleDelete(row.original._id)}
+                         icon={<i className='tabler-trash text-2xl text-error' />}
+                       />
+                     )} 
+          {/* {hasPermission("utsav_package_discount_List:delete") && (
             <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
               <i className='tabler-trash' />
             </Button>
-          )}
+          )} */}
         </Box>
       ),
       enableSorting: false

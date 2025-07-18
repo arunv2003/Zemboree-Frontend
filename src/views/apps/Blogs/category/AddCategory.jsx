@@ -50,6 +50,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import styles from '@core/styles/table.module.css'
 import ChevronRight from '@menu/svg/ChevronRight'
 import TablePaginationComponent from '@components/TablePaginationComponent'
+import DeleteConfirmationDialog from '../../deleteConfirmation'
 
 const columnHelper = createColumnHelper()
 
@@ -299,11 +300,19 @@ export default function BlogCategoryPage() {
                 <i className='tabler-edit' />
               </Button>
             )}
+
             {hasPermission('blog_master:delete') && (
+              <DeleteConfirmationDialog
+                itemName='Blog Categorie'
+                onConfirm={() => handleDelete(row.original._id)}
+                icon={<i className='tabler-trash text-2xl text-error' />}
+              />
+            )}
+            {/* {hasPermission('blog_master:delete') && (
               <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
                 <i className='tabler-trash' />
               </Button>
-            )}
+            )} */}
           </div>
         ),
         enableSorting: false
@@ -335,30 +344,37 @@ export default function BlogCategoryPage() {
         <CardHeader
           title={
             <Box
-              display="flex"
+              display='flex'
               flexDirection={{ xs: 'column', sm: 'row' }}
               alignItems={{ xs: 'flex-start', sm: 'center' }}
-              justifyContent="space-between"
-              flexWrap="wrap"
+              justifyContent='space-between'
+              flexWrap='wrap'
               gap={2}
-              width="100%"
+              width='100%'
             >
               <Box sx={{ fontWeight: 600, fontSize: '1.25rem' }}>Blog Categories</Box>
 
-              <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 2, width: { xs: '100%', sm: 'auto' } }}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: { xs: 'column', sm: 'row' },
+                  gap: 2,
+                  width: { xs: '100%', sm: 'auto' }
+                }}
+              >
                 <DebouncedInput
                   value={globalFilter ?? ''}
                   onChange={value => setGlobalFilter(String(value))}
-                  placeholder="Search categories..."
+                  placeholder='Search categories...'
                   sx={{ width: { xs: '100%', sm: '300px' } }}
                 />
 
                 {hasPermission('blog_master:add') && (
                   <Button
-                    type="button"
-                    variant="contained"
+                    type='button'
+                    variant='contained'
                     sx={{ color: 'white', width: { xs: '100%', sm: 'auto' } }}
-                    size="medium"
+                    size='medium'
                     onClick={() => setOpenAddCategory(true)}
                   >
                     ADD CATEGORY
@@ -430,13 +446,7 @@ export default function BlogCategoryPage() {
       </Card>
 
       {/* Update Category Dialog */}
-      <Dialog
-      
-        open={updateOpen}
-        maxWidth='lg'
-        scroll='body'
-        sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
-      >
+      <Dialog open={updateOpen} maxWidth='lg' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
         <DialogCloseButton onClick={() => setUpdateOpen(false)} disableRipple>
           <i className='tabler-x' />
         </DialogCloseButton>
@@ -450,130 +460,119 @@ export default function BlogCategoryPage() {
         </DialogTitle>
       </Dialog>
 
+      {/* Add Category Dialog */}
+      <Dialog
+        fullWidth
+        open={openAddCategory}
+        maxWidth='sm'
+        scroll='body'
+        sx={{ '& .MuiDialog-paper': { overflow: 'visible', borderRadius: 3, p: 3 } }}
+      >
+        <DialogCloseButton onClick={handleAddCategoryClose} disableRipple>
+          <i className='tabler-x' />
+        </DialogCloseButton>
 
-{/* Add Category Dialog */}
-  <Dialog
-  fullWidth
-  open={openAddCategory}
-  maxWidth='sm'
-  scroll='body'
-  sx={{ '& .MuiDialog-paper': { overflow: 'visible', borderRadius: 3, p: 3 } }}
->
-  <DialogCloseButton onClick={handleAddCategoryClose} disableRipple>
-    <i className='tabler-x' />
-  </DialogCloseButton>
+        <DialogTitle variant='h5' sx={{ px: 0 }}>
+          Add Blog Category
+        </DialogTitle>
 
-  <DialogTitle variant='h5' sx={{ px: 0 }}>
-    Add Blog Category
-  </DialogTitle>
+        <DialogContent sx={{ p: 0, pt: 2 }}>
+          <Grid container spacing={3}>
+            <Grid item xs={12}>
+              <TextField
+                fullWidth
+                label='Sorting No *'
+                value={sortingNo}
+                onChange={e => /^\d*$/.test(e.target.value) && setSortingNo(e.target.value)}
+                error={!!errors.sortingNo}
+                helperText={errors.sortingNo}
+                disabled={isSubmitting}
+              />
+            </Grid>
 
-  <DialogContent sx={{ p: 0, pt: 2 }}>
-    <Grid container spacing={3}>
-      <Grid item xs={12}>
-        <TextField
-          fullWidth
-          label='Sorting No *'
-          value={sortingNo}
-          onChange={(e) => /^\d*$/.test(e.target.value) && setSortingNo(e.target.value)}
-          error={!!errors.sortingNo}
-          helperText={errors.sortingNo}
-          disabled={isSubmitting}
-        />
-      </Grid>
+            <Grid item xs={12}>
+              <TextField
+                fullWidth
+                label='Name *'
+                value={categoryName}
+                onChange={e => setCategoryName(e.target.value)}
+                error={!!errors.categoryName}
+                helperText={errors.categoryName}
+                disabled={isSubmitting}
+              />
+            </Grid>
 
-      <Grid item xs={12}>
-        <TextField
-          fullWidth
-          label='Name *'
-          value={categoryName}
-          onChange={(e) => setCategoryName(e.target.value)}
-          error={!!errors.categoryName}
-          helperText={errors.categoryName}
-          disabled={isSubmitting}
-        />
-      </Grid>
+            <Grid item xs={12}>
+              <CustomTextField
+                select
+                fullWidth
+                label='Status *'
+                value={status}
+                onChange={e => setStatus(e.target.value)}
+                error={!!errors.status}
+                helperText={errors.status}
+                disabled={isSubmitting}
+              >
+                <MenuItem value='INACTIVE'>Inactive</MenuItem>
+                <MenuItem value='ACTIVE'>Active</MenuItem>
+              </CustomTextField>
+            </Grid>
 
-      <Grid item xs={12}>
-        <CustomTextField
-          select
-          fullWidth
-          label='Status *'
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-          error={!!errors.status}
-          helperText={errors.status}
-          disabled={isSubmitting}
-        >
-          <MenuItem value='INACTIVE'>Inactive</MenuItem>
-          <MenuItem value='ACTIVE'>Active</MenuItem>
-        </CustomTextField>
-      </Grid>
+            <Grid item xs={12}>
+              <Box
+                {...getRootProps()}
+                sx={{
+                  border: '2px dashed #ccc',
+                  borderRadius: 2,
+                  p: 4,
+                  textAlign: 'center',
+                  cursor: 'pointer'
+                }}
+              >
+                <input {...getInputProps()} />
+                <Avatar sx={{ bgcolor: 'grey.100', width: 28, height: 28, mx: 'auto', mb: 1 }} variant='rounded'>
+                  <i className='tabler-upload' />
+                </Avatar>
+                <Typography variant='body1'>Drag and drop your image</Typography>
+                <Typography variant='caption'>or</Typography>
+                <Button variant='outlined' size='small' sx={{ mt: 1 }}>
+                  Browse File
+                </Button>
+              </Box>
 
-      <Grid item xs={12}>
-        <Box
-          {...getRootProps()}
-          sx={{
-            border: '2px dashed #ccc',
-            borderRadius: 2,
-            p: 4,
-            textAlign: 'center',
-            cursor: 'pointer'
-          }}
-        >
-          <input {...getInputProps()} />
-          <Avatar sx={{ bgcolor: 'grey.100', width: 28, height: 28, mx: 'auto', mb: 1 }} variant='rounded'>
-            <i className='tabler-upload' />
-          </Avatar>
-          <Typography variant='body1'>Drag and drop your image</Typography>
-          <Typography variant='caption'>or</Typography>
-          <Button variant='outlined' size='small' sx={{ mt: 1 }}>
-            Browse File
-          </Button>
-        </Box>
+              {uploadedImageUrl && (
+                <Box sx={{ mt: 3, textAlign: 'center' }}>
+                  <img
+                    src={uploadedImageUrl}
+                    alt='Uploaded'
+                    style={{ maxWidth: '100%', height: 'auto', borderRadius: 8 }}
+                  />
+                  <Typography variant='caption' mt={1}>
+                    Uploaded Image Preview
+                  </Typography>
+                </Box>
+              )}
+            </Grid>
 
-        {uploadedImageUrl && (
-          <Box sx={{ mt: 3, textAlign: 'center' }}>
-            <img
-              src={uploadedImageUrl}
-              alt='Uploaded'
-              style={{ maxWidth: '100%', height: 'auto', borderRadius: 8 }}
-            />
-            <Typography variant='caption' mt={1}>
-              Uploaded Image Preview
-            </Typography>
-          </Box>
-        )}
-      </Grid>
-
-      <Grid item xs={12}>
-        <Box display='flex' gap={2} flexDirection={{ xs: 'column', sm: 'row' }}>
-          <Button
-            fullWidth
-            variant='contained'
-            onClick={handleSubmit}
-            sx={{ color: 'white' }}
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? <CircularProgress size={24} color='inherit' /> : 'Save'}
-          </Button>
-          <Button
-            fullWidth
-            variant='outlined'
-            onClick={handleAddCategoryClose}
-            disabled={isSubmitting}
-          >
-            Cancel
-          </Button>
-        </Box>
-      </Grid>
-    </Grid>
-  </DialogContent>
-</Dialog>
-
-
-
-
-     
+            <Grid item xs={12}>
+              <Box display='flex' gap={2} flexDirection={{ xs: 'column', sm: 'row' }}>
+                <Button
+                  fullWidth
+                  variant='contained'
+                  onClick={handleSubmit}
+                  sx={{ color: 'white' }}
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? <CircularProgress size={24} color='inherit' /> : 'Save'}
+                </Button>
+                <Button fullWidth variant='outlined' onClick={handleAddCategoryClose} disabled={isSubmitting}>
+                  Cancel
+                </Button>
+              </Box>
+            </Grid>
+          </Grid>
+        </DialogContent>
+      </Dialog>
     </>
   )
 }

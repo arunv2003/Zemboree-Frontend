@@ -1,15 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import {
-  Box,
-  Button,
-  Card,
-  CardHeader,
-  Chip,
-  TablePagination,
-  Typography
-} from '@mui/material'
+import { Box, Button, Card, CardHeader, Chip, TablePagination, Typography } from '@mui/material'
 import { useRouter } from 'next/navigation'
 import classnames from 'classnames'
 import {
@@ -29,6 +21,7 @@ import styles from '@core/styles/table.module.css'
 import blogService from '@/services/blog/blogservice'
 import { toast } from 'react-toastify'
 import { useAuth } from '@/contexts/AuthContext'
+import DeleteConfirmationDialog from '../../deleteConfirmation'
 
 const columnHelper = createColumnHelper()
 
@@ -101,68 +94,81 @@ const BlogList = () => {
     router.push(`/en/apps/blogs/add-blog`)
   }
 
-  const columns = useMemo(() => [
-    columnHelper.display({
-      id: 'index',
-      header: 'BLOG ID',
-      cell: ({ table, row }) => {
-        const pageIndex = table.getState().pagination.pageIndex
-        const pageSize = table.getState().pagination.pageSize
-        const rowsInPage = table.getRowModel().rows
-        const currentRowIndex = rowsInPage.findIndex(r => r.id === row.id)
-        const displayIndex = pageIndex * pageSize + currentRowIndex + 1
-        return (
-          <Typography className='font-medium' color='text.primary'>
-            {displayIndex}
-          </Typography>
-        )
-      }
-    }),
-    columnHelper.accessor('authorName', { header: 'AUTHOR NAME', cell: info => info.getValue() }),
-    columnHelper.accessor('blogTitle', { header: 'BLOG TITLE', cell: info => info.getValue() }),
-    columnHelper.accessor('createdAt', {
-      header: 'CREATED DATE',
-      cell: info => new Date(info.getValue()).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })
-    }),
-    columnHelper.accessor('createdBy', {
-      header: 'CREATED BY',
-      cell: info => `${info.getValue()?.firstName || ''} ${info.getValue()?.lastName || ''}`
-    }),
-    columnHelper.accessor('status', {
-      header: 'STATUS',
-      cell: ({ row }) => {
-        const status = row.original.status
-        const statusData = productStatusObj[status]
-        return statusData ? (
-          <Chip label={statusData.title} variant='tonal' color={statusData.color} size='small' />
-        ) : (
-          <Chip label='UNKNOWN' variant='outlined' color='default' size='small' />
-        )
-      }
-    }),
-    columnHelper.accessor('actions', {
-      header: 'ACTIONS',
-      cell: ({ row }) => (
-        <Box className='flex items-center gap-2'>
-          {hasPermission('blog_all_blogs:edit') && (
-            <Button
-              size='small'
-              onClick={row.original.status !== 'ACTIVE' ? () => handleEdit(row.original._id) : undefined}
-              disabled={row.original.status === 'ACTIVE'}
-            >
-              <i className='tabler-edit' />
-            </Button>
-          )}
-          {hasPermission('blog_all_blogs:delete') && (
+  const columns = useMemo(
+    () => [
+      columnHelper.display({
+        id: 'index',
+        header: 'BLOG ID',
+        cell: ({ table, row }) => {
+          const pageIndex = table.getState().pagination.pageIndex
+          const pageSize = table.getState().pagination.pageSize
+          const rowsInPage = table.getRowModel().rows
+          const currentRowIndex = rowsInPage.findIndex(r => r.id === row.id)
+          const displayIndex = pageIndex * pageSize + currentRowIndex + 1
+          return (
+            <Typography className='font-medium' color='text.primary'>
+              {displayIndex}
+            </Typography>
+          )
+        }
+      }),
+      columnHelper.accessor('authorName', { header: 'AUTHOR NAME', cell: info => info.getValue() }),
+      columnHelper.accessor('blogTitle', { header: 'BLOG TITLE', cell: info => info.getValue() }),
+      columnHelper.accessor('createdAt', {
+        header: 'CREATED DATE',
+        cell: info =>
+          new Date(info.getValue()).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })
+      }),
+      columnHelper.accessor('createdBy', {
+        header: 'CREATED BY',
+        cell: info => `${info.getValue()?.firstName || ''} ${info.getValue()?.lastName || ''}`
+      }),
+      columnHelper.accessor('status', {
+        header: 'STATUS',
+        cell: ({ row }) => {
+          const status = row.original.status
+          const statusData = productStatusObj[status]
+          return statusData ? (
+            <Chip label={statusData.title} variant='tonal' color={statusData.color} size='small' />
+          ) : (
+            <Chip label='UNKNOWN' variant='outlined' color='default' size='small' />
+          )
+        }
+      }),
+      columnHelper.accessor('actions', {
+        header: 'ACTIONS',
+        cell: ({ row }) => (
+          <Box className='flex items-center gap-2'>
+            {hasPermission('blog_all_blogs:edit') && (
+              <Button
+                size='small'
+                onClick={row.original.status !== 'ACTIVE' ? () => handleEdit(row.original._id) : undefined}
+                disabled={row.original.status === 'ACTIVE'}
+              >
+                <i className='tabler-edit' />
+              </Button>
+            )}
+
+            {hasPermission('blog_all_blogs:delete') && (
+              <DeleteConfirmationDialog
+                itemName='Blog Post'
+                onConfirm={() => handleDelete(row.original._id)}
+                icon={<i className='tabler-trash text-2xl text-error' />}
+              />
+            )}
+
+            {/* {hasPermission('blog_all_blogs:delete') && (
             <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
               <i className='tabler-trash' />
             </Button>
-          )}
-        </Box>
-      ),
-      enableSorting: false
-    })
-  ], [])
+          )} */}
+          </Box>
+        ),
+        enableSorting: false
+      })
+    ],
+    []
+  )
 
   const table = useReactTable({
     data,
