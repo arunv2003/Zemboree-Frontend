@@ -1,0 +1,339 @@
+name: CI/CD - Build and Deploy with Rollback
+
+on:
+  push:
+    branches: ['staging']
+  pull_request:
+    branches: ['staging']
+  workflow_dispatch:
+
+env:
+  DEPLOYMENT_TIMEOUT: 300 # 5 minutes timeout
+  MAX_ROLLBACK_ATTEMPTS: 3
+  NEXT_PUBLIC_URL: ${{ secrets.ENV_PUBLIC_URL }}
+  NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ${{ secrets.ENV_GOOGLE_MAPS_API_KEY }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      build-success: ${{ steps.build-check.outputs.success }}
+    strategy:
+      matrix:
+        node-version: [22.x]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+          
+      - name: Install dependencies
+        run: npm ci
+        
+      - name: Run tests (if applicable)
+        run: npm test --if-present
+        continue-on-error: false
+        
+      - name: Lint code (if applicable)
+        run: npm run lint --if-present
+        continue-on-error: false
+        
+      - name: Build the project
+        id: build-step
+        run: |
+          echo "🔨 Starting build process..."
+          if npm run build --if-present; then
+            echo "✅ Build completed successfully"
+            echo "BUILD_SUCCESS=true" >> $GITHUB_ENV
+          else
+            echo "❌ Build failed"
+            echo "BUILD_SUCCESS=false" >> $GITHUB_ENV
+            exit 1
+          fi
+        
+      - name: Check build success
+        id: build-check
+        run: |
+          if [ "$BUILD_SUCCESS" == "true" ]; then
+            echo "success=true" >> $GITHUB_OUTPUT
+            echo "✅ Build validation passed"
+          else
+            echo "success=false" >> $GITHUB_OUTPUT
+            echo "❌ Build validation failed"
+            exit 1
+          fi
+
+  pre-deployment-backup:
+    needs: build
+    if: github.ref == 'refs/heads/staging' && needs.build.outputs.build-success == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      backup-created: ${{ steps.backup.outputs.created }}
+      backup-commit: ${{ steps.backup.outputs.commit }}
+    steps:
+      - name: Install SSH Client
+        run: sudo apt-get install openssh-client -y
+        
+      - name: Set up SSH Key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.VPS_PRIVATE_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan 157.173.219.220 >> ~/.ssh/known_hosts
+          
+      - name: Create backup and get current commit
+        id: backup
+        run: |
+          ssh root@157.173.219.220 << 'EOF'
+            echo "📋 Creating pre-deployment backup..."
+            cd /var/www/happening_bazaar_dashboard
+            
+            # Get current commit hash for rollback
+            CURRENT_COMMIT=$(git rev-parse HEAD)
+            echo "Current commit: $CURRENT_COMMIT"
+            
+            # Create backup of current state
+            BACKUP_DIR="/var/backups/happening_bazaar_$(date +%Y%m%d_%H%M%S)"
+            mkdir -p /var/backups
+            
+            # Backup current application
+            cp -r /var/www/happening_bazaar_dashboard $BACKUP_DIR
+            
+            echo "✅ Backup created at: $BACKUP_DIR"
+            echo "commit=$CURRENT_COMMIT" >> $GITHUB_OUTPUT
+            echo "created=true" >> $GITHUB_OUTPUT
+          EOF
+
+  deploy:
+    needs: [build, pre-deployment-backup]
+    if: github.ref == 'refs/heads/staging' && needs.build.outputs.build-success == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      deployment-success: ${{ steps.deploy-check.outputs.success }}
+    steps:
+      - name: Install SSH Client
+        run: sudo apt-get install openssh-client -y
+        
+      - name: Set up SSH Key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.VPS_PRIVATE_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan 157.173.219.220 >> ~/.ssh/known_hosts
+          
+      - name: Deploy to VPS with error handling
+        id: deploy-step
+        run: |
+          ssh root@157.173.219.220 << 'EOF'
+            set -e  # Exit on any error
+            
+            echo "🔄 Starting deployment process..."
+            cd /var/www/happening_bazaar_dashboard
+            
+            # Function to handle deployment errors
+            cleanup_on_error() {
+              echo "❌ Deployment failed, cleaning up..."
+              pm2 status happening_bazaar_frontend || true
+            }
+            
+            # Set trap for error handling
+            trap cleanup_on_error ERR
+            
+            echo "🧹 Cleaning local changes..."
+            git reset --hard
+            
+            echo "🔄 Pulling latest changes..."
+            git pull origin staging
+            
+            echo "⚙️  Setting up environment variables..."
+            echo "NEXT_PUBLIC_URL=$NEXT_PUBLIC_URL" > .env
+            echo "NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=$NEXT_PUBLIC_GOOGLE_MAPS_API_KEY" >> .env
+            
+            echo "📦 Installing dependencies..."
+            npm ci --production=false
+            
+            echo "🔨 Building the project..."
+            npm run build
+            
+            # Test build output
+            if [ ! -d ".next" ] || [ -z "$(ls -A .next 2>/dev/null)" ]; then
+              echo "❌ Build output is missing or empty"
+              exit 1
+            fi
+            
+            echo "🚀 Restarting the application..."
+            pm2 restart happening_bazaar_frontend
+            
+            echo "⏳ Waiting for application to start..."
+            sleep 10
+            
+            # Verify the application is running
+            if ! pm2 list | grep -q "happening_bazaar_frontend.*online"; then
+              echo "❌ Application failed to start properly"
+              exit 1
+            fi
+            
+            echo "✅ Deployment completed successfully"
+          EOF
+        env:
+          NEXT_PUBLIC_URL: ${{ env.NEXT_PUBLIC_URL }}
+          NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ${{ env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY }}
+        timeout-minutes: 10
+        
+      - name: Set deployment success status
+        id: deploy-check
+        if: always()
+        run: |
+          if [ "${{ steps.deploy-step.outcome }}" == "success" ]; then
+            echo "success=true" >> $GITHUB_OUTPUT
+            echo "✅ Deployment validation passed"
+          else
+            echo "success=false" >> $GITHUB_OUTPUT
+            echo "❌ Deployment validation failed"
+          fi
+
+  health-check:
+    needs: [deploy, pre-deployment-backup]
+    if: always() && needs.deploy.outputs.deployment-success == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      health-check-passed: ${{ steps.health.outputs.passed }}
+    steps:
+      - name: Install SSH Client
+        run: sudo apt-get install openssh-client -y
+        
+      - name: Set up SSH Key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.VPS_PRIVATE_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan 157.173.219.220 >> ~/.ssh/known_hosts
+          
+      - name: Perform health check
+        id: health
+        run: |
+          echo "🔍 Performing post-deployment health check..."
+          
+          # Give application time to fully start
+          sleep 30
+          
+          ssh root@157.173.219.220 << 'EOF'
+            # Check if PM2 process is running
+            if pm2 list | grep -q "happening_bazaar_frontend.*online"; then
+              echo "✅ PM2 process is running"
+            else
+              echo "❌ PM2 process is not running properly"
+              exit 1
+            fi
+            
+            # Check if the application is responding (adjust port as needed)
+            # Uncomment and modify the following lines based on your app setup:
+            # if curl -f -s http://localhost:3000/health > /dev/null; then
+            #   echo "✅ Application is responding to HTTP requests"
+            # else
+            #   echo "❌ Application is not responding to HTTP requests"
+            #   exit 1
+            # fi
+            
+            # Check for any critical errors in logs
+            if pm2 logs happening_bazaar_frontend --lines 20 --raw | grep -i "error\|fatal\|exception" | grep -v "404"; then
+              echo "⚠️  Critical errors found in logs"
+              exit 1
+            fi
+            
+            echo "✅ Health check passed"
+          EOF
+          
+          if [ $? -eq 0 ]; then
+            echo "passed=true" >> $GITHUB_OUTPUT
+            echo "✅ Health check completed successfully"
+          else
+            echo "passed=false" >> $GITHUB_OUTPUT
+            echo "❌ Health check failed"
+          fi
+
+  rollback:
+    needs: [deploy, pre-deployment-backup, health-check]
+    if: always() && (needs.deploy.outputs.deployment-success == 'false' || needs.health-check.outputs.health-check-passed == 'false')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install SSH Client
+        run: sudo apt-get install openssh-client -y
+        
+      - name: Set up SSH Key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.VPS_PRIVATE_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan 157.173.219.220 >> ~/.ssh/known_hosts
+          
+      - name: Rollback deployment
+        run: |
+          echo "🔄 Initiating rollback procedure..."
+          
+          ssh root@157.173.219.220 << 'EOF'
+            set -e
+            
+            cd /var/www/happening_bazaar_dashboard
+            
+            echo "🔄 Rolling back to previous commit..."
+            
+            # Find the most recent backup
+            LATEST_BACKUP=$(ls -1t /var/backups/happening_bazaar_* 2>/dev/null | head -1)
+            
+            if [ -n "$LATEST_BACKUP" ] && [ -d "$LATEST_BACKUP" ]; then
+              echo "📦 Restoring from backup: $LATEST_BACKUP"
+              
+              # Stop the application
+              pm2 stop happening_bazaar_frontend || true
+              
+              # Restore from backup
+              rm -rf /var/www/happening_bazaar_dashboard_temp
+              cp -r "$LATEST_BACKUP" /var/www/happening_bazaar_dashboard_temp
+              
+              # Replace current directory with backup
+              cd /var/www/
+              rm -rf happening_bazaar_dashboard_old
+              mv happening_bazaar_dashboard happening_bazaar_dashboard_old
+              mv happening_bazaar_dashboard_temp happening_bazaar_dashboard
+              
+              cd /var/www/happening_bazaar_dashboard
+              
+              # Restart the application
+              pm2 restart happening_bazaar_frontend
+              
+              echo "✅ Rollback completed successfully"
+            else
+              echo "❌ No backup found for rollback"
+              
+              # Fallback: reset to previous commit
+              echo "🔄 Attempting git-based rollback..."
+              git reset --hard HEAD~1
+              pm2 restart happening_bazaar_frontend || true
+              
+              echo "⚠️  Git-based rollback completed"
+            fi
+          EOF
+          
+      - name: Notify rollback completion
+        run: |
+          echo "🔔 Rollback completed. Deployment has been reverted to the previous stable version."
+
+  notify:
+    needs: [build, deploy, health-check, rollback]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify deployment status
+        run: |
+          if [ "${{ needs.build.outputs.build-success }}" == "true" ] && [ "${{ needs.deploy.outputs.deployment-success }}" == "true" ] && [ "${{ needs.health-check.outputs.health-check-passed }}" == "true" ]; then
+            echo "🎉 Deployment completed successfully!"
+          elif [ "${{ job.rollback.result }}" == "success" ]; then
+            echo "⚠️  Deployment failed but rollback completed successfully."
+          else
+            echo "❌ Deployment failed. Please check the logs and manual intervention may be required."
+          fi
