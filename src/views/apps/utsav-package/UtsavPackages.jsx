@@ -164,14 +164,13 @@ const UtsavPackages = () => {
               </Button>
             )}
 
-
-            {hasPermission('utsav_package_utsav_packages_list:delete')&& (
-                                   <DeleteConfirmationDialog
-                                     itemName='Utsav Package '
-                                     onConfirm={() =>  handleDelete(row.original._id)}
-                                     icon={<i className='tabler-trash text-2xl text-error' />}
-                                   />
-                                 )} 
+            {hasPermission('utsav_package_utsav_packages_list:delete') && (
+              <DeleteConfirmationDialog
+                itemName='Utsav Package '
+                onConfirm={() => handleDelete(row.original._id)}
+                icon={<i className='tabler-trash text-2xl text-error' />}
+              />
+            )}
           </div>
         )
       })
@@ -194,33 +193,39 @@ const UtsavPackages = () => {
 
   return (
     <Card>
-       <CardHeader
-        title={<Typography variant='h4' sx={{ whiteSpace: 'nowrap' }}>Utsav Packages</Typography>}
+      <CardHeader
+        title={
+          <Typography variant='h4' sx={{ whiteSpace: 'nowrap' }}>
+            Utsav Packages
+          </Typography>
+        }
         action={
-          <Box sx={{ 
-            display: 'flex', 
-            alignItems: 'center', 
-            gap: 2, 
-            flexWrap: 'wrap',
-            flexDirection: { xs: 'column', sm: 'row' },
-            width: { xs: '100%', sm: 'auto' },
-            justifyContent: { xs: 'stretch', sm: 'flex-end' },
-            ml: { xs: 0, sm: 2 }
-          }}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 2,
+              flexWrap: 'wrap',
+              flexDirection: { xs: 'column', sm: 'row' },
+              width: { xs: '100%', sm: 'auto' },
+              justifyContent: { xs: 'stretch', sm: 'flex-end' },
+              ml: { xs: 0, sm: 2 }
+            }}
+          >
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
               placeholder='Search all columns...'
-              sx={{ 
+              sx={{
                 minWidth: { xs: '100%', sm: 200 },
                 maxWidth: { xs: '100%', sm: 300 }
               }}
             />
             {hasPermission('utsav_package_utsav_packages_list:add') && (
-              <Button 
-                variant='contained' 
-                onClick={handleAdd} 
-                sx={{ 
+              <Button
+                variant='contained'
+                onClick={handleAdd}
+                sx={{
                   color: 'white',
                   width: { xs: '100%', sm: 'auto' },
                   minWidth: { sm: 'auto' }

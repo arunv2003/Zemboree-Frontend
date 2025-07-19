@@ -170,13 +170,13 @@ const TicketList = ({ onTicketChange }) => {
         header: 'Actions',
         cell: ({ row }) => (
           <Box className='flex items-center gap-2'>
-            {hasPermission('support_system_all_tickets:edit') && (
+            {hasPermission('customer_care_ticket_all_tickets:edit') && (
               <Button size='small' onClick={() => handleEdit(row.original)}>
                 <i className='tabler-edit' />
               </Button>
             )}
 
-            {hasPermission('support_system_all_tickets:delete') && (
+            {hasPermission('customer_care_ticket_all_tickets:delete') && (
               <DeleteConfirmationDialog
                 itemName='Ticket'
                 onConfirm={() => handleDelete(row.original._id)}
@@ -236,7 +236,7 @@ const TicketList = ({ onTicketChange }) => {
                   maxWidth: { xs: '100%', sm: 300 }
                 }}
               />
-              {hasPermission('support_system_all_tickets:add') && (
+              {hasPermission('customer_care_ticket_all_tickets:add') && (
                 <Button
                   variant='contained'
                   onClick={handleAdd}

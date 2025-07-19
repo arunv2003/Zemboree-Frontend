@@ -854,11 +854,10 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         )}
         {/* Employee Side bar End */}
 
-        {/* Custmore Care Tickets Start Here */}
-        {(hasPermission('support_system_master:view') || hasPermission('support_system_all_tickets:view')) && (
+        {/* Customer Care Tickets Start Here */}
+        {(hasPermission('customer_care_ticket_predefined_reply:view') || hasPermission('customer_care_ticket_all_tickets:view')) && (
           <SubMenu label='Customer Care' icon={<i className='tabler-headset' />}>
-            {hasPermission('support_system_master:view') && (
-              <SubMenu label='Master'>
+            {hasPermission('customer_care_ticket_predefined_reply:view') && (
                 <MenuItem
                   activeUrl={[
                     `/${locale}/apps/custmore-tickets/predifiend-reply`,
@@ -868,10 +867,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                 >
                   {'Predefined Reply'}
                 </MenuItem>
-              </SubMenu>
             )}
             {/* apps/custmore-tickets/tickets-card */}
-            {hasPermission('support_system_all_tickets:view') && (
+            {hasPermission('customer_care_ticket_all_tickets:view') && (
               <MenuItem
                 activeUrl={[
                   `/${locale}/apps/custmore-tickets/tickets-card`,
