@@ -88,7 +88,8 @@ jobs:
       - name: Create backup and get current commit
         id: backup
         run: |
-          ssh root@157.173.219.220 << 'EOF'
+          # Get current commit and create backup on VPS
+          BACKUP_RESULT=$(ssh root@157.173.219.220 << 'EOF'
             echo "📋 Creating pre-deployment backup..."
             cd /var/www/happening_bazaar_dashboard
             
@@ -96,17 +97,51 @@ jobs:
             CURRENT_COMMIT=$(git rev-parse HEAD)
             echo "Current commit: $CURRENT_COMMIT"
             
-            # Create backup of current state
-            BACKUP_DIR="/var/backups/happening_bazaar_$(date +%Y%m%d_%H%M%S)"
-            mkdir -p /var/backups
+            # Use a single backup directory (overwrite previous)
+            BACKUP_DIR="/var/backups/happening_bazaar_current"
             
-            # Backup current application
-            cp -r /var/www/happening_bazaar_dashboard $BACKUP_DIR
+            # Only create backup if .next directory exists (has been built before)
+            if [ -d ".next" ]; then
+              echo "📦 Creating backup of current build..."
+              
+              # Remove old backup and create new one
+              rm -rf "$BACKUP_DIR"
+              mkdir -p "$BACKUP_DIR"
+              
+              # Backup the built application (.next directory)
+              cp -r .next "$BACKUP_DIR/"
+              echo "✅ .next directory backed up"
+              
+              # Backup current environment file
+              if [ -f ".env" ]; then
+                cp .env "$BACKUP_DIR/"
+                echo "✅ .env file backed up"
+              fi
+              
+              # Store current commit hash in backup
+              echo "$CURRENT_COMMIT" > "$BACKUP_DIR/commit.txt"
+              
+              echo "✅ Backup updated at: $BACKUP_DIR"
+              echo "📊 Backup size: $(du -sh $BACKUP_DIR | cut -f1)"
+            else
+              echo "⚠️  No existing build found, skipping backup creation"
+            fi
             
-            echo "✅ Backup created at: $BACKUP_DIR"
-            echo "commit=$CURRENT_COMMIT" >> $GITHUB_OUTPUT
-            echo "created=true" >> $GITHUB_OUTPUT
+            # Output the commit hash for the runner to capture
+            echo "BACKUP_COMMIT=$CURRENT_COMMIT"
+            echo "BACKUP_SUCCESS=true"
           EOF
+          )
+          
+          # Extract values from SSH output
+          CURRENT_COMMIT=$(echo "$BACKUP_RESULT" | grep "BACKUP_COMMIT=" | cut -d'=' -f2)
+          BACKUP_SUCCESS=$(echo "$BACKUP_RESULT" | grep "BACKUP_SUCCESS=" | cut -d'=' -f2)
+          
+          # Set GitHub outputs
+          echo "commit=$CURRENT_COMMIT" >> $GITHUB_OUTPUT
+          echo "created=$BACKUP_SUCCESS" >> $GITHUB_OUTPUT
+          
+          echo "📋 Backup process completed. Commit: $CURRENT_COMMIT"
 
   deploy:
     needs: [build, pre-deployment-backup]
@@ -221,12 +256,13 @@ jobs:
           # Give application time to fully start
           sleep 30
           
-          ssh root@157.173.219.220 << 'EOF'
+          HEALTH_RESULT=$(ssh root@157.173.219.220 << 'EOF'
             # Check if PM2 process is running
             if pm2 list | grep -q "happening_bazaar_frontend.*online"; then
               echo "✅ PM2 process is running"
             else
               echo "❌ PM2 process is not running properly"
+              echo "HEALTH_STATUS=failed"
               exit 1
             fi
             
@@ -236,24 +272,30 @@ jobs:
             #   echo "✅ Application is responding to HTTP requests"
             # else
             #   echo "❌ Application is not responding to HTTP requests"
+            #   echo "HEALTH_STATUS=failed"
             #   exit 1
             # fi
             
             # Check for any critical errors in logs
             if pm2 logs happening_bazaar_frontend --lines 20 --raw | grep -i "error\|fatal\|exception" | grep -v "404"; then
               echo "⚠️  Critical errors found in logs"
+              echo "HEALTH_STATUS=failed"
               exit 1
             fi
             
             echo "✅ Health check passed"
+            echo "HEALTH_STATUS=passed"
           EOF
+          )
           
-          if [ $? -eq 0 ]; then
+          # Check if health check passed
+          if echo "$HEALTH_RESULT" | grep -q "HEALTH_STATUS=passed"; then
             echo "passed=true" >> $GITHUB_OUTPUT
             echo "✅ Health check completed successfully"
           else
             echo "passed=false" >> $GITHUB_OUTPUT
             echo "❌ Health check failed"
+            exit 1
           fi
 
   rollback:
@@ -280,42 +322,54 @@ jobs:
             
             cd /var/www/happening_bazaar_dashboard
             
-            echo "🔄 Rolling back to previous commit..."
+            echo "🔄 Rolling back to previous version..."
             
-            # Find the most recent backup
-            LATEST_BACKUP=$(ls -1t /var/backups/happening_bazaar_* 2>/dev/null | head -1)
+            # Check for current backup
+            BACKUP_DIR="/var/backups/happening_bazaar_current"
             
-            if [ -n "$LATEST_BACKUP" ] && [ -d "$LATEST_BACKUP" ]; then
-              echo "📦 Restoring from backup: $LATEST_BACKUP"
+            if [ -d "$BACKUP_DIR" ] && [ -d "$BACKUP_DIR/.next" ]; then
+              echo "📦 Restoring from backup: $BACKUP_DIR"
               
-              # Stop the application
+              # Stop the application first
               pm2 stop happening_bazaar_frontend || true
               
-              # Restore from backup
-              rm -rf /var/www/happening_bazaar_dashboard_temp
-              cp -r "$LATEST_BACKUP" /var/www/happening_bazaar_dashboard_temp
+              # Restore the .next build directory
+              echo "🔄 Restoring .next directory..."
+              rm -rf .next
+              cp -r "$BACKUP_DIR/.next" .
               
-              # Replace current directory with backup
-              cd /var/www/
-              rm -rf happening_bazaar_dashboard_old
-              mv happening_bazaar_dashboard happening_bazaar_dashboard_old
-              mv happening_bazaar_dashboard_temp happening_bazaar_dashboard
+              # Restore environment file
+              if [ -f "$BACKUP_DIR/.env" ]; then
+                echo "🔄 Restoring .env file..."
+                cp "$BACKUP_DIR/.env" .
+              fi
               
-              cd /var/www/happening_bazaar_dashboard
+              # Get the commit from backup and reset
+              if [ -f "$BACKUP_DIR/commit.txt" ]; then
+                BACKUP_COMMIT=$(cat "$BACKUP_DIR/commit.txt")
+                echo "🔄 Rolling back to commit: $BACKUP_COMMIT"
+                git reset --hard "$BACKUP_COMMIT" || echo "⚠️  Git reset failed, using backup files"
+              fi
               
               # Restart the application
               pm2 restart happening_bazaar_frontend
               
-              echo "✅ Rollback completed successfully"
+              echo "✅ Rollback completed successfully using backup"
             else
               echo "❌ No backup found for rollback"
               
-              # Fallback: reset to previous commit
+              # Fallback: reset to previous commit and rebuild
               echo "🔄 Attempting git-based rollback..."
               git reset --hard HEAD~1
+              
+              # Rebuild the previous version
+              echo "🔨 Rebuilding previous version..."
+              npm ci --production=false
+              npm run build
+              
               pm2 restart happening_bazaar_frontend || true
               
-              echo "⚠️  Git-based rollback completed"
+              echo "⚠️  Git-based rollback completed with rebuild"
             fi
           EOF
           
