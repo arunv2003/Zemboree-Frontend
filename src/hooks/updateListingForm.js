@@ -80,7 +80,8 @@ const initialFormData = {
         moneyOrders: '',
         travellersCheque: '',
         cheques: '',
-        financingAvailable: ''
+        financingAvailable: '',
+        upi: ''
     },
     bankerName: '',
     weekDays: [],
