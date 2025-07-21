@@ -78,7 +78,7 @@ const CompanyCard = ({ company }) => (
                 </Grid>
                 <Grid>
                     <Grid container spacing={1}>
-                        {company.vendorKeywords.map((tag, i) => (
+                        {company.vendorKeywords?.map((tag, i) => (
                             <Grid key={i}>
                                 <Chip label={tag} size='small' variant='outlined' />
                             </Grid>
