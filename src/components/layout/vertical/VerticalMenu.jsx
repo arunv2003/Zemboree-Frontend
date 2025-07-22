@@ -39,7 +39,6 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
   const params = useParams()
   const pathname = usePathname()
 
-  console.log('Current Pathname:', pathname)
 
   const { hasPermission, user } = useAuth()
 
