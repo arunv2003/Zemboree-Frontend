@@ -46,6 +46,7 @@ import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import AddPaidPackageListing from '@/components/dialogs/premium-listing/paid-listing/master/AddPaidPackage'
 import EditPaidPackageListing from '@/components/dialogs/premium-listing/paid-listing/master/EditPaidPackage'
 import { useAuth } from '@/contexts/AuthContext'
+import OrderMaintain from '@/components/dialogs/premium-listing/paid-listing/master/OrderMainTain'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value)
@@ -84,10 +85,11 @@ const PaidPackageTable = () => {
     }, [])
 
 
-    const {hasPermission}=useAuth()
+    const { hasPermission } = useAuth()
 
     const getPackage = async () => {
         const res = await AllPaidPackage.getAllPaidPackage()
+        console.log(res, 'res');
         setData(res.data)
     }
 
@@ -109,6 +111,7 @@ const PaidPackageTable = () => {
     const [selectedUser, setSelectedUser] = useState(null)
 
     const [EditModalOpen, setEditModalOpen] = useState(false)
+    const [OrderOpen, setOrderOpen] = useState(false)
     const [EditModalMode, setEditModalMode] = useState('edit')
     const [EditSelectedPackage, setEditSelectedPackage] = useState(null)
 
@@ -137,11 +140,21 @@ const PaidPackageTable = () => {
                     </Typography>
                 )
             }),
+
             columnHelper.accessor('valideDate', {
                 header: 'Validity Date',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
                         {row.original?.valideDate} Days
+
+                    </Typography>
+                )
+            }),
+            columnHelper.accessor('order', {
+                header: 'ORDER',
+                cell: ({ row }) => (
+                    <Typography className='font-medium' color='text.primary'>
+                        {row.original?.order}
 
                     </Typography>
                 )
@@ -169,8 +182,21 @@ const PaidPackageTable = () => {
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-2' >
-                        
-                    {hasPermission("premium_listing_paid_master:edit")&& <IconButton
+
+                        {hasPermission("premium_listing_paid_master:add") && <IconButton
+                            onClick={() => {
+                                setEditModalMode('edit')
+                                setEditSelectedPackage(row.original)
+                                setOrderOpen(true)
+                            }}
+                            disabled={row.original.status === 'APPROVED'}
+                        >
+                            <Tooltip title="Order Maintain" placement="top-end" >
+                                <i className='tabler-stack-middle text-skyblue-600 text-2xl cursor-pointer' />
+                            </Tooltip>
+
+                        </IconButton>}
+                        {hasPermission("premium_listing_paid_master:edit") && <IconButton
                             onClick={() => {
                                 setEditModalMode('edit')
                                 setEditSelectedPackage(row.original)
@@ -184,7 +210,7 @@ const PaidPackageTable = () => {
 
                         </IconButton>}
 
-                      {hasPermission("premium_listing_paid_master:delete")&&<IconButton onClick={() => handleDelete(row.original._id)}>
+                        {hasPermission("premium_listing_paid_master:delete") && <IconButton onClick={() => handleDelete(row.original._id)}>
                             <Tooltip title="Delete" placement="top-end">
                                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
                             </Tooltip>
@@ -278,7 +304,7 @@ const PaidPackageTable = () => {
                     </CustomTextField>
                     <Grid container xs={8} className='flex items-center justify-between px-5'>
 
-                       {hasPermission("premium_listing_paid_master:add")&& <Button
+                        {hasPermission("premium_listing_paid_master:add") && <Button
                             variant='outlined'
                             className='bg-[#7367F0] text-white px-10'
                             onClick={() => setModalOpen(true)}
@@ -370,6 +396,14 @@ const PaidPackageTable = () => {
                 </DialogCloseButton>
                 <DialogTitle variant='h4' className='flex gap-2 flex-col text-center  sm:pbe-6 sm:pli-16'>
                     <EditPaidPackageListing onsuccess={setEditModalOpen} getPackage={getPackage} EditSelectedPackage={EditSelectedPackage} />
+                </DialogTitle>
+            </Dialog>
+            <Dialog fullWidth open={OrderOpen} maxWidth='xs' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
+                <DialogCloseButton onClick={() => setOrderOpen(false)} disableRipple>
+                    <i className='tabler-x' />
+                </DialogCloseButton>
+                <DialogTitle variant='h4' className='flex  flex-col text-center   sm:pli-10'>
+                    <OrderMaintain setOrderOpen={setOrderOpen} getPackage={getPackage} EditSelectedPackage={EditSelectedPackage} />
                 </DialogTitle>
             </Dialog>
         </Card>

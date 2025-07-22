@@ -31,7 +31,9 @@ import TestService from '@/services/premium-listing/test.service'
 import Location from '@/services/location/area.services'
 
 const CompanyCard = ({ company }) => (
-    console.log('CompanyCard', company),
+
+    console.log(company, 'company in CompanyCard'),
+    
 
     <Card className='shadow-md rounded-2xl bg-white p-4 flex flex-col sm:flex-row gap-4'>
         <CardMedia
@@ -40,7 +42,8 @@ const CompanyCard = ({ company }) => (
             alt={company.name}
             className='w-24 h-24 object-contain rounded'
         />
-        <CardContent className='flex-1 p-0 flex flex-col justify-between'>
+        
+        {/* <CardContent className='flex-1 p-0 flex flex-col justify-between'>
             <Grid container direction='column' spacing={1}>
                 <Grid>
                     <Typography variant='h6' className='font-bold'>
@@ -70,15 +73,15 @@ const CompanyCard = ({ company }) => (
                 </Grid>
                 <Grid>
                     <a href={`https://www.google.com/maps?q=${company.vendorGoogleLocation?.latitude},${company.vendorGoogleLocation?.longitude}`} target='_blank' rel='noopener noreferrer'>
-                    <Typography  variant='body2' className='text-gray-600'>
-                        <LocationOnIcon fontSize='small' /> {company.location} • {company.distance} km •
-                      {company?.vendorLocationInfo?.address}  {company?.vendorEstablishYear} Years in Business
-                    </Typography>
+                        <Typography variant='body2' className='text-gray-600'>
+                            <LocationOnIcon fontSize='small' /> {company.location} • {company.distance} km •
+                            {company?.vendorLocationInfo?.address}  {company?.vendorEstablishYear} Years in Business
+                        </Typography>
                     </a>
                 </Grid>
                 <Grid>
                     <Grid container spacing={1}>
-                        {company.vendorKeywords.map((tag, i) => (
+                        {company.vendorKeywords?.map((tag, i) => (
                             <Grid key={i}>
                                 <Chip label={tag} size='small' variant='outlined' />
                             </Grid>
@@ -109,7 +112,7 @@ const CompanyCard = ({ company }) => (
                     </Button>
                 </Grid>
             </Grid>
-        </CardContent>
+        </CardContent> */}
     </Card>
 )
 
@@ -164,6 +167,8 @@ export default function HomePage() {
             try {
                 setLoading(true)
                 const result = await TestService.getAllFixedListing(data)
+                 console.log(result, 'result in logSelection')
+
                 setGetFixedListing(result?.data?.data || [])
             } catch (error) {
                 console.error('Failed to fetch fixed listings:', error)
