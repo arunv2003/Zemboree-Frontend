@@ -20,19 +20,8 @@ const EditKeywordManager = ({ businessKeyword, handleKeyword, keywords, data, ha
 
   console.log(data, "data?.keywords in EditKeywordManager");
 
-const [selectedBusinessKeywords, setSelectedBusinessKeywords] = useState([]);
-
-useEffect(() => {
-  if (Array.isArray(data)) {
-    const keywords = data.map(item => item.keyName);
-    setSelectedBusinessKeywords(keywords);
-  }
-}, [data]);
 
 
-
-
-  console.log(selectedBusinessKeywords, "selectedBusinessKeywords in EditKeywordManager");
 
 
 
@@ -53,15 +42,28 @@ useEffect(() => {
   }, [keywords])
 
 
+
+  console.log(addedKeywords,'addedKeywordsaddedKeywords');
+  
+const handlePriviousClick = () => {
+    if (!isSaveNextClicked) {
+      setErrorMessage('Please save first');
+      return;
+    }
+    setErrorMessage(''); // Clear error when allowed
+    handlePreviousClick();
+  };
+
+
   useEffect(() => {
     if (data) {
-      const transformedKeywords = transformKeywords(selectedBusinessKeywords);
+      const transformedKeywords = transformKeywords(data);
       console.log(transformedKeywords, 'transformedKeywords in EditKeywordManager');
       
       setLocalBusinessKeyword(transformedKeywords);
       setAddedKeywords(transformedKeywords);
     }
-  }, [data, selectedBusinessKeywords]);
+  }, [data]);
 
 
   console.log(addedKeywords,'addedKeywordsaddedKeywords');
