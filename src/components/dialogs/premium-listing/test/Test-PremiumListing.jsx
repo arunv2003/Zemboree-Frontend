@@ -567,7 +567,7 @@ export default function HomePage() {
                     ref={searchWrapperRef}
                 >
                     {/* Location Search Input */}
-                    <Grid size={{xs:12,md:6}} sx={{ position: 'relative' }}>
+                    <Grid size={{ xs: 12, md: 6 }} sx={{ position: 'relative' }}>
                         <TextField
                             fullWidth
                             size="small"
@@ -632,7 +632,7 @@ export default function HomePage() {
                     </Grid>
 
                     {/* Business/Service Search Input */}
-                    <Grid size={{xs:12,md:6}} sx={{ position: 'relative' }}>
+                    <Grid size={{ xs: 12, md: 6 }} sx={{ position: 'relative' }}>
                         <TextField
                             fullWidth
                             size="small"
@@ -681,11 +681,14 @@ export default function HomePage() {
                                             cursor: 'pointer',
                                             '&:hover': { backgroundColor: '#f0f0f0' },
                                             display: 'flex',
+                                            borderBottom: '1px solid #e0e0e0', // FIXED
                                             flexDirection: { xs: 'column', sm: 'row' }, // Stack on mobile
+                                            py:2,
                                             justifyContent: 'space-between',
                                             gap: 2,
                                             alignItems: { xs: 'flex-start', sm: 'center' }
                                         }}
+
                                         onClick={() => handleBusinessSelect(item)}
                                     >
                                         <Typography
