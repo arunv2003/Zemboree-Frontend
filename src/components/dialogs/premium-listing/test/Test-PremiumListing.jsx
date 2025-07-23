@@ -51,7 +51,7 @@ const CompanyCard = ({ getFixedListing, getPaidListing, getFreeListing }) => {
                             component='img'
                             image={company?.vendorCoverImage?.url || ''}
                             alt={company.companyName || 'Company Image'}
-                            className='w-24 h-24 object-contain rounded'
+                            className='w-44 h-full object-contain rounded shadow-md'
                         />
                         <CardContent className='flex-1 p-0 flex flex-col justify-between'>
                             <Grid container direction='column' spacing={1}>
@@ -131,7 +131,7 @@ const CompanyCard = ({ getFixedListing, getPaidListing, getFreeListing }) => {
                                 component='img'
                                 image={vendor?.coverImage?.url || ''}
                                 alt={vendor?.companyInfo?.companyName || 'Company Image'}
-                                className='w-24 h-24 object-contain rounded'
+                                className='w-44 h-full object-contain rounded shadow-md'
                             />
                             <CardContent className='flex-1 p-0 flex flex-col justify-between'>
                                 <Grid container direction='column' spacing={1}>
@@ -170,7 +170,7 @@ const CompanyCard = ({ getFixedListing, getPaidListing, getFreeListing }) => {
                                                 rel='noopener noreferrer'
                                             >
                                                 <Typography variant='body2' className='text-gray-600'>
-                                                    <LocationOnIcon fontSize='small' /> {vendor?.location} • {vendor?.distance} km
+                                                    <LocationOnIcon fontSize='small' /> {vendor?.locationInfo?.address} • {vendor?.distance} km
                                                 </Typography>
                                             </a>
                                         )}
@@ -189,12 +189,12 @@ const CompanyCard = ({ getFixedListing, getPaidListing, getFreeListing }) => {
                                 <Grid container spacing={1} className='mt-4'>
                                     <Grid item xs={12} sm>
                                         <Button fullWidth variant='contained' color='success' className='normal-case'>
-                                            {vendor?.phoneNumber}
+                                            {vendor?.contactInfo?.phoneNo}
                                         </Button>
                                     </Grid>
                                     <Grid item>
                                         <Button variant='contained' color='success' startIcon={<WhatsAppIcon />} className='normal-case'>
-                                            {vendor?.phoneNumber}
+                                            {vendor?.contactInfo?.phoneNo}
                                         </Button>
                                     </Grid>
                                     <Grid item>
@@ -211,14 +211,13 @@ const CompanyCard = ({ getFixedListing, getPaidListing, getFreeListing }) => {
             {/* Free Listing */}
             {getFreeListing?.length > 0 &&
                 getFreeListing.map((company, index) => {
-                    const vendor = company?.basicDetails?.vendor;
                     return (
                         <Card key={`free-${index}`} className='flex gap-4 p-4 mb-4'>
                             <CardMedia
                                 component='img'
                                 image={company?.coverImage?.url || ''}
                                 alt={company?.companyInfo?.companyName || 'Company Image'}
-                                className='w-24 h-24 object-contain rounded'
+                                className='w-44 h-full object-contain rounded shadow-md'
                             />
                             <CardContent className='flex-1 p-0 flex flex-col justify-between'>
                                 <Grid container direction='column' spacing={1}>
@@ -245,22 +244,22 @@ const CompanyCard = ({ getFixedListing, getPaidListing, getFreeListing }) => {
                                         </Grid>
                                     </Grid>
                                     <Grid item>
-                                        {vendor?.googleLocation?.latitude && vendor?.googleLocation?.longitude && (
+                                        {company?.googleLocation?.latitude && company?.googleLocation?.longitude && (
                                             <a
-                                                href={`https://www.google.com/maps?q=${vendor.googleLocation.latitude},${vendor.googleLocation.longitude}`}
+                                                href={`https://www.google.com/maps?q=${company.googleLocation.latitude},${company.googleLocation.longitude}`}
                                                 target='_blank'
                                                 rel='noopener noreferrer'
                                             >
                                                 <Typography variant='body2' className='text-gray-600'>
                                                     <LocationOnIcon fontSize='small' /> {company.location} • {company.distance} km •{' '}
-                                                    {company?.vendorLocationInfo?.address} • {company?.vendorEstablishYear} Years in Business
+                                                    {company?.locationInfo?.address} • {company?.vendorEstablishYear} Years in Business
                                                 </Typography>
                                             </a>
                                         )}
                                     </Grid>
                                     <Grid item>
                                         <Grid container spacing={1}>
-                                            {vendor?.keywords?.map((tag, i) => (
+                                            {company?.keywords?.map((tag, i) => (
                                                 <Grid item key={i}>
                                                     <Chip label={tag} size='small' variant='outlined' />
                                                 </Grid>
@@ -272,12 +271,12 @@ const CompanyCard = ({ getFixedListing, getPaidListing, getFreeListing }) => {
                                 <Grid container spacing={1} className='mt-4'>
                                     <Grid item xs={12} sm>
                                         <Button fullWidth variant='contained' color='success' className='normal-case'>
-                                            {vendor?.phoneNumber}
+                                            {company?.contactInfo?.phoneNo}
                                         </Button>
                                     </Grid>
                                     <Grid item>
                                         <Button variant='contained' color='success' startIcon={<WhatsAppIcon />} className='normal-case'>
-                                            {vendor?.phoneNumber}
+                                            {company?.contactInfo?.phoneNo}
                                         </Button>
                                     </Grid>
                                     <Grid item>
@@ -348,8 +347,6 @@ export default function HomePage() {
             try {
 
                 const result = await TestService.getAllFixedListing(data)
-                console.log(result, 'result in logSelection')
-
                 setGetFixedListing(result?.data?.fixedData || [])
                 setGetPaidListing(result?.data?.paidData || [])
                 setGetFreeListing(result?.data?.freeData || [])
