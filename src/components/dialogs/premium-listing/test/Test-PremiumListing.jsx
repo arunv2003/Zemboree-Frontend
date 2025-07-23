@@ -30,91 +30,270 @@ import WhatsAppIcon from '@mui/icons-material/WhatsApp'
 import TestService from '@/services/premium-listing/test.service'
 import Location from '@/services/location/area.services'
 
-const CompanyCard = ({ company }) => (
+const CompanyCard = ({ getFixedListing, getPaidListing, getFreeListing }) => {
+    const hasData =
+        (getFixedListing?.length || 0) > 0 ||
+        (getPaidListing?.length || 0) > 0 ||
+        (getFreeListing?.length || 0) > 0;
 
-    console.log(company, 'company in CompanyCard'),
-    
+    if (!hasData) {
+        return <p>No Data Available</p>;
+    }
 
-    <Card className='shadow-md rounded-2xl bg-white p-4 flex flex-col sm:flex-row gap-4'>
-        <CardMedia
-            component='img'
-            image={company?.vendorCoverImage?.url}
-            alt={company.name}
-            className='w-24 h-24 object-contain rounded'
-        />
-        
-        {/* <CardContent className='flex-1 p-0 flex flex-col justify-between'>
-            <Grid container direction='column' spacing={1}>
-                <Grid>
-                    <Typography variant='h6' className='font-bold'>
-                        Position:  {company.position}
-                    </Typography>
-                </Grid>
-                <Grid>
-                    <Typography variant='h6' className='font-bold'>
-                        Company Name :  {company.companyName}
-                    </Typography>
-                </Grid>
-                <Grid>
-                    <Grid container alignItems='center' spacing={1}>
-                        <Grid>
-                            <Chip
-                                label={`★`}
-                                className='bg-green-600 text-white font-semibold'
-                                size='small'
-                            />
-                        </Grid>
-                        <Grid>
-                            <Typography variant='body2' className='text-gray-500'>
-                                {" "} Ratings
-                            </Typography>
-                        </Grid>
-                    </Grid>
-                </Grid>
-                <Grid>
-                    <a href={`https://www.google.com/maps?q=${company.vendorGoogleLocation?.latitude},${company.vendorGoogleLocation?.longitude}`} target='_blank' rel='noopener noreferrer'>
-                        <Typography variant='body2' className='text-gray-600'>
-                            <LocationOnIcon fontSize='small' /> {company.location} • {company.distance} km •
-                            {company?.vendorLocationInfo?.address}  {company?.vendorEstablishYear} Years in Business
-                        </Typography>
-                    </a>
-                </Grid>
-                <Grid>
-                    <Grid container spacing={1}>
-                        {company.vendorKeywords?.map((tag, i) => (
-                            <Grid key={i}>
-                                <Chip label={tag} size='small' variant='outlined' />
+    return (
+        <Card className='shadow-md rounded-2xl bg-white p-4 gap-4 shadow-none'>
+
+            {/* Fixed Listing */}
+            {getFixedListing?.length > 0 &&
+                getFixedListing.map((company, index) => (
+                    <Card key={`fixed-${index}`} className='flex gap-4 p-4 mb-4 '>
+                        <CardMedia
+                            component='img'
+                            image={company?.vendorCoverImage?.url || ''}
+                            alt={company.companyName || 'Company Image'}
+                            className='w-24 h-24 object-contain rounded'
+                        />
+                        <CardContent className='flex-1 p-0 flex flex-col justify-between'>
+                            <Grid container direction='column' spacing={1}>
+                                <Grid item>
+                                    <Typography variant='h6' className='font-bold'>
+                                        Position: {company.position}
+                                    </Typography>
+                                </Grid>
+                                <Grid item>
+                                    <Typography variant='h6' className='font-bold'>
+                                        Company Name: {company.companyName}
+                                    </Typography>
+                                </Grid>
+                                <Grid item>
+                                    <Grid container alignItems='center' spacing={1}>
+                                        <Grid item>
+                                            <Chip label='★' className='bg-green-600 text-white font-semibold' size='small' />
+                                        </Grid>
+                                        <Grid item>
+                                            <Typography variant='body2' className='text-gray-500'>
+                                                Ratings
+                                            </Typography>
+                                        </Grid>
+                                    </Grid>
+                                </Grid>
+                                <Grid item>
+                                    <a
+                                        href={`https://www.google.com/maps?q=${company?.vendorGoogleLocation?.latitude},${company?.vendorGoogleLocation?.longitude}`}
+                                        target='_blank'
+                                        rel='noopener noreferrer'
+                                    >
+                                        <Typography variant='body2' className='text-gray-600'>
+                                            <LocationOnIcon fontSize='small' /> {company.location} • {company.distance} km •{' '}
+                                            {company?.vendorLocationInfo?.address} • {company?.vendorEstablishYear} Years in Business
+                                        </Typography>
+                                    </a>
+                                </Grid>
+                                <Grid item>
+                                    <Grid container spacing={1}>
+                                        {company?.vendorKeywords?.map((tag, i) => (
+                                            <Grid item key={i}>
+                                                <Chip label={tag} size='small' variant='outlined' />
+                                            </Grid>
+                                        ))}
+                                    </Grid>
+                                </Grid>
                             </Grid>
-                        ))}
-                    </Grid>
-                </Grid>
-            </Grid>
 
-            <Grid container spacing={1} className='mt-4'>
-                <Grid xs={12} sm>
-                    <Button fullWidth variant='contained' color='success' className='normal-case'>
-                        {company?.vendorPhoneNo}
-                    </Button>
-                </Grid>
-                <Grid>
-                    <Button
-                        variant='contained'
-                        color='success'
-                        startIcon={<WhatsAppIcon />}
-                        className='normal-case'
-                    >
-                        {company?.vendorPhoneNo}
-                    </Button>
-                </Grid>
-                <Grid>
-                    <Button variant='contained' color='primary' className='normal-case'>
-                        Get Best Price
-                    </Button>
-                </Grid>
-            </Grid>
-        </CardContent> */}
-    </Card>
-)
+                            <Grid container spacing={1} className='mt-4'>
+                                <Grid item xs={12} sm>
+                                    <Button fullWidth variant='contained' color='success' className='normal-case'>
+                                        {company?.vendorPhoneNo}
+                                    </Button>
+                                </Grid>
+                                <Grid item>
+                                    <Button variant='contained' color='success' startIcon={<WhatsAppIcon />} className='normal-case'>
+                                        {company?.vendorPhoneNo}
+                                    </Button>
+                                </Grid>
+                                <Grid item>
+                                    <Button variant='contained' color='primary' className='normal-case'>
+                                        Get Best Price
+                                    </Button>
+                                </Grid>
+                            </Grid>
+                        </CardContent>
+                    </Card>
+                ))}
+
+            {/* Paid Listing */}
+            {getPaidListing?.length > 0 &&
+                getPaidListing.map((company, index) => {
+                    const vendor = company?.basicDetails?.vendor;
+                    return (
+                        <Card key={`paid-${index}`} className='flex gap-4 p-4 mb-4'>
+                            <CardMedia
+                                component='img'
+                                image={vendor?.coverImage?.url || ''}
+                                alt={vendor?.companyInfo?.companyName || 'Company Image'}
+                                className='w-24 h-24 object-contain rounded'
+                            />
+                            <CardContent className='flex-1 p-0 flex flex-col justify-between'>
+                                <Grid container direction='column' spacing={1}>
+                                    <Grid item>
+                                        <Typography variant='h6' className='font-bold'>
+                                            Company Name: {vendor?.companyInfo?.companyName}
+                                        </Typography>
+                                    </Grid>
+                                    <Grid item>
+                                        <Typography variant='h6' className='font-bold'>
+                                            Company CEO: {vendor?.companyInfo?.companyCeo}
+                                        </Typography>
+                                    </Grid>
+                                    <Grid item>
+                                        <Typography variant='h6' className='font-bold'>
+                                            Order: {company?.basicDetails?.order}
+                                        </Typography>
+                                    </Grid>
+                                    <Grid item>
+                                        <Grid container alignItems='center' spacing={1}>
+                                            <Grid item>
+                                                <Chip label='★' className='bg-green-600 text-white font-semibold' size='small' />
+                                            </Grid>
+                                            <Grid item>
+                                                <Typography variant='body2' className='text-gray-500'>
+                                                    Ratings
+                                                </Typography>
+                                            </Grid>
+                                        </Grid>
+                                    </Grid>
+                                    <Grid item>
+                                        {vendor?.googleLocation?.latitude && vendor?.googleLocation?.longitude && (
+                                            <a
+                                                href={`https://www.google.com/maps?q=${vendor.googleLocation.latitude},${vendor.googleLocation.longitude}`}
+                                                target='_blank'
+                                                rel='noopener noreferrer'
+                                            >
+                                                <Typography variant='body2' className='text-gray-600'>
+                                                    <LocationOnIcon fontSize='small' /> {vendor?.location} • {vendor?.distance} km
+                                                </Typography>
+                                            </a>
+                                        )}
+                                    </Grid>
+                                    <Grid item>
+                                        <Grid container spacing={1}>
+                                            {vendor?.keywords?.map((tag, i) => (
+                                                <Grid item key={i}>
+                                                    <Chip label={tag} size='small' variant='outlined' />
+                                                </Grid>
+                                            ))}
+                                        </Grid>
+                                    </Grid>
+                                </Grid>
+
+                                <Grid container spacing={1} className='mt-4'>
+                                    <Grid item xs={12} sm>
+                                        <Button fullWidth variant='contained' color='success' className='normal-case'>
+                                            {vendor?.phoneNumber}
+                                        </Button>
+                                    </Grid>
+                                    <Grid item>
+                                        <Button variant='contained' color='success' startIcon={<WhatsAppIcon />} className='normal-case'>
+                                            {vendor?.phoneNumber}
+                                        </Button>
+                                    </Grid>
+                                    <Grid item>
+                                        <Button variant='contained' color='primary' className='normal-case'>
+                                            Get Best Price
+                                        </Button>
+                                    </Grid>
+                                </Grid>
+                            </CardContent>
+                        </Card>
+                    );
+                })}
+
+            {/* Free Listing */}
+            {getFreeListing?.length > 0 &&
+                getFreeListing.map((company, index) => {
+                    const vendor = company?.basicDetails?.vendor;
+                    return (
+                        <Card key={`free-${index}`} className='flex gap-4 p-4 mb-4'>
+                            <CardMedia
+                                component='img'
+                                image={company?.coverImage?.url || ''}
+                                alt={company?.companyInfo?.companyName || 'Company Image'}
+                                className='w-24 h-24 object-contain rounded'
+                            />
+                            <CardContent className='flex-1 p-0 flex flex-col justify-between'>
+                                <Grid container direction='column' spacing={1}>
+                                    <Grid item>
+                                        <Typography variant='h6' className='font-bold'>
+                                            Company Name: {company?.companyInfo?.companyName}
+                                        </Typography>
+                                    </Grid>
+                                    <Grid item>
+                                        <Typography variant='h6' className='font-bold'>
+                                            CEO: {company?.companyInfo?.companyCeo}
+                                        </Typography>
+                                    </Grid>
+                                    <Grid item>
+                                        <Grid container alignItems='center' spacing={1}>
+                                            <Grid item>
+                                                <Chip label='★' className='bg-green-600 text-white font-semibold' size='small' />
+                                            </Grid>
+                                            <Grid item>
+                                                <Typography variant='body2' className='text-gray-500'>
+                                                    Ratings
+                                                </Typography>
+                                            </Grid>
+                                        </Grid>
+                                    </Grid>
+                                    <Grid item>
+                                        {vendor?.googleLocation?.latitude && vendor?.googleLocation?.longitude && (
+                                            <a
+                                                href={`https://www.google.com/maps?q=${vendor.googleLocation.latitude},${vendor.googleLocation.longitude}`}
+                                                target='_blank'
+                                                rel='noopener noreferrer'
+                                            >
+                                                <Typography variant='body2' className='text-gray-600'>
+                                                    <LocationOnIcon fontSize='small' /> {company.location} • {company.distance} km •{' '}
+                                                    {company?.vendorLocationInfo?.address} • {company?.vendorEstablishYear} Years in Business
+                                                </Typography>
+                                            </a>
+                                        )}
+                                    </Grid>
+                                    <Grid item>
+                                        <Grid container spacing={1}>
+                                            {vendor?.keywords?.map((tag, i) => (
+                                                <Grid item key={i}>
+                                                    <Chip label={tag} size='small' variant='outlined' />
+                                                </Grid>
+                                            ))}
+                                        </Grid>
+                                    </Grid>
+                                </Grid>
+
+                                <Grid container spacing={1} className='mt-4'>
+                                    <Grid item xs={12} sm>
+                                        <Button fullWidth variant='contained' color='success' className='normal-case'>
+                                            {vendor?.phoneNumber}
+                                        </Button>
+                                    </Grid>
+                                    <Grid item>
+                                        <Button variant='contained' color='success' startIcon={<WhatsAppIcon />} className='normal-case'>
+                                            {vendor?.phoneNumber}
+                                        </Button>
+                                    </Grid>
+                                    <Grid item>
+                                        <Button variant='contained' color='primary' className='normal-case'>
+                                            Get Best Price
+                                        </Button>
+                                    </Grid>
+                                </Grid>
+                            </CardContent>
+                        </Card>
+                    );
+                })}
+        </Card>
+    );
+};
+
 
 // ------------------------------------------------------------------
 // HomePage Component
@@ -138,6 +317,8 @@ export default function HomePage() {
     const [selectedBusiness, setSelectedBusiness] = useState(null)
     const [selectedLocation, setSelectedLocation] = useState(null)
     const [getFixedListing, setGetFixedListing] = useState([])
+    const [getPaidListing, setGetPaidListing] = useState([])
+    const [getFreeListing, setGetFreeListing] = useState([])
 
     const searchWrapperRef = useRef(null)
     const searchInputRef = useRef(null)
@@ -165,16 +346,16 @@ export default function HomePage() {
                 }
             }
             try {
-                setLoading(true)
-                const result = await TestService.getAllFixedListing(data)
-                 console.log(result, 'result in logSelection')
 
-                setGetFixedListing(result?.data?.data || [])
+                const result = await TestService.getAllFixedListing(data)
+                console.log(result, 'result in logSelection')
+
+                setGetFixedListing(result?.data?.fixedData || [])
+                setGetPaidListing(result?.data?.paidData || [])
+                setGetFreeListing(result?.data?.freeData || [])
             } catch (error) {
                 console.error('Failed to fetch fixed listings:', error)
                 setGetFixedListing([])
-            } finally {
-                setLoading(false)
             }
         } else {
             setGetFixedListing([]); // Clear listings if selection is incomplete
@@ -245,10 +426,6 @@ export default function HomePage() {
         router.push(`?${currentParams.toString()}`, undefined, { shallow: true })
     }, [selectedBusiness, selectedLocation, searchLocation, router, searchParams])
 
-
-    // ----------------------------------------------------------------
-    // Core Search Function (Generalized)
-    // ----------------------------------------------------------------
     const performSearch = useCallback(
         async (search, type) => {
             if (!suggestionsEnabled) return
@@ -264,7 +441,7 @@ export default function HomePage() {
             }
 
             try {
-                setLoading(true)
+
 
                 if (type === 'location') {
                     const locationResult = await Location.getAllAreas(search)
@@ -286,8 +463,6 @@ export default function HomePage() {
                     setBusinessSearchResults([])
                     setShowBusinessDropdown(false)
                 }
-            } finally {
-                setLoading(false)
             }
         },
         [suggestionsEnabled]
@@ -341,10 +516,6 @@ export default function HomePage() {
         debouncedLocationSearch.clear?.()
         searchLocationRef.current?.focus()
     }
-
-    // ----------------------------------------------------------------
-    // Item selection handlers
-    // ----------------------------------------------------------------
     const handleBusinessSelect = useCallback(
         (item) => {
             const label = item?.name ?? ''
@@ -554,12 +725,13 @@ export default function HomePage() {
             {/* Company Cards Section */}
             <Grid size={12}>
                 <Grid container spacing={3}>
-                    {getFixedListing?.map((company, index) => (
-                        <Grid key={index} size={12}>
-                            <CompanyCard company={company} />
-                        </Grid>
-                    ))}
+                    {/* {getFixedListing?.map((company, index) => ( */}
+                    <Grid size={12}>
+                        <CompanyCard getFixedListing={getFixedListing} getPaidListing={getPaidListing} getFreeListing={getFreeListing} />
+                    </Grid>
+                    {/* ))} */}
                 </Grid>
+
             </Grid>
         </Grid>
     )
