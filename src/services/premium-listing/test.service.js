@@ -20,14 +20,13 @@ const testService={
         }
     },
     getAllFixedListing:async(data)=>{
-        console.log(data);
         try {
             const response = await axios.post(`${BASE_URL}/admin/fixed-listing/get-position-fixed-listing`,data, { headers })
             return response.data
 
         } catch (error) {
             console.error('Error adding post:', error);
-            toast.error(error?.response?.data?.message || 'Failed to add post');
+            console.log(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
     }
