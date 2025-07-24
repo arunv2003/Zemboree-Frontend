@@ -17,7 +17,7 @@ export default function PaidMultiTabForm({ setModalOpen, getBanner }) {
   // Form state for all tabs with proper initialization
   const [formData, setFormData] = useState({
     basicDetails: {
-      vendorId: '', validity: '', publishDate: "", expireDate: "",vendor:"",
+      vendorId: '', validity: '', publishDate: "", expireDate: "",vendor:"" ,order:"",
     },
     status: "PENDING",
     keywords: { keywords: [] }, // Properly initialized

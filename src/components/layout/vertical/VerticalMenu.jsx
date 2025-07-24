@@ -39,7 +39,6 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
   const params = useParams()
   const pathname = usePathname()
 
-  console.log('Current Pathname:', pathname)
 
   const { hasPermission, user } = useAuth()
 
@@ -1144,6 +1143,18 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {/* Approval  -location-check */}
         {/* Repost  ti-label-important */}
         {/* Approval  -location-check */}
+
+
+
+
+
+        <MenuItem href={`/${locale}/apps/premium-listing/test`} icon={<i className='tabler-currency-rupee' size={20} />}>
+          Test Premium Listing
+        </MenuItem>
+
+
+
+
       </Menu>
       {/* </Menu> */}
     </ScrollWrapper>

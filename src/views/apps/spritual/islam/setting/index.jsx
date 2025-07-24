@@ -8,13 +8,100 @@ import CustomTextField from '@/@core/components/mui/TextField'
 import CouponRoute from '@/services/utsav/managecoupon/manage'
 import { useAuth } from '@/contexts/AuthContext'
 import IslamSettingService from '@/services/spritual/islamSetting'
+import ImageCropDialog from '@/components/dialogs/image-crop'
+import { ORIENTATION_TO_ANGLE, getRotatedImage, getCroppedImg } from '@/utils/canvasUtils'
+import { getOrientation } from 'get-orientation/browser'
 
 const IslamSetting = () => {
-    const {hasPermission} = useAuth()
+    const { hasPermission } = useAuth()
     const [loading, setLoading] = useState(false)
     const [imageUploading, setImageUploading] = useState(false)
     const [SearchData, setSearchData] = useState([])
     const [uploadingStatus, setUploadingStatus] = useState({});
+
+    const [zoom, setZoom] = useState(1)
+    const [cropSize, setCropSize] = useState({ width: 400, height: 100 })
+
+    // Image cropping states
+    const [imageSrc, setImageSrc] = useState(null)
+    const [crop, setCrop] = useState({ x: 0, y: 0 })
+    const [croppedAreaPixels, setCroppedAreaPixels] = useState(null)
+    const [croppedImage, setCroppedImage] = useState(null)
+    const [imageCropDialogOpen, setImageCropDialogOpen] = useState(false)
+    const [currentCropContext, setCurrentCropContext] = useState(null) // To track what's being cropped
+    const [rotation, setRotation] = useState(0) // Add rotation state
+
+    const onCropComplete = (croppedArea, croppedAreaPixels) => {
+        setCroppedAreaPixels(croppedAreaPixels)
+    }
+
+    const showCroppedImage = async () => {
+        try {
+            const croppedImageUrl = await getCroppedImg(
+                imageSrc,
+                croppedAreaPixels,
+                rotation
+            )
+
+            return croppedImageUrl
+        } catch (e) {
+            console.error('Error cropping image:', e)
+            throw e
+        }
+    }
+
+    const handleClose = () => {
+        setImageCropDialogOpen(false)
+        setImageSrc(null)
+        setCurrentCropContext(null)
+        setCrop({ x: 0, y: 0 })
+        setCroppedAreaPixels(null)
+        setZoom(1)
+    }
+
+    const handleCropConfirm = async (croppedImage) => {
+        if (!croppedImage) {
+            console.error('No cropped image available for upload')
+            return
+        }
+        if (!currentCropContext) {
+            console.error('No crop context available to determine where to upload the image')
+            return
+        }
+        if (!croppedImage || !currentCropContext) return
+
+        try {
+            const { section, key, type, dataKey, index } = currentCropContext
+
+            // Convert cropped image to File object for upload
+            const response = await fetch(croppedImage)
+            const blob = await response.blob()
+            const file = new File([blob], 'cropped-image.jpg', { type: 'image/jpeg' })
+
+            // Upload the cropped image
+            const formData = new FormData()
+            formData.append('image', file)
+            const uploaded = await ImageService.uploadImage(formData)
+
+            // Update the appropriate state based on context
+            if (section === 'chants') {
+                handleChantChange(key, type, uploaded.data.url)
+            } else if (section === 'ad_slider') {
+                const updatedAds = [...settings.ad_slider]
+                updatedAds[index] = { ...updatedAds[index], image: uploaded.data.url }
+                setSettings(prev => ({ ...prev, ad_slider: updatedAds }))
+            } else if (dataKey) {
+                handleImageChange(section, dataKey, type, uploaded.data.url)
+            } else {
+                handleSimpleImageChange(section, type, uploaded.data.url)
+            }
+
+            handleClose()
+        } catch (error) {
+            console.error('Error uploading cropped image:', error)
+        }
+    }
+
 
     const [inputValue, setInputValue] = useState('')
 
@@ -32,7 +119,7 @@ const IslamSetting = () => {
             mosque: { ...defaultImage },
             maqaah_live: { ...defaultImage },
         },
-        donation: { ...defaultImage , link: '' },
+        donation: { ...defaultImage, link: '' },
     })
 
     const fetchSettings = async () => {
@@ -41,7 +128,7 @@ const IslamSetting = () => {
             console.log('Fetched settings:', response);
 
             if (response) {
-                const { _id, updatedAt, updatedBy, createdBy, createdAt, updatedByModel , _v, ...rest } = response.data
+                const { _id, updatedAt, updatedBy, createdBy, createdAt, updatedByModel, _v, ...rest } = response.data
                 setSettings(rest)
             }
         } catch (error) {
@@ -96,15 +183,73 @@ const IslamSetting = () => {
         }))
     }
 
+    function readFile(file) {
+        return new Promise((resolve) => {
+            const reader = new FileReader()
+            reader.addEventListener('load', () => resolve(reader.result), false)
+            reader.readAsDataURL(file)
+        })
+    }
+
+    const onImageSelect = async (file, cropContext) => {
+        let imageDataUrl = await readFile(file)
+
+        try {
+            // apply rotation if needed
+            const orientation = await getOrientation(file)
+            const rotationAngle = ORIENTATION_TO_ANGLE[orientation]
+            if (rotationAngle) {
+                imageDataUrl = await getRotatedImage(imageDataUrl, rotationAngle)
+            }
+            setRotation(rotationAngle || 0)
+        } catch (e) {
+            console.warn('failed to detect the orientation')
+            setRotation(0)
+        }
+
+        setImageSrc(imageDataUrl)
+        setCurrentCropContext(cropContext)
+        console.log('Current crop context:', cropContext);
+
+        switch (cropContext.fieldKey) {
+            case 'tab1_mobile_image':
+                setCropSize({ width: 400, height: 300 });
+                break;
+            case 'tab2_mobile_image':
+                setCropSize({ width: 800, height: 300 });
+                break;
+            case 'festival_mobile_image':
+            case 'festival_web_image':
+            case 'dharmik_gyaan_mobile_image':
+            case 'dharmik_gyaan_web_image':
+            case 'mandir_page_mobile_image':
+            case 'mandir_page_web_image':
+                setCropSize({ width: 400, height: 300 });
+                break;
+            default:
+                setCropSize({ width: 400, height: 300 });
+        }
+        // if (cropContext.section === 'featured') {
+        //     setCropSize({ width: 400, height: 400 });
+        // }
+        // if (cropContext.section === 'chants') {
+        //     setCropSize({ width: 400, height: 200 });
+        // }
+        // if (cropContext.section === 'ad_slider') {
+        //     setCropSize({ width: 400, height: 150 });
+
+        // }
+
+        setImageCropDialogOpen(true);
+    }
+
     const renderImageFields = (section, dataKey) =>
         ['web_image', 'mobile_image'].map(type => {
             const fieldKey = dataKey ? `${section}_${dataKey}_${type}` : `${section}_${type}`;
             console.log(section)
             console.log(dataKey);
-            
-            
             return (
-                <Grid item xs={6} key={fieldKey}>
+                <Grid item xs={12} sm={6}  key={fieldKey}>
                     <FileUploader
                         key={fieldKey}
                         label={type === 'web_image' ? 'Web Image' : 'Mobile Image'}
@@ -113,14 +258,14 @@ const IslamSetting = () => {
                         setImageUploading={(val) => setUploaderLoading(fieldKey, val)}
                         onFileSelect={async (file) => {
                             if (file) {
-                                setUploaderLoading(fieldKey, true);
-                                const formData = new FormData();
-                                formData.append('image', file);
-                                const uploaded = await ImageService.uploadImage(formData);
-                                dataKey
-                                    ? handleImageChange(section, dataKey, type, uploaded.data.url)
-                                    : handleSimpleImageChange(section, type, uploaded.data.url);
-                                setUploaderLoading(fieldKey, false);
+                                const cropContext = {
+                                    section,
+                                    key: dataKey,
+                                    type,
+                                    dataKey,
+                                    fieldKey
+                                }
+                                onImageSelect(file, cropContext)
                             }
                         }}
                     />
@@ -198,9 +343,9 @@ const IslamSetting = () => {
                 </Grid>
             ))}
 
-            
+
             {/* Additional Pages */}
-            
+
             {['donation'].map((section) => (
                 <Grid item xs={12} key={section}>
                     <Card className="p-4">
@@ -226,11 +371,25 @@ const IslamSetting = () => {
                     color="primary"
                     fullWidth
                     onClick={handleSubmit}
-                    disabled={loading || imageUploading || Object.values(uploadingStatus).some(status => status) }
+                    disabled={loading || imageUploading || Object.values(uploadingStatus).some(status => status)}
                 >
                     {loading ? 'Submitting...' : 'Submit'}
                 </Button>}
             </Grid>
+            {/* Image Crop Dialog */}
+            <ImageCropDialog
+                open={imageCropDialogOpen}
+                imageSrc={imageSrc}
+                crop={crop}
+                setCrop={setCrop}
+                onCropComplete={onCropComplete}
+                handleClose={handleClose}
+                showCroppedImage={showCroppedImage}
+                onConfirm={handleCropConfirm}
+                zoom={zoom}
+                setZoom={setZoom}
+                cropSize={cropSize}
+            />
         </Grid>
     )
 }
