@@ -365,7 +365,7 @@ const UpdateProductTable = ({ reviewsData }) => {
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex items-center'>
-                        <Button fullWidth variant='contained' color='primary' onClick={() => handleEditListing(row.original._id)}>
+                        <Button variant='contained' color='primary' onClick={() => handleEditListing(row.original._id)}>
                             Manage Products
                         </Button>
                     </div>

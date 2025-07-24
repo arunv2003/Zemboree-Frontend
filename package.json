@@ -102,6 +102,7 @@
     "react": "18.3.1",
     "react-apexcharts": "1.4.1",
     "react-beautiful-dnd": "^13.1.1",
+    "react-color": "^2.19.3",
     "react-colorful": "5.6.1",
     "react-datepicker": "7.3.0",
     "react-dom": "18.3.1",
@@ -120,6 +121,7 @@
     "react-use": "17.6.0",
     "recharts": "2.15.0",
     "server-only": "0.0.1",
+    "uuid": "^11.1.0",
     "valibot": "0.42.1",
     "xlsx": "^0.18.5",
     "yup": "^1.6.1"
