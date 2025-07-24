@@ -104,8 +104,28 @@ export default function EditFixedMultiTabForm({ setModalOpen, getFixedListing, F
   };
 
 
-  console.log(formData, 'formData in EditFixedMultiTabForm');
-  
+  useEffect(() => {
+    if (formData.location.keywords && formData.location.keywords.length > 0) {
+      const keywordNames = formData.location.keywords
+        .filter(keyword => keyword?.keyName)
+        .map(keyword => keyword.keyName);
+
+      setFormData(prev => ({
+        ...prev,
+        keywords: keywordNames
+      }));
+    }
+  }, [formData.location.keywords]);
+
+
+
+  console.log(formData.keywords, 'formData.keywords in EditFixedMultiTabForm');
+
+
+
+
+
+
   const handleBasicDetails = basicDetailsData => {
     setFormData(prev => ({
       ...prev,
@@ -128,6 +148,8 @@ export default function EditFixedMultiTabForm({ setModalOpen, getFixedListing, F
   }
 
   const GetLocution = async LocutionData => {
+    console.log(LocutionData, 'LocutionData in EditFixedMultiTabForm');
+
     setFormData(prev => ({
       ...prev,
       location: LocutionData
@@ -237,6 +259,8 @@ export default function EditFixedMultiTabForm({ setModalOpen, getFixedListing, F
     if (tabIndex < 3) {
       setTabIndex(tabIndex + 1)
     } else {
+      console.log('Submitting form data:', formData);
+
       const id = FixedPosation?._id
       const result = await FixedListings.updateFixedListing(id, formData)
       setModalOpen(false)
@@ -244,14 +268,6 @@ export default function EditFixedMultiTabForm({ setModalOpen, getFixedListing, F
       getFixedListing()
     }
   }
-
-
-
-
-
-console.log(formData, 'formData in EditFixedMultiTabForm after all updates');
-
-
 
 
   return (
@@ -309,7 +325,7 @@ console.log(formData, 'formData in EditFixedMultiTabForm after all updates');
           <EditKeywordManager
             handlePreviousClick={handlePreviousClick}
             handleNext={handleNextClick}
-            data={formData.location.keywords} // Pass the keywords from location
+            data={formData.keywords} // Pass the keywords from location
             onChange={handleChange('location')} // This might not be needed if handleKeyword is precise
             businessKeyword={businessKeyword}
             handleKeyword={handleKeyword}
@@ -318,9 +334,10 @@ console.log(formData, 'formData in EditFixedMultiTabForm after all updates');
 
         {tabIndex === 2 && (
           <EditLocationSelection
-            handleNext={handleNextClick}
+            handleNextClick={handleNextClick}
             handlePreviousClick={handlePreviousClick}
             data={FixedPosation} // Pass the separate location state
+            keywords={formData?.keywords} // Pass the keywords from location
             GetLocution={GetLocution}
             onChange={handleChange('location')} // This handles general location fields
           />
@@ -329,6 +346,7 @@ console.log(formData, 'formData in EditFixedMultiTabForm after all updates');
         {tabIndex === 3 && (
           <EditFixedListingInvoice
             handleNext={handleNextClick}
+            handlePreviousClick={handlePreviousClick}
             formData={formData} // Pass entire formData if needed by invoice
             getPrice={getPrice}
             data={formData.amount}
@@ -336,36 +354,33 @@ console.log(formData, 'formData in EditFixedMultiTabForm after all updates');
           />
         )}
 
-        <Box className='mt-6 flex gap-2'>
-          {/* {tabIndex > 0 && (
+        <Box className="mt-6 flex gap-2 justify-between">
+
+          {tabIndex === 3 && (
             <Button variant="outlined" onClick={handlePreviousClick}>
               Previous
             </Button>
-          )} */}
+          )}
           <Tooltip
             title={
-              tabIndex === 0 && !isBasicDetailsValid()
-                ? 'Complete Basic Details'
-                : tabIndex === 1 && !isKeywordsValid()
-                  ? 'Complete Keywords'
-                  : tabIndex === 2 && !isLocationValid()
-                    ? 'Complete Location'
-                    : tabIndex === 3 && !isAmountValid()
-                      ? 'Complete Amount'
-                      : ''
+              tabIndex === 0 && !isBasicDetailsValid() ? "Complete Basic Details" :
+                tabIndex === 1 && !isKeywordsValid() ? "Complete Keywords" :
+                  tabIndex === 2 && !isLocationValid() ? "Complete Location" :
+                    tabIndex === 3 && !isAmountValid() ? "Complete Amount" : ""
             }
-            placement='top'
+            placement="top"
           >
-            {tabIndex >= 3 && <span>
-              {/* The "Next" button logic is handled within handleNextClick to also submit */}
-              <Button
-                variant='contained'
-                color='primary'
-                onClick={handleNextClick}
-              >
-                'Submit'
-              </Button>
-            </span>}
+            <span>
+              {tabIndex === 3 && (
+                <Button
+                  variant="contained"
+                  color="primary"
+                  onClick={handleNextClick}
+                >
+                  Submit
+                </Button>
+              )}
+            </span>
           </Tooltip>
         </Box>
       </form>

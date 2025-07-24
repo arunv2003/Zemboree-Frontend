@@ -27,8 +27,8 @@ import Keyword from "@/services/premium-listing/fixedPackage.service";
 
 const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keywords, GetLocution }) => {
 
+  console.log(keywords, 'keywords in EditFixedLocation');
   console.log(data?.location, 'datadata');
-
 
   const [country, setCountry] = useState([]);
   const [state, setState] = useState([]);
@@ -39,31 +39,54 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
     country: '',
     state: '',
     city: '',
-    areas: [], // This will store area _ids
+    areas: [], // Store area _ids
     keywords: []
   });
 
-
-
-
-
-
-
-  // New state to track if initial data has been processed
+  // Track if initial data has been processed
   const [isInitialDataProcessed, setIsInitialDataProcessed] = useState(false);
 
-  // This useEffect will run once to initialize formData from the 'data' prop
+  // Initialize formData from data prop (run once)
   useEffect(() => {
-    if (data && !isInitialDataProcessed) {
+    if (data?.location && !isInitialDataProcessed) {
+      // Extract areas from location
+      const locationAreas = Array.isArray(data.location.areas)
+        ? data.location.areas.map(area =>
+          typeof area.areaId === 'object' ? area.areaId._id : area.areaId
+        )
+        : [];
+
+      // Extract all areaIds from keywords
+      const keywordAreaIds = Array.isArray(data.location.keywords)
+        ? data.location.keywords.flatMap(kw =>
+          kw.areas.map(area =>
+            typeof area.areaId === 'object' ? area.areaId._id : area.areaId
+          )
+        )
+        : [];
+
+      // Merge and remove duplicates
+      const allAreas = [...new Set([...locationAreas, ...keywordAreaIds])];
+
       setFormData({
-        country: data?.country || '',
-        state: data?.state || '',
-        city: data?.city || '',
-        // Ensure areas are mapped to just their IDs for formData
-        areas: data?.keywords?.flatMap(keyword => keyword.areas.map(area => area.areaId)) || [],
-        keywords: data?.keywords || []
+        country: data.location.country?._id || '',
+        state: data.location.state?._id || '',
+        city: data.location.city?._id || '',
+        areas: allAreas, // ✅ includes both location.areas and keywords.areas
+        keywords: Array.isArray(data.location.keywords)
+          ? data.location.keywords.map(kw => ({
+            keyName: kw.keyName,
+            areas: kw.areas.map(area => ({
+              areas: area.areaId,
+              areaId: area.areaId,
+              position: area.position,
+              budget: area.budget
+            }))
+          }))
+          : []
       });
-      setIsInitialDataProcessed(true); // Mark as processed
+
+      setIsInitialDataProcessed(true);
     }
   }, [data, isInitialDataProcessed]);
 
@@ -75,7 +98,13 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
   const icon = <CheckBoxOutlineBlankIcon fontSize="small" />;
   const checkedIcon = <CheckBoxIcon fontSize="small" />;
 
-  // Fetch Countries on component mount
+
+  console.log(formData, 'formData in EditFixedLocation');
+
+
+
+
+  // Fetch Countries on mount
   useEffect(() => {
     const fetchCountries = async () => {
       try {
@@ -88,12 +117,11 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
     fetchCountries();
   }, []);
 
-  // Fetch States based on selected Country
+  // Fetch States when country changes
   const fetchStates = async (countryId, initialLoad = false) => {
     try {
       const result = await GetState.getStateById(countryId);
       setState(result.data || []);
-      // Only clear if not an initial load, to prevent flickering or losing selection prematurely
       if (!initialLoad) {
         setCities([]);
         setAllAreas([]);
@@ -104,7 +132,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
     }
   };
 
-  // Fetch Cities based on selected State
+  // Fetch Cities when state changes
   const fetchCities = async (stateId, initialLoad = false) => {
     try {
       const result = await GetCity.getCityById(stateId);
@@ -118,7 +146,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
     }
   };
 
-  // Fetch Areas based on selected City
+  // Fetch Areas when city changes
   const fetchAreas = async (cityId) => {
     try {
       const result = await GetArea.getAreaById(cityId);
@@ -128,35 +156,35 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
     }
   };
 
-  // Handle user changes for Country, State, City
+  // Handle form field changes for country, state, city
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
 
     if (name === 'country') {
       fetchStates(value);
-      setFormData(prev => ({ ...prev, state: '', city: '', areas: [] })); // Reset dependents immediately
+      setFormData(prev => ({ ...prev, state: '', city: '', areas: [] }));
     }
     if (name === 'state') {
       fetchCities(value);
-      setFormData(prev => ({ ...prev, city: '', areas: [] })); // Reset dependents immediately
+      setFormData(prev => ({ ...prev, city: '', areas: [] }));
     }
     if (name === 'city') {
       fetchAreas(value);
-      setFormData(prev => ({ ...prev, areas: [] })); // Reset dependents immediately
+      setFormData(prev => ({ ...prev, areas: [] }));
     }
   };
 
-  // Trigger initial fetches based on formData from 'data' prop
+  // Trigger dependent fetches based on formData and initial data processed
   useEffect(() => {
     if (isInitialDataProcessed && formData.country) {
-      fetchStates(formData.country, true); // Pass true for initialLoad
+      fetchStates(formData.country, true);
     }
   }, [formData.country, isInitialDataProcessed]);
 
   useEffect(() => {
     if (isInitialDataProcessed && formData.state) {
-      fetchCities(formData.state, true); // Pass true for initialLoad
+      fetchCities(formData.state, true);
     }
   }, [formData.state, isInitialDataProcessed]);
 
@@ -166,13 +194,14 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
     }
   }, [formData.city, isInitialDataProcessed]);
 
-
+  // Update keywordState when keywords prop changes
   useEffect(() => {
     if (keywords?.length) {
       setKeywordState(prev => ({ ...prev, keywords }));
     }
   }, [keywords]);
 
+  // Fetch detailed info for each keyword
   useEffect(() => {
     const fetchKeywordDetails = async () => {
       if (!keywordState?.keywords?.length) return;
@@ -199,8 +228,9 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
     fetchKeywordDetails();
   }, [keywordState?.keywords]);
 
+  // Build keywordAreaData with position and budget from formData.keywords
   useEffect(() => {
-    if (keywordDetails.length > 0 && isInitialDataProcessed) { // Ensure initial data is processed
+    if (keywordDetails.length > 0 && isInitialDataProcessed) {
       const newKeywordAreaData = {};
 
       keywordDetails.forEach(keyword => {
@@ -210,7 +240,10 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
         const keywordSpecificAreas = keyword.prices.map(item => {
           const matchingAreaInFormData = (formData.keywords || [])
             .find(kw => kw.keyName === keyName)?.areas
-            ?.find(a => a.areaId === item?.area?._id);
+            ?.find(a => {
+              const areaId = typeof a.areaId === 'object' ? a.areaId._id : a.areaId;
+              return areaId === item?.area?._id;
+            });
 
           return {
             area: item?.area?.name || '',
@@ -221,22 +254,23 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
             position4: item?.positionPrices?.[3] || 0,
             position5: item?.positionPrices?.[4] || 0,
             allPositionPrices: item?.positionPrices || [],
-            position: matchingAreaInFormData?.position || 'position1', // Default to position1
-            budget: matchingAreaInFormData?.budget || item?.positionPrices?.[0] || 0, // Default to first position price
-            isSelected: !!matchingAreaInFormData // Check if a matching area was found
+            position: matchingAreaInFormData?.position || 'position1',
+            budget: (matchingAreaInFormData?.budget ?? item?.positionPrices?.[0]) || 0,
+            isSelected: !!matchingAreaInFormData
           };
         });
+
         newKeywordAreaData[keyName] = keywordSpecificAreas;
       });
-      setKeywordAreaData(newKeywordAreaData); // Replace previous data
-    }
-  }, [keywordDetails, isInitialDataProcessed, formData.keywords]); // Add isInitialDataProcessed dependency
 
+      setKeywordAreaData(newKeywordAreaData);
+    }
+  }, [keywordDetails, isInitialDataProcessed, formData.keywords]);
 
   const renderSelectedValue = (selectedId, dataList, placeholder) => {
-    if (!selectedId || dataList.length === 0) return <span>{placeholder}</span>; // Check if dataList is empty
+    if (!selectedId || dataList.length === 0) return <span>{placeholder}</span>;
     const selectedItem = dataList.find(item => item._id === selectedId);
-    return selectedItem ? selectedItem.name : `Loading ${placeholder.toLowerCase()}...`; // Show loading if data not yet available
+    return selectedItem ? selectedItem.name : `Loading ${placeholder.toLowerCase()}...`;
   };
 
   const toggleKeyExpansion = (keyName) => {
@@ -350,37 +384,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
     handleNextClick();
   };
 
-
-  useEffect(() => {
-  if (
-    data?.location?.country &&
-    data?.location?.state &&
-    data?.location?.city
-  ) {
-    setFormData({
-      country: data.location.country?._id || '',
-      state: data.location.state?._id || '',
-      city: data.location.city?._id || '',
-      areas: Array.isArray(data.location.areas)
-        ? data.location.areas.map(area => area.areaId || area._id)
-        : [],
-      keywords: Array.isArray(data.location.keywords)
-        ? data.location.keywords.map(kw => ({
-            keyName: kw.keyName,
-            areas: kw.areas.map(area => ({
-              areaId: area.areaId,
-              position: area.position,
-              budget: area.budget
-            }))
-          }))
-        : []
-    });
-  }
-}, [data]);
-
-
   console.log(formData, 'formData in EditFixedLocation');
-  
 
   return (
     <Card className="max-w-4xl mx-auto my-6 shadow-none">
@@ -427,7 +431,6 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
               disabled={!formData.city}
               getOptionLabel={(option) => option.name}
               size="small"
-              // Filter allAreas to find the objects corresponding to the IDs in formData.areas
               value={allAreas.filter(area => formData.areas.includes(area._id))}
               onChange={(event, newValue) => {
                 setFormData(prev => ({
@@ -522,7 +525,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
 
                         {isKeyExpanded && (
                           <Grid container className="mt-2">
-                            <Grid item size={{ xs: 12, md: 12 }} className="border text-sm">
+                            <Grid item size={{ xs: 12, md: 12 }} className=" text-sm">
                               <div className="flex items-center border-b text-sm font-bold">
                                 <div className="w-1/12 p-2"></div>
                                 <div className="w-4/12 p-2 text-start">Area</div>
@@ -532,37 +535,41 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
 
                               {areasToShow.map((row, index) => {
                                 const positionPricesForArea = keywordDetails
-                                  .find(kw => kw.name === keyName)?.prices
-                                  .find(p => p.area?.name === row.area)?.positionPrices || [];
+                                  .find(kw => kw.name === keyName)
+                                  ?.prices.find(p => p.area?.name === row.area)?.positionPrices || [];
 
                                 return (
-                                  <div key={`${row.area}-${index}`} className="flex items-center border-b border-gray-200">
+                                  <div
+                                    key={index}
+                                    className={`flex items-center border-b text-sm font-semibold`}
+                                  >
                                     <div className="w-1/12 p-2">
                                       <Checkbox
                                         checked={row.isSelected}
                                         onChange={() => toggleAreaSelection(keyName, row.area)}
                                       />
                                     </div>
-                                    <div className="w-4/12 p-2 text-start">{row.area}</div>
-                                    <div className="w-4/12 p-2 text-start">
+                                    <div className="w-4/12 p-2">{row.area}</div>
+                                    <div className="w-4/12 p-2 ">
                                       <Select
+                                        fullWidth
                                         value={row.position}
+                                        size="small"
                                         onChange={(e) => handlePositionChange(keyName, index, e.target.value)}
-                                        variant="standard"
-                                        className="w-full"
-                                        disableUnderline
+                                        disabled={!row.isSelected}
                                       >
-                                        {positionPricesForArea.map((_, idx) => {
-                                          const positionName = `position${idx + 1}`;
-                                          return (
-                                            <MenuItem key={positionName} value={positionName}>
-                                              {positionName}
-                                            </MenuItem>
-                                          );
-                                        })}
+                                        {['position1', 'position2', 'position3', 'position4', 'position5'].map(pos => (
+                                          <MenuItem
+                                            key={pos}
+                                            value={pos}
+                                            // disabled={!positionPricesForArea[parseInt(pos.replace('position', '')) - 1]}
+                                          >
+                                            {pos.charAt(0).toUpperCase() + pos.slice(1)}
+                                          </MenuItem>
+                                        ))}
                                       </Select>
                                     </div>
-                                    <div className="w-3/12 p-2 text-start">₹{row.budget}</div>
+                                    <div className="w-3/12 p-2">₹{row.budget?.toLocaleString() || '0'}</div>
                                   </div>
                                 );
                               })}
@@ -572,33 +579,30 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
                       </div>
                     );
                   })}
-                  <Grid size={{ xs: 12, md: 12 }}>
-                    <Typography variant="h6" className="font-bold">
-                      Total Price for All Keywords = ₹{calculateOverallTotalPrice().toLocaleString()}
-                    </Typography>
-                  </Grid>
                 </div>
               </CardContent>
             </Grid>
           )}
-
-          <Grid size={{ xs: 12, md: 12 }} className="flex justify-between mt-4">
-            <Button variant="outlined" onClick={handlePreviousClick}>
-              Previous
-            </Button>
-            <Button
-              variant="contained"
-              color="primary"
-              onClick={handleNextClickSave}
-              disabled={
-                formData.areas.length === 0 ||
-                !Object.values(keywordAreaData).some(arr => arr.some(item => item.isSelected))
-              }
-            >
-              Save & Next
-            </Button>
-          </Grid>
         </Grid>
+
+        <div className="flex justify-between mt-8">
+          <Button
+            color="secondary"
+            variant="outlined"
+            onClick={handlePreviousClick}
+            disabled={false}
+          >
+            Previous
+          </Button>
+          <Button
+            color="primary"
+            variant="contained"
+            onClick={handleNextClickSave}
+            disabled={false}
+          >
+            Save & Next
+          </Button>
+        </div>
       </CardContent>
     </Card>
   );
