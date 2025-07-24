@@ -187,6 +187,16 @@ export const MODULES = [
       { name: 'predefined_reply', permissions: ['view', 'add', 'edit', 'delete'] },
     ]
   },
+{
+  name:'live_meeting',
+  submodules:[
+    { name: "all_meetings", permissions: ['view', 'add', 'edit', 'delete','status', 'global_view'] },
+   
+  ]
+
+},
+
+
    {
     name: 'event_calendar',
     submodules: [

@@ -156,6 +156,12 @@ const BlogList = () => {
                 icon={<i className='tabler-trash text-2xl text-error' />}
               />
             )}
+
+            {/* {hasPermission('blog_all_blogs:delete') && (
+            <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
+              <i className='tabler-trash' />
+            </Button>
+          )} */}
           </Box>
         ),
         enableSorting: false

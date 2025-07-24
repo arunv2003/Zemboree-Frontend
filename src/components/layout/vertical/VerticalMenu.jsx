@@ -642,6 +642,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         )}
         {/* End Quiz Sidebar Here */}
 
+
         {/* Utsav Package Start */}
         {(hasPermission('utsav_package_voucher_type_list:view') ||
           hasPermission('utsav_package_utsav_packages_list:view') ||
@@ -965,6 +966,14 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         )}
         {/* End Blog side bar Page */}
 
+           {/*Live Meeting Start here */}
+       {hasPermission('live_meeting_all_meetings:view') && <SubMenu label = "Live Meetings" icon={<i className='tabler tabler-video' />}
+>
+         <MenuItem href={`/${locale}/apps/live-meeting`}>Live Metting</MenuItem>
+        </SubMenu>}
+
+        {/*Live Meeting end here  */}
+
         {/* Calendar side bar start here */}
         {hasPermission('event_calendar_calendar:view') && (
           <MenuItem href={`/${locale}/apps/calendar`} icon={<TbCalendar size={20} />}>
@@ -972,6 +981,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           </MenuItem>
         )}
         {/* Calendar side bar end here */}
+
+
+
 
         {/* Newsletter Subscription side bar */}
         {hasPermission('newsletter:view') && (
