@@ -72,21 +72,17 @@ const EditPolls = ({ EditSelectedPost, onsuccess, getData }) => {
     }, [EditSelectedPost])
 
     // Fetch vendor data
-    const GetVendar = async () => {
-        const data = {
-            search: query
-        }
-        const SearchVendar = await getVendor.getsearch(data)
-        setVendorDetail(SearchVendar.data)
-        setVendorData(SearchVendar.data)
-    }
-
     useEffect(() => {
-        if (query?.length > 0) {
-            GetVendar()
-        }
+    const GetVendar = async () => {
+      const data = { search: query };
+      const SearchVendar = await getVendor.getsearch(data);
+      setVendorData(SearchVendar.data);
+    };
 
-    }, [query])
+    if (query?.trim()) {
+      GetVendar();
+    }
+  }, [query]);
 
     useEffect(() => {
         const delayDebounce = setTimeout(() => {
@@ -302,59 +298,61 @@ const EditPolls = ({ EditSelectedPost, onsuccess, getData }) => {
                                 placeholder={`Enter ${formData.chooseType} ID`}
                                 value={query}
                                 onChange={e => setQuery(e.target.value)}
+                                disabled={!!formData.chooseTypeId}
                             />
 
                             {/* Search Results */}
-                            <Paper
-                                elevation={3}
-                                sx={{
-                                    mt: 1,
-                                    maxHeight: 200,
-                                    overflow: 'auto',
-                                    display: results.length ? 'block' : 'none',
-                                    borderRadius: 1
-                                }}
-                            >
-                                {results.map((item, index) => (
-                                    <MenuItem
-                                        key={item + index}
-                                        onClick={() => {
-                                            setQuery(item.vendorId)
-                                            setFormData(prev => ({ ...prev, chooseTypeId: item._id }))
-                                            handleGetVendorDetail(item._id)
-                                            setResults([])
-                                        }}
-                                        sx={{
-                                            py: 1.5,
-                                            borderBottom: '1px solid',
-                                            borderColor: 'divider',
-                                            '&:hover': {
-                                                backgroundColor: 'action.hover',
-                                            },
-                                            '&:last-child': {
-                                                borderBottom: 'none'
-                                            }
-                                        }}
-                                    >
-                                        <div className="flex gap-1 flex-col">
-                                            <Typography variant="body1" fontWeight={500} className='text-start'>
-                                                <strong>Business Id :</strong> {item.vendorId}
-                                            </Typography>
-                                            {item.companyInfo?.companyName && (
-                                                <Typography variant="body2" color="text.secondary" className='text-start'>
-                                                    <strong>BusinessName :</strong>  {item.companyInfo.companyName}
+                            {!formData.chooseTypeId && results.length > 0 && (
+                                <Paper
+                                    elevation={3}
+                                    sx={{
+                                        mt: 1,
+                                        maxHeight: 200,
+                                        overflow: 'auto',
+                                        borderRadius: 1
+                                    }}
+                                >
+                                    {results.map(item => (
+                                        <MenuItem
+                                            key={item._id}
+                                            onClick={() => {
+                                                setQuery(item.vendorId);
+                                                setResults([]);
+                                                setFormData(prev => ({ ...prev, chooseTypeId: item._id }));
+                                                setVendorDetail(item);
+                                            }}
+                                            sx={{
+                                                py: 1.5,
+                                                borderBottom: '1px solid',
+                                                borderColor: 'divider',
+                                                '&:hover': {
+                                                    backgroundColor: 'action.hover',
+                                                },
+                                                '&:last-child': {
+                                                    borderBottom: 'none'
+                                                }
+                                            }}
+                                        >
+                                            <div className="flex gap-1 flex-col">
+                                                <Typography variant="body1" fontWeight={500} className='text-start'>
+                                                    <strong>Business Id :</strong> {item.vendorId}
                                                 </Typography>
-                                            )}
-                                            {item.contactInfo?.phoneNo && (
-                                                <Typography variant="body2" color="text.secondary" className='text-start'>
-                                                    <strong>BusinessName : </strong> {item.contactInfo.phoneNo}
-                                                </Typography>
-                                            )}
-                                        </div>
-                                    </MenuItem>
-                                ))}
+                                                {item.companyInfo?.companyName && (
+                                                    <Typography variant="body2" color="text.secondary" className='text-start'>
+                                                        <strong>BusinessName :</strong>  {item.companyInfo.companyName}
+                                                    </Typography>
+                                                )}
+                                                {item.contactInfo?.phoneNo && (
+                                                    <Typography variant="body2" color="text.secondary" className='text-start'>
+                                                        <strong>Phone :</strong> {item.contactInfo.phoneNo}
+                                                    </Typography>
+                                                )}
+                                            </div>
+                                        </MenuItem>
+                                    ))}
+                                </Paper>
+                            )}
 
-                            </Paper>
                         </Grid>
                     )}
 

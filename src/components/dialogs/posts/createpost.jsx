@@ -52,24 +52,23 @@ const CreatePost = ({ onsuccess, getData }) => {
     Visibility: '',
     locutionkm: ''
   })
-  
+
 
   const [imageLoader, setimageLoader] = useState(false)
   const [cloud, setCloud] = useState()
 
-  // Fetch vendor data
-  const GetVendar = async () => {
-    const data = {
-      search: query
-    }
-    const SearchVendar = await getVendor.getsearch(data)
-    setVendorDetail(SearchVendar.data)
-    setVendorData(SearchVendar.data)
-  }
-
   useEffect(() => {
-    GetVendar()
-  }, [query])
+    const GetVendar = async () => {
+      const data = { search: query };
+      const SearchVendar = await getVendor.getsearch(data);
+      setVendorData(SearchVendar.data);
+    };
+
+    if (query?.trim()) {
+      GetVendar();
+    }
+  }, [query]);
+
 
   useEffect(() => {
     const delayDebounce = setTimeout(() => {
@@ -92,11 +91,10 @@ const CreatePost = ({ onsuccess, getData }) => {
     return () => clearTimeout(delayDebounce)
   }, [query, vendorData])
 
-  // Handle vendor detail selection
-  const handleGetVendorDetail = (id) => {
-    const selectedVendor = vendorData.find(item => item._id === id)
-    setVendorDetail(selectedVendor)
-  }
+
+
+
+ 
   // Handle file upload
   const handleFileChange = async (event) => {
 
@@ -354,6 +352,7 @@ const CreatePost = ({ onsuccess, getData }) => {
                 placeholder={`Enter ${formData.chooseType} ID`}
                 value={query}
                 onChange={e => setQuery(e.target.value)}
+                disabled={!!formData.chooseTypeId}
               />
 
               {/* Search Results */}
@@ -361,50 +360,64 @@ const CreatePost = ({ onsuccess, getData }) => {
                 elevation={3}
                 sx={{
                   mt: 1,
-                  maxHeight: 200,
+                  maxHeight: 250,
                   overflow: 'auto',
                   display: results.length ? 'block' : 'none',
                   borderRadius: 1
                 }}
               >
-                {results.map(item => (
-                  <MenuItem
-                    key={item._id}
-                    onClick={() => {
-                      setQuery(item.vendorId)
-                      setFormData(prev => ({ ...prev, chooseTypeId: item._id }))
-                      handleGetVendorDetail(item._id)
-                      setResults([])
-                    }}
+                {results.length > 0 && !vendorDetail && (
+                  <Paper
+                    elevation={3}
                     sx={{
-                      py: 1.5,
-                      borderBottom: '1px solid',
-                      borderColor: 'divider',
-                      '&:hover': {
-                        backgroundColor: 'action.hover',
-                      },
-                      '&:last-child': {
-                        borderBottom: 'none'
-                      }
+                      mt: 1,
+                      maxHeight: 200,
+                      overflow: 'auto',
+                      display: 'block',
+                      borderRadius: 1
                     }}
                   >
-                    <div className="flex gap-1 flex-col">
-                      <Typography variant="body1" fontWeight={500} className='text-start'>
-                        <strong>Business Id :</strong> {item.vendorId}
-                      </Typography>
-                      {item.companyInfo?.companyName && (
-                        <Typography variant="body2" color="text.secondary" className='text-start'>
-                          <strong>BusinessName :</strong>  {item.companyInfo.companyName}
-                        </Typography>
-                      )}
-                      {item.contactInfo?.phoneNo && (
-                        <Typography variant="body2" color="text.secondary" className='text-start'>
-                          <strong>BusinessName : </strong> {item.contactInfo.phoneNo}
-                        </Typography>
-                      )}
-                    </div>
-                  </MenuItem>
-                ))}
+                    {results.map(item => (
+                      <MenuItem
+                        key={item._id}
+                        onClick={() => {
+                          setQuery(item.vendorId); // show selected ID in input
+                          setFormData(prev => ({ ...prev, chooseTypeId: item._id }));
+                          setVendorDetail(item); 
+                          setResults([]); 
+                        }}
+                        sx={{
+                          py: 1.5,
+                          borderBottom: '1px solid',
+                          borderColor: 'divider',
+                          '&:hover': {
+                            backgroundColor: 'action.hover',
+                          },
+                          '&:last-child': {
+                            borderBottom: 'none'
+                          }
+                        }}
+                      >
+                        <div className="flex gap-1 flex-col">
+                          <Typography variant="body1" fontWeight={500} className='text-start'>
+                            <strong>Business Id :</strong> {item.vendorId}
+                          </Typography>
+                          {item.companyInfo?.companyName && (
+                            <Typography variant="body2" color="text.secondary" className='text-start'>
+                              <strong>BusinessName :</strong>  {item.companyInfo.companyName}
+                            </Typography>
+                          )}
+                          {item.contactInfo?.phoneNo && (
+                            <Typography variant="body2" color="text.secondary" className='text-start'>
+                              <strong>Phone :</strong> {item.contactInfo.phoneNo}
+                            </Typography>
+                          )}
+                        </div>
+                      </MenuItem>
+                    ))}
+                  </Paper>
+                )}
+
               </Paper>
             </Grid>
           )}

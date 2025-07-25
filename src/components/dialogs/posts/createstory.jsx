@@ -23,9 +23,6 @@ const CreateStory = ({ onsuccess, getData }) => {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState([])
   const [vendorDetail, setVendorDetail] = useState(null)
-
-
-
   // Form data state
   const [formData, setFormData] = useState({
     images: [],
@@ -62,18 +59,18 @@ const CreateStory = ({ onsuccess, getData }) => {
 
 
   // Fetch vendor data
-  const GetVendar = async () => {
-    const data = {
-      search: query
-    }
-    const SearchVendar = await getVendor.getsearch(data)
-    setVendorDetail(SearchVendar.data)
-    setVendorData(SearchVendar.data)
-  }
-
   useEffect(() => {
-    GetVendar()
-  }, [query])
+    const GetVendar = async () => {
+      const data = { search: query };
+      const SearchVendar = await getVendor.getsearch(data);
+      setVendorData(SearchVendar.data);
+    };
+
+    if (query?.trim()) {
+      GetVendar();
+    }
+  }, [query]);
+
 
   useEffect(() => {
     const delayDebounce = setTimeout(() => {
@@ -91,16 +88,12 @@ const CreateStory = ({ onsuccess, getData }) => {
       })
 
       setResults(filtered)
+      // setResults([])
     }, 300)
 
     return () => clearTimeout(delayDebounce)
-  }, [query, vendorData])
+  }, [query])
 
-  // Handle vendor detail selection
-  const handleGetVendorDetail = (id) => {
-    const selectedVendor = vendorData.find(item => item._id === id)
-    setVendorDetail(selectedVendor)
-  }
   // Initialize Google Map
   useEffect(() => {
     if (!isMapLoaded || typeof window.google === 'undefined') return
@@ -397,58 +390,61 @@ const CreateStory = ({ onsuccess, getData }) => {
                 placeholder={`Enter ${formData.chooseType} ID`}
                 value={query}
                 onChange={e => setQuery(e.target.value)}
+                disabled={!!formData.chooseTypeId}
               />
 
               {/* Search Results */}
-              <Paper
-                elevation={3}
-                sx={{
-                  mt: 1,
-                  maxHeight: 200,
-                  overflow: 'auto',
-                  display: results.length ? 'block' : 'none',
-                  borderRadius: 1
-                }}
-              >
-                {results.map(item => (
-                  <MenuItem
-                    key={item._id}
-                    onClick={() => {
-                      setQuery(item.vendorId)
-                      setFormData(prev => ({ ...prev, chooseTypeId: item._id }))
-                      handleGetVendorDetail(item._id)
-                      setResults([])
-                    }}
-                    sx={{
-                      py: 1.5,
-                      borderBottom: '1px solid',
-                      borderColor: 'divider',
-                      '&:hover': {
-                        backgroundColor: 'action.hover',
-                      },
-                      '&:last-child': {
-                        borderBottom: 'none'
-                      }
-                    }}
-                  >
-                    <div className="flex gap-1 flex-col">
-                      <Typography variant="body1" fontWeight={500} className='text-start'>
-                        <strong>Business Id :</strong> {item.vendorId}
-                      </Typography>
-                      {item.companyInfo?.companyName && (
-                        <Typography variant="body2" color="text.secondary" className='text-start'>
-                          <strong>BusinessName :</strong>  {item.companyInfo.companyName}
+              {!formData.chooseTypeId && results.length > 0 && (
+                <Paper
+                  elevation={3}
+                  sx={{
+                    mt: 1,
+                    maxHeight: 200,
+                    overflow: 'auto',
+                    borderRadius: 1
+                  }}
+                >
+                  {results.map(item => (
+                    <MenuItem
+                      key={item._id}
+                      onClick={() => {
+                        setQuery(item.vendorId);
+                        setResults([]);
+                        setFormData(prev => ({ ...prev, chooseTypeId: item._id }));
+                        setVendorDetail(item);
+                      }}
+                      sx={{
+                        py: 1.5,
+                        borderBottom: '1px solid',
+                        borderColor: 'divider',
+                        '&:hover': {
+                          backgroundColor: 'action.hover',
+                        },
+                        '&:last-child': {
+                          borderBottom: 'none'
+                        }
+                      }}
+                    >
+                      <div className="flex gap-1 flex-col">
+                        <Typography variant="body1" fontWeight={500} className='text-start'>
+                          <strong>Business Id :</strong> {item.vendorId}
                         </Typography>
-                      )}
-                      {item.contactInfo?.phoneNo && (
-                        <Typography variant="body2" color="text.secondary" className='text-start'>
-                          <strong>BusinessName : </strong> {item.contactInfo.phoneNo}
-                        </Typography>
-                      )}
-                    </div>
-                  </MenuItem>
-                ))}
-              </Paper>
+                        {item.companyInfo?.companyName && (
+                          <Typography variant="body2" color="text.secondary" className='text-start'>
+                            <strong>BusinessName :</strong>  {item.companyInfo.companyName}
+                          </Typography>
+                        )}
+                        {item.contactInfo?.phoneNo && (
+                          <Typography variant="body2" color="text.secondary" className='text-start'>
+                            <strong>Phone :</strong> {item.contactInfo.phoneNo}
+                          </Typography>
+                        )}
+                      </div>
+                    </MenuItem>
+                  ))}
+                </Paper>
+              )}
+
             </Grid>
           )}
 
@@ -484,31 +480,7 @@ const CreateStory = ({ onsuccess, getData }) => {
             </Grid>
           )}
 
-          {/* Location Fields */}
-          {/* <Grid container spacing={4} className='mt-6  w-full' alignItems="between">
-            <Grid size={{ xs: 12, md: 6 }}>
-              <CustomTextField
-                fullWidth
-                label='Post Visibility Location'
-                placeholder="Enter location"
-                value={formData.locution}
-                onChange={e => setFormData({ ...formData, locution: e.target.value })}
-                error={!!errors.locution}
-                helperText={errors.locution}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <CustomTextField
-                fullWidth
-                label="Visibility Radius (in KM)"
-                placeholder="Enter radius in KM"
-                value={formData.locutionkm}
-                onChange={e => setFormData({ ...formData, locutionkm: e.target.value })}
-                error={!!errors.locutionkm}
-                helperText={errors.locutionkm}
-              />
-            </Grid>
-          </Grid> */}
+
           <Grid size={{ xs: 12, md: 12 }}>
             <PostGoogleMapLocation formData={formData} errors={errors} googleMapData={{ latitude: formData.latCoordinage, longitude: formData.langCoordinagee }} setFormData={setFormData} />
           </Grid>
