@@ -30,88 +30,278 @@ import WhatsAppIcon from '@mui/icons-material/WhatsApp'
 import TestService from '@/services/premium-listing/test.service'
 import Location from '@/services/location/area.services'
 
-const CompanyCard = ({ company }) => (
-    console.log('CompanyCard', company),
+const CompanyCard = ({ getFixedListing, getPaidListing, getFreeListing }) => {
+    const hasData =
+        (getFixedListing?.length || 0) > 0 || (getPaidListing?.length || 0) > 0 || (getFreeListing?.length || 0) > 0
 
-    <Card className='shadow-md rounded-2xl bg-white p-4 flex flex-col sm:flex-row gap-4'>
-        <CardMedia
-            component='img'
-            image={company?.vendorCoverImage?.url}
-            alt={company.name}
-            className='w-24 h-24 object-contain rounded'
-        />
-        <CardContent className='flex-1 p-0 flex flex-col justify-between'>
-            <Grid container direction='column' spacing={1}>
-                <Grid>
-                    <Typography variant='h6' className='font-bold'>
-                        Position:  {company.position}
-                    </Typography>
-                </Grid>
-                <Grid>
-                    <Typography variant='h6' className='font-bold'>
-                        Company Name :  {company.companyName}
-                    </Typography>
-                </Grid>
-                <Grid>
-                    <Grid container alignItems='center' spacing={1}>
-                        <Grid>
-                            <Chip
-                                label={`★`}
-                                className='bg-green-600 text-white font-semibold'
-                                size='small'
-                            />
-                        </Grid>
-                        <Grid>
-                            <Typography variant='body2' className='text-gray-500'>
-                                {" "} Ratings
-                            </Typography>
-                        </Grid>
-                    </Grid>
-                </Grid>
-                <Grid>
-                    <a href={`https://www.google.com/maps?q=${company.vendorGoogleLocation?.latitude},${company.vendorGoogleLocation?.longitude}`} target='_blank' rel='noopener noreferrer'>
-                    <Typography  variant='body2' className='text-gray-600'>
-                        <LocationOnIcon fontSize='small' /> {company.location} • {company.distance} km •
-                      {company?.vendorLocationInfo?.address}  {company?.vendorEstablishYear} Years in Business
-                    </Typography>
-                    </a>
-                </Grid>
-                <Grid>
-                    <Grid container spacing={1}>
-                        {company.vendorKeywords?.map((tag, i) => (
-                            <Grid key={i}>
-                                <Chip label={tag} size='small' variant='outlined' />
+    if (!hasData) {
+        return <p>No Data Available</p>
+    }
+
+    return (
+        <Card className='shadow-md rounded-2xl bg-white p-4 gap-4 shadow-none'>
+            {/* Fixed Listing */}
+            {getFixedListing?.length > 0 &&
+                getFixedListing.map((company, index) => (
+                    <Card key={`fixed-${index}`} className='flex flex-col sm:flex-row gap-4 p-4 mb-4 w-full'>
+                        <CardMedia
+                            component='img'
+                            image={company?.vendorCoverImage?.url || ''}
+                            alt={company.companyName || 'Company Image'}
+                            className='w-full sm:w-44 h-48 sm:h-auto object-contain rounded shadow-md'
+                        />
+                        <CardContent className='flex-1 p-0 flex flex-col justify-between'>
+                            <Grid container direction='column' spacing={1}>
+                                <Grid item>
+                                    <Typography variant='h6' className='font-bold'>
+                                        Position: {company.position}
+                                    </Typography>
+                                </Grid>
+                                <Grid item>
+                                    <Typography variant='h6' className='font-bold'>
+                                        Company Name: {company.companyName}
+                                    </Typography>
+                                </Grid>
+                                <Grid item>
+                                    <Grid container alignItems='center' spacing={1}>
+                                        <Grid item>
+                                            <Chip label='★' className='bg-green-600 text-white font-semibold' size='small' />
+                                        </Grid>
+                                        <Grid item>
+                                            <Typography variant='body2' className='text-gray-500'>
+                                                Ratings
+                                            </Typography>
+                                        </Grid>
+                                    </Grid>
+                                </Grid>
+                                <Grid item>
+                                    <a
+                                        href={`https://www.google.com/maps?q=${company?.vendorGoogleLocation?.latitude},${company?.vendorGoogleLocation?.longitude}`}
+                                        target='_blank'
+                                        rel='noopener noreferrer'
+                                    >
+                                        <Typography variant='body2' className='text-gray-600'>
+                                            <LocationOnIcon fontSize='small' /> {company.location} • {company.distance} km •{' '}
+                                            {company?.vendorLocationInfo?.address} • {company?.vendorEstablishYear} Years in Business
+                                        </Typography>
+                                    </a>
+                                </Grid>
+                                <Grid item>
+                                    <Grid container spacing={1}>
+                                        {company?.vendorKeywords?.map((tag, i) => (
+                                            <Grid item key={i}>
+                                                <Chip label={tag} size='small' variant='outlined' />
+                                            </Grid>
+                                        ))}
+                                    </Grid>
+                                </Grid>
                             </Grid>
-                        ))}
-                    </Grid>
-                </Grid>
-            </Grid>
 
-            <Grid container spacing={1} className='mt-4'>
-                <Grid xs={12} sm>
-                    <Button fullWidth variant='contained' color='success' className='normal-case'>
-                        {company?.vendorPhoneNo}
-                    </Button>
-                </Grid>
-                <Grid>
-                    <Button
-                        variant='contained'
-                        color='success'
-                        startIcon={<WhatsAppIcon />}
-                        className='normal-case'
-                    >
-                        {company?.vendorPhoneNo}
-                    </Button>
-                </Grid>
-                <Grid>
-                    <Button variant='contained' color='primary' className='normal-case'>
-                        Get Best Price
-                    </Button>
-                </Grid>
-            </Grid>
-        </CardContent>
-    </Card>
-)
+                            <Grid container spacing={1} className='mt-4'>
+                                <Grid item xs={12} sm>
+                                    <Button fullWidth variant='contained' color='success' className='normal-case'>
+                                        {company?.vendorPhoneNo}
+                                    </Button>
+                                </Grid>
+                                <Grid item>
+                                    <Button variant='contained' color='success' startIcon={<WhatsAppIcon />} className='normal-case'>
+                                        {company?.vendorPhoneNo}
+                                    </Button>
+                                </Grid>
+                                <Grid item>
+                                    <Button variant='contained' color='primary' className='normal-case'>
+                                        Get Best Price
+                                    </Button>
+                                </Grid>
+                            </Grid>
+                        </CardContent>
+                    </Card>
+                ))}
+
+            {/* Paid Listing */}
+            {getPaidListing?.length > 0 &&
+                getPaidListing.map((company, index) => {
+                    const vendor = company?.basicDetails?.vendor
+                    return (
+                        <Card key={`paid-${index}`} className='flex flex-col sm:flex-row gap-4 p-4 mb-4 w-full'>
+                            <CardMedia
+                                component='img'
+                                image={vendor?.coverImage?.url || ''}
+                                alt={vendor?.companyInfo?.companyName || 'Company Image'}
+                                className='w-full sm:w-44 h-48 sm:h-auto object-contain rounded shadow-md'
+                            />
+                            <CardContent className='flex-1 p-0 flex flex-col justify-between'>
+                                <Grid container direction='column' spacing={1}>
+                                    <Grid item>
+                                        <Typography variant='h6' className='font-bold'>
+                                            Company Name: {vendor?.companyInfo?.companyName}
+                                        </Typography>
+                                    </Grid>
+                                    <Grid item>
+                                        <Typography variant='h6' className='font-bold'>
+                                            Company CEO: {vendor?.companyInfo?.companyCeo}
+                                        </Typography>
+                                    </Grid>
+                                    <Grid item>
+                                        <Typography variant='h6' className='font-bold'>
+                                            Order: {company?.basicDetails?.order}
+                                        </Typography>
+                                    </Grid>
+                                    <Grid item>
+                                        <Grid container alignItems='center' spacing={1}>
+                                            <Grid item>
+                                                <Chip label='★' className='bg-green-600 text-white font-semibold' size='small' />
+                                            </Grid>
+                                            <Grid item>
+                                                <Typography variant='body2' className='text-gray-500'>
+                                                    Ratings
+                                                </Typography>
+                                            </Grid>
+                                        </Grid>
+                                    </Grid>
+                                    <Grid item>
+                                        {vendor?.googleLocation?.latitude && vendor?.googleLocation?.longitude && (
+                                            <a
+                                                href={`https://www.google.com/maps?q=${vendor.googleLocation.latitude},${vendor.googleLocation.longitude}`}
+                                                target='_blank'
+                                                rel='noopener noreferrer'
+                                            >
+                                                <Typography variant='body2' className='text-gray-600'>
+                                                    <LocationOnIcon fontSize='small' /> {vendor?.locationInfo?.address} • {vendor?.distance} km
+                                                </Typography>
+                                            </a>
+                                        )}
+                                    </Grid>
+                                    <Grid item>
+                                        <Grid container spacing={1}>
+                                            {vendor?.keywords?.map((tag, i) => (
+                                                <Grid item key={i}>
+                                                    <Chip label={tag} size='small' variant='outlined' />
+                                                </Grid>
+                                            ))}
+                                        </Grid>
+                                    </Grid>
+                                </Grid>
+
+                                <Grid container spacing={1} className='mt-4'>
+                                    <Grid item xs={12} sm>
+                                        <Button fullWidth variant='contained' color='success' className='normal-case'>
+                                            {vendor?.contactInfo?.phoneNo}
+                                        </Button>
+                                    </Grid>
+                                    <Grid item>
+                                        <Button variant='contained' color='success' startIcon={<WhatsAppIcon />} className='normal-case'>
+                                            {vendor?.contactInfo?.phoneNo}
+                                        </Button>
+                                    </Grid>
+                                    <Grid item>
+                                        <Button variant='contained' color='primary' className='normal-case'>
+                                            Get Best Price
+                                        </Button>
+                                    </Grid>
+                                </Grid>
+                            </CardContent>
+                        </Card>
+                    )
+                })}
+
+            {/* Free Listing */}
+            {getFreeListing?.length > 0 &&
+                getFreeListing.map((company, index) => {
+                    return (
+                        <Card key={`free-${index}`} className='flex flex-col sm:flex-row gap-4 p-4 mb-4 w-full'>
+                            {/* Company Image */}
+                            <CardMedia
+                                component='img'
+                                image={company?.coverImage?.url || ''}
+                                alt={company?.companyInfo?.companyName || 'Company Image'}
+                                className='w-full sm:w-44 h-48 sm:h-auto object-contain rounded shadow-md'
+                            />
+
+                            {/* Content */}
+                            <CardContent className='flex-1 p-0 flex flex-col justify-between'>
+                                <Grid container direction='column' spacing={1}>
+                                    <Grid item>
+                                        <Typography variant='h6' className='font-bold text-lg sm:text-xl'>
+                                            Company Name: {company?.companyInfo?.companyName}
+                                        </Typography>
+                                    </Grid>
+                                    <Grid item>
+                                        <Typography variant='h6' className='font-bold text-base sm:text-lg'>
+                                            CEO: {company?.companyInfo?.companyCeo}
+                                        </Typography>
+                                    </Grid>
+                                    <Grid item>
+                                        <Grid container alignItems='center' spacing={1}>
+                                            <Grid item>
+                                                <Chip label='★' className='bg-green-600 text-white font-semibold' size='small' />
+                                            </Grid>
+                                            <Grid item>
+                                                <Typography variant='body2' className='text-gray-500'>
+                                                    Ratings
+                                                </Typography>
+                                            </Grid>
+                                        </Grid>
+                                    </Grid>
+                                    <Grid item>
+                                        {company?.googleLocation?.latitude && company?.googleLocation?.longitude && (
+                                            <a
+                                                href={`https://www.google.com/maps?q=${company.googleLocation.latitude},${company.googleLocation.longitude}`}
+                                                target='_blank'
+                                                rel='noopener noreferrer'
+                                            >
+                                                <Typography variant='body2' className='text-gray-600 break-words text-sm sm:text-base'>
+                                                    <LocationOnIcon fontSize='small' /> {company.location} • {company.distance} km •{' '}
+                                                    {company?.locationInfo?.address} • {company?.vendorEstablishYear} Years in Business
+                                                </Typography>
+                                            </a>
+                                        )}
+                                    </Grid>
+                                    <Grid item>
+                                        <Grid container spacing={1}>
+                                            {company?.keywords?.map((tag, i) => (
+                                                <Grid item key={i}>
+                                                    <Chip label={tag} size='small' variant='outlined' />
+                                                </Grid>
+                                            ))}
+                                        </Grid>
+                                    </Grid>
+                                </Grid>
+
+                                {/* Buttons */}
+                                <Grid container spacing={1} className='mt-4'>
+                                    <Grid item xs={12} sm>
+                                        <Button fullWidth variant='contained' color='success' className='normal-case text-sm sm:text-base'>
+                                            {company?.contactInfo?.phoneNo}
+                                        </Button>
+                                    </Grid>
+                                    <Grid item xs={6} sm='auto'>
+                                        <Button
+                                            variant='contained'
+                                            color='success'
+                                            startIcon={<WhatsAppIcon />}
+                                            className='normal-case w-full sm:w-auto text-sm sm:text-base'
+                                        >
+                                            {company?.contactInfo?.phoneNo}
+                                        </Button>
+                                    </Grid>
+                                    <Grid item xs={6} sm='auto'>
+                                        <Button
+                                            variant='contained'
+                                            color='primary'
+                                            className='normal-case w-full sm:w-auto text-sm sm:text-base'
+                                        >
+                                            Get Best Price
+                                        </Button>
+                                    </Grid>
+                                </Grid>
+                            </CardContent>
+                        </Card>
+                    )
+                })}
+        </Card>
+    )
+}
 
 // ------------------------------------------------------------------
 // HomePage Component
@@ -135,12 +325,14 @@ export default function HomePage() {
     const [selectedBusiness, setSelectedBusiness] = useState(null)
     const [selectedLocation, setSelectedLocation] = useState(null)
     const [getFixedListing, setGetFixedListing] = useState([])
+    const [getPaidListing, setGetPaidListing] = useState([])
+    const [getFreeListing, setGetFreeListing] = useState([])
 
     const searchWrapperRef = useRef(null)
     const searchInputRef = useRef(null)
     const searchLocationRef = useRef(null)
 
-    const extractLocationIds = (loc) => ({
+    const extractLocationIds = loc => ({
         areaId: loc?._id ?? loc?.id ?? '',
         cityId: loc?.city ?? loc?.cityId ?? '',
         stateId: loc?.state ?? loc?.stateId ?? '',
@@ -152,7 +344,7 @@ export default function HomePage() {
             const data = {
                 Business: {
                     id: business._id,
-                    name: business.name,
+                    name: business.name
                 },
                 Location: {
                     areaId: location.areaId,
@@ -162,17 +354,16 @@ export default function HomePage() {
                 }
             }
             try {
-                setLoading(true)
                 const result = await TestService.getAllFixedListing(data)
-                setGetFixedListing(result?.data?.data || [])
+                setGetFixedListing(result?.data?.fixedData || [])
+                setGetPaidListing(result?.data?.paidData || [])
+                setGetFreeListing(result?.data?.freeData || [])
             } catch (error) {
                 console.error('Failed to fetch fixed listings:', error)
                 setGetFixedListing([])
-            } finally {
-                setLoading(false)
             }
         } else {
-            setGetFixedListing([]); // Clear listings if selection is incomplete
+            setGetFixedListing([]) // Clear listings if selection is incomplete
         }
     }, [])
 
@@ -196,7 +387,7 @@ export default function HomePage() {
         let initialLocation = null
         if (areaId || cityId || stateId || countryId) {
             initialLocation = { areaId, cityId, stateId, countryId }
-            setSearchLocation(locationName || ''); // Use locationName from URL if available
+            setSearchLocation(locationName || '') // Use locationName from URL if available
             setSelectedLocation(initialLocation)
         }
 
@@ -205,7 +396,6 @@ export default function HomePage() {
             logSelection(initialBusiness, initialLocation)
         }
     }, [searchParams, logSelection])
-
 
     // Update URL query parameters when selectedBusiness or selectedLocation changes
     useEffect(() => {
@@ -225,9 +415,9 @@ export default function HomePage() {
             currentParams.set('stateId', selectedLocation.stateId)
             currentParams.set('countryId', selectedLocation.countryId)
             // Also store the display name of the location
-            const locationDisplayName = searchLocation || selectedLocation.name || selectedLocation.city || selectedLocation.locationName || '';
-            currentParams.set('locationName', locationDisplayName);
-
+            const locationDisplayName =
+                searchLocation || selectedLocation.name || selectedLocation.city || selectedLocation.locationName || ''
+            currentParams.set('locationName', locationDisplayName)
         } else {
             currentParams.delete('areaId')
             currentParams.delete('cityId')
@@ -240,10 +430,6 @@ export default function HomePage() {
         router.push(`?${currentParams.toString()}`, undefined, { shallow: true })
     }, [selectedBusiness, selectedLocation, searchLocation, router, searchParams])
 
-
-    // ----------------------------------------------------------------
-    // Core Search Function (Generalized)
-    // ----------------------------------------------------------------
     const performSearch = useCallback(
         async (search, type) => {
             if (!suggestionsEnabled) return
@@ -259,8 +445,6 @@ export default function HomePage() {
             }
 
             try {
-                setLoading(true)
-
                 if (type === 'location') {
                     const locationResult = await Location.getAllAreas(search)
                     const locationData = Array.isArray(locationResult?.data) ? locationResult.data : []
@@ -281,27 +465,25 @@ export default function HomePage() {
                     setBusinessSearchResults([])
                     setShowBusinessDropdown(false)
                 }
-            } finally {
-                setLoading(false)
             }
         },
         [suggestionsEnabled]
     )
 
     const debouncedBusinessSearch = useCallback(
-        debounce((value) => performSearch(value, 'business'), 500),
+        debounce(value => performSearch(value, 'business'), 500),
         [performSearch]
     )
 
     const debouncedLocationSearch = useCallback(
-        debounce((value) => performSearch(value, 'location'), 500),
+        debounce(value => performSearch(value, 'location'), 500),
         [performSearch]
     )
 
     // ----------------------------------------------------------------
     // Input change handlers
     // ----------------------------------------------------------------
-    const handleSearchChange = (event) => {
+    const handleSearchChange = event => {
         const value = event.target.value
         setSearchTerm(value)
         setSelectedBusiness(null) // Clear selected business if user types again
@@ -309,7 +491,7 @@ export default function HomePage() {
         debouncedBusinessSearch(value)
     }
 
-    const handleLocationChange = (event) => {
+    const handleLocationChange = event => {
         const value = event.target.value
         setSearchLocation(value)
         setSelectedLocation(null) // Clear selected location if user types again
@@ -336,12 +518,8 @@ export default function HomePage() {
         debouncedLocationSearch.clear?.()
         searchLocationRef.current?.focus()
     }
-
-    // ----------------------------------------------------------------
-    // Item selection handlers
-    // ----------------------------------------------------------------
     const handleBusinessSelect = useCallback(
-        (item) => {
+        item => {
             const label = item?.name ?? ''
             setSearchTerm(label)
             setShowBusinessDropdown(false)
@@ -357,7 +535,7 @@ export default function HomePage() {
     )
 
     const handleLocationSelect = useCallback(
-        (item) => {
+        item => {
             const label = item?.name ?? item?.city ?? item?.locationName ?? ''
             setSearchLocation(label)
             setShowLocationDropdown(false)
@@ -377,37 +555,47 @@ export default function HomePage() {
     return (
         <Grid container direction='column' spacing={4} className='p-6 bg-gray-50 min-h-screen'>
             {/* Search Section */}
-            <Grid>
-                <Grid container spacing={2} sx={{ maxWidth: 'lg', mx: 'auto' }} ref={searchWrapperRef}>
+            <Grid >
+                <Grid
+                    container
+                    spacing={2}
+                    sx={{
+                        // maxWidth: 'lg',
+                        mx: 'auto',
+                        // px: { xs: 2, sm: 3, md: 4 }  // Responsive padding
+                    }}
+                    ref={searchWrapperRef}
+                >
                     {/* Location Search Input */}
-                    <Grid size={{ xs: 12, md: 4 }} sx={{ position: 'relative' }}>
+                    <Grid size={{ xs: 12, md: 6 }} sx={{ position: 'relative' }}>
                         <TextField
                             fullWidth
-                            size='small'
+                            size="small"
                             value={searchLocation}
                             onChange={handleLocationChange}
                             inputRef={searchLocationRef}
-                            placeholder='Enter Location'
+                            placeholder="Enter Location"
                             InputProps={{
                                 endAdornment: (
-                                    <InputAdornment position='end'>
+                                    <InputAdornment position="end">
                                         {loading && <CircularProgress size={18} />}
                                         {searchLocation && (
-                                            <IconButton onClick={handleClearLocationSearch} size='small'>
-                                                <CloseIcon className='text-gray-500' fontSize='small' />
+                                            <IconButton onClick={handleClearLocationSearch} size="small">
+                                                <CloseIcon className="text-gray-500" fontSize="small" />
                                             </IconButton>
                                         )}
-                                        <IconButton
-                                            onClick={() => performSearch(searchLocation, 'location')}
-                                            size='small'
-                                        >
-                                            <SearchIcon className='text-orange-500' fontSize='small' />
+                                        <IconButton onClick={() => performSearch(searchLocation, 'location')} size="small">
+                                            <SearchIcon className="text-orange-500" fontSize="small" />
                                         </IconButton>
                                     </InputAdornment>
                                 )
                             }}
-                            className='bg-white rounded-lg'
+                            className="bg-white rounded-lg"
+                            sx={{
+                                fontSize: { xs: '0.85rem', sm: '0.9rem', md: '1rem' } // Adjust font size for devices
+                            }}
                         />
+
                         {showLocationDropdown && locationSearchResults.length > 0 && (
                             <Paper
                                 sx={{
@@ -434,7 +622,7 @@ export default function HomePage() {
                                         }}
                                         onClick={() => handleLocationSelect(item)}
                                     >
-                                        <Typography variant='body2'>
+                                        <Typography variant="body2">
                                             {item?.name ?? item?.city ?? item?.locationName ?? '—'}
                                         </Typography>
                                     </Box>
@@ -444,34 +632,35 @@ export default function HomePage() {
                     </Grid>
 
                     {/* Business/Service Search Input */}
-                    <Grid size={{ xs: 12, md: 8 }} sx={{ position: 'relative' }}>
+                    <Grid size={{ xs: 12, md: 6 }} sx={{ position: 'relative' }}>
                         <TextField
                             fullWidth
-                            size='small'
-                            placeholder='Search for Business / Service'
+                            size="small"
+                            placeholder="Search for Business / Service"
                             value={searchTerm}
                             onChange={handleSearchChange}
                             inputRef={searchInputRef}
                             InputProps={{
                                 endAdornment: (
-                                    <InputAdornment position='end'>
+                                    <InputAdornment position="end">
                                         {loading && <CircularProgress size={18} />}
                                         {searchTerm && (
-                                            <IconButton onClick={handleClearBusinessSearch} size='small'>
-                                                <CloseIcon className='text-gray-500' fontSize='small' />
+                                            <IconButton onClick={handleClearBusinessSearch} size="small">
+                                                <CloseIcon className="text-gray-500" fontSize="small" />
                                             </IconButton>
                                         )}
-                                        <IconButton
-                                            onClick={() => performSearch(searchTerm, 'business')}
-                                            size='small'
-                                        >
-                                            <SearchIcon className='text-orange-500' fontSize='small' />
+                                        <IconButton onClick={() => performSearch(searchTerm, 'business')} size="small">
+                                            <SearchIcon className="text-orange-500" fontSize="small" />
                                         </IconButton>
                                     </InputAdornment>
                                 )
                             }}
-                            className='bg-white rounded-lg'
+                            className="bg-white rounded-lg"
+                            sx={{
+                                fontSize: { xs: '0.85rem', sm: '0.9rem', md: '1rem' }
+                            }}
                         />
+
                         {showBusinessDropdown && businessSearchResults.length > 0 && (
                             <Paper
                                 sx={{
@@ -492,27 +681,46 @@ export default function HomePage() {
                                             cursor: 'pointer',
                                             '&:hover': { backgroundColor: '#f0f0f0' },
                                             display: 'flex',
+                                            borderBottom: '1px solid #e0e0e0', // FIXED
+                                            flexDirection: { xs: 'column', sm: 'row' }, // Stack on mobile
+                                            py:2,
                                             justifyContent: 'space-between',
                                             gap: 2,
-                                            alignItems: 'center'
+                                            alignItems: { xs: 'flex-start', sm: 'center' }
                                         }}
+
                                         onClick={() => handleBusinessSelect(item)}
                                     >
                                         <Typography
-                                            variant='body2'
-                                            sx={{ width: '30%', overflow: 'hidden', textOverflow: 'ellipsis' }}
+                                            variant="body2"
+                                            sx={{
+                                                width: { xs: '100%', sm: '30%' },
+                                                overflow: 'hidden',
+                                                textOverflow: 'ellipsis',
+                                                whiteSpace: 'nowrap'
+                                            }}
                                         >
                                             Name: {item?.name ?? '—'}
                                         </Typography>
                                         <Typography
-                                            variant='body2'
-                                            sx={{ width: '30%', overflow: 'hidden', textOverflow: 'ellipsis' }}
+                                            variant="body2"
+                                            sx={{
+                                                width: { xs: '100%', sm: '30%' },
+                                                overflow: 'hidden',
+                                                textOverflow: 'ellipsis',
+                                                whiteSpace: 'nowrap'
+                                            }}
                                         >
                                             Category: {item?.category?.name ?? '—'}
                                         </Typography>
                                         <Typography
-                                            variant='body2'
-                                            sx={{ width: '40%', overflow: 'hidden', textOverflow: 'ellipsis' }}
+                                            variant="body2"
+                                            sx={{
+                                                width: { xs: '100%', sm: '40%' },
+                                                overflow: 'hidden',
+                                                textOverflow: 'ellipsis',
+                                                whiteSpace: 'nowrap'
+                                            }}
                                         >
                                             Sub Category: {item?.subcategory?.name ?? 'N/A'}
                                         </Typography>
@@ -524,36 +732,52 @@ export default function HomePage() {
                 </Grid>
             </Grid>
 
+
             {/* Filters Section */}
-            <Grid>
-                <Grid container spacing={2} wrap='wrap'>
-                    {[
-                        'Sort by',
-                        'Top Rated',
-                        'Quick Response',
-                        'JD Verified',
-                        'Ratings',
-                        'Deals',
-                        'JD Trust',
-                        'All Filters'
-                    ].map((filter, i) => (
-                        <Grid key={i}>
-                            <Button variant='outlined' className='normal-case'>
-                                {filter}
-                            </Button>
-                        </Grid>
-                    ))}
+            <Grid container className='w-full'>
+                <Grid item xs={12}>
+                    <Grid container spacing={1} wrap='wrap' className='flex flex-wrap gap-2 sm:gap-3 md:gap-4'>
+                        {[
+                            'Sort by',
+                            'Top Rated',
+                            'Quick Response',
+                            'JD Verified',
+                            'Ratings',
+                            'Deals',
+                            'JD Trust',
+                            'All Filters'
+                        ].map((filter, i) => (
+                            <Grid item key={i}>
+                                <Button
+                                    variant='outlined'
+                                    className='
+              normal-case
+              text-xs sm:text-sm md:text-base
+              px-3 sm:px-4 md:px-5 
+              py-1 sm:py-1.5 md:py-2
+              min-w-[90px] sm:min-w-[100px] md:min-w-[120px]
+            '
+                                >
+                                    {filter}
+                                </Button>
+                            </Grid>
+                        ))}
+                    </Grid>
                 </Grid>
             </Grid>
 
             {/* Company Cards Section */}
             <Grid size={12}>
                 <Grid container spacing={3}>
-                    {getFixedListing?.map((company, index) => (
-                        <Grid key={index} size={12}>
-                            <CompanyCard company={company} />
-                        </Grid>
-                    ))}
+                    {/* {getFixedListing?.map((company, index) => ( */}
+                    <Grid size={12}>
+                        <CompanyCard
+                            getFixedListing={getFixedListing}
+                            getPaidListing={getPaidListing}
+                            getFreeListing={getFreeListing}
+                        />
+                    </Grid>
+                    {/* ))} */}
                 </Grid>
             </Grid>
         </Grid>
