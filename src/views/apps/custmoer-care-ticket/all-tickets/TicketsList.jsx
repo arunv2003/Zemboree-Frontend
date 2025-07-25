@@ -18,7 +18,7 @@ import {
 } from '@mui/material'
 
 // Next.js
-import { useRouter } from 'next/navigation'
+
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -48,6 +48,7 @@ import NewTicketEdit from '@/components/dialogs/new-ticket/NewTicketEdit'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import { useAuth } from '@/contexts/AuthContext'
 import DeleteConfirmationDialog from '../../deleteConfirmation'
+import { useRouter } from 'next/router'
 
 const columnHelper = createColumnHelper()
 
