@@ -1,38 +1,45 @@
 'use client'
 
+import React, { useState, useEffect, useRef } from 'react'
+import { useForm, Controller } from 'react-hook-form'
+import { useRouter } from 'next/navigation'
+import { toast } from 'react-toastify'
+import { ArrowLeft } from 'lucide-react'
+
 import {
-  Card,
-  CardHeader,
-  CardContent,
-  Divider,
-  Typography,
-  TextField,
-  MenuItem,
-  Autocomplete,
   Button,
+  Card,
+  MenuItem,
+  Grid,
+  Typography,
   Box,
-  Grid
+  CircularProgress,
+  Divider,
+  Autocomplete,
+  TextField,
+  Tooltip,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions
 } from '@mui/material'
 
-import { useState, useEffect } from 'react'
-import { useForm, Controller } from 'react-hook-form'
 import { useEditor, EditorContent } from '@tiptap/react'
 import { StarterKit } from '@tiptap/starter-kit'
 import { Underline } from '@tiptap/extension-underline'
 import { Placeholder } from '@tiptap/extension-placeholder'
 import { TextAlign } from '@tiptap/extension-text-align'
-import { toast } from 'react-toastify'
-import { useRouter } from 'next/navigation'
 
 import CustomIconButton from '@core/components/mui/IconButton'
-import CustomTextField from '@core/components/mui/TextField'
 import blogService from '@/services/blog/blogservice'
 import blogTagService from '@/services/blog/blogTagService'
 import blogCategoryService from '@/services/blog/blogCategoryservice'
-import ImageFile from './image'
+import Image from '@/services/imageService'
+import GeminiService from '@/services/mail/GeminiService'
 
 import '@/libs/styles/tiptapEditor.css'
 
+// Editor Toolbar
 const EditorToolbar = ({ editor }) => {
   if (!editor) return null
 
@@ -50,13 +57,7 @@ const EditorToolbar = ({ editor }) => {
   return (
     <div className='flex flex-wrap gap-x-3 gap-y-1 pbs-6 pbe-4 pli-6'>
       {buttons.map((btn, idx) => (
-        <CustomIconButton
-          key={idx}
-          {...(btn.active && { color: 'primary' })}
-          variant='tonal'
-          size='small'
-          onClick={btn.action}
-        >
+        <CustomIconButton key={idx} {...(btn.active && { color: 'primary' })} variant='tonal' size='small' onClick={btn.action}>
           <i className={btn.icon} />
         </CustomIconButton>
       ))}
@@ -64,22 +65,40 @@ const EditorToolbar = ({ editor }) => {
   )
 }
 
-const AddBlog = () => {
+// Main Component
+const AddBlog = ({ data }) => {
   const router = useRouter()
+  const fileInputRef = useRef(null)
+
+  const [fileName, setFileName] = useState('')
+  const [imageLoader, setImageLoader] = useState(false)
   const [productKeywords, setProductKeywords] = useState([])
   const [seoKeywords, setSeoKeywords] = useState([])
-  const [files, setFiles] = useState([])
-  const [editorContent, setEditorContent] = useState('')
   const [blogTagList, setBlogTagList] = useState([])
   const [blogCategoryList, setBlogCategoryList] = useState([])
 
-  const { control, handleSubmit, reset, formState: { errors } } = useForm({
+  const [formData, setFormData] = useState({ image: '' })
+  const [isEditMode, setIsEditMode] = useState(false)
+  const [originalImage, setOriginalImage] = useState('')
+  const [openAi, setOpenAi] = useState(false)
+  const [query, setQuery] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  const {
+    control,
+    handleSubmit,
+    setValue,
+    watch,
+    reset,
+    formState: { errors, isValid }
+  } = useForm({
+    mode: 'onChange',
     defaultValues: {
       title: '',
       author: '',
       metaTitle: '',
       metaDescription: '',
-      Tags: [],
+      tags: [],
       category: '',
       status: 'PENDING'
     }
@@ -89,11 +108,13 @@ const AddBlog = () => {
     extensions: [
       StarterKit,
       Underline,
-      Placeholder.configure({ placeholder: 'Write something here...' }),
+      Placeholder.configure({ placeholder: 'Write your blog content here...' }),
       TextAlign.configure({ types: ['heading', 'paragraph'] })
     ],
     autofocus: true
   })
+
+  const [editorContent, setEditorContent] = useState('')
 
   useEffect(() => {
     if (editor) {
@@ -103,160 +124,139 @@ const AddBlog = () => {
 
   useEffect(() => {
     const fetchData = async () => {
-      const tagsRes = await blogTagService.getBlogTag()
-      const categoriesRes = await blogCategoryService.getActiveBlogCategory()
-      setBlogTagList(tagsRes.data)
-      setBlogCategoryList(categoriesRes.data)
+      try {
+        const [tagsRes, categoriesRes] = await Promise.all([
+          blogTagService.getBlogTag(),
+          blogCategoryService.getActiveBlogCategory()
+        ])
+        setBlogTagList(tagsRes?.data || [])
+        setBlogCategoryList(categoriesRes?.data || [])
+      } catch {
+        toast.error('Failed to load tags/categories')
+      }
     }
+
     fetchData()
   }, [])
 
-  const handleSend = () => router.push('/en/apps/blogs/blog-list')
+  const handleFileUpload = async e => {
+    try {
+      setImageLoader(true)
+      const selectedFile = e.target.files?.[0]
+      if (!selectedFile) return
+
+      const uploadData = new FormData()
+      uploadData.append('image', selectedFile)
+
+      const response = await Image.uploadImage(uploadData)
+      if (response?.data?.url) {
+        setFormData(prev => ({ ...prev, image: response.data.url }))
+        setFileName(selectedFile.name)
+      } else {
+        throw new Error()
+      }
+    } catch {
+      toast.error('Failed to upload image')
+    } finally {
+      setImageLoader(false)
+    }
+  }
+
+  const handleClickAi = () => setOpenAi(true)
+  const handleCloseAi = () => {
+    setOpenAi(false)
+    setQuery('')
+  }
+
+  const generateAIContent = async () => {
+    if (!query.trim()) return toast.error('Please enter a prompt.')
+
+    try {
+      setLoading(true)
+      const response = await GeminiService.GetGemini(query)
+      const formatted = `<p>${response.trim().replace(/\n\s*\n/g, '</p><p>').replace(/\n/g, '<br />')}</p>`
+      editor?.commands.setContent(formatted)
+      toast.success('AI content generated')
+      handleCloseAi()
+    } catch {
+      toast.error('Failed to generate content')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const onSubmit = async (data) => {
+    if (!formData.image) return toast.error('Image is required')
+    if (!editorContent.trim()) return toast.error('Content is required')
+
+    const submitData = new FormData()
+    submitData.append('blogTitle', data.title)
+    submitData.append('authorName', data.author)
+    submitData.append('metaTitle', data.metaTitle)
+    submitData.append('metaDescription', data.metaDescription)
+    submitData.append('description', editorContent)
+    submitData.append('category', data.category)
+    submitData.append('tags', JSON.stringify(data.tags))
+    submitData.append('blogKeywords', JSON.stringify(productKeywords))
+    submitData.append('seoKeywords', JSON.stringify(seoKeywords))
+    submitData.append('status', data.status)
+    submitData.append('image', formData.image)
+
     try {
-      const formData = new FormData()
-      formData.append('blogTitle', data.title)
-      formData.append('authorName', data.author)
-      formData.append('metaTitle', data.metaTitle)
-      formData.append('metaDescription', data.metaDescription)
-      formData.append('description', editorContent)
-      formData.append('category', data.category || '')
-      formData.append('tags', JSON.stringify(data.Tags))
-      formData.append('blogKeywords', JSON.stringify(productKeywords))
-      formData.append('seoKeywords', JSON.stringify(seoKeywords))
-      formData.append('status', data.status)
-
-      if (files.length) {
-        formData.append('image', files[0]?.url)
-      }
-
-      const response = await blogService.addBlog(formData)
-      toast.success(response.message)
-      handleSend()
-      reset()
-      setFiles([])
-      setProductKeywords([])
-      setSeoKeywords([])
-    } catch (error) {
-      toast.error(error.message)
+      await (isEditMode ? blogService.updateBlog(data._id, submitData) : blogService.addBlog(submitData))
+      toast.success(isEditMode ? 'Blog updated successfully' : 'Blog created successfully')
+      router.push('/en/apps/blogs/blog-list')
+    } catch {
+      toast.error('Failed to submit blog')
     }
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className='flex gap-4 flex-wrap'>
-      {/* Add Blog Panel */}
-      <Card className='w-full sm:w-[48%]'>
-        <CardHeader title={<Typography variant='h4'>Add Blog</Typography>} />
-        <CardContent>
-          <Grid container spacing={4}>
-            <Grid item xs={12}>
+   
+    <Box sx={{ p: 3 }}>
+      <Card sx={{ p: 4, mx: 'auto' }}>
+        {/* Header */}
+        <Box display='flex' justifyContent='space-between' alignItems='center' mb={3}>
+          <Typography variant='h4'>{isEditMode ? '' : 'Add New Blog'}</Typography>
+          <Button onClick={() => router.push('/en/apps/blogs/blog-list')} variant='outlined' startIcon={<ArrowLeft />}>
+            Back
+          </Button>
+        </Box>
+
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <Grid container spacing={3}>
+            {/* Row 1: Title & Author */}
+            <Grid item xs={12} md={6}>
               <Controller
                 name='title'
                 control={control}
-                rules={{ required: 'Blog title is required' }}
+                rules={{ required: 'Title required' }}
                 render={({ field }) => (
-                  <CustomTextField {...field} fullWidth label='Blog Title' error={!!errors.title} helperText={errors.title?.message} />
+                  <TextField {...field} label='Blog Title ' fullWidth error={!!errors.title} helperText={errors.title?.message} />
                 )}
               />
             </Grid>
-
-            <Grid item xs={12}>
-              <Controller
-                name='category'
-                control={control}
-                rules={{ required: 'Category is required' }}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    select
-                    fullWidth
-                    label='Category'
-                    size='small'
-                    SelectProps={{
-                      multiple: false,
-                      value: field.value || '',
-                      onChange: e => field.onChange(e.target.value)
-                    }}
-                    error={!!errors.category}
-                    helperText={errors.category?.message}
-                  >
-                    <MenuItem value='' disabled>Select Category</MenuItem>
-                    {blogCategoryList.map(item => (
-                      <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                    ))}
-                  </TextField>
-                )}
-              />
-            </Grid>
-
-            <Grid item xs={12}>
-              <Controller
-                name='Tags'
-                control={control}
-                rules={{ required: 'Tags is required' }}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    select
-                    fullWidth
-                    label='Tag'
-                    size='small'
-                    SelectProps={{
-                      multiple: true,
-                      value: field.value || [],
-                      onChange: e => field.onChange(e.target.value)
-                    }}
-                    error={!!errors.Tags}
-                    helperText={errors.Tags?.message}
-                  >
-                    <MenuItem value='' disabled>Select Tag</MenuItem>
-                    {blogTagList.map(item => (
-                      <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                    ))}
-                  </TextField>
-                )}
-              />
-            </Grid>
-
-            <Grid item xs={12}>
-              <Typography className='mb-1'>File Upload <span className='text-red-600'>*</span></Typography>
-              <Card className='p-0 border shadow-none'>
-                <ImageFile onFileChange={setFiles} />
-              </Card>
-            </Grid>
-
-            <Grid item xs={12}>
-              <Typography className='mb-1'>Content / Description <span className='text-red-600'>*</span></Typography>
-              <Card className='p-0 border shadow-none'>
-                <CardContent className='p-0'>
-                  <EditorToolbar editor={editor} />
-                  <Divider className='mx-6' />
-                  <EditorContent editor={editor} className='min-h-[135px] overflow-y-auto flex px-6 py-4' />
-                </CardContent>
-              </Card>
-            </Grid>
-
-            <Grid item xs={12}>
+            <Grid item xs={12} md={6}>
               <Controller
                 name='author'
                 control={control}
-                rules={{ required: 'Author name is required' }}
+                rules={{ required: 'Author required' }}
                 render={({ field }) => (
-                  <CustomTextField {...field} fullWidth size='small' label='Author Name' error={!!errors.author} helperText={errors.author?.message} />
+                  <TextField {...field} label='Author ' fullWidth error={!!errors.author} helperText={errors.author?.message} />
                 )}
               />
             </Grid>
 
-            <Grid item xs={12}>
+            {/* Row 2: Product Keywords & Tags */}
+            <Grid item xs={12} md={6}>
               <Autocomplete
                 multiple
                 freeSolo
                 disableCloseOnSelect
                 options={[]}
                 value={productKeywords}
-                onChange={(event, newValue) => {
-                  const last = newValue[newValue.length - 1]
+                onChange={(e, newValue) => {
+                  const last = newValue.at(-1)
                   if (typeof last === 'string' && last.includes(',')) {
                     const split = last.split(',').map(i => i.trim()).filter(Boolean)
                     setProductKeywords([...new Set([...newValue.slice(0, -1), ...split])])
@@ -264,85 +264,206 @@ const AddBlog = () => {
                     setProductKeywords(newValue)
                   }
                 }}
-                renderInput={params => (
-                  <CustomTextField {...params} fullWidth label='Product Keywords (Press Enter To Add More Key Words)' placeholder='Add Keywords' />
-                )}
+                renderInput={params => <TextField {...params} fullWidth label='Product Keywords' />}
               />
             </Grid>
-
-            <Grid item xs={12}>
+            <Grid item xs={12} md={6}>
               <Controller
-                name='status'
+                name='tags'
                 control={control}
-                rules={{ required: 'Status is required' }}
                 render={({ field }) => (
-                  <TextField {...field} disabled fullWidth label='Status' size='small' value={field.value} />
+                  <Autocomplete
+                    multiple
+                    options={blogTagList}
+                    getOptionLabel={opt => opt.name || ''}
+                    value={field.value}
+                    onChange={(_, val) => field.onChange(val)}
+                    renderInput={params => <TextField {...params} label='Tags' fullWidth />}
+                  />
                 )}
               />
             </Grid>
 
-            <Grid item xs={12}>
-              <Box className='flex gap-5 justify-end mt-6'>
-                <Button type="submit" variant="contained" sx={{ color: 'white' }}>Save</Button>
-                <Button variant="outlined" onClick={() => reset()}>Cancel</Button>
-              </Box>
-            </Grid>
-          </Grid>
-        </CardContent>
-      </Card>
-
-      {/* SEO Settings */}
-      <Card className='w-full sm:w-[48%]'>
-        <CardHeader title={<Typography variant='h4'>SEO Setting</Typography>} />
-        <CardContent>
-          <Grid container spacing={4}>
-            <Grid item xs={12}>
+            {/* Row 3: Category & Image */}
+            <Grid item xs={12} md={6}>
               <Controller
-                name='metaTitle'
+                name='category'
                 control={control}
-                rules={{ required: 'Meta title is required' }}
+                rules={{ required: 'Category required' }}
                 render={({ field }) => (
-                  <CustomTextField {...field} fullWidth label='Meta Title' placeholder='Meta Title' error={!!errors.metaTitle} helperText={errors.metaTitle?.message} />
+                  <TextField
+                    {...field}
+                    select
+                    label='Category '
+                    fullWidth
+                    error={!!errors.category}
+                    helperText={errors.category?.message}
+                  >
+                    {blogCategoryList.map(item => (
+                      <MenuItem key={item._id} value={item._id}>
+                        {item.name}
+                      </MenuItem>
+                    ))}
+                  </TextField>
                 )}
               />
             </Grid>
+            <Grid item xs={12} md={6}>
+              <Typography variant='subtitle1' mb={1}>
+                Blog Image 
+              </Typography>
+              {formData.image && (
+                <Box mb={2} textAlign='center'>
+                  <img
+                    src={formData.image || originalImage}
+                    alt='Blog'
+                    style={{ maxWidth: '100%', height: 180, borderRadius: 8 }}
+                  />
+                </Box>
+              )}
+              <input
+                ref={fileInputRef}
+                type='file'
+                accept='image'
+                onChange={handleFileUpload}
+                disabled={imageLoader}
+                style={{ width: '100%' }}
+              />
+              {fileName && <Typography variant='body2' mt={1}>{fileName}</Typography>}
+              {imageLoader && <CircularProgress size={20} sx={{ mt: 1 }} />}
+            </Grid>
 
+            {/* Blog Content Editor Full Width */}
             <Grid item xs={12}>
-              <Autocomplete
-                multiple
-                freeSolo
-                disableCloseOnSelect
-                options={[]}
-                value={seoKeywords}
-                onChange={(event, newValue) => {
-                  const last = newValue[newValue.length - 1]
+              <Typography variant='subtitle1' mb={1}>
+                Blog Content
+              </Typography>
+              <Box sx={{ position: 'relative', border: '1px solid #e0e0e0', borderRadius: 1 }}>
+  <EditorToolbar editor={editor} />
+  <Divider />
+  <EditorContent editor={editor} style={{ minHeight: 200, padding: 16 }} />
+  <Box sx={{ position: 'absolute', top: 8, right: 16 }}>
+    <Tooltip title='Use AI to generate blog content'>
+      <Button onClick={handleClickAi} variant='text' size='small'>
+        Generate with AI
+      </Button>
+    </Tooltip>
+  </Box>
+</Box>
+            </Grid>
+
+            {/* SEO Keywords */}
+
+           {/* SEO Section Title */}
+<Grid item xs={12}>
+  <Typography variant='h4' mt={2} mb={1}>
+    SEO Section
+  </Typography>
+</Grid>
+            <Grid item xs={12} md={6}>
+              <Autocomplete 
+                multiple 
+                freeSolo 
+                disableCloseOnSelect 
+                options={[]} 
+                value={seoKeywords} 
+                onChange={(e, newValue) => {
+                  const last = newValue.at(-1)
                   if (typeof last === 'string' && last.includes(',')) {
                     const split = last.split(',').map(i => i.trim()).filter(Boolean)
                     setSeoKeywords([...new Set([...newValue.slice(0, -1), ...split])])
                   } else {
                     setSeoKeywords(newValue)
                   }
-                }}
-                renderInput={params => (
-                  <CustomTextField {...params} fullWidth label='SEO Keywords (Press Enter To Add More Key Words)' placeholder='Add Keywords' />
+                }} 
+                renderInput={params => <TextField {...params} fullWidth label='SEO Keywords' />} 
+              />
+            </Grid>
+
+            {/* Meta Title */}
+            <Grid item xs={12} md={6}>
+              <Controller 
+                name='metaTitle' 
+                control={control} 
+                rules={{ required: 'Meta title required' }} 
+                render={({ field }) => (
+                  <TextField {...field} label='Meta Title ' fullWidth error={!!errors.metaTitle} helperText={errors.metaTitle?.message} />
+                )} 
+              />
+            </Grid>
+
+            {/* Meta Description */}
+            <Grid item xs={12} md={6}>
+              <Controller 
+                name='metaDescription' 
+                control={control} 
+                rules={{ required: 'Meta description required' }} 
+                render={({ field }) => (
+                  <TextField {...field} label='Meta Description ' fullWidth multiline rows={4} error={!!errors.metaDescription} helperText={errors.metaDescription?.message} />
+                )} 
+              />
+            </Grid>
+
+            {/* Status */}
+            <Grid item xs={12} md={6}>
+              <Controller
+                name='status'
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    select
+                    label='Status'
+                    fullWidth
+                    disabled={true}
+                  >
+                    <MenuItem value='PENDING'>Pending</MenuItem>
+                   
+                  </TextField>
                 )}
               />
             </Grid>
 
-            <Grid item xs={12}>
-              <Controller
-                name='metaDescription'
-                control={control}
-                rules={{ required: 'Meta description is required' }}
-                render={({ field }) => (
-                  <CustomTextField {...field} fullWidth label='Meta Description' multiline rows={6} error={!!errors.metaDescription} helperText={errors.metaDescription?.message} />
-                )}
-              />
+            {/* Submit Buttons */}
+            <Grid item xs={12} textAlign='right'>
+              <Box display='flex' gap={2} justifyContent='flex-end'>
+                <Button variant='outlined' onClick={() => reset()}>
+                  Reset
+                </Button>
+                <Button variant='contained' type='submit' disabled={!isValid || imageLoader}>
+                  {imageLoader ? 'Processing...' : isEditMode ? 'Update Blog' : 'Create Blog'}
+                </Button>
+              </Box>
             </Grid>
           </Grid>
-        </CardContent>
+        </form>
       </Card>
-    </form>
+
+      {/* AI Dialog */}
+      <Dialog open={openAi} onClose={handleCloseAi} fullWidth maxWidth='sm'>
+        <DialogTitle>
+          <Typography variant='h6'>Chat with Gemini</Typography>
+        </DialogTitle>
+        <DialogContent>
+          <TextField
+            fullWidth
+            multiline
+            minRows={3}
+            placeholder='Ask Gemini to generate blog content...'
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleCloseAi}>Cancel</Button>
+          <Button onClick={generateAIContent} disabled={loading} variant='contained'>
+            {loading ? 'Generating...' : 'Generate'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      
+    </Box>
   )
 }
 

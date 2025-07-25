@@ -164,7 +164,7 @@ const VoucherTypePage = () => {
           width: '100%'
         }}
       >
-        <Typography variant='h4' mb={2} sx={{ fontWeight: 600 }}>
+        <Typography variant='h4' mb={2} >
           Add New Voucher Type
         </Typography>
 

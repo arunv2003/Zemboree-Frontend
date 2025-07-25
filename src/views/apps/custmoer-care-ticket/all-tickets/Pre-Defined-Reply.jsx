@@ -95,24 +95,20 @@ const PredefinedReplyPage = () => {
         header: () => <Typography sx={{ textAlign: 'right', width: '100%' }}>ACTIONS</Typography>,
         cell: ({ row }) => (
           <Box className='flex justify-end gap-2'>
-            {hasPermission('support_system_master:edit') && (
+            {hasPermission('customer_care_ticket_predefined_reply:edit') && (
               <IconButton size='medium' color='primary' onClick={() => handleEdit(row.original)}>
                 <i className='tabler-edit' />
               </IconButton>
             )}
 
-            {hasPermission('support_system_master:delete') && (
+            {hasPermission('customer_care_ticket_predefined_reply:delete') && (
               <DeleteConfirmationDialog
                 itemName='Predefined Reply'
                 onConfirm={() => handleDelete(row.original._id)}
                 icon={<i className='tabler-trash text-2xl text-error' />}
               />
             )}
-            {/* {hasPermission('support_system_master:delete') && (
-            <IconButton size='medium' color='error' onClick={() => handleDelete(row.original._id)}>
-              <i className='tabler-trash' />
-            </IconButton>
-          )} */}
+        
           </Box>
         )
       })
@@ -163,7 +159,7 @@ const PredefinedReplyPage = () => {
                 maxWidth: { xs: '100%', sm: 300 }
               }}
             />
-            {hasPermission('support_system_master:add') && (
+            {hasPermission('customer_care_ticket_predefined_reply:add') && (
               <Button
                 variant='contained'
                 onClick={handleAdd}
@@ -249,7 +245,7 @@ const PredefinedReplyPage = () => {
         scroll='body'
         sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
       >
-        <DialogContent sx={{ px: 4 }}>
+        <DialogContent>
           {selectedReply && (
             <EditPreDefine data={selectedReply} setOpenPreDefine={setOpenPreDefine} fetchReplies={fetchReplies} />
           )}
