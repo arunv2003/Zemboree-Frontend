@@ -339,7 +339,7 @@ const EditPosts = ({ EditSelectedPost, onsuccess, getData }) => {
               {formData.imgSrcList.map((item, idx) => {
                 const url = typeof item === 'string' ? item : item.url;
                 const type = typeof item === 'string'
-                  ? url.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? 'image'
+                  ? url.match(/\.(jpg|jpeg|png|gif|webp|avif)$/i) ? 'image' 
                     : url.match(/\.(mp4|webm|ogg)$/i) ? 'video'
                       : 'unknown'
                   : item.type;

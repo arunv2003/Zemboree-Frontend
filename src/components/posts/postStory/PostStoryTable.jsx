@@ -97,6 +97,8 @@ const PostStoryListTable = () => {
 
     const getusers = async () => {
         const res = await AllStory.getStory()
+        console.log(res,"resss");
+        
         setData(res.data)
     }
 
