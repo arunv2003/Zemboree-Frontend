@@ -2,11 +2,11 @@
 import dynamic from 'next/dynamic'
 
 // Component Imports
-import ProductSetting from '@views/apps/product1/add-product'
+import ProductSetting from '@views/apps/product/add-product'
 
-const ProductGroupTab = dynamic(() => import('@views/apps/product1/add-product/product-group'))
-const AddProductTab = dynamic(() => import('@views/apps/product1/add-product/add-product'))
-const RejectedProductTab = dynamic(() => import('@views/apps/product1/add-product/rejected-product'))
+const ProductGroupTab = dynamic(() => import('@views/apps/product/add-product/product-group'))
+const AddProductTab = dynamic(() => import('@views/apps/product/add-product/add-product'))
+const RejectedProductTab = dynamic(() => import('@views/apps/product/add-product/rejected-product'))
 
 // Vars
 const tabContentList = () => ({

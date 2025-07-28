@@ -144,8 +144,11 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {hasPermission('product_update_product:view') && (
           <SubMenu label={'Product & Group'} icon={<i className='tabler-box' />}>
             <MenuItem href={`/${locale}/apps/product/update-product`}>Add / Update Product</MenuItem>
-            <MenuItem href={`/${locale}/apps/product1/update-product`}>New Product</MenuItem>
             <MenuItem href={`/${locale}/apps/product/category`}>Category</MenuItem>
+
+            <MenuItem href={`/${locale}/apps/product1/update-product`}>New Product</MenuItem>
+            <MenuItem href={`/${locale}/apps/product1/attribute`}>Attributes</MenuItem>
+            <MenuItem href={`/${locale}/apps/product1/attribute-set`}>Attribute Set</MenuItem>
           </SubMenu>
         )}
         {/* End Product Sidebar */}

@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useRef } from 'react'
-import { Tabs, Tab, Box, Typography, Chip, List, ListItem, ListItemText, MenuItem, Button, Paper, IconButton, Divider } from '@mui/material'
+import { Tabs, Tab, Box, Typography, Chip, List, ListItem, ListItemText, MenuItem, Button, Paper, IconButton, Divider, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Checkbox, Collapse } from '@mui/material'
 import Grid from '@mui/material/Grid'
 import { toast } from 'react-toastify'
 import CustomTextField from '@core/components/mui/TextField'
@@ -32,7 +32,8 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
         description: '',
         status: 'PENDING',
         images: [],
-        productVariations: []
+        productVariations: [],
+        variants: []
     }
 
     const [tab, setTab] = useState(0)
@@ -40,6 +41,8 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
     const [categorySearchQuery, setCategorySearchQuery] = useState('')
     const [categorySearchResults, setCategorySearchResults] = useState([])
     const [selectedCategories, setSelectedCategories] = useState([])
+    const [showVariants, setShowVariants] = useState(false)
+    const [selectedVariants, setSelectedVariants] = useState([])
 
     useEffect(() => {
         if (categorySearchQuery.trim()) {
@@ -49,6 +52,28 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
         }
     }, [categorySearchQuery])
 
+    // const generateCombinations = (variations) => {
+    //     const valid = variations.filter(v => v.options && v.options.length > 0)
+
+    //     if (valid.length === 0) return []
+
+    //     let result = valid[0].options.map(option => [option])
+
+    //     for (let i = 1; i < valid.length; i++) {
+    //         const newResult = []
+    //         for (const combination of result) {
+    //             for (const option of valid[i].options) {
+    //                 newResult.push([...combination, option])
+    //             }
+    //         }
+    //         result = newResult
+    //     }
+
+    //     return result.map(combo => combo.join('/'))
+    // }
+
+    // const variants = generateCombinations(variations)
+
     useEffect(() => {
         if (initialProductData) {
             setFormData(prev => ({
@@ -56,16 +81,88 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                 ...initialProductData,
                 productVariations: initialProductData.productVariations || [],
                 categoryIds: initialProductData.categoryIds || [],
-                images: initialProductData.images || []
+                images: initialProductData.images || [],
+                variants: initialProductData.variants || []
             }));
 
             if (initialProductData.categoryIds && Array.isArray(initialProductData.categoryIds)) {
                 const preselected = initialProductData.categoryIds.map(id => ({ _id: id, name: `Category ${id}`, parents: [] }));
                 setSelectedCategories(preselected);
             }
+
+            if (initialProductData.variants?.length > 0) {
+                setShowVariants(true);
+            }
         }
     }, [initialProductData]);
 
+    // Generate variants when variations change
+    useEffect(() => {
+        if (formData.productVariations?.length > 0) {
+            generateVariants();
+        } else {
+            setFormData(prev => ({ ...prev, variants: [] }));
+        }
+    }, [formData.productVariations]);
+
+    const generateVariants = () => {
+        if (formData.productVariations.length === 0) {
+            setFormData(prev => ({ ...prev, variants: [] }));
+            return;
+        }
+
+        // Filter out variations with empty options
+        const validVariations = formData.productVariations.filter(
+            variation => variation.options && variation.options.length > 0
+        );
+
+        // Generate all possible combinations only from valid variations
+        const combinations = cartesianProduct(
+            validVariations.map(variation =>
+                variation.options
+                    .filter(option => option.label.trim() !== '') // Filter out empty options
+                    .map(option => ({
+                        variationId: variation.id,
+                        variationName: variation.name,
+                        variationType: variation.type,
+                        optionId: option.id,
+                        optionLabel: option.label,
+                        optionValue: option.value || option.label
+                    }))
+            )
+        ).filter(combination => combination.length === validVariations.length); // Only keep complete combinations
+
+        // Create variant objects
+        const newVariants = combinations.map(combination => {
+            const variantName = combination.map(c => c.optionLabel).join(' / ');
+            const existingVariant = formData.variants.find(v => v.name === variantName);
+
+            return existingVariant || {
+                id: uuidv4(),
+                name: variantName,
+                combination: combination,
+                sku: '',
+                price: formData.actualPrice || '',
+                specialPrice: '',
+                specialPriceType: 'fixed',
+                specialPriceStart: '',
+                specialPriceEnd: '',
+                stockAvailability: 'inStock',
+                trackInventory: true,
+                quantity: 0
+            };
+        });
+
+        setFormData(prev => ({ ...prev, variants: newVariants }));
+    };
+
+    // Helper function to calculate cartesian product
+    const cartesianProduct = (arrays) => {
+        return arrays.reduce((acc, curr) =>
+            acc.flatMap(x => curr.map(y => [...x, y])),
+            [[]]
+        ).filter(arr => arr.length > 0);
+    };
 
     const searchCategory = async (query) => {
         try {
@@ -125,6 +222,16 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                 }
             }
         }
+
+        // Validate variants if shown
+        if (showVariants && formData.variants.length > 0) {
+            for (const variant of formData.variants) {
+                if (!variant.price) {
+                    return toast.error(`Please set a price for variant "${variant.name}".`);
+                }
+            }
+        }
+
         onFormSubmit(formData)
     }
 
@@ -142,7 +249,7 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
         setFormData(prev => ({
             ...prev,
             productVariations: [
-                ...(prev.productVariations || []), // Ensure it's an array before spreading
+                ...(prev.productVariations || []),
                 { id: uuidv4(), name: '', type: 'text', options: [{ id: uuidv4(), label: '', value: '' }] }
             ]
         }));
@@ -169,7 +276,7 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
             ...prev,
             productVariations: (prev.productVariations || []).map(v =>
                 v.id === variationId
-                    ? { ...v, options: [...(v.options || []), { id: uuidv4(), label: '', value: '' }] } // Ensure v.options is an array
+                    ? { ...v, options: [...(v.options || []), { id: uuidv4(), label: '', value: '' }] }
                     : v
             )
         }));
@@ -180,28 +287,92 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
             ...prev,
             productVariations: (prev.productVariations || []).map(v =>
                 v.id === variationId
-                    ? { ...v, options: (v.options || []).filter(o => o.id !== optionId) } // Ensure v.options is an array
+                    ? { ...v, options: (v.options || []).filter(o => o.id !== optionId) }
                     : v
             )
         }));
     };
 
     const handleOptionChange = (variationId, optionId, field, value) => {
+        setFormData(prev => {
+            const updated = {
+                ...prev,
+                productVariations: (prev.productVariations || []).map(v =>
+                    v.id === variationId
+                        ? {
+                            ...v,
+                            options: (v.options || []).map(o =>
+                                o.id === optionId ? { ...o, [field]: value } : o
+                            )
+                        }
+                        : v
+                )
+            };
+            return updated;
+        });
+
+        // Regenerate variants after a short delay to allow state to update
+        setTimeout(() => {
+            if (formData.productVariations?.length > 0) {
+                generateVariants();
+            }
+        }, 100);
+    };
+
+    // --- Variant Handlers ---
+    const toggleVariants = () => {
+        setShowVariants(!showVariants);
+        if (!showVariants && formData.productVariations.length > 0) {
+            generateVariants();
+        }
+    };
+
+    const handleVariantChange = (variantId, field, value) => {
         setFormData(prev => ({
             ...prev,
-            productVariations: (prev.productVariations || []).map(v =>
-                v.id === variationId
-                    ? {
-                        ...v,
-                        options: (v.options || []).map(o => // Ensure v.options is an array
-                            o.id === optionId ? { ...o, [field]: value } : o
-                        )
-                    }
-                    : v
+            variants: prev.variants.map(v =>
+                v.id === variantId ? { ...v, [field]: value } : v
             )
         }));
     };
 
+    const handleSelectAllVariants = (event) => {
+        if (event.target.checked) {
+            const newSelected = formData.variants.map(v => v.id);
+            setSelectedVariants(newSelected);
+            return;
+        }
+        setSelectedVariants([]);
+    };
+
+    const handleSelectVariant = (event, id) => {
+        const selectedIndex = selectedVariants.indexOf(id);
+        let newSelected = [];
+
+        if (selectedIndex === -1) {
+            newSelected = newSelected.concat(selectedVariants, id);
+        } else if (selectedIndex === 0) {
+            newSelected = newSelected.concat(selectedVariants.slice(1));
+        } else if (selectedIndex === selectedVariants.length - 1) {
+            newSelected = newSelected.concat(selectedVariants.slice(0, -1));
+        } else if (selectedIndex > 0) {
+            newSelected = newSelected.concat(
+                selectedVariants.slice(0, selectedIndex),
+                selectedVariants.slice(selectedIndex + 1)
+            );
+        }
+
+        setSelectedVariants(newSelected);
+    };
+
+    const handleBulkEdit = (field, value) => {
+        setFormData(prev => ({
+            ...prev,
+            variants: prev.variants.map(v =>
+                selectedVariants.includes(v.id) ? { ...v, [field]: value } : v
+            )
+        }));
+    };
 
     return (
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
@@ -374,12 +545,11 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                             {/* --- Variations Section --- */}
                             <Grid size={{ xs: 12 }}>
                                 <Divider sx={{ my: 4, borderBottomWidth: '4px' }} />
-                                {/* <Divider sx={{ my: 4, borderBottomWidth: '2px' }} /> */}
                             </Grid>
                             <Grid size={{ xs: 12 }}>
                                 <Typography variant='h6' className='font-bolder py-2' color='primary'>Variations</Typography>
                             </Grid>
-                            {(formData.productVariations || []).map((variation, varIndex) => ( // Safely map over productVariations
+                            {(formData.productVariations || []).map((variation, varIndex) => (
                                 <Paper key={variation.id} elevation={2} sx={{ p: 3, mb: 4, position: 'relative' }}>
                                     <IconButton
                                         aria-label="remove variation"
@@ -415,7 +585,7 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                                     <Typography variant="subtitle2" sx={{ mt: 3, mb: 2 }}>Options</Typography>
                                     {(variation.options || []).map((option, optIndex) => (
                                         <Grid container spacing={2} key={option.id} alignItems="center" sx={{ mb: 2 }}>
-                                            <Grid item xs={variation.type === 'color' ? 5 : (variation.type === 'image' ? 5 : 9)}> {/* Adjust xs based on type */}
+                                            <Grid item xs={variation.type === 'color' ? 5 : (variation.type === 'image' ? 5 : 9)}>
                                                 <CustomTextField
                                                     fullWidth
                                                     label="Label*"
@@ -428,25 +598,24 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                                             {variation.type === 'color' && (
                                                 <Grid item xs={4} >
                                                     <ColorOptionPicker
-                                                        initialColor={option.value} // Pass the current value
+                                                        initialColor={option.value}
                                                         onChange={(hexColor) => handleOptionChange(variation.id, option.id, 'value', hexColor)}
-                                                        label={`Option ${optIndex + 1} Color`} // Provide a unique label
+                                                        label={`Option ${optIndex + 1} Color`}
                                                     />
                                                 </Grid>
                                             )}
 
                                             {variation.type === 'image' && (
                                                 <Grid item xs={4} className='pt-5'>
-                                                    {/* Use the new ImageOptionUploader component */}
                                                     <ImageOptionUploader
                                                         initialImageUrl={option.value}
                                                         onChange={(url) => handleOptionChange(variation.id, option.id, 'value', url)}
-                                                        label={`Option ${optIndex + 1} Image`} // A descriptive label for each image input
+                                                        label={`Option ${optIndex + 1} Image`}
                                                     />
                                                 </Grid>
                                             )}
 
-                                            <Grid className='pt-5' item xs={variation.type === 'color' || variation.type === 'image' ? 3 : 3}> {/* Adjust xs based on type */}
+                                            <Grid className='pt-5' item xs={variation.type === 'color' || variation.type === 'image' ? 3 : 3}>
                                                 <Button
                                                     variant="outlined"
                                                     color="error"
@@ -475,6 +644,204 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                                     </Button>
                                 </Grid>
                             </Grid>
+
+                            {/* Variants Section */}
+                            {/* Variants Section */}
+                            <Grid size={{ xs: 12 }}>
+                                <Divider sx={{ my: 4, borderBottomWidth: '4px' }} />
+                            </Grid>
+                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                                <Typography variant='h6' className='font-bolder py-2' color='primary'>
+                                    Variants
+                                </Typography>
+                                <Button
+                                    variant="outlined"
+                                    onClick={toggleVariants}
+                                    startIcon={<i className={`tabler-chevron-${showVariants ? 'up' : 'down'}`} />}
+                                    disabled={!formData.productVariations?.length}
+                                >
+                                    {showVariants ? 'Hide Variants' : 'Show Variants'}
+                                </Button>
+                            </Box>
+
+                            <Collapse in={showVariants}>
+                                {formData.productVariations?.length > 0 ? (
+                                    formData.variants?.length > 0 ? (
+                                        <Box sx={{ mb: 3 }}>
+                                            {/* Bulk Edit Controls */}
+                                            <Box sx={{ display: 'flex', gap: 2, mb: 2, alignItems: 'center' }}>
+                                                <Typography variant="subtitle2" sx={{ mr: 1 }}>
+                                                    Bulk Edit:
+                                                </Typography>
+                                                <CustomTextField
+                                                    select
+                                                    label="Field"
+                                                    size="small"
+                                                    sx={{ minWidth: 150 }}
+                                                    value=""
+                                                    onChange={(e) => {
+                                                        const field = e.target.value;
+                                                        if (field) {
+                                                            const value = prompt(`Enter value for ${field}:`);
+                                                            if (value !== null) {
+                                                                handleBulkEdit(field, value);
+                                                            }
+                                                        }
+                                                    }}
+                                                >
+                                                    <MenuItem value="price">Price</MenuItem>
+                                                    <MenuItem value="specialPrice">Special Price</MenuItem>
+                                                    <MenuItem value="sku">SKU</MenuItem>
+                                                    <MenuItem value="stockAvailability">Stock Status</MenuItem>
+                                                </CustomTextField>
+
+                                                <Typography variant="body2" color="text.secondary">
+                                                    {selectedVariants.length} selected
+                                                </Typography>
+                                            </Box>
+
+                                            {/* Variants Table */}
+                                            <TableContainer
+                                                component={Paper}
+                                                elevation={2}
+                                                sx={{ maxHeight: 500, overflow: 'auto' }}
+                                            >
+                                                <Table stickyHeader>
+                                                    <TableHead>
+                                                        <TableRow>
+                                                            <TableCell padding="checkbox">
+                                                                <Checkbox
+                                                                    indeterminate={
+                                                                        selectedVariants.length > 0 &&
+                                                                        selectedVariants.length < formData.variants.length
+                                                                    }
+                                                                    checked={
+                                                                        formData.variants.length > 0 &&
+                                                                        selectedVariants.length === formData.variants.length
+                                                                    }
+                                                                    onChange={handleSelectAllVariants}
+                                                                />
+                                                            </TableCell>
+                                                            <TableCell>Variant</TableCell>
+                                                            <TableCell>SKU</TableCell>
+                                                            <TableCell>Price ($)</TableCell>
+                                                            <TableCell>Special Price ($)</TableCell>
+                                                            <TableCell>Inventory</TableCell>
+                                                        </TableRow>
+                                                    </TableHead>
+                                                    <TableBody>
+                                                        {formData.variants.map((variant) => (
+                                                            <TableRow
+                                                                key={variant.id}
+                                                                hover
+                                                                selected={selectedVariants.indexOf(variant.id) !== -1}
+                                                            >
+                                                                <TableCell padding="checkbox">
+                                                                    <Checkbox
+                                                                        checked={selectedVariants.indexOf(variant.id) !== -1}
+                                                                        onChange={(event) => handleSelectVariant(event, variant.id)}
+                                                                    />
+                                                                </TableCell>
+                                                                <TableCell>
+                                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                                        {variant.combination?.map((opt, i) => (
+                                                                            <React.Fragment key={i}>
+                                                                                {opt.variationType === 'color' && (
+                                                                                    <Box
+                                                                                        sx={{
+                                                                                            width: 16,
+                                                                                            height: 16,
+                                                                                            backgroundColor: opt.optionValue,
+                                                                                            border: '1px solid #ddd',
+                                                                                            borderRadius: '50%'
+                                                                                        }}
+                                                                                    />
+                                                                                )}
+                                                                                {opt.optionLabel}
+                                                                                {i < variant.combination.length - 1 && <span>/</span>}
+                                                                            </React.Fragment>
+                                                                        ))}
+                                                                    </Box>
+                                                                </TableCell>
+                                                                <TableCell>
+                                                                    <CustomTextField
+                                                                        size="small"
+                                                                        value={variant.sku}
+                                                                        onChange={(e) => handleVariantChange(variant.id, 'sku', e.target.value)}
+                                                                        sx={{ minWidth: 120 }}
+                                                                    />
+                                                                </TableCell>
+                                                                <TableCell>
+                                                                    <CustomTextField
+                                                                        size="small"
+                                                                        type="number"
+                                                                        value={variant.price}
+                                                                        onChange={(e) => handleVariantChange(variant.id, 'price', e.target.value)}
+                                                                        inputProps={{ min: 0, step: 0.01 }}
+                                                                        sx={{ minWidth: 100 }}
+                                                                    />
+                                                                </TableCell>
+                                                                <TableCell>
+                                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                                        <CustomTextField
+                                                                            size="small"
+                                                                            type="number"
+                                                                            value={variant.specialPrice}
+                                                                            onChange={(e) => handleVariantChange(variant.id, 'specialPrice', e.target.value)}
+                                                                            inputProps={{ min: 0, step: 0.01 }}
+                                                                            sx={{ minWidth: 100 }}
+                                                                        />
+                                                                        <CustomTextField
+                                                                            select
+                                                                            size="small"
+                                                                            value={variant.specialPriceType}
+                                                                            onChange={(e) => handleVariantChange(variant.id, 'specialPriceType', e.target.value)}
+                                                                            sx={{ minWidth: 100 }}
+                                                                        >
+                                                                            <MenuItem value="fixed">Fixed</MenuItem>
+                                                                            <MenuItem value="percent">Percent</MenuItem>
+                                                                        </CustomTextField>
+                                                                    </Box>
+                                                                </TableCell>
+                                                                <TableCell>
+                                                                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                                                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                                            <Checkbox
+                                                                                checked={variant.trackInventory}
+                                                                                onChange={(e) => handleVariantChange(variant.id, 'trackInventory', e.target.checked)}
+                                                                                size="small"
+                                                                            />
+                                                                            <Typography variant="body2">Track Inventory</Typography>
+                                                                        </Box>
+                                                                        {variant.trackInventory && (
+                                                                            <CustomTextField
+                                                                                size="small"
+                                                                                type="number"
+                                                                                value={variant.quantity}
+                                                                                onChange={(e) => handleVariantChange(variant.id, 'quantity', e.target.value)}
+                                                                                inputProps={{ min: 0 }}
+                                                                                sx={{ minWidth: 100 }}
+                                                                            />
+                                                                        )}
+                                                                    </Box>
+                                                                </TableCell>
+                                                            </TableRow>
+                                                        ))}
+                                                    </TableBody>
+                                                </Table>
+                                            </TableContainer>
+                                        </Box>
+                                    ) : (
+                                        <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+                                            No variants generated yet. Add options to your variations to generate variants.
+                                        </Typography>
+                                    )
+                                ) : (
+                                    <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+                                        Please add some variations to generate variants
+                                    </Typography>
+                                )}
+                            </Collapse>
                         </Paper>
                     </Grid>
 
