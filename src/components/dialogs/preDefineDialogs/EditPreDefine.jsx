@@ -1,10 +1,25 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Box, Button, Card, CardHeader, Divider, IconButton } from '@mui/material'
+import { 
+  Box, 
+  Button, 
+  Card, 
+  CardHeader, 
+  Divider, 
+  IconButton, 
+  Tooltip,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  Typography
+} from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import { toast } from 'react-toastify'
 import predefinedService from '@/services/custmore-care-ticket/predefinedService'
+import GeminiService from '@/services/mail/GeminiService'
 import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Underline from '@tiptap/extension-underline'
@@ -51,6 +66,9 @@ const EditorToolbar = ({ editor }) => {
 const EditPreDefine = ({ data, setOpenPreDefine, fetchReplies }) => {
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
+  const [query, setQuery] = useState('')
+  const [aiLoading, setAiLoading] = useState(false)
+  const [openAi, setOpenAi] = useState(false)
 
   const editor = useEditor({
     extensions: [
@@ -71,6 +89,36 @@ const EditPreDefine = ({ data, setOpenPreDefine, fetchReplies }) => {
       setMessage(data.name)
     }
   }, [data, editor])
+
+  // AI Dialog handlers
+  const handleClickAi = () => {
+    setOpenAi(true)
+  }
+
+  const handleCloseAi = () => {
+    setOpenAi(false)
+    setQuery('')
+  }
+
+  const generateAIContent = async () => {
+    if (!query.trim()) return toast.error('Please enter a prompt.')
+
+    try {
+      setAiLoading(true)
+      const response = await GeminiService.GetGemini(query)
+
+      // ✅ Format response with paragraph tags
+      const formatted = `<p>${response.trim().replace(/\n\s*\n/g, '</p><p>').replace(/\n/g, '<br />')}</p>`
+
+      editor?.commands.setContent(formatted)
+      toast.success('AI content generated')
+      handleCloseAi()
+    } catch (error) {
+      toast.error('Failed to generate content')
+    } finally {
+      setAiLoading(false)
+    }
+  }
 
   const handleSubmit = async () => {
     const rawHTML = editor?.getHTML() || ''
@@ -100,34 +148,42 @@ const EditPreDefine = ({ data, setOpenPreDefine, fetchReplies }) => {
   }
 
   return (
-    <Box sx={{ width: '100%', maxWidth: '100%', position: 'relative' }}>
+    <Box sx={{ width: '100%', maxWidth: '100%' }}>
       <IconButton
         onClick={() => setOpenPreDefine(false)}
         sx={{
           position: 'absolute',
-    
           right: 8,
         }}
       >
         <CloseIcon />
       </IconButton>
 
-      <CardHeader title='Edit Predefined Reply' />
-      <Card
+      <Typography variant='h4' sx={{ mb: 3 }}>Edit Predefined Reply</Typography>
+      
+      <Box
         sx={{
-          p: 0,
-          border: 'none',
-          borderRadius: 0,
+          border: '1px solid #e0e0e0',
+          borderRadius: 1,
           width: '100%',
-          display: 'flex',
-          flexDirection: 'column'
+          position: 'relative',
+          backgroundColor: 'white'
         }}
       >
         <EditorToolbar editor={editor} />
         <Divider />
+        
+        {/* AI Bot Button - Same position as in add component */}
+        <Box sx={{ position: 'absolute', top: 8, right: 16, zIndex: 1 }}>
+          <Tooltip title='Use AI to generate message'>
+            <Button onClick={handleClickAi} variant='text' size='small' sx={{ color: '#6366f1' }}>
+              Generate with AI
+            </Button>
+          </Tooltip>
+        </Box>
+
         <Box
           sx={{
-            flex: 1,
             px: 4,
             py: 3,
             '& .ProseMirror': {
@@ -135,24 +191,50 @@ const EditPreDefine = ({ data, setOpenPreDefine, fetchReplies }) => {
               width: '100%',
               padding: '10px',
               fontSize: '1rem',
-              minHeight: '250px'
+              minHeight: '250px',
+              border: 'none'
             }
           }}
         >
           <EditorContent editor={editor} />
         </Box>
-      </Card>
+      </Box>
 
       <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3 }}>
         <Button
           onClick={handleSubmit}
           variant='contained'
-          sx={{ color: 'white' }}
           disabled={loading}
+         
         >
           {loading ? 'Saving...' : 'Save'}
         </Button>
       </Box>
+
+      {/* AI Prompt Dialog - Same as in add component */}
+      <Dialog open={openAi} onClose={handleCloseAi} fullWidth maxWidth='sm'>
+        <DialogTitle>
+          <Typography variant='h6'>Chat with Gemini</Typography>
+        </DialogTitle>
+        <DialogContent>
+          <Box className='flex gap-2 items-start mt-2'>
+            <TextField
+              fullWidth
+              multiline
+              minRows={3}
+              placeholder='Ask Gemini to generate content for your reply...'
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+            />
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleCloseAi}>Cancel</Button>
+          <Button onClick={generateAIContent} disabled={aiLoading} variant='contained'>
+            {aiLoading ? 'Generating...' : 'Generate'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   )
 }

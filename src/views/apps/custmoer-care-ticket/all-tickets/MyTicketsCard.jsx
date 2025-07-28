@@ -6,8 +6,8 @@ import Typography from '@mui/material/Typography'
 import CardContent from '@mui/material/CardContent'
 import CardHeader from '@mui/material/CardHeader'
 import { Grid2 } from '@mui/material'
-
-import TicketList from '@/views/apps/custmoer-care-ticket/all-tickets/MyTicket'
+import TicketList from './TicketsList'
+// import TicketList from '@/views/apps/custmoer-care-ticket/all-tickets/MyTicket.jsx'
 
 const stats = [
     { title: 'Total Tickets', value: '10', color: '#1976d2' },

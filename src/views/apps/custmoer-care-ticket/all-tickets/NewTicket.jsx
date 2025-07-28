@@ -219,6 +219,8 @@ const NewTicket = () => {
     const fetchEmployees = async () => {
       try {
         const response = await allTicketService.getEmployeeList()
+        console.log(response?.user_id?._id);
+
         const data = Array.isArray(response.data) ? response.data : [response.data]
         setEmployees(data)
       } catch (error) {
@@ -709,7 +711,7 @@ const NewTicket = () => {
           >
             {employees.map(emp => (
               <MenuItem key={emp._id || emp.name || emp.mobile} value={emp.name}>
-                {emp.name || emp.fullName || emp.mobile}
+                {`${emp.employee_id} - ${emp.name}`}
               </MenuItem>
             ))}
           </TextField>

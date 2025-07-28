@@ -7,8 +7,9 @@ import CardContent from '@mui/material/CardContent'
 import CardHeader from '@mui/material/CardHeader'
 import Box from '@mui/material/Box'
 
-import allTicketService from '@/services/custmore-care-ticket/allTicketService'
+
 import TicketLists from '@/views/apps/custmoer-care-ticket/all-tickets/TicketsList'
+import allTicketService from '@/services/custmore-care-ticket/allTicketService'
 
 const TicketStatsCards = () => {
     const [tickets, setTickets] = useState([])
