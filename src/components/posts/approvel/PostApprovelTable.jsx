@@ -160,7 +160,7 @@ const PostApprovel = () => {
                 header: 'Unique Id',
                 cell: ({ row }) => (
                     <Typography>
-                        {row.original.chooseTypeId?.vendorId || 'ADMIN'}
+                        {row.original.chooseTypeId?.vendorId || row.original?.chooseTypeId?.gurudwara_id||row.original?.chooseTypeId?.temple_id||row.original?.chooseTypeId?.mosque_id || 'ADMIN'}
                     </Typography>
                 )
             }),
@@ -176,7 +176,7 @@ const PostApprovel = () => {
 
             columnHelper.accessor('likes', {
                 header: 'Like',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
+                cell: ({ row }) => <Typography>{row?.original?.likes.length}</Typography>
             }),
             columnHelper.accessor('shares', {
                 header: 'Share',
@@ -209,8 +209,7 @@ const PostApprovel = () => {
             columnHelper.accessor('createdBy', {
                 header: 'Created By',
                 cell: ({ row }) => <Typography color='text.primary'>
-                    {row.original.createdBy.fullName}
-                    {"ssssss"}
+                    {row.original.createdBy.firstName}{row.original.createdBy.lastName}
                 </Typography>
             }),
 

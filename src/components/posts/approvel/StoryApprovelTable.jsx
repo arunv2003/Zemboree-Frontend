@@ -64,7 +64,7 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
 
 const productStatusObj = {
     PENDING: { title: 'PENDING', color: 'warning' },
-    APPROVED: { title: 'AACTIVE', color: 'success' },
+    APPROVED: { title: 'APPROVED', color: 'success' },
     REJECTED: { title: 'INACTIVE', color: 'error' },
 }
 
@@ -159,9 +159,9 @@ const StoryApprovelTable = () => {
                 </Typography>
             }),
 
-            columnHelper.accessor('source', {
+            columnHelper.accessor('likes', {
                 header: 'Like',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
+                cell: ({ row }) => <Typography>{row?.original?.likes?.length}</Typography>
             }),
             columnHelper.accessor('source', {
                 header: 'Share ',
@@ -193,8 +193,7 @@ const StoryApprovelTable = () => {
             columnHelper.accessor('createdBy', {
                 header: 'Created By',
                 cell: ({ row }) => <Typography color='text.primary'>
-                    {row.original.createdBy.fullName}
-                    {"ssssss"}
+                    {row.original.createdBy.firstName} {row.original.createdBy.lastName}
                 </Typography>
             }),
 
