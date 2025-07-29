@@ -219,7 +219,7 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
                     </Grid>
 
                     {/* User Type Selection */}
-                    {/* <Grid size={{ xs: 12, md: 6 }}>
+                    <Grid size={{ xs: 12, md: 6 }}>
                         <CustomTextField
                             select
                             fullWidth
@@ -238,7 +238,7 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
                             <MenuItem value='Business'>Business</MenuItem>
                             <MenuItem value='Mandir'>Mandir</MenuItem>
                         </CustomTextField>
-                    </Grid> */}
+                    </Grid>
 
                     {/* Status Selection */}
                     <Grid size={{ xs: 12, md: 6 }}>

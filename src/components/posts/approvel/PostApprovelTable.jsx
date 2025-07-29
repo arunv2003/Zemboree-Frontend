@@ -123,7 +123,7 @@ const PostApprovel = () => {
     const [EditModalOpen, setEditModalOpen] = useState(false)
     const [EditModalMode, setEditModalMode] = useState('edit')
     const [EditSelectedPost, setEditSelectedPost] = useState(null)
-    
+
     const filteredData = useMemo(() => {
         if (statusFilter === 'ALL') return data
         if (statusFilter === 'PENDING') return data.filter(item => item.status === 'PENDING')
@@ -160,7 +160,7 @@ const PostApprovel = () => {
                 header: 'Unique Id',
                 cell: ({ row }) => (
                     <Typography>
-                        {row.original.chooseTypeId?.vendorId || row.original?.chooseTypeId?.gurudwara_id||row.original?.chooseTypeId?.temple_id||row.original?.chooseTypeId?.mosque_id || 'ADMIN'}
+                        {row.original.chooseTypeId?.vendorId || row.original?.chooseTypeId?.gurudwara_id || row.original?.chooseTypeId?.temple_id || row.original?.chooseTypeId?.mosque_id || 'ADMIN'}
                     </Typography>
                 )
             }),
@@ -178,13 +178,33 @@ const PostApprovel = () => {
                 header: 'Like',
                 cell: ({ row }) => <Typography>{row?.original?.likes.length}</Typography>
             }),
+            columnHelper.accessor('reactionCount', {
+                header: 'Love',
+                cell: ({ row }) => <Typography>{row.original.reactionCount?.LOVE || "0"}</Typography>
+            }),
+            columnHelper.accessor('reactionCount', {
+                header: 'Haa',
+                cell: ({ row }) => <Typography>{row.original?.reactionCount?.HAHA || "0"}</Typography>
+            }),
+            columnHelper.accessor('reactionCount', {
+                header: 'surprise',
+                cell: ({ row }) => <Typography>{row.original.reactionCount?.SURPRISE || "0"}</Typography>
+            }),
+            columnHelper.accessor('reactionCount', {
+                header: 'sad',
+                cell: ({ row }) => <Typography>{row.original.reactionCount?.SAD || "0"}</Typography>
+            }),
+            columnHelper.accessor('reactionCount', {
+                header: 'angry',
+                cell: ({ row }) => <Typography>{row.original.reactionCount?.ANGRY || "0"}</Typography>
+            }),
             columnHelper.accessor('shares', {
                 header: 'Share',
                 cell: ({ row }) => <Typography>{'108'}</Typography>
             }),
-            columnHelper.accessor('comments', {
+            columnHelper.accessor('commentCount', {
                 header: 'Comment',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
+                cell: ({ row }) => <Typography>{row?.original?.commentCount}</Typography>
             }),
 
 

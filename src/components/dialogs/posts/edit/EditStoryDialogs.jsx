@@ -90,7 +90,7 @@ const EditStory = ({ EditSelectedStory, onsuccess, getData }) => {
                 lattitute: EditSelectedStory.latCoordinate || '',
                 longitude: EditSelectedStory.langCoordinate || '',
             })
-            setQuery(EditSelectedStory.chooseTypeId?.vendorId)
+             setQuery(EditSelectedStory.chooseTypeId?.vendorId||EditSelectedStory.chooseTypeId?.gurudwara_id||EditSelectedStory.chooseTypeId?.temple_id||EditSelectedStory.chooseTypeId?.mosque_id ||"Admin")
             setVendorDetail(EditSelectedStory.chooseTypeId?._id)
         }
     }, [EditSelectedStory])
@@ -267,7 +267,7 @@ const EditStory = ({ EditSelectedStory, onsuccess, getData }) => {
                             {formData.imgSrcList.map((item, idx) => {
                                 const url = typeof item === 'string' ? item : item.url;
                                 const type = typeof item === 'string'
-                                    ? url.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? 'image'
+                                    ? url.match(/\.(jpg|jpeg|png|gif|webp|avif)$/i) ? 'image'
                                         : url.match(/\.(mp4|webm|ogg)$/i) ? 'video'
                                             : 'unknown'
                                     : item.type;
@@ -342,6 +342,7 @@ const EditStory = ({ EditSelectedStory, onsuccess, getData }) => {
                             fullWidth
                             label='Created For'
                             className='text-start'
+                            disabled
                             value={formData.chooseType}
                             onChange={e => setFormData({ ...formData, chooseType: e.target.value })}
                             error={!!errors.chooseType}
@@ -436,64 +437,6 @@ const EditStory = ({ EditSelectedStory, onsuccess, getData }) => {
 
                         </Grid>
                     )}
-
-                    {/* Vendor/Mandir Details Display */}
-                    {vendorDetail && (formData.chooseType === 'Business' || formData.chooseType === 'Mandir') && (
-                        <Grid size={{ xs: 12, md: 12 }} className='mt-6'>
-                            <Paper elevation={0} variant='outlined' sx={{ p: 2 }}>
-                                <Grid item xs={12}>
-                                    <Typography variant='subtitle1' fontWeight={500}>
-                                        {formData.chooseType} Information
-                                    </Typography>
-                                </Grid>
-                                <Divider />
-                                <Grid item xs={12} container direction='column' spacing={1}>
-                                    <Grid container direction='row' justifyContent='space-between'>
-                                        <Typography>{formData.chooseType} ID:</Typography>
-                                        <Typography>{vendorDetail.vendorId || 'N/A'}</Typography>
-                                    </Grid>
-                                    <Grid container direction='row' justifyContent='space-between'>
-                                        <Typography>Mobile:</Typography>
-                                        <Typography>{vendorDetail.contactInfo?.phoneNo || 'N/A'}</Typography>
-                                    </Grid>
-                                    <Grid container direction='row' justifyContent='space-between'>
-                                        <Typography>Business Name:</Typography>
-                                        <Typography>{vendorDetail.companyInfo?.companyName || 'N/A'}</Typography>
-                                    </Grid>
-                                    <Grid container direction='row' justifyContent='space-between'>
-                                        <Typography>Email:</Typography>
-                                        <Typography>{vendorDetail.contactInfo?.email || 'N/A'}</Typography>
-                                    </Grid>
-                                </Grid>
-                            </Paper>
-                        </Grid>
-                    )}
-
-                    {/* Location Fields */}
-                    {/* <Grid container spacing={4} className='mt-6 w-full' alignItems='between'>
-                        <Grid size={{ xs: 12, md: 6 }}>
-                            <CustomTextField
-                                fullWidth
-                                label='Post Visibility Location'
-                                placeholder='Enter location'
-                                value={formData.locution}
-                                onChange={e => setFormData({ ...formData, locution: e.target.value })}
-                                error={!!errors.locution}
-                                helperText={errors.locution}
-                            />
-                        </Grid>
-                        <Grid size={{ xs: 12, md: 6 }}>
-                            <CustomTextField
-                                fullWidth
-                                label='Visibility Radius (in KM)'
-                                placeholder='Enter radius in KM'
-                                value={formData.locutionkm}
-                                onChange={e => setFormData({ ...formData, locutionkm: e.target.value })}
-                                error={!!errors.locutionkm}
-                                helperText={errors.locutionkm}
-                            />
-                        </Grid>
-                    </Grid> */}
                     {/* Google Maps Section */}
                     <Grid size={{ xs: 12, md: 12 }}>
                         <GoogleMapLocation formData={formData} errors={errors} googleMapData={{ latitude: formData.latCoordinate, longitude: formData.langCoordinate }} setFormData={setFormData} />

@@ -97,8 +97,8 @@ const PostStoryListTable = () => {
 
     const getusers = async () => {
         const res = await AllStory.getStory()
-        console.log(res,"resss");
-        
+        console.log(res, "resss");
+
         setData(res.data)
     }
 
@@ -165,7 +165,7 @@ const PostStoryListTable = () => {
                 header: 'Unique Id',
                 cell: ({ row }) => (
                     <Typography>
-                        {row.original.chooseTypeId?.vendorId || 'ADMIN'}
+                        {row.original.chooseTypeId?.vendorId || row.original?.chooseTypeId?.gurudwara_id || row.original?.chooseTypeId?.temple_id || row.original?.chooseTypeId?.mosque_id || 'ADMIN'}
                     </Typography>
                 )
             }),
@@ -179,37 +179,37 @@ const PostStoryListTable = () => {
                 </Typography>
             }),
 
-            columnHelper.accessor('source', {
+            columnHelper.accessor('likes', {
                 header: 'Like',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
+                cell: ({ row }) => <Typography>{row.original.likes?.length}</Typography>
             }),
-            columnHelper.accessor('likes', {
+            columnHelper.accessor('reactionCount', {
                 header: 'Love',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
+                cell: ({ row }) => <Typography>{row.original.reactionCount?.LOVE || "0"}</Typography>
             }),
-            columnHelper.accessor('likes', {
+            columnHelper.accessor('reactionCount', {
                 header: 'Haa',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
+                cell: ({ row }) => <Typography>{row.original?.reactionCount?.HAHA || "0"}</Typography>
             }),
-            columnHelper.accessor('likes', {
+            columnHelper.accessor('reactionCount', {
                 header: 'surprise',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
+                cell: ({ row }) => <Typography>{row.original.reactionCount?.SURPRISE || "0"}</Typography>
             }),
-            columnHelper.accessor('likes', {
+            columnHelper.accessor('reactionCount', {
                 header: 'sad',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
+                cell: ({ row }) => <Typography>{row.original.reactionCount?.SAD || "0"}</Typography>
             }),
-            columnHelper.accessor('likes', {
+            columnHelper.accessor('reactionCount', {
                 header: 'angry',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
+                cell: ({ row }) => <Typography>{row.original.reactionCount?.ANGRY || "0"}</Typography>
             }),
             columnHelper.accessor('source', {
                 header: 'Share ',
                 cell: ({ row }) => <Typography>{'108'}</Typography>
             }),
-            columnHelper.accessor('source', {
+            columnHelper.accessor('commentCount', {
                 header: 'Comment',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
+                cell: ({ row }) => <Typography>{row?.original?.commentCount}</Typography>
             }),
 
             columnHelper.accessor('status', {
@@ -230,6 +230,7 @@ const PostStoryListTable = () => {
                     )
                 }
             }),
+            
             columnHelper.accessor('createdBy', {
                 header: 'Created By',
                 cell: ({ row }) => <Typography color='text.primary'>

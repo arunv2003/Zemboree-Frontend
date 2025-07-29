@@ -181,7 +181,7 @@ const CreatePost = ({ onsuccess, getData }) => {
         return
       }
 
-      console.log(vendorDetail, "vendorDatavendorData");
+      // console.log(vendorDetail, "vendorDatavendorData");
 
 
       const filtered = vendorData.filter(item => {
@@ -290,7 +290,6 @@ const CreatePost = ({ onsuccess, getData }) => {
   const handleSubmit = async () => {
     if (validateForm()) {
       try {
-        console.log(formData, "formDtatatattatatatat");
         const result = await Vendors.addData(formData)
         toast.success(result.message)
         onsuccess(false)

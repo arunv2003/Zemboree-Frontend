@@ -132,7 +132,7 @@ const CreatePolls = ({ onsuccess, getData }) => {
 
             setLat(lattitute)
             setLng(longitude)
-            setGoogleMapData({ lattitute, longitude })
+            // setGoogleMapData({ lattitute, longitude })
             setFormData(prev => ({
                 ...prev,
                 latCoordinage: lattitute,
