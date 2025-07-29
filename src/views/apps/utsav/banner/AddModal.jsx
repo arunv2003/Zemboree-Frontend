@@ -46,6 +46,8 @@ function AddModal({ open, getdata, handleClose }) {
         longitude: null
     })
 
+
+
     const [formErrors, setFormErrors] = useState({});
     const [categoryTypes, setcategoryTypes] = useState([])
     const [country, setCountry] = useState([])
@@ -55,10 +57,10 @@ function AddModal({ open, getdata, handleClose }) {
     const [selectedPosition, setSelectedPosition] = useState(null)
     const [searchQuery, setSearchQuery] = useState('')
     const [isSearching, setIsSearching] = useState(false)
-    const [image, setImage] = useState({
-        webBanner: null,
-        mobBanner: null,
-    });
+    // const [image, setImage] = useState({
+    //     webBanner: null,
+    //     mobBanner: null,
+    // });
     const [inputValue, setInputValue] = useState('');
     const [BusinessData, setBusinessData] = useState([]);
 
@@ -78,8 +80,8 @@ function AddModal({ open, getdata, handleClose }) {
         // if (!data.area) errors.area = 'Area is required';
         if (!data.BusinessId) errors.BusinessId = 'Business is required';
         if (!data.status) errors.status = 'Status is required';
-        if (!image.mobBanner) errors.mobBanner = 'Mobile banner is required';
-        if (!image.webBanner) errors.webBanner = 'Web banner is required';
+        if (!data.mobBanner) errors.mobBanner = 'Mobile banner is required';
+        if (!data.webBanner) errors.webBanner = 'Web banner is required';
 
         return errors;
     };
@@ -201,16 +203,20 @@ function AddModal({ open, getdata, handleClose }) {
         }
     }
 
+    const [filename, setfilename] = useState({})
     // image upload handler
     const onchangeimage = async (e) => {
         const { name, files } = e.target;
+        setfilename({ ...filename, [name]: files[0]?.name });
+
         const image = {
             image: e.target.files[0]
         }
+
         const result = await Image.uploadImage(image)
         console.log(result)
         if (result.data.url) {
-            setImage(prev => ({
+            setAddData(prev => ({
                 ...prev,
                 [name]: result.data.url,
             }));
@@ -221,35 +227,41 @@ function AddModal({ open, getdata, handleClose }) {
         }
     };
 
+
+    useEffect(() => {
+        setfilename({});
+        setAddData({
+            category: '',
+            validity: '',
+            BusinessId: '',
+            country: '',
+            state: '',
+            city: '',
+            area: '',
+            status: 'PENDING',
+            latitude: null,
+            longitude: null
+        });
+    }, [open])
+
+
+
     // Handle form submission
     const handleSubmit = async () => {
-        const errors = validateFields({ ...AddData, ...image });
+        const errors = validateFields({ ...AddData });
         if (Object.keys(errors).length > 0) {
             setFormErrors(errors);
             return;
         }
 
-
-        const formData = new FormData();
-        formData.append("category", AddData.category);
-        formData.append("validity", AddData.validity);
-        formData.append("latitude", AddData.latitude);
-        formData.append("longitude", AddData.longitude);
-
-        formData.append("status", AddData.status);
-        // formData.append("BusinessId", AddData.BusinessId);
-        formData.append("mobBanner", image.mobBanner);
-        formData.append("webBanner", image.webBanner);
-
         try {
-            const response = await BannerRoute.PostBanner(formData);
+            const response = await BannerRoute.PostBanner(AddData);
             console.log(response)
             if (response.success === true) {
                 toast.success(response.message)
                 getdata();
                 handleClose()
-                setAddData({});
-                setImage({ webBanner: null, mobBanner: null });
+                // setAddData({});
                 setFormErrors({});
             }
         } catch (error) {
@@ -261,7 +273,7 @@ function AddModal({ open, getdata, handleClose }) {
     // Fetch business data
     const business = async () => {
         const response = await manageBusinessService.getAllBusiness();
-        setBusinessData(response.data);
+        setBusinessData(response?.data);
     }
 
     // search
@@ -347,14 +359,14 @@ function AddModal({ open, getdata, handleClose }) {
                             variant='outlined'
                             component='label'
                             className='w-full'
-                            error={!!formErrors.webBanner}
+
                         >
                             Upload File
                             <input type='file' hidden name='webBanner' onChange={onchangeimage} />
                         </Button>
-                        {image.webBanner && (
+                        {AddData.webBanner && (
                             <Typography variant='body2' className='mt-2 text-green-700 truncate'>
-                                Selected: {image.webBanner}
+                                Selected: {filename?.webBanner}
                             </Typography>
                         )}
                         {formErrors.webBanner && (
@@ -368,14 +380,14 @@ function AddModal({ open, getdata, handleClose }) {
                             variant='outlined'
                             component='label'
                             className='w-full'
-                            error={!!formErrors.mobBanner}
+
                         >
                             Upload File
                             <input type='file' hidden name='mobBanner' onChange={onchangeimage} />
                         </Button>
-                        {image.mobBanner && (
+                        {AddData.mobBanner && (
                             <Typography variant='body2' className='mt-2 text-green-700 truncate'>
-                                Selected: {image.mobBanner}
+                                Selected: {filename?.mobBanner}
                             </Typography>
                         )}
                         {formErrors.mobBanner && (

@@ -345,6 +345,7 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
             }
         }
     };
+    console.log(EditData, "ddd")
 
     // Handle form submission
     const handleSubmit = async () => {
@@ -355,14 +356,15 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
         }
 
         const formData = new FormData();
+        // formData.append('BusinessId', EditData.BusinessId)
         formData.append("category", EditData.category);
         formData.append("validity", EditData.validity);
         formData.append("latitude", EditData.latitude);
         formData.append("longitude", EditData.longitude);
-        formData.append("country", EditData.country);
-        formData.append("state", EditData.state);
-        formData.append("city", EditData.city);
-        formData.append("area", EditData.area);
+        // formData.append("country", EditData.country);
+        // formData.append("state", EditData.state);
+        // formData.append("city", EditData.city);
+        // formData.append("area", EditData.area);
         formData.append("status", EditData.status);
 
         if (EditData.BusinessId) {

@@ -69,9 +69,9 @@ const BannerRoute = {
             };
 
             const response = await axios.delete(`${BASE_URL}/banner/${id}`, { headers });
-            // console.log(response.data);
+            return response.data;
         } catch (error) {
-            console.error(error);
+            return response.data;
         }
     },
 

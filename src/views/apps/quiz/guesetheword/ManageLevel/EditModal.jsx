@@ -13,13 +13,10 @@ import DialogActions from '@mui/material/DialogActions'
 import DialogCloseButton from '@components/dialogs/DialogCloseButton'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { MenuItem } from '@mui/material'
-import QuizCategoryRoute from '@/services/quiz/quizCategoryServices'
-import QuizSubCategoryRoute from '@/services/quiz/quizSubCategoryService'
+
 import { toast } from 'react-toastify'
 import { useAuth } from '@/contexts/AuthContext'
-import FunAndLearnLevelRoute from '@/services/quiz/funAndLearn/LevelServices'
-import FunCategoryRoute from '@/services/quiz/funAndLearn/CategoryService'
-import FunAndLearnSubCategoryRoute from '@/services/quiz/funAndLearn/SubCategoryService'
+
 import GuesTheWordCategoryRoute from '@/services/quiz/guesstheword/CategoryService'
 import GuesTheWordSubCategoryRoute from '@/services/quiz/guesstheword/SubCategoryService'
 import GuesTheWordLevelRoute from '@/services/quiz/guesstheword/LevelServices'
@@ -47,7 +44,8 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
         if (!data.category) errors.category = 'Category is required'
         if (!data.subcategory) errors.subcategory = 'Sub Category  is required'
         if (!data.status) errors.status = 'Status is required'
-        if (!data.status) errors.status = 'Status is required'
+        if (!data.prize) errors.prize = 'Prize is required'
+        if (!data.entry_fee) errors.entry_fee = 'Entry_fee is required'
         if (!data.terms) errors.terms = 'Terms and Conditions is required'
         if (!data.title) errors.title = 'Title is required'
 
@@ -119,6 +117,8 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
                 subcategory: selectedLevel?.subcategory?._id || '',
                 title: selectedLevel?.title || '',
                 maxQues: selectedLevel?.maxQues || '',
+                prize: selectedLevel?.prize || '',
+                entry_fee: selectedLevel?.entry_fee || '',
                 winning: selectedLevel?.winning || '',
                 level: selectedLevel?.level || '',
                 terms: selectedLevel?.terms || '',
@@ -252,6 +252,54 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
                                 min: 0,
                                 onKeyDown: (e) => {
                                     // Prevent negative numbers from being entered
+                                    if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+                                        e.preventDefault();
+                                    }
+                                }
+                            }}
+                        />
+                    </div>
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='entry_fee'
+                            label='Entry Fee (Coins) Deduct'
+                            type='number'
+                            onChange={handleChange}
+                            value={EditData.entry_fee || ''}
+                            variant='outlined'
+                            error={!!formErrors.entry_fee}
+                            helperText={formErrors.entry_fee}
+                            inputProps={{
+                                min: 0,
+                                // max: 100,
+                                onKeyDown: (e) => {
+                                    // Prevent negative numbers and scientific notation
+                                    if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+                                        e.preventDefault();
+                                    }
+                                }
+                            }}
+                        />
+                    </div>
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='prize'
+                            label='Prize (Coins)'
+                            type='number'
+                            onChange={handleChange}
+                            value={EditData.prize || ''}
+                            variant='outlined'
+                            error={!!formErrors.prize}
+                            helperText={formErrors.prize}
+                            inputProps={{
+                                min: 0,
+                                // max: 100,
+                                onKeyDown: (e) => {
+                                    // Prevent negative numbers and scientific notation
                                     if (e.key === '-' || e.key === 'e' || e.key === 'E') {
                                         e.preventDefault();
                                     }

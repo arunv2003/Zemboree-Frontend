@@ -362,11 +362,20 @@ function SubCategoryTable({ handleClickOpen, quizType, GetCategoryFun }) {
 
                             <TableCell className='p-2'>
                                 <TableSortLabel
+                                    active={orderBy === 'categoryId'}
+                                    direction={orderBy === 'categoryId' ? order : 'asc'}
+                                    onClick={() => handleRequestSort('categoryId')}
+                                >
+                                    Category Name
+                                </TableSortLabel>
+                            </TableCell>
+                            <TableCell className='p-2'>
+                                <TableSortLabel
                                     active={orderBy === 'categoryName'}
                                     direction={orderBy === 'categoryName' ? order : 'asc'}
                                     onClick={() => handleRequestSort('categoryName')}
                                 >
-                                    Category Name
+                                    Sub Category Name
                                 </TableSortLabel>
                             </TableCell>
 
@@ -410,6 +419,7 @@ function SubCategoryTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
                                     <div className='font-medium'>{row?.sort_id}</div>
                                 </TableCell>
+                                <TableCell className='p-2'>{row?.categoryId}</TableCell>
                                 <TableCell className='p-2'>{row?.categoryName}</TableCell>
                                 <TableCell className='p-2'> <Avatar src={row?.icon} alt='' /></TableCell>
 

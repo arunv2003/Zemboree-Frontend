@@ -479,6 +479,11 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {hasPermission('event_withdraw_requests:view') && (
                 <MenuItem href={`/${locale}/apps/event/withdraw_requests`}>Withdraw Requests</MenuItem>
               )}
+              {hasPermission('event_banner:view') && (
+                <MenuItem href={`/${locale}/apps/event/banner`}>Home Banner</MenuItem>
+              )}
+
+
               {hasPermission('event_event_approval:view') && (
                 <SubMenu label='Event Approval' icon={<FileCheck size={20} />}>
                   {hasPermission('event_event_approval:view') && (
@@ -645,6 +650,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             </SubMenu>
           )}
         {/* End Quiz Sidebar Here */}
+
 
         {/* Utsav Package Start */}
         {(hasPermission('utsav_package_voucher_type_list:view') ||
@@ -858,11 +864,10 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         )}
         {/* Employee Side bar End */}
 
-        {/* Custmore Care Tickets Start Here */}
-        {(hasPermission('support_system_master:view') || hasPermission('support_system_all_tickets:view')) && (
+        {/* Customer Care Tickets Start Here */}
+        {(hasPermission('customer_care_ticket_predefined_reply:view') || hasPermission('customer_care_ticket_all_tickets:view')) && (
           <SubMenu label='Customer Care' icon={<i className='tabler-headset' />}>
-            {hasPermission('support_system_master:view') && (
-              <SubMenu label='Master'>
+            {hasPermission('customer_care_ticket_predefined_reply:view') && (
                 <MenuItem
                   activeUrl={[
                     `/${locale}/apps/custmore-tickets/predifiend-reply`,
@@ -872,10 +877,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                 >
                   {'Predefined Reply'}
                 </MenuItem>
-              </SubMenu>
             )}
             {/* apps/custmore-tickets/tickets-card */}
-            {hasPermission('support_system_all_tickets:view') && (
+            {hasPermission('customer_care_ticket_all_tickets:view') && (
               <MenuItem
                 activeUrl={[
                   `/${locale}/apps/custmore-tickets/tickets-card`,
@@ -971,6 +975,14 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           )}
         {/* End Blog side bar Page */}
 
+           {/*Live Meeting Start here */}
+       {hasPermission('live_meeting_all_meetings:view') && <SubMenu label = "Live Meetings" icon={<i className='tabler tabler-video' />}
+>
+         <MenuItem href={`/${locale}/apps/live-meeting`}>Live Metting</MenuItem>
+        </SubMenu>}
+
+        {/*Live Meeting end here  */}
+
         {/* Calendar side bar start here */}
         {hasPermission('event_calendar_calendar:view') && (
           <MenuItem href={`/${locale}/apps/calendar`} icon={<TbCalendar size={20} />}>
@@ -978,6 +990,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           </MenuItem>
         )}
         {/* Calendar side bar end here */}
+
+
+
 
         {/* Newsletter Subscription side bar */}
         {hasPermission('newsletter:view') && (

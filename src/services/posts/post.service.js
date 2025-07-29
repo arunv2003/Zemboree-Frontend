@@ -47,6 +47,7 @@ const postsService = {
         formData.append('status', data?.status || '');
         formData.append('latCoordinage', data?.latCoordinage || '');
         formData.append('langCoordinagee', data?.langCoordinagee || '');
+        formData.append('chooseTypeModel',data?.chooseTypeModel)
 
         // Append image(s)
         if (Array.isArray(data?.images)) {
