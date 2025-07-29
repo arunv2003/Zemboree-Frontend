@@ -1,12 +1,12 @@
 'use client'
+import axios, { isCancel } from 'axios';
 
-import axios from 'axios';
+// import axios from 'axios';
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { toast } from 'react-toastify';
 const BASE_URL = process.env.NEXT_PUBLIC_URL;
 import { io } from 'socket.io-client';
 const SOCKET_URL = 'http://localhost:3001';
-
 
 
 const MailContext = createContext()
@@ -154,7 +154,7 @@ export const MailProvider = ({ children }) => {
 
             }
         } catch (error) {
-            if (!axios.isCancel(error)) {
+            if (!isCancel(error)) {
                 console.error("Error fetching new mail:", error);
             }
         } finally {
