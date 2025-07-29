@@ -22,7 +22,7 @@ export const AuthProvider = ({ children }) => {
 
   const hasPermission = (key) => {
 
-    if (data.user?.userType === "ADMIN") {
+    if (user?.userType === "ADMIN") {
       return true
     }
 
