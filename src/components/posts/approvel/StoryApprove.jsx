@@ -283,16 +283,16 @@ const StoryApprove = ({ EditSelectedStory, onsuccess, getData }) => {
                     {/* Vendor/Mandir Search */}
                     {(formData.chooseType === 'Business' || formData.chooseType === 'Mandir') && (
                         <Grid size={{ xs: 12, md: 12 }}>
-                            <CustomTextField
+                            {/* <CustomTextField
                                 fullWidth
                                 label={`Search ${formData.chooseType} ID`}
                                 placeholder={`Enter ${formData.chooseType} ID`}
                                 value={query}
                                 onChange={e => setQuery(e.target.value)}
-                            />
+                            /> */}
 
                             {/* Search Results */}
-                            <Paper
+                            {/* <Paper
                                 elevation={3}
                                 sx={{
                                     mt: 1,
@@ -335,12 +335,12 @@ const StoryApprove = ({ EditSelectedStory, onsuccess, getData }) => {
                                         </div>
                                     </MenuItem>
                                 ))}
-                            </Paper>
+                            </Paper> */}
                         </Grid>
                     )}
 
                     {/* Vendor/Mandir Details Display */}
-                    {vendorDetail && (formData.chooseType === 'Business' || formData.chooseType === 'Mandir') && (
+                    {/* {vendorDetail && (formData.chooseType === 'Business' || formData.chooseType === 'Mandir') && (
                         <Grid size={{ xs: 12, md: 12 }} className='mt-6'>
                             <Paper elevation={0} variant='outlined' sx={{ p: 2 }}>
                                 <Grid item xs={12}>
@@ -369,7 +369,7 @@ const StoryApprove = ({ EditSelectedStory, onsuccess, getData }) => {
                                 </Grid>
                             </Paper>
                         </Grid>
-                    )}
+                    )} */}
                     {/* Google Maps Section */}
                     <Grid size={{ xs: 12, md: 12 }} disabled readOnly >
                         <ReadGoogleMapLocation errors={errors} formData={formData} googleMapData={{ latitude: formData.latCoordinage, longitude: formData.langCoordinagee }} setFormData={setFormData} />
