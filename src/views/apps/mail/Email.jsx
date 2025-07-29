@@ -38,21 +38,37 @@ const Dot = ({ color }) => (
 
 
 
-function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId, GetallLabel, Mails, SaveMail, SentMails, setMails, fetchData, MoveTrash, RestoreMail, DeletePermanentMail, MarkSeen, getLabelbyMsgId, setisReply, setisForward, copyAlldata }) {
+function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId, GetallLabel, Mails, SaveMail, SentMails, setMails, fetchData, MoveTrash, RestoreMail, DeletePermanentMail, MarkSeen, getLabelbyMsgId, setisReply, setisForward, copyAlldata, InTrash, setInTrash, InInbox, setInbox, InDraft, setInDraft, InSend, setInSent, Starred, setStarred,
+    sentMails, setSentMails,
+    draftMails, setDraftMails,
+    trashMails, setTrashMails }) {
     const [mobileOpen, setMobileOpen] = useState(false)
     const [selectedEmail, setSelectedEmail] = useState(null)
     const [isMounted, setIsMounted] = useState(false)
     const [loading, setLoading] = useState(false)
 
+    // Add state to track if each folder has been fetched
+    const [fetchedFolders, setFetchedFolders] = useState({
+        inbox: false,
+        sent: false,
+        draft: false,
+        trash: false,
+        // starred: false
+    })
 
+
+    const [SelcetedStarMails, setSelectedStarMails] = useState([]);
     const handleSent = async (type) => {
+        // Check if this folder has already been fetched
+
+        if (type !== 'starred' && fetchedFolders[type]) {
+            return;
+        }
+
         setLoading(true);
         try {
             const response = await SentMails(type);
             const emails = response?.data || [];
-
-
-
 
             // Normalize flags and ensure seen is correctly set
             const enriched = emails.map(mail => {
@@ -71,24 +87,30 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
 
 
             if (type == "sent") {
-                setMails([]);
-                // setMails(response?.data || []);
-                setMails(enriched || [])
+                // setSentMails(enriched || []);
+                setSentMails(enriched.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
+                setFetchedFolders(prev => ({
+                    ...prev,
+                    [type]: true
+                }));
             }
             else if (type == 'draft') {
-                setMails([]);
-                // setMails(response?.data || []);
-                setMails(enriched || [])
+                setDraftMails(enriched.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
+                setFetchedFolders(prev => ({
+                    ...prev,
+                    [type]: true
+                }));
             }
             else if (type == "trash") {
-                setMails([]);
-                // setMails(response?.data || []);
-                setMails(enriched || [])
+                setTrashMails(enriched.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
+                setFetchedFolders(prev => ({
+                    ...prev,
+                    [type]: true
+                }));
             }
             else if (type == 'starred') {
-                // await fetchData();
                 // First get all emails (you might need to fetch these differently)
-                const allEmails = copyAlldata; // or await fetchAllEmails();
+                const allEmails = Mails; // or await fetchAllEmails();
 
                 // Filter for starred emails
                 const StarMail = allEmails.filter(item => {
@@ -98,8 +120,13 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                     return matchingLabel?.hasStarred === true;
                 });
 
-                setMails(StarMail);
+                setSelectedStarMails(StarMail);
+                console.log(StarMail, "sddddddddd")
             }
+
+            // Mark this folder as fetched
+
+
         } catch (error) {
             console.error('Failed to fetch sent mails:', error);
         } finally {
@@ -107,60 +134,46 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
         }
     }
 
-    // const handleSent = async (type) => {
-    //     setLoading(true);
-    //     try {
-    //         const response = await SentMails(type);
 
-    //         if (type == "sent") {
-    //             setMails([]);
-    //             setMails(response?.data || []);
-    //         }
-    //         else if (type == 'draft') {
-    //             setMails([]);
-    //             setMails(response?.data || []);
-    //         }
-    //         else if (type == "trash") {
-    //             setMails([]);
-    //             setMails(response?.data || []);
-    //         }
-    //         else if (type == 'starred') {
-    //             // await fetchData();
-    //             // First get all emails (you might need to fetch these differently)
-    //             const allEmails = copyAlldata; // or await fetchAllEmails();
+    const MailChange = () => {
+        if (InInbox) return Mails;
+        if (InDraft) return draftMails;
+        if (InSend) return sentMails;
+        if (InTrash) return trashMails;
+        if (Starred) return SelcetedStarMails;
+        return [];
+    }
 
-    //             // Filter for starred emails
-    //             const StarMail = allEmails.filter(item => {
-    //                 const matchingLabel = GetallLabel.find(label =>
-    //                     label.messageid === item.messageId
-    //                 );
-    //                 return matchingLabel?.hasStarred === true;
-    //             });
-
-    //             setMails(StarMail);
-    //         }
-    //     } catch (error) {
-    //         console.error('Failed to fetch sent mails:', error);
-    //     } finally {
-    //         setLoading(false);
-    //     }
-    // }
+    // Get current mails based on active folder
+    const currentMails = MailChange();
 
 
+    useEffect(() => {
+        MailChange()
+    }, [InInbox, InDraft, InSend, InTrash, Starred])
 
 
+    // fetch inbox
     const handleInbox = async () => {
+        // Only fetch if inbox hasn't been fetched yet
+        if (fetchedFolders.inbox) {
+            return;
+        }
+
         setLoading(true)
         try {
             await fetchData()
+            // Mark inbox as fetched
+            setFetchedFolders(prev => ({
+                ...prev,
+                inbox: true
+            }));
         } catch (error) {
             console.error('Inbox fetch error:', error)
         } finally {
             setLoading(false)
         }
     }
-
-
 
     useEffect(() => {
         setIsMounted(true)
@@ -171,13 +184,15 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
         setMobileOpen(!mobileOpen)
     }
 
+    // mark as seen when click 
     const handleEmailClick = async (email) => {
         setSelectedEmail(email);
         await MarkSeen({ uid: email?.uid });
 
+        // Update the correct folder state based on current view
 
-        // mark as seen locally
-        setMails((prevMails) =>
+        // unflag 
+        const updateMailState = (prevMails) =>
             prevMails.map((mail) =>
                 mail.uid === email.uid
                     ? {
@@ -187,9 +202,22 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                             : ["\\Seen"],
                     }
                     : mail
-            )
-        );
+            );
+
+        // Update the appropriate state based on current folder
+        if (InInbox) {
+            setMails(updateMailState);
+        } else if (InSend) {
+            setSentMails(updateMailState);
+        } else if (InDraft) {
+            setDraftMails(updateMailState);
+        } else if (InTrash) {
+            setTrashMails(updateMailState);
+        } else if (Starred) {
+            setSelectedStarMails(updateMailState);
+        }
     };
+
 
 
     const handleBackToList = () => {
@@ -198,7 +226,6 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
 
     const moveToTrash = async (item) => {
         console.log(item, "uids ");
-        // setMails(prev => prev.filter(mail => mail.uid !== uid));
         let fromFolder;
         if (InTrash) {
             fromFolder = "INBOX.Trash";
@@ -216,34 +243,16 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
 
         if (response?.success === true) {
             toast.success(response?.message);
-            // fetchData();
         }
-
-
     };
 
-
-
-
-
-
-
-    const [InTrash, setInTrash] = useState(false)
-    const [InInbox, setInbox] = useState(true)
-    const [InDraft, setInDraft] = useState(false)
-    const [InSend, setInSent] = useState(false)
-    const [Starred, setStarred] = useState(false)
-
     const TrashFun = () => {
-        setInTrash(true),
-            setInbox(false);
+        setInTrash(true);
+        setInbox(false);
         setInDraft(false);
         setInSent(false)
         setStarred(false)
-
     }
-
-
 
     const InboxFun = () => {
         setInTrash(false);
@@ -277,33 +286,12 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
         setStarred(true)
     }
 
-    // const getActiveClass = (active) => {
-    //     return active ? 'bg-primary text-white hover:bg-primary-dark' : ''
-
-    // }
-
     const getActiveClass = (active) => {
         return active
             ? 'bg-blue-50 text-blue-700 font-semibold'
             : 'hover:bg-gray-100 text-gray-700';
     };
 
-
-
-    // const handlePermanentDelete = async (item) => {
-    //     try {
-
-    //         const response = await DeletePermanentMail({ uid: item?.uid } || item);
-    //         if (response.success == true) {
-    //             toast.success(response?.message)
-    //             setMails((prev) => prev.filter((mail) => mail.uid !== item.uid));
-    //             return;
-    //         }
-    //     } catch (error) {
-    //         toast.error(error)
-    //     }
-
-    // }
     const handlePermanentDelete = async (items) => {
         try {
             const uids = Array.isArray(items) ? items.map(i => i.uid) : [items.uid];
@@ -312,7 +300,20 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
 
             if (response.success === true) {
                 toast.success(response?.message || "Deleted successfully");
-                setMails(prev => prev.filter(mail => !uids.includes(mail.uid)));
+
+                // Update the appropriate state based on current folder
+                if (InInbox) {
+                    setMails(prev => prev.filter(mail => !uids.includes(mail.uid)));
+                } else if (InSend) {
+                    setSentMails(prev => prev.filter(mail => !uids.includes(mail.uid)));
+                } else if (InDraft) {
+                    setDraftMails(prev => prev.filter(mail => !uids.includes(mail.uid)));
+                } else if (InTrash) {
+                    setTrashMails(prev => prev.filter(mail => !uids.includes(mail.uid)));
+                } else if (Starred) {
+                    setSelectedStarMails(prev => prev.filter(mail => !uids.includes(mail.uid)));
+                }
+
                 setCheckedId([]);
             }
         } catch (error) {
@@ -320,15 +321,6 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
             console.error(error);
         }
     };
-
-
-    // const [starData, setStarData] = useState({
-    //     messageid: '',
-    //     hasStarred: false,
-    // });
-
-
-    // console.log(starData, "dsssh")
 
     const SaveStarred = async (item) => {
         const labelObj = GetallLabel.find(label => label.messageid === item.messageId);
@@ -348,7 +340,6 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
         }
     };
 
-
     // Check Box
     const [CheckedId, setCheckedId] = useState([]);
 
@@ -364,38 +355,45 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
         }
     };
 
-
     console.log(CheckedId, "ddd")
 
-
-
-    // search
+    // search - Fixed to use currentMails instead of Mails
     const [searchQuery, setSearchQuery] = useState('');
-    const filteredMails = Mails?.filter((mail) => {
+    const filteredMails = currentMails?.filter((mail) => {
         const lowerQuery = searchQuery.toLowerCase();
         return (
             mail.subject?.toLowerCase().includes(lowerQuery) ||
             mail.body?.toLowerCase().includes(lowerQuery) ||
             mail.from?.toLowerCase().includes(lowerQuery) ||
-            mail.senderName.toLowerCase().includes(lowerQuery)
+            mail.senderName?.toLowerCase().includes(lowerQuery)
         );
-    });
+    }) || [];
+
+    // count of unSeen msgs - Fixed to use currentMails
+    const [flagcount, setflagcount] = useState('');
+    const flagfun = () => {
+        if (!InInbox) {
+            setflagcount('');
+            return;
+        }
+
+        const GetUnflag = currentMails.filter((item) => {
+            return Array.isArray(item.flag) && !item.flag.includes("\\Seen");
+        });
+        setflagcount(GetUnflag.length);
+    }
 
     // store filtered data because when delete then immediate not updating ,here we are updating Mails but data is shows from filteredMail, so need a state 
     const [StoredFilterdata, setStoredFilterdata] = useState([])
     useEffect(() => {
         setStoredFilterdata(filteredMails);
-    }, [Mails, searchQuery])
+        flagfun()
+    }, [currentMails, searchQuery, InInbox, InSend, InDraft, InTrash, Starred])
 
+    console.log(selectedEmail, "dhhh")
 
-
-
-    console.log(selectedEmail, "dhhh"
-    )
-
-    
     const threadMessages = selectedEmail
-        ? Mails.filter(
+        ? currentMails.filter(
             msg =>
                 (msg.references?.includes(selectedEmail.messageId) ||
                     msg.inReplyTo === selectedEmail.messageId) &&
@@ -425,6 +423,16 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
         }
     };
 
+    const [TodayDate, setTodayDay] = useState('');
+    const TodayFun = () => {
+        setTodayDay(
+            new Date().toLocaleDateString(),
+        );
+    };
+
+    useEffect(() => TodayFun, [currentMails])
+    console.log(TodayDate, "ddddddddddddddd")
+
     return (
         <div className='flex flex-row relative h-screen overflow-hidden'>
             {/* Mobile Sidebar */}
@@ -440,7 +448,6 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                             <Button variant='contained' className='w-full text-sm' onClick={() => { handleClickOpen(), setisReply(false), setCompose('') }} >Compose</Button>
                         </div>
 
-
                         <div className="relative w-full ">
                             {/* Left vertical line only if active */}
                             {InInbox && (
@@ -448,17 +455,27 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                             )}
 
                             <Button
-                                className={`flex justify-start w-full text-sm mx-2 ${getActiveClass(InInbox)}`}
-                                onClick={() => { handleInbox(); InboxFun(); handleBackToList() }}
+                                className={`flex justify-start w-full text-sm mx-2 bg-backgroundPaper ${getActiveClass(InInbox)}`}
+                                onClick={() => {
+                                    handleInbox();
+                                    InboxFun();
+                                    handleBackToList();
+                                }}
                                 startIcon={<InboxIcon size={20} />}
                             >
-                                <span>Inbox</span>
-                                {/* <span className={`text-xs px-2 py-0.5 rounded-full ${InInbox ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600'}`}>
-                                3
-                            </span> */}
+                                <span className='flex justify-between items-center w-full'>
+                                    <span>Inbox</span>
+                                    {(flagcount > 0) &&
+                                        <span
+                                            className={`text-xs px-2 py-0.5 rounded-full ${InInbox ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600'
+                                                }`}
+                                        >
+                                            {flagcount}
+                                        </span>
+                                    }
+                                </span>
                             </Button>
                         </div>
-
 
                         <div className="relative w-full ">
                             {/* Left vertical line only if active */}
@@ -473,7 +490,6 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                                 Send
                             </Button>
                         </div>
-
 
                         <div className="relative w-full ">
                             {/* Left vertical line only if active */}
@@ -504,7 +520,6 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                             </Button>
                         </div>
 
-
                         <div className="relative w-full ">
                             {/* Left vertical line only if active */}
                             {InTrash && (
@@ -518,49 +533,6 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                                 Trash
                             </Button>
                         </div>
-
-
-                        {/* 
-                        <Button
-                            className={`flex justify-start w-full text-sm ${getActiveClass(InInbox)}`}
-                            onClick={() => { handleInbox(); InboxFun(); }}
-                            startIcon={<InboxIcon size={20} />}
-                        >
-                            Inbox
-                        </Button>
-
-                        <Button
-                            className={`flex justify-start w-full text-sm ${getActiveClass(InSend)}`}
-                            onClick={() => { handleSent('sent'); SentFun() }}
-                            startIcon={<i className='tabler-send' size={20} />}
-                        >
-                            Send
-                        </Button>
-
-                        <Button
-                            className={`flex justify-start w-full text-sm ${getActiveClass(InDraft)}`}
-                            onClick={() => { handleSent('draft'); DraftFun(); }}
-                            startIcon={<DraftsIcon size={20} />}
-                        >
-                            Draft
-                        </Button>
-
-                        <Button
-                            className={`flex justify-start w-full text-sm ${getActiveClass(Starred)}`}
-                            onClick={() => { handleSent('starred'); StarredFun(); }}
-                            startIcon={<StarBorderRounded size={20} />}
-                        >
-                            Starred
-                        </Button>
-
-                        <Button
-                            className={`flex justify-start w-full text-sm ${getActiveClass(InTrash)}`}
-                            onClick={() => { handleSent('trash'); TrashFun(); }}
-                            startIcon={<i className='tabler-trash' size={20} />}
-                        >
-                            Trash
-                        </Button> */}
-
 
                         <div className='m-2 mt-4'>
                             <p className='opacity-40 text-2xl'>Labels</p>
@@ -592,16 +564,6 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                 </div>
 
                 <div className='m-2 flex gap-2 flex-col'>
-                    {/* <Button
-                        className={`flex justify-start w-full text-sm  ${getActiveClass(InInbox)}`}
-                        onClick={() => { handleInbox(); InboxFun(); }}
-                        startIcon={<InboxIcon size={20} />}
-                    >
-                        Inbox
-                    </Button> */}
-
-
-
                     <div className="relative w-full ">
                         {/* Left vertical line only if active */}
                         {InInbox && (
@@ -610,16 +572,26 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
 
                         <Button
                             className={`flex justify-start w-full text-sm mx-2 bg-backgroundPaper ${getActiveClass(InInbox)}`}
-                            onClick={() => { handleInbox(); InboxFun(); handleBackToList() }}
+                            onClick={() => {
+                                handleInbox();
+                                InboxFun();
+                                handleBackToList();
+                            }}
                             startIcon={<InboxIcon size={20} />}
                         >
-                            <span>Inbox</span>
-                            {/* <span className={`text-xs px-2 py-0.5 rounded-full ${InInbox ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600'}`}>
-                                3
-                            </span> */}
+                            <span className='flex justify-between items-center w-full'>
+                                <span>Inbox</span>
+                                {(flagcount > 0) &&
+                                    <span
+                                        className={`text-xs px-2 py-0.5 rounded-full ${InInbox ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600'
+                                            }`}
+                                    >
+                                        {flagcount}
+                                    </span>
+                                }
+                            </span>
                         </Button>
                     </div>
-
 
                     <div className="relative w-full ">
                         {/* Left vertical line only if active */}
@@ -634,7 +606,6 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                             Send
                         </Button>
                     </div>
-
 
                     <div className="relative w-full ">
                         {/* Left vertical line only if active */}
@@ -665,7 +636,6 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                         </Button>
                     </div>
 
-
                     <div className="relative w-full ">
                         {/* Left vertical line only if active */}
                         {InTrash && (
@@ -679,7 +649,6 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                             Trash
                         </Button>
                     </div>
-
                 </div>
 
                 <div className='m-2 mt-4'>
@@ -702,6 +671,8 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                     </div>
                 </div>
             </div>
+
+            {/* Right Content Area */}
 
             {/* Right Content Area */}
             <div className='w-full md:w-10/12 h-full flex overflow-auto flex-col'>
@@ -749,6 +720,11 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                                         onPrevEmail={handlePrevEmail}
                                         hasNextEmail={currentEmailIndex < filteredMails.length - 1}
                                         hasPrevEmail={currentEmailIndex > 0}
+                                        // SentMails={SentMails}
+                                        sentMails={sentMails}
+                                        InDraft={InDraft}
+
+
                                     />
 
 
@@ -857,12 +833,12 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                                         return (
                                             <div
                                                 key={i}
-                                                className="border-b group flex flex-wrap sm:flex-nowrap items-center p-3 hover:bg-backgroundPaper cursor-pointer"
+                                                className="border-b group flex flex-wrap sm:flex-nowrap items-center p-3  hover:bg-backgroundPaper cursor-pointer"
                                                 onClick={() => handleEmailClick(item)}
                                             >
-                                                {!isSeen && (
+                                                {/* {!isSeen && (
                                                     <span className="w-2 h-2 rounded-full bg-blue-500 inline-block mx-2"></span>
-                                                )}
+                                                )} */}
 
                                                 <span className="mx-2">
                                                     {/* <Checkbox /> */}
@@ -956,13 +932,48 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
 
                                                     <div >
                                                         {item?.attachments?.length > 0 && (
-                                                            <AttachmentRounded />
+                                                            isSeen ? <AttachmentRounded className='opacity-60' /> : <AttachmentRounded className="font-bold" />
+
                                                         )}
                                                     </div>
 
-                                                    <div>
-                                                        <p className='text-sm opacity-60 mx-4'>{new Date(item.date).toLocaleTimeString('gb')}</p>
-                                                    </div>
+
+                                                    {/* if msg date is today,s date , show time */}
+                                                    {(new Date(item.date).toLocaleDateString()) == (TodayDate) ?
+                                                        (
+                                                            isSeen ?
+                                                                (<div>
+                                                                    <p className='text-sm opacity-60 mx-4'>{new Date(item.date).toLocaleTimeString([], {
+                                                                        hour: '2-digit',
+                                                                        minute: '2-digit',
+                                                                        hour12: true,
+                                                                    })}</p>
+                                                                </div>) : (
+                                                                    <div>
+                                                                        <p className='text-sm font-bold  mx-4'>{new Date(item.date).toLocaleTimeString([], {
+                                                                            hour: '2-digit',
+                                                                            minute: '2-digit',
+                                                                            hour12: true,
+                                                                        })}</p>
+                                                                    </div>
+                                                                )) :
+
+                                                        (
+                                                            isSeen ? (
+                                                                <div>
+                                                                    <p className='text-sm opacity-60 mx-4'>{new Date(item.date).toLocaleDateString('gb')}</p>
+                                                                </div>
+                                                            ) : (
+                                                                <div>
+                                                                    <p className='text-sm font-bold mx-4'>{new Date(item.date).toLocaleDateString('gb')}</p>
+                                                                </div>
+                                                            )
+                                                        )
+                                                    }
+
+                                                    {/* if other date show date */}
+
+
                                                 </div>
 
 
@@ -989,7 +1000,7 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                                                                     const response = await RestoreMail({ uid: item?.uid });
                                                                     if (response?.success == true) {
                                                                         toast.success(response?.message)
-                                                                        setMails((prev) => prev.filter((mail) => mail.uid !== item.uid));
+                                                                        setStoredFilterdata((prev) => prev.filter((mail) => mail.uid !== item.uid));
 
                                                                     }
                                                                 }}
@@ -1023,10 +1034,10 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                             )}
                         </AnimatePresence>
                     )
+
                 )}
             </div>
-        </div>
-    )
+        </div>)
 }
 
 export default Email

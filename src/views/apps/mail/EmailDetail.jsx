@@ -1,8 +1,11 @@
 import { Avatar, Button, Card, Divider, Chip, MenuItem, Popover, Tooltip } from '@mui/material'
-import { ChevronLeft, ChevronRight, ForwardIcon, MoreVertical, ReplyIcon, Star, Tags, Trash2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ForwardIcon, MoreVertical, Pencil, ReplyIcon, Star, Tags, Trash2 } from 'lucide-react'
 import { Download as DownloadIcon, StarBorder } from '@mui/icons-material'
 import React, { useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
+import { array, email } from 'valibot'
+import { remove } from 'fs-extra'
+import { from } from 'stylis'
 
 
 function downloadFile(base64, filename, mimeType) {
@@ -19,64 +22,309 @@ function downloadFile(base64, filename, mimeType) {
     }
 }
 
+
+
+
+
 // function renderTextWithLinks(text) {
-//     if (!text) return 'No content'
-//     const Originalmessage = text.replace("____original_message_____", "____original_message_____\n\n",)
-//     if (/<a\s+href=/i.test(Originalmessage)) return <div dangerouslySetInnerHTML={{ __html: Originalmessage }} />
+//     if (!text) return <div className="text-sm text-gray-500 italic">No content</div>;
 
-//     const urlRegex = /(https?:\/\/[^\s]+)/g
-//     const parts = text.split(urlRegex)
+//     let modifiedText = text
+//         // Normalize markers
+//         .replace(/____original_message_____ /g, '\n\n____original_message_____\n\n')
+//         .replace(/=3D/g, '=')
+//         .replace(/=E2=80=AF/g, ' ')
+//         .replace(/=C2=A0/g, ' ')
+//         .replace(/=20/g, ' ')
+//         .replace(/=\r\n/g, '')
 
-//     return parts.map((part, i) =>
-//         urlRegex.test(part) ? (
-//             <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="break-words text-blue-600 underline">
-//                 {part}
-//             </a>
-//         ) : (
-//             <span key={i}>{part}</span>
-//         )
-//     )
+//         // Strip HTML/Gmail artifacts
+//         .replace(/<\s*=?3D?\s*div[^>]*>/gi, '')
+//         .replace(/<\/\s*=?3D?\s*div>/gi, '')
+//         .replace(/X-Attachment-Id:.*?\n?/gi, '')
+//         .replace(/<[^>]+>/g, '') // Remove all HTML tags
+//         .replace(/=+/g, '')
+//         .replace(/\s{2,}/g, ' ')
+//         .replace(/\n{3,}/g, '\n\n')
+//         .replace(/On/g, "\n On\n")
+//         .replace(/wrote/g, "\n wrote\n")
+//         .trim();
+
+//     // Remove Gmail-style replies: keep only the first unique blocks
+//     const lines = modifiedText.split('\n');
+//     const seen = new Set();
+//     const dedupedLines = [];
+
+//     for (const line of lines) {
+//         const trimmed = line.trim();
+//         if (trimmed === '' || trimmed.toLowerCase().startsWith('on ') && trimmed.toLowerCase().includes('wrote')) {
+//             continue; // skip Gmail reply lines
+//         }
+//         if (!seen.has(trimmed)) {
+//             seen.add(trimmed);
+//             dedupedLines.push(line);
+//         }
+//     }
+
+//     const cleanedText = dedupedLines.join('\n');
+
+//     // If any HTML links are still present (unlikely after cleaning), render safely
+//     if (/<a\s+href=/i.test(cleanedText)) {
+//         return <div dangerouslySetInnerHTML={{ __html: cleanedText }} />;
+//     }
+
+//     const urlRegex = /(https?:\/\/[^\s"'<>()]+)/g;
+//     const finalLines = cleanedText.split('\n');
+
+//     return (
+//         <div className="whitespace-pre-line">
+//             {finalLines.map((line, index) => {
+//                 if (line.trim() === '') return <br key={index} />;
+//                 const parts = line.split(urlRegex);
+//                 return (
+//                     <div key={index} className="mb-1">
+//                         {parts.map((part, i) =>
+//                             urlRegex.test(part) ? (
+//                                 <a
+//                                     key={i}
+//                                     href={part}
+//                                     target="_blank"
+//                                     rel="noopener noreferrer"
+//                                     className="break-words text-blue-600 underline hover:text-blue-800"
+//                                 >
+//                                     {part.replace(/[.,;!?]*$/, '')}
+//                                 </a>
+//                             ) : (
+//                                 <span key={i}>{part}</span>
+//                             )
+//                         )}
+//                     </div>
+//                 );
+//             })}
+//         </div>
+//     );
 // }
+
+
+
+// function renderTextWithLinks(text) {
+//     if (!text) return <div className="text-sm text-gray-500 italic">No content</div>;
+
+//     // Preprocess formatting and quoted-printable
+//     let cleaned = text
+//         .replace(/____original_message_____ /g, '\n\n____original_message_____\n\n')
+//         .replace(/=3D/g, '=')
+//         .replace(/=E2=80=AF/g, ' ')
+//         .replace(/=C2=A0/g, ' ')
+//         .replace(/=20/g, ' ')
+//         .replace(/=\r\n/g, '')
+//         .replace(/<[^>]+>/g, '') // Remove HTML tags
+//         .replace(/X-Attachment-Id:.*?\n?/gi, '')
+//         .replace(/=+/g, '')
+//         .replace(/\s{2,}/g, ' ')
+//         .replace(/\n{3,}/g, '\n\n')
+//         .trim();
+
+//     // Split main and quoted parts
+//     const quoteHeaderRegex = /^On\s.+?wrote:$/m;
+//     const quoteIndex = cleaned.search(quoteHeaderRegex);
+
+//     const mainText = quoteIndex !== -1 ? cleaned.substring(0, quoteIndex).trim() : cleaned;
+//     const quotedText = quoteIndex !== -1 ? cleaned.substring(quoteIndex).trim() : '';
+
+//     const urlRegex = /(https?:\/\/[^\s"'<>()]+)/g;
+
+//     const renderWithLinks = (inputText) => {
+//         const lines = inputText.split('\n');
+//         return lines.map((line, index) => {
+//             if (line.trim() === '') return <br key={index} />;
+//             const parts = line.split(urlRegex);
+//             return (
+//                 <div key={index} className="mb-1">
+//                     {parts.map((part, i) =>
+//                         urlRegex.test(part) ? (
+//                             <a
+//                                 key={i}
+//                                 href={part.replace(/[.,;!?]*$/, '')}
+//                                 target="_blank"
+//                                 rel="noopener noreferrer"
+//                                 className="break-words text-blue-600 underline hover:text-blue-800"
+//                             >
+//                                 {part.replace(/[.,;!?]*$/, '')}
+//                             </a>
+//                         ) : (
+//                             <span key={i}>{part}</span>
+//                         )
+//                     )}
+//                 </div>
+//             );
+//         });
+//     };
+
+//     return (
+//         <div className="whitespace-pre-line">
+//             {/* Main content */}
+//             {renderWithLinks(mainText)}
+
+//             {/* Quoted content if exists */}
+//             {quotedText && (
+//                 <div className="mt-4 pl-4 border-l-4 border-gray-300 text-gray-600 text-sm bg-gray-50 rounded-sm">
+//                     {renderWithLinks(quotedText)}
+//                 </div>
+//             )}
+//         </div>
+//     );
+// }
+
+
+// function renderTextWithLinks(text) {
+//     if (!text) return <div className="text-sm text-gray-500 italic">No content</div>;
+
+//     let modifiedText = text
+//         .replace(/=3D/g, '=')
+//         .replace(/=E2=80=AF/g, ' ')
+//         .replace(/=C2=A0/g, ' ')
+//         .replace(/=20/g, ' ')
+//         .replace(/=\r\n/g, '')
+//         .replace(/<[^>]+>/g, '')
+//         .replace(/=+/g, '')
+//         .replace(/\s{2,}/g, ' ')
+//         .replace(/\n{3,}/g, '\n\n')
+//         .trim();
+
+//     const urlRegex = /(https?:\/\/[^\s"'<>()]+)/g;
+
+//     // Gmail-style quoted message detection (e.g., starts with "On ... wrote:")
+//     const quoteRegex = /On .*? wrote:/;
+
+//     // Try to detect and split quoted section
+//     const splitIndex = modifiedText.search(quoteRegex);
+
+//     let visibleText = modifiedText;
+//     let quotedText = '';
+
+//     if (splitIndex !== -1) {
+//         visibleText = modifiedText.slice(0, splitIndex).trim();
+//         quotedText = modifiedText.slice(splitIndex).trim();
+//     }
+
+//     const renderWithLinks = (textBlock) => {
+//         return textBlock.split('\n').map((line, index) => {
+//             const parts = line.split(urlRegex);
+//             return (
+//                 <div key={index} className="mb-1">
+//                     {parts.map((part, i) =>
+//                         urlRegex.test(part) ? (
+//                             <a
+//                                 key={i}
+//                                 href={part}
+//                                 target="_blank"
+//                                 rel="noopener noreferrer"
+//                                 className="break-words text-blue-600 underline hover:text-blue-800"
+//                             >
+//                                 {part.replace(/[.,;!?]*$/, '')}
+//                             </a>
+//                         ) : (
+//                             <span key={i}>{part}</span>
+//                         )
+//                     )}
+//                 </div>
+//             );
+//         });
+//     };
+
+//     return (
+//         <div className="whitespace-pre-line">
+//             {renderWithLinks(visibleText)}
+//             {quotedText && (
+//                 <details className="mt-2 text-sm text-gray-600 cursor-pointer">
+//                     <summary className="underline">Show quoted text</summary>
+//                     <div className="mt-2 pl-4 border-l border-gray-300">{renderWithLinks(quotedText)}</div>
+//                 </details>
+//             )}
+//         </div>
+//     );
+// }
+
 
 function renderTextWithLinks(text) {
     if (!text) return <div className="text-sm text-gray-500 italic">No content</div>;
 
-    // Ensure spacing after marker
-    const modifiedText = text.replace("____original_message_____", "\n\n____original_message_____\n\n");
+    // Clean and normalize text
+    let modifiedText = text
+        .replace(/=3D/g, '=')
+        .replace(/=E2=80=AF/g, ' ')
+        .replace(/=C2=A0/g, ' ')
+        .replace(/=20/g, ' ')
+        .replace(/=\r\n/g, '')
+        .replace(/<[^>]+>/g, '')
+        .replace(/=+/g, '')
+        .replace(/\s{2,}/g, ' ')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
 
-    // If already has HTML links, render as-is
-    if (/<a\s+href=/i.test(modifiedText)) {
-        return <div dangerouslySetInnerHTML={{ __html: modifiedText }} />;
+    // Gmail-style quote split
+    const quoteRegex = /On\s.*?wrote:/s;
+    const splitIndex = modifiedText.search(quoteRegex);
+
+    let visibleText = modifiedText;
+    let quotedText = '';
+
+    if (splitIndex !== -1) {
+        visibleText = modifiedText.slice(0, splitIndex).trim();
+        quotedText = modifiedText.slice(splitIndex).trim();
     }
 
-    const urlRegex = /(https?:\/\/[^\s]+)/g;
-    const lines = modifiedText.split('\n');
+    // ✅ Remove consecutive duplicate lines (case insensitive)
+    const removeDuplicateLines = (input) => {
+        const lines = input.split('\n');
+        const filtered = lines.filter((line, index, arr) => {
+            return index === 0 || line.trim().toLowerCase() !== arr[index - 1].trim().toLowerCase();
+        });
+        return filtered.join('\n');
+    };
+
+    visibleText = removeDuplicateLines(visibleText);
+    quotedText = removeDuplicateLines(quotedText);
+
+    const urlRegex = /(https?:\/\/[^\s"'<>()]+)/g;
+
+    const renderWithLinks = (textBlock) =>
+        textBlock.split('\n').map((line, index) => {
+            const parts = line.split(urlRegex);
+            return (
+                <div key={index} className="mb-1 leading-relaxed break-words text-sm text-gray-800">
+                    {parts.map((part, i) =>
+                        urlRegex.test(part) ? (
+                            <a
+                                key={i}
+                                href={part}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-blue-600 underline hover:text-blue-800"
+                            >
+                                {part.replace(/[.,;!?]*$/, '')}
+                            </a>
+                        ) : (
+                            <span key={i}>{part}</span>
+                        )
+                    )}
+                </div>
+            );
+        });
 
     return (
-        <>
-            {lines.map((line, index) => {
-                const parts = line.split(urlRegex);
-                return (
-                    <div key={index} className="mb-1">
-                        {parts.map((part, i) =>
-                            urlRegex.test(part) ? (
-                                <a
-                                    key={i}
-                                    href={part}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="break-words text-blue-600 underline"
-                                >
-                                    {part}
-                                </a>
-                            ) : (
-                                <span key={i}>{part}</span>
-                            )
-                        )}
+        <div className="whitespace-pre-line">
+            {renderWithLinks(visibleText)}
+            {quotedText && (
+                <details className="mt-2 text-sm text-gray-600 cursor-pointer">
+                    <summary className="underline">Show quoted text</summary>
+                    <div className="mt-2 pl-4 border-l border-gray-300 text-gray-600">
+                        {renderWithLinks(quotedText)}
                     </div>
-                );
-            })}
-        </>
+                </details>
+            )}
+        </div>
     );
 }
 
@@ -100,7 +348,8 @@ function EmailDetail({
     onNextEmail,
     onPrevEmail,
     hasNextEmail,
-    hasPrevEmail
+    hasPrevEmail,
+    sentMails, InDraft
 }) {
     const [formData, setFormData] = useState({
         messageid: email?.messageId,
@@ -207,47 +456,216 @@ function EmailDetail({
     const labelObj = GetallLabel.find(label => label.messageid === email?.messageId)
     const isStarred = labelObj?.hasStarred ?? false
 
-    const handleReply = () => {
-        handleClickOpen()
-        setisReply(true)
-        setisForward(false)
+    // const handleReply = () => {
 
-        // Get existing references from the email being replied to
-        const existingReferences = email.references || []
+    //     // console.log(req.user, "ddjdj")
+    //     handleClickOpen()
+    //     setisReply(true)
+    //     setisForward(false)
 
-        // Add current message's ID if not already present
-        const newReferences = [...new Set([
-            ...existingReferences,
-            email.messageId
-        ])]
+    //     // Get existing references from the email being replied to
+    //     const existingReferences = email.references || []
 
-        if (email.body) {
-            const removeOriginalmessage = email.body.replace("____original_message_____", "");
-            console.log(removeOriginalmessage, "bodyyyyy2")
+    //     // Add current message's ID if not already present
+    //     const newReferences = [...new Set([
+    //         ...existingReferences,
+    //         email.messageId
+    //     ])]
 
-            setCompose({
-                to: email?.from,
-                subject: email.subject?.startsWith('Re:') ? email.subject : `Re: ${email.subject}`,
-                message: `${removeOriginalmessage}\n\n____original_message_____\n\n`,
-                inReplyTo: email?.messageId,
-                references: newReferences
-            })
-        }
+    //     //     if (email.body) {
+    //     //         // Extract the original message content (after the last marker)
+    //     //         const originalMessage = email.body.split(/____original_message_____/).pop().trim();
+
+    //     //         setCompose({
+    //     //             to: email?.from,
+    //     //             subject: email.subject?.startsWith('Re:') ? email.subject : `Re: ${email.subject}`,
+    //     //             message: `${originalMessage}\n\n____original_message_____\n\n`,
+    //     //             inReplyTo: email?.messageId,
+    //     //             references: newReferences
+    //     //         })
+    //     //     }
+
+    //     if (email.body) {
+    //         let originalMessage;
+    //         if (email.body.includes('____original_message_____')) {
+    //             originalMessage = email.body.split(/____original_message_____/).pop().trim();
+    //         } else {
+    //             originalMessage = email.body.trim();
+    //         }
+
+    //         setCompose({
+    //             to: email?.from,
+    //             subject: email.subject?.startsWith('Re:') ? email.subject : `Re: ${email.subject}`,
+    //             inReplyTo: email?.messageId,
+    //             message: `${originalMessage}\n\n____original_message_____\n\n`,
+    //             references: [email?.messageId],
+
+    //         })
+    //     }
+    // }
+
+
+
+    const removeQuote = (originalMessage) => {
+        let cleanedText = originalMessage
+            // decode quoted-printable
+            .replace(/=3D/g, '=')
+            .replace(/=E2=80=AF/g, ' ')
+            .replace(/=C2=A0/g, ' ')
+            .replace(/=20/g, ' ')
+            .replace(/=\r\n/g, '')
+
+            // remove all "On ... wrote:" style blocks
+            .replace(/On .*? wrote:([\s\S]*?)(?=(\nOn .*? wrote:|$))/gi, '')
+
+            // remove HTML tags and clean up
+            .replace(/<[^>]+>/g, '')
+            .replace(/=+/g, '')
+            .replace(/\s{2,}/g, ' ')
+            .replace(/\n{3,}/g, '\n\n')
+            .trim();
+
+        return cleanedText
 
     }
 
+    const handleReply = (mail = email) => {
+        setCompose('')
+        handleClickOpen();
+        setisReply(true);
+        setisForward(false);
+
+        if (InDraft) {
+            setCompose({
+                to: [email.to],
+                message: email?.body || '',
+                subject: email?.subject
+            });
+            return;
+        }
+
+
+        console.log('handleReply called with:', mail);
+        // Get existing references
+        const existingReferences = mail.references || [];
+        const newReferences = [...new Set([...existingReferences, mail.messageId])];
+
+        if (mail.body) {
+            // Extract the original message (after last marker if exists)
+            let originalMessage = mail.body.includes('____original_message_____')
+                ? mail.body.split(/____original_message_____/).pop().trim()
+                : mail.body.trim();
+
+            // Format the "On [date] [sender] wrote:" line
+            const formattedDate = new Date(mail.date).toLocaleDateString('en-GB', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            const quoteHeader = `On ${formattedDate}, ${mail.from} wrote:`;
+
+            // // Indent the original message with >
+            const quotedMessage = originalMessage
+                .split('\n')
+                .map(line => `> ${line}`)
+                .join('\n');
+
+            let cleanedText = originalMessage
+                // decode quoted-printable
+                .replace(/=3D/g, '=')
+                .replace(/=E2=80=AF/g, ' ')
+                .replace(/=C2=A0/g, ' ')
+                .replace(/=20/g, ' ')
+                .replace(/=\r\n/g, '')
+
+                // remove all "On ... wrote:" style blocks
+                .replace(/On .*? wrote:([\s\S]*?)(?=(\nOn .*? wrote:|$))/gi, '')
+
+                // remove HTML tags and clean up
+                .replace(/<[^>]+>/g, '')
+                .replace(/=+/g, '')
+                .replace(/\s{2,}/g, ' ')
+                .replace(/\n{3,}/g, '\n\n')
+                .trim();
+
+            // removeQuote(originalMessage)
+
+
+
+
+            setCompose({
+                to: [mail?.from],
+                subject: mail.subject?.startsWith('Re:') ? mail.subject : `Re: ${mail.subject}`,
+                // message: `\n\n${quoteHeader}\n${quotedMessage}\n\n____original_message_____\n\n`,
+                message: `\n\n\n\n\n\n\n${quoteHeader} ${cleanedText}\n\n`,
+                inReplyTo: mail?.messageId,
+                references: newReferences,
+                query: `write a reply of  ${cleanedText}, not need for points,also not tell starting promt like Okie,here etc..`
+            });
+        }
+    };
+
     const handleForward = () => {
+        setCompose('')
         handleClickOpen()
         setisForward(true)
-        setisReply(false)
+        setisReply(false);
+        // const formattedDate = new Date(email.date).toLocaleDateString('en-GB', {
+        //     day: 'numeric',
+        //     month: 'short',
+        //     year: 'numeric',
+        //     hour: '2-digit',
+        //     minute: '2-digit'
+        // });
+
+        // const quoteHeader = `On ${formattedDate}, ${email.from} wrote:`;
+        // const onlymsg = removeQuote(email?.body)
         setCompose({
-            to: '',
+            to: [],
             subject: email.subject?.startsWith('Fwd:') ? email.subject : `Fwd: ${email.subject}`,
             inReplyTo: email?.messageId,
             references: [email?.messageId],
-            message: email?.message
+            message: email?.body
+            // message: `${quoteHeader}\n ${onlymsg}\n\n`,
         })
     }
+
+
+    const [SentMsgdata, setSentMsgData] = useState([]);
+
+
+    // fetch SentMails
+    const fetchSentMsg = async () => {
+        if (email) {
+
+            // const response = await SentMails("sent");
+            // console.log(response, "inside Email details Sent mailzs");
+
+            const currentMessageId = email?.messageId;
+
+            const GetReplies = Array.isArray(sentMails)
+                ? sentMails.filter((item) => {
+                    return (
+
+                        item?.inReplyTo === currentMessageId ||
+                        (Array.isArray(item?.references) && item.references.includes(currentMessageId))
+                    );
+                })
+                : [];
+
+            setSentMsgData(GetReplies || []);
+        }
+
+    };
+
+
+    useEffect(() => { fetchSentMsg() }, [email])
+
+
+
 
     if (!email) return <div className='bg-backgroundPaper p-6'>No email selected</div>
 
@@ -325,6 +743,18 @@ function EmailDetail({
                                     onClick={handleTagsClick}
                                 />
                             </Tooltip>
+                            {InDraft && (
+
+                                <Tooltip title="Edit">
+                                    <Pencil
+                                        className={`w-5 h-5 cursor-pointer hover:text-blue-500 ${showLabels ? 'text-blue-500' : ''}`}
+                                        onClick={handleReply}
+
+                                    />
+                                </Tooltip>
+                            )}
+
+
 
                             <Popover
                                 open={showLabels}
@@ -506,7 +936,7 @@ function EmailDetail({
                     )}
                 </Card>
 
-                {thread?.length > 0 && (
+                {/* {thread?.length > 0 && (
                     <div className="mt-6">
                         <p className="text-lg font-medium mb-2">Conversation</p>
                         {thread.map((msg, i) => (
@@ -516,10 +946,10 @@ function EmailDetail({
                                         <p className="text-sm text-gray-600 mb-1">
                                             From: {msg.from} | {new Date(msg.date).toLocaleString()}
                                         </p>
-                                        <p className="font-medium mb-1">{msg.subject}</p>
-                                        <p className="whitespace-pre-line">{renderTextWithLinks(msg.body)}</p>
-                                    </div>
-                                    <div className="flex gap-2">
+                                        {/* <p className="font-medium mb-1">{msg.subject}</p> */}
+                {/* <div className="whitespace-pre-line">{renderTextWithLinks(msg.body)}</div> */}
+                {/* </div> */}
+                {/* <div className="flex gap-2">
                                         <Tooltip title="Reply">
                                             <Button
                                                 variant="tonal"
@@ -528,18 +958,18 @@ function EmailDetail({
                                                 onClick={() => {
                                                     setisReply(true);
                                                     setisForward(false);
-                                                    setCompose({
-                                                        to: msg.from,
-                                                        subject: msg.subject?.startsWith('Re:') ? msg.subject : `Re: ${msg.subject}`,
-                                                        message: msg.body,
-                                                        inReplyTo: msg.messageId,
-                                                        references: [...(msg.references || []), msg.messageId]
-                                                    });
+                                                    handleReply(msg)
+                                                    // setCompose({
+                                                    //     to: msg.from,
+                                                    //     subject: msg.subject?.startsWith('Re:') ? msg.subject : `Re: ${msg.subject}`,
+                                                    //     message: msg.body,
+                                                    //     inReplyTo: msg.messageId,
+                                                    //     references: [...(msg.references || []), msg.messageId]
+                                                    // });
                                                     handleClickOpen();
                                                 }}
                                             >
-
-                                                Reply
+                                             Reply
                                             </Button>
                                         </Tooltip>
                                         <Tooltip title="Forward">
@@ -550,7 +980,6 @@ function EmailDetail({
                                                 onClick={() => {
                                                     setisReply(false);
                                                     setisForward(true);
-
                                                     setCompose({
                                                         to: '',
                                                         subject: msg.subject?.startsWith('Fwd:') ? msg.subject : `Fwd: ${msg.subject}`,
@@ -564,10 +993,80 @@ function EmailDetail({
                                                 Forward
                                             </Button>
                                         </Tooltip>
-                                    </div>
-                                </div>
-                            </Card>
-                        ))}
+                                    </div> */}
+                {/* </div> */}
+                {/* </Card> */}
+                {/* ))} */}
+                {/* </div> */}
+                {/* )} */}
+
+                {thread.concat(SentMsgdata).length > 0 && (
+                    <div className="mt-6">
+                        <p className="text-lg font-medium mb-2">Conversation</p>
+                        {[...thread, ...SentMsgdata]
+                            .sort((a, b) => new Date(a.date) - new Date(b.date)) // Sort by date
+                            .map((msg, i) => (
+                                <Card key={i} className="p-4 mb-3">
+                                    <Card key={i} className="p-4 mb-3">
+                                        <div className="flex justify-between items-start">
+                                            <div>
+                                                <p className="text-sm text-gray-600 mb-1">
+                                                    From: {msg.from} | {new Date(msg.date).toLocaleString()}
+                                                </p>
+                                                {/* <p className="font-medium mb-1">{msg.subject}</p> */}
+                                                <div className="whitespace-pre-line">{renderTextWithLinks(msg.body)}</div>
+                                            </div>
+                                            <div className="flex gap-2">
+                                                <Tooltip title="Reply">
+                                                    <Button
+                                                        variant="tonal"
+                                                        size="small"
+                                                        startIcon={<ReplyIcon size={16} />}
+                                                        onClick={() => {
+                                                            setisReply(true);
+                                                            setisForward(false);
+                                                            handleReply(msg)
+                                                            // setCompose({
+                                                            //     to: msg.from,
+                                                            //     subject: msg.subject?.startsWith('Re:') ? msg.subject : `Re: ${msg.subject}`,
+                                                            //     message: msg.body,
+                                                            //     inReplyTo: msg.messageId,
+                                                            //     references: [...(msg.references || []), msg.messageId]
+                                                            // });
+                                                            handleClickOpen();
+                                                        }}
+                                                    >
+
+                                                        Reply
+                                                    </Button>
+                                                </Tooltip>
+                                                <Tooltip title="Forward">
+                                                    <Button
+                                                        variant="tonal"
+                                                        size="small"
+                                                        startIcon={<ForwardIcon size={16} />}
+                                                        onClick={() => {
+                                                            setisReply(false);
+                                                            setisForward(true);
+
+                                                            setCompose({
+                                                                to: '',
+                                                                subject: msg.subject?.startsWith('Fwd:') ? msg.subject : `Fwd: ${msg.subject}`,
+                                                                message: msg.body,
+                                                                inReplyTo: msg.messageId,
+                                                                references: [msg.messageId]
+                                                            });
+                                                            handleClickOpen();
+                                                        }}
+                                                    >
+                                                        Forward
+                                                    </Button>
+                                                </Tooltip>
+                                            </div>
+                                        </div>
+                                    </Card>
+                                </Card>
+                            ))}
                     </div>
                 )}
                 <div className='mt-2'>
@@ -576,7 +1075,7 @@ function EmailDetail({
                             variant='tonal'
                             size='small'
                             startIcon={<ReplyIcon size={20} />}
-                            onClick={handleReply}
+                            onClick={() => handleReply()}
                         >
                             Reply
                         </Button>

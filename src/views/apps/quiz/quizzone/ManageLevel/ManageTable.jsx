@@ -334,7 +334,7 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
                 <Table className={tableStyles.table}>
                     <TableHead>
                         <TableRow>
-                            {['Category', 'Sub Category', 'Title', 'Level', 'Max Questions', 'Added Question', 'winning %'].map((head, index) => (
+                            {['Category', 'Sub Category', 'Title', 'Level', 'Max Questions', 'entry_fee', 'prize', 'Added Question', 'winning %'].map((head, index) => (
                                 <TableCell key={index} className='p-2'>
                                     <TableSortLabel
                                         active={orderBy === head.toLowerCase()}
@@ -359,6 +359,8 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
                                 <TableCell className='p-2'>{row?.title}</TableCell>
                                 <TableCell className='p-2'>{row?.level}</TableCell>
                                 <TableCell className='p-2'>{row?.maxQues}</TableCell>
+                                <TableCell className='p-2'>{row?.entry_fee}</TableCell>
+                                <TableCell className='p-2'>{row?.prize}</TableCell>
                                 <TableCell className='p-2'>{row?.questionCount}</TableCell>
                                 <TableCell className='p-2'>{row?.winning}</TableCell>
                                 <TableCell className='p-2'>

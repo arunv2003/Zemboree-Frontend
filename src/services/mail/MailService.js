@@ -1,16 +1,23 @@
 'use client'
 
 import axios from 'axios';
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { toast } from 'react-toastify';
 const BASE_URL = process.env.NEXT_PUBLIC_URL;
-
+import { io } from 'socket.io-client';
+const SOCKET_URL = 'http://localhost:3001';
 
 
 
 const MailContext = createContext()
 
-
+// Change your socket connection to include CORS config
+const socket = io(SOCKET_URL, {
+    withCredentials: true,
+    extraHeaders: {
+        "my-custom-header": "abcd"
+    }
+});
 export const MailProvider = ({ children }) => {
 
     // states
@@ -21,37 +28,170 @@ export const MailProvider = ({ children }) => {
     const [emailList, setEmailList] = useState([])
     const [open, setOpen] = useState(false)
     const handleClickOpen = () => setOpen(true)
-    const handleClose = () => setOpen(false)
+    const handleClose = () => setOpen(false);
+
+    const [InTrash, setInTrash] = useState(false)
+    const [InInbox, setInbox] = useState(true)
+    const [InDraft, setInDraft] = useState(false)
+    const [InSend, setInSent] = useState(false)
+    const [Starred, setStarred] = useState(false)
+
+
+
+    const [inboxMails, setInboxMails] = useState([]);
+    const [sentMails, setSentMails] = useState([]);
+    const [draftMails, setDraftMails] = useState([]);
+    const [trashMails, setTrashMails] = useState([]);
+
 
     // onchange Function
     const ChangeFun = (e) => {
         setCompose({ ...Compose, [e.target.name]: e.target.value })
     }
-    // console.log(Compose, "djnndjnd");
+
+    console.log(InInbox, "Mail provider")
+
+    const UserID = async () => {
+        const token = sessionStorage.getItem("user_token");
+        const headers = {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        };
+
+        try {
+            const response = await axios.get(`${BASE_URL}/mail/userid`, { headers });
+            return response.data;
+        } catch (error) {
+            return error;
+        }
+    }
+
+    const [currentUserEmail, setcurrentUserEmail] = useState('');
+    useEffect(() => {
+        const fetchid = async () => {
+            const id = await UserID();
+            setcurrentUserEmail(id.data);
+        }
+        fetchid();
+    }, []);
 
 
-    console.log(Compose, "conetxt ")
+    socket.on("sent-msg", function (data) {
+        console.log(data, "received");
+    });
 
 
 
 
 
-   
+    const latestUidsRef = useRef(new Set());
+    const fetchControllerRef = useRef(new AbortController());
+    const isFetchingRef = useRef(false);
+    const lastCallRef = useRef(0);
+    // const openedMailRef = useRef(null);
+    const mailCacheRef = useRef(new Map());
 
-    // const handleImageChange = async (e) => {
-    //     const { name, files } = e.target
-    //     const result = await Image.uploadImage({ image: files[0] })
-    //     if (result.data.url) {
-    //         setEditData(prev => ({
-    //             ...prev,
-    //             [name]: result.data.url
-    //         }))
-    //         if (formErrors[name]) {
-    //             setFormErrors(prev => ({ ...prev, [name]: '' }))
-    //         }
-    //     }
-    // }
+    // Throttle implementation
+    const throttle = (func, limit) => {
+        return function (...args) {
+            const now = Date.now();
+            if (now - lastCallRef.current >= limit) {
+                lastCallRef.current = now;
+                return func(...args);
+            }
+        };
+    };
 
+    const handleNewMail = useCallback(async (data) => {
+        if (!InInbox || data.email !== currentUserEmail || isFetchingRef.current) return;
+
+        try {
+            isFetchingRef.current = true;
+            const token = sessionStorage.getItem("user_token");
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            };
+
+            const currentUids = latestUidsRef.current;
+            const maxUid = currentUids.size > 0 ? Math.max(...Array.from(currentUids)) : 0;
+
+            const response = await axios.get(`${BASE_URL}/mail/inbox`, {
+                headers,
+                params: { lastUid: maxUid },
+                signal: fetchControllerRef.current.signal
+            });
+
+            console.log(response, "inside HandleNew Mails")
+
+            const fetched = response.data?.data || [];
+
+            // Enhanced deduplication
+            const newMails = fetched.filter(mail => {
+                const isNew = !currentUids.has(mail.uid) && !mailCacheRef.current.has(mail.uid);
+                if (isNew) {
+                    currentUids.add(mail.uid);
+                    mailCacheRef.current.set(mail.uid, mail);
+                }
+                return isNew;
+            });
+
+            if (newMails.length > 0) {
+                const sortedNew = newMails.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+
+                setMails(prev => {
+                    const prevUids = new Set(prev.map(mail => mail.uid));
+                    const trulyNew = sortedNew.filter(mail => !prevUids.has(mail.uid));
+                    return [...trulyNew, ...prev];
+                });
+
+                setcopyAlldata(prev => {
+                    const prevUids = new Set(prev.map(mail => mail.uid));
+                    const trulyNew = sortedNew.filter(mail => !prevUids.has(mail.uid));
+                    return [...trulyNew, ...prev];
+                });
+
+            }
+        } catch (error) {
+            if (!axios.isCancel(error)) {
+                console.error("Error fetching new mail:", error);
+            }
+        } finally {
+            isFetchingRef.current = false;
+        }
+    }, [currentUserEmail, InInbox]);
+
+    // WebSocket setup
+    useEffect(() => {
+        if (!currentUserEmail) return;
+
+        // Initialize with current UIDs
+        latestUidsRef.current = new Set(Mails.map(mail => mail.uid));
+        Mails.forEach(mail => mailCacheRef.current.set(mail.uid, mail));
+
+
+        const throttledHandler = throttle((data) => {
+            // Only process if we're in inbox view
+            if (InInbox) {
+                handleNewMail(data);
+            }
+        }, 1000);
+
+        socket.on('connect', () => {
+            console.log(' Connected to Socket Server');
+            latestUidsRef.current = new Set(Mails.map(mail => mail.uid));
+        });
+
+        socket.on('new-mail', throttledHandler);
+        socket.on('disconnect', () => console.log(' Socket disconnected'));
+
+        return () => {
+            fetchControllerRef.current.abort();
+            socket.off('new-mail', throttledHandler);
+            fetchControllerRef.current = new AbortController();
+        };
+    }, [currentUserEmail, handleNewMail, Mails, InInbox]);
 
 
     // post function
@@ -72,6 +212,9 @@ export const MailProvider = ({ children }) => {
 
     }
     // post function
+    // let limit = 10;
+    // let page = 1;
+    const [page, setpage] = useState(1);
     const GetMail = async () => {
 
         const token = sessionStorage.getItem("user_token");
@@ -82,12 +225,16 @@ export const MailProvider = ({ children }) => {
 
         try {
             const response = await axios.get(`${BASE_URL}/mail/inbox`, { headers });
+            // const response = await axios.get(`${BASE_URL}/mail/inbox?page=${page}&limit=${limit}`, { headers });
             return response.data;
         } catch (error) {
             return error.response.data;
         }
 
     }
+
+
+
 
     // fetch 
     const [copyAlldata, setcopyAlldata] = useState([]);
@@ -105,6 +252,9 @@ export const MailProvider = ({ children }) => {
             setMails(response?.data.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
             setcopyAlldata(response?.data.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
 
+            // setMails(response?.data.message.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
+            // setcopyAlldata(response?.data.message.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
+
 
             console.log(response.data, "inside")
 
@@ -112,6 +262,11 @@ export const MailProvider = ({ children }) => {
             console.error('Error fetching mails:', error)
         }
     }
+
+
+    useEffect(() => {
+        fetchData()
+    }, [])
 
     // fetch sent mails
 
@@ -293,6 +448,24 @@ export const MailProvider = ({ children }) => {
         }
     }
 
+    const getEmailid = async (data) => {
+        const token = sessionStorage.getItem("user_token");
+        const headers = {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        };
+
+        console.log(data, "inside getemailid")
+        try {
+            const response = await axios.post(`${BASE_URL}/mail/searchEmail`, { data: data }, { headers });
+            return response.data;
+        } catch (error) {
+            return error;
+        }
+    }
+
+
+
 
     const fetchAllLabels = async () => {
         const response = await getAllLabel()
@@ -302,6 +475,116 @@ export const MailProvider = ({ children }) => {
 
     const [isReply, setisReply] = useState(false)
     const [isForward, setisForward] = useState(false)
+
+
+
+    useEffect(() => {
+        const handleNewSent = (data) => {
+            console.log("Received new send:", data);
+
+            const lastUid = sentMails.length > 0 ? sentMails[sentMails.length - 1].uid : 0;
+            const enriched = {
+                ...data,
+                uid: lastUid + 1 // Assign uid based on last one
+            };
+
+            setSentMails(prev => [...prev, enriched]);
+        };
+
+        socket.on("new-send", handleNewSent);
+
+        return () => {
+            socket.off("new-send", handleNewSent);
+        };
+    }, [sentMails]);
+
+
+
+    useEffect(() => {
+        const handleNewDraft = (data) => {
+            console.log("Received new send:", data);
+
+            const lastUid = draftMails.length > 0 ? draftMails[draftMails.length - 1].uid : 0;
+            const enriched = {
+                ...data,
+                uid: lastUid + 1 // Assign uid based on last one
+            };
+
+            setDraftMails(prev => [...prev, enriched]);
+        };
+
+        socket.on("Save-draft", handleNewDraft);
+
+        return () => {
+            socket.off("Save-draft", handleNewDraft);
+        };
+    }, [SaveDraft]);
+
+    // useEffect(() => {
+    //     const TrashFun = async (data) => {
+    //         // async function (data) {
+
+    //         const lastUid = trashMails?.[trashMails.length - 1]?.uid || 0;
+
+    //         console.log(lastUid, "tarsmails")
+
+    //         const token = sessionStorage.getItem("user_token");
+    //         const headers = {
+    //             Authorization: `Bearer ${token}`,
+    //             'Content-Type': 'application/json',
+    //         };
+
+    //         console.log(data, "inside getemailid")
+    //         try {
+    //             const response = await axios.get(`${BASE_URL}/mail/trash/${lastUid}`, { headers });
+    //             console.log(response.data.data, "new mail tarsh")
+    //             setTrashMails([...trashMails, ...response?.data?.data]);
+
+    //         } catch (error) {
+    //             return error;
+    //         }
+    //     }
+    //     socket.on("trash-emails", TrashFun)
+    // }, [])
+
+
+    const trashMailsRef = useRef(trashMails);
+
+    useEffect(() => {
+        trashMailsRef.current = trashMails;
+    }, [trashMails]);
+
+    useEffect(() => {
+        const TrashFun = async (data) => {
+            const lastUid = trashMailsRef.current?.[trashMailsRef.current.length - 1]?.uid || 0;
+
+            console.log(lastUid, "trash UID");
+
+            const token = sessionStorage.getItem("user_token");
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            };
+
+            try {
+                const response = await axios.get(`${BASE_URL}/mail/trash/${lastUid}`, { headers });
+                const newMails = response?.data?.data;
+
+                if (Array.isArray(newMails) && newMails.length > 0) {
+                    setTrashMails(prev => [...prev, ...newMails]);
+                }
+            } catch (error) {
+                console.error("Fetch failed:", error);
+            }
+        };
+
+        socket.on("trash-emails", TrashFun);
+
+        return () => {
+            socket.off("trash-emails", TrashFun);
+        };
+    }, []);
+
 
     const props = {
         SentMails,
@@ -332,9 +615,13 @@ export const MailProvider = ({ children }) => {
         isReply,
         isForward,
         setisForward,
-        copyAlldata
-    }
+        copyAlldata,
+        getEmailid, InTrash, setInTrash, InInbox, setInbox, InDraft, setInDraft, InSend, setInSent, Starred, setStarred, inboxMails, setInboxMails,
+        sentMails, setSentMails,
+        draftMails, setDraftMails,
+        trashMails, setTrashMails
 
+    }
 
 
 
