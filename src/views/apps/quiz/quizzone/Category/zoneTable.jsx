@@ -120,7 +120,7 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
         }
     };
 
-    console.log(EditData)
+    // console.log(EditData)
 
 
     // const handleImageChange = (e) => {

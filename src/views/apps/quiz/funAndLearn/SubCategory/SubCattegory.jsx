@@ -1,6 +1,6 @@
 'use client'
 import React, { useState, useEffect } from 'react'
-import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Avatar, Chip } from '@mui/material'
+import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Avatar, Chip, Autocomplete } from '@mui/material'
 import tableStyles from '@core/styles/table.module.css'
 import PaginationRounded from '../../../announce/list/pagination'
 import { Pencil, Trash2 } from 'lucide-react'
@@ -225,6 +225,35 @@ function SubCategoryTable1({ handleClickOpen, quizType, GetCategoryFun }) {
         }
     }
 
+
+
+    //    category autocomplete
+    const [loading, setLoading] = useState(false);
+    const [search, setsearch] = useState('')
+    const [Category, setCategory] = useState([])
+
+    const FetchCategory = async () => {
+        setLoading(true);
+        try {
+            const res = await FunAndLearnSubCategoryRoute.searchcategory({ category: search });
+            setCategory(res?.data || [])
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            if (search && search.length >= 2) {  // Only call API if search has 2+ characters
+                FetchCategory();
+            } else {
+                setCategory([]);  // Clear results if search is too short
+            }
+        }, 500);
+        return () => clearTimeout(timer);
+    }, [search]);
+
+
     return (
         <div>
             <Dialog
@@ -258,6 +287,48 @@ function SubCategoryTable1({ handleClickOpen, quizType, GetCategoryFun }) {
                                 helperText={formErrors.sort_id}
                             />
                         </div>
+
+                        <Autocomplete
+                            options={Category}
+                            getOptionLabel={(option) => option?.categoryName || ''}
+                            loading={loading}
+                            value={Category.find(cat => cat._id === EditData.categoryId) || null}
+                            inputValue={search}
+                            onInputChange={(event, newInputValue) => {
+                                setsearch(newInputValue);
+                            }}
+                            onChange={(event, newValue) => {
+                                setEditData(prev => ({
+                                    ...prev,
+                                    categoryId: newValue?._id || '',
+                                }));
+                                if (!newValue) {
+                                    setsearch('');
+                                }
+                            }}
+                            isOptionEqualToValue={(option, value) => option._id === value._id}
+                            renderInput={(params) => (
+                                <CustomTextField
+                                    {...params}
+                                    className="w-96 mx-2"
+                                    label="Select Category"
+                                    variant="outlined"
+                                    error={!!formErrors.categoryId}
+                                    // helperText={formErrors.categoryId}
+                                    helperText={formErrors.categoryId || (search.length < 2 ? "Type at least 2 characters to search" : "")}
+
+                                />
+                            )}
+                            renderOption={(props, option) => (
+                                <li {...props} key={option._id}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <Avatar src={option.icon} alt={option.categoryName} style={{ width: 30, height: 30 }} />
+                                        <Typography>{option.categoryName}</Typography>
+                                    </div>
+                                </li>
+                            )}
+                        />
+
                         <div className='m-2'>
                             <CustomTextField
                                 className='w-96'
@@ -392,6 +463,7 @@ function SubCategoryTable1({ handleClickOpen, quizType, GetCategoryFun }) {
                                         <TableCell className='p-2'></TableCell>
                                         <TableCell className='p-2'>ID</TableCell>
                                         <TableCell className='p-2'>Category Name</TableCell>
+                                        <TableCell className='p-2'>SubCategory Name</TableCell>
                                         <TableCell className='p-2'>Image</TableCell>
                                         <TableCell className='p-2'>Total Question</TableCell>
                                         <TableCell className='p-2'>Status</TableCell>
@@ -417,7 +489,8 @@ function SubCategoryTable1({ handleClickOpen, quizType, GetCategoryFun }) {
                                                     <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
                                                         <div className='font-medium'>{row.sort_id}</div>
                                                     </TableCell>
-                                                    <TableCell className='p-2'>{row.categoryName}</TableCell>
+                                                    <TableCell className='p-2'>{row?.category?.categoryName}</TableCell>
+                                                    <TableCell className='p-2'>{row?.categoryName}</TableCell>
                                                     <TableCell className='p-2'> <Avatar src={typeof row.icon === 'string' ? row.icon : undefined} alt='' /></TableCell>
                                                     <TableCell className='p-2'>{row.totalQuestions}</TableCell>
                                                     <TableCell className='p-2'>

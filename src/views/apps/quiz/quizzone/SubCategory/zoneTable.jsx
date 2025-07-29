@@ -1,6 +1,6 @@
 'use client'
-import React, { useState } from 'react'
-import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Avatar, Chip } from '@mui/material'
+import React, { useEffect, useState } from 'react'
+import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Avatar, Chip, Autocomplete } from '@mui/material'
 import tableStyles from '@core/styles/table.module.css'
 import PaginationRounded from '../../../announce/list/pagination'
 import { Pencil, Trash2 } from 'lucide-react'
@@ -137,11 +137,11 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
 
 
     // get data by id
-    const Editid = async (id) => {
+    const Editid = async (row) => {
         // console.log(id);
         handleEditOpen();
-        const res = await QuizSubCategoryRoute.getdatabyid(id);
-        setEditData(res.data);
+        // const res = await QuizSubCategoryRoute.getdatabyid(id);
+        setEditData(row);
         // console.log(res.data, "hiiii")
 
     }
@@ -188,6 +188,42 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
 
 
     const { hasPermission } = useAuth();
+
+    const [loading, setLoading] = useState(false);
+    const [search, setsearch] = useState('')
+    const [Category, setCategory] = useState([])
+    // const FetchCategory = async () => {
+    //     const res = await QuizSubCategoryRoute.searchcategory({ category: search });
+    //     setCategory(res?.data || [])
+    // }
+
+    // 3. Improve FetchCategory with loading state
+    const FetchCategory = async () => {
+        setLoading(true);
+        try {
+            const res = await QuizSubCategoryRoute.searchcategory({ category: search });
+            setCategory(res?.data || [])
+        } finally {
+            setLoading(false);
+        }
+    }
+    useEffect(() => {
+        if (search) {
+            FetchCategory();
+        }
+    }, [search]);
+
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            if (search !== null && search !== undefined) {
+                FetchCategory();
+            }
+        }, 500);
+        return () => clearTimeout(timer);
+    }, [search]);
+
+
     return (
         <div>
             <Dialog
@@ -206,8 +242,8 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                     </DialogCloseButton>
                 </DialogTitle>
                 <DialogContent>
-                    <Typography>
-                        <div className='m-2'>
+                    {/* <Typography> */}
+                    {/* <div className='m-2'>
                             <CustomTextField
                                 className='w-96'
                                 name='sort_id'
@@ -220,91 +256,137 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                 error={!!formErrors.sort_id}
                                 helperText={formErrors.sort_id}
                             />
-                        </div>
-                        <div className='m-2'>
-                            <CustomTextField
-                                className='w-96'
-                                name='categoryName'
-                                label='Category Name'
-                                onChange={handleInputChange}
-                                value={EditData?.categoryName || ""}
-                                multiline
-                                rows={1}
-                                variant='outlined'
-                                error={!!formErrors.categoryName}
-                                helperText={formErrors.categoryName}
-                            />
-                        </div>
-                        <div className='m-2'>
-                            <CustomTextField
-                                className='w-96'
-                                name='slug'
-                                label='Slug'
-                                onChange={handleInputChange}
-                                value={EditData?.slug || ""}
-                                multiline
-                                rows={1}
-                                variant='outlined'
-                                error={!!formErrors.slug}
-                                helperText={formErrors.slug}
-                            />
-                        </div>
+                        </div> */}
 
-                        <div className='m-2'>
-                            <label htmlFor='icon' className='text-sm'>
-                                Image
-                            </label>
-                            <div>
-                                <Button
-                                    variant='outlined'
-                                    component='label'
-                                    className='w-96'
-                                >
-                                    Upload File
-                                    <input
-                                        type='file'
-                                        hidden
-                                        name='icon'
-                                        onChange={handleImageChange}
-                                        key={EditData.icon ? 'file-selected' : 'file-empty'}
-                                        accept="image/*"
+
+                    <Autocomplete
+                        options={Category}
+                        getOptionLabel={(option) => option?.categoryName || ''}
+                        loading={loading}
+                        value={Category.find(cat => cat._id === EditData.categoryId) || null}
+                        inputValue={search}
+                        onInputChange={(event, newInputValue) => {
+                            setsearch(newInputValue);
+                        }}
+                        onChange={(event, newValue) => {
+                            setEditData(prev => ({
+                                ...prev,
+                                categoryId: newValue?._id || '',
+                            }));
+                            if (!newValue) {
+                                setsearch('');
+                            }
+                        }}
+                        isOptionEqualToValue={(option, value) => option._id === value._id}
+                        renderInput={(params) => (
+                            <CustomTextField
+                                {...params}
+                                className="w-96 mx-2"
+                                label="Select Category"
+                                variant="outlined"
+                                error={!!formErrors.categoryId}
+                                helperText={formErrors.categoryId}
+                            />
+                        )}
+                        renderOption={(props, option) => (
+                            <li {...props} key={option._id}>  {/* Add key here using option._id */}
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <Avatar
+                                        src={option.icon}
+                                        alt={option.categoryName}
+                                        style={{ width: 30, height: 30 }}
                                     />
-                                </Button>
-                                {imageFileName && (
-                                    <Typography variant='body2' className='mt-2 text-green-700 truncate w-96 align-bottom'>
-                                        Selected: {imageFileName}
-                                    </Typography>
-                                )}
-                                {EditData.icon && (
-                                    <div className='mt-2'>
-                                        <Avatar src={EditData.icon} alt="Current" />
-                                    </div>
-                                )}
-                                {formErrors.icon && (
-                                    <Typography variant='body2' color="error">
-                                        {formErrors.icon}
-                                    </Typography>
-                                )}
-                            </div>
-                        </div>
+                                    <Typography>{option.categoryName}</Typography>
+                                </div>
+                            </li>
+                        )}
+                    />
 
 
-                        <div className='m-2'>
-                            <CustomTextField
-                                select
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='categoryName'
+                            label='Category Name'
+                            onChange={handleInputChange}
+                            value={EditData?.categoryName || ""}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.categoryName}
+                            helperText={formErrors.categoryName}
+                        />
+                    </div>
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='slug'
+                            label='Slug'
+                            onChange={handleInputChange}
+                            value={EditData?.slug || ""}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.slug}
+                            helperText={formErrors.slug}
+                        />
+                    </div>
+
+                    <div className='m-2'>
+                        <label htmlFor='icon' className='text-sm'>
+                            Image
+                        </label>
+                        <div>
+                            <Button
+                                variant='outlined'
+                                component='label'
                                 className='w-96'
-                                name='status'
-                                label='Status'
-                                value={EditData?.status || ''}
-                                onChange={handleInputChange}
-                                error={!!formErrors.status}
-                                helperText={formErrors.status}
                             >
-                                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-                                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
-                            </CustomTextField>
+                                Upload File
+                                <input
+                                    type='file'
+                                    hidden
+                                    name='icon'
+                                    onChange={handleImageChange}
+                                    key={EditData.icon ? 'file-selected' : 'file-empty'}
+                                    accept="image/*"
+                                />
+                            </Button>
+                            {imageFileName && (
+                                <Typography variant='body2' className='mt-2 text-green-700 truncate w-96 align-bottom'>
+                                    Selected: {imageFileName}
+                                </Typography>
+                            )}
+                            {EditData.icon && (
+                                <div className='mt-2'>
+                                    <Avatar src={EditData.icon} alt="Current" />
+                                </div>
+                            )}
+                            {formErrors.icon && (
+                                <Typography variant='body2' color="error">
+                                    {formErrors.icon}
+                                </Typography>
+                            )}
                         </div>
-                    </Typography>
+                    </div>
+
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            select
+                            className='w-96'
+                            name='status'
+                            label='Status'
+                            value={EditData?.status || ''}
+                            onChange={handleInputChange}
+                            error={!!formErrors.status}
+                            helperText={formErrors.status}
+                        >
+                            <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                            <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+                        </CustomTextField>
+                    </div>
+                    {/* </Typography> */}
                 </DialogContent>
                 <DialogActions>
                     {hasPermission('quiz_quiz_zone:edit') &&
@@ -361,11 +443,20 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
 
                             <TableCell className='p-2'>
                                 <TableSortLabel
+                                    active={orderBy === 'categoryId'}
+                                    direction={orderBy === 'categoryId' ? order : 'asc'}
+                                    onClick={() => handleRequestSort('categoryId')}
+                                >
+                                    Category Name
+                                </TableSortLabel>
+                            </TableCell>
+                            <TableCell className='p-2'>
+                                <TableSortLabel
                                     active={orderBy === 'categoryName'}
                                     direction={orderBy === 'categoryName' ? order : 'asc'}
                                     onClick={() => handleRequestSort('categoryName')}
                                 >
-                                    Category Name
+                                    Sub Category Name
                                 </TableSortLabel>
                             </TableCell>
 
@@ -409,6 +500,7 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
                                     <div className='font-medium'>{row?.sort_id}</div>
                                 </TableCell>
+                                <TableCell className='p-2'>{row?.categoryData?.categoryName}</TableCell>
                                 <TableCell className='p-2'>{row?.categoryName}</TableCell>
                                 <TableCell className='p-2'> <Avatar src={row?.icon} alt='' /></TableCell>
 
@@ -419,7 +511,7 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                 <TableCell className='p-2'>
                                     {hasPermission('quiz_quiz_zone:edit') &&
                                         <Pencil
-                                            onClick={() => Editid(row._id)}
+                                            onClick={() => Editid(row)}
                                             className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
                                         />}
 

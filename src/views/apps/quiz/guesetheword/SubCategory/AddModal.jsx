@@ -12,7 +12,7 @@ import DialogActions from '@mui/material/DialogActions'
 
 import DialogCloseButton from '@components/dialogs/DialogCloseButton'
 import CustomTextField from '@/@core/components/mui/TextField'
-import { MenuItem } from '@mui/material'
+import { Autocomplete, Avatar, MenuItem } from '@mui/material'
 
 
 import QuizCategoryRoute from '@/services/quiz/quizCategoryServices'
@@ -143,6 +143,32 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
 
     const { hasPermission } = useAuth();
 
+    //    category autocomplete
+    const [loading, setLoading] = useState(false);
+    const [search, setsearch] = useState('')
+    const [Category, setCategory] = useState([])
+
+    const FetchCategory = async () => {
+        setLoading(true);
+        try {
+            const res = await GuesTheWordSubCategoryRoute.searchcategory({ category: search });
+            setCategory(res?.data || [])
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            if (search && search.length >= 2) {  // Only call API if search has 2+ characters
+                FetchCategory();
+            } else {
+                setCategory([]);  // Clear results if search is too short
+            }
+        }, 500);
+        return () => clearTimeout(timer);
+    }, [search]);
+
     return (
         <>
 
@@ -162,91 +188,133 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
                     </DialogCloseButton>
                 </DialogTitle>
                 <DialogContent>
-                    <Typography>
+                    {/* <Typography> */}
 
-                        <div className='m-2'>
+
+                    <Autocomplete
+                        options={Category}
+                        getOptionLabel={(option) => option?.categoryName || ''}
+                        loading={loading}
+                        value={Category.find(cat => cat._id === Adddata.categoryId) || null}
+                        inputValue={search}
+                        onInputChange={(event, newInputValue) => {
+                            setsearch(newInputValue);
+                        }}
+                        onChange={(event, newValue) => {
+                            setAdddata(prev => ({
+                                ...prev,
+                                categoryId: newValue?._id || '',
+                            }));
+                            if (!newValue) {
+                                setsearch('');
+                            }
+                        }}
+                        isOptionEqualToValue={(option, value) => option._id === value._id}
+                        renderInput={(params) => (
                             <CustomTextField
-                                className='w-96'
-                                name='categoryName'
-                                label='Category Name'
-                                onChange={handleChange}
-                                value={Adddata.categoryName || ''}
-                                multiline
-                                rows={1}
-                                variant='outlined'
-                                error={!!formErrors.categoryName}
-                                helperText={formErrors.categoryName}
+                                {...params}
+                                className="w-96 mx-2"
+                                label="Select Category"
+                                variant="outlined"
+                                error={!!formErrors.categoryId}
+                                // helperText={formErrors.categoryId}
+                                helperText={formErrors.categoryId || (search.length < 2 ? "Type at least 2 characters to search" : "")}
+
                             />
-                        </div>
-                        <div className='m-2'>
-                            <CustomTextField
-                                className='w-96'
-                                name='slug'
-                                label='Slug'
-                                onChange={handleChange}
-                                value={Adddata.slug || ''}
-                                multiline
-                                rows={1}
+                        )}
+                        renderOption={(props, option) => (
+                            <li {...props} key={option._id}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <Avatar src={option.icon} alt={option.categoryName} style={{ width: 30, height: 30 }} />
+                                    <Typography>{option.categoryName}</Typography>
+                                </div>
+                            </li>
+                        )}
+                    />
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='categoryName'
+                            label='Sub Category Name'
+                            onChange={handleChange}
+                            value={Adddata.categoryName || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.categoryName}
+                            helperText={formErrors.categoryName}
+                        />
+                    </div>
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='slug'
+                            label='Slug'
+                            onChange={handleChange}
+                            value={Adddata.slug || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.slug}
+                            helperText={formErrors.slug}
+                        />
+                    </div>
+
+                    <div className='m-2'>
+                        <label htmlFor='icon' className='text-sm'>
+                            Image
+                        </label>
+                        <div>
+                            <Button
                                 variant='outlined'
-                                error={!!formErrors.slug}
-                                helperText={formErrors.slug}
-                            />
-                        </div>
-
-                        <div className='m-2'>
-                            <label htmlFor='icon' className='text-sm'>
-                                Image
-                            </label>
-                            <div>
-                                <Button
-                                    variant='outlined'
-                                    component='label'
-                                    className='w-96'
-
-                                >
-                                    Upload File
-                                    <input
-                                        type='file'
-                                        hidden
-                                        name='icon'
-                                        onChange={onchangeimage}
-                                        key={Adddata.icon ? 'file-selected' : 'file-empty'} // Add key to force re-render
-                                    />
-                                </Button>
-                                {imageFileName && (
-                                    <Typography variant='body2' className='mt-2 text-green-700 truncate w-96 align-bottom'>
-                                        Selected: {imageFileName}
-                                    </Typography>
-                                )}
-                                {formErrors.icon && (
-                                    <Typography variant='body2' color="error">
-                                        {formErrors.icon}
-                                    </Typography>
-                                )}
-                            </div>
-                        </div>
-
-
-
-
-                        <div className='m-2'>
-                            <CustomTextField
-                                select
+                                component='label'
                                 className='w-96'
-                                name='status'
-                                label='Status'
-                                value={Adddata.status}
-                                onChange={handleChange}
-                                error={!!formErrors.status}
-                                helperText={formErrors.status}
+
                             >
-                                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-                                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
-                            </CustomTextField>
+                                Upload File
+                                <input
+                                    type='file'
+                                    hidden
+                                    name='icon'
+                                    onChange={onchangeimage}
+                                    key={Adddata.icon ? 'file-selected' : 'file-empty'} // Add key to force re-render
+                                />
+                            </Button>
+                            {imageFileName && (
+                                <Typography variant='body2' className='mt-2 text-green-700 truncate w-96 align-bottom'>
+                                    Selected: {imageFileName}
+                                </Typography>
+                            )}
+                            {formErrors.icon && (
+                                <Typography variant='body2' color="error">
+                                    {formErrors.icon}
+                                </Typography>
+                            )}
                         </div>
+                    </div>
 
 
-                    </Typography>
+
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            select
+                            className='w-96'
+                            name='status'
+                            label='Status'
+                            value={Adddata.status || ''}
+                            onChange={handleChange}
+                            error={!!formErrors.status}
+                            helperText={formErrors.status}
+                        >
+                            <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                            <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+                        </CustomTextField>
+                    </div>
+
+
+                    {/* </Typography> */}
                 </DialogContent>
                 <DialogActions>
                     {hasPermission('quiz_guesstheword:add') &&

@@ -1,8 +1,10 @@
-import { Avatar, Button, Card, Divider, Chip, TextField, MenuItem, Popover, Typography, Tooltip } from '@mui/material'
-import { ChevronLeft, ChevronRight, ForwardIcon, Info, Mail, MoreVertical, ReplyIcon, Star, Tags, Trash2 } from 'lucide-react'
-import { ArrowBack as ArrowBackIcon, Download as DownloadIcon, StarBorder } from '@mui/icons-material'
+'use client'
+import { Avatar, Button, Card, Divider, Chip, MenuItem, Popover, Tooltip } from '@mui/material'
+import { ChevronLeft, ChevronRight, ForwardIcon, MoreVertical, Pencil, ReplyIcon, Star, Tags, Trash2 } from 'lucide-react'
+import { Download as DownloadIcon, StarBorder } from '@mui/icons-material'
 import React, { useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
+
 
 function downloadFile(base64, filename, mimeType) {
     try {
@@ -18,38 +20,189 @@ function downloadFile(base64, filename, mimeType) {
     }
 }
 
+
+// function renderTextWithLinks(text) {
+//     if (!text) return <div className="text-sm text-gray-500 italic">No content</div>;
+
+//     let modifiedText = text
+//         .replace(/=3D/g, '=')
+//         .replace(/=E2=80=AF/g, ' ')
+//         .replace(/=C2=A0/g, ' ')
+//         .replace(/=20/g, ' ')
+//         .replace(/=\r\n/g, '')
+//         .replace(/<[^>]+>/g, '')
+//         .replace(/=+/g, '')
+//         .replace(/\s{2,}/g, ' ')
+//         .replace(/\n{3,}/g, '\n\n')
+//         .trim();
+
+//     const urlRegex = /(https?:\/\/[^\s"'<>()]+)/g;
+
+//     // Gmail-style quoted message detection (e.g., starts with "On ... wrote:")
+//     const quoteRegex = /On .*? wrote:/;
+
+//     // Try to detect and split quoted section
+//     const splitIndex = modifiedText.search(quoteRegex);
+
+//     let visibleText = modifiedText;
+//     let quotedText = '';
+
+//     if (splitIndex !== -1) {
+//         visibleText = modifiedText.slice(0, splitIndex).trim();
+//         quotedText = modifiedText.slice(splitIndex).trim();
+//     }
+
+//     const renderWithLinks = (textBlock) => {
+//         return textBlock.split('\n').map((line, index) => {
+//             const parts = line.split(urlRegex);
+//             return (
+//                 <div key={index} className="mb-1">
+//                     {parts.map((part, i) =>
+//                         urlRegex.test(part) ? (
+//                             <a
+//                                 key={i}
+//                                 href={part}
+//                                 target="_blank"
+//                                 rel="noopener noreferrer"
+//                                 className="break-words text-blue-600 underline hover:text-blue-800"
+//                             >
+//                                 {part.replace(/[.,;!?]*$/, '')}
+//                             </a>
+//                         ) : (
+//                             <span key={i}>{part}</span>
+//                         )
+//                     )}
+//                 </div>
+//             );
+//         });
+//     };
+
+//     return (
+//         <div className="whitespace-pre-line">
+//             {renderWithLinks(visibleText)}
+//             {quotedText && (
+//                 <details className="mt-2 text-sm text-gray-600 cursor-pointer">
+//                     <summary className="underline">Show quoted text</summary>
+//                     <div className="mt-2 pl-4 border-l border-gray-300">{renderWithLinks(quotedText)}</div>
+//                 </details>
+//             )}
+//         </div>
+//     );
+// }
+
+
 function renderTextWithLinks(text) {
-    if (!text) return 'No content'
-    if (/<a\s+href=/i.test(text)) return <div dangerouslySetInnerHTML={{ __html: text }} />
+    if (!text) return <div className="text-sm text-gray-500 italic">No content</div>;
 
-    const urlRegex = /(https?:\/\/[^\s]+)/g
-    const parts = text.split(urlRegex)
+    // Clean and normalize text
+    let modifiedText = text
+        .replace(/=3D/g, '=')
+        .replace(/=E2=80=AF/g, ' ')
+        .replace(/=C2=A0/g, ' ')
+        .replace(/=20/g, ' ')
+        .replace(/=\r\n/g, '')
+        .replace(/<[^>]+>/g, '')
+        .replace(/=+/g, '')
+        .replace(/\s{2,}/g, ' ')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
 
-    return parts.map((part, i) =>
-        urlRegex.test(part) ? (
-            <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="break-words text-blue-600 underline">
-                {part}
-            </a>
-        ) : (
-            <span key={i}>{part}</span>
-        )
-    )
+    // Gmail-style quote split
+    const quoteRegex = /On\s.*?wrote:/s;
+    const splitIndex = modifiedText.search(quoteRegex);
+
+    let visibleText = modifiedText;
+    let quotedText = '';
+
+    if (splitIndex !== -1) {
+        visibleText = modifiedText.slice(0, splitIndex).trim();
+        quotedText = modifiedText.slice(splitIndex).trim();
+    }
+
+    // ✅ Remove consecutive duplicate lines (case insensitive)
+    const removeDuplicateLines = (input) => {
+        const lines = input.split('\n');
+        const filtered = lines.filter((line, index, arr) => {
+            return index === 0 || line.trim().toLowerCase() !== arr[index - 1].trim().toLowerCase();
+        });
+        return filtered.join('\n');
+    };
+
+    visibleText = removeDuplicateLines(visibleText);
+    quotedText = removeDuplicateLines(quotedText);
+
+    const urlRegex = /(https?:\/\/[^\s"'<>()]+)/g;
+
+    const renderWithLinks = (textBlock) =>
+        textBlock.split('\n').map((line, index) => {
+            const parts = line.split(urlRegex);
+            return (
+                <div key={index} className="mb-1 leading-relaxed break-words text-sm text-gray-800">
+                    {parts.map((part, i) =>
+                        urlRegex.test(part) ? (
+                            <a
+                                key={i}
+                                href={part}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-blue-600 underline hover:text-blue-800"
+                            >
+                                {part.replace(/[.,;!?]*$/, '')}
+                            </a>
+                        ) : (
+                            <span key={i}>{part}</span>
+                        )
+                    )}
+                </div>
+            );
+        });
+
+    return (
+        <div className="whitespace-pre-line">
+            {renderWithLinks(visibleText)}
+            {quotedText && (
+                <details className="mt-2 text-sm text-gray-600 cursor-pointer">
+                    <summary className="underline">Show quoted text</summary>
+                    <div className="mt-2 pl-4 border-l border-gray-300 text-gray-600">
+                        {renderWithLinks(quotedText)}
+                    </div>
+                </details>
+            )}
+        </div>
+    );
 }
 
-function EmailDetail({ email, handleClickOpen, setMails, thread, setisReply, setCompose, onBack, SaveMail, getLabelbyMsgId, fetchAllLabels, DeleteLabelbyMsgId, moveToTrash, setisForward, SaveStarred, GetallLabel, onNextEmail,
+
+function EmailDetail({
+    email,
+    handleClickOpen,
+    setMails,
+    thread,
+    setisReply,
+    setCompose,
+    onBack,
+    SaveMail,
+    getLabelbyMsgId,
+    fetchAllLabels,
+    DeleteLabelbyMsgId,
+    moveToTrash,
+    setisForward,
+    SaveStarred,
+    GetallLabel,
+    onNextEmail,
     onPrevEmail,
     hasNextEmail,
-    hasPrevEmail }) {
-
-
-
-
+    hasPrevEmail,
+    sentMails, InDraft
+}) {
     const [formData, setFormData] = useState({
         messageid: email?.messageId,
         labels: email?.labels || []
     })
     const [tagsAnchorEl, setTagsAnchorEl] = useState(null)
     const [showLabels, setShowLabels] = useState(false)
+    const [moreAnchorEl, setMoreAnchorEl] = useState(null)
+    const showMoreOptions = Boolean(moreAnchorEl)
 
     const getLabel = async () => {
         if (!email?.messageId) return
@@ -64,26 +217,6 @@ function EmailDetail({ email, handleClickOpen, setMails, thread, setisReply, set
     useEffect(() => {
         if (email?.messageId) getLabel()
     }, [email])
-
-    const handleChange = async e => {
-        const { value } = e.target
-        const updatedLabels = typeof value === 'string' ? value.split(',') : value
-
-        setFormData(prev => ({
-            ...prev,
-            labels: updatedLabels
-        }))
-
-        const response = await SaveMail({
-            messageid: email.messageId,
-            labels: updatedLabels
-        })
-
-        if (response.success === true) {
-            fetchAllLabels()
-            toast.success(response?.message)
-        }
-    }
 
     const handleLabelDelete = async labelToDelete => {
         const updatedLabels = formData.labels.filter(label => label !== labelToDelete)
@@ -119,72 +252,263 @@ function EmailDetail({ email, handleClickOpen, setMails, thread, setisReply, set
         setShowLabels(false)
     }
 
-
-    // For "More" popover
-    const [moreAnchorEl, setMoreAnchorEl] = useState(null);
-    const showMoreOptions = Boolean(moreAnchorEl);
-    const handleMoreClose = () => setMoreAnchorEl(null);
-
-
-    // updating star
-    const labelObj = GetallLabel.find(label => label.messageid === email.messageId);
-    const isStarred = labelObj?.hasStarred ?? false;
-
-
+    const handleMoreClose = () => setMoreAnchorEl(null)
 
     const toggleLabel = async (label) => {
-        const isSelected = formData.labels.includes(label);
-        let updatedLabels;
+        const isSelected = formData.labels.includes(label)
+        let updatedLabels
 
         if (isSelected) {
-            // Remove the label
-            updatedLabels = formData.labels.filter(l => l !== label);
-
-            // Call DeleteLabelbyMsgId to remove from backend
+            updatedLabels = formData.labels.filter(l => l !== label)
             try {
                 const response = await DeleteLabelbyMsgId({
                     messageid: email.messageId,
                     labels: [label]
-                });
-
+                })
                 if (response.success) {
-                    toast.success(response.message);
+                    toast.success(response.message)
                 }
             } catch (err) {
-                console.error('Error deleting label:', err);
-                toast.error('Failed to remove label');
-                return; // Don't update state if backend fails
+                console.error('Error deleting label:', err)
+                toast.error('Failed to remove label')
+                return
             }
         } else {
-            // Add the label
-            updatedLabels = [...formData.labels, label];
-
-            // Call SaveMail to add to backend
+            updatedLabels = [...formData.labels, label]
             try {
                 const response = await SaveMail({
                     messageid: email.messageId,
                     labels: updatedLabels
-                });
-
+                })
                 if (response.success) {
-                    toast.success(response.message);
+                    toast.success(response.message)
                 }
             } catch (err) {
-                console.error('Error adding label:', err);
-                toast.error('Failed to add label');
-                return; // Don't update state if backend fails
+                console.error('Error adding label:', err)
+                toast.error('Failed to add label')
+                return
             }
         }
 
-        // Update local state only after successful backend operation
         setFormData(prev => ({
             ...prev,
             labels: updatedLabels
-        }));
+        }))
+        fetchAllLabels()
+    }
 
-        // Refresh labels list
-        fetchAllLabels();
+    const labelObj = GetallLabel.find(label => label.messageid === email?.messageId)
+    const isStarred = labelObj?.hasStarred ?? false
+
+    // const handleReply = () => {
+
+    //     // console.log(req.user, "ddjdj")
+    //     handleClickOpen()
+    //     setisReply(true)
+    //     setisForward(false)
+
+    //     // Get existing references from the email being replied to
+    //     const existingReferences = email.references || []
+
+    //     // Add current message's ID if not already present
+    //     const newReferences = [...new Set([
+    //         ...existingReferences,
+    //         email.messageId
+    //     ])]
+
+    //     //     if (email.body) {
+    //     //         // Extract the original message content (after the last marker)
+    //     //         const originalMessage = email.body.split(/____original_message_____/).pop().trim();
+
+    //     //         setCompose({
+    //     //             to: email?.from,
+    //     //             subject: email.subject?.startsWith('Re:') ? email.subject : `Re: ${email.subject}`,
+    //     //             message: `${originalMessage}\n\n____original_message_____\n\n`,
+    //     //             inReplyTo: email?.messageId,
+    //     //             references: newReferences
+    //     //         })
+    //     //     }
+
+    //     if (email.body) {
+    //         let originalMessage;
+    //         if (email.body.includes('____original_message_____')) {
+    //             originalMessage = email.body.split(/____original_message_____/).pop().trim();
+    //         } else {
+    //             originalMessage = email.body.trim();
+    //         }
+
+    //         setCompose({
+    //             to: email?.from,
+    //             subject: email.subject?.startsWith('Re:') ? email.subject : `Re: ${email.subject}`,
+    //             inReplyTo: email?.messageId,
+    //             message: `${originalMessage}\n\n____original_message_____\n\n`,
+    //             references: [email?.messageId],
+
+    //         })
+    //     }
+    // }
+
+
+
+    const removeQuote = (originalMessage) => {
+        let cleanedText = originalMessage
+            // decode quoted-printable
+            .replace(/=3D/g, '=')
+            .replace(/=E2=80=AF/g, ' ')
+            .replace(/=C2=A0/g, ' ')
+            .replace(/=20/g, ' ')
+            .replace(/=\r\n/g, '')
+
+            // remove all "On ... wrote:" style blocks
+            .replace(/On .*? wrote:([\s\S]*?)(?=(\nOn .*? wrote:|$))/gi, '')
+
+            // remove HTML tags and clean up
+            .replace(/<[^>]+>/g, '')
+            .replace(/=+/g, '')
+            .replace(/\s{2,}/g, ' ')
+            .replace(/\n{3,}/g, '\n\n')
+            .trim();
+
+        return cleanedText
+
+    }
+
+    const handleReply = (mail = email) => {
+        setCompose('')
+        handleClickOpen();
+        setisReply(true);
+        setisForward(false);
+
+        if (InDraft) {
+            setCompose({
+                to: [email.to],
+                message: email?.body || '',
+                subject: email?.subject
+            });
+            return;
+        }
+
+
+        console.log('handleReply called with:', mail);
+        // Get existing references
+        const existingReferences = mail.references || [];
+        const newReferences = [...new Set([...existingReferences, mail.messageId])];
+
+        if (mail.body) {
+            // Extract the original message (after last marker if exists)
+            let originalMessage = mail.body.includes('____original_message_____')
+                ? mail.body.split(/____original_message_____/).pop().trim()
+                : mail.body.trim();
+
+            // Format the "On [date] [sender] wrote:" line
+            const formattedDate = new Date(mail.date).toLocaleDateString('en-GB', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            const quoteHeader = `On ${formattedDate}, ${mail.from} wrote:`;
+
+            // // Indent the original message with >
+            const quotedMessage = originalMessage
+                .split('\n')
+                .map(line => `> ${line}`)
+                .join('\n');
+
+            let cleanedText = originalMessage
+                // decode quoted-printable
+                .replace(/=3D/g, '=')
+                .replace(/=E2=80=AF/g, ' ')
+                .replace(/=C2=A0/g, ' ')
+                .replace(/=20/g, ' ')
+                .replace(/=\r\n/g, '')
+
+                // remove all "On ... wrote:" style blocks
+                .replace(/On .*? wrote:([\s\S]*?)(?=(\nOn .*? wrote:|$))/gi, '')
+
+                // remove HTML tags and clean up
+                .replace(/<[^>]+>/g, '')
+                .replace(/=+/g, '')
+                .replace(/\s{2,}/g, ' ')
+                .replace(/\n{3,}/g, '\n\n')
+                .trim();
+
+            // removeQuote(originalMessage)
+
+
+
+
+            setCompose({
+                to: [mail?.from],
+                subject: mail.subject?.startsWith('Re:') ? mail.subject : `Re: ${mail.subject}`,
+                // message: `\n\n${quoteHeader}\n${quotedMessage}\n\n____original_message_____\n\n`,
+                message: `\n\n\n\n\n\n\n${quoteHeader} ${cleanedText}\n\n`,
+                inReplyTo: mail?.messageId,
+                references: newReferences,
+                query: `write a reply of  ${cleanedText}, not need for points,also not tell starting promt like Okie,here etc..`
+            });
+        }
     };
+
+    const handleForward = () => {
+        setCompose('')
+        handleClickOpen()
+        setisForward(true)
+        setisReply(false);
+        // const formattedDate = new Date(email.date).toLocaleDateString('en-GB', {
+        //     day: 'numeric',
+        //     month: 'short',
+        //     year: 'numeric',
+        //     hour: '2-digit',
+        //     minute: '2-digit'
+        // });
+
+        // const quoteHeader = `On ${formattedDate}, ${email.from} wrote:`;
+        // const onlymsg = removeQuote(email?.body)
+        setCompose({
+            to: [],
+            subject: email.subject?.startsWith('Fwd:') ? email.subject : `Fwd: ${email.subject}`,
+            inReplyTo: email?.messageId,
+            references: [email?.messageId],
+            message: email?.body
+            // message: `${quoteHeader}\n ${onlymsg}\n\n`,
+        })
+    }
+
+
+    const [SentMsgdata, setSentMsgData] = useState([]);
+
+
+    // fetch SentMails
+    const fetchSentMsg = async () => {
+        if (email) {
+
+            // const response = await SentMails("sent");
+            // console.log(response, "inside Email details Sent mailzs");
+
+            const currentMessageId = email?.messageId;
+
+            const GetReplies = Array.isArray(sentMails)
+                ? sentMails.filter((item) => {
+                    return (
+
+                        item?.inReplyTo === currentMessageId ||
+                        (Array.isArray(item?.references) && item.references.includes(currentMessageId))
+                    );
+                })
+                : [];
+
+            setSentMsgData(GetReplies || []);
+        }
+
+    };
+
+
+    useEffect(() => { fetchSentMsg() }, [email])
+
+
 
 
     if (!email) return <div className='bg-backgroundPaper p-6'>No email selected</div>
@@ -195,14 +519,9 @@ function EmailDetail({ email, handleClickOpen, setMails, thread, setisReply, set
                 <div className="px-4 py-3 border-b border-gray-200">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                            {/* <button onClick={onBack} className=" cursor-pointer"> */}
-                            <div>
-                                <Tooltip title="Back">
-
-                                    <ChevronLeft onClick={onBack} className="w-5 h-5 cursor-pointer" />
-                                </Tooltip>
-                            </div>
-                            {/* </button> */}
+                            <Tooltip title="Back">
+                                <ChevronLeft onClick={onBack} className="w-5 h-5 cursor-pointer" />
+                            </Tooltip>
                             <p className="text-lg font-medium ">{email?.subject || '(No Subject)'}</p>
                             {formData.labels.length > 0 && (
                                 <div className="flex gap-1">
@@ -231,26 +550,18 @@ function EmailDetail({ email, handleClickOpen, setMails, thread, setisReply, set
                         </div>
 
                         <div className="flex items-center gap-2">
-                            {/* move or back to next mail */}
-                            {/* <ChevronLeft className="w-4 h-4 text-gray-500 cursor-pointer" /> */}
                             <Tooltip title="Previous Mail">
-
                                 <ChevronLeft size={20}
                                     onClick={hasPrevEmail ? onPrevEmail : undefined}
-                                    className={`w-4 mx-2 h-4 cursor-pointer ${hasPrevEmail
-                                        ? 'text-gray-500 hover:text-primary'
-                                        : 'text-gray-300 cursor-default'
+                                    className={`w-4 mx-2 h-4 cursor-pointer ${hasPrevEmail ? 'text-gray-500 hover:text-primary' : 'text-gray-300 cursor-default'
                                         }`}
                                 />
                             </Tooltip>
 
                             <Tooltip title="Next Mail">
-
                                 <ChevronRight
                                     onClick={hasNextEmail ? onNextEmail : undefined}
-                                    className={`w-4 h-4 cursor-pointer ${hasNextEmail
-                                        ? 'text-gray-500 hover:text-primary'
-                                        : 'text-gray-300 cursor-default'
+                                    className={`w-4 h-4 cursor-pointer ${hasNextEmail ? 'text-gray-500 hover:text-primary' : 'text-gray-300 cursor-default'
                                         }`}
                                 />
                             </Tooltip>
@@ -260,27 +571,35 @@ function EmailDetail({ email, handleClickOpen, setMails, thread, setisReply, set
                     <div className="flex items-center justify-between mt-4">
                         <div className="flex items-center gap-6 text-gray-600">
                             <Tooltip title="Move To Trash">
-
                                 <Trash2
                                     onClick={async () => {
-                                        await moveToTrash(email?.uid);
-                                        setMails((prev) => prev.filter((mail) => mail.uid !== email.uid));
+                                        await moveToTrash(email?.uid)
+                                        setMails((prev) => prev.filter((mail) => mail.uid !== email.uid))
                                     }}
                                     className="w-5 h-5 cursor-pointer hover:text-red-500"
                                 />
                             </Tooltip>
-                            {/* <Mail className="w-5 h-5 cursor-pointer hover:text-blue-500" /> */}
-                            {/* <Info className="w-5 h-5 cursor-pointer hover:text-blue-500" /> */}
 
                             <Tooltip title="Labels">
-
                                 <Tags
-                                    className={`w-5 h-5 cursor-pointer hover:text-blue-500 ${showLabels ? 'text-blue-500' : ''}`}
+                                    className={`w-5 h-5 cursor-pointer hover:text-blue-500 ${showLabels ? 'text-blue-500' : ''
+                                        }`}
                                     onClick={handleTagsClick}
                                 />
                             </Tooltip>
+                            {InDraft && (
 
-                            {/* when click on tags then pop up only labels to select , not inside textfield then select */}
+                                <Tooltip title="Edit">
+                                    <Pencil
+                                        className={`w-5 h-5 cursor-pointer hover:text-blue-500 ${showLabels ? 'text-blue-500' : ''}`}
+                                        onClick={handleReply}
+
+                                    />
+                                </Tooltip>
+                            )}
+
+
+
                             <Popover
                                 open={showLabels}
                                 anchorEl={tagsAnchorEl}
@@ -328,7 +647,7 @@ function EmailDetail({ email, handleClickOpen, setMails, thread, setisReply, set
                                                     <Chip
                                                         key={label}
                                                         label={label}
-                                                        onDelete={() => toggleLabel(label)} // Now using toggleLabel for consistency
+                                                        onDelete={() => toggleLabel(label)}
                                                         size="small"
                                                         color="primary"
                                                     />
@@ -341,36 +660,30 @@ function EmailDetail({ email, handleClickOpen, setMails, thread, setisReply, set
                         </div>
 
                         <div className="flex items-center gap-4 text-gray-600">
-                            {/* <Star className="w-5 h-5 cursor-pointer hover:text-yellow-500" /> */}
-
-                            {/* starred */}
                             <span
                                 className="mx-2 cursor-pointer"
                                 onClick={(e) => {
-                                    e.stopPropagation();
-                                    SaveStarred(email);
+                                    e.stopPropagation()
+                                    SaveStarred(email)
                                 }}
                             >
-
-                                {!isStarred && <Tooltip title='Move to Starred'>
-                                    <StarBorder />
-                                </Tooltip>}
-                                {isStarred && <Tooltip title='Remove From Starred'>
-                                    <StarBorder color='warning' />
-                                </Tooltip>}
+                                {!isStarred ? (
+                                    <Tooltip title='Move to Starred'>
+                                        <StarBorder />
+                                    </Tooltip>
+                                ) : (
+                                    <Tooltip title='Remove From Starred'>
+                                        <StarBorder color='warning' />
+                                    </Tooltip>
+                                )}
                             </span>
-
-
-                            {/* <MoreVertical className="w-5 h-5 cursor-pointer hover:text-gray-500" /> */}
                         </div>
                     </div>
                 </div>
-            </Card >
+            </Card>
 
-            {/* Email content */}
-            < div className='p-6' >
+            <div className='p-6'>
                 <Card>
-                    {/* header */}
                     <div className='flex flex-col sm:flex-row justify-between'>
                         <div className='flex items-center gap-2 p-2'>
                             <Avatar src={email.avatar} alt={email.from} className='w-10 h-10' />
@@ -389,8 +702,6 @@ function EmailDetail({ email, handleClickOpen, setMails, thread, setisReply, set
                                 onClick={(event) => setMoreAnchorEl(event.currentTarget)}
                             />
 
-
-                            {/* More Options Popover */}
                             <Popover
                                 open={showMoreOptions}
                                 anchorEl={moreAnchorEl}
@@ -408,50 +719,40 @@ function EmailDetail({ email, handleClickOpen, setMails, thread, setisReply, set
                                 }}
                             >
                                 <div className='flex flex-col gap-1'>
-                                    <Button startIcon={<ReplyIcon size={20} />} onClick={() => {
-                                        handleMoreClose();
-                                        handleClickOpen();
-                                        setisReply(true);
-                                        setisForward(false)
-                                        setCompose({
-                                            to: email?.from,
-                                            subject: email.subject?.startsWith('Re:') ? email.subject : `Re: ${email.subject}`,
-                                            message: email?.message,
-                                            inReplyTo: email?.messageId,
-                                            references: [email?.messageId]
-                                        });
-                                    }}>Reply</Button>
-                                    <Button startIcon={<ForwardIcon size={20} />} onClick={() => {
-                                        handleMoreClose();
-                                        setisReply(false);
-                                        setisForward(true);
-                                        setCompose({
-                                            to: '',
-                                            subject: email.subject?.startsWith('Fwd:') ? email.subject : `Fwd: ${email.subject}`,
-                                            inReplyTo: email?.messageId,
-                                            references: [email?.messageId],
-                                            message: email?.message
-                                        });
-                                        handleClickOpen();
-                                    }}>Forward</Button>
+                                    <Button
+                                        startIcon={<ReplyIcon size={20} />}
+                                        onClick={() => {
+                                            handleMoreClose()
+                                            handleReply()
+                                        }}
+                                    >
+                                        Reply
+                                    </Button>
+                                    <Button
+                                        startIcon={<ForwardIcon size={20} />}
+                                        onClick={() => {
+                                            handleMoreClose()
+                                            handleForward()
+                                        }}
+                                    >
+                                        Forward
+                                    </Button>
                                 </div>
                             </Popover>
-
                         </div>
                     </div>
 
                     <Divider />
 
-                    {/* body */}
                     <div className='w-full overflow-auto'>
-                        <p className='p-8'>
+                        <div className="p-8">
                             {renderTextWithLinks(email.body)}
-                        </p>
+                        </div>
+
                     </div>
 
                     <Divider />
 
-                    {/* Attachments */}
                     {email.attachments?.length > 0 && (
                         <div>
                             <div className='mx-4'>
@@ -479,43 +780,146 @@ function EmailDetail({ email, handleClickOpen, setMails, thread, setisReply, set
                     )}
                 </Card>
 
-                {/* Thread */}
-                {
-                    thread?.length > 0 && (
-                        <div className="mt-6">
-                            <p className="text-lg font-medium mb-2">Conversation</p>
-                            {thread.map((msg, i) => (
+                {/* {thread?.length > 0 && (
+                    <div className="mt-6">
+                        <p className="text-lg font-medium mb-2">Conversation</p>
+                        {thread.map((msg, i) => (
+                            <Card key={i} className="p-4 mb-3">
+                                <div className="flex justify-between items-start">
+                                    <div>
+                                        <p className="text-sm text-gray-600 mb-1">
+                                            From: {msg.from} | {new Date(msg.date).toLocaleString()}
+                                        </p>
+                                        {/* <p className="font-medium mb-1">{msg.subject}</p> */}
+                {/* <div className="whitespace-pre-line">{renderTextWithLinks(msg.body)}</div> */}
+                {/* </div> */}
+                {/* <div className="flex gap-2">
+                                        <Tooltip title="Reply">
+                                            <Button
+                                                variant="tonal"
+                                                size="small"
+                                                startIcon={<ReplyIcon size={16} />}
+                                                onClick={() => {
+                                                    setisReply(true);
+                                                    setisForward(false);
+                                                    handleReply(msg)
+                                                    // setCompose({
+                                                    //     to: msg.from,
+                                                    //     subject: msg.subject?.startsWith('Re:') ? msg.subject : `Re: ${msg.subject}`,
+                                                    //     message: msg.body,
+                                                    //     inReplyTo: msg.messageId,
+                                                    //     references: [...(msg.references || []), msg.messageId]
+                                                    // });
+                                                    handleClickOpen();
+                                                }}
+                                            >
+                                             Reply
+                                            </Button>
+                                        </Tooltip>
+                                        <Tooltip title="Forward">
+                                            <Button
+                                                variant="tonal"
+                                                size="small"
+                                                startIcon={<ForwardIcon size={16} />}
+                                                onClick={() => {
+                                                    setisReply(false);
+                                                    setisForward(true);
+                                                    setCompose({
+                                                        to: '',
+                                                        subject: msg.subject?.startsWith('Fwd:') ? msg.subject : `Fwd: ${msg.subject}`,
+                                                        message: msg.body,
+                                                        inReplyTo: msg.messageId,
+                                                        references: [msg.messageId]
+                                                    });
+                                                    handleClickOpen();
+                                                }}
+                                            >
+                                                Forward
+                                            </Button>
+                                        </Tooltip>
+                                    </div> */}
+                {/* </div> */}
+                {/* </Card> */}
+                {/* ))} */}
+                {/* </div> */}
+                {/* )} */}
+
+                {thread.concat(SentMsgdata).length > 0 && (
+                    <div className="mt-6">
+                        <p className="text-lg font-medium mb-2">Conversation</p>
+                        {[...thread, ...SentMsgdata]
+                            .sort((a, b) => new Date(a.date) - new Date(b.date)) // Sort by date
+                            .map((msg, i) => (
                                 <Card key={i} className="p-4 mb-3">
-                                    <p className="text-sm text-gray-600 mb-1">
-                                        From: {msg.from} | {new Date(msg.date).toLocaleString()}
-                                    </p>
-                                    <p className="font-medium mb-1">{msg.subject}</p>
-                                    <p className="whitespace-pre-line">{renderTextWithLinks(msg.body)}</p>
+                                    <Card key={i} className="p-4 mb-3">
+                                        <div className="flex justify-between items-start">
+                                            <div>
+                                                <p className="text-sm text-gray-600 mb-1">
+                                                    From: {msg.from} | {new Date(msg.date).toLocaleString()}
+                                                </p>
+                                                {/* <p className="font-medium mb-1">{msg.subject}</p> */}
+                                                <div className="whitespace-pre-line">{renderTextWithLinks(msg.body)}</div>
+                                            </div>
+                                            <div className="flex gap-2">
+                                                <Tooltip title="Reply">
+                                                    <Button
+                                                        variant="tonal"
+                                                        size="small"
+                                                        startIcon={<ReplyIcon size={16} />}
+                                                        onClick={() => {
+                                                            setisReply(true);
+                                                            setisForward(false);
+                                                            handleReply(msg)
+                                                            // setCompose({
+                                                            //     to: msg.from,
+                                                            //     subject: msg.subject?.startsWith('Re:') ? msg.subject : `Re: ${msg.subject}`,
+                                                            //     message: msg.body,
+                                                            //     inReplyTo: msg.messageId,
+                                                            //     references: [...(msg.references || []), msg.messageId]
+                                                            // });
+                                                            handleClickOpen();
+                                                        }}
+                                                    >
+
+                                                        Reply
+                                                    </Button>
+                                                </Tooltip>
+                                                <Tooltip title="Forward">
+                                                    <Button
+                                                        variant="tonal"
+                                                        size="small"
+                                                        startIcon={<ForwardIcon size={16} />}
+                                                        onClick={() => {
+                                                            setisReply(false);
+                                                            setisForward(true);
+
+                                                            setCompose({
+                                                                to: '',
+                                                                subject: msg.subject?.startsWith('Fwd:') ? msg.subject : `Fwd: ${msg.subject}`,
+                                                                message: msg.body,
+                                                                inReplyTo: msg.messageId,
+                                                                references: [msg.messageId]
+                                                            });
+                                                            handleClickOpen();
+                                                        }}
+                                                    >
+                                                        Forward
+                                                    </Button>
+                                                </Tooltip>
+                                            </div>
+                                        </div>
+                                    </Card>
                                 </Card>
                             ))}
-                        </div>
-                    )
-                }
-
-                {/* Action buttons */}
+                    </div>
+                )}
                 <div className='mt-2'>
                     <Card className='p-4 flex gap-2 flex-wrap items-center'>
                         <Button
                             variant='tonal'
                             size='small'
                             startIcon={<ReplyIcon size={20} />}
-                            onClick={() => {
-                                handleClickOpen();
-                                setisReply(true)
-                                setisForward(false)
-                                setCompose({
-                                    to: email?.from,
-                                    subject: email.subject?.startsWith('Re:') ? email.subject : `Re: ${email.subject}`,
-                                    inReplyTo: email?.messageId,
-                                    message: email?.message,
-                                    references: [email?.messageId]
-                                });
-                            }}
+                            onClick={() => handleReply()}
                         >
                             Reply
                         </Button>
@@ -523,29 +927,14 @@ function EmailDetail({ email, handleClickOpen, setMails, thread, setisReply, set
                             variant='tonal'
                             size='small'
                             startIcon={<ForwardIcon size={20} />}
-                            onClick={() => {
-                                handleClickOpen();
-                                setisForward(true);
-                                setisReply(false);
-                                const data = {
-                                    to: '',
-                                    message: email?.message,
-                                    subject: email.subject?.startsWith('Fwd:') ? email.subject : `Fwd: ${email.subject}`,
-                                    inReplyTo: email?.messageId,
-                                    references: [email?.messageId]
-                                };
-                                console.log("Setting compose state:", data);
-                                setCompose(data);
-                            }}
-
+                            onClick={handleForward}
                         >
                             Forward
                         </Button>
-
                     </Card>
                 </div>
-            </div >
-        </div >
+            </div>
+        </div>
     )
 }
 
