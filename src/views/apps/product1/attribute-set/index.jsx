@@ -193,43 +193,47 @@ const AttributeListTable = () => {
     return (
         <Card>
             {/* Name Input and Submit Button */}
-            <div className='flex flex-wrap justify-between items-center gap-4 p-6'>
-                <CustomTextField
-                    value={newAttribute}
-                    onChange={e => setNewAttribute(e.target.value)}
-                    placeholder='Enter attribute name'
-                    className='flex-1 min-w-[50]'
-                />
-                <CustomTextField
-                    select
-                    value={status}
-                    onChange={e => setStatus(e.target.value)}
-                    className='flex-1 min-w-[50]'
-                >
-                    <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-                    <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
-                </CustomTextField>
+            <div className='p-6'>
+                <Typography variant='h5' className='mb-4'>
+                    Add Attributes
+                </Typography>
+                <div className='flex flex-wrap justify-between items-center gap-4 p-6'>
+                    <CustomTextField
+                        value={newAttribute}
+                        onChange={e => setNewAttribute(e.target.value)}
+                        placeholder='Enter attribute name'
+                        className='flex-1 min-w-[50]'
+                    />
+                    <CustomTextField
+                        select
+                        value={status}
+                        onChange={e => setStatus(e.target.value)}
+                        className='flex-1 min-w-[50]'
+                    >
+                        <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                        <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+                    </CustomTextField>
 
-                {editId ? (
-                    <>
-                        <Button variant='contained' color='primary' onClick={handleUpdate}>
-                            Update Attribute
+                    {editId ? (
+                        <>
+                            <Button variant='contained' color='primary' onClick={handleUpdate}>
+                                Update Attribute
+                            </Button>
+                            <Button variant='outlined' color='secondary' onClick={() => {
+                                setEditId(null)
+                                setNewAttribute('')
+                                setStatus('INACTIVE')
+                            }}>
+                                Cancel
+                            </Button>
+                        </>
+                    ) : (
+                        <Button variant='contained' onClick={handleAdd}>
+                            Add Attribute Set
                         </Button>
-                        <Button variant='outlined' color='secondary' onClick={() => {
-                            setEditId(null)
-                            setNewAttribute('')
-                            setStatus('INACTIVE')
-                        }}>
-                            Cancel
-                        </Button>
-                    </>
-                ) : (
-                    <Button variant='contained' onClick={handleAdd}>
-                        Add Attribute Set
-                    </Button>
-                )}
+                    )}
+                </div>
             </div>
-
             <Divider />
             {/* Global Filter and Page Size */}
             <div className='flex flex-wrap justify-between items-center gap-4 p-6'>
