@@ -181,7 +181,7 @@ const ProductListTable = () => {
                 header: 'Haa',
                 cell: ({ row }) => <Typography>{row.original?.reactionCount?.HAHA || "0"}</Typography>
             }),
-            columnHelper.accessor('likes', {
+            columnHelper.accessor('reactionCount', {
                 header: 'surprise',
                 cell: ({ row }) => <Typography>{row.original.reactionCount?.SURPRISE || "0"}</Typography>
             }),

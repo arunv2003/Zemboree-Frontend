@@ -474,6 +474,11 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {hasPermission('event_withdraw_requests:view') && (
                 <MenuItem href={`/${locale}/apps/event/withdraw_requests`}>Withdraw Requests</MenuItem>
               )}
+              {hasPermission('event_banner:view') && (
+                <MenuItem href={`/${locale}/apps/event/banner`}>Home Banner</MenuItem>
+              )}
+
+
               {hasPermission('event_event_approval:view') && (
                 <SubMenu label='Event Approval' icon={<FileCheck size={20} />}>
                   {hasPermission('event_event_approval:view') && (

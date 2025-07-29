@@ -84,8 +84,9 @@ function PromotionalTable({ handleClickOpen, getdata, PromotionalData }) {
 
     const deleteData = async (id) => {
         const response = await BannerRoute.deleteData(id)
-        getdata()
-        toast.success(response.message)
+        getdata();
+        console.log(response, "ss")
+        toast.success(response?.message)
     }
 
     const handleEditOpen = (id) => {

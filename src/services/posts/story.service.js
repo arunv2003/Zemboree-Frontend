@@ -15,6 +15,7 @@ const postsStoryService = {
         formData.append('status', data?.status || '');
         formData.append('latCoordinate', data?.latCoordinage || '');
         formData.append('langCoordinate', data?.langCoordinagee || '');
+        formData.append('chooseTypeModel', data?.chooseTypeModel || '');
 
         // Append image(s)
         if (Array.isArray(data?.images)) {

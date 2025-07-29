@@ -107,6 +107,7 @@ const QuizCategoryRoute = {
             console.error(error);
         }
     },
+   
 
 
 }
