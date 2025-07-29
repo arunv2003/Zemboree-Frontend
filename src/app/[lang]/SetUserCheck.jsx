@@ -4,6 +4,7 @@ import { Grid, Skeleton } from "@mui/material";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
+import axios from "axios";
 
 const SetUserCheck = ({ children }) => {
   const { data: session, status } = useSession();
@@ -27,6 +28,17 @@ const SetUserCheck = ({ children }) => {
 
     if (status === "authenticated" && pathname.includes("/login")) {
       console.log("Authenticated → redirecting to dashboard");
+      axios.interceptors.request.use((config) => {
+        if (typeof window !== 'undefined') {
+          const token = session.accessToken
+          if (token) {
+            config.headers['Authorization'] = `Bearer ${token}`
+          } else {
+            delete config.headers['Authorization']
+          }
+        }
+        return config
+      }, (error) => Promise.reject(error))
       if (pathname !== "/en/dashboards/crm") {
         router.replace("/en/dashboards/crm");
       }

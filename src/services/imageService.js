@@ -10,13 +10,13 @@ axios.defaults.headers.common['Authorization'] = headers.Authorization
 
 const ImageService = {
 
-    uploadImage: async (formData) => {
+    uploadImage: async (formData, onProgress) => {
         console.log(formData, 'ssssssss')
         try {
             const response = await axios.post(`${BASE_URL}/buffer`, formData, {
                 headers: {
                     'Content-Type': 'multipart/form-data'
-                }
+                },
             })
             return response.data
         } catch (error) {

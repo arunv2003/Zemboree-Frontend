@@ -107,10 +107,10 @@ const FileUploader = ({
         <Box className="flex flex-col items-center justify-center py-8">
           <CircularProgress color="primary" size={48} className="mb-4" />
           <Typography variant="h6" className="mb-2">Uploading...</Typography>
-          <LinearProgress variant="determinate" value={uploadProgress} className="w-full max-w-xs" />
+          {/* <LinearProgress variant="determinate" value={uploadProgress} className="w-full max-w-xs" />
           <Typography variant="body2" color="text.secondary" className="mt-2">
             {uploadProgress}% complete
-          </Typography>
+          </Typography> */}
         </Box>
       </Card>
     )

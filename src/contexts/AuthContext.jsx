@@ -56,6 +56,7 @@ export const AuthProvider = ({ children }) => {
   return (
     <AuthContext.Provider value={{
       user: data?.user,
+      access_token: data?.accessToken,
       permissions: permissions,
       hasPermission,
       fetchUser,
