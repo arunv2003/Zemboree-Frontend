@@ -39,6 +39,9 @@ const PaidPackage = {
         }
     },
     updatePaidPackage: async (packageId, data) => {
+        console.log(packageId, 'paidddd');
+        console.log(data, 'paidddd');
+
         try {
             const response = await axios.put(`${BASE_URL}/admin/paid-package/update/${packageId}`, data, { headers })
             return response.data

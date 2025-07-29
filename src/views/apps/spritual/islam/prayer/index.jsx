@@ -128,7 +128,16 @@ const PrayerTimes = () => {
     const columns = useMemo(() => [
         columnHelper.accessor('date', {
             header: 'Date',
-            cell: info => <Typography>{info.getValue()}</Typography>
+            cell: info => <Typography>{info.getValue() ? new Date(info.getValue()).toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                // hour: '2-digit',
+                // minute: '2-digit',
+                // second: '2-digit',
+                // timeZone: 'Asia/Kolkata',
+                // hour12: true,
+            }) : 'N/A'}</Typography>
         }),
         columnHelper.accessor('fajr', {
             header: 'Fajr Time',
@@ -278,7 +287,7 @@ const PrayerTimes = () => {
                                 placeholder='Search prayer time...'
                             />
                             {hasPermission('spiritual_islam_prayer_times:add') && (
-                                <Button variant='contained' onClick={() => {setOpen(true); setEditValue(null)}}>
+                                <Button variant='contained' onClick={() => { setOpen(true); setEditValue(null) }}>
                                     Add Prayer Time
                                 </Button>
                             )}

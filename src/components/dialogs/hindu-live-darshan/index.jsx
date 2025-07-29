@@ -11,14 +11,13 @@ import DialogCloseButton from '../DialogCloseButton'
 import { useEffect, useState } from 'react'
 import { MenuItem } from '@mui/material'
 import HinduService from '@/services/spritual/hinduService'
-import { set } from 'date-fns'
 
 const AddContent = ({ handleClose, handleAdd, title }) => {
   const [data, setData] = useState({ embeddedLink: '', temple: '', title: '', status: 'ACTIVE' })
   const [errors, setErrors] = useState({ embeddedLink: '', temple: '', title: '' })
   const [templeData, setTempleData] = useState()
   const [loading, setLoading] = useState(true)
-  const [submitLoading, setSubmitLoading] = useState(true)
+  const [submitLoading, setSubmitLoading] = useState(false)
   console.log('templeData', templeData);
 
 
@@ -38,7 +37,7 @@ const AddContent = ({ handleClose, handleAdd, title }) => {
   }
 
   const handleSubmit = () => {
-    submitLoading(true)
+    setSubmitLoading(true)
     if (validate()) {
       console.log('Submitting data:', data);
       
@@ -151,7 +150,7 @@ const EditContent = ({ handleClose, data, handleUpdate, title }) => {
   const [errors, setErrors] = useState({ embeddedLink: '', temple: '', title: '' })
   const [templeData, setTempleData] = useState()
   const [loading, setLoading] = useState(true)
-  const [submitLoading, setSubmitLoading] = useState(true)
+  const [submitLoading, setSubmitLoading] = useState(false)
   console.log('templeData', templeData);
 
 

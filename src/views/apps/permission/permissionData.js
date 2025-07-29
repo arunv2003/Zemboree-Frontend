@@ -181,13 +181,23 @@ export const MODULES = [
   },
   //Support System
   {
-    name: 'support_system',
+    name: 'customer_care_ticket',
     submodules: [
       { name: "all_tickets", permissions: ['view', 'add', 'edit', 'delete', 'global_view'] },
-      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'predefined_reply', permissions: ['view', 'add', 'edit', 'delete'] },
     ]
   },
-  {
+{
+  name:'live_meeting',
+  submodules:[
+    { name: "all_meetings", permissions: ['view', 'add', 'edit', 'delete','status', 'global_view'] },
+   
+  ]
+
+},
+
+
+   {
     name: 'event_calendar',
     submodules: [
       { name: "calendar", permissions: ['view', 'add', 'edit', 'delete', 'global_view'] },

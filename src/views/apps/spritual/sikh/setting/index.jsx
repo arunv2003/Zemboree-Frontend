@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Grid, Typography, Card, Button, Autocomplete, Box, IconButton } from '@mui/material'
+import { Grid, Typography, Card, Button, Autocomplete, IconButton } from '@mui/material'
 import FileUploader from './components/FileUploader'
 import ImageService from '@/services/imageService'
 import CustomTextField from '@/@core/components/mui/TextField'
@@ -9,7 +9,10 @@ import CouponRoute from '@/services/utsav/managecoupon/manage'
 import hinduSettingService from '@/services/spritual/hinduSetting'
 import MusicPlayerSlider from '../../components/MusicPlayer'
 import { useAuth } from '@/contexts/AuthContext'
-import SikhSettingService from '@/services/spritual/sikhSetting'
+import { ORIENTATION_TO_ANGLE, getRotatedImage, getCroppedImg } from '@/utils/canvasUtils'
+import ImageCropDialog from '@/components/dialogs/image-crop'
+import { getOrientation } from 'get-orientation/browser'
+import BuddhismSettingService from '@/services/spritual/buddhaSetting'
 
 const SikhSetting = () => {
     const {hasPermission} = useAuth()
@@ -17,6 +20,88 @@ const SikhSetting = () => {
     const [imageUploading, setImageUploading] = useState(false)
     const [SearchData, setSearchData] = useState([])
     const [uploadingStatus, setUploadingStatus] = useState({});
+    const [zoom, setZoom] = useState(1)
+    const [cropSize, setCropSize] = useState({ width: 400, height: 100 })
+    
+    // Image cropping states
+    const [imageSrc, setImageSrc] = useState(null)
+    const [crop, setCrop] = useState({ x: 0, y: 0 })
+    const [croppedAreaPixels, setCroppedAreaPixels] = useState(null)
+    const [croppedImage, setCroppedImage] = useState(null)
+    const [imageCropDialogOpen, setImageCropDialogOpen] = useState(false)
+    const [currentCropContext, setCurrentCropContext] = useState(null) // To track what's being cropped
+    const [rotation, setRotation] = useState(0) // Add rotation state
+    
+    const onCropComplete = (croppedArea, croppedAreaPixels) => {
+        setCroppedAreaPixels(croppedAreaPixels)
+    }
+
+    const showCroppedImage = async () => {
+        try {
+            const croppedImageUrl = await getCroppedImg(
+                imageSrc,
+                croppedAreaPixels,
+                rotation
+            )
+
+            return croppedImageUrl
+        } catch (e) {
+            console.error('Error cropping image:', e)
+            throw e
+        }
+    }
+
+    const handleClose = () => {
+        setImageCropDialogOpen(false)
+        setImageSrc(null)
+        setCurrentCropContext(null)
+        setCrop({ x: 0, y: 0 })
+        setCroppedAreaPixels(null)
+        setZoom(1)
+    }
+
+    const handleCropConfirm = async (croppedImage) => {
+        if (!croppedImage) {
+            console.error('No cropped image available for upload')
+            return
+        }
+        if (!currentCropContext) {
+            console.error('No crop context available to determine where to upload the image')
+            return
+        }
+        if (!croppedImage || !currentCropContext) return
+
+        try {
+            const { section, key, type, dataKey, index } = currentCropContext
+            
+            // Convert cropped image to File object for upload
+            const response = await fetch(croppedImage)
+            const blob = await response.blob()
+            const file = new File([blob], 'cropped-image.jpg', { type: 'image/jpeg' })
+            
+            // Upload the cropped image
+            const formData = new FormData()
+            formData.append('image', file)
+            const uploaded = await ImageService.uploadImage(formData)
+            
+            // Update the appropriate state based on context
+            if (section === 'chants') {
+                handleChantChange(key, type, uploaded.data.url)
+            } else if (section === 'ad_slider') {
+                const updatedAds = [...settings.ad_slider]
+                updatedAds[index] = { ...updatedAds[index], image: uploaded.data.url }
+                setSettings(prev => ({ ...prev, ad_slider: updatedAds }))
+            } else if (dataKey) {
+                handleImageChange(section, dataKey, type, uploaded.data.url)
+            } else {
+                handleSimpleImageChange(section, type, uploaded.data.url)
+            }
+            
+            handleClose()
+        } catch (error) {
+            console.error('Error uploading cropped image:', error)
+        }
+    }
 
     const [inputValue, setInputValue] = useState('')
 
@@ -43,7 +128,6 @@ const SikhSetting = () => {
         dharmik_gyaan: { ...defaultImage },
         festival: { ...defaultImage },
     })
-
     const [businessDetails, setBusinessDetails] = useState([])
 
     const fetchSettings = async () => {
@@ -53,7 +137,7 @@ const SikhSetting = () => {
 
             if (response) {
                 const { _id, updatedAt, updatedBy, createdBy, createdAt, updatedByModel , _v, ...rest } = response.data
-                
+
                 //remove  _id , updatedAt, createdAt from settings
                 setSettings(rest)
             }
@@ -109,11 +193,72 @@ const SikhSetting = () => {
         }))
     }
 
+    function readFile(file) {
+        return new Promise((resolve) => {
+            const reader = new FileReader()
+            reader.addEventListener('load', () => resolve(reader.result), false)
+            reader.readAsDataURL(file)
+        })
+    }
+
+    const onImageSelect = async (file, cropContext) => {
+        let imageDataUrl = await readFile(file)
+
+        try {
+            // apply rotation if needed
+            const orientation = await getOrientation(file)
+            const rotationAngle = ORIENTATION_TO_ANGLE[orientation]
+            if (rotationAngle) {
+                imageDataUrl = await getRotatedImage(imageDataUrl, rotationAngle)
+            }
+            setRotation(rotationAngle || 0)
+        } catch (e) {
+            console.warn('failed to detect the orientation')
+            setRotation(0)
+        }
+
+        setImageSrc(imageDataUrl)
+        setCurrentCropContext(cropContext)
+        console.log('Current crop context:', cropContext);
+        
+        switch (cropContext.fieldKey) {
+            case 'tab1_mobile_image':
+                setCropSize({ width: 400, height: 300 });
+                break;
+            case 'tab2_mobile_image':
+                setCropSize({ width: 800, height: 300 });
+                break;
+            case 'festival_mobile_image':
+            case 'festival_web_image':
+            case 'dharmik_gyaan_mobile_image':
+            case 'dharmik_gyaan_web_image':
+            case 'mandir_page_mobile_image':
+            case 'mandir_page_web_image':            
+                setCropSize({ width: 400, height: 300 });
+                break;
+            default:
+                setCropSize({ width: 400, height: 300 });
+        }
+        if (cropContext.section === 'featured') {
+            setCropSize({ width: 400, height: 400 });
+        }
+        if (cropContext.section === 'chants') {
+            setCropSize({ width: 400, height: 200 });
+        }
+        if (cropContext.section === 'ad_slider') {
+            setCropSize({ width: 400, height: 150 });
+            
+        }
+
+        setImageCropDialogOpen(true);
+    }
+
+
     const renderImageFields = (section, dataKey) =>
         ['web_image', 'mobile_image'].map(type => {
             const fieldKey = dataKey ? `${section}_${dataKey}_${type}` : `${section}_${type}`;
             return (
-                <Grid item xs={6} key={fieldKey}>
+                <Grid item xs={12} sm={6} key={fieldKey}>
                     <FileUploader
                         key={fieldKey}
                         label={type === 'web_image' ? 'Web Image' : 'Mobile Image'}
@@ -122,21 +267,20 @@ const SikhSetting = () => {
                         setImageUploading={(val) => setUploaderLoading(fieldKey, val)}
                         onFileSelect={async (file) => {
                             if (file) {
-                                setUploaderLoading(fieldKey, true);
-                                const formData = new FormData();
-                                formData.append('image', file);
-                                const uploaded = await ImageService.uploadImage(formData);
-                                dataKey
-                                    ? handleImageChange(section, dataKey, type, uploaded.data.url)
-                                    : handleSimpleImageChange(section, type, uploaded.data.url);
-                                setUploaderLoading(fieldKey, false);
+                                const cropContext = {
+                                    section,
+                                    key: dataKey,
+                                    type,
+                                    dataKey,
+                                    fieldKey
+                                }
+                                onImageSelect(file, cropContext)
                             }
                         }}
                     />
                 </Grid>
             );
         });
-
 
     const handleSubmit = async () => {
         setLoading(true)
@@ -165,8 +309,6 @@ const SikhSetting = () => {
             setSearchData([])
         }
     }
-
-
 
     return (
         <Grid container spacing={4}>
@@ -235,13 +377,13 @@ const SikhSetting = () => {
                             }}
                         />
 
-                            <MusicPlayerSlider audioUrl={settings.chants[tab].audioURL} />
+                        <MusicPlayerSlider audioUrl={settings.chants[tab].audioURL} />
 
-                        <Grid container spacing={2}>
+                        <Grid container spacing={2} >
                             {['web_image', 'mobile_image'].map(type => {
                                 const chantKey = `${tab}_${type}`;
                                 return (
-                                    <Grid item xs={6} key={type}>
+                                    <Grid item xs={12} sm={6} key={type}>
                                         <FileUploader
                                             key={chantKey}
                                             label={type === 'web_image' ? 'Web Image' : 'Mobile Image'}
@@ -250,12 +392,13 @@ const SikhSetting = () => {
                                             setImageUploading={(val) => setUploaderLoading(chantKey, val)}
                                             onFileSelect={async (file) => {
                                                 if (!file) return;
-                                                setUploaderLoading(chantKey, true);
-                                                const formData = new FormData();
-                                                formData.append('image', file);
-                                                const uploaded = await ImageService.uploadImage(formData);
-                                                handleChantChange(tab, type, uploaded.data.url);
-                                                setUploaderLoading(chantKey, false);
+                                                const cropContext = {
+                                                    section: 'chants',
+                                                    key: tab,
+                                                    type,
+                                                    fieldKey: chantKey
+                                                }
+                                                onImageSelect(file, cropContext)
                                             }}
                                         />
                                     </Grid>
@@ -301,19 +444,16 @@ const SikhSetting = () => {
                                             setSettings(prev => ({ ...prev, ad_slider: updatedAds }));
                                             return;
                                         };
-                                        setUploaderLoading(adKey, true);
-                                        const formData = new FormData();
-                                        formData.append('image', file);
-                                        const uploaded = await ImageService.uploadImage(formData);
-                                        const updatedAds = [...settings.ad_slider];
-                                        updatedAds[index] = { ...updatedAds[index], image: uploaded.data.url };
-                                        setSettings(prev => ({ ...prev, ad_slider: updatedAds }));
-                                        setUploaderLoading(adKey, false);
+                                        const cropContext = {
+                                            section: 'ad_slider',
+                                            index,
+                                            fieldKey: adKey
+                                        }
+                                        onImageSelect(file, cropContext)
                                     }}
                                 />
-                                {/* create a label with cross button and on cross it should remove the businessId */}
                                 {ad.businessId && <Grid className="flex items-center justify-between mt-2">
-                                    <Typography variant="body2">Business Name: {ad.businessId?.companyInfo?.companyName || businessDetails[index] || 'Unknown'}</Typography>
+                                    <Typography variant="body2">Business Name: {ad.businessId?.companyInfo?.companyName || businessDetails[index] || 'Unknown'}</Typography> 
                                     <IconButton onClick={() => {
                                         const updatedAds = [...settings.ad_slider];
                                         updatedAds[index] = { ...updatedAds[index], businessId: '' };
@@ -411,6 +551,20 @@ const SikhSetting = () => {
                     {loading ? 'Submitting...' : 'Submit'}
                 </Button>}
             </Grid>
+            {/* Image Crop Dialog */}
+            <ImageCropDialog
+                open={imageCropDialogOpen}
+                imageSrc={imageSrc}
+                crop={crop}
+                setCrop={setCrop}
+                onCropComplete={onCropComplete}
+                handleClose={handleClose}
+                showCroppedImage={showCroppedImage}
+                onConfirm={handleCropConfirm}
+                zoom={zoom}
+                setZoom={setZoom}
+                cropSize={cropSize}
+            />
         </Grid>
     )
 }

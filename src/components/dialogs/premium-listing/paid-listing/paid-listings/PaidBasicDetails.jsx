@@ -21,6 +21,7 @@ const PaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextCl
     const [formData, setFormData] = useState({
         vendorId: data.vendorId || '',
         paidListingPackage: data.paidListingPackage || '',
+        order: data.order || 'STANDARD SUPPLIER',
         perDayPrice: data.perDayPrice || '',
         publishDate: format(data.publishDate || new Date(), 'yyyy-MM'),
         validity: data.validity || '',
@@ -175,7 +176,11 @@ const PaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextCl
     }
 
     const handlePackageChange = (e) => {
+       
+        
         const selectedPackage = packages.find(pkg => pkg.name === e.target.value)
+        console.log('selectedPackage', selectedPackage);
+        
 
         if (selectedPackage) {
             try {
@@ -195,7 +200,8 @@ const PaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextCl
                     ...prev,
                     paidListingPackage: e.target.value,
                     perDayPrice: selectedPackage.price,
-                    validity: selectedPackage?.valideDate
+                    validity: selectedPackage?.valideDate,
+                    order: selectedPackage?.order || 'STANDARD SUPPLIER'
                 }));
 
             } catch (error) {

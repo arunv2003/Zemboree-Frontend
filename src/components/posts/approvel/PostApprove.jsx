@@ -1,28 +1,19 @@
 // React Imports
 import { useEffect, useState, useRef } from 'react'
-
-// MUI Imports
 import Card from '@mui/material/Card'
 import Grid from '@mui/material/Grid2'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
-import { Divider, Paper, Box, TextField } from '@mui/material'
-
-// Vendor Imports
+import { Divider, Paper } from '@mui/material'
 import Vendors from '@/services/posts/post.service'
-// Third-party Imports
 import { toast } from 'react-toastify'
-
-
-// Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 import ReadGoogleMapLocation from '@/components/dialogs/posts/ReadOnlyLocution'
 
 
 const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
-
     const [formData, setFormData] = useState({
         images: [],
         imgSrcList: [],
@@ -45,20 +36,14 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
     const [results, setResults] = useState([])
     const [vendorDetail, setVendorDetail] = useState(null)
 
-    const [lat, setLat] = useState('')
-    const [lng, setLng] = useState('')
-    const [isMapLoaded, setIsMapLoaded] = useState(false)
-    const [googleMapData, setGoogleMapData] = useState({
-        lattitute: '',
-        longitude: ''
-    })
+   
 
 
 
     // Initialize form data when EditSelectedPost changes
     useEffect(() => {
         if (EditSelectedPost) {
-            const images = EditSelectedPost.images || []
+            const images = EditSelectedPost.media || []
             const imgSrcList = images.map(img => {
                 if (typeof img === 'string') {
                     return img.includes('http') ? img : `${process.env.NEXT_PUBLIC_URL}/${img}`
@@ -71,24 +56,17 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
                 description: EditSelectedPost.description || '',
                 chooseType: EditSelectedPost.chooseType || '',
                 status: EditSelectedPost.status || 'PENDING',
-                chooseTypeId: EditSelectedPost.chooseTypeId || '',
+                // chooseTypeId: EditSelectedPost.chooseTypeId?.gurudwara_id||EditSelectedPost.chooseTypeId.temple_id || '',
                 locution: EditSelectedPost.locution || '',
                 Visibility: EditSelectedPost.Visibility || '',
                 locutionkm: EditSelectedPost.locutionkm || '',
                 latCoordinate: EditSelectedPost.latCoordinage || '',
                 langCoordinate: EditSelectedPost.langCoordinagee || '',
             })
-            setGoogleMapData({
-                lattitute: EditSelectedPost.latCoordinage || '',
-                longitude: EditSelectedPost.langCoordinagee || '',
-            })
             setQuery(EditSelectedPost.chooseTypeId?.vendorId)
             setVendorDetail(EditSelectedPost.chooseTypeId?._id)
             // Set lat/lng for map
-            if (EditSelectedPost.latCoordinage && EditSelectedPost.langCoordinagee) {
-                setLat(EditSelectedPost.latCoordinate)
-                setLng(EditSelectedPost.langCoordinate)
-            }
+         
         }
     }, [EditSelectedPost])
     // Fetch vendor data
@@ -131,7 +109,7 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
         }, 300)
 
         return () => clearTimeout(delayDebounce)
-    }, [query, vendorData])
+    }, [query])
 
     // Handle form submission
     const handleSubmit = async () => {
@@ -142,7 +120,7 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
         try {
 
             const result = await Vendors.approveBy(EditSelectedPost._id, data)
-            console.log(result)
+           
 
             onsuccess(false)
             getData()
@@ -241,7 +219,7 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
                     </Grid>
 
                     {/* User Type Selection */}
-                    <Grid size={{ xs: 12, md: 6 }}>
+                    {/* <Grid size={{ xs: 12, md: 6 }}>
                         <CustomTextField
                             select
                             fullWidth
@@ -260,7 +238,7 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
                             <MenuItem value='Business'>Business</MenuItem>
                             <MenuItem value='Mandir'>Mandir</MenuItem>
                         </CustomTextField>
-                    </Grid>
+                    </Grid> */}
 
                     {/* Status Selection */}
                     <Grid size={{ xs: 12, md: 6 }}>
@@ -285,17 +263,17 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
                     {/* Vendor/Mandir Search */}
                     {(formData.chooseType === 'Business' || formData.chooseType === 'Mandir') && (
                         <Grid size={{ xs: 12, md: 12 }}>
-                            <CustomTextField
+                            {/* <CustomTextField
                                 fullWidth
                                 label={`Search ${formData.chooseType} ID`}
                                 disabled
                                 placeholder={`Enter ${formData.chooseType} ID`}
                                 value={query}
                                 onChange={e => setQuery(e.target.value)}
-                            />
+                            /> */}
 
                             {/* Search Results */}
-                            <Paper
+                            {/* <Paper
                                 elevation={3}
                                 sx={{
                                     mt: 1,
@@ -338,12 +316,12 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
                                         </div>
                                     </MenuItem>
                                 ))}
-                            </Paper>
+                            </Paper> */}
                         </Grid>
                     )}
 
                     {/* Vendor/Mandir Details Display */}
-                    {vendorDetail && (formData.chooseType === 'Business' || formData.chooseType === 'Mandir') && (
+                    {/* {vendorDetail && (formData.chooseType === 'Business' || formData.chooseType === 'Mandir') && (
                         <Grid size={{ xs: 12, md: 12 }} className='mt-6'>
                             <Paper elevation={0} variant='outlined' sx={{ p: 2 }}>
                                 <Grid item xs={12}>
@@ -372,7 +350,7 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
                                 </Grid>
                             </Paper>
                         </Grid>
-                    )}
+                    )} */}
 
 
                     {/* Google Maps Section */}

@@ -225,7 +225,7 @@ const EditContent = ({ handleClose, data, handleUpdate, title }) => {
                         fullWidth
                         label={`Date`}
                         variant='outlined'
-                        value={editData.date}
+                        value={editData.date ? editData.date.slice(0, 10) : ''}
                         onChange={e => handleChange('date', e.target.value)}
                         type='date'
                         className='mb-4'

@@ -9,7 +9,7 @@ import Button from '@mui/material/Button'
 import CustomTextField from '@core/components/mui/TextField'
 import DialogCloseButton from '../DialogCloseButton'
 import { useState } from 'react'
-import { Menu, MenuItem, styled, Typography } from '@mui/material'
+import { CircularProgress, Menu, MenuItem, styled, Typography } from '@mui/material'
 import { useParams } from 'next/navigation'
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import MusicPlayerSlider from '@/views/apps/spritual/components/MusicPlayer'
@@ -50,10 +50,10 @@ function getMediaDuration(file) {
     });
 }
 
-const AddContent = ({ handleClose, handleAdd, title, loading }) => {
+const AddContent = ({ handleClose, handleAdd, title }) => {
     const [data, setData] = useState({ sorting_no: '', dikhr_name_arabic: '', dikhr_name_english: '', dikhr_meaning: '', audio_url: null })
     const [errors, setErrors] = useState({ sorting_no: '', dikhr_name_arabic: '', dikhr_name_english: '', dikhr_meaning: '', audio_url: '' })
-
+    const [loading, setLoading] = useState(false)
 
 
 
@@ -74,16 +74,17 @@ const AddContent = ({ handleClose, handleAdd, title, loading }) => {
     }
 
 
-    const handleSubmit = () => {
+    const handleSubmit = async () => {
+        setLoading(true);
         console.log(validate());
 
         if (validate()) {
             console.log('Submitting data:', data);
 
-            handleAdd(data)
+            await handleAdd(data)
         }
+        setLoading(false);
     }
-    console.log('AddContent data:', data);
 
 
     return (
@@ -163,7 +164,7 @@ const AddContent = ({ handleClose, handleAdd, title, loading }) => {
             </DialogContent>
             <DialogActions className='flex flex-col sm:flex-row sm:justify-end gap-3 px-4 pb-4 sm:px-6 sm:pb-6'>
                 <Button type='submit' variant='contained' onClick={handleSubmit} disabled={loading}>
-                    Create
+                    {loading && <CircularProgress color='inherit' size={24} />} Create
                 </Button>
                 <Button onClick={handleClose} variant='outlined'>
                     Cancel
@@ -179,6 +180,7 @@ const EditContent = ({ handleClose, editData, handleUpdate, title }) => {
     const [data, setData] = useState({ sorting_no: editData.sorting_no, dikhr_name_arabic: editData.dikhr_name_arabic, dikhr_name_english: editData.dikhr_name_english, dikhr_meaning: editData.dikhr_meaning, audio_url: editData.audio_url })
     const [errors, setErrors] = useState({ sorting_no: '', dikhr_name_arabic: '', dikhr_name_english: '', dikhr_meaning: '', audio_url: '' })
     console.log('EditContent data:', data);
+    const [loading, setLoading] = useState(false)
 
 
     const handleChange = (name, value) => {
@@ -200,12 +202,13 @@ const EditContent = ({ handleClose, editData, handleUpdate, title }) => {
     }
 
 
-    const handleSubmit = () => {
+    const handleSubmit = async () => {
+        setLoading(true)
         if (validate()) {
             console.log('Updating data:', data);
-            handleUpdate(data)
-
+            await handleUpdate(data)
         }
+        setLoading(false)
     }
 
     return (
@@ -283,8 +286,8 @@ const EditContent = ({ handleClose, editData, handleUpdate, title }) => {
 
             </DialogContent>
             <DialogActions className='flex flex-col sm:flex-row sm:justify-end gap-3 px-4 pb-4 sm:px-6 sm:pb-6'>
-                <Button variant='contained' onClick={handleSubmit}>
-                    Update
+                <Button disabled={loading} variant='contained' onClick={handleSubmit}>
+                   {loading && <CircularProgress color='inherit' size={24} />} Update
                 </Button>
                 <Button variant='outlined' onClick={handleClose}>
                     Cancel
@@ -314,7 +317,7 @@ const IslamDikhrasModal = ({ open, data, handleUpdate, handleAdd, handleClose, t
                 {data ? `Edit ${title}` : `Add ${title}`}
             </DialogTitle>
             {data ? (
-                <EditContent handleClose={handleClose} handleUpdate={handleUpdate} editData={data} title={title} />
+                <EditContent loading={loading} handleClose={handleClose} handleUpdate={handleUpdate} editData={data} title={title} />
             ) : (
                 <AddContent loading={loading} handleClose={handleClose} handleAdd={handleAdd} title={title} />
             )}
