@@ -14,6 +14,8 @@ export const ProtectedRoute = ({ permission, children }) => {
     console.log('hasPermission(permission)', hasPermission(permission));
     
     if (!hasPermission(permission)) {
+      console.log('No permission, redirecting to 401 page');
+      
       router.replace('/401')
     }
   }, [permission])

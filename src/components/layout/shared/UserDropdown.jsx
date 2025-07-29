@@ -21,7 +21,7 @@ import MenuItem from '@mui/material/MenuItem'
 import Button from '@mui/material/Button'
 
 // Third-party Imports
-// import { signOut, useSession } from 'next-auth/react'
+import { signOut, useSession } from 'next-auth/react'
 
 // Hook Imports
 import { useSettings } from '@core/hooks/useSettings'
@@ -73,8 +73,12 @@ const UserDropdown = () => {
 
   const handleUserLogout = async () => {
     try {
+      await signOut({
+        redirect: false,
+      })
       await AuthService.logoutUser()
-      sessionStorage.removeItem("user_token"), router.push(`/login`)
+      sessionStorage.removeItem("user_token")
+      router.push(`/login`)
 
       // Sign out from the app
 
