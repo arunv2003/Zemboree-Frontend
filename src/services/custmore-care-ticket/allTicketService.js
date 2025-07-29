@@ -83,12 +83,10 @@ getAllTickets: async (params = {}) => {
 
     getEmployeeList: async () => {
         const token = sessionStorage.getItem('user_token')
-
         try {
             const headers = {
                 Authorization: `Bearer ${token}`
             }
-
             const response = await axios.get(`${BASE_URL}/ticket/employee`, { headers })
             return response.data
         } catch (error) {
