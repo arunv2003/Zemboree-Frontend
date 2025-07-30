@@ -21,7 +21,7 @@ import MenuItem from '@mui/material/MenuItem'
 import Button from '@mui/material/Button'
 
 // Third-party Imports
-import { signOut, useSession } from 'next-auth/react'
+// import { signOut, useSession } from 'next-auth/react'
 
 // Hook Imports
 import { useSettings } from '@core/hooks/useSettings'
@@ -73,12 +73,8 @@ const UserDropdown = () => {
 
   const handleUserLogout = async () => {
     try {
-      await signOut({
-        redirect: false,
-      })
       await AuthService.logoutUser()
-      sessionStorage.removeItem("user_token")
-      router.push(`/login`)
+      sessionStorage.removeItem("user_token"), router.push(`/login`)
 
       // Sign out from the app
 
@@ -137,7 +133,7 @@ const UserDropdown = () => {
                     <Avatar alt={session?.user?.name || ''} src={session?.user?.image || ''} />
                     <div className='flex items-start flex-col'>
                       <Typography className='font-medium' color='text.primary'>
-                        {user?.fullName ||session?.user?.fullName || ''}
+                        {user.fullName ||session?.user?.name || ''}
                       </Typography>
                       <Typography variant='caption'>{session?.user?.email || ''}</Typography>
                     </div>

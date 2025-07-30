@@ -27,7 +27,6 @@ import '@assets/iconify-icons/generated-icons.css'
 import { AuthProvider, useAuth } from '@/contexts/AuthContext'
 import SetUserCheck from './SetUserCheck'
 import { ToastContainer } from 'react-toastify'
-import { NextAuthProvider } from '@/contexts/nextAuthProvider'
 
 
 export const metadata = {
@@ -48,22 +47,20 @@ const RootLayout = async props => {
 
 
   return (
-    <NextAuthProvider>
+    <AuthProvider>
       <TranslationWrapper headersList={headersList} lang={params.lang}>
         <html id='__next' lang={params.lang} dir={direction} suppressHydrationWarning>
           <body className='flex is-full min-bs-full flex-auto flex-col'>
             <SetUserCheck >
-              <AuthProvider>
-                <ToastContainer position='top-right' autoClose={3000} />
-                <InitColorSchemeScript attribute='data' defaultMode={systemMode} />
-                {children}
-              </AuthProvider>
+              <ToastContainer position='top-right' autoClose={3000} />
+              <InitColorSchemeScript attribute='data' defaultMode={systemMode} />
+              {children}
             </SetUserCheck>
             {/* <ToastContainer position='top-right' autoClose={3000} /> */}
           </body>
         </html>
       </TranslationWrapper>
-    </NextAuthProvider>
+    </AuthProvider>
   )
 }
 

@@ -44,7 +44,6 @@ import HinduLiveDarshanService from '@/services/spritual/hinduLiveDarshan'
 import HinduLiveDarshanModal from '@/components/dialogs/hindu-live-darshan'
 import SikhLiveDarshanService from '@/services/spritual/sikhLiveDarshan'
 import SikhLiveDarshanModal from '@/components/dialogs/sikh-live-darshan'
-import LiveDarshanModal from '@/components/dialogs/live-darshan'
 
 // Vars
 const colors = {
@@ -231,7 +230,7 @@ const LiveDarshan = ({ handleAddEmployee }) => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex gap-2'>
-
+            
             {hasPermission('hinduism_live_darshan:edit') && <button onClick={() => {
               setEditValue(row.original)
               setOpen(true)
@@ -315,7 +314,7 @@ const LiveDarshan = ({ handleAddEmployee }) => {
                   placeholder='Search Festival...'
                   className='max-sm:is-full'
                 />
-                {hasPermission('spiritual_hinduism_live_darshan:add') && <Button variant='contained' onClick={() => { setOpen(true); setEditValue(null) }}>
+                {hasPermission('spiritual_hinduism_live_darshan:add') && <Button variant='contained' onClick={() => {setOpen(true); setEditValue(null)}}>
                   Add Live Darshan
                 </Button>}
               </div>
@@ -382,7 +381,7 @@ const LiveDarshan = ({ handleAddEmployee }) => {
             />
           </Card>
         )}
-        {/* <SikhLiveDarshanModal
+        <SikhLiveDarshanModal
           open={open}
           setOpen={setOpen}
           data={editValue}
@@ -390,16 +389,6 @@ const LiveDarshan = ({ handleAddEmployee }) => {
           handleAdd={handleAdd}
           handleClose={() => setOpen(false)}
           title='Live Darshan'
-        /> */}
-        <LiveDarshanModal
-          open={open}
-          setOpen={setOpen}
-          data={editValue}
-          handleUpdate={handleUpdate}
-          handleAdd={handleAdd}
-          handleClose={() => setOpen(false)}
-          title='Live Darshan'
-          serviceName="Sikhism"
         />
       </Grid>
     </Grid>

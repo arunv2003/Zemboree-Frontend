@@ -426,11 +426,11 @@ export const BuddhismFormProvider = ({ children, onSuccess }) => {
 
         setTempleTabManager({
             overview: true,
-            timing: true,
-            socialmedia: true,
-            gallery: true,
-            donation: true,
-            security: true
+            timing: false,
+            socialmedia: false,
+            gallery: false,
+            donation: false,
+            security: false
         })
 
         setEmailVerified(data.user_id.emailVerified)
