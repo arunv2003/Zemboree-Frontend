@@ -99,7 +99,7 @@ export const GurudwaraFormProvider = ({ children, onSuccess }) => {
         donation: false,
         security: false,
     });
-        
+
 
 
 
@@ -403,16 +403,16 @@ export const GurudwaraFormProvider = ({ children, onSuccess }) => {
         console.log("data", data);
 
         setFormData({
-            gurudwara_name: data.name,
-            main_image: data.image,
-            about_us: data.about,
-            area: data.location.area,
-            city: data.location.city._id,
-            state: data.location.state._id,
-            country: data.location.country._id,
-            contact_number: data.contact_number,
-            about_gurudwara: data.additional_info,
-            google_map_url: data.location.google_map_url
+            gurudwara_name: data.name || '',
+            main_image: data.image || '',
+            about_us: data.about || '',
+            area: data.location?.area || '',
+            city: data.location?.city?._id || '',
+            state: data.location?.state?._id || '',
+            country: data.location?.country?._id || '',
+            contact_number: data.contact_number || '',
+            about_gurudwara: data.additional_info || '',
+            google_map_url: data.location?.google_map_url || ''
         }
         )
         setGurudwaraTabManager({
@@ -429,13 +429,6 @@ export const GurudwaraFormProvider = ({ children, onSuccess }) => {
 
 
         seteditGurudwaraId(data._id)
-
-        if (data.location?.country) {
-            await getStatesbyId(data.location?.country._id); // await to ensure state list is populated
-        }
-        if (data.location) {
-            await getCityByStateId(data.location?.state._id); // await to ensure city list is populated
-        }
 
         setIsEditMode(true)
         setGoogleMapData(
@@ -462,6 +455,12 @@ export const GurudwaraFormProvider = ({ children, onSuccess }) => {
         setBannerImages(data.gallery_images.gallery)
         setGalleryImages(data.gallery_images.gallery)
         setDonationList(data.donation)
+        if (data.location?.country) {
+            await getStatesbyId(data.location?.country?._id); // await to ensure state list is populated
+        }
+        if (data.location) {
+            await getCityByStateId(data.location?.state?._id); // await to ensure city list is populated
+        }
     }
 
     // --- Form Reset Function ---
@@ -520,7 +519,7 @@ export const GurudwaraFormProvider = ({ children, onSuccess }) => {
         }
 
     }
-    
+
 
 
     // --- Context Value ---

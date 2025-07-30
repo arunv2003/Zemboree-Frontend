@@ -21,7 +21,7 @@ import MenuItem from '@mui/material/MenuItem'
 import Button from '@mui/material/Button'
 
 // Third-party Imports
-import { signOut } from '@/libs/auth'
+import { signOut } from "next-auth/react"
 
 // Hook Imports
 import { useSettings } from '@core/hooks/useSettings'

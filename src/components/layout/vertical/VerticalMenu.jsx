@@ -798,11 +798,11 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {(hasPermission('follow_up_meeting:global_view') || hasPermission('follow_up_meeting:view')) && (
                 <MenuItem
                   activeUrl={[
-                    `/${locale}/apps/followup/all-meetings/${user.userId?._id}`,
+                    `/${locale}/apps/followup/all-meetings/${user?.userId?._id}`,
                     `/${locale}/apps/followup/all-meetings`,
                     `/${locale}/apps/followup/create`
                   ]}
-                  href={`/${locale}/apps/followup/all-meetings${user.userType === 'Employee' ? '/' + user.userId?._id : '/'}`}
+                  href={`/${locale}/apps/followup/all-meetings${user?.userType === 'Employee' ? '/' + user?.userId?._id : '/'}`}
                 >
                   All Meetings
                 </MenuItem>
@@ -810,10 +810,10 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {(hasPermission('follow_up_meeting:view') || hasPermission('follow_up_meeting:global_view')) && (
                 <MenuItem
                   activeUrl={[
-                    `/${locale}/apps/followup/scheduled/${user.userId?._id}`,
+                    `/${locale}/apps/followup/scheduled/${user?.userId?._id}`,
                     `/${locale}/apps/followup/scheduled`
                   ]}
-                  href={`/${locale}/apps/followup/scheduled${user.userType === 'Employee' ? '/' + user.userId?._id : '/'}`}
+                  href={`/${locale}/apps/followup/scheduled${user?.userType === 'Employee' ? '/' + user?.userId?._id : '/'}`}
                 >
                   Scheduled Meetings
                 </MenuItem>
@@ -825,7 +825,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                     `/${locale}/apps/followup/create-call`,
                     `${pathname.includes('/apps/followup/scheduled/edit/') ? pathname : null}`
                   ]}
-                  href={`/${locale}/apps/followup/all-calls${user.userType === 'Employee' ? '/' + user.userId?._id : '/'}`}
+                  href={`/${locale}/apps/followup/all-calls${user?.userType === 'Employee' ? '/' + user?.userId?._id : '/'}`}
                 >
                   All Calls
                 </MenuItem>
@@ -835,9 +835,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                   activeUrl={[
                     `/${locale}/apps/followup/scheduled-calls`,
                     `${pathname.includes('/apps/followup/scheduled-calls/edit/') ? pathname : null}`,
-                    `/${locale}/apps/followup/scheduled-calls/${user.userId?._id}`
+                    `/${locale}/apps/followup/scheduled-calls/${user?.userId?._id}`
                   ]}
-                  href={`/${locale}/apps/followup/scheduled-calls${user.userType === 'Employee' ? '/' + user.userId?._id : '/'}`}
+                  href={`/${locale}/apps/followup/scheduled-calls${user?.userType === 'Employee' ? '/' + user?.userId?._id : '/'}`}
                 >
                   Scheduled Calls
                 </MenuItem>
