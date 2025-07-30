@@ -4,11 +4,9 @@ const BASE_URL = process.env.NEXT_PUBLIC_URL
 
 const roleService = {
   getRoles: async () => {
-    const token = sessionStorage.getItem('user_token')
 
     try {
       const headers = {
-        Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json'
       }
 
