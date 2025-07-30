@@ -219,12 +219,9 @@ const NewTicket = () => {
     const fetchEmployees = async () => {
       try {
         const response = await allTicketService.getEmployeeList()
-        console.log(response?.user_id?._id);
-
         const data = Array.isArray(response.data) ? response.data : [response.data]
         setEmployees(data)
       } catch (error) {
-        console.error('Failed to fetch employees:', error.message)
       }
     }
 

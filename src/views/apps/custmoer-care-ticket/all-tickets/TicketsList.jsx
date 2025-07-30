@@ -48,7 +48,7 @@ import NewTicketEdit from '@/components/dialogs/new-ticket/NewTicketEdit'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import { useAuth } from '@/contexts/AuthContext'
 import DeleteConfirmationDialog from '../../deleteConfirmation'
-import { useRouter } from 'next/router'
+import { useRouter } from 'next/navigation'
 
 const columnHelper = createColumnHelper()
 

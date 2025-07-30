@@ -45,19 +45,53 @@ const EditorToolbar = ({ editor }) => {
 
   const buttons = [
     { icon: 'tabler-bold', action: () => editor.chain().focus().toggleBold().run(), active: editor.isActive('bold') },
-    { icon: 'tabler-underline', action: () => editor.chain().focus().toggleUnderline().run(), active: editor.isActive('underline') },
-    { icon: 'tabler-italic', action: () => editor.chain().focus().toggleItalic().run(), active: editor.isActive('italic') },
-    { icon: 'tabler-strikethrough', action: () => editor.chain().focus().toggleStrike().run(), active: editor.isActive('strike') },
-    { icon: 'tabler-align-left', action: () => editor.chain().focus().setTextAlign('left').run(), active: editor.isActive({ textAlign: 'left' }) },
-    { icon: 'tabler-align-center', action: () => editor.chain().focus().setTextAlign('center').run(), active: editor.isActive({ textAlign: 'center' }) },
-    { icon: 'tabler-align-right', action: () => editor.chain().focus().setTextAlign('right').run(), active: editor.isActive({ textAlign: 'right' }) },
-    { icon: 'tabler-align-justified', action: () => editor.chain().focus().setTextAlign('justify').run(), active: editor.isActive({ textAlign: 'justify' }) }
+    {
+      icon: 'tabler-underline',
+      action: () => editor.chain().focus().toggleUnderline().run(),
+      active: editor.isActive('underline')
+    },
+    {
+      icon: 'tabler-italic',
+      action: () => editor.chain().focus().toggleItalic().run(),
+      active: editor.isActive('italic')
+    },
+    {
+      icon: 'tabler-strikethrough',
+      action: () => editor.chain().focus().toggleStrike().run(),
+      active: editor.isActive('strike')
+    },
+    {
+      icon: 'tabler-align-left',
+      action: () => editor.chain().focus().setTextAlign('left').run(),
+      active: editor.isActive({ textAlign: 'left' })
+    },
+    {
+      icon: 'tabler-align-center',
+      action: () => editor.chain().focus().setTextAlign('center').run(),
+      active: editor.isActive({ textAlign: 'center' })
+    },
+    {
+      icon: 'tabler-align-right',
+      action: () => editor.chain().focus().setTextAlign('right').run(),
+      active: editor.isActive({ textAlign: 'right' })
+    },
+    {
+      icon: 'tabler-align-justified',
+      action: () => editor.chain().focus().setTextAlign('justify').run(),
+      active: editor.isActive({ textAlign: 'justify' })
+    }
   ]
 
   return (
     <div className='flex flex-wrap gap-x-3 gap-y-1 pbs-6 pbe-4 pli-6'>
       {buttons.map((btn, idx) => (
-        <CustomIconButton key={idx} {...(btn.active && { color: 'primary' })} variant='tonal' size='small' onClick={btn.action}>
+        <CustomIconButton
+          key={idx}
+          {...(btn.active && { color: 'primary' })}
+          variant='tonal'
+          size='small'
+          onClick={btn.action}
+        >
           <i className={btn.icon} />
         </CustomIconButton>
       ))}
@@ -174,7 +208,10 @@ const AddBlog = ({ data }) => {
     try {
       setLoading(true)
       const response = await GeminiService.GetGemini(query)
-      const formatted = `<p>${response.trim().replace(/\n\s*\n/g, '</p><p>').replace(/\n/g, '<br />')}</p>`
+      const formatted = `<p>${response
+        .trim()
+        .replace(/\n\s*\n/g, '</p><p>')
+        .replace(/\n/g, '<br />')}</p>`
       editor?.commands.setContent(formatted)
       toast.success('AI content generated')
       handleCloseAi()
@@ -185,7 +222,7 @@ const AddBlog = ({ data }) => {
     }
   }
 
-  const onSubmit = async (data) => {
+  const onSubmit = async data => {
     if (!formData.image) return toast.error('Image is required')
     if (!editorContent.trim()) return toast.error('Content is required')
 
@@ -212,7 +249,6 @@ const AddBlog = ({ data }) => {
   }
 
   return (
-   
     <Box sx={{ p: 3 }}>
       <Card sx={{ p: 4, mx: 'auto' }}>
         {/* Header */}
@@ -232,7 +268,13 @@ const AddBlog = ({ data }) => {
                 control={control}
                 rules={{ required: 'Title required' }}
                 render={({ field }) => (
-                  <TextField {...field} label='Blog Title ' fullWidth error={!!errors.title} helperText={errors.title?.message} />
+                  <TextField
+                    {...field}
+                    label='Blog Title '
+                    fullWidth
+                    error={!!errors.title}
+                    helperText={errors.title?.message}
+                  />
                 )}
               />
             </Grid>
@@ -242,7 +284,13 @@ const AddBlog = ({ data }) => {
                 control={control}
                 rules={{ required: 'Author required' }}
                 render={({ field }) => (
-                  <TextField {...field} label='Author ' fullWidth error={!!errors.author} helperText={errors.author?.message} />
+                  <TextField
+                    {...field}
+                    label='Author '
+                    fullWidth
+                    error={!!errors.author}
+                    helperText={errors.author?.message}
+                  />
                 )}
               />
             </Grid>
@@ -258,7 +306,10 @@ const AddBlog = ({ data }) => {
                 onChange={(e, newValue) => {
                   const last = newValue.at(-1)
                   if (typeof last === 'string' && last.includes(',')) {
-                    const split = last.split(',').map(i => i.trim()).filter(Boolean)
+                    const split = last
+                      .split(',')
+                      .map(i => i.trim())
+                      .filter(Boolean)
                     setProductKeywords([...new Set([...newValue.slice(0, -1), ...split])])
                   } else {
                     setProductKeywords(newValue)
@@ -310,7 +361,7 @@ const AddBlog = ({ data }) => {
             </Grid>
             <Grid item xs={12} md={6}>
               <Typography variant='subtitle1' mb={1}>
-                Blog Image 
+                Blog Image
               </Typography>
               {formData.image && (
                 <Box mb={2} textAlign='center'>
@@ -329,7 +380,11 @@ const AddBlog = ({ data }) => {
                 disabled={imageLoader}
                 style={{ width: '100%' }}
               />
-              {fileName && <Typography variant='body2' mt={1}>{fileName}</Typography>}
+              {fileName && (
+                <Typography variant='body2' mt={1}>
+                  {fileName}
+                </Typography>
+              )}
               {imageLoader && <CircularProgress size={20} sx={{ mt: 1 }} />}
             </Grid>
 
@@ -339,68 +394,85 @@ const AddBlog = ({ data }) => {
                 Blog Content
               </Typography>
               <Box sx={{ position: 'relative', border: '1px solid #e0e0e0', borderRadius: 1 }}>
-  <EditorToolbar editor={editor} />
-  <Divider />
-  <EditorContent editor={editor} style={{ minHeight: 200, padding: 16 }} />
-  <Box sx={{ position: 'absolute', top: 8, right: 16 }}>
-    <Tooltip title='Use AI to generate blog content'>
-      <Button onClick={handleClickAi} variant='text' size='small'>
-        Generate with AI
-      </Button>
-    </Tooltip>
-  </Box>
-</Box>
+                <EditorToolbar editor={editor} />
+                <Divider />
+                <EditorContent editor={editor} style={{ minHeight: 200, padding: 16 }} />
+                <Box sx={{ position: 'absolute', top: 8, right: 16 }}>
+                  <Tooltip title='Use AI to generate blog content'>
+                    <Button onClick={handleClickAi} variant='text' size='small'>
+                      Generate with AI
+                    </Button>
+                  </Tooltip>
+                </Box>
+              </Box>
             </Grid>
 
             {/* SEO Keywords */}
 
-           {/* SEO Section Title */}
-<Grid item xs={12}>
-  <Typography variant='h4' mt={2} mb={1}>
-    SEO Section
-  </Typography>
-</Grid>
+            {/* SEO Section Title */}
+            <Grid item xs={12}>
+              <Typography variant='h4' mt={2} mb={1}>
+                SEO Section
+              </Typography>
+            </Grid>
             <Grid item xs={12} md={6}>
-              <Autocomplete 
-                multiple 
-                freeSolo 
-                disableCloseOnSelect 
-                options={[]} 
-                value={seoKeywords} 
+              <Autocomplete
+                multiple
+                freeSolo
+                disableCloseOnSelect
+                options={[]}
+                value={seoKeywords}
                 onChange={(e, newValue) => {
                   const last = newValue.at(-1)
                   if (typeof last === 'string' && last.includes(',')) {
-                    const split = last.split(',').map(i => i.trim()).filter(Boolean)
+                    const split = last
+                      .split(',')
+                      .map(i => i.trim())
+                      .filter(Boolean)
                     setSeoKeywords([...new Set([...newValue.slice(0, -1), ...split])])
                   } else {
                     setSeoKeywords(newValue)
                   }
-                }} 
-                renderInput={params => <TextField {...params} fullWidth label='SEO Keywords' />} 
+                }}
+                renderInput={params => <TextField {...params} fullWidth label='SEO Keywords' />}
               />
             </Grid>
 
             {/* Meta Title */}
             <Grid item xs={12} md={6}>
-              <Controller 
-                name='metaTitle' 
-                control={control} 
-                rules={{ required: 'Meta title required' }} 
+              <Controller
+                name='metaTitle'
+                control={control}
+                rules={{ required: 'Meta title required' }}
                 render={({ field }) => (
-                  <TextField {...field} label='Meta Title ' fullWidth error={!!errors.metaTitle} helperText={errors.metaTitle?.message} />
-                )} 
+                  <TextField
+                    {...field}
+                    label='Meta Title '
+                    fullWidth
+                    error={!!errors.metaTitle}
+                    helperText={errors.metaTitle?.message}
+                  />
+                )}
               />
             </Grid>
 
             {/* Meta Description */}
             <Grid item xs={12} md={6}>
-              <Controller 
-                name='metaDescription' 
-                control={control} 
-                rules={{ required: 'Meta description required' }} 
+              <Controller
+                name='metaDescription'
+                control={control}
+                rules={{ required: 'Meta description required' }}
                 render={({ field }) => (
-                  <TextField {...field} label='Meta Description ' fullWidth multiline rows={4} error={!!errors.metaDescription} helperText={errors.metaDescription?.message} />
-                )} 
+                  <TextField
+                    {...field}
+                    label='Meta Description '
+                    fullWidth
+                    multiline
+                    rows={4}
+                    error={!!errors.metaDescription}
+                    helperText={errors.metaDescription?.message}
+                  />
+                )}
               />
             </Grid>
 
@@ -410,15 +482,8 @@ const AddBlog = ({ data }) => {
                 name='status'
                 control={control}
                 render={({ field }) => (
-                  <TextField
-                    {...field}
-                    select
-                    label='Status'
-                    fullWidth
-                    disabled={true}
-                  >
+                  <TextField {...field} select label='Status' fullWidth disabled={true}>
                     <MenuItem value='PENDING'>Pending</MenuItem>
-                   
                   </TextField>
                 )}
               />
@@ -427,9 +492,6 @@ const AddBlog = ({ data }) => {
             {/* Submit Buttons */}
             <Grid item xs={12} textAlign='right'>
               <Box display='flex' gap={2} justifyContent='flex-end'>
-                <Button variant='outlined' onClick={() => reset()}>
-                  Reset
-                </Button>
                 <Button variant='contained' type='submit' disabled={!isValid || imageLoader}>
                   {imageLoader ? 'Processing...' : isEditMode ? 'Update Blog' : 'Create Blog'}
                 </Button>
@@ -461,8 +523,6 @@ const AddBlog = ({ data }) => {
           </Button>
         </DialogActions>
       </Dialog>
-
-      
     </Box>
   )
 }
