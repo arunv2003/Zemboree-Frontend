@@ -1,14 +1,9 @@
 // Third-party Imports
 import CredentialsProvider from 'next-auth/providers/credentials'
-import GoogleProvider from 'next-auth/providers/google'
-import { PrismaAdapter } from '@auth/prisma-adapter' // or @next-auth/prisma-adapter for v4
-import { PrismaClient } from '@prisma/client'
+
 import AuthService from '@/services/authService'
 
-const prisma = new PrismaClient()
-
 export const authOptions = {
-  adapter: PrismaAdapter(prisma),
   providers: [
     CredentialsProvider({
       name: 'Credentials',
@@ -23,10 +18,6 @@ export const authOptions = {
         }
       }
     }),
-    // GoogleProvider({
-    //   clientId: process.env.GOOGLE_CLIENT_ID!,
-    //   clientSecret: process.env.GOOGLE_CLIENT_SECRET!
-    // })
   ],
   session: {
     strategy: 'jwt',
