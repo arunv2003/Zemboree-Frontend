@@ -16,14 +16,9 @@ import CloseIcon from '@mui/icons-material/Close';
 import Keywords from "@/services/keywords/createKeywordService"
 import { Grid } from '@mui/system';
 
-const EditKeywordManager = ({ businessKeyword, handleKeyword, keywords, data, handleNext, handlePreviousClick }) => {
+const EditKeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNextClick, data, handlePreviousClick }) => {
 
-  console.log(data, "data?.keywords in EditKeywordManager");
-
-
-
-
-
+  console.log(data, "datadatadatadata");
 
   const [localBusinessKeyword, setLocalBusinessKeyword] = useState([]);
   const [allKeyword, setAllKeywordRaw] = useState([]);
@@ -33,48 +28,42 @@ const EditKeywordManager = ({ businessKeyword, handleKeyword, keywords, data, ha
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [keyword, setKyeword] = useState([])
 
   useEffect(() => {
-    if (keywords) {
-      setLocalBusinessKeyword(keywords)
-    }
-  }, [keywords])
-
-
-
-  console.log(addedKeywords,'addedKeywordsaddedKeywords');
-  
-const handlePriviousClick = () => {
-    if (!isSaveNextClicked) {
-      setErrorMessage('Please save first');
-      return;
-    }
-    setErrorMessage(''); // Clear error when allowed
-    handlePreviousClick();
-  };
-
+    if (data) setLocalBusinessKeyword(data);
+  }, [data]);
 
   useEffect(() => {
     if (data) {
-      const transformedKeywords = transformKeywords(data);
-      console.log(transformedKeywords, 'transformedKeywords in EditKeywordManager');
-      
-      setLocalBusinessKeyword(transformedKeywords);
-      setAddedKeywords(transformedKeywords);
+      const transformed = transformKeywords(data);
+      setLocalBusinessKeyword(transformed);
+      setAddedKeywords(transformed);
     }
   }, [data]);
 
-
-  console.log(addedKeywords,'addedKeywordsaddedKeywords');
-  
+  const cleanKeywordName = (name) => {
+    try {
+      // Attempt to parse if it looks like a JSON string, then extract 'kw' value
+      if (name.startsWith('{"kw":"') && name.endsWith('"}')) {
+        const parsed = JSON.parse(name);
+        return parsed.kw || name; // Return the 'kw' value, or original if parsing fails or 'kw' not found
+      }
+      return name; // Return original if it's not the specific JSON format
+    } catch (e) {
+      console.warn("Could not parse keyword name as JSON, using original:", name, e);
+      return name;
+    }
+  };
 
   const transformKeywords = (rawData) => {
     try {
       if (!rawData) return [];
 
       if (Array.isArray(rawData) && rawData.every(item => typeof item === 'object' && item.name)) {
-        return rawData;
+        return rawData.map(item => ({
+          ...item,
+          name: cleanKeywordName(item.name) // Apply cleaning here
+        }));
       }
 
       if (typeof rawData === 'string') {
@@ -82,8 +71,8 @@ const handlePriviousClick = () => {
           .split(/[»‘',"*\]\[\s]+/)
           .filter(word => word.trim().length > 0)
           .map((name, index) => ({
-            id: `business-${index + 1}`,
-            name: name.trim(),
+            id: `business-${Date.now()}-${index}`,
+            name: cleanKeywordName(name.trim()), // Apply cleaning here
             count: Math.floor(Math.random() * 1000),
             isBusinessKeyword: true
           }));
@@ -91,8 +80,8 @@ const handlePriviousClick = () => {
 
       if (Array.isArray(rawData)) {
         return rawData.map((item, index) => ({
-          id: `business-${index + 1}`,
-          name: typeof item === 'string' ? item : JSON.stringify(item),
+          id: `business-${Date.now()}-${index}`,
+          name: cleanKeywordName(typeof item === 'string' ? item : JSON.stringify(item)), // Apply cleaning here
           count: Math.floor(Math.random() * 1000),
           isBusinessKeyword: true
         }));
@@ -105,8 +94,6 @@ const handlePriviousClick = () => {
       return [];
     }
   };
-
-
 
   const fetchAllKeywords = async () => {
     try {
@@ -122,23 +109,20 @@ const handlePriviousClick = () => {
     fetchAllKeywords();
   }, []);
 
-
-  // Transform all keywords (similar but with different ID prefix)
   const transformAllKeywords = (rawData) => {
     const transformed = transformKeywords(rawData);
     return transformed.map((item, index) => ({
       ...item,
-      id: (item.id || `temp-${index}`).replace('business-', 'all-'),
+      id: (item.id || `temp-${Date.now()}-${index}`).replace('business-', 'all-'),
       isBusinessKeyword: false
     }));
   };
-
 
   useEffect(() => {
     const loadKeywords = async () => {
       try {
         setLoading(true);
-        const transformedBusiness = transformKeywords(businessKeyword);
+        const transformedBusiness = transformKeywords(data);
         const transformedAll = transformAllKeywords(allKeyword);
         setLocalBusinessKeyword(transformedBusiness);
         setLocalAllKeyword(transformedAll);
@@ -154,7 +138,6 @@ const handlePriviousClick = () => {
     loadKeywords();
   }, [businessKeyword, allKeyword]);
 
-
   const handleKeywordToggle = (keyword) => {
     setSelectedKeywords(prev =>
       prev.some(k => k.id === keyword.id)
@@ -164,9 +147,14 @@ const handlePriviousClick = () => {
   };
 
   const handleAddKeywords = () => {
+    let newKeywordCandidates = [...selectedKeywords];
+
+    // REMOVED: The logic that automatically adds the searchTerm if it's new.
+    // This ensures only explicitly selected keywords are added.
+
     setAddedKeywords(prev => [
       ...prev,
-      ...selectedKeywords.filter(
+      ...newKeywordCandidates.filter(
         selected =>
           !prev.some(
             added =>
@@ -176,38 +164,56 @@ const handlePriviousClick = () => {
           )
       )
     ]);
+
     setSelectedKeywords([]);
+    // setSearchTerm(''); // You can keep or remove this line depending on whether you want to clear the search input after adding.
   };
-
-
   const handleSave = () => {
-    handleKeyword(addedKeywords)
+    // Only pass the keyword names to the handleKeyword function
+    const keywordNamesToSave = addedKeywords.map(keyword => keyword.name);
+    handleKeyword(keywordNamesToSave);
   };
+
+  const handleSaveAndNext = (e) => {
+    handleSave();
+    handleNextClick(e);
+  };
+
   const handleRemoveKeyword = (keyword) => {
     setAddedKeywords(prev => prev.filter(k => k.id !== keyword.id));
-    setSelectedKeywords(prev => prev.filter(k => k.id !== keyword.id));
+    setSelectedKeywords(prev => prev.filter(k => k.id !== keyword.id)); // Also remove from selected if it was there
   };
 
-  const handleSaveAndNext = async () => {
-    handleSave()
-    handleNext()
-  }
-
-  // Combine business keywords with search results from all keywords
   const filteredKeywords = useMemo(() => {
     const businessKeywordsToShow = localBusinessKeyword;
 
     if (!searchTerm) {
+      // If no search term, only show business keywords
       return businessKeywordsToShow;
     }
 
+    // Filter localAllKeyword (which includes keywords from the API)
+    // and exclude those that are already in businessKeywordsToShow (to avoid duplicates in display)
     const searchResults = localAllKeyword.filter(keyword =>
       keyword.name.toLowerCase().includes(searchTerm.toLowerCase()) &&
       !businessKeywordsToShow.some(bk => bk.name.toLowerCase() === keyword.name.toLowerCase())
     );
 
-    return [...businessKeywordsToShow, ...searchResults];
-  }, [searchTerm, localBusinessKeyword, localAllKeyword, keywords]);
+    // Combine and return. Prioritize showing business keywords first if they match the search.
+    // Ensure no duplicates by name (case-insensitive)
+    const combined = [...businessKeywordsToShow, ...searchResults];
+    const uniqueKeywords = [];
+    const seenNames = new Set();
+
+    for (const keyword of combined) {
+      const lowerCaseName = keyword.name.toLowerCase();
+      if (!seenNames.has(lowerCaseName)) {
+        uniqueKeywords.push(keyword);
+        seenNames.add(lowerCaseName);
+      }
+    }
+    return uniqueKeywords;
+  }, [searchTerm, localBusinessKeyword, localAllKeyword]);
 
   if (loading) {
     return (
@@ -219,26 +225,24 @@ const handlePriviousClick = () => {
   }
 
   if (error) {
-    return (
-      <Alert severity="error" sx={{ my: 2 }}>
-        {error}
-      </Alert>
-    );
+    return <Alert severity="error" sx={{ my: 2 }}>{error}</Alert>;
   }
+
+  const handlePriviouse = () => {
+    handlePreviousClick();
+  };
 
   return (
     <div className="max-w-4xl mx-auto my-8 p-4">
       <Grid container spacing={3} className='flex flex-col gap-5'>
-        {/* Available Keywords Card */}
-        <Grid item xs={12} md={12}>
-          <Card className="shadow-sm">
+
+        {/* Keyword Selection */}
+        <Grid item xs={12}>
+          <Card>
             <CardContent>
-              <Typography variant="h6" component="h2" gutterBottom className="font-bold">
-                Keywords
-              </Typography>
+              <Typography variant="h6" gutterBottom>Keywords</Typography>
               <Typography variant="body2" color="textSecondary" gutterBottom>
-                <strong>{localBusinessKeyword.length} Business Keywords</strong> (always shown) •{' '}
-                <strong>{localAllKeyword.length} Total Keywords</strong> available
+                <strong>{localBusinessKeyword.length} Business Keywords</strong> • <strong>{localAllKeyword.length} Total Keywords</strong>
               </Typography>
 
               <TextField
@@ -259,24 +263,23 @@ const handlePriviousClick = () => {
                     {filteredKeywords.map((keyword) => (
                       <div key={keyword.id} className="flex items-start">
                         <Checkbox
-                          checked={selectedKeywords.some(k => k.id === keyword.id)}
+                          checked={selectedKeywords.some(k => k.id === keyword.id) || addedKeywords.some(k => k.name.toLowerCase() === keyword.name.toLowerCase())}
                           onChange={() => handleKeywordToggle(keyword)}
                           color="primary"
+                          // Disable checkbox if the keyword is already in the 'addedKeywords' list
+                          disabled={addedKeywords.some(k => k.name.toLowerCase() === keyword.name.toLowerCase())}
                         />
                         <Typography className="flex-grow">
                           {keyword?.name}
-                          {/* <span className="text-gray-500">({keyword.count})</span> */}
-                          {keyword.isBusinessKeyword ? (
-                            <span className="ml-2 text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
-                              Business
-                            </span>
-                          ) : <span className="ml-2 text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">Other</span>}
+                          <span className="ml-2 text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
+                            {keyword.isBusinessKeyword ? "Business" : "Other"}
+                          </span>
                         </Typography>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <Typography variant="body2" color="textSecondary" className="italic">
+                  <Typography variant="body2" className="italic">
                     {searchTerm ? 'No matching keywords found' : 'No keywords available'}
                   </Typography>
                 )}
@@ -287,7 +290,7 @@ const handlePriviousClick = () => {
                   variant="contained"
                   color="primary"
                   onClick={handleAddKeywords}
-                  disabled={selectedKeywords.length === 0}
+                  disabled={selectedKeywords.length === 0 && !searchTerm} // Enable if items are selected or if there's a search term
                 >
                   Add Selected ({selectedKeywords.length})
                 </Button>
@@ -296,14 +299,12 @@ const handlePriviousClick = () => {
           </Card>
         </Grid>
 
-        {/* Added Keywords Card */}
-        <Grid item xs={12} md={12}>
-          <Card className="shadow-sm h-full">
-            <CardContent className="h-full flex flex-col">
-              <Typography variant="h6" component="h2" gutterBottom className="font-bold">
-                Added Keywords
-              </Typography>
-              <Typography variant="body2" color="textSecondary" gutterBottom>
+        {/* Added Keywords */}
+        <Grid item xs={12}>
+          <Card>
+            <CardContent>
+              <Typography variant="h6" gutterBottom>Added Keywords</Typography>
+              <Typography variant="body2" color="textSecondary">
                 <strong>{addedKeywords.length} Records</strong> selected
               </Typography>
 
@@ -315,14 +316,11 @@ const handlePriviousClick = () => {
                     <div key={keyword.id} className="flex items-center justify-between">
                       <div className='flex gap-3'>
                         <Typography className="truncate">{keyword.name}</Typography>
-                        {keyword.isBusinessKeyword ? (
-                          <span className="text-xs text-blue-600">(Business)</span>
-                        ) : <span className="text-xs text-blue-600">(Other)</span>}
+                        <span className="text-xs text-blue-600">
+                          ({keyword.isBusinessKeyword ? "Business" : "Other"})
+                        </span>
                       </div>
-                      <IconButton
-                        size="small"
-                        onClick={() => handleRemoveKeyword(keyword)}
-                      >
+                      <IconButton size="small" onClick={() => handleRemoveKeyword(keyword)}>
                         <CloseIcon fontSize="small" />
                       </IconButton>
                     </div>
@@ -346,16 +344,18 @@ const handlePriviousClick = () => {
                 <Divider className="my-4" />
 
                 <Box display="flex" justifyContent="space-between" alignItems="center">
-                  <Button variant="outlined" onClick={() => handlePreviousClick()}>
+                  <Button variant="outlined" onClick={handlePriviouse}>
                     Previous
                   </Button>
+
                   <Button
                     variant="contained"
-                    disabled={addedKeywords.length === 0}
                     onClick={handleSaveAndNext}
+                    disabled={addedKeywords.length === 0}
                   >
                     Save & Next
                   </Button>
+
                 </Box>
               </Box>
             </CardContent>

@@ -410,7 +410,7 @@ const FixedListingApprovelTable = () => {
                     <i className='tabler-x' />
                 </DialogCloseButton >
                 <DialogTitle variant='h4' className='flex gap-2 flex-col text-center '>
-                    <FixedListingDetail fixedId={fixedId} />
+                    <FixedListingDetail FixedListing={fixedId} />
                 </DialogTitle>
             </Dialog>
 
