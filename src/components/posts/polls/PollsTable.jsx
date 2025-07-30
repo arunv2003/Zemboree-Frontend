@@ -226,11 +226,11 @@ const PollsListTable = () => {
             }),
             columnHelper.accessor('createdBy', {
                 header: 'Created By',
-                cell: ({ row }) =>  console.log(row,"dddddddddddd")
+                cell: ({ row }) =>  
                 
-                // <Typography color='text.primary'>
-                //     {row.original.createdBy.firstName} {row.original.createdBy.lastName}
-                // </Typography>
+                <Typography color='text.primary'>
+                    {row.original.createdBy.firstName} {row.original.createdBy.lastName}
+                </Typography>
             }),
 
             columnHelper.accessor('createdAt', {
