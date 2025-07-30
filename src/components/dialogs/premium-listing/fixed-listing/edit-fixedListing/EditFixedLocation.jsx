@@ -29,7 +29,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
   const [keywordNames, setKeywordNames] = useState([]);
 
 
-  console.log(data,"datadata");
+ 
   
 
   const [country, setCountry] = useState([]);
@@ -53,7 +53,6 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
   }, [keywords]);
 
 
-  //  console.log(keywordNames, 'datadata');
 
 
   // Track if initial data has been processed
@@ -110,7 +109,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
   const checkedIcon = <CheckBoxIcon fontSize="small" />;
 
 
-  console.log(formData, 'formData in EditFixedLocation');
+ 
 
 
 
@@ -210,9 +209,6 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
     if (keywordNames?.length) {
       setKeywordState(prev => ({ ...prev, keywordNames }));
     }
-
-    console.log(keywordNames, "eeeeeeeeeee");
-
   }, [keywordNames]);
 
   // Fetch detailed info for each keyword
@@ -243,20 +239,13 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
       }
 
     };
-
-
-    // console.log(keywordState, "keywordStatekeywordStatekeywordState");
-
     fetchKeywordDetails();
   }, [keywordState]);
 
 
-  console.log(keywordDetails, "keyeyeyeyeyeyey");
 
-
-  // Build keywordAreaData with position and budget from formData.keywords
   useEffect(() => {
-    console.log(isInitialDataProcessed, "isInitialDataProcessed");
+    
 
     if (keywordDetails.length > 0 && isInitialDataProcessed) {
       const newKeywordAreaData = {};
@@ -389,7 +378,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
       keywords: []
     };
 
-console.log(selectedLocationData,"selectedLocationData");
+
 
 
     for (const keyName in keywordAreaData) {
@@ -416,7 +405,7 @@ console.log(selectedLocationData,"selectedLocationData");
     handleNextClick();
   };
 
-  console.log(formData, 'formData in EditFixedLocation');
+
 
   return (
     <Card className="max-w-4xl mx-auto my-6 shadow-none">
@@ -494,7 +483,6 @@ console.log(selectedLocationData,"selectedLocationData");
                   label="Area"
                   variant="outlined"
                   size="small"
-                // placeholder={formData.areas.length === 0 ? 'Select Area' : ''}
                 />
               )}
               isOptionEqualToValue={(option, value) => option._id === value._id}

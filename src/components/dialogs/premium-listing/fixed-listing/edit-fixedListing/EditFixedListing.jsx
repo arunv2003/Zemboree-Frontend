@@ -102,7 +102,7 @@ export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedP
     }, [FixedPosation]);
 
 
-    console.log(formData,"formDataformDataformData");
+   
     
 
 
@@ -123,7 +123,7 @@ export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedP
 
     // Safe handler for keywords
     const handleKeyword = (keywords) => {
-        console.log(keywords,"handleKeywordhandleKeyword");
+        
         
         // Assuming keywords is an array of objects like { name: "...", _id: "..." }
         setFormData((prev) => ({
@@ -134,10 +134,7 @@ export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedP
         }));
     };
 
-    const GetLocution = (LocutionData) => {
-
-        console.log(LocutionData,"loooooo");
-        
+    const GetLocution = (LocutionData) => {        
         setFormData((prev) => ({
             ...prev,
             location: LocutionData
@@ -146,10 +143,6 @@ export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedP
     };
 
     const getKeyKeyword = (keywords) => {
-        console.log(keywords,"keywordskeywords");
-        
-        // This function sets the businessKeyword state, which is then passed to EditKeywordManager
-        // Ensure the format matches what EditKeywordManager expects
         setBusinessKeyword(keywords);
     };
 
@@ -203,9 +196,6 @@ export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedP
         }
         setTabIndex(newValue);
     };
-
-    // Generic change handler - reconsider if individual handlers are more appropriate for complex sections
-    // This handleChange is generally for direct input fields within a section.
     const handleChange = (section, field) => (event) => {
         setFormData(prev => ({
             ...prev,
@@ -235,7 +225,7 @@ export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedP
         if (tabIndex < 3) {
             setTabIndex(prevIndex => prevIndex + 1); // Use functional update
         } else {
-            console.log(formData, 'formData before submission');
+            
 
             const paidListingId = FixedPosation?._id;
             try {
@@ -251,8 +241,7 @@ export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedP
     };
 
 
-    console.log(formData, "formData after all updates");
-    console.log(location, "location state");
+ 
 
 
     return (

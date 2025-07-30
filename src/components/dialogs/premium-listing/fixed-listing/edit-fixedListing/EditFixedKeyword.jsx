@@ -18,7 +18,7 @@ import { Grid } from '@mui/system';
 
 const EditKeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNextClick, data, handlePreviousClick }) => {
 
-  console.log(data, "datadatadatadata");
+ 
 
   const [localBusinessKeyword, setLocalBusinessKeyword] = useState([]);
   const [allKeyword, setAllKeywordRaw] = useState([]);

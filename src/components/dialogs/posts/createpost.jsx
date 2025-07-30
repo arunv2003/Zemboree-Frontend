@@ -76,8 +76,6 @@ const CreatePost = ({ onsuccess, getData }) => {
   }, [query, formData?.chooseType]);
 
 
-
-
   useEffect(() => {
     const getHinduMandir = async () => {
       const result = await SpritualServices.searchHinduTabmple(query);
