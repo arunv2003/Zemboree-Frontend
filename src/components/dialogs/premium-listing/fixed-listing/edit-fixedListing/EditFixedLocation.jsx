@@ -26,9 +26,11 @@ import GetArea from "@/services/location/area.services";
 import Keyword from "@/services/premium-listing/fixedPackage.service";
 
 const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keywords, GetLocution }) => {
+  const [keywordNames, setKeywordNames] = useState([]);
 
-  console.log(keywords, 'keywords in EditFixedLocation');
-  console.log(data?.location, 'datadata');
+
+ 
+  
 
   const [country, setCountry] = useState([]);
   const [state, setState] = useState([]);
@@ -43,38 +45,46 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
     keywords: []
   });
 
+  useEffect(() => {
+    if (Array.isArray(keywords)) {
+      const names = keywords.map(item => item.kw);
+      setKeywordNames(names);
+    }
+  }, [keywords]);
+
+
+
+
   // Track if initial data has been processed
   const [isInitialDataProcessed, setIsInitialDataProcessed] = useState(false);
 
   // Initialize formData from data prop (run once)
   useEffect(() => {
-    if (data?.location && !isInitialDataProcessed) {
-      // Extract areas from location
-      const locationAreas = Array.isArray(data.location.areas)
+    if (data && !isInitialDataProcessed) {
+      const locationAreas = Array.isArray(data.areas)
         ? data.location.areas.map(area =>
           typeof area.areaId === 'object' ? area.areaId._id : area.areaId
         )
         : [];
 
-      // Extract all areaIds from keywords
-      const keywordAreaIds = Array.isArray(data.location.keywords)
-        ? data.location.keywords.flatMap(kw =>
+      const keywordAreaIds = Array.isArray(data.keywords)
+        ? data.keywords.flatMap(kw =>
           kw.areas.map(area =>
             typeof area.areaId === 'object' ? area.areaId._id : area.areaId
           )
         )
         : [];
 
-      // Merge and remove duplicates
       const allAreas = [...new Set([...locationAreas, ...keywordAreaIds])];
 
+
       setFormData({
-        country: data.location.country?._id || '',
-        state: data.location.state?._id || '',
-        city: data.location.city?._id || '',
+        country: data.country?._id || '',
+        state: data.state?._id || '',
+        city: data.city?._id || '',
         areas: allAreas, // ✅ includes both location.areas and keywords.areas
-        keywords: Array.isArray(data.location.keywords)
-          ? data.location.keywords.map(kw => ({
+        keywords: Array.isArray(data.keywords)
+          ? data.keywords.map(kw => ({
             keyName: kw.keyName,
             areas: kw.areas.map(area => ({
               areas: area.areaId,
@@ -99,7 +109,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
   const checkedIcon = <CheckBoxIcon fontSize="small" />;
 
 
-  console.log(formData, 'formData in EditFixedLocation');
+ 
 
 
 
@@ -196,19 +206,19 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
 
   // Update keywordState when keywords prop changes
   useEffect(() => {
-    if (keywords?.length) {
-      setKeywordState(prev => ({ ...prev, keywords }));
+    if (keywordNames?.length) {
+      setKeywordState(prev => ({ ...prev, keywordNames }));
     }
-  }, [keywords]);
+  }, [keywordNames]);
 
   // Fetch detailed info for each keyword
   useEffect(() => {
     const fetchKeywordDetails = async () => {
-      if (!keywordState?.keywords?.length) return;
+      if (!keywordState?.keywordNames?.length) return;
 
       try {
         const results = await Promise.all(
-          keywordState.keywords.map(key => Keyword.getKeyWordDetails(key))
+          keywordState.keywordNames.map(name => Keyword.getKeyWordDetails(name))
         );
 
         const keywordData = results.flatMap(res =>
@@ -219,17 +229,24 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
           })) || []
         );
 
+
+
+
+
         setKeywordDetails(keywordData);
       } catch (error) {
         console.error("Error fetching keyword details", error);
       }
+
     };
-
     fetchKeywordDetails();
-  }, [keywordState?.keywords]);
+  }, [keywordState]);
 
-  // Build keywordAreaData with position and budget from formData.keywords
+
+
   useEffect(() => {
+    
+
     if (keywordDetails.length > 0 && isInitialDataProcessed) {
       const newKeywordAreaData = {};
 
@@ -360,6 +377,10 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
       totalPrice: calculateOverallTotalPrice(),
       keywords: []
     };
+
+
+
+
     for (const keyName in keywordAreaData) {
       if (Object.hasOwnProperty.call(keywordAreaData, keyName)) {
         const keywordAreas = keywordAreaData[keyName];
@@ -384,7 +405,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
     handleNextClick();
   };
 
-  console.log(formData, 'formData in EditFixedLocation');
+
 
   return (
     <Card className="max-w-4xl mx-auto my-6 shadow-none">
@@ -462,7 +483,6 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
                   label="Area"
                   variant="outlined"
                   size="small"
-                  placeholder={formData.areas.length === 0 ? 'Select Area' : ''}
                 />
               )}
               isOptionEqualToValue={(option, value) => option._id === value._id}
@@ -562,7 +582,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
                                           <MenuItem
                                             key={pos}
                                             value={pos}
-                                            // disabled={!positionPricesForArea[parseInt(pos.replace('position', '')) - 1]}
+                                          // disabled={!positionPricesForArea[parseInt(pos.replace('position', '')) - 1]}
                                           >
                                             {pos.charAt(0).toUpperCase() + pos.slice(1)}
                                           </MenuItem>
@@ -587,7 +607,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
 
         <div className="flex justify-between mt-8">
           <Button
-            color="secondary"
+            // color="secondary"
             variant="outlined"
             onClick={handlePreviousClick}
             disabled={false}
