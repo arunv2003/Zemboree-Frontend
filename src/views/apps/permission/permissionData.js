@@ -31,7 +31,7 @@ export const MODULES = [
       { name: 'manage_product_group', permissions: ['view', 'add', 'edit', 'delete'] },
     ]
   },
-   { name: 'location_master', permissions: ['view', 'add', 'edit', 'delete'] },
+  { name: 'location_master', permissions: ['view', 'add', 'edit', 'delete'] },
   {
     name: 'approval',
     submodules: [
@@ -146,7 +146,7 @@ export const MODULES = [
     ]
   },
 
-  
+
   // event module
   {
     name: 'event', submodules: [
@@ -236,8 +236,11 @@ export const MODULES = [
       { name: "approve", permissions: ['view', 'add', 'edit', 'delete'] }
     ]
   },
-   // newsletter module  
+  // newsletter module  
   { name: 'newsletter', permissions: ['view', 'add', 'edit', 'delete'] },
+
+  // event banner module
+  { name: 'event_banner', permissions: ['view', 'add', 'edit', 'delete'] },
 
 
   {

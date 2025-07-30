@@ -42,7 +42,8 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
         if (!data.category) errors.category = 'Category is required'
         if (!data.subcategory) errors.subcategory = 'Sub Category  is required'
         if (!data.status) errors.status = 'Status is required'
-        if (!data.status) errors.status = 'Status is required'
+        if (!data.prize) errors.prize = 'Prize is required'
+        if (!data.entry_fee) errors.entry_fee = 'Entry_fee is required'
         if (!data.terms) errors.terms = 'Terms and Conditions is required'
         if (!data.title) errors.title = 'Title is required'
 
@@ -168,7 +169,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
                     </DialogCloseButton>
                 </DialogTitle>
                 <DialogContent>
-                    <Typography>
+                    <Typography component={'div'}>
                         <div >
                             <CustomTextField
                                 className='m-2 w-96'
@@ -248,6 +249,54 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
                                     min: 0,
                                     onKeyDown: (e) => {
                                         // Prevent negative numbers from being entered
+                                        if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+                                            e.preventDefault();
+                                        }
+                                    }
+                                }}
+                            />
+                        </div>
+
+                        <div className='m-2'>
+                            <CustomTextField
+                                className='w-96'
+                                name='entry_fee'
+                                label='Entry Fee (Coins) Deduct'
+                                type='number'
+                                onChange={handleChange}
+                                value={Adddata.entry_fee || ''}
+                                variant='outlined'
+                                error={!!formErrors.entry_fee}
+                                helperText={formErrors.entry_fee}
+                                inputProps={{
+                                    min: 0,
+                                    // max: 100,
+                                    onKeyDown: (e) => {
+                                        // Prevent negative numbers and scientific notation
+                                        if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+                                            e.preventDefault();
+                                        }
+                                    }
+                                }}
+                            />
+                        </div>
+
+                        <div className='m-2'>
+                            <CustomTextField
+                                className='w-96'
+                                name='prize'
+                                label='Prize (Coins)'
+                                type='number'
+                                onChange={handleChange}
+                                value={Adddata.prize || ''}
+                                variant='outlined'
+                                error={!!formErrors.prize}
+                                helperText={formErrors.prize}
+                                inputProps={{
+                                    min: 0,
+                                    // max: 100,
+                                    onKeyDown: (e) => {
+                                        // Prevent negative numbers and scientific notation
                                         if (e.key === '-' || e.key === 'e' || e.key === 'E') {
                                             e.preventDefault();
                                         }
