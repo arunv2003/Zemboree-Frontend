@@ -1,6 +1,3 @@
-// Third-party Imports
-import { getServerSession } from 'next-auth'
-
 // Component Imports
 import AuthRedirect from '@/components/AuthRedirect'
 import { useSession } from 'next-auth/react'
