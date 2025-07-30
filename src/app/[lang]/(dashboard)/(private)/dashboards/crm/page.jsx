@@ -24,11 +24,39 @@ import ProjectStatus from '@views/dashboards/crm/ProjectStatus'
 import ActiveProjects from '@views/dashboards/crm/ActiveProjects'
 import LastTransaction from '@views/dashboards/crm/LastTransaction'
 import ActivityTimeline from '@views/dashboards/crm/ActivityTimeline'
+import { useAuth } from '@/contexts/AuthContext';
 
 // Server Action Imports
 
 const DashboardCRM = () => {
+  // Vars
+  const [isAuthenticated, setIsAuthenticated] = useState(null);
+  const router = useRouter();
+  // const {fetchUser , user , permissions} = useAuth();
+  const { user, permissions, isLoading} = useAuth();
 
+
+  useEffect(() => {
+    // Check if the authentication cookie exists
+    // const token = sessionStorage.getItem("user_token");
+
+    // if (token) {
+    //   setIsAuthenticated(true);
+
+    // } else {
+    //   setIsAuthenticated(false);
+    //   router.push('/login');
+
+    //  // Redirect to login page if not authenticated
+    // }
+    if (user === null && !isLoading) {
+      router.push('/login');
+    }
+  }, [router]);
+
+  if (isLoading) {
+    return <div>Loading user data...</div>
+  }
 
   return (
     <Grid container spacing={6}>

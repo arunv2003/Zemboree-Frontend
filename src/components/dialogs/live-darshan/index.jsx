@@ -8,34 +8,18 @@ import Button from '@mui/material/Button'
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 import DialogCloseButton from '../DialogCloseButton'
-import { useCallback, useEffect, useState } from 'react'
-import { Autocomplete, MenuItem } from '@mui/material'
+import { useEffect, useState } from 'react'
+import { MenuItem } from '@mui/material'
 import BuddhismService from '@/services/spritual/buddhaService'
 import JainService from '@/services/spritual/jainService'
 import ChristService from '@/services/spritual/christService'
-import spritualServices from '@/services/posts/spritual.service'
-import FileUploader from '@/components/FileUploader'
 
-
-const debounce = (func, delay) => {
-  let timeoutId;
-  return (...args) => {
-    clearTimeout(timeoutId);
-    timeoutId = setTimeout(() => {
-      func.apply(this, args);
-    }, delay);
-  };
-};
-
-const AddContent = ({ handleClose, handleAdd, title, serviceName }) => {
-  const [data, setData] = useState({ embeddedLink: '', temple: '', title: '', status: 'ACTIVE', web_image: '', mobile_image: '' })
-  const [errors, setErrors] = useState({ embeddedLink: '', temple: '', title: '', web_image: '', mobile_image: '' })
+const AddContent = ({ handleClose, handleAdd, title ,serviceName}) => {
+  const [data, setData] = useState({ embeddedLink: '', temple: '', title: '', status: 'ACTIVE' })
+  const [errors, setErrors] = useState({ embeddedLink: '', temple: '', title: '' })
   const [templeData, setTempleData] = useState()
   const [loading, setLoading] = useState(true)
   console.log('templeData', templeData);
-
-  const [templeDetails, setTempleDetails] = useState([])
-  const [inputValue, setInputValue] = useState('')
 
 
 
@@ -59,82 +43,79 @@ const AddContent = ({ handleClose, handleAdd, title, serviceName }) => {
       console.log('Submitting data:', data);
 
       handleAdd(data)
-    } else {
+    }else {
       setLoading(false)
     }
   }
-  const fetchTemples = async (query) => {
-    setLoading(true)
-    let templeData;
-    switch (serviceName) {
-      case 'Jainism':
-        templeData = await spritualServices.SearchJain(query);
-        break;
-      // Add cases for other services if needed
-      case 'Buddhism':
-        templeData = await spritualServices.SearchChaitya(query);
-        break;
-      case 'Sikhism':
-        templeData = await spritualServices.SearchGurudwara(query);
-        break;
-      case 'Christian':
-        templeData = await spritualServices.SearchChurch(query);
-        break;
-      default:
-        templeData = [];
-        break;
+  useEffect(() => {
+    const fetchTemples = async () => {
+      setLoading(true)
+      let templeData;
+      switch (serviceName) {
+        case 'Jainism':
+          templeData = await JainService.getAllGurudwaraList();
+          break;
+        // Add cases for other services if needed
+        case 'Buddhism':
+          templeData = await BuddhismService.getAllList();
+          break;
+        case 'Sikhism':
+          templeData = await SikhService.getAllTemple();
+          break;
+        case 'Christian':
+          templeData = await ChristService.getAllList();
+          break;
+        default:
+          templeData = [];
+          break;  
+      }
+      //set only name and _id from templeData
+      const formattedData = templeData.data.map(temple => ({
+        label: temple.name,
+        value: temple._id
+      }))
+      setTempleData(formattedData)
+      setLoading(false)
     }
-    //set only name and _id from templeData
-    setTempleDetails(templeData.data)
-
-    setLoading(false)
-  }
-  // useEffect(() => {
-
-  //   fetchTemples()
-  // }, [])
-
-  const debouncedSearch = useCallback(debounce(fetchTemples, 500), [])
+    fetchTemples()
+  }, [])
 
   return (
     <>
-      <DialogContent className='overflow-visible px-4 pt-0 sm:px-6 '>
+      <DialogContent className='overflow-visible px-4 pt-0 sm:px-6'>
         {/* create a select */}
-        <Autocomplete
-          options={templeDetails}
-          filterOptions={(x) => x}
+        <CustomTextField
+          fullWidth
+          select
+          label='Temple'
+          value={data.temple || ''}
+          onChange={e => handleChange('temple', e.target.value)}
           className='mb-4'
-          getOptionLabel={(option) => typeof option === 'string' ? option : `${option.name}` || option._id || ''}
-          value={templeDetails.find(b => b._id === data.temple) || null}
-          onChange={(e, newVal) => setData(prev => ({ ...prev, temple: newVal?._id || '' }))}
-          inputValue={inputValue}
-          onInputChange={(e, newInputValue, reason) => {
-            setInputValue(newInputValue)
-            if (reason === 'input') {
-              setErrors(prev => ({ ...prev, temple: '' }))
-              debouncedSearch(newInputValue)
+          error={!!errors.temple}
+          helperText={errors.temple}
+          slotProps={{
+            select: {
+              displayEmpty: true,
+              renderValue: selected => {
+                if (selected === '') {
+                  return <p>Select Temple</p>
+                }
+                const selectedItem = templeData.find(item => item.value === selected)
+                return selectedItem ? selectedItem.label : ''
+              }
             }
           }}
-          renderInput={(params) => <CustomTextField {...params} label="Search Temple" placeholder="Type at least 3 characters" error={Boolean(errors.temple)} helperText={errors.temple} />}
-          renderOption={(props, option) => (
-            <li {...props} key={option._id}>
-              {option.name}
-            </li>
+        >
+          {loading ? (
+            <MenuItem disabled>Loading temples...</MenuItem>
+          ) : (
+            templeData.map(temple => (
+              <MenuItem key={temple.value} value={temple.value}>
+                {temple.label}
+              </MenuItem>
+            ))
           )}
-          noOptionsText={inputValue.length < 3 ? "Type at least 3 characters to search" : "No temples found"}
-        />
-
-        {['web_image', 'mobile_image'].map((imageType) => (
-          <FileUploader
-            key={imageType}
-            label={imageType === 'web_image' ? 'Web Image' : 'Mobile Image'}
-            initialFile={data[imageType]}
-            error_text={errors[imageType]}
-            name={imageType}
-            cropSize={{ width: 800, height: 600 }}
-            onFileSelect={(e) => handleChange(e.target.name, e.target.value)}
-          />
-        ))}
+        </CustomTextField>
 
         <CustomTextField
           fullWidth
@@ -184,19 +165,15 @@ const AddContent = ({ handleClose, handleAdd, title, serviceName }) => {
 }
 
 const EditContent = ({ handleClose, data, handleUpdate, title, serviceName }) => {
-  const [editData, setEditData] = useState({ embeddedLink: data.embeddedLink, temple: serviceName === 'Sikhism' ? data.gurudwara._id : data.temple.temple_id, title: data.title, status: data.status, web_image: data.web_image, mobile_image: data.mobile_image })
-  const [errors, setErrors] = useState({ embeddedLink: '', temple: '', title: '', web_image: '', mobile_image: '' })
+  const [editData, setEditData] = useState({embeddedLink: data.embeddedLink, temple: data.temple._id, title: data.title, status: data.status}) 
+  const [errors, setErrors] = useState({ embeddedLink: '', temple: '', title: '' })
   const [templeData, setTempleData] = useState()
   const [loading, setLoading] = useState(true)
   console.log('templeData', templeData);
 
-  const [templeDetails, setTempleDetails] = useState([])
-  const [inputValue, setInputValue] = useState('')
-
 
 
   const handleChange = (name, value) => {
-    
     setEditData(prev => ({ ...prev, [name]: value }))
     setErrors(prev => ({ ...prev, [name]: '' })) // clear error
   }
@@ -206,52 +183,49 @@ const EditContent = ({ handleClose, data, handleUpdate, title, serviceName }) =>
     if (!editData.temple) newErrors.temple = `${title} temple is required'`
     if (!editData.embeddedLink) newErrors.embeddedLink = `${title} embed link is required'`
     if (!editData.title) newErrors.title = `${title} title is required'`
-    if (!editData.web_image) newErrors.web_image = `${title} web image is required'`
-    if (!editData.mobile_image) newErrors.mobile_image = `${title} mobile image is required'`
-
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
 
-  const fetchTemples = async (query) => {
-    setLoading(true)
-    let templeData;
-    switch (serviceName) {
-      case 'Jainism':
-        templeData = await spritualServices.SearchJain(query);
-        break;
-      // Add cases for other services if needed
-      case 'Buddhism':
-        templeData = await spritualServices.SearchChaitya(query);
-        break;
-      case 'Sikhism':
-        templeData = await spritualServices.SearchGurudwara(query);
-        break;
-      case 'Christian':
-        templeData = await spritualServices.SearchChurch(query);
-        break;
-      default:
-        templeData = [];
-        break;
-    }
-    //set only name and _id from templeData
-    setTempleDetails(templeData.data)
-
-    setLoading(false)
-  }
-
   useEffect(() => {
-
-    fetchTemples(serviceName === "Sikhism" ? data.gurudwara.gurudwara_id : data.temple.temple_id)
+    const fetchTemples = async () => {
+      setLoading(true)
+      let templeData;
+      switch (serviceName) {
+        case 'Jainism':
+          templeData = await JainService.getAllGurudwaraList();
+          break;
+        // Add cases for other services if needed
+        case 'Buddhism':
+          templeData = await BuddhismService.getAllList();
+          break;
+        case 'Sikhism':
+          templeData = await SikhService.getAllTemple();
+          break;
+        case 'Christian':
+          templeData = await ChristService.getAllList();
+          break;
+        default:
+          templeData = [];
+          break;  
+      }
+      //set only name and _id from templeData
+      const formattedData = templeData.data.map(temple => ({
+        label: temple.name,
+        value: temple._id
+      }))
+      setTempleData(formattedData)
+      setLoading(false)
+    }
+    fetchTemples()
   }, [])
-  const debouncedSearch = useCallback(debounce(fetchTemples, 500), [])
 
   const handleSubmit = () => {
     setLoading(true)
     if (validate()) {
       console.log('Updating data:', editData);
       handleUpdate(editData)
-    } else {
+    }else {
       setLoading(false)
     }
   }
@@ -259,41 +233,27 @@ const EditContent = ({ handleClose, data, handleUpdate, title, serviceName }) =>
   return (
     <>
       <DialogContent className='overflow-visible px-4 pt-0 sm:px-6'>
-        <Autocomplete
-          options={templeDetails}
-          filterOptions={(x) => x}
+        <CustomTextField
+          fullWidth
+          select
+          label='Temple'
+          value={editData.temple}
+          onChange={e => handleChange('temple', e.target.value)}
           className='mb-4'
-          getOptionLabel={(option) => typeof option === 'string' ? option : `${option.name}` || option._id || ''}
-          value={templeDetails.find(b => b._id === editData.temple) || null}
-          onChange={(e, newVal) => setData(prev => ({ ...prev, temple: newVal?._id || '' }))}
-          inputValue={inputValue}
-          onInputChange={(e, newInputValue, reason) => {
-            setInputValue(newInputValue)
-            if (reason === 'input') {
-              setErrors(prev => ({ ...prev, temple: '' }))
-              debouncedSearch(newInputValue)
-            }
-          }}
-          renderInput={(params) => <CustomTextField {...params} label="Search Temple" placeholder="Type at least 3 characters" error={Boolean(errors.temple)} helperText={errors.temple} />}
-          renderOption={(props, option) => (
-            <li {...props} key={option._id}>
-              {option.name}
-            </li>
+          error={!!errors.temple}
+          helperText={errors.temple}
+          
+        >
+          {loading ? (
+            <MenuItem disabled>Loading temples...</MenuItem>
+          ) : (
+            templeData.map(temple => (
+              <MenuItem key={temple.value} value={temple.value}>
+                {temple.label}
+              </MenuItem>
+            ))
           )}
-          noOptionsText={inputValue.length < 3 ? "Type at least 3 characters to search" : "No temples found"}
-        />
-
-        {['web_image', 'mobile_image'].map((imageType) => (
-          <FileUploader
-            key={imageType}
-            label={imageType === 'web_image' ? 'Web Image' : 'Mobile Image'}
-            initialFile={data[imageType]}
-            error_text={errors[imageType]}
-            name={imageType}
-            cropSize={{ width: 800, height: 600 }}
-            onFileSelect={(e) => handleChange(e.target.name, e.target.value)}
-          />
-        ))}
+        </CustomTextField>
 
         <CustomTextField
           fullWidth
@@ -350,7 +310,6 @@ const LiveDarshanModal = ({ open, data, handleUpdate, handleAdd, handleClose, ti
       open={open}
       onClose={handleClose}
       closeAfterTransition={false}
-      scroll='body'
       sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
     >
       <DialogCloseButton onClick={handleClose} disableRipple>
@@ -360,10 +319,10 @@ const LiveDarshanModal = ({ open, data, handleUpdate, handleAdd, handleClose, ti
         {data ? `Edit ${title}` : `Add ${title}`}
       </DialogTitle>
       {data ? (
-        <EditContent scrollable handleClose={handleClose} handleUpdate={handleUpdate} data={data} title={title} serviceName={serviceName} />
+        <EditContent handleClose={handleClose} handleUpdate={handleUpdate} data={data} title={title} serviceName={serviceName} />
       ) : (
-        <AddContent scrollable handleClose={handleClose} handleAdd={handleAdd} title={title} serviceName={serviceName} />
-      )}
+          <AddContent handleClose={handleClose} handleAdd={handleAdd} title={title} serviceName={serviceName} />
+        )}
     </Dialog>
   )
 }

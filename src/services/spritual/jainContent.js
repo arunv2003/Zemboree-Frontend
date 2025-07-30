@@ -3,14 +3,10 @@ import { toast } from 'react-toastify'
 
 const BASE_URL = `${process.env.NEXT_PUBLIC_URL}/spritual/jain`
 const token = sessionStorage.getItem('user_token')
-console.log(`Token: ${token}`) // Debugging line to check token;
 const headers = {
     Authorization: `Bearer ${token}`,
     'Content-Type': 'application/json'
 }
-
-
-console.log(`Headers: ${JSON.stringify(headers)}`) // Debugging line to check headers;
 axios.defaults.headers.common['Authorization'] = headers.Authorization
 
 const JainContentService = {

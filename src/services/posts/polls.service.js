@@ -9,7 +9,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_URL
 const PollsService = {
     addPolls: async (data) => {
 
-        console.log(data, 'data to submit');
+        // console.log(data, 'data to submit');
 
         const token = sessionStorage.getItem('user_token');
         try {
