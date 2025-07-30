@@ -1,15 +1,18 @@
 'use client'
 
 import React, { useState, useEffect, useRef } from 'react'
-import { Tabs, Tab, Box, Typography, Chip, List, ListItem, ListItemText, MenuItem, Button, Paper, IconButton, Divider, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Checkbox, Collapse } from '@mui/material'
+import { Tabs, Tab, Box, Typography, Chip, List, ListItem, ListItemText, MenuItem, Button, Paper, IconButton, Divider, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Checkbox, Collapse, Grid2 } from '@mui/material'
 import Grid from '@mui/material/Grid'
 import { toast } from 'react-toastify'
 import CustomTextField from '@core/components/mui/TextField'
 import FileUploaderMultiple from './fileUploaderMultiple'
 import productCategoryService from '@/services/product/productCategory'
+import attributeService from '@/services/attribute/attribute.service'
 import { v4 as uuidv4 } from 'uuid';
 import ImageOptionUploader from './fileUploadSingle'
 import ColorOptionPicker from './ColorOptionPicker';
+import Select from 'react-select';
+import makeAnimated from 'react-select/animated';
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
     const [value, setValue] = useState(initialValue)
@@ -24,17 +27,24 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) => {
     const initialFormState = {
         businessId,
-        categoryIds: [],
+        gst: '',
+        hsnCode: '',
+        weight: '',
+        styleCode: '',
         name: '',
+        description: '',
+        categoryIds: [],
         stock: '',
         actualPrice: '',
         offerPrice: '',
-        description: '',
         status: 'PENDING',
         images: [],
         productVariations: [],
-        variants: []
+        variants: [],
+        attributes: []
     }
+
+    const animatedComponents = makeAnimated();
 
     const [tab, setTab] = useState(0)
     const [formData, setFormData] = useState(initialFormState)
@@ -43,6 +53,8 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
     const [selectedCategories, setSelectedCategories] = useState([])
     const [showVariants, setShowVariants] = useState(false)
     const [selectedVariants, setSelectedVariants] = useState([])
+    const [attributeList, setAttributeList] = useState([])
+
 
     useEffect(() => {
         if (categorySearchQuery.trim()) {
@@ -52,28 +64,6 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
         }
     }, [categorySearchQuery])
 
-    // const generateCombinations = (variations) => {
-    //     const valid = variations.filter(v => v.options && v.options.length > 0)
-
-    //     if (valid.length === 0) return []
-
-    //     let result = valid[0].options.map(option => [option])
-
-    //     for (let i = 1; i < valid.length; i++) {
-    //         const newResult = []
-    //         for (const combination of result) {
-    //             for (const option of valid[i].options) {
-    //                 newResult.push([...combination, option])
-    //             }
-    //         }
-    //         result = newResult
-    //     }
-
-    //     return result.map(combo => combo.join('/'))
-    // }
-
-    // const variants = generateCombinations(variations)
-
     useEffect(() => {
         if (initialProductData) {
             setFormData(prev => ({
@@ -82,7 +72,8 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                 productVariations: initialProductData.productVariations || [],
                 categoryIds: initialProductData.categoryIds || [],
                 images: initialProductData.images || [],
-                variants: initialProductData.variants || []
+                variants: initialProductData.variants || [],
+                attributes: initialProductData.attributes || [] // Initialize attributes from existing data
             }));
 
             if (initialProductData.categoryIds && Array.isArray(initialProductData.categoryIds)) {
@@ -95,6 +86,22 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
             }
         }
     }, [initialProductData]);
+
+    // GET ATTRIBUTE LIST
+    useEffect(() => {
+        const fetchAttributes = async (categoryId) => {
+            try {
+                const res = await attributeService.getAttributeByCatId(categoryId)
+                const fetched = res.data || []
+                setAttributeList(fetched)
+                console.log(attributeList, "attributeList attributeList attributeList");
+            } catch (err) {
+                console.error("Error fetching attributes:", err)
+                toast.error('Failed to load attributes')
+            }
+        }
+        fetchAttributes()
+    }, [])
 
     // Generate variants when variations change
     useEffect(() => {
@@ -111,16 +118,14 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
             return;
         }
 
-        // Filter out variations with empty options
         const validVariations = formData.productVariations.filter(
             variation => variation.options && variation.options.length > 0
         );
 
-        // Generate all possible combinations only from valid variations
         const combinations = cartesianProduct(
             validVariations.map(variation =>
                 variation.options
-                    .filter(option => option.label.trim() !== '') // Filter out empty options
+                    .filter(option => option.label.trim() !== '')
                     .map(option => ({
                         variationId: variation.id,
                         variationName: variation.name,
@@ -130,9 +135,8 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                         optionValue: option.value || option.label
                     }))
             )
-        ).filter(combination => combination.length === validVariations.length); // Only keep complete combinations
+        ).filter(combination => combination.length === validVariations.length);
 
-        // Create variant objects
         const newVariants = combinations.map(combination => {
             const variantName = combination.map(c => c.optionLabel).join(' / ');
             const existingVariant = formData.variants.find(v => v.name === variantName);
@@ -156,7 +160,6 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
         setFormData(prev => ({ ...prev, variants: newVariants }));
     };
 
-    // Helper function to calculate cartesian product
     const cartesianProduct = (arrays) => {
         return arrays.reduce((acc, curr) =>
             acc.flatMap(x => curr.map(y => [...x, y])),
@@ -173,17 +176,24 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
         }
     }
 
-    const handleCategorySelect = (cat) => {
+    const handleCategorySelect = async (cat) => {
         if (!selectedCategories.some(c => c._id === cat._id)) {
-            setSelectedCategories(prev => [...prev, cat])
+            setSelectedCategories(prev => [...prev, cat]);
             setFormData(prev => ({
                 ...prev,
                 categoryIds: [...prev.categoryIds, cat._id]
-            }))
-            setCategorySearchQuery('')
-            setCategorySearchResults([])
+            }));
+
+            // Fetch attributes for the selected category
+            const resp = await attributeService.getAttributeByCatId(cat._id);
+            console.log(resp.data, "data data data ");
+
+            setAttributeList(resp.data);
+
+            setCategorySearchQuery('');
+            setCategorySearchResults([]);
         }
-    }
+    };
 
     const handleRemoveCategory = (id) => {
         setSelectedCategories(prev => prev.filter(c => c._id !== id))
@@ -203,37 +213,102 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
     }
 
     const handleSubmit = async (e) => {
-        e.preventDefault()
-        if (formData.categoryIds.length === 0) return toast.error("Select at least one category")
-        if (!formData.name || !formData.stock || !formData.actualPrice || !formData.offerPrice || !formData.images.length) {
-            return toast.error("Please complete all product fields")
+        e.preventDefault();
+
+        // Basic validation
+        if (formData.categoryIds.length === 0) {
+            return toast.error("Select at least one category");
         }
 
-        for (const variation of formData.productVariations || []) {
-            if (!variation.name || !variation.type) {
-                return toast.error("Please fill in all variation names and types.");
-            }
-            if (!variation.options || variation.options.length === 0) {
-                return toast.error(`Please add at least one option for variation "${variation.name}".`);
-            }
-            for (const option of variation.options) {
-                if (!option.label) {
-                    return toast.error(`Please fill in all option labels for variation "${variation.name}".`);
+        if (!formData.name || !formData.stock || !formData.actualPrice || !formData.offerPrice) {
+            return toast.error("Please fill in all required fields");
+        }
+
+        if (formData.images.length === 0) {
+            return toast.error("Please upload at least one product image");
+        }
+
+        // Validate variations if any exist
+        if (formData.productVariations.length > 0) {
+            for (const variation of formData.productVariations) {
+                if (!variation.name || !variation.type) {
+                    return toast.error(`Please fill in name and type for all variations`);
+                }
+
+                if (variation.options.length === 0) {
+                    return toast.error(`Please add at least one option for variation: ${variation.name}`);
+                }
+
+                for (const option of variation.options) {
+                    if (!option.label) {
+                        return toast.error(`Please fill in all option labels for variation: ${variation.name}`);
+                    }
                 }
             }
         }
 
-        // Validate variants if shown
-        if (showVariants && formData.variants.length > 0) {
+        // Validate variants if any exist
+        if (formData.variants.length > 0) {
             for (const variant of formData.variants) {
-                if (!variant.price) {
-                    return toast.error(`Please set a price for variant "${variant.name}".`);
+                if (isNaN(variant.price)) {
+                    return toast.error(`Please enter a valid price for variant: ${variant.name}`);
                 }
             }
         }
 
-        onFormSubmit(formData)
-    }
+        // Prepare the payload
+        const payload = {
+            businessId: formData.businessId,
+            categoryIds: formData.categoryIds,
+            name: formData.name,
+            stock: formData.stock,
+            actualPrice: formData.actualPrice,
+            offerPrice: formData.offerPrice,
+            description: formData.description,
+            status: formData.status,
+            images: formData.images,
+            gst: formData.gst,
+            hsnCode: formData.hsnCode,
+            weight: formData.weight,
+            styleCode: formData.styleCode,
+
+            // Variations structure
+            productVariations: formData.productVariations.map(variation => ({
+                id: variation.id,
+                name: variation.name,
+                type: variation.type,
+                options: variation.options.map(option => ({
+                    id: option.id,
+                    label: option.label,
+                    value: option.value || option.label
+                }))
+            })),
+
+            // Variants structure
+            variants: formData.variants.map(variant => ({
+                id: variant.id,
+                name: variant.name,
+                combination: variant.combination,
+                sku: variant.sku,
+                price: variant.price,
+                specialPrice: variant.specialPrice ? variant.specialPrice : null,
+                specialPriceType: variant.specialPriceType,
+                stockAvailability: variant.stockAvailability,
+                trackInventory: variant.trackInventory,
+                quantity: variant.trackInventory ? variant.quantity : 0
+            })),
+
+            // Attributes structure
+            attributes: formData.attributes.map(attr => ({
+                attributeId: attr.attributeId,
+                name: attr.name,
+                values: attr.selectedValues
+            }))
+        };
+
+        console.log("Submitting payload:", payload);
+        onFormSubmit(payload);
+    };
 
     const renderCategorySearchResult = (cat) => {
         const fullPath = [...(cat.parents || []), cat.name].join(' > ')
@@ -311,7 +386,6 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
             return updated;
         });
 
-        // Regenerate variants after a short delay to allow state to update
         setTimeout(() => {
             if (formData.productVariations?.length > 0) {
                 generateVariants();
@@ -370,6 +444,108 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
             ...prev,
             variants: prev.variants.map(v =>
                 selectedVariants.includes(v.id) ? { ...v, [field]: value } : v
+            )
+        }));
+    };
+
+    // --- Attribute Handlers ---
+    const handleAddAttribute = () => {
+        setFormData(prev => ({
+            ...prev,
+            attributes: [
+                ...(prev.attributes || []),
+                {
+                    id: uuidv4(),
+                    attributeId: '',
+                    name: '',
+                    selectedValues: [],
+                    availableValues: []
+                }
+            ]
+        }));
+    };
+
+    const handleAttributeSelect = (selectedOption, attrIndex) => {
+        const selectedAttribute = attributeList.find(attr => attr._id === selectedOption.value);
+        if (!selectedAttribute) return;
+
+        setFormData(prev => {
+            const updatedAttributes = [...prev.attributes];
+            updatedAttributes[attrIndex] = {
+                ...updatedAttributes[attrIndex],
+                attributeId: selectedAttribute._id,
+                name: selectedAttribute.name,
+                selectedValues: [],
+                availableValues: selectedAttribute.values.map(val => ({
+                    value: val.text,
+                    label: val.text
+                }))
+            };
+            return { ...prev, attributes: updatedAttributes };
+        });
+    };
+
+    const handleValueSelect = (selectedOptions, attrIndex) => {
+        setFormData(prev => {
+            const updatedAttributes = [...prev.attributes];
+            updatedAttributes[attrIndex] = {
+                ...updatedAttributes[attrIndex],
+                selectedValues: selectedOptions ? selectedOptions.map(opt => opt.value) : []
+            };
+            return { ...prev, attributes: updatedAttributes };
+        });
+    };
+
+    const handleRemoveAttribute = (attributeId) => {
+        setFormData(prev => ({
+            ...prev,
+            attributes: (prev.attributes || []).filter(a => a.id !== attributeId)
+        }));
+    };
+
+    const handleAttributeChange = (attributeId, field, value) => {
+        setFormData(prev => ({
+            ...prev,
+            attributes: (prev.attributes || []).map(a =>
+                a.id === attributeId ? { ...a, [field]: value } : a
+            )
+        }));
+    };
+
+    const handleAddAttributeValue = (attributeId) => {
+        setFormData(prev => ({
+            ...prev,
+            attributes: (prev.attributes || []).map(a =>
+                a.id === attributeId
+                    ? { ...a, values: [...(a.values || []), ''] }
+                    : a
+            )
+        }));
+    };
+
+    const handleRemoveAttributeValue = (attributeId, valueIndex) => {
+        setFormData(prev => ({
+            ...prev,
+            attributes: (prev.attributes || []).map(a =>
+                a.id === attributeId
+                    ? { ...a, values: (a.values || []).filter((_, i) => i !== valueIndex) }
+                    : a
+            )
+        }));
+    };
+
+    const handleAttributeValueChange = (attributeId, valueIndex, value) => {
+        setFormData(prev => ({
+            ...prev,
+            attributes: (prev.attributes || []).map(a =>
+                a.id === attributeId
+                    ? {
+                        ...a,
+                        values: (a.values || []).map((v, i) =>
+                            i === valueIndex ? value : v
+                        )
+                    }
+                    : a
             )
         }));
     };
@@ -443,7 +619,7 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                             </Paper>
                         </Grid>
 
-                        {/* Right Column for Image Upload - in Tab 0, this will now only contain the placeholder image */}
+                        {/* Right Column for Image Upload */}
                         <Grid item xs={12} md={6}>
                             <Paper
                                 elevation={1}
@@ -478,9 +654,9 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                                         fullWidth
                                         label="GST*"
                                         placeholder="Enter GST"
-                                        value={formData.name}
+                                        value={formData.gst}
                                         onChange={handleChange}
-                                        name="name"
+                                        name="gst"
                                     />
                                 </Grid>
                                 <Grid item xs={12} sm={6}>
@@ -488,12 +664,12 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                                         fullWidth
                                         label="HSN Code*"
                                         placeholder="Enter HSN Code"
-                                        value={formData.stock}
+                                        value={formData.hsnCode}
                                         onChange={handleChange}
-                                        name="stock"
+                                        name="hsnCode"
                                     >
-                                        <MenuItem value="AVAILABLE">Available</MenuItem>
-                                        <MenuItem value="OUT OF STOCK">Out Of Stock</MenuItem>
+                                        {/* <MenuItem value="AVAILABLE">Available</MenuItem>
+                                        <MenuItem value="OUT OF STOCK">Out Of Stock</MenuItem> */}
                                     </CustomTextField>
                                 </Grid>
                             </Grid>
@@ -503,9 +679,9 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                                         fullWidth
                                         label="Weight*"
                                         placeholder="Enter Weight"
-                                        value={formData.actualPrice}
+                                        value={formData.weight}
                                         onChange={handleChange}
-                                        name="actualPrice"
+                                        name="weight"
                                     />
                                 </Grid>
                                 <Grid item xs={12} sm={6}>
@@ -513,10 +689,10 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                                         fullWidth
                                         label="Style Code/Product Id*"
                                         placeholder="Enter Style Code/Product Id"
-                                        type="number"
-                                        value={formData.offerPrice}
+                                        type="text"
+                                        value={formData.styleCode}
                                         onChange={handleChange}
-                                        name="offerPrice"
+                                        name="styleCode"
                                     />
                                 </Grid>
                                 <Grid item xs={12} sm={6}>
@@ -524,13 +700,13 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                                         fullWidth
                                         label="Product Name*"
                                         placeholder="Enter Product Name"
-                                        value={formData.offerPrice}
+                                        value={formData.name}
                                         onChange={handleChange}
-                                        name="offerPrice"
+                                        name="name"
                                     />
                                 </Grid>
                             </Grid>
-                            {/* Product Description (full width within the 9 unit column) */}
+                            {/* Product Description */}
                             <CustomTextField
                                 fullWidth
                                 multiline
@@ -645,7 +821,6 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                                 </Grid>
                             </Grid>
 
-                            {/* Variants Section */}
                             {/* Variants Section */}
                             <Grid size={{ xs: 12 }}>
                                 <Divider sx={{ my: 4, borderBottomWidth: '4px' }} />
@@ -842,12 +1017,150 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                                     </Typography>
                                 )}
                             </Collapse>
+
+
+                            {/* --- Attributes Section --- */}
+                            <Grid size={{ xs: 12 }}>
+                                <Divider sx={{ my: 4, borderBottomWidth: '4px' }} />
+                            </Grid>
+                            <Grid size={{ xs: 12 }}>
+                                <Typography variant='h6' className='font-bolder py-2' color='primary'>Attributes</Typography>
+                            </Grid>
+
+                            {attributeList.length > 0 ? (
+                                <Grid container spacing={3}>
+                                    {attributeList.map((attribute, attrIndex) => (
+                                        <Grid item xs={12} sm={6} key={attribute._id}>
+                                            <Paper
+                                                elevation={2}
+                                                sx={{
+                                                    p: 3,
+                                                    mb: 4,
+                                                    border: '1px solid #e0e0e0',
+                                                    borderRadius: '8px',
+                                                    backgroundColor: '#fafafa'
+                                                }}
+                                            >
+                                                <Typography variant="subtitle1" sx={{
+                                                    mb: 2,
+                                                    fontWeight: 600,
+                                                    color: 'text.primary'
+                                                }}>
+                                                    {attribute.name}
+                                                </Typography>
+
+                                                <Select
+                                                    options={attribute.values.map(val => ({
+                                                        value: val.text,
+                                                        label: val.text
+                                                    }))}
+                                                    value={formData.attributes
+                                                        .find(attr => attr.attributeId === attribute._id)
+                                                        ?.selectedValues.map(val => ({ value: val, label: val }))[0] || null}
+                                                    onChange={(selected) => {
+                                                        const selectedValue = selected ? selected.value : null;
+                                                        setFormData(prev => {
+                                                            const existingIndex = prev.attributes.findIndex(
+                                                                a => a.attributeId === attribute._id
+                                                            );
+
+                                                            if (existingIndex >= 0) {
+                                                                const updatedAttributes = [...prev.attributes];
+                                                                updatedAttributes[existingIndex] = {
+                                                                    ...updatedAttributes[existingIndex],
+                                                                    selectedValues: selectedValue ? [selectedValue] : []
+                                                                };
+                                                                return { ...prev, attributes: updatedAttributes };
+                                                            } else {
+                                                                return {
+                                                                    ...prev,
+                                                                    attributes: [
+                                                                        ...prev.attributes,
+                                                                        {
+                                                                            id: uuidv4(),
+                                                                            attributeId: attribute._id,
+                                                                            name: attribute.name,
+                                                                            selectedValues: selectedValue ? [selectedValue] : [],
+                                                                            availableValues: attribute.values.map(v => v.text)
+                                                                        }
+                                                                    ]
+                                                                };
+                                                            }
+                                                        });
+                                                    }}
+                                                    placeholder={`Select ${attribute.name}...`}
+                                                    isMulti={false}
+                                                    components={animatedComponents}
+                                                    className="react-select-container"
+                                                    classNamePrefix="react-select"
+                                                    isSearchable={true}
+                                                    noOptionsMessage={() => "No values available"}
+                                                    styles={{
+                                                        control: (base, state) => ({
+                                                            ...base,
+                                                            minHeight: '44px',
+                                                            borderColor: state.isFocused ? '#3f51b5' : '#ccc',
+                                                            boxShadow: state.isFocused ? '0 0 0 1px #3f51b5' : 'none',
+                                                            '&:hover': {
+                                                                borderColor: state.isFocused ? '#3f51b5' : '#999'
+                                                            }
+                                                        }),
+                                                        singleValue: (base) => ({
+                                                            ...base,
+                                                            color: '#1976d2',
+                                                            fontWeight: 500
+                                                        }),
+                                                        menu: (base) => ({
+                                                            ...base,
+                                                            zIndex: 9999
+                                                        }),
+                                                        option: (base, state) => ({
+                                                            ...base,
+                                                            backgroundColor: state.isSelected ? '#3f51b5' : state.isFocused ? '#f5f5f5' : 'white',
+                                                            color: state.isSelected ? 'white' : 'inherit'
+                                                        })
+                                                    }}
+                                                />
+                                            </Paper>
+                                        </Grid>
+                                    ))}
+                                </Grid>
+                            ) : (
+                                <Typography variant="body2" color="text.secondary">
+                                    No attributes available for selected categories
+                                </Typography>
+                            )}
+
+                            {/* Add Attribute Button */}
+                            {/* <Grid container justifyContent="flex-start">
+                                <Grid item xs={12} sm={6} md={4}>
+                                    <Button
+                                        variant="contained"
+                                        startIcon={<i className="tabler-plus" />}
+                                        onClick={handleAddAttribute}
+                                        sx={{
+                                            mt: 3,
+                                            backgroundColor: 'primary.main',
+                                            '&:hover': {
+                                                backgroundColor: 'primary.dark'
+                                            }
+                                        }}
+                                    >
+                                        Add Attribute
+                                    </Button>
+                                </Grid>
+                            </Grid> */}
+
+                            {/* --- Additional Sections --- */}
+                            <Grid size={{ xs: 12 }}>
+                                <Divider sx={{ my: 4, borderBottomWidth: '4px' }} />
+                            </Grid>
                         </Paper>
                     </Grid>
 
                     {/* Right Column (3 units): Image and Upload Guidelines */}
                     <Grid item xs={12} md={3}>
-                        <Paper elevation={1} sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                        <Paper elevation={1} sx={{ p: 3, height: 'auto', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                             <Typography variant="body1" sx={{ pb: 3 }}>
                                 <b>Note :</b> Please Add Your Product Images And First Image Will Be Your Cover Image Later You Can Change Your Cover Image
                             </Typography>
@@ -872,17 +1185,17 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                                 />
                             </Box>
                             <Box sx={{ p: 2, border: '1px solid #ccc', borderRadius: 2, backgroundColor: '#f9f9f9' }}>
-                                <Typography variant="subtitle2" sx={{ mb: 1 }}>
+                                <Typography className='py-2' variant="subtitle1" sx={{ mb: 1 }}>
                                     Image Upload Guidelines
                                 </Typography>
                                 <Grid container spacing={1}>
                                     <Grid item xs={12}>
-                                        <Typography variant="body2">• Upload clear, high-resolution images</Typography>
-                                        <Typography variant="body2">• Only JPG, PNG, or WEBP formats allowed</Typography>
-                                        <Typography variant="body2">• Minimum resolution: 800x600 pixels</Typography>
-                                        <Typography variant="body2">• Maximum 5 images allowed</Typography>
-                                        <Typography variant="body2">• Avoid watermarks or logos</Typography>
-                                        <Typography variant="body2">• Keep file size below 2MB per image</Typography>
+                                        <Typography className='py-2' variant="body1">• Upload clear, high-resolution images</Typography>
+                                        <Typography className='py-2' variant="body1">• Only JPG, PNG, or WEBP formats allowed</Typography>
+                                        <Typography className='py-2' variant="body1">• Minimum resolution: 800x600 pixels</Typography>
+                                        <Typography className='py-2' variant="body1">• Maximum 5 images allowed</Typography>
+                                        <Typography className='py-2' variant="body1">• Avoid watermarks or logos</Typography>
+                                        <Typography className='py-2' variant="body1">• Keep file size below 2MB per image</Typography>
                                     </Grid>
                                 </Grid>
                             </Box>

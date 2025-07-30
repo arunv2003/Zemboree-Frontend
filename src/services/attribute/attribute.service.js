@@ -138,6 +138,7 @@ const attributeService = {
         }
     },
 
+    // GET ATTRIBUTE BY ATTRIBUTE ID
     getSingleAttribute: async id => {
         const token = sessionStorage.getItem('user_token')
         try {
@@ -145,6 +146,20 @@ const attributeService = {
                 Authorization: `Bearer ${token}`
             }
             const response = await axios.get(`${BASE_URL}/admin/attribute/get/${id}`, { headers })
+            return response.data
+        } catch (error) {
+            throw error
+        }
+    },
+
+    // GET ATTRIBUTE BY CATEGORY ID
+    getAttributeByCatId: async id => {
+        const token = sessionStorage.getItem('user_token')
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+            }
+            const response = await axios.get(`${BASE_URL}/admin/attribute/getbyCat/${id}`, { headers })
             return response.data
         } catch (error) {
             throw error
