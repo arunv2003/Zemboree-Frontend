@@ -125,19 +125,19 @@ const Login = ({ mode }) => {
   const onSubmit = async data => {
     try {
       setLoading(true)
-      const res = await signIn('credentials', {
-        redirect: false,
-        ...data
-      })
-      // if (res?.succes) {
-      //   setErrorState(res)
-      //   toast.error(res?.message || 'Login failed')
-      //   return
-      // }
+
+      const res = await AuthService.login(data)
+      if (res?.succes) {
+        setErrorState(res)
+        toast.error(res?.message || 'Login failed')
+        return
+      }
+
+      console.log(res, 'response response')
    
-      // sessionStorage.setItem('user_token', res.data.accessToken)
-      // localStorage.setItem('user_token', res.data.accessToken)
-      // toast.success(res?.message || 'Login successful')
+      sessionStorage.setItem('user_token', res.data.accessToken)
+      localStorage.setItem('user_token', res.data.accessToken)
+      toast.success(res?.message || 'Login successful')
 
       setTimeout(() => {
         router.push('/dashboards/crm')
@@ -161,12 +161,8 @@ const Login = ({ mode }) => {
   useEffect(() => {
     // Check if the authentication cookie exists
     const token = sessionStorage.getItem('user_token')
-    console.log('token', token);
-    
 
     if (token) {
-      console.log("i am in login page useEffect");
-      
       setIsAuthenticated(true)
       router.push('/dashboards/crm')
     } else {

@@ -1,13 +1,11 @@
 "use client"
 import AuthService from '@/services/authService'
-import { useSession } from 'next-auth/react'
-import React, { createContext, useContext, useEffect, useState } from 'react'
-import axios from 'axios'
+import React, { createContext, useContext, useState } from 'react'
 
 const AuthContext = createContext(null)
 
 export const flattenPermissions = (permissionsObj) => {
-
+  
   const set = new Set()
   for (const [resource, actions] of Object.entries(permissionsObj || {})) {
     actions.forEach(action => set.add(`${resource}:${action}`))
@@ -17,51 +15,35 @@ export const flattenPermissions = (permissionsObj) => {
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null)
-  const { data, status } = useSession()
   const [permissions, setPermissions] = useState(new Set())
 
   const hasPermission = (key) => {
-
+    
     if (user?.userType === "ADMIN") {
       return true
     }
-
-    return permissions.has(key)
-  }
+    
+    return permissions.has(key)}
   // In AuthContext.jsx
-  const [isLoading, setIsLoading] = useState(false)
+const [isLoading, setIsLoading] = useState(false)
 
-  const fetchUser = async () => {
-    setIsLoading(true)
-    try {
-      const response = await AuthService.getUser()
-      setUser(response.data)
-
-      setPermissions(flattenPermissions(response?.data?.role?.permissions))
-    } catch (error) {
-      console.error('Error fetching user data:', error)
-    } finally {
-      setIsLoading(false)
-    }
+const fetchUser = async () => {
+  setIsLoading(true)
+  try {
+    const response = await AuthService.getUser()
+    setUser(response.data)
+    
+    setPermissions(flattenPermissions(response?.data?.role?.permissions))
+  } catch (error) {
+    console.error('Error fetching user data:', error)
+  } finally {
+    setIsLoading(false)
   }
-  useEffect(() => {
-    if (status === "authenticated") {
-      setUser(data?.user)
-      sessionStorage.setItem("user_token", data?.accessToken)
-      setPermissions(flattenPermissions(data?.user?.role?.permissions))
-    }
-  }, [status,data])
+} 
 
 
   return (
-    <AuthContext.Provider value={{
-      user: data?.user,
-      access_token: data?.accessToken,
-      permissions: permissions,
-      hasPermission,
-      fetchUser,
-      isLoading
-    }}>
+    <AuthContext.Provider value={{ user, permissions, hasPermission , fetchUser , isLoading}}>
       {children}
     </AuthContext.Provider>
   )
@@ -69,9 +51,9 @@ export const AuthProvider = ({ children }) => {
 
 
 export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error('AuthContext must be used within an AuthContextProvider');
-  }
-  return context;
+    const context = useContext(AuthContext);
+    if (context === undefined) {
+        throw new Error('AuthContext must be used within an AuthContextProvider');
+    }
+    return context;
 };
