@@ -17,6 +17,7 @@ export const flattenPermissions = (permissionsObj) => {
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null)
+  
   const { data, status } = useSession()
   const [permissions, setPermissions] = useState(new Set())
 

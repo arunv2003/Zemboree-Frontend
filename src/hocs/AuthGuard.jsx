@@ -1,10 +1,9 @@
 // Component Imports
 import AuthRedirect from '@/components/AuthRedirect'
-import { useSession } from 'next-auth/react'
+import {auth} from '@/libs/auth'
 
 export default async function AuthGuard({ children, locale }) {
-  const { data: session } = useSession()
-  console.log('AuthGuard: session', session);
+  const session = await auth()
   
 
   return <>{session ? children : <AuthRedirect lang={locale} />}</>

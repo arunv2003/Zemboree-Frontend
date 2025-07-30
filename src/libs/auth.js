@@ -1,20 +1,41 @@
 // Third-party Imports
 import CredentialsProvider from 'next-auth/providers/credentials'
-
 import AuthService from '@/services/authService'
+import NextAuth from 'next-auth'
 
-export const authOptions = {
+export const { auth, handlers, signIn, signOut } = NextAuth({
   providers: [
     CredentialsProvider({
       name: 'Credentials',
-      credentials: {},
+      credentials: {
+        email: { label: "Email", type: "email" },
+        password: { label: "Password", type: "password" }
+      },
       async authorize(credentials) {
-        const { email, password } = credentials
+        if (!credentials?.email || !credentials?.password) {
+          return null
+        }
+
         try {
-          const res = await AuthService.login({ email, password })
-          return res
-        } catch (e) {
-          throw new Error(e?.message || "Invalid credentials")
+          const res = await AuthService.login({ 
+            email: credentials.email, 
+            password: credentials.password 
+          })
+          
+          // Ensure we return a proper user object
+          if (res && res.data) {
+            return {
+              id: res.data.user.id || res.data.user._id,
+              email: res.data.user.email,
+              accessToken: res.data.accessToken,
+              user: res.data.user
+            }
+          }
+          
+          return null
+        } catch (error) {
+          console.error('Auth error:', error)
+          return null
         }
       }
     }),
@@ -24,22 +45,29 @@ export const authOptions = {
     maxAge: 30 * 24 * 60 * 60 // 30 days
   },
   pages: {
-    signIn: '/login'
+    signIn: '/login',
+    error: '/auth/error2'
   },
+  // trustHosts: ['http://localhost:8000',  'https://gamsgroup.in'],
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
-        token.accessToken = user.data.accessToken
-        token.user = user.data.user
+        // when login succeeds
+        token.accessToken = user.accessToken
+        token.user = user.user 
       }
       return token
     },
     async session({ session, token }) {
-      if (token) {
+      if (token?.accessToken) {
         session.accessToken = token.accessToken
+      }
+      if (token?.user) {
         session.user = token.user
       }
       return session
     }
-  }
-}
+  },
+  debug: process.env.NODE_ENV === 'development',
+  secret: process.env.NEXTAUTH_SECRET
+})
