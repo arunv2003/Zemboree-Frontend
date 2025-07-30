@@ -10,13 +10,13 @@ axios.defaults.headers.common['Authorization'] = headers.Authorization
 
 const ImageService = {
 
-    uploadImage: async (formData) => {
+    uploadImage: async (formData, onProgress) => {
         console.log(formData, 'ssssssss')
         try {
             const response = await axios.post(`${BASE_URL}/buffer`, formData, {
                 headers: {
                     'Content-Type': 'multipart/form-data'
-                }
+                },
             })
             return response.data
         } catch (error) {
@@ -57,7 +57,7 @@ const ImageService = {
             throw error
         }
     },
-    uploadMultipleImage: async (files) => {
+    uploadMultipleImage: async (files , params = {}) => {
         const formData = new FormData();
          
         // Append each file to the FormData object
@@ -69,6 +69,9 @@ const ImageService = {
             const response = await axios.post(`${BASE_URL}/buffer-multiple`, formData, {
                 headers: {
                     'Content-Type': 'multipart/form-data', // If using JWT
+                },
+                params: {
+                    ...params // Include any additional parameters like isWatermarked
                 }
             });
             return response.data;

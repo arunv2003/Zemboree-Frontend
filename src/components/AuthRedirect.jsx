@@ -16,6 +16,8 @@ const AuthRedirect = ({ lang }) => {
   const redirectUrl = `/${lang}/login?redirectTo=${pathname}`
   const login = `/${lang}/login`
   const homePage = getLocalizedUrl(themeConfig.homePageUrl, lang)
+  console.log('AuthRedirect: pathname, login, homePage, redirectUrl', pathname, login, homePage, redirectUrl);
+  
 
   return redirect(pathname === login ? login : pathname === homePage ? login : redirectUrl)
 }
