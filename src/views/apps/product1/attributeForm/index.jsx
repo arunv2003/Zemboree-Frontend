@@ -2,57 +2,130 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Button, Card, Checkbox, Divider, MenuItem, Tab, Tabs, TextField, Typography, FormControlLabel, IconButton, Paper } from '@mui/material'
+import {
+    Button, Card, Checkbox, Divider, MenuItem, Tab, Tabs,
+    TextField, Typography, FormControlLabel, IconButton, Paper
+} from '@mui/material'
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd'
 import { DragHandle, Delete } from '@mui/icons-material'
+import FiberManualRecordOutlinedIcon from '@mui/icons-material/FiberManualRecordOutlined'
+
 import attributeService from '@/services/attribute/attribute.service'
 import productCategoryService from '@/services/product/productCategory'
+import { toast } from 'react-toastify'
+// import toast from 'react-hot-toast'
 
 const AttributeForm = ({ mode, id = null }) => {
     const [tab, setTab] = useState(0)
     const [attributeSet, setAttributeSet] = useState('')
     const [name, setName] = useState('')
     const [categories, setCategories] = useState([])
+    const [categoryTree, setCategoryTree] = useState([])
+    const [attriSetList, setAttriSetList] = useState([])
     const [filterable, setFilterable] = useState(true)
     const [mandatory, setMandatory] = useState(false)
     const [values, setValues] = useState([{ id: Date.now().toString(), text: '' }])
+    const [status, setStatus] = useState('INACTIVE')
 
     const router = useRouter()
 
     useEffect(() => {
         if (mode === 'edit' && id) {
-            attributeService.getById(id).then(res => {
+            attributeService.getSingleAttribute(id).then(res => {
                 const data = res.data
-                setAttributeSet(data.attributeSet || '')
+                setAttributeSet(data.attributeSet?._id || '')
                 setName(data.name || '')
-                setCategories(data.categories || [])
+                setCategories(data.categories?._id || [])
                 setFilterable(data.filterable ?? true)
                 setMandatory(data.mandatory ?? false)
-                setValues(data.values?.map((val, index) => ({
-                    id: `${Date.now()}-${index}`,
-                    text: val
-                })) || [{ id: Date.now().toString(), text: '' }])
+                setStatus(data.status ?? ACTIVE)
+                setValues(
+                    data.values?.map((val, index) => ({
+                        id: `${Date.now()}-${index}`,
+                        text: val.text || ''
+                    })) || [{ id: Date.now().toString(), text: '' }]
+                )
             })
         }
     }, [mode, id])
 
+    useEffect(() => {
+        const fetchCategories = async () => {
+            try {
+                const res = await productCategoryService.getAllProductCategory()
+                const fetched = res.data || []
+                setCategoryTree(fetched)
+            } catch (err) {
+                console.error("Error fetching categories:", err)
+                toast.error('Failed to load categories')
+            }
+        }
+        fetchCategories()
+    }, [])
+
+    useEffect(() => {
+        const fetchAttributeSet = async () => {
+            try {
+                const res = await attributeService.getAttributeSet()
+                const fetched = res.data || []
+                setAttriSetList(fetched)
+            } catch (err) {
+                console.error("Error fetching categories:", err)
+                toast.error('Failed to load categories')
+            }
+        }
+        fetchAttributeSet()
+    }, [])
+
+    const renderCategoryOptions = (nodes, level = 0) => {
+        return nodes.flatMap(node => {
+            const indentation = '\u00A0\u00A0'.repeat(level)
+
+            const items = [
+                <MenuItem key={node._id} value={node._id}>
+                    <div style={{ display: 'flex', alignItems: 'center' }}>
+                        {indentation}
+                        <FiberManualRecordOutlinedIcon style={{ fontSize: '0.6rem', marginRight: 4 }} />
+                        {node.name}
+                    </div>
+                </MenuItem>
+            ]
+
+            if (node.children && node.children.length > 0) {
+                items.push(...renderCategoryOptions(node.children, level + 1))
+            }
+
+            return items
+        })
+    }
+
     const handleSubmit = async () => {
+        if (!name.trim()) return toast.error('Attribute name is required')
+        if (values.filter(v => v.text.trim()).length === 0) return toast.error('At least one value is required')
+
         const payload = {
             attributeSet,
             name,
+            status,
             categories,
             filterable,
             mandatory,
-            values: values.filter(v => v.text.trim() !== '').map(v => v.text),
+            values: values.filter(v => v.text.trim()).map(v => ({ text: v.text })),
         }
 
-        if (mode === 'create') {
-            await attributeService.create(payload)
-        } else {
-            await attributeService.update(id, payload)
+        try {
+            if (mode === 'create') {
+                await attributeService.addAttribute(payload)
+                toast.success('Attribute created')
+            } else {
+                await attributeService.updateAttribute(id, payload)
+                toast.success('Attribute updated')
+            }
+            router.push('/en/apps/product1/attribute')
+        } catch (err) {
+            console.error(err)
+            toast.error('Failed to save attribute')
         }
-
-        router.push('/admin/attribute')
     }
 
     const handleAddValue = () => {
@@ -67,16 +140,15 @@ const AttributeForm = ({ mode, id = null }) => {
 
     const handleDragEnd = (result) => {
         if (!result.destination) return
-
         const items = Array.from(values)
-        const [reorderedItem] = items.splice(result.source.index, 1)
-        items.splice(result.destination.index, 0, reorderedItem)
+        const [movedItem] = items.splice(result.source.index, 1)
+        items.splice(result.destination.index, 0, movedItem)
         setValues(items)
     }
 
-    const handleValueChange = (id, newText) => {
+    const handleValueChange = (id, text) => {
         setValues(values.map(value =>
-            value.id === id ? { ...value, text: newText } : value
+            value.id === id ? { ...value, text } : value
         ))
     }
 
@@ -96,12 +168,21 @@ const AttributeForm = ({ mode, id = null }) => {
             {tab === 0 && (
                 <div className="space-y-4">
                     <TextField
+                        select
                         label="Attribute Set"
                         size="small"
                         value={attributeSet}
                         onChange={e => setAttributeSet(e.target.value)}
                         fullWidth
-                    />
+                    >
+                        <MenuItem value="">Select</MenuItem>
+                        {attriSetList && attriSetList.map((item, index) => (
+                            <MenuItem key={index} value={item._id}>
+                                {item.name}
+                            </MenuItem>
+                        ))}
+                    </TextField>
+
                     <TextField
                         label="Name"
                         size="small"
@@ -109,19 +190,36 @@ const AttributeForm = ({ mode, id = null }) => {
                         onChange={e => setName(e.target.value)}
                         fullWidth
                     />
+
                     <TextField
-                        label="Categories"
                         select
-                        size="small"
-                        SelectProps={{ multiple: true }}
-                        value={categories}
-                        onChange={e => setCategories(e.target.value)}
                         fullWidth
+                        size="small"
+                        label=' Category'
+                        value={categories}
+                        onChange={(e) => setCategories(e.target.value)}
+                        // SelectProps={{ multiple: true }}
+                        MenuProps={{
+                            PaperProps: {
+                                style: { maxHeight: 250, overflowY: 'auto' }
+                            }
+                        }}
                     >
-                        <MenuItem value="Suits & Blazer">Suits & Blazer</MenuItem>
-                        <MenuItem value="Camera">Camera</MenuItem>
+                        <MenuItem value="">None</MenuItem>
+                        {renderCategoryOptions(categoryTree)}
                     </TextField>
 
+                    <TextField
+                        select
+                        size="small"
+                        fullWidth
+                        value={status}
+                        onChange={e => setStatus(e.target.value)}
+                        className='flex-1 min-w-[50]'
+                    >
+                        <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                        <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+                    </TextField>
                     <FormControlLabel
                         control={
                             <Checkbox
@@ -154,7 +252,6 @@ const AttributeForm = ({ mode, id = null }) => {
                                 <Paper
                                     ref={provided.innerRef}
                                     {...provided.droppableProps}
-                                    elevation={0}
                                     sx={{
                                         border: '1px solid',
                                         borderColor: 'divider',
@@ -168,7 +265,6 @@ const AttributeForm = ({ mode, id = null }) => {
                                                 <Paper
                                                     ref={provided.innerRef}
                                                     {...provided.draggableProps}
-                                                    elevation={0}
                                                     sx={{
                                                         display: 'flex',
                                                         alignItems: 'center',
@@ -181,23 +277,8 @@ const AttributeForm = ({ mode, id = null }) => {
                                                         ...provided.draggableProps.style
                                                     }}
                                                 >
-                                                    {/* More visible drag handle */}
-                                                    <IconButton
-                                                        {...provided.dragHandleProps}
-                                                        size="small"
-                                                        sx={{
-                                                            color: 'text.secondary',
-                                                            '&:hover': {
-                                                                color: 'primary.main',
-                                                                backgroundColor: 'action.hover'
-                                                            },
-                                                            cursor: 'grab',
-                                                            '&:active': {
-                                                                cursor: 'grabbing'
-                                                            }
-                                                        }}
-                                                    >
-                                                        <DragHandle fontSize="medium" />
+                                                    <IconButton {...provided.dragHandleProps} size="small">
+                                                        <DragHandle />
                                                     </IconButton>
 
                                                     <TextField
@@ -206,11 +287,6 @@ const AttributeForm = ({ mode, id = null }) => {
                                                         value={value.text}
                                                         onChange={(e) => handleValueChange(value.id, e.target.value)}
                                                         placeholder={`Value ${index + 1}`}
-                                                        sx={{
-                                                            '& .MuiOutlinedInput-root': {
-                                                                backgroundColor: 'background.paper'
-                                                            }
-                                                        }}
                                                     />
 
                                                     <IconButton
@@ -218,13 +294,8 @@ const AttributeForm = ({ mode, id = null }) => {
                                                         size="small"
                                                         color="error"
                                                         disabled={values.length <= 1}
-                                                        sx={{
-                                                            '&:hover': {
-                                                                backgroundColor: 'error.light'
-                                                            }
-                                                        }}
                                                     >
-                                                        <Delete fontSize="small" />
+                                                        <Delete />
                                                     </IconButton>
                                                 </Paper>
                                             )}
@@ -236,10 +307,10 @@ const AttributeForm = ({ mode, id = null }) => {
                         </Droppable>
                     </DragDropContext>
 
-                    <Button className='flex-1' variant="outlined" onClick={handleAddValue}> Add New Value </Button>
+                    <Button variant="outlined" onClick={handleAddValue}>Add New Value</Button>
                     <div className="flex gap-4 mt-4">
-                        <Button variant="outlined" onClick={() => setTab(0)}> Back </Button>
-                        <Button variant="contained" onClick={handleSubmit}> Save </Button>
+                        <Button variant="outlined" onClick={() => setTab(0)}>Back</Button>
+                        <Button variant="contained" onClick={handleSubmit}>Save</Button>
                     </div>
                 </div>
             )}

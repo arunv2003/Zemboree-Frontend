@@ -58,7 +58,7 @@ const AttributeListTable = () => {
     const { hasPermission } = useAuth()
 
     const handleGet = async () => {
-        const res = await attributeService.getAttribute()
+        const res = await attributeService.getAttributeSet()
         setData(res.data)
         setFilteredData(res.data)
     }
@@ -70,7 +70,7 @@ const AttributeListTable = () => {
         }
 
         try {
-            await attributeService.addAttribute({
+            await attributeService.addAttributeSet({
                 name: newAttribute.trim(),
                 status
             })
@@ -97,7 +97,7 @@ const AttributeListTable = () => {
         }
 
         try {
-            await attributeService.updateAttribute(editId, {
+            await attributeService.updateAttributeSet(editId, {
                 name: newAttribute.trim(),
                 status
             })
@@ -115,7 +115,7 @@ const AttributeListTable = () => {
 
 
     const handleDelete = async id => {
-        await attributeService.deleteAttribute(id)
+        await attributeService.deleteAttributeSet(id)
         toast.success('Attribute deleted successfully')
         handleGet()
     }
@@ -195,13 +195,13 @@ const AttributeListTable = () => {
             {/* Name Input and Submit Button */}
             <div className='p-6'>
                 <Typography variant='h5' className='mb-4'>
-                    Add Attributes
+                    Add Attributes Set
                 </Typography>
                 <div className='flex flex-wrap justify-between items-center gap-4 p-6'>
                     <CustomTextField
                         value={newAttribute}
                         onChange={e => setNewAttribute(e.target.value)}
-                        placeholder='Enter attribute name'
+                        placeholder='Enter attribute set name'
                         className='flex-1 min-w-[50]'
                     />
                     <CustomTextField

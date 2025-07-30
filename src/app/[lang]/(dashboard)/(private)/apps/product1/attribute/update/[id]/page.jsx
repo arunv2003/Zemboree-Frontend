@@ -1,4 +1,4 @@
-// MUI Imports
+'use client'
 import Grid from '@mui/material/Grid2'
 
 // Component Imports

@@ -138,6 +138,19 @@ const attributeService = {
         }
     },
 
+    getSingleAttribute: async id => {
+        const token = sessionStorage.getItem('user_token')
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+            }
+            const response = await axios.get(`${BASE_URL}/admin/attribute/get/${id}`, { headers })
+            return response.data
+        } catch (error) {
+            throw error
+        }
+    },
+
     deleteAttribute: async id => {
         const token = sessionStorage.getItem('user_token')
 

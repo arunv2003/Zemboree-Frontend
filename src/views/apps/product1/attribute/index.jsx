@@ -148,7 +148,7 @@ const AttributeListTable = () => {
                     <div className='flex items-center gap-2'>
                         <>
                             {hasPermission("attribute:update") && (
-                                <IconButton onClick={() => router.push(`/en/apps/product1/attribute/edit/${row.original._id}`)}>
+                                <IconButton onClick={() => router.push(`/en/apps/product1/attribute/update/${row.original._id}`)}>
                                     <i className='tabler-edit text-blue-500' />
                                 </IconButton>
                             )}

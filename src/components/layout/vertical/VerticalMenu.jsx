@@ -146,9 +146,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             <MenuItem href={`/${locale}/apps/product/update-product`}>Add / Update Product</MenuItem>
             <MenuItem href={`/${locale}/apps/product/category`}>Category</MenuItem>
 
-            <MenuItem href={`/${locale}/apps/product1/update-product`}>New Product</MenuItem>
-            <MenuItem href={`/${locale}/apps/product1/attribute`}>Attributes</MenuItem>
+            <MenuItem href={`/${locale}/apps/product1/update-product`}>Product</MenuItem>
             <MenuItem href={`/${locale}/apps/product1/attribute-set`}>Attribute Set</MenuItem>
+            <MenuItem href={`/${locale}/apps/product1/attribute`}>Attributes</MenuItem>
           </SubMenu>
         )}
         {/* End Product Sidebar */}
@@ -868,15 +868,15 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {(hasPermission('customer_care_ticket_predefined_reply:view') || hasPermission('customer_care_ticket_all_tickets:view')) && (
           <SubMenu label='Customer Care' icon={<i className='tabler-headset' />}>
             {hasPermission('customer_care_ticket_predefined_reply:view') && (
-                <MenuItem
-                  activeUrl={[
-                    `/${locale}/apps/custmore-tickets/predifiend-reply`,
-                    `/${locale}/apps/custmore-tickets/pre-definend`
-                  ]}
-                  href={`/${locale}/apps/custmore-tickets/predifiend-reply`}
-                >
-                  {'Predefined Reply'}
-                </MenuItem>
+              <MenuItem
+                activeUrl={[
+                  `/${locale}/apps/custmore-tickets/predifiend-reply`,
+                  `/${locale}/apps/custmore-tickets/pre-definend`
+                ]}
+                href={`/${locale}/apps/custmore-tickets/predifiend-reply`}
+              >
+                {'Predefined Reply'}
+              </MenuItem>
             )}
             {/* apps/custmore-tickets/tickets-card */}
             {hasPermission('customer_care_ticket_all_tickets:view') && (
@@ -975,10 +975,10 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           )}
         {/* End Blog side bar Page */}
 
-           {/*Live Meeting Start here */}
-       {hasPermission('live_meeting_all_meetings:view') && <SubMenu label = "Live Meetings" icon={<i className='tabler tabler-video' />}
->
-         <MenuItem href={`/${locale}/apps/live-meeting`}>Live Metting</MenuItem>
+        {/*Live Meeting Start here */}
+        {hasPermission('live_meeting_all_meetings:view') && <SubMenu label="Live Meetings" icon={<i className='tabler tabler-video' />}
+        >
+          <MenuItem href={`/${locale}/apps/live-meeting`}>Live Metting</MenuItem>
         </SubMenu>}
 
         {/*Live Meeting end here  */}
