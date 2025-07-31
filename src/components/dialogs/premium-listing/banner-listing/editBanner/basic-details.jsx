@@ -154,9 +154,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
             if (onsuccess) {
                 onsuccess()
             }
-        } else {
-            toast.error('Please fix the errors in the form')
-        }
+        } 
     }
 
     const handleSaveAndNext = () => {
