@@ -22,8 +22,8 @@ const CreatePolls = ({ onsuccess, getData }) => {
     const [results, setResults] = useState([])
     const [vendorDetail, setVendorDetail] = useState(null)
 
-    
-    
+
+
 
     // Form data state
     const [formData, setFormData] = useState({
@@ -31,7 +31,7 @@ const CreatePolls = ({ onsuccess, getData }) => {
         chooseType: '',
         status: 'PENDING',
         chooseTypeId: '',
-        chooseTypeModel:"",
+        chooseTypeModel: "",
         locution: '',
         locutionkm: '',
         latCoordinage: '',
@@ -57,7 +57,7 @@ const CreatePolls = ({ onsuccess, getData }) => {
     const markerRef = useRef(null)
     const [lat, setLat] = useState('')
     const [lng, setLng] = useState('')
-    
+
     const [googleMapData, setGoogleMapData] = useState({
         lattitute: '',
         longitude: ''
@@ -69,139 +69,148 @@ const CreatePolls = ({ onsuccess, getData }) => {
 
     // Fetch vendor data
     useEffect(() => {
-    const GetVendor = async () => {
-      const data = { search: query };
-      const SearchVendor = await getVendor.getsearch(data);
-      setVendorData(SearchVendor.data);
-    };
+        const GetVendor = async () => {
+            const data = { search: query };
+            const SearchVendor = await getVendor.getsearch(data);
+            setVendorData(SearchVendor.data);
+        };
 
-    if (formData?.chooseType === "Business" && query?.trim()) {
-      GetVendor();
-    }
-  }, [query, formData?.chooseType]);
+        if (formData?.chooseType === "Business" && query?.trim()) {
+            GetVendor();
+        }
+    }, [query, formData?.chooseType]);
 
-
-  useEffect(() => {
-    const getHinduMandir = async () => {
-      const result = await SpritualServices.searchHinduTabmple(query);
-      setVendorData(result.data)
-    };
-
-    if (
-      formData?.chooseType === "Mandir" &&
-      formData?.chooseTypeModel === "Temple" &&
-      query?.trim()
-    ) {
-      getHinduMandir();
-    }
-  }, [query, formData?.chooseType, formData?.chooseTypeModel]);
-
-
-  useEffect(() => {
-    const getSikhMandir = async () => {
-      const result = await SpritualServices.SearchGurudwara(query);
-      setVendorData(result.data)
-    };
-    if (
-      formData?.chooseType === "Mandir" &&
-      formData?.chooseTypeModel === "Gurudwara" &&
-      query?.trim()
-    ) {
-      getSikhMandir();
-    }
-
-  }, [query, formData?.chooseType, formData?.chooseTypeModel])
-
-
-  useEffect(() => {
-    const getChurchMandir = async () => {
-      const result = await SpritualServices.SearchChurch(query);
-      setVendorData(result.data)
-    };
-
-    if (
-      formData?.chooseType === "Mandir" &&
-      formData?.chooseTypeModel === "ChristTemple" &&
-      query?.trim()
-    ) {
-      getChurchMandir();
-    }
-  }, [query, formData?.chooseType, formData?.chooseTypeModel])
-
-  useEffect(() => {
-    const getJinalayaMandir = async () => {
-      const result = await SpritualServices.SearchJain(query); 
-      setVendorData(result.data)
-    };
-
-    if (
-      formData?.chooseType === "Mandir" &&
-      formData?.chooseTypeModel === "JainTemple" &&
-      query?.trim()
-    ) {
-      getJinalayaMandir();
-    }
-  }, [query, formData?.chooseType, formData?.chooseTypeModel])
-
-  useEffect(() => {
-    const getChaityaMandir = async () => {
-      const result = await SpritualServices.SearchChaitya(query); 
-      setVendorData(result.data)
-    };
-
-    if (
-      formData?.chooseType === "Mandir" &&
-      formData?.chooseTypeModel === "BuddhTemple" &&
-      query?.trim()
-    ) {
-      getChaityaMandir();
-    }
-  }, [query, formData?.chooseType, formData?.chooseTypeModel])
-
-  useEffect(() => {
-    const getIsalamMandir = async () => {
-      const result = await SpritualServices.SearchIslam(query); 
-      setVendorData(result.data)
-    };
-
-    if (
-      formData?.chooseType === "Mandir" &&
-      formData?.chooseTypeModel === "NearByMosque" &&
-      query?.trim()
-    ) {
-      getIsalamMandir();
-    }
-  }, [query, formData?.chooseType, formData?.chooseTypeModel])
 
     useEffect(() => {
-    const delayDebounce = setTimeout(() => {
-      if (query?.trim() === '') {
-        setResults([])
-        return
-      }
+        const getHinduMandir = async () => {
+            const result = await SpritualServices.searchHinduTabmple(query);
+            setVendorData(result.data)
+        };
 
-      // console.log(vendorDetail, "vendorDatavendorData");
+        if (
+            formData?.chooseType === "Mandir" &&
+            formData?.chooseTypeModel === "temples" &&
+            query?.trim()
+        ) {
+            getHinduMandir();
+        }
+    }, [query, formData?.chooseType, formData?.chooseTypeModel]);
 
 
-      const filtered = vendorData.filter(item => {
-        console.log(item, "dasdsdsddssd");
 
-        return (
-          item.vendorId || item?.temple_id?.toLowerCase().includes(query.toLowerCase()) ||
-          item.companyInfo?.companyName || item?.name?.toLowerCase().includes(query.toLowerCase()) ||
-          item.contactInfo?.phoneNo || item?.contact_number?.toLowerCase().includes(query.toLowerCase())
-        )
-      })
+    useEffect(() => {
+        const getSikhMandir = async () => {
+            const result = await SpritualServices.SearchGurudwara(query);
+            setVendorData(result.data)
+        };
+        if (
+            formData?.chooseType === "Mandir" &&
+            formData?.chooseTypeModel === "gurudwaras" &&
+            query?.trim()
+        ) {
+            getSikhMandir();
+        }
 
-      setResults(filtered)
-    }, 300)
+    }, [query, formData?.chooseType, formData?.chooseTypeModel])
 
-    return () => clearTimeout(delayDebounce)
-  }, [query, vendorData])
 
-   
+    useEffect(() => {
+        const getChurchMandir = async () => {
+            const result = await SpritualServices.SearchChurch(query);
+            setVendorData(result.data)
+        };
 
-   
+        if (
+            formData?.chooseType === "Mandir" &&
+            formData?.chooseTypeModel === "christian_temple" &&
+            query?.trim()
+        ) {
+            getChurchMandir();
+        }
+    }, [query, formData?.chooseType, formData?.chooseTypeModel])
+
+
+
+
+    useEffect(() => {
+        const getJinalayaMandir = async () => {
+            const result = await SpritualServices.SearchJain(query);
+            setVendorData(result.data)
+        };
+
+        if (
+            formData?.chooseType === "Mandir" &&
+            formData?.chooseTypeModel === "jain_temples" &&
+            query?.trim()
+        ) {
+            getJinalayaMandir();
+        }
+    }, [query, formData?.chooseType, formData?.chooseTypeModel])
+
+
+
+
+    useEffect(() => {
+        const getChaityaMandir = async () => {
+            const result = await SpritualServices.SearchChaitya(query);
+            setVendorData(result.data)
+        };
+
+        if (
+            formData?.chooseType === "Mandir" &&
+            formData?.chooseTypeModel === "buddhism_temples" &&
+            query?.trim()
+        ) {
+            getChaityaMandir();
+        }
+    }, [query, formData?.chooseType, formData?.chooseTypeModel])
+
+    useEffect(() => {
+        const getIsalamMandir = async () => {
+            const result = await SpritualServices.SearchIslam(query);
+            setVendorData(result.data)
+        };
+
+
+
+        if (
+            formData?.chooseType === "Mandir" &&
+            formData?.chooseTypeModel === "NearByMosque" &&
+            query?.trim()
+        ) {
+            getIsalamMandir();
+        }
+    }, [query, formData?.chooseType, formData?.chooseTypeModel])
+
+    useEffect(() => {
+        const delayDebounce = setTimeout(() => {
+            if (query?.trim() === '') {
+                setResults([])
+                return
+            }
+
+            // console.log(vendorDetail, "vendorDatavendorData");
+
+
+            const filtered = vendorData.filter(item => {
+                console.log(item, "dasdsdsddssd");
+
+                return (
+                    item.vendorId || item?.temple_id?.toLowerCase().includes(query.toLowerCase()) ||
+                    item.companyInfo?.companyName || item?.name?.toLowerCase().includes(query.toLowerCase()) ||
+                    item.contactInfo?.phoneNo || item?.contact_number?.toLowerCase().includes(query.toLowerCase())
+                )
+            })
+
+            setResults(filtered)
+        }, 300)
+
+        return () => clearTimeout(delayDebounce)
+    }, [query, vendorData])
+
+
+
+
 
 
     const validateForm = () => {
@@ -233,7 +242,7 @@ const CreatePolls = ({ onsuccess, getData }) => {
                     locution: formData.locution,
                     locutionkm: formData.locutionkm,
                     status: formData.status,
-                    chooseTypeModel:formData.chooseTypeModel
+                    chooseTypeModel: formData.chooseTypeModel
                 };
 
                 console.log(payload, 'sdsdsdsddw')
@@ -249,7 +258,7 @@ const CreatePolls = ({ onsuccess, getData }) => {
                 const errorMessage = error.response?.data?.message || error.message || "Something went wrong";
                 toast.error(errorMessage);
             }
-        } 
+        }
     }
 
     // Add new poll option
@@ -270,8 +279,8 @@ const CreatePolls = ({ onsuccess, getData }) => {
         setOptions(newOptions)
     }
 
-    console.log(formData,"formDatatatattaa");
-    
+    console.log(formData, "formDatatatattaa");
+
 
 
     return (
@@ -358,7 +367,7 @@ const CreatePolls = ({ onsuccess, getData }) => {
                             label="Created For"
                             className='text-start'
                             value={formData.chooseType}
-                            onChange={e => setFormData({ ...formData, chooseType: e.target.value ,chooseTypeModel:e.target.value })}
+                            onChange={e => setFormData({ ...formData, chooseType: e.target.value, chooseTypeModel: e.target.value })}
                             error={!!errors.chooseType}
                             helperText={errors.chooseType}
                             SelectProps={{
@@ -393,6 +402,7 @@ const CreatePolls = ({ onsuccess, getData }) => {
                         />
                     </Grid>
 
+
                     {formData.chooseType === "Mandir" && (
                         <RadioGroup
                             row
@@ -404,11 +414,11 @@ const CreatePolls = ({ onsuccess, getData }) => {
                                 setFormData({ ...formData, chooseTypeModel: e.target.value })
                             }
                         >
-                            <FormControlLabel value="Temple" control={<Radio />} label="Mandir (Hindu)" />
-                            <FormControlLabel value="Gurudwara" control={<Radio />} label="Gurudwara (Sikh) " />
-                            <FormControlLabel value="ChristTemple" control={<Radio />} label="Church (Christian)" />
-                            <FormControlLabel value="JainTemple" control={<Radio />} label="Jinalaya (Jain)" />
-                            <FormControlLabel value="BuddhTemple" control={<Radio />} label="Chaitya (Buddhism)" />
+                            <FormControlLabel value="temples" control={<Radio />} label="Mandir (Hindu)" />
+                            <FormControlLabel value="gurudwaras" control={<Radio />} label="Gurudwara (Sikh) " />
+                            <FormControlLabel value="christian_temple" control={<Radio />} label="Church (Christian)" />
+                            <FormControlLabel value="jain_temples" control={<Radio />} label="Jinalaya (Jain)" />
+                            <FormControlLabel value="buddhism_temples" control={<Radio />} label="Chaitya (Buddhism)" />
                             <FormControlLabel value="NearByMosque" control={<Radio />} label="Masjid (Ishlam)" />
                         </RadioGroup>
                     )}
