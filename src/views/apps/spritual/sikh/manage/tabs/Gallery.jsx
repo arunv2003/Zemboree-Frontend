@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import {
   Button,
   Card,
@@ -19,10 +19,14 @@ import PhotoCamera from '@mui/icons-material/PhotoCamera'
 import DeleteIcon from '@mui/icons-material/Close'
 import ImageService from '@/services/imageService'
 import { useGurudwara } from '@/contexts/GurudwaraFormContext'
+import ImageCropModal from '@/components/dialogs/image-crop/image-crop'
 
 const ImageUploadSection = ({ title, images, setImages, type, error_message }) => {
   const { tempImageIds, setTempImageIds, setGalleryErrors ,resetForm  } = useGurudwara()
   const [loading, setLoading] = useState(false)
+  const [imageCropDialogOpen, setImageCropDialogOpen] = useState(false)
+  const [imageSrc, setImageSrc] = useState(null)
+  const fileInputRef = useRef(null)
 
   const handleImageUpload = async (e) => {
     const files = Array.from(e.target.files)
@@ -30,18 +34,23 @@ const ImageUploadSection = ({ title, images, setImages, type, error_message }) =
 
     try {
       setLoading(true)
-      const formData = new FormData()
-      files.forEach(file => {
-        formData.append('images', file)
-      })
-      const uploaded = await ImageService.uploadMultipleImage(formData)
+      const uploaded = await ImageService.uploadMultipleImage(files,{isWatermarked: type === 'galleryImages'})
 
       const imageUrls = uploaded.data.map(item => item.url)
       const imageIds = uploaded.data.map(item => item.public_id)
 
-      setTempImageIds(prev => [...prev, ...imageIds])
-      setGalleryErrors(prev => ({ ...prev, [type]: '' }))
-      setImages(prev => [...prev, ...imageUrls])
+      if (type === 'galleryImages') {
+        setTempImageIds(prev => [...prev, ...imageIds])
+        setGalleryErrors(prev => ({ ...prev, [type]: '' }))
+        setImages(prev => [...prev, ...imageUrls])
+
+      } else {
+        setTempImageIds(imageIds)
+        setGalleryErrors(prev => ({ ...prev, [type]: '' }))
+        setImages(imageUrls)
+      }
+      setImageSrc(null)
+      fileInputRef.current.value = null // Reset file input
     } catch (err) {
       console.error('Upload failed:', err)
     } finally {
@@ -76,10 +85,14 @@ const ImageUploadSection = ({ title, images, setImages, type, error_message }) =
         {loading ? 'Uploading...' : `Upload ${type === 'bannerImages' ? 'Banners' : 'Gallery'}`}
         <input
           hidden
+          ref={fileInputRef}
           accept="image/*"
-          multiple
+          multiple={type === 'galleryImages'}
           type="file"
-          onChange={handleImageUpload}
+           onChange={type === 'galleryImages' ? handleImageUpload : (e => {
+            setImageCropDialogOpen(true)
+            setImageSrc(URL.createObjectURL(e.target.files[0]))
+          })}
         />
       </Button>
 
@@ -138,6 +151,21 @@ const ImageUploadSection = ({ title, images, setImages, type, error_message }) =
       <Backdrop open={loading} sx={{ zIndex: 1000, color: '#fff' }}>
         <CircularProgress color="inherit" />
       </Backdrop>
+      <ImageCropModal
+              open={imageCropDialogOpen}
+              imageSrc={imageSrc}
+              cropSize={{ width: 800, height: 600 }}
+              onClose={() => {
+                setImageCropDialogOpen(false)
+                setImageSrc(null)
+                fileInputRef.current.value = null // Reset file input
+              }}
+              onConfirm={(file) =>{
+                setImageSrc(null)
+                setImageCropDialogOpen(false)
+                handleImageUpload({ target: { files: [file] } })
+              }}
+            />
     </Grid>
   )
 }

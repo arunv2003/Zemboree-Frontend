@@ -2,7 +2,7 @@
 import { redirect } from 'next/navigation'
 
 // Third-party Imports
-// import { getServerSession } from 'next-auth'
+import {auth} from '@/libs/auth'
 
 // Config Imports
 import themeConfig from '@configs/themeConfig'
@@ -11,11 +11,13 @@ import themeConfig from '@configs/themeConfig'
 import { getLocalizedUrl } from '@/utils/i18n'
 
 const GuestOnlyRoute = async ({ children, lang }) => {
-  // const session = await getServerSession()
+  const session = await auth()
 
-  // if (session) {
-  //   redirect(getLocalizedUrl(themeConfig.homePageUrl, lang))
-  // }
+  if (session) {
+    console.log('User is authenticated, redirecting to home page via  GuestOnlyRoute');
+    
+    redirect(getLocalizedUrl(themeConfig.homePageUrl, lang))
+  }
 
   return <>{children}</>
 }

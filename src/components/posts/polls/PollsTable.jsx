@@ -42,13 +42,11 @@ import classnames from 'classnames'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
-
 import TablePagination from '@mui/material/TablePagination'
-import { getLocalizedUrl } from '@/utils/i18n'
 import tableStyles from '@core/styles/table.module.css'
 import EditPolls from '@/components/dialogs/posts/edit/EditPolls'
 
-import UserDetails from '@/views/apps/coustomers/userDetails'
+
 import AddPolls from '@/components/dialogs/posts/CreatePolls'
 import Viewpolls from '@/components/dialogs/posts/ViewPolls'
 import getAllPolls from '@/services/posts/polls.service'
@@ -116,19 +114,11 @@ const PollsListTable = () => {
         getPolls()
     }
 
-    const handleUpdate = async (id) => {
-
-    }
-
     const [rowSelection, setRowSelection] = useState({})
     const [data, setData] = useState([])
     const [globalFilter, setGlobalFilter] = useState('')
-    const { lang: locale } = useParams()
-
     const [modalOpen, setModalOpen] = useState(false)
     const [modalviewOpen, setModalviewOpen] = useState(false)
-    const [modalMode, setModalMode] = useState('view')
-    const [selectedUser, setSelectedUser] = useState(null)
     const [statusFilter, setStatusFilter] = useState('ALL')
     const [EditModalOpen, setEditModalOpen] = useState(false)
     const [EditModalMode, setEditModalMode] = useState('edit')
@@ -167,14 +157,14 @@ const PollsListTable = () => {
             columnHelper.accessor('chooseTypeId', {
                 header: 'Unique Id',
                 cell: ({ row }) => (
-                    <Typography>
-                        {row.original.chooseTypeId?.vendorId || 'ADMIN'}
+                   <Typography>
+                        {row.original.chooseTypeId?.vendorId || row.original?.chooseTypeId?.gurudwara_id || row.original?.chooseTypeId?.temple_id || row.original?.chooseTypeId?.mosque_id || 'ADMIN'}
                     </Typography>
                 )
             }),
 
 
-            columnHelper.accessor('mobile', {
+           columnHelper.accessor('mobile', {
                 header: 'View',
                 cell: ({ row }) => <Typography>
                     {/* {row.original.phone} */}
@@ -182,21 +172,38 @@ const PollsListTable = () => {
                 </Typography>
             }),
 
-            columnHelper.accessor('source', {
+            columnHelper.accessor('likes', {
                 header: 'Like',
+                cell: ({ row }) => <Typography>{row.original.likes?.length}</Typography>
+            }),
+            columnHelper.accessor('reactionCount', {
+                header: 'Love',
+                cell: ({ row }) => <Typography>{row.original.reactionCount?.LOVE || "0"}</Typography>
+            }),
+            columnHelper.accessor('reactionCount', {
+                header: 'Haa',
+                cell: ({ row }) => <Typography>{row.original?.reactionCount?.HAHA || "0"}</Typography>
+            }),
+            columnHelper.accessor('reactionCount', {
+                header: 'surprise',
+                cell: ({ row }) => <Typography>{row.original.reactionCount?.SURPRISE || "0"}</Typography>
+            }),
+            columnHelper.accessor('reactionCount', {
+                header: 'sad',
+                cell: ({ row }) => <Typography>{row.original.reactionCount?.SAD || "0"}</Typography>
+            }),
+            columnHelper.accessor('reactionCount', {
+                header: 'angry',
+                cell: ({ row }) => <Typography>{row.original.reactionCount?.ANGRY || "0"}</Typography>
+            }),
+
+            columnHelper.accessor('shares', {
+                header: 'Share',
                 cell: ({ row }) => <Typography>{'108'}</Typography>
             }),
-            columnHelper.accessor('source', {
-                header: 'Share ',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
-            }),
-            columnHelper.accessor('source', {
+            columnHelper.accessor('commentCount', {
                 header: 'Comment',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
-            }),
-            columnHelper.accessor('source', {
-                header: 'Vote',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
+                cell: ({ row }) => <Typography>{row?.original?.commentCount}</Typography>
             }),
 
             columnHelper.accessor('status', {
@@ -219,7 +226,9 @@ const PollsListTable = () => {
             }),
             columnHelper.accessor('createdBy', {
                 header: 'Created By',
-                cell: ({ row }) => <Typography color='text.primary'>
+                cell: ({ row }) =>  
+                
+                <Typography color='text.primary'>
                     {row.original.createdBy.firstName} {row.original.createdBy.lastName}
                 </Typography>
             }),

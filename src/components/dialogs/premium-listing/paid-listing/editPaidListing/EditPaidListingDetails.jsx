@@ -24,8 +24,10 @@ const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, ha
         perDayPrice: '',
         publishDate: format(new Date(), 'yyyy-MM'),
         validity: '',
-        image: ''
     })
+
+    console.log(formData,"formDataformDataformData");
+    
 
     const [showInfo, setShowInfo] = useState(false)
     const [errors, setErrors] = useState({})
@@ -98,10 +100,8 @@ const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, ha
         const newErrors = {}
         const { vendorId, paidListingPackage, perDayPrice } = formData
 
-        if (!vendorId) newErrors.vendorId = 'Vendor ID or Mobile Number is required'
-        else if (!/^(\d{10}|[a-zA-Z0-9]+)$/.test(vendorId.toString().trim())) {
-            newErrors.vendorId = 'Enter a valid mobile number (10 digits) or ID'
-        }
+        if (!vendorId) newErrors.vendorId = 'Vendor ID  is required'
+       
 
         if (!paidListingPackage) newErrors.paidListingPackage = 'Banner package is required'
         if (!perDayPrice) newErrors.perDayPrice = 'Per day price is required'
@@ -113,19 +113,7 @@ const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, ha
         return Object.keys(newErrors).length === 0
     }
 
-    const UploadImage = async (image) => {
-        setUrlLoding(true)
-        const formDataUpload = new FormData()
-        formDataUpload.append('image', image)
-        try {
-            const Image = await ImageCloud.uploadImage(formDataUpload)
-            setFormData(prev => ({ ...prev, image: Image.data.url }))
-        } catch {
-            toast.error('Failed to upload image')
-        } finally {
-            setUrlLoding(false)
-        }
-    }
+  
 
     const handleVendorSelect = (item) => {
         setKyeword(item?.keywords)
@@ -150,16 +138,7 @@ const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, ha
                 const vendors = await fetchVendorDetails(formData.vendorId);
                 const vendorData = vendors.find(item => item.vendorId === formData.vendorId);
 
-                if (!vendorData) {
-                    toast.error('Vendor details not found');
-                    return;
-                }
-
-
                 console.log(vendorData?.companyInfo,'vendorData?.companyInfovendorData?.companyInfo');
-                
-
-
                 // Merge vendor details with existing formData
                 const updatedData = {
                     ...formData,
@@ -170,6 +149,8 @@ const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, ha
                     metaCategory: vendorData?.companyInfo?.businessCategory?.name || '',
                     businessStatus: vendorData?.companyInfo?.businessCategory?.status || ''
                 };
+
+                
 
                 // Update state for UI
                 setFormData(updatedData);
@@ -184,9 +165,7 @@ const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, ha
                 toast.error('Failed to fetch vendor details');
                 console.error(error);
             }
-        } else {
-            toast.error('Please fix the errors in the form');
-        }
+        } 
     };
 
 
@@ -243,6 +222,10 @@ const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, ha
     }
 
     useEffect(() => { getPackage() }, [])
+
+
+    console.log(formData,"formssssssssssssssssssss");
+    
 
     return (
         <Card className='shadow-none'>

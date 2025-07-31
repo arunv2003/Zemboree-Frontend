@@ -1,5 +1,5 @@
 // React Imports
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -8,7 +8,7 @@ import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
-import { Divider, Paper, Box, TextField } from '@mui/material'
+import { Paper, Box } from '@mui/material'
 
 // Vendor Imports
 import Vendors from '@/services/posts/post.service'
@@ -16,404 +16,222 @@ import Polls from '@/services/posts/polls.service'
 
 // Third-party Imports
 import { toast } from 'react-toastify'
-import Script from 'next/script'
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
-import { Edit } from '@mui/icons-material'
 import ReadGoogleMapLocation from '@/components/dialogs/posts/ReadOnlyLocution'
 
 const ApprovePolles = ({ EditSelectedPost, onsuccess, getData }) => {
-    // State for vendor data and search
-    const [vendorData, setVendorData] = useState([])
-    const [query, setQuery] = useState('')
-    const [results, setResults] = useState([])
-    const [vendorDetail, setVendorDetail] = useState(null)
+  // State for vendor data and search
+  const [vendorData, setVendorData] = useState([])
+  const [query, setQuery] = useState('')
+  const [results, setResults] = useState([])
+  const [vendorDetail, setVendorDetail] = useState(null)
 
-    // Form data state
-      const [formData, setFormData] = useState({
-        status: 'PENDING',
-    })
+  // Form data state
+  const [formData, setFormData] = useState({
+    question: '',
+    chooseType: '',
+    status: 'PENDING',
+    chooseTypeId: '',
+    locution: '',
+    locutionKm: '',
+    latCoordinate: '',
+    lngCoordinate: '',
+    options: []
+  })
 
-    // Error state
-    const [errors, setErrors] = useState({
-        chooseType: '',
-        question: '',
-        status: '',
-        chooseTypeId: '',
-        location: '',
-        locationKm: ''
-    })
+  // Error state (primarily for the submit button)
+  const [errors, setErrors] = useState({
+    chooseType: '',
+    question: '',
+    status: '',
+    chooseTypeId: '',
+    location: '',
+    locationKm: ''
+  })
 
-    // Poll options state
-    const [options, setOptions] = useState([])
-    const [currentOption, setCurrentOption] = useState('')
-    const [googleMapData, setGoogleMapData] = useState({
-        lattitute: '',
-        longitude: ''
-    })
+  useEffect(() => {
+    if (EditSelectedPost) {
+      setFormData({
+        question: EditSelectedPost.question || '',
+        chooseType: EditSelectedPost.chooseType || '',
+        status: EditSelectedPost.status || 'PENDING',
+        chooseTypeId: EditSelectedPost.chooseTypeId || '',
+        options: EditSelectedPost.options?.map(opt => opt.option) || [],
+        locution: EditSelectedPost.locution || '',
+        locutionKm: EditSelectedPost.locationKm || '',
+        latCoordinate: EditSelectedPost.latCoordinate || '',
+        lngCoordinate: EditSelectedPost.lngCoordinate || ''
+      })
 
-    // Google Maps state
-    const mapRef = useRef(null)
-    const markerRef = useRef(null)
-    const [isMapLoaded, setIsMapLoaded] = useState(false)
-    const [lat, setLat] = useState('')
-    const [lng, setLng] = useState('')
-
-    // Initialize form data from EditSelectedPost
-    
-    useEffect(() => {
-        if (EditSelectedPost) {
-            setFormData({
-                description: EditSelectedPost.description || '',
-                chooseType: EditSelectedPost.chooseType || '',
-                status: EditSelectedPost.status || '',
-                chooseTypeId: EditSelectedPost.chooseTypeId || '',
-                locution: EditSelectedPost.locution || '',
-                Visibility: EditSelectedPost.Visibility || '',
-                locutionkm: EditSelectedPost.locationKm || '',
-                latCoordinage: EditSelectedPost.latCoordinate || '',
-                langCoordinagee: EditSelectedPost.lngCoordinate || '',
-            })
-
-            setGoogleMapData({
-                lattitute: EditSelectedPost.latCoordinage || '',
-                longitude: EditSelectedPost.langCoordinagee || '',
-            })
-            setQuery(EditSelectedPost.chooseTypeId?.vendorId)
-            setVendorDetail(EditSelectedPost.chooseTypeId?._id)
-
-            // Set lat/lng for map
-            if (EditSelectedPost.latCoordinage && EditSelectedPost.langCoordinagee) {
-                setLat(EditSelectedPost.latCoordinage)
-                setLng(EditSelectedPost.langCoordinagee)
-            }
-        }
-    }, [EditSelectedPost])
-
-    // Fetch vendor data
-    const getVendorId = async () => {
-        try {
-            const result = await Vendors.getVendarId()
-            setVendorData(result.data)
-        } catch (error) {
-            toast.error('Failed to fetch vendor data')
-        }
+      setQuery(EditSelectedPost.chooseTypeId?.vendorId)
+      setVendorDetail(EditSelectedPost.chooseTypeId?._id)
     }
+  }, [EditSelectedPost])
 
-    // Fetch vendor details
-    const handleGetVendorDetail = async (id) => {
-        try {
-            const result = await Vendors.getVendarDetails(id)
-            setVendorDetail(result.data)
-        } catch (error) {
-            toast.error('Failed to fetch vendor details')
-        }
+  // Fetch vendor data
+  const getVendorId = async () => {
+    try {
+      const result = await Vendors.getVendarId()
+      setVendorData(result.data)
+    } catch (error) {
+      toast.error('Failed to fetch vendor data')
     }
+  }
 
-    // Initialize component
-    useEffect(() => {
-        getVendorId()
-    }, [])
+  // Initialize component
+  useEffect(() => {
+    getVendorId()
+  }, [])
 
-    // Handle search query
-    useEffect(() => {
-        const delayDebounce = setTimeout(() => {
-            if (query.trim() === '') {
-                setResults([])
-                return
-            }
+  // Handle search query
+  useEffect(() => {
+    const delayDebounce = setTimeout(() => {
+      if (query?.trim() === '') {
+        setResults([])
+        return
+      }
 
-            const filtered = vendorData.filter(item => {
-                const match = item.vendorId.toLowerCase().includes(query.toLowerCase())
-                return match
-            })
-            setResults(filtered)
-        }, 300)
+      const filtered = vendorData.filter(item => {
+        const match = item.vendorId.toLowerCase().includes(query?.toLowerCase())
+        return match
+      })
+      setResults(filtered)
+    }, 300)
 
-        return () => clearTimeout(delayDebounce)
-    }, [query, vendorData])
+    return () => clearTimeout(delayDebounce)
+  }, [query, vendorData])
 
-    // Initialize Google Map
-    useEffect(() => {
-        if (!isMapLoaded || typeof window.google === 'undefined') return
+  // Handle form submission
+  const handleSubmit = async () => {
+    try {
+      const payload = {
+        question: formData.question,
+        options: formData.options.map(option => ({ option })),
+        chooseType: formData.chooseType,
+        chooseTypeId: formData.chooseTypeId,
+        lngCoordinate: formData.lngCoordinate,
+        latCoordinate: formData.latCoordinate,
+        location: formData.locution,
+        locationKm: formData.locutionKm,
+        status: formData.status
+      }
 
-        const center = {
-            lat: lat ? parseFloat(lat) : 40.7128,
-            lng: lng ? parseFloat(lng) : -74.006
-        }
-
-        const map = new window.google.maps.Map(mapRef.current, {
-            zoom: 12,
-            center
-        })
-
-        const marker = new window.google.maps.Marker({
-            position: center,
-            map,
-            draggable: true
-        })
-
-        marker.addListener('dragend', () => {
-            const pos = marker.getPosition()
-            const latitude = pos.lat().toFixed(6)
-            const longitude = pos.lng().toFixed(6)
-
-            setLat(latitude)
-            setLng(longitude)
-            setFormData(prev => ({
-                ...prev,
-                latCoordinate: latitude,
-                lngCoordinate: longitude
-            }))
-        })
-
-        markerRef.current = marker
-    }, [isMapLoaded, lat, lng])
-   // Handle form submission
-    const handleSubmit = async () => {
-
-        try {
-            const payload = {
-                question: formData.question,
-                options: options.map(option => ({ option })),
-                chooseType: formData.chooseType,
-                chooseTypeId: formData.chooseTypeId,
-                lngCoordinate: formData.lngCoordinate,
-                latCoordinate: formData.latCoordinate,
-                location: formData.location,
-                locationKm: formData.locationKm,
-                status: formData.status
-            };
-
-
-            const pollsId = EditSelectedPost._id
-            const result = await Polls.approvePolls(payload, pollsId)
-            toast.success(result.message);
-            onsuccess(false);
-            getData();
-        } catch (error) {
-            console.error('Error:', error);
-            const errorMessage = error.response?.data?.message || error.message || "Something went wrong";
-            toast.error(errorMessage);
-        }
+      const pollsId = EditSelectedPost._id
+      const result = await Polls.approvePolls(payload, pollsId)
+      toast.success(result.message)
+      onsuccess(false)
+      getData()
+    } catch (error) {
+      console.error('Error:', error)
+      const errorMessage = error.response?.data?.message || error.message || 'Something went wrong'
+      toast.error(errorMessage)
     }
+  }
 
-    // Add new poll option
-    const addOption = () => {
-        if (currentOption.trim() === '') {
-            toast.error('Option cannot be empty')
-            return
-        }
-
-        setOptions([...options, currentOption])
-        setCurrentOption('')
-    }
-
-    // Remove poll option
-    const removeOption = (index) => {
-        const newOptions = [...options]
-        newOptions.splice(index, 1)
-        setOptions(newOptions)
-    }
-
-    return (
-        <Card className='shadow-none'>
-            <CardContent>
-                <Typography variant='h4' sx={{ mb: 4 }}>
-                    Approve Poll
+  return (
+    <Card className='shadow-none'>
+      <CardContent>
+        <Typography variant='h4' sx={{ mb: 4 }}>
+          Approve Poll
+        </Typography>
+        <Grid container spacing={6}>
+          {/* question Field */}
+          <Grid size={{xs:12,md:12}}>
+            <CustomTextField
+              fullWidth
+              disabled
+              multiline
+              label='Poll Question'
+              placeholder='Enter Poll Question'
+              value={formData.question}
+              onChange={e => setFormData({ ...formData, question: e.target.value })}
+              error={!!errors.question}
+              helperText={errors.question}
+            />
+          </Grid>
+          {/* Display read-only options */}
+          {formData.options.length > 0 && (
+            <Grid size={{xs:12,md:12}}>
+              <Paper elevation={1} sx={{ p: 2 }}>
+                <Typography variant='subtitle1' gutterBottom>
+                  Poll Options:
                 </Typography>
-
-                <Grid container spacing={6}>
-                    {/* question Field */}
-                    <Grid size={{ xs: 12, md: 12 }}>
-                        <CustomTextField
-                            fullWidth
-                            disabled
-                            label="Poll Question"
-                            placeholder="Enter Poll Question"
-                            value={formData.question}
-                            rows={4}
-                            onChange={e => setFormData({ ...formData, question: e.target.value })}
-                            error={!!errors.question}
-                            helperText={errors.question}
-                        />
-                    </Grid>
-
-                    {/* Display added options */}
-                    {options.length > 0 && (
-                        <Grid size={{ xs: 12, md: 12 }}>
-                            <Paper elevation={1} sx={{ p: 2 }}>
-                                <Typography variant="subtitle1" gutterBottom>
-                                    Current Options:
-                                </Typography>
-                                {options.map((option, index) => (
-                                    <Box key={index} sx={{
-                                        display: 'flex',
-                                        justifyContent: 'space-between',
-                                        alignItems: 'center',
-                                        py: 1,
-                                        borderBottom: index < options.length - 1 ? '1px solid #e0e0e0' : 'none'
-                                    }}>
-                                        <Typography>{option}</Typography>
-
-                                    </Box>
-                                ))}
-                            </Paper>
-                        </Grid>
-                    )}
-
-                    {/* User Type Selection */}
-                    <Grid size={{ xs: 12, md: 6 }}>
-                        <CustomTextField
-                            select
-                            fullWidth
-                            disabled
-                            label="Created For"
-                            className='text-start'
-                            value={formData.chooseType}
-                            onChange={e => setFormData({ ...formData, chooseType: e.target.value })}
-                            error={!!errors.chooseType}
-                            helperText={errors.chooseType}
-                        >
-                            <MenuItem value="" disabled>-- Created For --</MenuItem>
-                            <MenuItem value="Admin">Happening Bazaar</MenuItem>
-                            <MenuItem value="Business">Business</MenuItem>
-                            <MenuItem value="Mandir">Mandir</MenuItem>
-                        </CustomTextField>
-                    </Grid>
-
-                    {/* Status Selection */}
-                    <Grid size={{ xs: 12, md: 6 }}>
-                        <CustomTextField
-                            select
-                            fullWidth
-                            label="Status"
-                            className='text-start'
-                            value={formData.status}
-                            onChange={e => setFormData({ ...formData, status: e.target.value })}
-                            error={!!errors.status}
-                            helperText={errors.status}
-                        >
-                            <MenuItem value="PENDING">Pending</MenuItem>
-                            <MenuItem value="APPROVED">Approved</MenuItem>
-                            <MenuItem value="REJECTED">Rejected</MenuItem>
-                        </CustomTextField>
-                    </Grid>
-
-                    {/* Vendor/Mandir Search */}
-                    {(formData.chooseType === "Business" || formData.chooseType === "Mandir") && (
-                        <Grid size={{ xs: 12, md: 12 }}>
-                            <CustomTextField
-                                fullWidth
-                                label={`Search ${formData.chooseType} ID`}
-                                placeholder={`Enter ${formData.chooseType} ID`}
-                                value={query}
-                                onChange={e => setQuery(e.target.value)}
-                            />
-
-                            {/* Search Results */}
-                            <Paper
-                                elevation={3}
-                                sx={{
-                                    mt: 1,
-                                    maxHeight: 200,
-                                    overflow: 'auto',
-                                    display: results.length ? 'block' : 'none',
-                                    borderRadius: 1
-                                }}
-                            >
-                                {results.map((item, index) => (
-                                    <MenuItem
-                                        key={item + index}
-                                        onClick={() => {
-                                            setQuery(item.vendorId)
-                                            setFormData(prev => ({ ...prev, chooseTypeId: item._id }))
-                                            handleGetVendorDetail(item._id)
-                                            setResults([])
-                                        }}
-                                        sx={{
-                                            py: 1.5,
-                                            borderBottom: '1px solid',
-                                            borderColor: 'divider',
-                                            '&:hover': {
-                                                backgroundColor: 'action.hover',
-                                            },
-                                            '&:last-child': {
-                                                borderBottom: 'none'
-                                            }
-                                        }}
-                                    >
-                                        <div className="flex flex-col">
-                                            <Typography variant="body1" fontWeight={500}>
-                                                {item.vendorId}
-                                            </Typography>
-                                            {item.companyInfo?.companyName && (
-                                                <Typography variant="body2" color="text.secondary">
-                                                    {item.companyInfo.companyName}
-                                                </Typography>
-                                            )}
-                                        </div>
-                                    </MenuItem>
-                                ))}
-
-                            </Paper>
-                        </Grid>
-                    )}
-
-                    {/* Vendor/Mandir Details Display */}
-                    {vendorDetail && (formData.chooseType === "Business" || formData.chooseType === "Mandir") && (
-                        <Grid size={{xs:12,md:12}} className="mt-6">
-                            <Paper elevation={0} variant="outlined" sx={{ p: 2 }}>
-                                <Grid size={{ xs: 12, md: 12 }}>
-                                    <Typography variant="subtitle1" fontWeight={500}>
-                                        {formData.chooseType} Information
-                                    </Typography>
-                                </Grid>
-                                <Divider />
-                                <Grid container spacing={1}>
-                                    <Grid container size={{ xs: 12, md: 12 }} justifyContent="space-between">
-                                        <Typography>{formData.chooseType} ID:</Typography>
-                                        <Typography>{vendorDetail.vendorId || 'N/A'}</Typography>
-                                    </Grid>
-                                    <Grid container size={{ xs: 12, md: 12 }} justifyContent="space-between">
-                                        <Typography>Mobile:</Typography>
-                                        <Typography>{vendorDetail.contactInfo?.phoneNo || 'N/A'}</Typography>
-                                    </Grid>
-                                    <Grid container size={{ xs: 12, md: 12 }} justifyContent="space-between">
-                                        <Typography>Business Name:</Typography>
-                                        <Typography>{vendorDetail.companyInfo?.companyName || 'N/A'}</Typography>
-                                    </Grid>
-                                    <Grid container size={{ xs: 12, md: 12 }} justifyContent="space-between">
-                                        <Typography>Email:</Typography>
-                                        <Typography>{vendorDetail.contactInfo?.email || 'N/A'}</Typography>
-                                    </Grid>
-                                </Grid>
-                            </Paper>
-                        </Grid>
-                    )}
-
-
-                    <Grid size={{ xs: 12, md: 12 }} disabled readOnly >
-                        <ReadGoogleMapLocation errors={errors} formData={formData} googleMapData={{ latitude: formData.latCoordinage, longitude: formData.langCoordinagee }} setFormData={setFormData} />
-                    </Grid>
-
-                    {/* Submit Button */}
-                    <Grid size={{ xs: 12, md: 12 }} sx={{ mt: 4 }}>
-                        <Button
-                            variant='contained'
-                            size='large'
-                            fullWidth
-                            onClick={handleSubmit}
-
-                        >
-                            Approve Poll
-                        </Button>
-                    </Grid>
-                </Grid>
-            </CardContent>
-        </Card>
-    )
+                {formData.options.map((option, index) => (
+                  <Box
+                    key={index}
+                    sx={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      py: 1,
+                      borderBottom: index < formData.options.length - 1 ? '1px solid #e0e0e0' : 'none'
+                    }}
+                  >
+                    <Typography>{option}</Typography>
+                  </Box>
+                ))}
+              </Paper>
+            </Grid>
+          )}
+          {/* Created For Selection */}
+          <Grid size={{xs:12,md:6}}>
+            <CustomTextField
+              select
+              fullWidth
+              label='Created For'
+              className='text-start'
+              disabled
+              value={formData?.chooseType}
+              onChange={e => setFormData({ ...formData, chooseType: e.target.value })}
+              error={!!errors.chooseType}
+              helperText={errors.chooseType}
+            >
+              <MenuItem value='' disabled>
+                -- Created For --
+              </MenuItem>
+              <MenuItem value='Admin'>Happening Bazaar</MenuItem>
+              <MenuItem value='Business'>Business</MenuItem>
+              <MenuItem value='Mandir'>Spritual</MenuItem>
+            </CustomTextField>
+          </Grid>
+          {/* Status Selection */}
+          <Grid size={{xs:12,md:6}}>
+            <CustomTextField
+              select
+              fullWidth
+              label='Status'
+              className='text-start'
+              value={formData.status}
+              onChange={e => setFormData({ ...formData, status: e.target.value })}
+              error={!!errors.status}
+              helperText={errors.status}
+            >
+              <MenuItem value='PENDING'>Pending</MenuItem>
+              <MenuItem value='APPROVED'>Approved</MenuItem>
+              <MenuItem value='REJECTED'>Rejected</MenuItem>
+            </CustomTextField>
+          </Grid>
+          {/* Google Map Location */}
+          <Grid size={{xs:12,md:12}}>
+            <ReadGoogleMapLocation
+              errors={errors}
+              formData={formData}
+              googleMapData={{ latitude: formData.latCoordinate, longitude: formData.lngCoordinate }}
+              setFormData={setFormData}
+            />
+          </Grid>
+          {/* Submit Button */}
+          <Grid size={{xs:12,md:12}} sx={{ mt: 4 }}>
+            <Button variant='contained' size='large' fullWidth onClick={handleSubmit}>
+              Approve Poll
+            </Button>
+          </Grid>
+        </Grid>
+      </CardContent>
+    </Card>
+  )
 }
 
 export default ApprovePolles
