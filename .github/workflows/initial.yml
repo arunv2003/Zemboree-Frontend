@@ -58,6 +58,8 @@ jobs:
             git pull origin staging
             echo "NEXT_PUBLIC_URL=${{ secrets.ENV_PUBLIC_URL }}" > .env
             echo "NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=${{ secrets.ENV_GOOGLE_MAPS_API_KEY }}" >> .env
+            echo "NEXTAUTH_SECRET=${{ secrets.ENV_NEXTAUTH_SECRET }}" >> .env
+            echo "AUTH_URL=${{ secrets.ENV_AUTH_URL }}" >> .env
             echo "📦 Installing dependencies"
             npm ci
             # echo "Removing previous build"
