@@ -90,15 +90,15 @@ function Add() {
         organizer: ''
     })
     const [formErrors, setFormErrors] = useState({})
-    const [mapCenter, setMapCenter] = useState({
-        lat: 26.8381000,
-        lng: 80.9346001
-    })
-    const [mapZoom, setMapZoom] = useState(11)
-    const [markerPosition, setMarkerPosition] = useState({
-        lat: 26.8381000,
-        lng: 80.9346001
-    })
+    // const [mapCenter, setMapCenter] = useState({
+    //     lat: 26.8381000,
+    //     lng: 80.9346001
+    // })
+    // const [mapZoom, setMapZoom] = useState(11)
+    // const [markerPosition, setMarkerPosition] = useState({
+    //     lat: 26.8381000,
+    //     lng: 80.9346001
+    // })
 
     const validateFields = (data) => {
         let errors = {}

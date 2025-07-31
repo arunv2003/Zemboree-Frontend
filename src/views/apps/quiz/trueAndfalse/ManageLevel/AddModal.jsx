@@ -83,26 +83,26 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
 
 
     const fetchcategory = async () => {
-        const res = await TrueAndFalseCategoryRoute.Get();
-        setcategory(res.data);
+        const res = await TrueAndFalseCategoryRoute.category();
+        setcategory(res?.data || []);
     }
-
-
-    useEffect(() => {
-        fetchcategory()
-    }, []);
 
     // fetch Sub Category 
 
     const fetchsubcategory = async () => {
-        const res = await TrueAndFalseSubCategoryRoute.Get();
-        setsubcategory(res.data);
+        const res = await TrueAndFalseSubCategoryRoute.subcategory(Adddata?.category || []);
+        setsubcategory(res?.data || []);
     }
 
 
     useEffect(() => {
-        fetchsubcategory()
-    }, []);
+        if (open) {
+            if (Adddata?.category) {
+                fetchsubcategory()
+            }
+            fetchcategory();
+        }
+    }, [open, Adddata?.category]);
 
     useEffect(() => {
         if (open) {
@@ -161,7 +161,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
             >
                 <DialogTitle id='customized-dialog-title'>
                     <Typography variant='h5' component='span'>
-                        Add Level In Quiz Zone
+                        Add Level In True And False
                     </Typography>
                     <DialogCloseButton onClick={handleClose} disableRipple>
                         <i className='tabler-x' />
@@ -182,7 +182,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
                         >
                             <MenuItem value="" disabled>Select Category</MenuItem>
                             {category
-                                .filter(type => type.status === 'ACTIVE')
+                                // .filter(type => type.status === 'ACTIVE')
                                 .map(type => (
                                     <MenuItem key={type._id} value={type._id}>
                                         {type.categoryName}
@@ -206,7 +206,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
                         >
                             <MenuItem value="" disabled>Select SubCategory</MenuItem>
                             {subcategory
-                                .filter(type => type.status === 'ACTIVE')
+                                // .filter(type => type.status === 'ACTIVE')
                                 .map(type => (
                                     <MenuItem key={type._id} value={type._id}>
                                         {type.categoryName}
@@ -313,8 +313,15 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
                             name='winning'
                             label='Winning Percentage'
                             type='number'
-                            onChange={handleChange}
                             value={Adddata.winning || ''}
+                            onChange={(e) => {
+                                const value = Number(e.target.value);
+                                if (value >= 0 && value <= 100) {
+                                    handleChange(e); // only update when valid
+                                } else if (e.target.value === '') {
+                                    handleChange(e); // allow clearing the input
+                                }
+                            }}
                             variant='outlined'
                             error={!!formErrors.winning}
                             helperText={formErrors.winning}
@@ -322,14 +329,15 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
                                 min: 0,
                                 max: 100,
                                 onKeyDown: (e) => {
-                                    // Prevent negative numbers and scientific notation
-                                    if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+                                    // Block negative and scientific notation
+                                    if (['-', 'e', 'E'].includes(e.key)) {
                                         e.preventDefault();
                                     }
                                 }
                             }}
                         />
                     </div>
+
 
                     {/* For level field */}
                     <div className='m-2'>

@@ -16,7 +16,7 @@ import Grid from '@mui/material/Grid2'
 
 // Services
 import categoryRoute from '@/services/utsav/category'
-import countryService from '@/services/location/country.services'   
+import countryService from '@/services/location/country.services'
 import stateService from '@/services/location/state.services'
 import CityService from '@/services/location/city.service'
 import areaService from '@/services/location/area.services'
@@ -24,6 +24,10 @@ import { toast } from 'react-toastify'
 import manageBusinessService from '@/services/business/manageBusiness.service'
 import HomeBannerRoute from '@/services/utsav/banner/HomeBannerServices'
 import { useAuth } from '@/contexts/AuthContext'
+import GoogleMapLocation from '@/views/apps/event/ManageEvent/GoogleMapLocation'
+
+import Image from '@/services/imageService'
+
 
 function AddModal({ open, getdata, handleClose }) {
     const [AddData, setAddData] = useState({
@@ -35,7 +39,7 @@ function AddModal({ open, getdata, handleClose }) {
         status: 'PENDING',
     })
 
-    const {hasPermission} = useAuth();
+    const { hasPermission } = useAuth();
 
     const [formErrors, setFormErrors] = useState({});
     const [categoryTypes, setcategoryTypes] = useState([])
@@ -63,8 +67,11 @@ function AddModal({ open, getdata, handleClose }) {
         if (!data.area) errors.area = 'Area is required';
         if (!data.BusinessId) errors.BusinessId = 'Business is required';
         if (!data.status) errors.status = 'Status is required';
-        if (!image.mobBanner) errors.mobBanner = 'Mobile banner is required';
-        if (!image.webBanner) errors.webBanner = 'Web banner is required';
+        if (!data.mobBanner) errors.mobBanner = 'Mobile banner is required';
+        if (!data.webBanner) errors.webBanner = 'Web banner is required';
+        if (!data.latitude) errors.latitude = 'latitude is required';
+        if (!data.longitude) errors.longitude = 'Longitude is required';
+        if (!data.address) errors.address = 'Address is required';
 
         return errors;
     };
@@ -122,46 +129,49 @@ function AddModal({ open, getdata, handleClose }) {
 
 
     // image upload handler
-    const onchangeimage = (e) => {
-        const { name, files } = e.target;
+    // const onchangeimage = (e) => {
+    //     const { name, files } = e.target;
 
-        if (files && files.length > 0) {
-            const file = files[0];
-            setImage(prev => ({
+    //     if (files && files.length > 0) {
+    //         const file = files[0];
+    //         setImage(prev => ({
+    //             ...prev,
+    //             [name]: file,
+    //         }));
+    //         // Clear error when file is selected
+    //         if (formErrors[name]) {
+    //             setFormErrors(prev => ({ ...prev, [name]: '' }))
+    //         }
+    //     }
+    // };
+
+
+
+
+    const onchangeimage = async (e) => {
+        const { name, files } = e.target
+        const result = await Image.uploadImage({ image: files[0] })
+        if (result.data.url) {
+            setAddData(prev => ({
                 ...prev,
-                [name]: file,
-            }));
-            // Clear error when file is selected
+                [name]: result.data.url
+            }))
             if (formErrors[name]) {
                 setFormErrors(prev => ({ ...prev, [name]: '' }))
             }
         }
-    };
+    }
 
     // Handle form submission
     const handleSubmit = async () => {
-        const errors = validateFields({ ...AddData, ...image });
+        const errors = validateFields({ ...AddData });
         if (Object.keys(errors).length > 0) {
             setFormErrors(errors);
             return;
         }
 
-        const formData = new FormData();
-        // formData.append("category", AddData.category);
-        // formData.append("validity", AddData.validity);
-        formData.append("latitude", AddData.latitude);
-        formData.append("longitude", AddData.longitude);
-        formData.append("country", AddData.country);
-        formData.append("state", AddData.state);
-        formData.append("city", AddData.city);
-        formData.append("area", AddData.area);
-        formData.append("status", AddData.status);
-        formData.append("BusinessId", AddData.BusinessId);
-        formData.append("mobBanner", image.mobBanner);
-        formData.append("webBanner", image.webBanner);
-
         try {
-            const response = await HomeBannerRoute.PostBanner(formData);
+            const response = await HomeBannerRoute.PostBanner(AddData);
             if (response.success === true) {
                 toast.success(response.message)
                 getdata();
@@ -204,6 +214,20 @@ function AddModal({ open, getdata, handleClose }) {
 
     const filter = createFilterOptions();
 
+
+
+    const handleLocationSelect = (location) => {
+        setAddData(prev => ({
+            ...prev,
+            latitude: location.lat,
+            longitude: location.lng,
+            address: location.address,
+        }));
+    };
+
+    console.log(AddData, "ss")
+
+
     return (
         <Dialog
             onClose={handleClose}
@@ -235,14 +259,14 @@ function AddModal({ open, getdata, handleClose }) {
                                 variant='outlined'
                                 component='label'
                                 className='w-96'
-                                error={!!formErrors.webBanner}
+                            // error={!!formErrors.webBanner}
                             >
                                 Upload File
                                 <input type='file' hidden name='webBanner' onChange={onchangeimage} />
                             </Button>
-                            {image.webBanner && (
-                                <Typography variant='body2' className='mt-2 text-green-700'>
-                                    Selected: {image.webBanner.name}
+                            {AddData.webBanner && (
+                                <Typography variant='body2' className='mt-2 text-green-700 truncate align-bottom w-96'>
+                                    Selected: {AddData.webBanner}
                                 </Typography>
                             )}
                             {formErrors.webBanner && (
@@ -262,14 +286,14 @@ function AddModal({ open, getdata, handleClose }) {
                                 variant='outlined'
                                 component='label'
                                 className='w-96'
-                                error={!!formErrors.mobBanner}
+                            // error={!!formErrors.mobBanner}
                             >
                                 Upload File
                                 <input type='file' hidden name='mobBanner' onChange={onchangeimage} />
                             </Button>
-                            {image.mobBanner && (
-                                <Typography variant='body2' className='mt-2 text-green-700'>
-                                    Selected: {image.mobBanner.name}
+                            {AddData.mobBanner && (
+                                <Typography variant='body2' className='mt-2 text-green-700 truncate w-96 align-bottom'>
+                                    Selected: {AddData.mobBanner}
                                 </Typography>
                             )}
                             {formErrors.mobBanner && (
@@ -348,6 +372,8 @@ function AddModal({ open, getdata, handleClose }) {
 
 
 
+
+
                     {/*  */}
 
 
@@ -357,7 +383,7 @@ function AddModal({ open, getdata, handleClose }) {
                             className='w-96'
                             label="Country"
                             name='country'
-                            value={AddData.country}
+                            value={AddData.country || ''}
                             error={!!formErrors.country}
                             helperText={formErrors.country}
                             onChange={(e) => {
@@ -380,7 +406,7 @@ function AddModal({ open, getdata, handleClose }) {
                             className='w-96'
                             label="State"
                             name='state'
-                            value={AddData.state}
+                            value={AddData.state || ""}
                             error={!!formErrors.state}
                             helperText={formErrors.state}
                             onChange={(e) => {
@@ -402,7 +428,7 @@ function AddModal({ open, getdata, handleClose }) {
                             className='w-96'
                             label="City"
                             name='city'
-                            value={AddData.city}
+                            value={AddData.city || ''}
                             error={!!formErrors.city}
                             helperText={formErrors.city}
                             onChange={(e) => {
@@ -426,7 +452,7 @@ function AddModal({ open, getdata, handleClose }) {
                             className='w-96'
                             label='Area'
                             name='area'
-                            value={AddData.area}
+                            value={AddData.area || ''}
                             error={!!formErrors.area}
                             helperText={formErrors.area}
                             onChange={handleChange}
@@ -446,7 +472,7 @@ function AddModal({ open, getdata, handleClose }) {
                             className='w-96'
                             name='status'
                             label='Status'
-                            value={AddData.status}
+                            value={AddData.status || ''}
                             onChange={handleChange}
                             error={!!formErrors.status}
                             helperText={formErrors.status}
@@ -458,7 +484,52 @@ function AddModal({ open, getdata, handleClose }) {
 
                 </div>
 
+                <div className=' my-4'>
 
+                    <GoogleMapLocation onSelect={handleLocationSelect} />
+                </div>
+
+
+                <div>
+
+                    <div className='flex flex-row flex-wrap justify-between'>
+
+                        <CustomTextField
+                            className='w-96'
+                            name='latitude'
+                            label='Latitude'
+                            value={AddData?.latitude || ''}
+                            onChange={handleChange}
+                            error={!!formErrors.latitude}
+                            helperText={formErrors.latitude}
+                            disabled
+                        />
+
+                        <CustomTextField
+                            className='w-96'
+                            name='longitude'
+                            label='Longitude'
+                            value={AddData?.longitude || ''}
+                            onChange={handleChange}
+                            error={!!formErrors.longitude}
+                            helperText={formErrors.longitude}
+                            disabled
+                        />
+
+                        <CustomTextField
+                            disabled
+                            className='w-96 my-2'
+                            name='address'
+                            label='Address'
+                            value={AddData?.address || ''}
+                            onChange={handleChange}
+                            error={!!formErrors.address}
+                            helperText={formErrors.address}
+                        />
+                    </div>
+
+
+                </div>
 
 
             </DialogContent>

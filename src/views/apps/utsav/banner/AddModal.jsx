@@ -31,6 +31,7 @@ import { set } from 'date-fns'
 import { toast } from 'react-toastify'
 import manageBusinessService from '@/services/business/manageBusiness.service'
 import { useAuth } from '@/contexts/AuthContext'
+import GoogleMapLocation from '../../event/ManageEvent/GoogleMapLocation'
 
 function AddModal({ open, getdata, handleClose }) {
     const [AddData, setAddData] = useState({
@@ -104,28 +105,28 @@ function AddModal({ open, getdata, handleClose }) {
     }
 
     // Fetch states based on country
-    const states = async (CountryId) => {
-        const result = await stateService.getStateById(CountryId)
-        setState(result.data)
-        setAddData(prev => ({ ...prev, state: '', city: '', area: '' }))
-        setFormErrors(prev => ({ ...prev, state: '', city: '', area: '' }))
-    }
+    // const states = async (CountryId) => {
+    //     const result = await stateService.getStateById(CountryId)
+    //     setState(result.data)
+    //     setAddData(prev => ({ ...prev, state: '', city: '', area: '' }))
+    //     setFormErrors(prev => ({ ...prev, state: '', city: '', area: '' }))
+    // }
 
-    // Fetch cities based on state
-    const citys = async (stateId) => {
-        const result = await CityService.getCityById(stateId)
-        setcityes(result.data)
-        setAddData(prev => ({ ...prev, city: '', area: '' }))
-        setFormErrors(prev => ({ ...prev, city: '', area: '' }))
-    }
+    // // Fetch cities based on state
+    // const citys = async (stateId) => {
+    //     const result = await CityService.getCityById(stateId)
+    //     setcityes(result.data)
+    //     setAddData(prev => ({ ...prev, city: '', area: '' }))
+    //     setFormErrors(prev => ({ ...prev, city: '', area: '' }))
+    // }
 
-    // Fetch areas based on city
-    const area = async (cityId) => {
-        const result = await areaService.getAreaById(cityId)
-        setAllArea(result.data)
-        setAddData(prev => ({ ...prev, area: '' }))
-        setFormErrors(prev => ({ ...prev, area: '' }))
-    }
+    // // Fetch areas based on city
+    // const area = async (cityId) => {
+    //     const result = await areaService.getAreaById(cityId)
+    //     setAllArea(result.data)
+    //     setAddData(prev => ({ ...prev, area: '' }))
+    //     setFormErrors(prev => ({ ...prev, area: '' }))
+    // }
 
     // Handle form field changes
     const handleChange = (e) => {
@@ -137,71 +138,8 @@ function AddModal({ open, getdata, handleClose }) {
         }
     }
 
-    // Handle map position selection
-    const handleMapClick = (lat, lng) => {
-        setSelectedPosition({ lat, lng })
-        setAddData(prev => ({
-            ...prev,
-            latitude: lat,
-            longitude: lng
-        }))
-        // Clear latitude/longitude errors when user selects a location
-        setFormErrors(prev => ({
-            ...prev,
-            latitude: '',
-            longitude: ''
-        }))
-    }
 
-    // Handle location search
-    const handleSearchChange = (e) => {
-        setSearchQuery(e.target.value)
-    }
 
-    // Geocode search query to get coordinates
-    const searchLocation = async () => {
-        if (!searchQuery.trim()) return
-
-        try {
-            setIsSearching(true)
-            const response = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(searchQuery)}&format=json&limit=1`)
-            const data = await response.json()
-
-            if (data && data.length > 0) {
-                const { lat, lon } = data[0]
-                const latitude = parseFloat(lat)
-                const longitude = parseFloat(lon)
-
-                setSelectedPosition({ lat: latitude, lng: longitude })
-                setAddData(prev => ({
-                    ...prev,
-                    latitude,
-                    longitude
-                }))
-                // Clear latitude/longitude errors when location is found
-                setFormErrors(prev => ({
-                    ...prev,
-                    latitude: '',
-                    longitude: ''
-                }))
-            } else {
-                setFormErrors(prev => ({
-                    ...prev,
-                    latitude: 'Location not found',
-                    longitude: 'Location not found'
-                }))
-            }
-        } catch (error) {
-            console.error('Error searching for location:', error)
-            setFormErrors(prev => ({
-                ...prev,
-                latitude: 'Error searching location',
-                longitude: 'Error searching location'
-            }))
-        } finally {
-            setIsSearching(false)
-        }
-    }
 
     const [filename, setfilename] = useState({})
     // image upload handler
@@ -279,9 +217,9 @@ function AddModal({ open, getdata, handleClose }) {
     // search
     const [SearchData, setSearchData] = useState([]);
     const [searchValue, setSearchValue] = useState('');
-    const onSearch = (e) => {
-        setSearchValue({ ...searchValue, [e.target.name]: e.target.value });
-    }
+    // const onSearch = (e) => {
+    //     setSearchValue({ ...searchValue, [e.target.name]: e.target.value });
+    // }
 
     const handleSearch = async (searchValue) => {
         if (searchValue?.length >= 3) { // Only search when at least 3 characters are entered
@@ -297,6 +235,15 @@ function AddModal({ open, getdata, handleClose }) {
     useEffect(() => { handleSearch() }, [searchValue]);
 
     const filter = createFilterOptions();
+
+    const handleLocationSelect = (location) => {
+        setAddData(prev => ({
+            ...prev,
+            latitude: location.lat,
+            longitude: location.lng,
+            address: location.address,
+        }));
+    };
 
     return (
         <Dialog
@@ -397,7 +344,7 @@ function AddModal({ open, getdata, handleClose }) {
                 </div>
 
                 {/* Business & Country */}
-                <div className='flex flex-col md:flex-row justify-between gap-4 my-2'>
+                <div className='flex flex-col md:flex-row justify-between gap-4 my-2 items-center'>
                     <Autocomplete
                         className='w-full md:w-[24rem]'
                         freeSolo
@@ -453,7 +400,7 @@ function AddModal({ open, getdata, handleClose }) {
                     />
 
 
-                    <CustomTextField
+                    {/* <CustomTextField
                         className='w-full md:w-[24rem]'
                         id='location-search'
                         label='Search Location'
@@ -479,123 +426,65 @@ function AddModal({ open, getdata, handleClose }) {
                                 searchLocation()
                             }
                         }}
-                    />
+                    /> */}
 
+                    <div>
 
-                    {/* <CustomTextField
-                        select
-                        className='w-full md:w-[24rem]'
-                        label="Country"
-                        name='country'
-                        value={AddData.country}
-                        error={!!formErrors.country}
-                        helperText={formErrors.country}
-                        onChange={(e) => {
-                            handleChange(e)
-                            states(e.target.value)
-                        }}
-                    >
-                        <MenuItem value='' disabled>Select Country</MenuItem>
-                        {country.map((item) => (
-                            <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                        ))}
-                    </CustomTextField> */}
-                </div>
-
-                {/* State & City */}
-                {/* <div className='flex flex-col md:flex-row justify-between gap-4 my-2'>
-                    <CustomTextField
-                        select
-                        className='w-full md:w-[24rem]'
-                        label="State"
-                        name='state'
-                        value={AddData.state}
-                        error={!!formErrors.state}
-                        helperText={formErrors.state}
-                        onChange={(e) => {
-                            handleChange(e)
-                            citys(e.target.value)
-                        }}
-                        disabled={!AddData.country}
-                    >
-                        <MenuItem value='' disabled>Select State</MenuItem>
-                        {state.map((item) => (
-                            <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                        ))}
-                    </CustomTextField>
-
-                    <CustomTextField
-                        select
-                        className='w-full md:w-[24rem]'
-                        label="City"
-                        name='city'
-                        value={AddData.city}
-                        error={!!formErrors.city}
-                        helperText={formErrors.city}
-                        onChange={(e) => {
-                            handleChange(e)
-                            area(e.target.value)
-                        }}
-                        disabled={!AddData.state}
-                    >
-                        <MenuItem value='' disabled>Select City</MenuItem>
-                        {allCitys.map((city) => (
-                            <MenuItem key={city._id} value={city._id}>{city.name}</MenuItem>
-                        ))}
-                    </CustomTextField>
-                </div> */}
-
-                {/* Area & Location Search */}
-                <div className='flex flex-col md:flex-row justify-between gap-4 my-2'>
-                    {/* <CustomTextField
-                        select
-                        className='w-full md:w-[24rem]'
-                        label='Area'
-                        name='area'
-                        value={AddData.area}
-                        error={!!formErrors.area}
-                        helperText={formErrors.area}
-                        onChange={handleChange}
-                        disabled={!AddData.city}
-                    >
-                        <MenuItem value='' disabled>Select Area</MenuItem>
-                        {allArea.map((area) => (
-                            <MenuItem key={area._id} value={area._id}>{area.name}</MenuItem>
-                        ))}
-                    </CustomTextField> */}
+                        <CustomTextField
+                            disabled
+                            className='w-96 my-2'
+                            name='address'
+                            label='Address'
+                            value={AddData?.address || ''}
+                            onChange={handleChange}
+                            error={!!formErrors.address}
+                            helperText={formErrors.address}
+                        />
+                    </div>
 
 
                 </div>
 
-                {/* Map */}
-                <div className='h-96 w-full border rounded-lg overflow-hidden mt-4'>
-                    <MapWithNoSSR
-                        onPositionSelect={handleMapClick}
-                        initialPosition={selectedPosition}
-                    />
+
+
+                <div className=' my-4'>
+
+                    <GoogleMapLocation onSelect={handleLocationSelect} />
                 </div>
+
+
 
                 {/* Latitude & Longitude */}
-                <div className='flex flex-col md:flex-row justify-between gap-4 my-2'>
-                    <CustomTextField
-                        className='w-full md:w-[24rem]'
-                        label='Latitude'
-                        value={AddData.latitude || ''}
-                        InputProps={{ readOnly: true }}
-                        error={!!formErrors.latitude}
-                        helperText={formErrors.latitude}
-                        disabled
-                    />
+                <div>
 
-                    <CustomTextField
-                        className='w-full md:w-[24rem]'
-                        label='Longitude'
-                        value={AddData.longitude || ''}
-                        error={!!formErrors.longitude}
-                        helperText={formErrors.longitude}
-                        InputProps={{ readOnly: true }}
-                        disabled
-                    />
+                    <div className='flex flex-row flex-wrap justify-between'>
+
+                        <CustomTextField
+                            className='w-96'
+                            name='latitude'
+                            label='Latitude'
+                            value={AddData?.latitude || ''}
+                            onChange={handleChange}
+                            error={!!formErrors.latitude}
+                            helperText={formErrors.latitude}
+                            disabled
+                        />
+
+                        <CustomTextField
+                            className='w-96'
+                            name='longitude'
+                            label='Longitude'
+                            value={AddData?.longitude || ''}
+                            onChange={handleChange}
+                            error={!!formErrors.longitude}
+                            helperText={formErrors.longitude}
+                            disabled
+                        />
+
+
+                    </div>
+
+
                 </div>
 
                 {/* Status */}

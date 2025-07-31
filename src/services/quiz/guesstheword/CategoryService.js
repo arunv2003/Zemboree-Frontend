@@ -108,6 +108,21 @@ const GuesTheWordCategoryRoute = {
         }
     },
 
+    category: async (categories) => {
+        const token = sessionStorage.getItem("user_token");
+        // console.log(categories, "categories");
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            };
+            const response = await axios.get(`${BASE_URL}/guesetheword-category/category`, { headers });
+            return response.data;
+        } catch (error) {
+            console.error(error);
+        }
+    },
+
 
 }
 export default GuesTheWordCategoryRoute

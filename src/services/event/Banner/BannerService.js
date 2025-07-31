@@ -39,27 +39,42 @@ export function BannerProvider({ children }) {
     const validateFields = (data) => {
         let errors = {}
         if (!data.event) errors.event = 'Event is required'
-        if (!data.icon) errors.icon = 'Banner Image is required'
+        if (!data.webBanner) errors.webBanner = 'webBanner Image is required'
+        if (!data.mobBanner) errors.mobBanner = 'mobBanner Image is required'
         return errors
     }
 
 
     // Image Upload and Image Name
-    const [imageName, setImageName] = useState('')
+    const [imageName, setImageName] = useState({
+        webBanner: '',
+        mobBanner: ''
+    });
+
     const onchangeimage = async (e) => {
-        const { name, files } = e.target
-        setImageName(files[0].name);
-        const result = await Image.uploadImage({ image: files[0] })
-        if (result.data.url) {
+        const { name, files } = e.target;
+        const file = files?.[0];
+
+        if (!file) return;
+
+        setImageName(prev => ({
+            ...prev,
+            [name]: file.name   // update either webBanner or mobBanner
+        }));
+
+        const result = await Image.uploadImage({ image: file });
+
+        if (result.data?.url) {
             setAdddata(prev => ({
                 ...prev,
                 [name]: result.data.url
-            }))
+            }));
+
             if (formErrors[name]) {
-                setFormErrors(prev => ({ ...prev, [name]: '' }))
+                setFormErrors(prev => ({ ...prev, [name]: '' }));
             }
         }
-    }
+    };
 
 
 
