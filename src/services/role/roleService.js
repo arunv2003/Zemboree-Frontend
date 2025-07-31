@@ -2,12 +2,7 @@ import axios from 'axios'
 import { get } from 'react-hook-form'
 
 const BASE_URL = `${process.env.NEXT_PUBLIC_URL}/role`
-const token = sessionStorage.getItem('user_token')
-const headers = {
-  Authorization: `Bearer ${token}`,
-  'Content-Type': 'application/json'
-}
-axios.defaults.headers.common['Authorization'] = headers.Authorization
+
 import { toast } from 'react-toastify'
 
 const RoleService = {
