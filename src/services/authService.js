@@ -8,7 +8,7 @@ const AuthService = {
     try {
       // Send the POST request with the request body
       const response = await axios.post(`${BASE_URL}/users/login`, requestBody)
-
+      toast.success(response.data.message || 'Login successful!')
       return response.data
     } catch (error) {
       toast.error(error.response?.data?.message || 'Login failed. Please try again.')
