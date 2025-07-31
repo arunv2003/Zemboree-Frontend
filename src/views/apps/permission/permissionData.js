@@ -20,7 +20,6 @@ export const MODULES = [
       { name: 'all_listing', permissions: ['view', 'add', 'delete', 'edit'] },
       { name: 'update_listing', permissions: ['view', 'edit', 'delete'] },
       // { name: 'add_listing', permissions: ['view', 'add'] },
-      // { name: 'listing_approval', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] }
     ]
   },

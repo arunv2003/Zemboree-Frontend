@@ -12,7 +12,7 @@ import DialogActions from '@mui/material/DialogActions'
 import Typography from '@mui/material/Typography'
 import Divider from '@mui/material/Divider'
 import CustomTextField from '@core/components/mui/TextField'
-import { Box, Tab, Tabs, Stack, MenuItem } from '@mui/material'
+import { Box, Tab, Tabs, Stack, MenuItem, IconButton, Paper, Chip } from '@mui/material'
 import approvalService from "@/services/approval/approval.service"
 
 // Local Component
@@ -22,7 +22,9 @@ import { toast } from 'react-toastify'
 const ViewBusinessDetail = ({ open, setOpen, data, onSuccess }) => {
     const [activeTab, setActiveTab] = useState(0)
     const [selectedStatus, setSelectedStatus] = useState('');
-    console.log(data, "data data data");
+    const [openPreview, setOpenPreview] = useState(false)
+    const [previewUrl, setPreviewUrl] = useState('')
+    const [previewAlt, setPreviewAlt] = useState('')
 
     // Access the business ID directly from the 'data' prop
     // The 'data' prop should contain the full business object, including its _id
@@ -31,6 +33,18 @@ const ViewBusinessDetail = ({ open, setOpen, data, onSuccess }) => {
     const handleClose = () => {
         setOpen(false);
         setSelectedStatus(''); // Reset status when closing
+    }
+
+    const handleOpenPreview = (url, alt) => {
+        setPreviewUrl(url)
+        setPreviewAlt(alt)
+        setOpenPreview(true)
+    }
+
+    const handleClosePreview = () => {
+        setOpenPreview(false)
+        setPreviewUrl('')
+        setPreviewAlt('')
     }
 
     const statuses = [
@@ -365,92 +379,174 @@ const ViewBusinessDetail = ({ open, setOpen, data, onSuccess }) => {
 
                     {/* Media Tab */}
                     {activeTab === 3 && (
-                        <Grid container spacing={2}>
-                            <Grid size={{ xs: 12, md: 6 }}>
-                                <div className='flex gap-2 items-center'>
-                                    <Typography className='font-bold' variant='body1' color='text.secondary'>Logo: </Typography>
-                                </div>
-                                {data?.logo?.url ? (
-                                    <>
-                                        <img src={data.logo.url} alt='Logo' style={{ maxWidth: '200px', maxHeight: '200px', marginTop: '8px' }} />
-                                        {data?.logo?.status && (
-                                            <Box sx={{ textAlign: 'left' }}>
-                                                <Typography variant="body2"
-                                                    sx={{ display: 'inline-block', backgroundColor: 'black', color: 'white', marginTop: '4px', padding: '2px 6px', borderRadius: '4px' }}
-                                                >
-                                                    <b>Status:</b> {data.logo.status}
-                                                </Typography>
-                                            </Box>
-                                        )}
-                                    </>
-                                ) : (
-                                    <Typography variant='body2'>N/A</Typography>
-                                )}
-                            </Grid>
-                            <Grid item xs={12} md={6}>
-                                {/* Label row */}
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }} >
-                                    <Typography variant="body1" fontWeight="bold" color="text.secondary">
-                                        Cover Image:
-                                    </Typography>
-                                </Box>
-
-                                {/* Image or N/A */}
-                                {data?.coverImage?.url ? (
-                                    <Box component="img" src={data.coverImage.url} alt="Cover" sx={{ maxWidth: 200, maxHeight: 200, marginTop: 1 }} />
-                                ) : (
-                                    <Typography variant="body2" sx={{ marginTop: 1 }}>
-                                        N/A
-                                    </Typography>
-                                )}
-
-                                {/* Status line */}
-                                <Typography variant="body2" sx={{ display: 'inline-block', backgroundColor: 'black', color: 'white', marginTop: 2, padding: '2px 6px', borderRadius: '4px' }} >
-                                    <b>Status:</b> {data?.coverImage?.status ?? 'N/A'}
-                                </Typography>
-                            </Grid>
-
-
-                            <Grid item xs={12}>
-                                {/* Business Images Label */}
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                                    <Typography variant="body1" fontWeight="bold" color="text.secondary">
-                                        Business Images:
-                                    </Typography>
-                                </Box>
-
-                                {/* Business Images with Status */}
-                                {data?.businessImages?.length > 0 ? (
-                                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, marginTop: 1 }} >
-                                        {data.businessImages.map((image, index) => (
-                                            <Box key={index} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 1, maxWidth: 200 }} >
-                                                {/* Image */}
-                                                <Box
-                                                    component="img"
-                                                    src={image.url}
-                                                    alt={`Business ${index + 1}`}
-                                                    sx={{ maxWidth: 200, maxHeight: 200, borderRadius: 1, boxShadow: 1 }}
+                        <Box sx={{ p: 3 }}>
+                            {/* Logo and Cover Row */}
+                            <Box sx={{
+                                display: 'flex',
+                                gap: 3,
+                                mb: 3,
+                                flexDirection: { xs: 'column', md: 'row' }
+                            }}>
+                                {/* Logo Card */}
+                                <Paper sx={{
+                                    flex: 1,
+                                    p: 2,
+                                    minHeight: 300,
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    border: '1px solid #e0e0e0',
+                                    borderRadius: 2
+                                }}>
+                                    <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>Logo Image</Typography>
+                                    {data?.logo?.url ? (
+                                        <Box sx={{
+                                            flex: 1,
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            alignItems: 'center',
+                                            justifyContent: 'center'
+                                        }}>
+                                            <img
+                                                src={data.logo.url}
+                                                alt="Logo"
+                                                style={{
+                                                    maxWidth: '100%',
+                                                    maxHeight: 200,
+                                                    objectFit: 'contain',
+                                                    cursor: 'pointer',
+                                                    border: '1px solid #eee',
+                                                    borderRadius: 4,
+                                                    padding: 8
+                                                }}
+                                                onClick={() => handleOpenPreview(data.logo.url, 'Logo Image')}
+                                            />
+                                            {data?.logo?.status && (
+                                                <Chip
+                                                    label={`Status: ${data.logo.status}`}
+                                                    size="small"
+                                                    sx={{ mt: 2, bgcolor: 'grey.200', fontWeight: 500 }}
                                                 />
+                                            )}
+                                        </Box>
+                                    ) : (
+                                        <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                            <Typography color="text.secondary">No logo available</Typography>
+                                        </Box>
+                                    )}
+                                </Paper>
 
-                                                {/* Status under image */}
-                                                <Typography
-                                                    variant="body2"
-                                                    sx={{ display: 'inline-block', backgroundColor: 'black', color: 'white', padding: '2px 6px', borderRadius: '4px' }}
-                                                >
-                                                    <b>Status:</b> {image.status ?? 'N/A'}
-                                                </Typography>
-                                            </Box>
+                                {/* Cover Card */}
+                                <Paper sx={{
+                                    flex: 1,
+                                    p: 2,
+                                    minHeight: 300,
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    border: '1px solid #e0e0e0',
+                                    borderRadius: 2
+                                }}>
+                                    <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>Cover Image</Typography>
+                                    {data?.coverImage?.url ? (
+                                        <Box sx={{
+                                            flex: 1,
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            alignItems: 'center',
+                                            justifyContent: 'center'
+                                        }}>
+                                            <img
+                                                src={data.coverImage.url}
+                                                alt="Cover"
+                                                style={{
+                                                    maxWidth: '100%',
+                                                    maxHeight: 200,
+                                                    objectFit: 'contain',
+                                                    cursor: 'pointer',
+                                                    border: '1px solid #eee',
+                                                    borderRadius: 4,
+                                                    padding: 8
+                                                }}
+                                                onClick={() => handleOpenPreview(data.coverImage.url, 'Cover Image')}
+                                            />
+                                            <Chip
+                                                label={`Status: ${data?.coverImage?.status || 'N/A'}`}
+                                                size="small"
+                                                sx={{ mt: 2, bgcolor: 'grey.200', fontWeight: 500 }}
+                                            />
+                                        </Box>
+                                    ) : (
+                                        <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                            <Typography color="text.secondary">No cover available</Typography>
+                                        </Box>
+                                    )}
+                                </Paper>
+                            </Box>
+
+                            {/* Business Images Row */}
+                            <Box>
+                                <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>Business Images</Typography>
+                                {data?.businessImages?.length > 0 ? (
+                                    <Box sx={{
+                                        display: 'flex',
+                                        gap: 2,
+                                        overflowX: 'auto',
+                                        py: 1,
+                                        px: 1,
+                                        '&::-webkit-scrollbar': {
+                                            height: 6,
+                                        },
+                                        '&::-webkit-scrollbar-thumb': {
+                                            backgroundColor: 'grey.400',
+                                            borderRadius: 3,
+                                        }
+                                    }}>
+                                        {data.businessImages.map((image, index) => (
+                                            <Paper key={index} sx={{
+                                                minWidth: 250,
+                                                height: 250,
+                                                p: 2,
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                border: '1px solid #e0e0e0',
+                                                borderRadius: 2
+                                            }}>
+                                                <Box sx={{
+                                                    flex: 1,
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    overflow: 'hidden'
+                                                }}>
+                                                    <img
+                                                        src={image.url}
+                                                        alt={`Business ${index + 1}`}
+                                                        style={{
+                                                            maxWidth: '100%',
+                                                            maxHeight: '100%',
+                                                            objectFit: 'contain',
+                                                            cursor: 'pointer',
+                                                            border: '1px solid #eee',
+                                                            borderRadius: 4,
+                                                            padding: 4
+                                                        }}
+                                                        onClick={() => handleOpenPreview(image.url, `Business Image ${index + 1}`)}
+                                                    />
+                                                </Box>
+                                                <Chip
+                                                    label={`Status: ${image.status || 'N/A'}`}
+                                                    size="small"
+                                                    sx={{ mt: 1, alignSelf: 'center', bgcolor: 'grey.200', fontWeight: 500 }}
+                                                />
+                                            </Paper>
                                         ))}
                                     </Box>
                                 ) : (
-                                    <Typography variant="body2" sx={{ marginTop: 1 }}>
-                                        N/A
-                                    </Typography>
+                                    <Paper sx={{ p: 3, textAlign: 'center' }}>
+                                        <Typography color="text.secondary">No business images available</Typography>
+                                    </Paper>
                                 )}
-                            </Grid>
-
-
-                        </Grid>
+                            </Box>
+                        </Box>
                     )}
 
                     {activeTab === 4 && data?.keywords && (
@@ -543,6 +639,25 @@ const ViewBusinessDetail = ({ open, setOpen, data, onSuccess }) => {
                 </Box>
             </DialogContent>
 
+            <Dialog open={openPreview} maxWidth="md">
+                <Box sx={{ position: 'relative' }}>
+                    <IconButton
+                        onClick={handleClosePreview}
+                        sx={{ position: 'absolute', top: 8, right: 8, zIndex: 10 }}
+                    >
+                        x
+                    </IconButton>
+                    <Box sx={{ p: 2, textAlign: 'center' }}>
+                        <Typography variant="h6" mb={2}>{previewAlt}</Typography>
+                        <Box
+                            component="img"
+                            src={previewUrl}
+                            alt={previewAlt}
+                            sx={{ width: '100%', maxHeight: '80vh', objectFit: 'contain', borderRadius: 2 }}
+                        />
+                    </Box>
+                </Box>
+            </Dialog>
             {/* <DialogActions>
                 <Grid container spacing={2} alignItems="center" justifyContent="space-between" sx={{ pt: 3, width: '100%' }}>
                     <Grid item xs={12} sm={6}>
@@ -587,6 +702,7 @@ const ViewBusinessDetail = ({ open, setOpen, data, onSuccess }) => {
                 </Grid>
             </DialogActions> */}
         </Dialog >
+
     )
 }
 

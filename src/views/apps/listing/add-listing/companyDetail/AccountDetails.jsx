@@ -316,6 +316,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 placeholder='Ex: 5566xxxxxx'
                 name='phoneNo'
                 type='mobile'
+                to='primary'
                 value={contactFormData.phoneNo}
                 onChange={(e) => {
                   const value = e.target.value.replace(/\D/g, '')
@@ -338,6 +339,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 placeholder='Ex: 4455xxxxxx'
                 name='alternateNo'
                 type='mobile'
+                to='alternate'
                 value={contactFormData.alternateNo}
                 onChange={(e) => {
                   const value = e.target.value.replace(/\D/g, '')
