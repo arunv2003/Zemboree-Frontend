@@ -94,7 +94,7 @@ const ApprovePolles = ({ EditSelectedPost, onsuccess, getData }) => {
       }
 
       const filtered = vendorData.filter(item => {
-        const match = item.vendorId.toLowerCase().includes(query.toLowerCase())
+        const match = item.vendorId.toLowerCase().includes(query?.toLowerCase())
         return match
       })
       setResults(filtered)

@@ -100,11 +100,6 @@ const KeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNextCl
 
     setLocalBusinessKeyword(transformedBusiness);
     setLocalAllKeyword(transformedAll);
-
-    // Initialize addedKeywords with business keywords if `data` is not provided initially
-    // or if `data` hasn't explicitly set them.
-    // If 'data' prop is meant to be the source of initially added keywords,
-    // the useEffect for 'data' below will override this if 'data' is present.
     if (!data) {
         setAddedKeywords(transformedBusiness);
     }

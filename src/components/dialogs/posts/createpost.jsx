@@ -298,9 +298,7 @@ const CreatePost = ({ onsuccess, getData }) => {
     if (validateForm()) {
       try {
         console.log(formData);
-        
         const result = await Vendors.addData(formData)
-        
         toast.success(result.message)
         onsuccess(false)
         getData()

@@ -15,7 +15,7 @@ const BannerListingDetail = ({ banner }) => {
     const getSingleBanner = async (banner) => {
         console.log(banner, 'banner')
         const result = await BannerListing.getSingleBanner(banner)
-        console.log(result, 'rrrrrrrrrrrrrrrrrrrr')
+        // console.log(result, 'rrrrrrrrrrrrrrrrrrrr')
         setBannerData(result.data || [])
     }
     useEffect(() => {
