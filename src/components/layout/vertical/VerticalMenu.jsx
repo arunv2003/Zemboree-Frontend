@@ -144,6 +144,11 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {hasPermission('product_update_product:view') && (
           <SubMenu label={'Product & Group'} icon={<i className='tabler-box' />}>
             <MenuItem href={`/${locale}/apps/product/update-product`}>Add / Update Product</MenuItem>
+            <MenuItem href={`/${locale}/apps/product/category`}>Category</MenuItem>
+
+            <MenuItem href={`/${locale}/apps/product1/update-product`}>Product</MenuItem>
+            <MenuItem href={`/${locale}/apps/product1/attribute-set`}>Attribute Set</MenuItem>
+            <MenuItem href={`/${locale}/apps/product1/attribute`}>Attributes</MenuItem>
           </SubMenu>
         )}
         {/* End Product Sidebar */}
@@ -798,11 +803,11 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {(hasPermission('follow_up_meeting:global_view') || hasPermission('follow_up_meeting:view')) && (
                 <MenuItem
                   activeUrl={[
-                    `/${locale}/apps/followup/all-meetings/${user.userId?._id}`,
+                    `/${locale}/apps/followup/all-meetings/${user?.userId?._id}`,
                     `/${locale}/apps/followup/all-meetings`,
                     `/${locale}/apps/followup/create`
                   ]}
-                  href={`/${locale}/apps/followup/all-meetings${user.userType === 'Employee' ? '/' + user.userId?._id : '/'}`}
+                  href={`/${locale}/apps/followup/all-meetings${user?.userType === 'Employee' ? '/' + user?.userId?._id : '/'}`}
                 >
                   All Meetings
                 </MenuItem>
@@ -810,10 +815,10 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {(hasPermission('follow_up_meeting:view') || hasPermission('follow_up_meeting:global_view')) && (
                 <MenuItem
                   activeUrl={[
-                    `/${locale}/apps/followup/scheduled/${user.userId?._id}`,
+                    `/${locale}/apps/followup/scheduled/${user?.userId?._id}`,
                     `/${locale}/apps/followup/scheduled`
                   ]}
-                  href={`/${locale}/apps/followup/scheduled${user.userType === 'Employee' ? '/' + user.userId?._id : '/'}`}
+                  href={`/${locale}/apps/followup/scheduled${user?.userType === 'Employee' ? '/' + user?.userId?._id : '/'}`}
                 >
                   Scheduled Meetings
                 </MenuItem>
@@ -825,7 +830,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                     `/${locale}/apps/followup/create-call`,
                     `${pathname.includes('/apps/followup/scheduled/edit/') ? pathname : null}`
                   ]}
-                  href={`/${locale}/apps/followup/all-calls${user.userType === 'Employee' ? '/' + user.userId?._id : '/'}`}
+                  href={`/${locale}/apps/followup/all-calls${user?.userType === 'Employee' ? '/' + user?.userId?._id : '/'}`}
                 >
                   All Calls
                 </MenuItem>
@@ -835,9 +840,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                   activeUrl={[
                     `/${locale}/apps/followup/scheduled-calls`,
                     `${pathname.includes('/apps/followup/scheduled-calls/edit/') ? pathname : null}`,
-                    `/${locale}/apps/followup/scheduled-calls/${user.userId?._id}`
+                    `/${locale}/apps/followup/scheduled-calls/${user?.userId?._id}`
                   ]}
-                  href={`/${locale}/apps/followup/scheduled-calls${user.userType === 'Employee' ? '/' + user.userId?._id : '/'}`}
+                  href={`/${locale}/apps/followup/scheduled-calls${user?.userType === 'Employee' ? '/' + user?.userId?._id : '/'}`}
                 >
                   Scheduled Calls
                 </MenuItem>
@@ -863,15 +868,15 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {(hasPermission('customer_care_ticket_predefined_reply:view') || hasPermission('customer_care_ticket_all_tickets:view')) && (
           <SubMenu label='Customer Care' icon={<i className='tabler-headset' />}>
             {hasPermission('customer_care_ticket_predefined_reply:view') && (
-                <MenuItem
-                  activeUrl={[
-                    `/${locale}/apps/custmore-tickets/predifiend-reply`,
-                    `/${locale}/apps/custmore-tickets/pre-definend`
-                  ]}
-                  href={`/${locale}/apps/custmore-tickets/predifiend-reply`}
-                >
-                  {'Predefined Reply'}
-                </MenuItem>
+              <MenuItem
+                activeUrl={[
+                  `/${locale}/apps/custmore-tickets/predifiend-reply`,
+                  `/${locale}/apps/custmore-tickets/pre-definend`
+                ]}
+                href={`/${locale}/apps/custmore-tickets/predifiend-reply`}
+              >
+                {'Predefined Reply'}
+              </MenuItem>
             )}
             {/* apps/custmore-tickets/tickets-card */}
             {hasPermission('customer_care_ticket_all_tickets:view') && (
@@ -970,10 +975,10 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           )}
         {/* End Blog side bar Page */}
 
-           {/*Live Meeting Start here */}
-       {hasPermission('live_meeting_all_meetings:view') && <SubMenu label = "Live Meetings" icon={<i className='tabler tabler-video' />}
->
-         <MenuItem href={`/${locale}/apps/live-meeting`}>Live Metting</MenuItem>
+        {/*Live Meeting Start here */}
+        {hasPermission('live_meeting_all_meetings:view') && <SubMenu label="Live Meetings" icon={<i className='tabler tabler-video' />}
+        >
+          <MenuItem href={`/${locale}/apps/live-meeting`}>Live Metting</MenuItem>
         </SubMenu>}
 
         {/*Live Meeting end here  */}

@@ -79,6 +79,7 @@ const GoogleMapLocation = ({ userData, setUserData }) => {
         if (inputRef.current) {
             autocompleteRef.current = new window.google.maps.places.Autocomplete(inputRef.current, {
                 fields: ['geometry', 'formatted_address', 'name'],
+                componentRestrictions: { country: 'in' }
             })
 
             autocompleteRef.current.addListener('place_changed', () => {

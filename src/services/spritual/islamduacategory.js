@@ -3,11 +3,7 @@ import { get } from 'react-hook-form'
 import { toast } from 'react-toastify'
 
 const BASE_URL = `${process.env.NEXT_PUBLIC_URL}/spritual/islam`
-const token = sessionStorage.getItem('user_token')
-const headers = {
-    Authorization: `Bearer ${token}`,
-}
-axios.defaults.headers.common['Authorization'] = headers.Authorization
+
 
 const IslamDuaCategoryService = {
     getAll: async () => {

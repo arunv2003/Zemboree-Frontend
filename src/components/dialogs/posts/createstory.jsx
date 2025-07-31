@@ -73,7 +73,6 @@ const CreateStory = ({ onsuccess, getData }) => {
   }, [query, formData?.chooseType]);
 
 
-
   useEffect(() => {
     const getHinduMandir = async () => {
       const result = await SpritualServices.searchHinduTabmple(query);
@@ -82,13 +81,14 @@ const CreateStory = ({ onsuccess, getData }) => {
 
     if (
       formData?.chooseType === "Mandir" &&
-      formData?.chooseTypeModel === "Temple" &&
+      formData?.chooseTypeModel === "temples" &&
       query?.trim()
     ) {
       getHinduMandir();
     }
   }, [query, formData?.chooseType, formData?.chooseTypeModel]);
 
+   
 
   useEffect(() => {
     const getSikhMandir = async () => {
@@ -97,7 +97,7 @@ const CreateStory = ({ onsuccess, getData }) => {
     };
     if (
       formData?.chooseType === "Mandir" &&
-      formData?.chooseTypeModel === "Gurudwara" &&
+      formData?.chooseTypeModel === "gurudwaras" &&
       query?.trim()
     ) {
       getSikhMandir();
@@ -114,37 +114,43 @@ const CreateStory = ({ onsuccess, getData }) => {
 
     if (
       formData?.chooseType === "Mandir" &&
-      formData?.chooseTypeModel === "ChristTemple" &&
+      formData?.chooseTypeModel === "christian_temple" &&
       query?.trim()
     ) {
       getChurchMandir();
     }
   }, [query, formData?.chooseType, formData?.chooseTypeModel])
 
+
+ 
+
   useEffect(() => {
     const getJinalayaMandir = async () => {
-      const result = await SpritualServices.SearchJain(query);
+      const result = await SpritualServices.SearchJain(query); 
       setVendorData(result.data)
     };
 
     if (
       formData?.chooseType === "Mandir" &&
-      formData?.chooseTypeModel === "JainTemple" &&
+      formData?.chooseTypeModel === "jain_temples" &&
       query?.trim()
     ) {
       getJinalayaMandir();
     }
   }, [query, formData?.chooseType, formData?.chooseTypeModel])
 
+    
+
+
   useEffect(() => {
     const getChaityaMandir = async () => {
-      const result = await SpritualServices.SearchChaitya(query);
+      const result = await SpritualServices.SearchChaitya(query); 
       setVendorData(result.data)
     };
 
     if (
       formData?.chooseType === "Mandir" &&
-      formData?.chooseTypeModel === "BuddhTemple" &&
+      formData?.chooseTypeModel === "buddhism_temples" &&
       query?.trim()
     ) {
       getChaityaMandir();
@@ -153,9 +159,11 @@ const CreateStory = ({ onsuccess, getData }) => {
 
   useEffect(() => {
     const getIsalamMandir = async () => {
-      const result = await SpritualServices.SearchIslam(query);
+      const result = await SpritualServices.SearchIslam(query); 
       setVendorData(result.data)
     };
+
+    
 
     if (
       formData?.chooseType === "Mandir" &&
@@ -446,6 +454,7 @@ const CreateStory = ({ onsuccess, getData }) => {
           </Grid>
 
 
+         
           {formData.chooseType === "Mandir" && (
             <RadioGroup
               row
@@ -454,14 +463,14 @@ const CreateStory = ({ onsuccess, getData }) => {
               value={formData.chooseTypeModel}
 
               onChange={(e) =>
-                setFormData({ ...formData, chooseTypeModel: e.target.value })
+                setFormData({ ...formData, chooseTypeModel: e.target.value  })
               }
             >
-              <FormControlLabel value="Temple" control={<Radio />} label="Mandir (Hindu)" />
-              <FormControlLabel value="Gurudwara" control={<Radio />} label="Gurudwara (Sikh) " />
-              <FormControlLabel value="ChristTemple" control={<Radio />} label="Church (Christian)" />
-              <FormControlLabel value="JainTemple" control={<Radio />} label="Jinalaya (Jain)" />
-              <FormControlLabel value="BuddhTemple" control={<Radio />} label="Chaitya (Buddhism)" />
+              <FormControlLabel value="temples" control={<Radio />} label="Mandir (Hindu)" />
+              <FormControlLabel value="gurudwaras" control={<Radio />} label="Gurudwara (Sikh) " />
+              <FormControlLabel value="christian_temple" control={<Radio />} label="Church (Christian)" />
+              <FormControlLabel value="jain_temples" control={<Radio />} label="Jinalaya (Jain)" />
+              <FormControlLabel value="buddhism_temples" control={<Radio />} label="Chaitya (Buddhism)" />
               <FormControlLabel value="NearByMosque" control={<Radio />} label="Masjid (Ishlam)" />
             </RadioGroup>
           )}

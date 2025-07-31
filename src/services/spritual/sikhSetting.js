@@ -3,12 +3,7 @@ import { get } from 'react-hook-form'
 import { toast } from 'react-toastify'
 
 const BASE_URL = `${process.env.NEXT_PUBLIC_URL}/spritual/sikh/setting`
-const token = sessionStorage.getItem('user_token')
-const headers = {
-    Authorization: `Bearer ${token}`,
-    'Content-Type': 'application/json'
-}
-axios.defaults.headers.common['Authorization'] = headers.Authorization
+
 
 const SikhSettingService = {
     create: async (values) => {

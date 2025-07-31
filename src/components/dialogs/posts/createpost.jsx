@@ -76,8 +76,6 @@ const CreatePost = ({ onsuccess, getData }) => {
   }, [query, formData?.chooseType]);
 
 
-
-
   useEffect(() => {
     const getHinduMandir = async () => {
       const result = await SpritualServices.searchHinduTabmple(query);
@@ -86,13 +84,14 @@ const CreatePost = ({ onsuccess, getData }) => {
 
     if (
       formData?.chooseType === "Mandir" &&
-      formData?.chooseTypeModel === "Temple" &&
+      formData?.chooseTypeModel === "temples" &&
       query?.trim()
     ) {
       getHinduMandir();
     }
   }, [query, formData?.chooseType, formData?.chooseTypeModel]);
 
+   
 
   useEffect(() => {
     const getSikhMandir = async () => {
@@ -101,7 +100,7 @@ const CreatePost = ({ onsuccess, getData }) => {
     };
     if (
       formData?.chooseType === "Mandir" &&
-      formData?.chooseTypeModel === "Gurudwara" &&
+      formData?.chooseTypeModel === "gurudwaras" &&
       query?.trim()
     ) {
       getSikhMandir();
@@ -118,12 +117,15 @@ const CreatePost = ({ onsuccess, getData }) => {
 
     if (
       formData?.chooseType === "Mandir" &&
-      formData?.chooseTypeModel === "ChristTemple" &&
+      formData?.chooseTypeModel === "christian_temple" &&
       query?.trim()
     ) {
       getChurchMandir();
     }
   }, [query, formData?.chooseType, formData?.chooseTypeModel])
+
+
+ 
 
   useEffect(() => {
     const getJinalayaMandir = async () => {
@@ -133,12 +135,15 @@ const CreatePost = ({ onsuccess, getData }) => {
 
     if (
       formData?.chooseType === "Mandir" &&
-      formData?.chooseTypeModel === "JainTemple" &&
+      formData?.chooseTypeModel === "jain_temples" &&
       query?.trim()
     ) {
       getJinalayaMandir();
     }
   }, [query, formData?.chooseType, formData?.chooseTypeModel])
+
+    
+
 
   useEffect(() => {
     const getChaityaMandir = async () => {
@@ -148,7 +153,7 @@ const CreatePost = ({ onsuccess, getData }) => {
 
     if (
       formData?.chooseType === "Mandir" &&
-      formData?.chooseTypeModel === "BuddhTemple" &&
+      formData?.chooseTypeModel === "buddhism_temples" &&
       query?.trim()
     ) {
       getChaityaMandir();
@@ -160,6 +165,8 @@ const CreatePost = ({ onsuccess, getData }) => {
       const result = await SpritualServices.SearchIslam(query); 
       setVendorData(result.data)
     };
+
+    
 
     if (
       formData?.chooseType === "Mandir" &&
@@ -290,6 +297,7 @@ const CreatePost = ({ onsuccess, getData }) => {
   const handleSubmit = async () => {
     if (validateForm()) {
       try {
+        console.log(formData);
         const result = await Vendors.addData(formData)
         toast.success(result.message)
         onsuccess(false)
@@ -471,14 +479,17 @@ const CreatePost = ({ onsuccess, getData }) => {
                 setFormData({ ...formData, chooseTypeModel: e.target.value  })
               }
             >
-              <FormControlLabel value="Temple" control={<Radio />} label="Mandir (Hindu)" />
-              <FormControlLabel value="Gurudwara" control={<Radio />} label="Gurudwara (Sikh) " />
-              <FormControlLabel value="ChristTemple" control={<Radio />} label="Church (Christian)" />
-              <FormControlLabel value="JainTemple" control={<Radio />} label="Jinalaya (Jain)" />
-              <FormControlLabel value="BuddhTemple" control={<Radio />} label="Chaitya (Buddhism)" />
+              <FormControlLabel value="temples" control={<Radio />} label="Mandir (Hindu)" />
+              <FormControlLabel value="gurudwaras" control={<Radio />} label="Gurudwara (Sikh) " />
+              <FormControlLabel value="christian_temple" control={<Radio />} label="Church (Christian)" />
+              <FormControlLabel value="jain_temples" control={<Radio />} label="Jinalaya (Jain)" />
+              <FormControlLabel value="buddhism_temples" control={<Radio />} label="Chaitya (Buddhism)" />
               <FormControlLabel value="NearByMosque" control={<Radio />} label="Masjid (Ishlam)" />
             </RadioGroup>
           )}
+
+
+        
           {/* Vendor/Mandir Search */}
           {(formData.chooseType === "Business" || formData.chooseType === "Mandir") && (
             <Grid size={{ xs: 12, md: 12 }}>

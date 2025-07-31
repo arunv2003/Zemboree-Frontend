@@ -10,12 +10,12 @@ import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
 import { Divider, Paper, Box, debounce } from '@mui/material'
 import SearchVendar from '@/services/utsav/banner/HomeBannerServices' // API service for vendor search
-import GetPackages from "@/services/premium-listing/fixedPackage.service"
+import GetPackages from "@/services/premium-listing/paidPackage.service"
 import { toast } from 'react-toastify'
 import { parseISO, isValid, addDays, format } from 'date-fns'
 import CustomTextField from '@core/components/mui/TextField'
 
-const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handleNext }) => {
+const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handleNextClick }) => {
     const [formData, setFormData] = useState({
         vendorId: '',
         FixedListing: '',
@@ -145,9 +145,9 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handle
         } 
     }
 
-    const handleNextClick = () => {
+    const handleNextClicks = () => {
         handleSave()
-        handleNext()
+        handleNextClick()
     }
 
     const handleChange = (field, value) => {
@@ -211,7 +211,7 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handle
 
     const getPackage = async () => {
         try {
-            const Packages = await GetPackages.getAllFixedPackage()
+            const Packages = await GetPackages.getAllPaidPackage()
             setPackage(Packages?.data || [])
         } catch (error) {
             console.error('Error fetching packages:', error)
@@ -365,7 +365,7 @@ const EditBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handle
                                 formData.perDayPrice === '' ||
                                 formData.validity === ''
                             }
-                            onClick={handleNextClick}
+                            onClick={handleNextClicks}
                         >
                             Save & Next
                         </Button>
