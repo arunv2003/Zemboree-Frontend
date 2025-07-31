@@ -40,6 +40,7 @@ import tableStyles from '@core/styles/table.module.css'
 import { toast } from 'react-toastify'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import DeleteConfirmationDialog from '@/views/apps/deleteConfirmation'
+import product1Service from '@/services/product/product1'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value)
@@ -80,8 +81,6 @@ const AddProductTable = () => {
     const businessId = params?.id // Extract id parameter
 
     const router = useRouter()
-    // const [open, setOpen] = useState(false) // REMOVE THIS STATE
-    // const [editData, setEditData] = useState(null) // REMOVE THIS STATE
     const [addCategoryOpen, setAddCategoryOpen] = useState(false) // This might be for categories, keeping it for now
     const [rowSelection, setRowSelection] = useState({})
     const [data, setData] = useState([])
@@ -95,11 +94,12 @@ const AddProductTable = () => {
     }
 
     useEffect(() => {
-        handleGetProduct()
+        handleGetProduct1()
     }, [businessId])
 
-    const handleGetProduct = async () => {
-        const res = await productService.getAllProductByBusiness(businessId)
+    const handleGetProduct1 = async () => {
+        const res = await product1Service.getAllProductByBusiness1(businessId)
+        console.log(res.data, "kkkkkkklllllllll");
         setData(res?.data)
     }
 
@@ -116,14 +116,8 @@ const AddProductTable = () => {
     const handleDelete = async id => {
         const data = await productService.deleteProduct(id)
         toast.success('Product Deleted Successfully')
-        handleGetProduct()
+        handleGetProduct1()
     }
-
-    // REMOVE buttonProps and OpenDialogOnElementClick as we are navigating to a page
-    // const buttonProps = {
-    //     variant: 'contained',
-    //     children: 'Add Product'
-    // }
 
     const statusObj = {
         INACTIVE: { title: 'INACTIVE', color: 'warning' },

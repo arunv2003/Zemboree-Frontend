@@ -26,7 +26,7 @@ const AddProductPage = ({ tabContentList }) => {
             <Grid container spacing={6}>
                 <Grid size={{ xs: 12 }}>
                     <CustomTabList onChange={handleChange} variant='scrollable' pill='true'>
-                        <Tab label='Manage Product' icon={<i className='tabler-settings' />} iconPosition='start' value='addProduct' />
+                        <Tab label='All Product' icon={<i className='tabler-settings' />} iconPosition='start' value='addProduct' />
                         <Tab label='Product Group' icon={<i className='tabler-category-plus' />} iconPosition='start' value='productGroup' />
                         <Tab
                             label='Rejected Product'

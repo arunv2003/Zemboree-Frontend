@@ -31,6 +31,7 @@ const AttributeForm = ({ mode, id = null }) => {
 
     useEffect(() => {
         if (mode === 'edit' && id) {
+
             attributeService.getSingleAttribute(id).then(res => {
                 const data = res.data
                 setAttributeSet(data.attributeSet?._id || '')

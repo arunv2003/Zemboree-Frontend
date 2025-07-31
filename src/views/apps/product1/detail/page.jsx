@@ -13,6 +13,8 @@ import ImageOptionUploader from './fileUploadSingle'
 import ColorOptionPicker from './ColorOptionPicker';
 import Select from 'react-select';
 import makeAnimated from 'react-select/animated';
+import product1Service from '@/services/product/product1'
+import { useParams } from 'next/navigation'
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
     const [value, setValue] = useState(initialValue)
@@ -33,7 +35,7 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
         styleCode: '',
         name: '',
         description: '',
-        categoryIds: [],
+        categoryId: '',
         stock: '',
         actualPrice: '',
         offerPrice: '',
@@ -70,14 +72,14 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                 ...initialFormState,
                 ...initialProductData,
                 productVariations: initialProductData.productVariations || [],
-                categoryIds: initialProductData.categoryIds || [],
+                categoryId: initialProductData.categoryId?._id || '',
                 images: initialProductData.images || [],
                 variants: initialProductData.variants || [],
                 attributes: initialProductData.attributes || [] // Initialize attributes from existing data
             }));
 
-            if (initialProductData.categoryIds && Array.isArray(initialProductData.categoryIds)) {
-                const preselected = initialProductData.categoryIds.map(id => ({ _id: id, name: `Category ${id}`, parents: [] }));
+            if (initialProductData.categoryId) {
+                const preselected = [{ _id: initialProductData.categoryId, name: `Category ${initialProductData.categoryId}`, parents: [] }];
                 setSelectedCategories(preselected);
             }
 
@@ -88,20 +90,20 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
     }, [initialProductData]);
 
     // GET ATTRIBUTE LIST
-    useEffect(() => {
-        const fetchAttributes = async (categoryId) => {
-            try {
-                const res = await attributeService.getAttributeByCatId(categoryId)
-                const fetched = res.data || []
-                setAttributeList(fetched)
-                console.log(attributeList, "attributeList attributeList attributeList");
-            } catch (err) {
-                console.error("Error fetching attributes:", err)
-                toast.error('Failed to load attributes')
-            }
-        }
-        fetchAttributes()
-    }, [])
+    // useEffect(() => {
+    //     const fetchAttributes = async (categoryId) => {
+    //         try {
+    //             const res = await attributeService.getAttributeByCatId(categoryId)
+    //             const fetched = res.data || []
+    //             setAttributeList(fetched)
+    //             console.log(attributeList, "attributeList attributeList attributeList");
+    //         } catch (err) {
+    //             console.error("Error fetching attributes:", err)
+    //             toast.error('Failed to load attributes')
+    //         }
+    //     }
+    //     fetchAttributes()
+    // }, [categoryId])
 
     // Generate variants when variations change
     useEffect(() => {
@@ -177,30 +179,27 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
     }
 
     const handleCategorySelect = async (cat) => {
-        if (!selectedCategories.some(c => c._id === cat._id)) {
-            setSelectedCategories(prev => [...prev, cat]);
-            setFormData(prev => ({
-                ...prev,
-                categoryIds: [...prev.categoryIds, cat._id]
-            }));
+        setSelectedCategories([cat]); // Only keep one category
+        setFormData(prev => ({
+            ...prev,
+            categoryId: cat._id // Store single ID instead of array
+        }));
 
-            // Fetch attributes for the selected category
-            const resp = await attributeService.getAttributeByCatId(cat._id);
-            console.log(resp.data, "data data data ");
+        // Fetch attributes for the selected category
+        const resp = await attributeService.getAttributeByCatId(cat._id);
+        console.log(resp.data, "data data data ");
+        setAttributeList(resp.data);
 
-            setAttributeList(resp.data);
-
-            setCategorySearchQuery('');
-            setCategorySearchResults([]);
-        }
+        setCategorySearchQuery('');
+        setCategorySearchResults([]);
     };
 
     const handleRemoveCategory = (id) => {
-        setSelectedCategories(prev => prev.filter(c => c._id !== id))
+        setSelectedCategories([]);
         setFormData(prev => ({
             ...prev,
-            categoryIds: prev.categoryIds.filter(cid => cid !== id)
-        }))
+            categoryId: ''
+        }));
     }
 
     const handleChange = (e) => {
@@ -216,13 +215,9 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
         e.preventDefault();
 
         // Basic validation
-        if (formData.categoryIds.length === 0) {
-            return toast.error("Select at least one category");
-        }
-
-        if (!formData.name || !formData.stock || !formData.actualPrice || !formData.offerPrice) {
-            return toast.error("Please fill in all required fields");
-        }
+        // if (!formData.categoryId) {
+        //     return toast.error("Select category First");
+        // }
 
         if (formData.images.length === 0) {
             return toast.error("Please upload at least one product image");
@@ -259,11 +254,11 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
         // Prepare the payload
         const payload = {
             businessId: formData.businessId,
-            categoryIds: formData.categoryIds,
+            categoryId: formData.categoryId,
             name: formData.name,
-            stock: formData.stock,
-            actualPrice: formData.actualPrice,
-            offerPrice: formData.offerPrice,
+            // stock: formData.stock,
+            // actualPrice: formData.actualPrice,
+            // offerPrice: formData.offerPrice,
             description: formData.description,
             status: formData.status,
             images: formData.images,
@@ -305,6 +300,11 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                 values: attr.selectedValues
             }))
         };
+        console.log(payload, "payload payload payload");
+
+        const resp = product1Service.addProduct1(payload)
+        console.log(resp.data, "data data data data");
+
 
         console.log("Submitting payload:", payload);
         onFormSubmit(payload);
@@ -581,9 +581,9 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                                 {selectedCategories.length > 0 && (
                                     <>
                                         <Box sx={{ mt: 3 }}>
-                                            <Typography variant="subtitle2">Selected Categories</Typography>
+                                            <Typography variant="subtitle2">Selected Category</Typography>
                                             <Box className="flex gap-2 flex-wrap mt-1">
-                                                {selectedCategories.map(cat => (
+                                                {selectedCategories.slice(0, 1).map(cat => ( // Only show the first selected category
                                                     <Chip
                                                         key={cat._id}
                                                         label={[...(cat.parents || []), cat.name].join(' > ')}
@@ -865,7 +865,7 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                                                     }}
                                                 >
                                                     <MenuItem value="price">Price</MenuItem>
-                                                    <MenuItem value="specialPrice">Special Price</MenuItem>
+                                                    <MenuItem value="specialPrice">Happening Price</MenuItem>
                                                     <MenuItem value="sku">SKU</MenuItem>
                                                     <MenuItem value="stockAvailability">Stock Status</MenuItem>
                                                 </CustomTextField>
@@ -898,10 +898,10 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                                                                 />
                                                             </TableCell>
                                                             <TableCell>Variant</TableCell>
-                                                            <TableCell>SKU</TableCell>
-                                                            <TableCell>Price ($)</TableCell>
-                                                            <TableCell>Special Price ($)</TableCell>
+                                                            <TableCell>Happening Price</TableCell>
+                                                            <TableCell>Price </TableCell>
                                                             <TableCell>Inventory</TableCell>
+                                                            <TableCell>SKU</TableCell>
                                                         </TableRow>
                                                     </TableHead>
                                                     <TableBody>
@@ -939,12 +939,26 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                                                                     </Box>
                                                                 </TableCell>
                                                                 <TableCell>
-                                                                    <CustomTextField
-                                                                        size="small"
-                                                                        value={variant.sku}
-                                                                        onChange={(e) => handleVariantChange(variant.id, 'sku', e.target.value)}
-                                                                        sx={{ minWidth: 120 }}
-                                                                    />
+                                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                                        <CustomTextField
+                                                                            size="small"
+                                                                            type="number"
+                                                                            value={variant.specialPrice}
+                                                                            onChange={(e) => handleVariantChange(variant.id, 'specialPrice', e.target.value)}
+                                                                            inputProps={{ min: 0, step: 0.01 }}
+                                                                            sx={{ minWidth: 100 }}
+                                                                        />
+                                                                        {/* <CustomTextField
+                                                                            select
+                                                                            size="small"
+                                                                            value={variant.specialPriceType}
+                                                                            onChange={(e) => handleVariantChange(variant.id, 'specialPriceType', e.target.value)}
+                                                                            sx={{ minWidth: 100 }}
+                                                                        >
+                                                                            <MenuItem value="fixed">Fixed</MenuItem>
+                                                                            <MenuItem value="percent">Percent</MenuItem>
+                                                                        </CustomTextField> */}
+                                                                    </Box>
                                                                 </TableCell>
                                                                 <TableCell>
                                                                     <CustomTextField
@@ -955,28 +969,6 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                                                                         inputProps={{ min: 0, step: 0.01 }}
                                                                         sx={{ minWidth: 100 }}
                                                                     />
-                                                                </TableCell>
-                                                                <TableCell>
-                                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                                                        <CustomTextField
-                                                                            size="small"
-                                                                            type="number"
-                                                                            value={variant.specialPrice}
-                                                                            onChange={(e) => handleVariantChange(variant.id, 'specialPrice', e.target.value)}
-                                                                            inputProps={{ min: 0, step: 0.01 }}
-                                                                            sx={{ minWidth: 100 }}
-                                                                        />
-                                                                        <CustomTextField
-                                                                            select
-                                                                            size="small"
-                                                                            value={variant.specialPriceType}
-                                                                            onChange={(e) => handleVariantChange(variant.id, 'specialPriceType', e.target.value)}
-                                                                            sx={{ minWidth: 100 }}
-                                                                        >
-                                                                            <MenuItem value="fixed">Fixed</MenuItem>
-                                                                            <MenuItem value="percent">Percent</MenuItem>
-                                                                        </CustomTextField>
-                                                                    </Box>
                                                                 </TableCell>
                                                                 <TableCell>
                                                                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
@@ -999,6 +991,14 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                                                                             />
                                                                         )}
                                                                     </Box>
+                                                                </TableCell>
+                                                                <TableCell>
+                                                                    <CustomTextField
+                                                                        size="small"
+                                                                        value={variant.sku}
+                                                                        onChange={(e) => handleVariantChange(variant.id, 'sku', e.target.value)}
+                                                                        sx={{ minWidth: 120 }}
+                                                                    />
                                                                 </TableCell>
                                                             </TableRow>
                                                         ))}
@@ -1041,14 +1041,16 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                                                     backgroundColor: '#fafafa'
                                                 }}
                                             >
-                                                <Typography variant="subtitle1" sx={{
-                                                    mb: 2,
-                                                    fontWeight: 600,
-                                                    color: 'text.primary'
-                                                }}>
-                                                    {attribute.name}
+                                                <Typography
+                                                    variant="subtitle1"
+                                                    sx={{
+                                                        mb: 2,
+                                                        fontWeight: 600,
+                                                        color: 'text.primary'
+                                                    }}
+                                                >
+                                                    {attribute.name} {attribute.mandatory && <span style={{ color: 'red' }}>*</span>}
                                                 </Typography>
-
                                                 <Select
                                                     options={attribute.values.map(val => ({
                                                         value: val.text,
@@ -1220,7 +1222,7 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                     <Button
                         variant="contained"
                         onClick={() => {
-                            if (!selectedCategories.length) return toast.error("Please select at least one category")
+                            if (!formData.categoryId) return toast.error("Please select a category")
                             setTab(1)
                         }}
                     >
