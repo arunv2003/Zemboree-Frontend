@@ -26,7 +26,7 @@ import { useAuth } from '@/contexts/AuthContext';
 
 // --- Start of AI API Integration ---
 // Using the environment variable name you specified
-const GEMINI_API_KEY = process.env.NEXT_PUBLIC_GENERATE_KEYWORD; 
+const GEMINI_API_KEY = "AIzaSyCz6GT-wec3m3WeTEMLRTF3uLN4dQ1NMKM"; 
 
 const generateKeywordsFromAI = async (categoryName, subcategoryName, userPrompt) => {
   if (!GEMINI_API_KEY) {

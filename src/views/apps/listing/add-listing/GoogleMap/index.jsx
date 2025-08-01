@@ -30,7 +30,6 @@ const GoogleMapLocation = ({ nextHandle }) => {
     googleMapErrors,
     validateGoogleMap
   } = useAddListingFormContext()
-  console.log(locationFormData, "locationFormData locationFormData");
 
   // CORRECTED: Standard and functional Google Maps URL
   const generateGoogleMapsUrl = (lat, lng) =>

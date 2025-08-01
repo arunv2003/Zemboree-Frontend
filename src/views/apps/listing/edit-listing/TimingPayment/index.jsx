@@ -20,7 +20,8 @@ const paymentOptions = [
   { value: 'travellersCheque', label: 'Travellers Cheque' },
   { value: 'financing', label: 'Financing' },
   { value: 'americanExpress', label: 'American Express' },
-  { value: 'dinersClub', label: 'Diners Club' }
+  { value: 'dinersClub', label: 'Diners Club' },
+  { value: 'upi', label: 'UPI' },
 ]
 
 const TimingPayment = ({ nextHandle }) => {
