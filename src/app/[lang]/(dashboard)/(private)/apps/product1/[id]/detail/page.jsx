@@ -47,7 +47,7 @@ const AddEditProductPage = () => {
                             weight: data?.weight || '',
                             productVariations: data?.productVariations || '',
                             variants: data?.variants || '',
-                            images: data?.images?.map(img => img.url) || [],
+                            images: data?.images || [],
                             status: data.status || 'PENDING'
                         };
                         setProductData(normalizedData)

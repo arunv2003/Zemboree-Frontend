@@ -129,7 +129,11 @@ const AttributeListTable = () => {
     const columns = useMemo(() => [
         columnHelper.accessor('name', {
             header: 'Name',
-            cell: ({ row }) => <Typography>{row.original.name}</Typography>
+            cell: ({ row }) => <Typography>{row.original?.name}</Typography>
+        }),
+        columnHelper.accessor('name', {
+            header: 'Attribute Set',
+            cell: ({ row }) => <Typography>{row.original?.attributeSet?.name}</Typography>
         }),
         columnHelper.accessor('status', {
             header: 'Status',

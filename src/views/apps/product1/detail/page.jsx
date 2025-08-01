@@ -26,7 +26,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
     return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) => {
+const AddEditProductForm = ({ initialProductData, productId, onFormSubmit, businessId }) => {
     const initialFormState = {
         businessId,
         gst: '',
@@ -66,8 +66,17 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
         }
     }, [categorySearchQuery])
 
+    // Update the useEffect for initial data loading
     useEffect(() => {
         if (initialProductData) {
+            // Map attributes to the correct format
+            const mappedAttributes = initialProductData.attributes?.map(attr => ({
+                attributeId: attr.attributeId,
+                name: attr.name,
+                selectedValues: attr.values || [],
+                availableValues: attr.values?.map(val => ({ value: val, label: val })) || []
+            })) || [];
+
             setFormData(prev => ({
                 ...initialFormState,
                 ...initialProductData,
@@ -75,12 +84,21 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                 categoryId: initialProductData.categoryId?._id || '',
                 images: initialProductData.images || [],
                 variants: initialProductData.variants || [],
-                attributes: initialProductData.attributes || [] // Initialize attributes from existing data
+                attributes: mappedAttributes
             }));
 
+            // Set selected category if exists
             if (initialProductData.categoryId) {
-                const preselected = [{ _id: initialProductData.categoryId, name: `Category ${initialProductData.categoryId}`, parents: [] }];
-                setSelectedCategories(preselected);
+                setSelectedCategories([{
+                    _id: initialProductData.categoryId._id,
+                    name: initialProductData.categoryId.name,
+                    parents: []
+                }]);
+
+                // Also fetch fresh attributes for the category
+                attributeService.getAttributeByCatId(initialProductData.categoryId._id)
+                    .then(res => setAttributeList(res.data))
+                    .catch(err => console.error("Error fetching attributes:", err));
             }
 
             if (initialProductData.variants?.length > 0) {
@@ -88,22 +106,6 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
             }
         }
     }, [initialProductData]);
-
-    // GET ATTRIBUTE LIST
-    // useEffect(() => {
-    //     const fetchAttributes = async (categoryId) => {
-    //         try {
-    //             const res = await attributeService.getAttributeByCatId(categoryId)
-    //             const fetched = res.data || []
-    //             setAttributeList(fetched)
-    //             console.log(attributeList, "attributeList attributeList attributeList");
-    //         } catch (err) {
-    //             console.error("Error fetching attributes:", err)
-    //             toast.error('Failed to load attributes')
-    //         }
-    //     }
-    //     fetchAttributes()
-    // }, [categoryId])
 
     // Generate variants when variations change
     useEffect(() => {
@@ -214,100 +216,53 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        // Basic validation
-        // if (!formData.categoryId) {
-        //     return toast.error("Select category First");
-        // }
+        // Validation
+        if (!formData.categoryId) {
+            return toast.error("Please select a category");
+        }
 
         if (formData.images.length === 0) {
             return toast.error("Please upload at least one product image");
         }
 
-        // Validate variations if any exist
-        if (formData.productVariations.length > 0) {
-            for (const variation of formData.productVariations) {
-                if (!variation.name || !variation.type) {
-                    return toast.error(`Please fill in name and type for all variations`);
-                }
-
-                if (variation.options.length === 0) {
-                    return toast.error(`Please add at least one option for variation: ${variation.name}`);
-                }
-
-                for (const option of variation.options) {
-                    if (!option.label) {
-                        return toast.error(`Please fill in all option labels for variation: ${variation.name}`);
-                    }
-                }
-            }
-        }
-
-        // Validate variants if any exist
-        if (formData.variants.length > 0) {
-            for (const variant of formData.variants) {
-                if (isNaN(variant.price)) {
-                    return toast.error(`Please enter a valid price for variant: ${variant.name}`);
-                }
-            }
-        }
-
-        // Prepare the payload
+        // Prepare payload
         const payload = {
-            businessId: formData.businessId,
-            categoryId: formData.categoryId,
-            name: formData.name,
-            // stock: formData.stock,
-            // actualPrice: formData.actualPrice,
-            // offerPrice: formData.offerPrice,
-            description: formData.description,
-            status: formData.status,
-            images: formData.images,
-            gst: formData.gst,
-            hsnCode: formData.hsnCode,
-            weight: formData.weight,
-            styleCode: formData.styleCode,
-
-            // Variations structure
-            productVariations: formData.productVariations.map(variation => ({
-                id: variation.id,
-                name: variation.name,
-                type: variation.type,
-                options: variation.options.map(option => ({
-                    id: option.id,
-                    label: option.label,
-                    value: option.value || option.label
-                }))
+            ...formData,
+            // Ensure proper data types
+            variants: formData.variants.map(v => ({
+                ...v,
+                price: Number(v.price),
+                specialPrice: v.specialPrice ? Number(v.specialPrice) : null,
+                quantity: v.trackInventory ? Number(v.quantity) : 0
             })),
-
-            // Variants structure
-            variants: formData.variants.map(variant => ({
-                id: variant.id,
-                name: variant.name,
-                combination: variant.combination,
-                sku: variant.sku,
-                price: variant.price,
-                specialPrice: variant.specialPrice ? variant.specialPrice : null,
-                specialPriceType: variant.specialPriceType,
-                stockAvailability: variant.stockAvailability,
-                trackInventory: variant.trackInventory,
-                quantity: variant.trackInventory ? variant.quantity : 0
-            })),
-
-            // Attributes structure
+            // Format attributes correctly
             attributes: formData.attributes.map(attr => ({
                 attributeId: attr.attributeId,
                 name: attr.name,
-                values: attr.selectedValues
+                values: Array.isArray(attr.selectedValues) ?
+                    attr.selectedValues :
+                    [attr.selectedValues].filter(Boolean)
             }))
         };
-        console.log(payload, "payload payload payload");
 
-        const resp = product1Service.addProduct1(payload)
-        console.log(resp.data, "data data data data");
+        try {
+            let response;
+            if (initialProductData) {
+                response = await product1Service.updateProduct1(productId, payload);
+                console.log(response, "response response");
 
+                toast.success("Product updated successfully");
+            } else {
+                response = await product1Service.addProduct1(payload);
+                console.log(response, "response response");
+                toast.success("Product created successfully");
+            }
 
-        console.log("Submitting payload:", payload);
-        onFormSubmit(payload);
+            onFormSubmit(response.data);
+        } catch (error) {
+            console.error("Operation failed:", error);
+            toast.error(error.response?.data?.message || "Operation failed");
+        }
     };
 
     const renderCategorySearchResult = (cat) => {
@@ -726,7 +681,7 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                                 <Typography variant='h6' className='font-bolder py-2' color='primary'>Variations</Typography>
                             </Grid>
                             {(formData.productVariations || []).map((variation, varIndex) => (
-                                <Paper key={variation.id} elevation={2} sx={{ p: 3, mb: 4, position: 'relative' }}>
+                                <Paper key={`var_${variation.id}`} elevation={2} sx={{ p: 3, mb: 4, position: 'relative' }}>
                                     <IconButton
                                         aria-label="remove variation"
                                         onClick={() => handleRemoveVariation(variation.id)}
@@ -760,7 +715,7 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                                     </Grid>
                                     <Typography variant="subtitle2" sx={{ mt: 3, mb: 2 }}>Options</Typography>
                                     {(variation.options || []).map((option, optIndex) => (
-                                        <Grid container spacing={2} key={option.id} alignItems="center" sx={{ mb: 2 }}>
+                                        <Grid container spacing={2} key={`opt_${option.id}`} alignItems="center" sx={{ mb: 2 }}>
                                             <Grid item xs={variation.type === 'color' ? 5 : (variation.type === 'image' ? 5 : 9)}>
                                                 <CustomTextField
                                                     fullWidth
@@ -907,7 +862,7 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                                                     <TableBody>
                                                         {formData.variants.map((variant) => (
                                                             <TableRow
-                                                                key={variant.id}
+                                                                key={`variant_row_${variant.id}`}
                                                                 hover
                                                                 selected={selectedVariants.indexOf(variant.id) !== -1}
                                                             >
@@ -1030,7 +985,7 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                             {attributeList.length > 0 ? (
                                 <Grid container spacing={3}>
                                     {attributeList.map((attribute, attrIndex) => (
-                                        <Grid item xs={12} sm={6} key={attribute._id}>
+                                        <Grid item xs={12} sm={6} key={`attr_${attribute._id}_${attrIndex}`}>
                                             <Paper
                                                 elevation={2}
                                                 sx={{
@@ -1181,9 +1136,18 @@ const AddEditProductForm = ({ initialProductData, onFormSubmit, businessId }) =>
                                 }}
                             >
                                 <FileUploaderMultiple
-                                    initialFiles={formData.images || []}
-                                    onFileSelect={handleFileSelect}
+                                    initialFiles={(formData.images || []).map(img => ({
+                                        url: img,
+                                        name: img ? img.split('/').pop() : '',
+                                        uploaded: true
+                                    }))}
+                                    onFileSelect={(files) => {
+                                        const newImages = files.map(file => file.uploaded ? file.url : file);
+                                        setFormData(prev => ({ ...prev, images: newImages }));
+                                    }}
                                     error_text={!formData.images?.length ? 'At least one image is required' : ''}
+                                    maxFiles={5}
+                                    acceptedFormats={['image/jpeg', 'image/png', 'image/webp']}
                                 />
                             </Box>
                             <Box sx={{ p: 2, border: '1px solid #ccc', borderRadius: 2, backgroundColor: '#f9f9f9' }}>

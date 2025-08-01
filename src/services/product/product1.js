@@ -83,7 +83,7 @@ const product1Service = {
                 'Content-Type': 'application/json'
             }
 
-            const response = await axios.put(`${BASE_URL}/admin/product/${docid}`, requestBody, { headers })
+            const response = await axios.put(`${BASE_URL}/admin/product1/${docid}`, requestBody, { headers })
             return response.data
         } catch (error) {
             console.error('Error updating country:', error)

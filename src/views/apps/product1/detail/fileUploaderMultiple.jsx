@@ -6,40 +6,60 @@ import { Avatar, Typography, IconButton, List, ListItem, CircularProgress } from
 import { toast } from 'react-toastify'
 import ImageService from '@/services/imageService'
 
-const FileUploaderMultiple = ({ onFileSelect, initialFiles = [], error_text }) => {
+const FileUploaderMultiple = ({
+    onFileSelect,
+    initialFiles = [],
+    error_text,
+    maxFiles = 5,
+    acceptedFormats = ['image/jpeg', 'image/png', 'image/webp']
+}) => {
     const [files, setFiles] = useState([])
     const [uploading, setUploading] = useState(false)
 
     useEffect(() => {
         if (initialFiles.length > 0) {
-            setFiles(initialFiles)
+            // Normalize initial files to always have url property
+            const normalizedFiles = initialFiles.map(file =>
+                typeof file === 'string' ? { url: file, name: file.split('/').pop(), uploaded: true } : file
+            )
+            setFiles(normalizedFiles)
         }
     }, [initialFiles])
 
     const { getRootProps, getInputProps } = useDropzone({
         multiple: true,
-        maxFiles: 5,
+        maxFiles: maxFiles,
         maxSize: 2 * 1024 * 1024, // 2MB per file
         accept: {
-            'image/*': ['.png', '.jpg', '.jpeg', '.gif']
+            'image/*': acceptedFormats
         },
         onDrop: async acceptedFiles => {
             if (acceptedFiles.length === 0) return
 
+            // Check if adding these files would exceed maxFiles limit
+            if (files.length + acceptedFiles.length > maxFiles) {
+                toast.error(`You can only upload up to ${maxFiles} files`)
+                return
+            }
+
             setUploading(true)
             try {
                 const formData = new FormData()
-                acceptedFiles.forEach(file => formData.append('images', file)) // ⬅️ field name 'images'
+                acceptedFiles.forEach(file => formData.append('images', file))
 
                 const response = await ImageService.uploadMultipleImage(formData)
 
                 if (response?.data?.length) {
-                    const uploadedUrls = response.data.map(item => item.url)
-                    const updatedFiles = [...files, ...uploadedUrls]
-                    setFiles(updatedFiles)
-                    onFileSelect(updatedFiles) // ⬅️ send full list to parent
-                    console.log(updatedFiles, "updated fillllll");
+                    const newFiles = response.data.map(item => ({
+                        url: item.url,
+                        name: item.url.split('/').pop(),
+                        uploaded: true
+                    }))
 
+                    const updatedFiles = [...files, ...newFiles]
+                    setFiles(updatedFiles)
+                    // Send only URLs to parent component
+                    onFileSelect(updatedFiles.map(file => file.url))
                 } else {
                     throw new Error('Invalid response from server')
                 }
@@ -50,16 +70,16 @@ const FileUploaderMultiple = ({ onFileSelect, initialFiles = [], error_text }) =
                 setUploading(false)
             }
         },
-
         onDropRejected: () => {
             toast.error('Only image files under 2 MB are allowed.', { autoClose: 3000 })
         }
     })
 
     const handleRemove = url => {
-        const updatedFiles = files.filter(item => item !== url)
+        const updatedFiles = files.filter(file => file.url !== url)
         setFiles(updatedFiles)
-        onFileSelect(updatedFiles)
+        // Send only URLs to parent component
+        onFileSelect(updatedFiles.map(file => file.url))
     }
 
     return (
@@ -70,8 +90,7 @@ const FileUploaderMultiple = ({ onFileSelect, initialFiles = [], error_text }) =
                     <Avatar variant='rounded' className='bs-12 is-12'>
                         <i className='tabler-upload' />
                     </Avatar>
-                    {/* <Typography>Allowed *.jpeg, *.jpg, *.png, *.gif (Max 2 MB each)</Typography> */}
-                    <Typography>You are allowed to add min 1 and max 5 images (Max 2 MB each)</Typography>
+                    <Typography>You are allowed to add min 1 and max {maxFiles} images (Max 2 MB each)</Typography>
                     <p className='text-red-500 text-sm'>{error_text}</p>
                 </div>
             </div>
@@ -80,17 +99,17 @@ const FileUploaderMultiple = ({ onFileSelect, initialFiles = [], error_text }) =
                 <CircularProgress color='inherit' sx={{ mt: 2 }} />
             ) : (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, marginTop: 16 }}>
-                    {files.map((url, index) => (
+                    {files.map((file, index) => (
                         <div key={index} style={{ position: 'relative' }}>
                             <img
-                                src={url}
+                                src={file.url}
                                 alt={`Uploaded file ${index}`}
                                 width={100}
                                 height={100}
                                 style={{ borderRadius: 8, objectFit: 'cover' }}
                             />
                             <IconButton
-                                onClick={() => handleRemove(url)}
+                                onClick={() => handleRemove(file.url)}
                                 size="small"
                                 style={{
                                     position: 'absolute',
@@ -105,7 +124,6 @@ const FileUploaderMultiple = ({ onFileSelect, initialFiles = [], error_text }) =
                         </div>
                     ))}
                 </div>
-
             )}
         </>
     )
