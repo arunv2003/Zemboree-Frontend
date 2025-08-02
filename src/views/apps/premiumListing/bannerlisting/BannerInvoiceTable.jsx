@@ -116,8 +116,6 @@ const BannerListingApprovelTable = () => {
     }
 
     const handleDownloadInvoice = (id) => {
-        console.log('helllooo');
-
         router.push(`/en/apps/premium-listing/banner-listing/${id}`);
     }
 

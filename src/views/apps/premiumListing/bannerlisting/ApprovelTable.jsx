@@ -51,6 +51,7 @@ import MultiTabForm from '@/components/dialogs/premium-listing/banner-listing/ba
 import Banner from '@/services/premium-listing/banner.service'
 import EditMultiTabForm from '@/components/dialogs/premium-listing/banner-listing/editBanner/banner-listing'
 import BannerApprovel from '@/components/dialogs/premium-listing/Approvel/BannerApprovel'
+import { useRouter } from 'next/navigation'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value)
@@ -82,6 +83,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const BannerListingApprovelTable = () => {
+    const router = useRouter();
     const [rowSelection, setRowSelection] = useState({})
     const [data, setData] = useState([])
     const [globalFilter, setGlobalFilter] = useState('')
@@ -106,11 +108,11 @@ const BannerListingApprovelTable = () => {
 
         setData(res.data)
     }
-    const handleDetail = async packageId => {
-        setModelDetail(true)
-        setBannerId(packageId)
-    }
 
+
+    const handleDownloadInvoice = (id) => {
+        router.push(`/en/apps/premium-listing/banner-listing/${id}`);
+    }
 
 
     useEffect(() => {
@@ -196,11 +198,12 @@ const BannerListingApprovelTable = () => {
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-2'>
-                        {/* <IconButton onClick={() => handleDetail(row.original._id)}>
-                            <Tooltip title='View' placement='top-end'>
-                                <i className='tabler-eye text-green-500 text-2xl cursor-pointer' />
+                        <IconButton onClick={() => handleDownloadInvoice(row.original._id)}>
+                            <Tooltip title="Download" placement="top-end" >
+                                <i className='tabler-download gray-900 text-2xl cursor-pointer' />
                             </Tooltip>
-                        </IconButton> */}
+
+                        </IconButton>
                         <IconButton
                             onClick={() => {
                                 setEditModalMode('edit')
