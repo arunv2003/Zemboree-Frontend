@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import dayjs from 'dayjs'
 
 const BannerListingDetail = ({ banner }) => {
-    console.log(banner, 'banner in BannerListingDetail')
+    // console.log(banner, 'banner in BannerListingDetail')
     const [bannerData, setBannerData] = useState()
     useEffect(() => {
         setBannerData(banner)
@@ -15,7 +15,7 @@ const BannerListingDetail = ({ banner }) => {
     const getSingleBanner = async (banner) => {
         console.log(banner, 'banner')
         const result = await BannerListing.getSingleBanner(banner)
-        // console.log(result, 'rrrrrrrrrrrrrrrrrrrr')
+        console.log(result, 'rrrrrrrrrrrrrrrrrrrr')
         setBannerData(result.data || [])
     }
     useEffect(() => {
@@ -46,7 +46,7 @@ const BannerListingDetail = ({ banner }) => {
                                     {"Package:"}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
-                                    {bannerData?.basicDetails?.paidListingPackage || "N/A"}
+                                    {bannerData?.basicDetails?.bannerPackage || "N/A"}
                                 </Typography>
                             </CardContent>
                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
@@ -77,6 +77,7 @@ const BannerListingDetail = ({ banner }) => {
                                 </Typography>
                             </CardContent>
                         </Box>
+
                         <Box className="flex flex-col md:flex-row gap-2 mt-2">
                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
                                 <Typography
@@ -127,7 +128,7 @@ const BannerListingDetail = ({ banner }) => {
 
             </Grid>
 
-
+            <Divider />
             <Typography variant="h5" className="mb-6 text-center  font-bold">
                 Keywords
             </Typography>
@@ -150,7 +151,7 @@ const BannerListingDetail = ({ banner }) => {
                 </Grid>
 
             </Grid>
-
+            <Divider />
             <Typography variant="h5" className="mb-6 text-center  font-bold">
                 Location
             </Typography>
@@ -168,7 +169,7 @@ const BannerListingDetail = ({ banner }) => {
                                     {"Country :"}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
-                                     {bannerData?.location?.country?.name || "N/A"}
+                                    {bannerData?.location?.country?.name || "N/A"}
                                 </Typography>
                             </CardContent>
                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
@@ -181,7 +182,7 @@ const BannerListingDetail = ({ banner }) => {
                                     {"State :"}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
-                                     {bannerData?.location?.state?.name || "N/A"}
+                                    {bannerData?.location?.state?.name || "N/A"}
                                 </Typography>
                             </CardContent>
                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
@@ -194,13 +195,13 @@ const BannerListingDetail = ({ banner }) => {
                                     {"City :"}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
-                                     {bannerData?.location?.city?.name || "N/A"}
+                                    {bannerData?.location?.city?.name || "N/A"}
                                 </Typography>
                             </CardContent>
-                           
+
                         </Box>
                         <Box>
-                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
+                            <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
                                 <Typography
                                     gutterBottom
                                     variant="h6"
@@ -210,7 +211,7 @@ const BannerListingDetail = ({ banner }) => {
                                     {"Area :"}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
-                                     {bannerData?.location?.area.map((area) => area.name).join(' , ') || "N/A"}
+                                    {bannerData?.location?.area.map((area) => area.name).join(' , ') || "N/A"}
                                 </Typography>
                             </CardContent>
                         </Box>
@@ -219,6 +220,7 @@ const BannerListingDetail = ({ banner }) => {
                 </Grid>
 
             </Grid>
+            <Divider />
             <Typography variant="h5" className="mb-6 text-center  font-bold">
                 Amount
             </Typography>
