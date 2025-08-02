@@ -1,9 +1,10 @@
+import { ProtectedRoute } from "@/utils/ProtectedRoute"
 import GoalManageList from "@views/apps/performacnce/GoalManageList"
 
 
 const GoalManage  = () => {
 
-    return <GoalManageList />
+    return <ProtectedRoute permission={"performance_goal:view"}><GoalManageList /></ProtectedRoute> 
        
 }
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { Card, CardHeader, CardContent, MenuItem, TextField, Button, Box, Grid, Typography } from '@mui/material'
+import { Card, CardHeader, CardContent, MenuItem, Button, Box, Grid, Typography } from '@mui/material'
 import { useState, useEffect } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { useRouter } from 'next/navigation'
@@ -89,24 +89,38 @@ const CreateOrder = () => {
     const baseAmount = pkg?.price || ''
     setValue('totalAmount', baseAmount)
     setValue('payableAmount', baseAmount)
+    // Reset discount when package changes
+    setValue('discountCode', '')
   }, [selectedPackage, packageList, setValue])
 
   const handleApplyDiscount = () => {
     const discountId = getValues('discountCode')
     const selectedPkgId = getValues('selectedPackage')
 
-    if (!discountId || !selectedPkgId) {
-      return toast.error('Please select both package and discount')
+    if (!selectedPkgId) {
+      return toast.error('Please select a package first')
     }
 
     const pkg = packageList.find(p => p._id === selectedPkgId)
-    const discount = discountList.find(d => d._id === discountId)
-
-    if (!pkg || !discount) {
-      return toast.error('Invalid package or discount')
+    if (!pkg) {
+      return toast.error('Invalid package selected')
     }
 
     const baseAmount = parseFloat(pkg.price || 0)
+
+    // If no discount selected, reset to original amount
+    if (!discountId) {
+      setValue('totalAmount', baseAmount.toFixed(2))
+      setValue('payableAmount', baseAmount.toFixed(2))
+      toast.info('Discount removed')
+      return
+    }
+
+    const discount = discountList.find(d => d._id === discountId)
+    if (!discount) {
+      return toast.error('Invalid discount code')
+    }
+
     const discountValue = parseFloat(discount.discount || 0)
     const voucherType = discount.voucherType?.toUpperCase()
 
@@ -188,7 +202,7 @@ const CreateOrder = () => {
                 rules={{ required: 'User is required' }}
                 render={({ field }) => (
                   <>
-                    <TextField
+                    <CustomTextField
                       {...field}
                       value={query}
                       fullWidth
@@ -232,7 +246,7 @@ const CreateOrder = () => {
                 control={control}
                 rules={{ required: 'Package is required' }}
                 render={({ field }) => (
-                  <TextField
+                  <CustomTextField
                     {...field}
                     select
                     fullWidth
@@ -244,12 +258,12 @@ const CreateOrder = () => {
                     {packageList.map(pkg => (
                       <MenuItem key={pkg._id} value={pkg._id}>{pkg.title}</MenuItem>
                     ))}
-                  </TextField>
+                  </CustomTextField>
                 )}
               />
             </Grid>
 
-            <Grid item xs={6}>
+            <Grid item xs={12} sm={6}>
               <Controller
                 name='currentDate'
                 control={control}
@@ -260,12 +274,17 @@ const CreateOrder = () => {
                     label='Current Date'
                     type='date'
                     InputLabelProps={{ shrink: true }}
+                    sx={{
+                      '& .MuiInputBase-input': {
+                        minWidth: 'auto'
+                      }
+                    }}
                   />
                 )}
               />
             </Grid>
 
-            <Grid item xs={6}>
+            <Grid item xs={12} sm={6}>
               <Controller
                 name='expireDate'
                 control={control}
@@ -277,6 +296,11 @@ const CreateOrder = () => {
                     type='date'
                     disabled
                     InputLabelProps={{ shrink: true }}
+                    sx={{
+                      '& .MuiInputBase-input': {
+                        minWidth: 'auto'
+                      }
+                    }}
                   />
                 )}
               />
@@ -299,33 +323,40 @@ const CreateOrder = () => {
               />
             </Grid>
 
-            <Grid item xs={8}>
+            <Grid item xs={12} sm={8}>
               <Controller
                 name='discountCode'
                 control={control}
-                rules={{ required: 'Discount Code is required' }}
                 render={({ field }) => (
-                  <TextField
+                  <CustomTextField
                     {...field}
                     select
                     fullWidth
-                    label='Discount Code'
-                    error={!!errors.discountCode}
-                    helperText={errors.discountCode?.message}
+                    label='Discount Code (Optional)'
                   >
-                    <MenuItem value=''>Select Discount Code</MenuItem>
+                    <MenuItem value=''>No Discount</MenuItem>
                     {discountList.map(discount => (
                       <MenuItem key={discount._id} value={discount._id}>
                         {discount.couponCode} ({discount.voucherType === 'AMOUNT' ? `₹${discount.discount}` : `${discount.discount}%`})
                       </MenuItem>
                     ))}
-                  </TextField>
+                  </CustomTextField>
                 )}
               />
             </Grid>
 
-            <Grid item xs={4}>
-              <Button fullWidth variant='contained' sx={{ height: '56px' }} onClick={handleApplyDiscount}>APPLY</Button>
+            <Grid item xs={12} sm={4}>
+              <Button 
+                fullWidth 
+                variant='contained' 
+                sx={{ 
+                  height: { xs: '20x', mt:2, sm: '56px' },
+                
+                }} 
+                onClick={handleApplyDiscount}
+              >
+                APPLY
+              </Button>
             </Grid>
 
             <Grid item xs={12}>
@@ -350,9 +381,9 @@ const CreateOrder = () => {
                 name='paymentStatus'
                 control={control}
                 render={({ field }) => (
-                  <TextField {...field} select fullWidth label='Payment Status' disabled>
+                  <CustomTextField {...field} select fullWidth label='Payment Status' disabled>
                     <MenuItem value='PENDING'>PENDING</MenuItem>
-                  </TextField>
+                  </CustomTextField>
                 )}
               />
             </Grid>

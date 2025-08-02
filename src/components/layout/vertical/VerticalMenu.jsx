@@ -924,15 +924,14 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         >
           <MenuItem href={`/${locale}/apps/live-meeting`}>Live Metting</MenuItem>
         </SubMenu>}
-
+        {/* performance_goal */}
         {/*Live Meeting end here  */}
+
         {/* Goal Manage Start Here  */}
-        <SubMenu label="Goal Manage" icon={<TrackChangesIcon/>}>
+       {hasPermission('performance_goal:view') && <SubMenu label="Goal Manage" icon={<TrackChangesIcon/>}>
           <MenuItem  activeUrl={[`/${locale}/apps/goal/manage-goal`,`/${locale}/apps/goal/add-goal`]}
            href={`/${locale}/apps/goal/manage-goal`}>Goal Manage List</MenuItem>
-          <MenuItem href={`/${locale}/apps/goal/goal-report`}>Goal Report</MenuItem>
-          {/* <MenuItem href={`/${locale}/apps/goal/add-goal`}>Add Goal</MenuItem> */}
-        </SubMenu>
+        </SubMenu>}
 
         {/* Goal Manage End Here  */}
 

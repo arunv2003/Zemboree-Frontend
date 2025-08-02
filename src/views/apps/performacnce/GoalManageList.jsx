@@ -15,16 +15,13 @@ import {
 } from '@tanstack/react-table'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import { IconButton, Tooltip } from '@mui/material'
-// import DeleteConfirmationDialog from 'src/components/dialogs/DeleteConfirmationDialog'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import TablePagination from '@mui/material/TablePagination'
-
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
-
 import { useAuth } from '@/contexts/AuthContext'
 import tableStyles from '@core/styles/table.module.css'
 import classnames from 'classnames'
@@ -32,7 +29,7 @@ import { useRouter } from 'next/navigation'
 import goalService from '@/services/performance/goal'
 import DeleteConfirmationDialog from '../deleteConfirmation'
 import EditGoalDialog from '@/components/dialogs/performance/EditGoalDialog'
-import ArticleIcon from '@mui/icons-material/Article';
+import ArticleIcon from '@mui/icons-material/Article'
 
 // Fuzzy filter
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -92,11 +89,8 @@ const GoalManageList = () => {
   const handleDelete = async id => {
     try {
       const res = await goalService.deleteGoal(id)
-      console.log('Goal deleted:', res)
       getData()
-    } catch (error) {
-      console.error('Error deleting goal:', error)
-    }
+    } catch (error) {}
   }
 
   const handleEdit = rowData => {
@@ -108,16 +102,14 @@ const GoalManageList = () => {
     try {
       await goalService.updateGoal(updatedData._id, updatedData)
       setEditDialogOpen(false)
-      getData() // refresh
+      getData()
     } catch (error) {
       console.error('Failed to update goal:', error)
     }
   }
 
-
-
-    const handleClick = () => {
-    router.push('/en/apps/goal/goal-report')
+  const handleClick = id => {
+    router.push(`/en/apps/goal/goal-report/${id}`)
   }
 
   const columns = useMemo(
@@ -131,8 +123,7 @@ const GoalManageList = () => {
           new Date(info.getValue()).toLocaleString('en-US', {
             month: 'short',
             day: 'numeric',
-            year: 'numeric',
-          
+            year: 'numeric'
           })
       }),
       columnHelper.accessor('endDate', {
@@ -141,8 +132,7 @@ const GoalManageList = () => {
           new Date(info.getValue()).toLocaleString('en-US', {
             month: 'short',
             day: 'numeric',
-            year: 'numeric',
-            
+            year: 'numeric'
           })
       }),
       columnHelper.accessor(row => row.branch?.name || '', {
@@ -157,7 +147,7 @@ const GoalManageList = () => {
         id: 'designationName',
         header: 'Designation'
       }),
-     
+
       columnHelper.accessor('assignedEmployees', {
         header: 'Assigned Employees',
         cell: ({ getValue }) => {
@@ -175,26 +165,33 @@ const GoalManageList = () => {
 
           return (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <IconButton color="primary" onClick={handleClick}>
-      <ArticleIcon />
-    </IconButton>
-              <Tooltip title='Edit'>
-                <IconButton color='primary' onClick={() => handleEdit(rowData)}>
-                  <i className='tabler-edit' />
+              {hasPermission('performance_goal:view') && (
+                <IconButton color='primary' onClick={() => handleClick(row.original._id)}>
+                  <ArticleIcon />
                 </IconButton>
-              </Tooltip>
+              )}
 
-              <DeleteConfirmationDialog
-                itemName='Goal'
-                icon={
-                  <Tooltip title='Delete'>
-                    <IconButton color='error'>
-                      <i className='tabler-trash' />
-                    </IconButton>
-                  </Tooltip>
-                }
-                onConfirm={() => handleDelete(rowData._id)}
-              />
+              {hasPermission('performance_goal:edit') && (
+                <Tooltip title='Edit'>
+                  <IconButton color='primary' onClick={() => handleEdit(rowData)}>
+                    <i className='tabler-edit' />
+                  </IconButton>
+                </Tooltip>
+              )}
+
+              {hasPermission('performance_goal:delete') && (
+                <DeleteConfirmationDialog
+                  itemName='Goal'
+                  icon={
+                    <Tooltip title='Delete'>
+                      <IconButton color='error'>
+                        <i className='tabler-trash' />
+                      </IconButton>
+                    </Tooltip>
+                  }
+                  onConfirm={() => handleDelete(rowData._id)}
+                />
+              )}
             </div>
           )
         }
@@ -229,9 +226,11 @@ const GoalManageList = () => {
           <Typography variant='h4'>Goal Manage</Typography>
         </div>
         <div className='flex flex-wrap gap-4 justify-between items-center w-full sm:w-auto'>
-          <Button variant='contained' onClick={() => router.push('/en/apps/goal/add-goal')}>
-            Add Goal
-          </Button>
+          {hasPermission('performance_goal:add') && (
+            <Button variant='contained' onClick={() => router.push('/en/apps/goal/add-goal')}>
+              Add Goal
+            </Button>
+          )}
         </div>
       </CardContent>
 

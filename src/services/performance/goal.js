@@ -5,7 +5,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_URL
 
 
 const goalService = {
-createGoal: async values => {
+  createGoal: async values => {
     try {
       const response = await axios.post(`${BASE_URL}/admin/goal/create-goal`, values)
       toast.success(response.data.message)
@@ -15,7 +15,7 @@ createGoal: async values => {
       toast.error(error.response?.data.message || 'Failed to create goal')
     }
   },
-   getGoal: async () => {
+  getGoal: async () => {
     const token = sessionStorage.getItem('user_token')
 
     try {
@@ -33,7 +33,7 @@ createGoal: async values => {
       throw error?.response?.data || { message: 'Something went wrong while fetching live meetings' }
     }
   },
- updateGoal: async (Id, requestBody) => {
+  updateGoal: async (id, requestBody) => {
     const token = sessionStorage.getItem('user_token')
 
     try {
@@ -41,38 +41,55 @@ createGoal: async values => {
         Authorization: `Bearer ${token}`
       }
 
-      const response = await axios.put(`${BASE_URL}/admin/goal/updategoal/${Id}`, requestBody, {
+      const response = await axios.put(`${BASE_URL}/admin/goal/updategoal/${id}`, requestBody, {
         headers
       })
 
       return response.data
     } catch (error) {
-      console.error('Error updating live meeting:', error)
-      throw error?.response?.data || { message: 'Something went wrong while updating the meeting' }
+      console.error('Error updating goal:', error)
+      throw error?.response?.data || { message: 'Something went wrong while updating goal' }
+    }
+  },
+  getGoalById: async Id => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`
+      }
+
+      const response = await axios.get(`${BASE_URL}/admin/goal/getGoalById/${Id}`, {
+        headers
+      })
+
+      return response.data
+    } catch (error) {
+
     }
   },
 
 
   deleteGoal: async Id => {
-  const token = sessionStorage.getItem('user_token')
-  console.log('Deleting goal with token:', token) // debug
+    const token = sessionStorage.getItem('user_token')
+    console.log('Deleting goal with token:', token) // debug
 
-  try {
-    const headers = {
-      Authorization: `Bearer ${token}`
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`
+      }
+
+      const response = await axios.delete(`${BASE_URL}/admin/goal/deleteGoal/${Id}`, {
+        headers
+      })
+
+      return response.data
+    } catch (error) {
+      console.error('Error deleting goal:', error)
+      throw error?.response?.data || { message: 'Something went wrong while deleting the goal' }
     }
-
-    const response = await axios.delete(`${BASE_URL}/admin/goal/deleteGoal/${Id}`, {
-      headers
-    })
-
-    return response.data
-  } catch (error) {
-    console.error('Error deleting goal:', error)
-    throw error?.response?.data || { message: 'Something went wrong while deleting the goal' }
   }
-}
 
-    }
+}
 
 export default goalService
