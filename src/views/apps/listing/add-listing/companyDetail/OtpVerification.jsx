@@ -10,6 +10,7 @@ const OtpVerification = ({
   label,
   placeholder,
   value,
+  to,
   onChange,
   type = '',
   error,
@@ -43,14 +44,12 @@ const OtpVerification = ({
       if (fieldType === 'email') {
         data = await EmailOtpService.sendOtp({ email: value, name: 'User' })
       } else {
-        data = await PhoneOtpService.sendSignUpOtp(value)
+        data = await PhoneOtpService.sendSignUpOtp(value, to)
       }
       setOtpSent(true)
       toast.success(data.message || "OTP sent successfully")
     } catch (error) {
       console.error("Error sending OTP:", error)
-      // setErrormsg(error.response?.data?.message || "Failed to send OTP")
-      // toast.error(error.response?.data?.message || "Failed to send OTP")
     }
   }
 

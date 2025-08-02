@@ -20,7 +20,8 @@ const paymentOptions = [
   'travellersCheque',
   'financing',
   'americanExpress',
-  'dinersClub'
+  'dinersClub',
+  'upi'
 ]
 
 const paymentOptionLabels = {
@@ -34,7 +35,8 @@ const paymentOptionLabels = {
   travellersCheque: 'Travellers Cheque',
   financing: 'Financing',
   americanExpress: 'American Express',
-  dinersClub: 'Diners Club'
+  dinersClub: 'Diners Club',
+  upi: 'UPI'
 };
 
 

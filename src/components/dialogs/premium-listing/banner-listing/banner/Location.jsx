@@ -295,7 +295,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
               )}
               renderTags={(value, getTagProps) =>
                 value.map((option, index) => (
-                  <span key={option._id} {...getTagProps({ index })}>
+                  <span key={index} {...getTagProps({ index })}>
                     {option.name}
                   </span>
                 ))

@@ -154,8 +154,6 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
             if (onsuccess) {
                 onsuccess()
             }
-        } else {
-            toast.error('Please fix the errors in the form')
         }
     }
 
@@ -228,12 +226,13 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
         }
     }
 
-
     const handleVendorSelect = (item) => {
+        console.log(item)
         setKyeword(item?.keywords)
         setFormData(prev => ({
             ...prev,
             vendorId: item.vendorId,
+            vendor: item._id,
             companyName: item?.companyInfo?.companyName || '',
             phoneNo: item?.contactInfo?.phoneNo || '',
             email: item?.contactInfo?.email || '',
@@ -256,7 +255,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
                 if (selectedItem) {
                     setFormData(prev => ({
                         ...prev,
-                        vender: selectedItem._id,
+                        vendor: selectedItem._id,
                         companyName: selectedItem?.companyInfo?.companyName || '',
                         phoneNo: selectedItem?.contactInfo?.phoneNo || '',
                         email: selectedItem?.contactInfo?.email || '',

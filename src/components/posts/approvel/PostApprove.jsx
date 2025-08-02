@@ -56,7 +56,7 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
                 description: EditSelectedPost.description || '',
                 chooseType: EditSelectedPost.chooseType || '',
                 status: EditSelectedPost.status || 'PENDING',
-                chooseTypeId: EditSelectedPost.chooseTypeId?.gurudwara_id||EditSelectedPost.chooseTypeId.temple_id || '',
+                // chooseTypeId: EditSelectedPost.chooseTypeId?.gurudwara_id||EditSelectedPost.chooseTypeId.temple_id || '',
                 locution: EditSelectedPost.locution || '',
                 Visibility: EditSelectedPost.Visibility || '',
                 locutionkm: EditSelectedPost.locutionkm || '',

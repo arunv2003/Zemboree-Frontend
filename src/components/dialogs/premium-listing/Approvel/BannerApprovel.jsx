@@ -91,9 +91,9 @@ const BannerApprovel = ({ banner, setModalOpen, getBanner }) => {
               renderValue: (selected) => (!selected ? <span>Select Status</span> : selected),
             }}
           >
-            <MenuItem value="PENDING">Pending</MenuItem>
-            <MenuItem value="APPROVED">Approved</MenuItem>
-            <MenuItem value="REJECTED">Rejected</MenuItem>
+            {/* <MenuItem value="PENDING">Pending</MenuItem> */}
+            <MenuItem value="APPROVED">APPROVED</MenuItem>
+            {/* <MenuItem value="REJECTED">Rejected</MenuItem> */}
           </CustomTextField>
         </Grid>
 
