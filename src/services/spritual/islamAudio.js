@@ -52,6 +52,16 @@ const IslamAudioService = {
             throw error
         }
     },
+    updateOrder: async (data) => {
+        try {
+            const response = await axios.put(`${BASE_URL}/reciteraudio/updateorder`, data)
+            toast.success('Audio order updated successfully')
+            return response.data
+        } catch (error) {
+            toast.error('Error updating audio order')
+            throw error
+        }
+    }
 };
 
 export default IslamAudioService;

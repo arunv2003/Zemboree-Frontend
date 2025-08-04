@@ -42,6 +42,16 @@ const IslamDuaService = {
             toast.error(error.response?.data?.message || 'Error deleting Dua')
             throw error
         }
+    },
+    updateOrder: async (data) => {
+        try {
+            const response = await axios.put(`${BASE_URL}/dua/updateOrder`, data)
+            toast.success(response.data.message || 'Dua order updated successfully')
+            return response.data
+        } catch (error) {
+            toast.error(error.response?.data?.message || 'Error updating Dua order')
+            throw error
+        }
     }
 }
 

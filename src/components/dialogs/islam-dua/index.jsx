@@ -29,8 +29,8 @@ const VisuallyHiddenInput = styled('input')({
 
 
 const AddContent = ({ open, handleClose, handleAdd, title, loading }) => {
-    const [data, setData] = useState({ sorting_no: '', dua_title_arabic: '', dua_title_english: '', category_id: '', english_dua: '', arabic_dua: '', reference_book: '' })
-    const [errors, setErrors] = useState({ sorting_no: '', dua_title_arabic: '', dua_title_english: '', category_id: '', english_dua: '', arabic_dua: '', reference_book: '' })
+    const [data, setData] = useState({  dua_title_arabic: '', dua_title_english: '', category_id: '', english_dua: '', arabic_dua: '', reference_book: '' })
+    const [errors, setErrors] = useState({ dua_title_arabic: '', dua_title_english: '', category_id: '', english_dua: '', arabic_dua: '', reference_book: '' })
     const [categoryList, setCategoryList] = useState([])
     const [submitLoading, setSubmitLoading] = useState(false)
 
@@ -48,7 +48,6 @@ const AddContent = ({ open, handleClose, handleAdd, title, loading }) => {
 
     const validate = () => {
         const newErrors = {}
-        if (!data.sorting_no) newErrors.sorting_no = `Sorting number is required`
         if (!data.dua_title_arabic) newErrors.dua_title_arabic = 'Dua title (Arabic) is required'
         if (!data.dua_title_english) newErrors.dua_title_english = 'Dua title (English) is required'
         if (!data.category_id) newErrors.category_id = 'Category is required'
@@ -77,18 +76,7 @@ const AddContent = ({ open, handleClose, handleAdd, title, loading }) => {
     return (
         <>
             <DialogContent className=' px-4 pt-0 sm:px-6 scrollable-content'>
-                <CustomTextField
-                    fullWidth
-                    label={"Sorting Number"}
-                    variant='outlined'
-                    value={data.sorting_no}
-                    type='number'
-                    onChange={e => handleChange('sorting_no', e.target.value)}
-                    placeholder={`Enter Sorting Number`}
-                    className='mb-4'
-                    error={!!errors.sorting_no}
-                    helperText={errors.sorting_no}
-                />
+                
                 <CustomTextField
                     fullWidth
                     label={'Dua Title (Arabic)'}

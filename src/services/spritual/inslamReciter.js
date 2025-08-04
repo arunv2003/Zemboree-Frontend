@@ -43,6 +43,16 @@ const IslamReciterService = {
             console.error('Error deleting reciter:', error)
             toast.error(error.response?.data?.message || 'Error deleting reciter')
         }
+    },
+    updateOrder: async (data) => {
+        try {
+            const response = await axios.put(`${BASE_URL}/updateorder`,data)
+            toast.success(response.data.message)
+            return response.data
+        } catch (error) {
+            console.error('Error updating reciter order:', error)
+            toast.error(error.response?.data?.message || 'Error updating reciter order')
+        }
     }
 }
 export default IslamReciterService

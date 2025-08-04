@@ -14,6 +14,7 @@ import { useParams } from 'next/navigation'
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import { Grid } from '@mui/system'
 import { CrossIcon, Trash } from 'lucide-react'
+import FileUploader from '@/components/FileUploader'
 const VisuallyHiddenInput = styled('input')({
     clip: 'rect(0 0 0 0)',
     clipPath: 'inset(50%)',
@@ -28,8 +29,8 @@ const VisuallyHiddenInput = styled('input')({
 
 
 const AddContent = ({ open, handleClose, handleAdd, title, loading }) => {
-    const [data, setData] = useState({ sorting_no: '', arabic_category_name: '', english_category_name: '', web_image: '', mobile_image: '' })
-    const [errors, setErrors] = useState({ sorting_no: '', arabic_category_name: '', english_category_name: '', web_image: '', mobile_image: '' })
+    const [data, setData] = useState({ arabic_category_name: '', english_category_name: '', web_image: '', mobile_image: '' })
+    const [errors, setErrors] = useState({ arabic_category_name: '', english_category_name: '', web_image: '', mobile_image: '' })
 
 
     const handleChange = (name, value) => {
@@ -40,7 +41,6 @@ const AddContent = ({ open, handleClose, handleAdd, title, loading }) => {
 
     const validate = () => {
         const newErrors = {}
-        if (!data.sorting_no) newErrors.sorting_no = `Sorting number is required`
         if (!data.arabic_category_name) newErrors.arabic_category_name = 'Arabic category name is required'
         if (!data.english_category_name) newErrors.english_category_name = 'English category name is required'
         if (!data.web_image) newErrors.web_image = 'Web image is required'
@@ -64,18 +64,7 @@ const AddContent = ({ open, handleClose, handleAdd, title, loading }) => {
     return (
         <>
             <DialogContent className=' px-4 pt-0 sm:px-6 scrollable-content'>
-                <CustomTextField
-                    fullWidth
-                    label={"Sorting Number"}
-                    variant='outlined'
-                    value={data.sorting_no}
-                    type='number'
-                    onChange={e => handleChange('sorting_no', e.target.value)}
-                    placeholder={`Enter Sorting Number`}
-                    className='mb-4'
-                    error={!!errors.sorting_no}
-                    helperText={errors.sorting_no}
-                />
+
                 <CustomTextField
                     fullWidth
                     label={'Arabic Category Name'}
@@ -98,73 +87,9 @@ const AddContent = ({ open, handleClose, handleAdd, title, loading }) => {
                     error={!!errors.english_category_name}
                     helperText={errors.english_category_name}
                 />
-                <Grid className='mb-4 flex flex-row justify-around flex-wrap ' size={24} >
-                    {/* Mobile Image Upload */}
-                    <div className="mb-4">
-                        {!data.mobile_image && <Button
-                            component="label"
-                            role={undefined}
-                            variant="contained"
-                            tabIndex={-1}
-                            startIcon={<CloudUploadIcon />}
-                            className='mb-2'
-                        >
-                            Upload Mobile Image
-                            <VisuallyHiddenInput
-                                type="file"
-                                accept="image/*"
-                                onChange={e => handleChange('mobile_image', e.target.files[0])}
-                            />
-                        </Button>}
-                        {data.mobile_image && (
-                            <div className="flex items-center mt-2">
-                                <img src={URL.createObjectURL(data.mobile_image)} width={100} height={100} alt="Mobile Preview" />
-                                <Button
-                                    variant="text"
-                                    onClick={() => handleChange('mobile_image', '')}
-                                    className='ml-2'
-                                >
-                                    <Trash className='text-red-500' size={20} />
-                                </Button>
-                            </div>
-                        )}
-                        {errors.mobile_image && <p className="text-red-500 text-sm mt-1">{errors.mobile_image}</p>}
-                    </div>
-
-                    {/* Web Image Upload */}
-                    <div className="mb-4">
-                        {!data.web_image && <Button
-                            component="label"
-                            role={undefined}
-                            variant="contained"
-                            tabIndex={-1}
-                            startIcon={<CloudUploadIcon />}
-                            className='mb-2'
-                        >
-                            Upload Web Image
-                            <VisuallyHiddenInput
-                                type="file"
-                                accept="image/*"
-                                onChange={e => handleChange('web_image', e.target.files[0])}
-                            />
-                        </Button>}
-                        {data.web_image && (
-                            <div className="flex items-center mt-2">
-                                <img src={URL.createObjectURL(data.web_image)} width={100} height={100} alt="Web Preview" />
-                                <Button
-                                    variant="text"
-                                    onClick={() => handleChange('web_image', '')}
-                                    className='ml-2'
-                                >
-                                    <Trash className='text-red-500' size={20} />
-                                </Button>
-                            </div>
-                        )}
-                        {errors.web_image && <p className="text-red-500 text-sm mt-1">{errors.web_image}</p>}
-                    </div>
-                </Grid>
-
-
+                {['web_image', 'mobile_image'].map((field, index) => (
+                    <FileUploader key={index} acceptedFiles={['image/*']} error_text={errors[field]} initialFile={data[field]} label={field.replace('_', ' ').replace('image', 'Image')} name={field} onFileSelect={e => handleChange(field, e.target.value)} cropSize={{ width: 800, height: 600 }} />
+                ))}
             </DialogContent>
             <DialogActions className='flex flex-col sm:flex-row sm:justify-end gap-3 px-4 pb-4 sm:px-6 sm:pb-6'>
                 <Button type='submit' variant='contained' onClick={handleSubmit} disabled={loading}>
@@ -267,71 +192,9 @@ const EditContent = ({ handleClose, editData, handleUpdate, title, open }) => {
                     helperText={errors.english_category_name}
                 />
 
-                <Grid className='mb-4 flex flex-row justify-around flex-wrap' size={24} >
-                    {/* Mobile Image Upload */}
-                    <div className="mb-4">
-                        {!data.mobile_image && <Button
-                            component="label"
-                            role={undefined}
-                            variant="contained"
-                            tabIndex={-1}
-                            startIcon={<CloudUploadIcon />}
-                            className='mb-2'
-                        >
-                            Upload Mobile Image
-                            <VisuallyHiddenInput
-                                type="file"
-                                accept="image/*"
-                                onChange={e => handleChange('mobile_image', e.target.files[0])}
-                            />
-                        </Button>}
-                        {data.mobile_image && (
-                            <div className="flex items-center mt-2">
-                                <img src={data.mobile_image instanceof File ? URL.createObjectURL(data.mobile_image) : data.mobile_image} width={100} height={100} alt="Mobile Preview" />
-                                <Button
-                                    variant="text"
-                                    onClick={() => handleChange('mobile_image', '')}
-                                    className='ml-2'
-                                >
-                                    <Trash className='text-red-500' size={20} />
-                                </Button>
-                            </div>
-                        )}
-                        {errors.mobile_image && <p className="text-red-500 text-sm mt-1">{errors.mobile_image}</p>}
-                    </div>
-
-                    {/* Web Image Upload */}
-                    <div className="mb-4">
-                        {!data.web_image && <Button
-                            component="label"
-                            role={undefined}
-                            variant="contained"
-                            tabIndex={-1}
-                            startIcon={<CloudUploadIcon />}
-                            className='mb-2'
-                        >
-                            Upload Web Image
-                            <VisuallyHiddenInput
-                                type="file"
-                                accept="image/*"
-                                onChange={e => handleChange('web_image', e.target.files[0])}
-                            />
-                        </Button>}
-                        {data.web_image && (
-                            <div className="flex items-center mt-2">
-                                <img src={data.web_image instanceof File ? URL.createObjectURL(data.web_image) : data.web_image} width={100} height={100} alt="Web Preview" />
-                                <Button
-                                    variant="text"
-                                    onClick={() => handleChange('web_image', '')}
-                                    className='ml-2'
-                                >
-                                    <Trash className='text-red-500' size={20} />
-                                </Button>
-                            </div>
-                        )}
-                        {errors.web_image && <p className="text-red-500 text-sm mt-1">{errors.web_image}</p>}
-                    </div>
-                </Grid>
+                {['web_image', 'mobile_image'].map((field, index) => (
+                    <FileUploader key={index} acceptedFiles={['image/*']} error_text={errors[field]} initialFile={data[field]} label={field.replace('_', ' ').replace('image', 'Image')} name={field} onFileSelect={e => handleChange(field, e.target.value)} cropSize={{ width: 800, height: 600 }} />
+                ))}
 
 
             </DialogContent>
