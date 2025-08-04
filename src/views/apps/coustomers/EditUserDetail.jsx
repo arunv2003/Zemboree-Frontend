@@ -151,7 +151,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
     MaritalStatus: EditSelectedUser.maritalStatus._id,
     interest: EditSelectedUser.interest?.map(item => item._id) || [],
     gender: EditSelectedUser?.gender?._id,
-    dathOfBirth: EditSelectedUser?.dathOfBirth ? new Date(EditSelectedUser.dathOfBirth) : null,
+    dateOfBirth: EditSelectedUser?.dateOfBirth ? new Date(EditSelectedUser.dateOfBirth) : null,
     imgSrc: EditSelectedUser?.image,
     image: null,
     status: EditSelectedUser?.status
@@ -207,7 +207,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
     city: '',
     area: '',
     gender: '',
-    dathOfBirth: '',
+    dateOfBirth: '',
     status: ''
   })
 
@@ -240,7 +240,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
 
   const validateForm = () => {
     const newErrors = {}
-    const { email, phone, password, confirmPassword, firstName, lastName, MaritalStatus, interest, occupation, country, state, city, area, gender, dathOfBirth } = formData
+    const { email, phone, password, confirmPassword, firstName, lastName, MaritalStatus, interest, occupation, country, state, city, area, gender, dateOfBirth } = formData
 
     if (!firstName) newErrors.firstName = 'First Name is required'
     if (!lastName) newErrors.lastName = 'Last Name is required'
@@ -255,7 +255,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
     if (!city) newErrors.city = 'City is required'
     if (!area) newErrors.area = 'Area is required'
     if (!gender) newErrors.gender = 'Gender is required'
-    if (!dathOfBirth) newErrors.dathOfBirth = 'Date is required'
+    if (!dateOfBirth) newErrors.dateOfBirth = 'Date is required'
 
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
@@ -424,11 +424,11 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               type='date'
               fullWidth
               label='Date Of Birth'
-              value={formData.dathOfBirth ? new Date(formData.dathOfBirth).toISOString().split('T')[0] : ''}
-              onChange={e => setFormData({ ...formData, dathOfBirth: e.target.value })}
+              value={formData.dateOfBirth ? new Date(formData.dateOfBirth).toISOString().split('T')[0] : ''}
+              onChange={e => setFormData({ ...formData, dateOfBirth: e.target.value })}
               InputLabelProps={{ shrink: true }}
-              error={!!errors.dathOfBirth}
-              helperText={errors.dathOfBirth}
+              error={!!errors.dateOfBirth}
+              helperText={errors.dateOfBirth}
             />
           </Grid>
           <Grid size={{ xs: 12, md: 3 }}>
