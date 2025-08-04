@@ -160,7 +160,7 @@ const DuaList = () => {
     }),
     columnHelper.accessor('category', {
       header: 'Category',
-      cell: ({ row }) => <Typography>{row.original.category?.english_category_name || 'N/A'}</Typography>
+      cell: ({ row }) => <Typography>{row.original.category_id?.english_category_name || 'N/A'}</Typography>
     }),
     columnHelper.accessor('createdAt', {
       header: 'Created At',
