@@ -54,8 +54,8 @@ function getMediaDuration(file) {
 
 const AddContent = ({ handleClose, handleAdd, title, loading }) => {
   const { id } = useParams()
-  const [data, setData] = useState({ sura_number: '', duration: '', sura_name: '', reciter_id: id, revealed_place: '', audio: '' })
-  const [errors, setErrors] = useState({ sura_number: '', duration: '', sura_name: '', reciter_id: '', revealed_place: '', audio: '' })
+  const [data, setData] = useState({  duration: '', sura_name: '', reciter_id: id, revealed_place: '', audio: '' })
+  const [errors, setErrors] = useState({  duration: '', sura_name: '', reciter_id: '', revealed_place: '', audio: '' })
 
 
 
@@ -76,7 +76,6 @@ const AddContent = ({ handleClose, handleAdd, title, loading }) => {
 
   const validate = () => {
     const newErrors = {}
-    if (!data.sura_number.trim()) newErrors.sura_number = `${title} is required'`
     if (!data.duration) newErrors.duration = 'Duration is required'
     if (!data.sura_name) newErrors.sura_name = 'Sura name is required'
     if (!data.revealed_place) newErrors.revealed_place = 'Revealed place is required'
@@ -114,18 +113,6 @@ const AddContent = ({ handleClose, handleAdd, title, loading }) => {
           className='mb-4'
           error={!!errors.sura_name}
           helperText={errors.sura_name}
-        />
-        <CustomTextField
-          fullWidth
-          label={'Sura Number'}
-          variant='outlined'
-          type='number'
-          value={data.sura_number}
-          onChange={e => handleChange('sura_number', e.target.value)}
-          placeholder={`Enter Sura Number`}
-          className='mb-4'
-          error={!!errors.sura_number}
-          helperText={errors.sura_number}
         />
         <Button
           component="label"

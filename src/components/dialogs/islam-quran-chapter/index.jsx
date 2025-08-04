@@ -12,12 +12,11 @@ import { useState } from 'react'
 
 const AddContent = ({ handleClose, handleAdd, title }) => {
   const [data, setData] = useState({
-    sorting_no: '',
     arabic_chapter_name: '',
     chapter_name_meaning: '',
     english_chapter_name: '',
   })
-  const [errors, setErrors] = useState({ sorting_no: '', arabic_chapter_name: '', chapter_name_meaning: '', english_chapter_name: '' })
+  const [errors, setErrors] = useState({ arabic_chapter_name: '', chapter_name_meaning: '', english_chapter_name: '' })
 
 
   const handleChange = (name, value) => {
@@ -27,7 +26,6 @@ const AddContent = ({ handleClose, handleAdd, title }) => {
 
   const validate = () => {
     const newErrors = {}
-    if (!data.sorting_no) newErrors.sorting_no = `Sorting number is required`
     if (!data.arabic_chapter_name.trim()) newErrors.arabic_chapter_name = `Arabic chapter name is required`
     if (!data.chapter_name_meaning.trim()) newErrors.chapter_name_meaning = 'Chapter name meaning is required'
     if (!data.english_chapter_name.trim()) newErrors.english_chapter_name = 'English chapter name is required'
@@ -46,18 +44,7 @@ const AddContent = ({ handleClose, handleAdd, title }) => {
   return (
     <>
       <DialogContent className='overflow-visible px-4 pt-0 sm:px-6'>
-        <CustomTextField
-          fullWidth
-          label={`Sorting Number`}
-          variant='outlined'
-          type='number'
-          value={data.sorting_no}
-          onChange={e => handleChange('sorting_no', e.target.value)}
-          placeholder={`Enter Sorting Number`}
-          className='mb-4'
-          error={!!errors.sorting_no}
-          helperText={errors.sorting_no}
-        />
+        
         <CustomTextField
           fullWidth
           label={'Arabic Chapter Name'}

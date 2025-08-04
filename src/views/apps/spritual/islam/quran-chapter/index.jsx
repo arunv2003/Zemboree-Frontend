@@ -44,7 +44,7 @@ import { useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
 import QuranChapterModal from '@/components/dialogs/islam-quran-chapter'
 import { QuranChapterService } from '@/services/spritual/islamQuranChapterService'
-import { toast } from 'react-toastify'
+
 import TablePaginationComponent from '@/components/TablePaginationComponent'
 
 // Styled Components for a polished look
@@ -90,7 +90,7 @@ const QuranChapter = () => {
             setData(Array.isArray(response.data) ? response.data : [])
         } catch (error) {
             console.error('Error fetching data:', error)
-            toast.error('Failed to fetch chapters.')
+            
             setData([])
         } finally {
             setLoading(false)
@@ -248,8 +248,6 @@ const QuranChapter = () => {
     const handleFormSubmit = async values => {
         setIsSubmitting(true)
         const action = editValue ? 'update' : 'create'
-        const successMessage = `Chapter ${action === 'update' ? 'updated' : 'added'} successfully.`
-        const errorMessage = `Failed to ${action} chapter.`
 
         try {
             if (editValue) {
@@ -257,12 +255,10 @@ const QuranChapter = () => {
             } else {
                 await QuranChapterService.create(values)
             }
-            toast.success(successMessage)
             fetchData()
             handleModalClose()
         } catch (err) {
             console.error('Form submission failed', err)
-            toast.error(errorMessage)
         } finally {
             setIsSubmitting(false)
         }
@@ -292,10 +288,8 @@ const QuranChapter = () => {
         try {
             const orderPayload = updatedOrder.map(({ _id, sorting_no }) => ({ _id, sorting_no }))
             await QuranChapterService.updateOrder(updatedOrder)
-            toast.success('Chapter order updated.')
         } catch (err) {
             console.error('Reordering failed', err)
-            toast.error('Failed to update order. Reverting changes.')
             setData(data) // Revert on failure
         }
     }
@@ -337,7 +331,7 @@ const QuranChapter = () => {
                             <DebouncedInput
                                 value={globalFilter ?? ''}
                                 onChange={value => setGlobalFilter(String(value))}
-                                placeholder='Search Verses...'
+                                placeholder='Search Quran...'
                                 className='max-sm:is-full'
                             />
                             {hasPermission('spiritual_islam_quran_chapters:add') && (
@@ -439,7 +433,7 @@ const QuranChapter = () => {
                 handleAdd={handleAdd}
                 handleUpdate={handleUpdate}
                 key={editValue ? editValue._id : 'new-chapter'}
-                title={editValue ? 'Edit Chapter' : 'Add Chapter'}
+                title={' Chapter'}
             />
         </Grid>
     )
