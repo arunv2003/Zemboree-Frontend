@@ -61,9 +61,9 @@ function PromotionalTable({ handleClickOpen, getdata, PromotionalData }) {
         toast.success("Home Banner Deleted Successfully");
     };
 
-    const handleEditOpen = (id) => {
+    const handleEditOpen = (item) => {
         setEditModalOpen(true);
-        setSelectedId(id);
+        setSelectedId(item);
     };
 
     const handleEditClose = () => setEditModalOpen(false);
@@ -113,10 +113,10 @@ function PromotionalTable({ handleClickOpen, getdata, PromotionalData }) {
                             <TableRow key={index} className='border-b'>
                                 <TableCell className='p-2'>{item.bannerId}</TableCell>
                                 <TableCell className='p-2'>
-                                    <Avatar src={`${process.env.NEXT_PUBLIC_URL}/uploads/${item.mobBanner}`} alt='' />
+                                    <Avatar src={item?.mobBanner} alt='' />
                                 </TableCell>
                                 <TableCell className='p-2'>
-                                    <Avatar src={`${process.env.NEXT_PUBLIC_URL}/uploads/${item.webBanner}`} alt='' />
+                                    <Avatar src={item?.webBanner} alt='' />
                                 </TableCell>
 
                                 <TableCell className='p-2'>{item.state?.name}</TableCell>
@@ -128,7 +128,7 @@ function PromotionalTable({ handleClickOpen, getdata, PromotionalData }) {
                                 <TableCell className='p-2'>
                                     {hasPermission("utsav_banner:edit") &&
                                         <Pencil
-                                            onClick={() => handleEditOpen(item._id)}
+                                            onClick={() => handleEditOpen(item)}
                                             className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
                                         />
                                     }

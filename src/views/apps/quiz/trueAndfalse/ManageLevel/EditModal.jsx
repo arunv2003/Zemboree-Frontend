@@ -84,28 +84,28 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
     const { hasPermission } = useAuth();
 
 
-
     const fetchcategory = async () => {
-        const res = await TrueAndFalseCategoryRoute.Get();
-        setcategory(res.data);
+        const res = await TrueAndFalseCategoryRoute.category();
+        setcategory(res?.data || []);
     }
-
-
-    useEffect(() => {
-        fetchcategory()
-    }, []);
 
     // fetch Sub Category 
 
     const fetchsubcategory = async () => {
-        const res = await TrueAndFalseSubCategoryRoute.Get();
-        setsubcategory(res.data);
+        const res = await TrueAndFalseSubCategoryRoute.subcategory(EditData?.category || []);
+        setsubcategory(res?.data || []);
     }
 
 
     useEffect(() => {
-        fetchsubcategory()
-    }, []);
+        if (open) {
+            if (EditData?.category) {
+                fetchsubcategory()
+            }
+            fetchcategory();
+        }
+    }, [open, EditData?.category]);
+
 
     // console.log(EditData, "hii")
 
@@ -185,7 +185,7 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
                         >
                             <MenuItem value="" disabled>Select Category</MenuItem>
                             {category
-                                .filter(type => type.status === 'ACTIVE')
+                                // .filter(type => type.status === 'ACTIVE')
                                 .map(type => (
                                     <MenuItem key={type._id} value={type._id}>
                                         {type.categoryName}
@@ -209,7 +209,7 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
                         >
                             <MenuItem value="" disabled>Select SubCategory</MenuItem>
                             {subcategory
-                                .filter(type => type.status === 'ACTIVE')
+                                // .filter(type => type.status === 'ACTIVE')
                                 .map(type => (
                                     <MenuItem key={type._id} value={type._id}>
                                         {type.categoryName}
@@ -315,8 +315,15 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
                             name='winning'
                             label='Winning Percentage'
                             type='number'
-                            onChange={handleChange}
                             value={EditData.winning || ''}
+                            onChange={(e) => {
+                                const value = Number(e.target.value);
+                                if (value >= 0 && value <= 100) {
+                                    handleChange(e); // only update when valid
+                                } else if (e.target.value === '') {
+                                    handleChange(e); // allow clearing the input
+                                }
+                            }}
                             variant='outlined'
                             error={!!formErrors.winning}
                             helperText={formErrors.winning}
@@ -324,8 +331,8 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
                                 min: 0,
                                 max: 100,
                                 onKeyDown: (e) => {
-                                    // Prevent negative numbers and scientific notation
-                                    if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+                                    // Block negative and scientific notation
+                                    if (['-', 'e', 'E'].includes(e.key)) {
                                         e.preventDefault();
                                     }
                                 }

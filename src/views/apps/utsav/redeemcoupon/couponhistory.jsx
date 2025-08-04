@@ -111,7 +111,10 @@ function Couponhistory() {
                                 </TableCell>
 
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap '>
-                                    <div className='font-medium'>{item?.couponcode}</div>
+                                    <div className='font-medium'>
+                                        {item?.couponcode.map(row => row.code).join(', ')}
+                                    </div>
+
                                 </TableCell>
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
                                     {Array.isArray(item.redeemAt) && item.redeemAt.length > 2 ? (

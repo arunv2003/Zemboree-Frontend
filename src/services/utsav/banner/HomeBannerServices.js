@@ -53,9 +53,9 @@ const HomeBannerRoute = {
                 // 'Content-Type': 'application/json',
             };
             const response = await axios.put(`${BASE_URL}/HomeBanner/${id}`, EditData, { headers });
-            console.log(response.data);
+            return response.data;
         } catch (error) {
-            console.error(error);
+            return error.data;
         }
     },
 

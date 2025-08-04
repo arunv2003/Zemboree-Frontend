@@ -23,10 +23,15 @@ import { toast } from 'react-toastify'
 import manageBusinessService from '@/services/business/manageBusiness.service'
 import HomeBannerRoute from '@/services/utsav/banner/HomeBannerServices'
 import { useAuth } from '@/contexts/AuthContext'
+import Image from '@/services/imageService'
+import GoogleMapLocation from '@/views/apps/event/ManageEvent/GoogleMapLocation'
 
 function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getdata }) {
     const [EditData, setEditData] = useState({
         category: '',
+        latitude: '',
+        longitude: '',
+        address: '',
         validity: '',
         country: '',
         state: '',
@@ -37,7 +42,7 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
     })
 
     const [inputValue, setInputValue] = useState('');
-    const [BusinessData, setBusinessData] = useState([]);
+    // const [BusinessData, setBusinessData] = useState([]);
     const [formErrors, setFormErrors] = useState({});
     const [categoryTypes, setcategoryTypes] = useState([])
     const [country, setCountry] = useState([])
@@ -48,14 +53,11 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
         webBanner: null,
         mobBanner: null,
     });
-    const [initialBanners, setInitialBanners] = useState({
-        webBanner: '',
-        mobBanner: ''
-    });
+
     const [SearchData, setSearchData] = useState([]);
     const [searchValue, setSearchValue] = useState('');
     const [selectedBusiness, setSelectedBusiness] = useState(null);
-    const {hasPermission} = useAuth();
+    const { hasPermission } = useAuth();
     // Simplified validation function
     const validateFields = (data) => {
         let errors = {};
@@ -68,73 +70,62 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
         return errors;
     };
 
+    console.log(selectedId, "dd")
     // Fetch data when dialog opens
     useEffect(() => {
-        if (Editopen && selectedId) {
-            fetchBannerData();
-        }
+        const fetchAllData = async () => {
+            if (!Editopen || !selectedId) return;
+
+            // Step 1: Load countries first
+            await countrys();
+
+            // Step 2: Set country and fetch dependent state
+            const countryId = selectedId?.country?._id || '';
+            if (countryId) await states(countryId);
+
+            // Step 3: Set state and fetch dependent city
+            const stateId = selectedId?.state?._id || '';
+            if (stateId) await citys(stateId);
+
+            // Step 4: Set city and fetch dependent area
+            const cityId = selectedId?.city?._id || '';
+            if (cityId) await area(cityId);
+
+            // Step 5: Set selected business (if needed in Autocomplete)
+            if (selectedId?.BusinessId) {
+                setSelectedBusiness(selectedId.BusinessId);
+            }
+
+            // Step 6: Set all form data
+            setEditData({
+                _id: selectedId?._id || '',
+                category: selectedId?.category || '',
+                validity: selectedId?.validity || '',
+                status: selectedId?.status || 'ACTIVE',
+                BusinessId: selectedId?.BusinessId || '',
+                country: countryId,
+                state: stateId,
+                city: cityId,
+                area: selectedId?.area?._id || '',
+                address: selectedId?.address || '',
+                longitude: selectedId?.longitude || '',
+                latitude: selectedId?.latitude || '',
+                webBanner: selectedId?.webBanner || '',
+                mobBanner: selectedId?.mobBanner || ''
+            });
+        };
+
+        fetchAllData();
     }, [Editopen, selectedId]);
 
-    // Fetch banner data
-    const fetchBannerData = async () => {
-        if (!selectedId) return;
 
-        try {
-            const response = await HomeBannerRoute.getdatabyid(selectedId);
-            const data = response.data;
-
-            // Set the business details
-            if (data.BusinessId) {
-                setSelectedBusiness(data.BusinessId);
-            }
-
-            // Set form data
-            setEditData({
-                category: data.category || '',
-                validity: data.validity || '',
-                status: data.status || 'ACTIVE',
-                BusinessId: data.BusinessId?._id || '',
-                country: data.country?._id || '',
-                state: data.state?._id || '',
-                city: data.city?._id || '',
-                area: data.area?._id || ''
-            });
-
-            // Set initial banners
-            setInitialBanners({
-                webBanner: data.webBanner || '',
-                mobBanner: data.mobBanner || ''
-            });
-
-            // Reset the image state
-            setImage({
-                webBanner: null,
-                mobBanner: null,
-            });
-
-            // Load location data in sequence
-            await countrys();
-            if (data.country?._id) {
-                await states(data.country._id);
-                if (data.state?._id) {
-                    await citys(data.state._id);
-                    if (data.city?._id) {
-                        await area(data.city._id);
-                    }
-                }
-            }
-
-        } catch (error) {
-            console.error("Error fetching data:", error);
-            toast.error("Failed to fetch banner data");
-        }
-    };
+    console.log(EditData, "sss")
 
     // Fetch initial data
     useEffect(() => {
         const getcategorydata = async () => {
             const response = await categoryRoute.getcategory()
-            setcategoryTypes(response.data)
+            setcategoryTypes(response?.data)
         }
         getcategorydata()
         countrys()
@@ -158,7 +149,7 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
 
     const area = async (cityId) => {
         const result = await areaService.getAreaById(cityId)
-        setAllArea(result.data)
+        setAllArea(result?.data)
     }
 
     const handleChange = (e) => {
@@ -169,12 +160,26 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
         }
     }
 
-    const onchangeimage = (e) => {
-        const { name, files } = e.target;
-        if (files && files.length > 0) {
-            setImage(prev => ({ ...prev, [name]: files[0] }));
+    // const onchangeimage = (e) => {
+    //     const { name, files } = e.target;
+    //     if (files && files.length > 0) {
+    //         setImage(prev => ({ ...prev, [name]: files[0] }));
+    //     }
+    // };
+
+    const onchangeimage = async (e) => {
+        const { name, files } = e.target
+        const result = await Image.uploadImage({ image: files[0] })
+        if (result.data.url) {
+            setEditData(prev => ({
+                ...prev,
+                [name]: result.data.url
+            }))
+            if (formErrors[name]) {
+                setFormErrors(prev => ({ ...prev, [name]: '' }))
+            }
         }
-    };
+    }
 
     const handleSubmit = async () => {
         const errors = validateFields(EditData);
@@ -183,18 +188,14 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
             return;
         }
 
-        const formData = new FormData();
-        for (const [key, value] of Object.entries(EditData)) {
-            if (value) formData.append(key, value);
-        }
-        if (image.webBanner) formData.append('webBanner', image.webBanner);
-        if (image.mobBanner) formData.append('mobBanner', image.mobBanner);
 
         try {
-            const response = await HomeBannerRoute.putData(selectedId, formData);
-            toast.success("Home Banner Updated Successfully");
-            handleEditClose();
-            await getdata();
+            const response = await HomeBannerRoute.putData(EditData?._id, EditData);
+            if (response?.success == true) {
+                toast.success(response?.message || "Home Banner Updated Successfully");
+                handleEditClose();
+                await getdata();
+            }
 
         } catch (error) {
             console.error("Error updating banner:", error);
@@ -224,6 +225,15 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
         handleEditClose();
     };
 
+
+    const handleLocationSelect = (location) => {
+        setEditData(prev => ({
+            ...prev,
+            latitude: location.lat,
+            longitude: location.lng,
+            address: location.address,
+        }));
+    };
     return (
         <Dialog
             onClose={handleClose}
@@ -252,21 +262,14 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
                                 component='label'
                                 className='w-96'
                             >
-                                {image.webBanner ? 'Change File' : 'Upload File'}
+                                {EditData.webBanner ? 'Change File' : 'Upload File'}
                                 <input type='file' hidden name='webBanner' onChange={onchangeimage} />
                             </Button>
-                            {image.webBanner ? (
-                                <Typography variant='body2' className='mt-2 text-green-700'>
-                                    Selected: {image.webBanner.name}
+                            {EditData.webBanner && (
+                                <Typography variant='body2' className='mt-2 text-green-700 truncate w-96 align-bottom'>
+                                    Selected: {EditData?.webBanner}
                                 </Typography>
-                            ) : initialBanners.webBanner ? (
-                                <Typography variant='body2' className='mt-2 text-blue-500'>
-                                    Current: {initialBanners.webBanner.split('/').pop()}
-                                </Typography>
-                            ) : (
-                                <Typography variant='body2' className='mt-2 text-gray-500'>
-                                    No banner selected
-                                </Typography>
+
                             )}
                         </div>
                     </div>
@@ -284,18 +287,11 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
                                 {image.mobBanner ? 'Change File' : 'Upload File'}
                                 <input type='file' hidden name='mobBanner' onChange={onchangeimage} />
                             </Button>
-                            {image.mobBanner ? (
-                                <Typography variant='body2' className='mt-2 text-green-700'>
-                                    Selected: {image.mobBanner.name}
+                            {EditData.mobBanner && (
+                                <Typography variant='body2' className='mt-2 text-green-700 truncate w-96 align-bottom'>
+                                    Selected: {EditData?.mobBanner}
                                 </Typography>
-                            ) : initialBanners.mobBanner ? (
-                                <Typography variant='body2' className='mt-2 text-blue-500'>
-                                    Current: {initialBanners.mobBanner.split('/').pop()}
-                                </Typography>
-                            ) : (
-                                <Typography variant='body2' className='mt-2 text-gray-500'>
-                                    No banner selected
-                                </Typography>
+
                             )}
                         </div>
                     </div>
@@ -370,7 +366,7 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
                         className='w-96'
                         label="Country"
                         name='country'
-                        value={EditData.country}
+                        value={EditData.country || ''}
                         onChange={(e) => {
                             handleChange(e);
                             states(e.target.value);
@@ -392,7 +388,7 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
                         className='w-96'
                         label="State"
                         name='state'
-                        value={EditData.state}
+                        value={EditData.state || ''}
                         onChange={(e) => {
                             handleChange(e);
                             citys(e.target.value);
@@ -413,7 +409,7 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
                         className='w-96'
                         label="City"
                         name='city'
-                        value={EditData.city}
+                        value={EditData.city || ""}
                         onChange={(e) => {
                             handleChange(e);
                             area(e.target.value);
@@ -436,7 +432,7 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
                         className='w-96'
                         label='Area'
                         name='area'
-                        value={EditData.area}
+                        value={EditData.area || ""}
                         onChange={handleChange}
                         disabled={!EditData.city}
                         error={!!formErrors.area}
@@ -453,14 +449,63 @@ function EditModal({ Editopen, handleEditClose, handleEditOpen, selectedId, getd
                         className='w-96'
                         name='status'
                         label='Status'
-                        value={EditData.status}
+                        value={EditData.status || ''}
                         onChange={handleChange}
                         error={!!formErrors.status}
                         helperText={formErrors.status}
                     >
                         <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
                         <MenuItem value='PENDING'>PENDING</MenuItem>
+
                     </CustomTextField>
+                </div>
+
+
+                <div className=' my-4'>
+
+                    <GoogleMapLocation Editlat={EditData?.latitude} Editlong={EditData?.longitude} onSelect={handleLocationSelect} />
+                </div>
+
+
+                <div>
+
+                    <div className='flex flex-row flex-wrap justify-between'>
+
+                        <CustomTextField
+                            className='w-96'
+                            name='latitude'
+                            label='Latitude'
+                            value={EditData?.latitude || ''}
+                            onChange={handleChange}
+                            error={!!formErrors.latitude}
+                            helperText={formErrors.latitude}
+                            disabled
+                        />
+
+                        <CustomTextField
+                            className='w-96'
+                            name='longitude'
+                            label='Longitude'
+                            value={EditData?.longitude || ''}
+                            onChange={handleChange}
+                            error={!!formErrors.longitude}
+                            helperText={formErrors.longitude}
+                            disabled
+                        />
+
+                        <CustomTextField
+                            disabled
+                            className='w-96 my-2'
+                            name='address'
+                            label='Address'
+                            value={EditData?.address || ''}
+                            onChange={handleChange}
+                            error={!!formErrors.address}
+                            helperText={formErrors.address}
+                        />
+                    </div>
+
+
                 </div>
             </DialogContent>
             <DialogActions>
