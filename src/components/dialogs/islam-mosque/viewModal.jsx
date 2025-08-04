@@ -123,10 +123,8 @@ const IslamMosqueViewModal = ({ open, setOpen, data }) => {
 
           }}
         >
+          <RowItem label='Mosque ID' value={data?.mosque_id || 'N/A'} />
           <RowItem label='Mosque Name' value={data?.name || 'N/A'} />
-
-
-
           <RowItem label='Area' value={data?.area || 'N/A'} />
           <RowItem label='City' value={data?.city.name || 'N/A'} />
           <RowItem label='State' value={data?.state.name || 'N/A'} />
@@ -147,11 +145,12 @@ const IslamMosqueViewModal = ({ open, setOpen, data }) => {
           />
           <RowItem
             label='Created By'
-            value={data?.createdBy?.email || data?.createdBy}
+            // value={data?.createdBy?.email || data?.createdBy}
+            value={data?.createdBy?.userType === "ADMIN" ? 'ADMIN' : data?.createdBy?.userId?.employee_id || "N/A"}
           />
           <RowItem
             label='Updated By'
-            value={data?.updatedBy?.email || data?.updatedBy}
+            value={data?.updatedBy?.userType === "ADMIN" ? 'ADMIN' : data?.updatedBy?.userId?.employee_id || "N/A"}
             isLast={true}
           />
         </Box>

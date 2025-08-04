@@ -145,25 +145,29 @@ const MosqueList = () => {
 
     const columns = useMemo(
         () => [
+            columnHelper.accessor('mosque_id', {
+                header: 'Mosque ID',
+                cell: ({ row }) => <Typography color='text.primary'>{row.original?.mosque_id || 'N/A'}</Typography>
+            }),
             columnHelper.accessor('name', {
                 header: 'Mosque Name',
-                cell: ({ row }) => <Typography color='text.primary'>{row.original.name}</Typography>
+                cell: ({ row }) => <Typography color='text.primary'>{row.original?.name || 'N/A'}</Typography>
             }),
             columnHelper.accessor('area', {
                 header: 'Area',
-                cell: ({ row }) => <Typography color='text.primary'>{row.original.area}</Typography>
+                cell: ({ row }) => <Typography color='text.primary'>{row.original?.area || 'N/A'}</Typography>
             }),
             columnHelper.accessor('state', {
                 header: 'State',
-                cell: ({ row }) => <Typography color='text.primary'>{row.original.state.name}</Typography>
+                cell: ({ row }) => <Typography color='text.primary'>{row.original?.state?.name || 'N/A'}</Typography>
             }),
             columnHelper.accessor('country', {
                 header: 'Country',
-                cell: ({ row }) => <Typography color='text.primary'>{row.original.country.name}</Typography>
+                cell: ({ row }) => <Typography color='text.primary'>{row.original?.country?.name || 'N/A'}</Typography>
             }),
             columnHelper.accessor('createdAt', {
                 header: 'Created At',
-                cell: ({ row }) => <Typography color='text.primary'>{new Date(row.original.createdAt).toLocaleString()}</Typography>
+                cell: ({ row }) => <Typography color='text.primary'>{new Date(row.original?.createdAt).toLocaleString() || 'N/A'}</Typography>
             }),
             columnHelper.accessor('action', {
                 header: 'Actions',

@@ -51,8 +51,8 @@ function getMediaDuration(file) {
 }
 
 const AddContent = ({ handleClose, handleAdd, title }) => {
-    const [data, setData] = useState({ sorting_no: '', dikhr_name_arabic: '', dikhr_name_english: '', dikhr_meaning: '', audio_url: null })
-    const [errors, setErrors] = useState({ sorting_no: '', dikhr_name_arabic: '', dikhr_name_english: '', dikhr_meaning: '', audio_url: '' })
+    const [data, setData] = useState({ dikhr_name_arabic: '', dikhr_name_english: '', dikhr_meaning: '', audio_url: null })
+    const [errors, setErrors] = useState({ dikhr_name_arabic: '', dikhr_name_english: '', dikhr_meaning: '', audio_url: '' })
     const [loading, setLoading] = useState(false)
 
 
@@ -64,7 +64,6 @@ const AddContent = ({ handleClose, handleAdd, title }) => {
 
     const validate = () => {
         const newErrors = {}
-        if (!data.sorting_no.trim()) newErrors.sorting_no = `Sorting number is required`
         if (!data.dikhr_name_arabic.trim()) newErrors.dikhr_name_arabic = 'Arabic name is required'
         if (!data.dikhr_name_english.trim()) newErrors.dikhr_name_english = 'English name is required'
         if (!data.dikhr_meaning.trim()) newErrors.dikhr_meaning = 'Meaning is required'
@@ -90,18 +89,7 @@ const AddContent = ({ handleClose, handleAdd, title }) => {
     return (
         <>
             <DialogContent className='px-4 pt-0 sm:px-6 scrollable-content'>
-                <CustomTextField
-                    fullWidth
-                    label={"Sorting Number"}
-                    variant='outlined'
-                    type='number'
-                    value={data.sorting_no}
-                    onChange={e => handleChange('sorting_no', e.target.value)}
-                    placeholder={`Enter Sorting Number`}
-                    className='mb-4'
-                    error={!!errors.sorting_no}
-                    helperText={errors.sorting_no}
-                />
+                
                 <CustomTextField
                     fullWidth
                     label={'Dikhr Name Arabic'}

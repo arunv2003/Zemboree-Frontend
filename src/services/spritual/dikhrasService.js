@@ -52,6 +52,17 @@ const DikhrasService = {
             throw error
         }
     },
+    updateOrder:async (values) => {
+        try {
+            const response = await axios.put(`${BASE_URL}/dikhras/updateOrder`, values)
+            toast.success(response.data.message)
+            return response.data
+        } catch (error) {
+            toast.error(error.response?.data?.message || 'Error updating dikhras order')
+            console.error('Error fetching data:', error)
+            throw error
+        }
+    }
 }
 
 export default DikhrasService
