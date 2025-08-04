@@ -276,7 +276,7 @@ const UpdateBlog = () => {
                 control={control}
                 rules={{ required: 'Title required' }}
                 render={({ field }) => (
-                  <TextField {...field} label='Blog Title *' fullWidth error={!!errors.title} helperText={errors.title?.message} />
+                  <CustomTextField {...field} label='Blog Title *' fullWidth error={!!errors.title} helperText={errors.title?.message} />
                 )}
               />
             </Grid>
@@ -286,7 +286,7 @@ const UpdateBlog = () => {
                 control={control}
                 rules={{ required: 'Author required' }}
                 render={({ field }) => (
-                  <TextField {...field} label='Author *' fullWidth error={!!errors.author} helperText={errors.author?.message} />
+                  <CustomTextField {...field} label='Author *' fullWidth error={!!errors.author} helperText={errors.author?.message} />
                 )}
               />
             </Grid>
@@ -452,7 +452,7 @@ const UpdateBlog = () => {
                 control={control} 
                 rules={{ required: 'Meta description required' }} 
                 render={({ field }) => (
-                  <TextField {...field} label='Meta Description *' fullWidth multiline rows={4} error={!!errors.metaDescription} helperText={errors.metaDescription?.message} />
+                  <CustomTextField {...field} label='Meta Description *' fullWidth multiline rows={4} error={!!errors.metaDescription} helperText={errors.metaDescription?.message} />
                 )} 
               />
             </Grid>
@@ -463,7 +463,7 @@ const UpdateBlog = () => {
                 name='status'
                 control={control}
                 render={({ field }) => (
-                  <TextField
+                  <CustomTextField
                     {...field}
                     select
                     label='Status'
@@ -471,7 +471,7 @@ const UpdateBlog = () => {
                     disabled={true}
                   >
                     <MenuItem value='PENDING'>Pending</MenuItem>
-                  </TextField>
+                  </CustomTextField>
                 )}
               />
             </Grid>

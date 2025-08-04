@@ -479,7 +479,7 @@ export default function BlogCategoryPage() {
         <DialogContent sx={{ p: 0, pt: 2 }}>
           <Grid container spacing={3}>
             <Grid item xs={12}>
-              <TextField
+              <CustomTextField
                 fullWidth
                 label='Sorting No *'
                 value={sortingNo}
@@ -491,7 +491,7 @@ export default function BlogCategoryPage() {
             </Grid>
 
             <Grid item xs={12}>
-              <TextField
+              <CustomTextField
                 fullWidth
                 label='Name *'
                 value={categoryName}

@@ -46,15 +46,12 @@ const CreateOrder = () => {
   const selectedPackage = watch('selectedPackage')
   const currentDate = watch('currentDate')
 
-  const calculateExpireDate = dateStr => {
+  // Helper function to format date for input field
+  const formatDateForInput = (dateStr) => {
+    if (!dateStr) return ''
     const date = new Date(dateStr)
-    date.setDate(date.getDate() + 2)
     return date.toISOString().split('T')[0]
   }
-
-  useEffect(() => {
-    setValue('expireDate', calculateExpireDate(currentDate))
-  }, [currentDate, setValue])
 
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem('user') || '{}')
@@ -84,14 +81,34 @@ const CreateOrder = () => {
     fetchDiscounts()
   }, [])
 
+  // Updated useEffect to set expiry date based on selected package's validation date
   useEffect(() => {
-    const pkg = packageList.find(p => p._id === selectedPackage)
+  const pkg = packageList.find(p => p._id === selectedPackage)
+
+  if (pkg) {
     const baseAmount = pkg?.price || ''
     setValue('totalAmount', baseAmount)
     setValue('payableAmount', baseAmount)
+
+    // Set expiry date based on current date + packageValiditydays
+    if (pkg.packageValiditydays) {
+      const today = new Date()
+      const validityInDays = parseInt(pkg.packageValiditydays, 10)
+      const expiryDate = new Date(today.setDate(today.getDate() + validityInDays))
+      setValue('packageValiditydays', formatDateForInput(expiryDate)) // visible in UI
+      setValue('expireDate', formatDateForInput(expiryDate)) // goes in backend payload
+    }
+
     // Reset discount when package changes
     setValue('discountCode', '')
-  }, [selectedPackage, packageList, setValue])
+  } else {
+    setValue('totalAmount', '')
+    setValue('payableAmount', '')
+    setValue('expireDate', '')
+    setValue('packageValiditydays', '')
+  }
+}, [selectedPackage, packageList, setValue])
+
 
   const handleApplyDiscount = () => {
     const discountId = getValues('discountCode')
@@ -146,7 +163,7 @@ const CreateOrder = () => {
       const payload = {
         userId: formData.selectedUser,
         choosePackage: formData.selectedPackage,
-        validDate: formData.expireDate,
+        validDate: formData.packageValiditydays,
         totalAmount: Number(formData.totalAmount),
         payableAmount: Number(formData.payableAmount),
         paymentStatus: formData.paymentStatus,
@@ -169,12 +186,11 @@ const CreateOrder = () => {
       selectedUser: '',
       selectedPackage: '',
       currentDate: today,
-      expireDate: calculateExpireDate(today),
+      expireDate: 'packageValiditydays',
       totalAmount: '',
       discountCode: '',
       payableAmount: '',
       paymentStatus: 'PENDING',
-      orderCreatedBy: getValues('orderCreatedBy')
     })
   }
 
@@ -194,7 +210,6 @@ const CreateOrder = () => {
         <CardHeader title={<Typography variant='h4'>Create Order</Typography>} />
         <CardContent>
           <Grid container spacing={4}>
-
             <Grid item xs={12}>
               <Controller
                 name='selectedUser'
@@ -223,7 +238,8 @@ const CreateOrder = () => {
                             <MenuItem
                               key={item._id}
                               onClick={() => {
-                                const displayValue = `${item.firstName || ''} ${item.lastName || ''} ${item.phone || ''} ${item.userId || ''}`.trim()
+                                const displayValue =
+                                  `${item.firstName || ''} ${item.lastName || ''} ${item.phone || ''} ${item.userId || ''}`.trim()
                                 setQuery(displayValue)
                                 field.onChange(item._id)
                                 setSelectedUser([])
@@ -254,9 +270,13 @@ const CreateOrder = () => {
                     error={!!errors.selectedPackage}
                     helperText={errors.selectedPackage?.message}
                   >
-                    <MenuItem value='' disabled>Select a package</MenuItem>
+                    <MenuItem value='' disabled>
+                      Select a package
+                    </MenuItem>
                     {packageList.map(pkg => (
-                      <MenuItem key={pkg._id} value={pkg._id}>{pkg.title}</MenuItem>
+                      <MenuItem key={pkg._id} value={pkg._id}>
+                        {pkg.title}
+                      </MenuItem>
                     ))}
                   </CustomTextField>
                 )}
@@ -286,21 +306,16 @@ const CreateOrder = () => {
 
             <Grid item xs={12} sm={6}>
               <Controller
-                name='expireDate'
+                name='packageValiditydays'
                 control={control}
                 render={({ field }) => (
                   <CustomTextField
                     {...field}
                     fullWidth
-                    label='Valid Until'
+                    label='Valid Until (From Package)'
                     type='date'
                     disabled
                     InputLabelProps={{ shrink: true }}
-                    sx={{
-                      '& .MuiInputBase-input': {
-                        minWidth: 'auto'
-                      }
-                    }}
                   />
                 )}
               />
@@ -323,40 +338,41 @@ const CreateOrder = () => {
               />
             </Grid>
 
-            <Grid item xs={12} sm={8}>
-              <Controller
-                name='discountCode'
-                control={control}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    select
+            <Grid item xs={12}>
+              <Grid container spacing={2}>
+                <Grid item xs={9}>
+                  <Controller
+                    name='discountCode'
+                    control={control}
+                    render={({ field }) => (
+                      <CustomTextField {...field} select fullWidth label='Discount Code (Optional)'>
+                        <MenuItem value=''>No Discount</MenuItem>
+                        {discountList.map(discount => (
+                          <MenuItem key={discount._id} value={discount._id}>
+                            {discount.couponCode} (
+                            {discount.voucherType === 'AMOUNT' ? `₹${discount.discount}` : `${discount.discount}%`})
+                          </MenuItem>
+                        ))}
+                      </CustomTextField>
+                    )}
+                  />
+                </Grid>
+                <Grid item xs={3} display='flex' alignItems='center'>
+                  <Button
+                    variant='contained'
+                    size='small'
                     fullWidth
-                    label='Discount Code (Optional)'
+                    sx={{
+                      marginTop: '12px',
+                      minHeight: '38px',
+                      textTransform: 'uppercase'
+                    }}
+                    onClick={handleApplyDiscount}
                   >
-                    <MenuItem value=''>No Discount</MenuItem>
-                    {discountList.map(discount => (
-                      <MenuItem key={discount._id} value={discount._id}>
-                        {discount.couponCode} ({discount.voucherType === 'AMOUNT' ? `₹${discount.discount}` : `${discount.discount}%`})
-                      </MenuItem>
-                    ))}
-                  </CustomTextField>
-                )}
-              />
-            </Grid>
-
-            <Grid item xs={12} sm={4}>
-              <Button 
-                fullWidth 
-                variant='contained' 
-                sx={{ 
-                  height: { xs: '20x', mt:2, sm: '56px' },
-                
-                }} 
-                onClick={handleApplyDiscount}
-              >
-                APPLY
-              </Button>
+                    APPLY
+                  </Button>
+                </Grid>
+              </Grid>
             </Grid>
 
             <Grid item xs={12}>
@@ -406,10 +422,11 @@ const CreateOrder = () => {
 
             <Grid item xs={12}>
               <Box display='flex' justifyContent='flex-end' gap={2}>
-                <Button type='submit' variant='contained'>Create</Button>
+                <Button type='submit' variant='contained'>
+                  Create
+                </Button>
               </Box>
             </Grid>
-
           </Grid>
         </CardContent>
       </Card>
