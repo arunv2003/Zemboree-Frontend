@@ -747,6 +747,22 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                   </SubMenu>
                 )}
 
+
+              {
+                <SubMenu label={'Invoice'}>
+                  <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/paid-listing-approvel`}>
+                    Paid Listing Invoice{' '}
+                  </MenuItem>
+                  <MenuItem href={`/${locale}/apps/premium-listing/fixed-listing/approvel-fixed-listing`}>
+                    Fiexd Listing Invoice
+                  </MenuItem>
+                  <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/banner-invoice`}>
+                    Banner Listing Invoice
+                  </MenuItem>
+                </SubMenu>
+              }
+
+
               {(hasPermission('premium_listing_approvel_banner') ||
                 hasPermission('premium_listing_approvel_fixed,') ||
                 hasPermission('premium_listing_approvel_paid:view')) && (

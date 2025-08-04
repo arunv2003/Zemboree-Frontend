@@ -55,14 +55,14 @@ function getMediaDuration(file) {
 
 const AddContent = ({ open, handleClose, handleAdd, title, loading }) => {
   const { id } = useParams()
-  const [data, setData] = useState({ sorting_no: '', arabic_verse: '', english_verse: "", verses_meaning: '', audio_url: '', chapter_id: id, duration: '' })
+  const [data, setData] = useState({  arabic_verse: '', english_verse: "", verses_meaning: '', audio_url: '', chapter_id: id, duration: '' })
   const [errors, setErrors] = useState({ sorting_no: '', arabic_verse: '', english_verse: '', verses_meaning: '', audio_url: '', chapter_id: '', duration: '' })
 
 
   useEffect(() => {
     if (open) {
-      setData({ sorting_no: '', arabic_verse: '', english_verse: "", verses_meaning: '', audio_url: '', chapter_id: id, duration: '' })
-      setErrors({ sorting_no: '', arabic_verse: '', english_verse: '', verses_meaning: '', audio_url: '', chapter_id: '', duration: '' })
+      setData({  arabic_verse: '', english_verse: "", verses_meaning: '', audio_url: '', chapter_id: id, duration: '' })
+      setErrors({  arabic_verse: '', english_verse: '', verses_meaning: '', audio_url: '', chapter_id: '', duration: '' })
     }
   }, [open]);
 
@@ -82,7 +82,6 @@ const AddContent = ({ open, handleClose, handleAdd, title, loading }) => {
 
   const validate = () => {
     const newErrors = {}
-    if (!data.sorting_no) newErrors.sorting_no = `Sorting number is required`
     if (!data.duration) newErrors.duration = 'Duration is required'
     if (!data.arabic_verse) newErrors.arabic_verse = 'Arabic verse is required'
     if (!data.english_verse) newErrors.english_verse = 'English verse is required'
@@ -109,18 +108,7 @@ const AddContent = ({ open, handleClose, handleAdd, title, loading }) => {
   return (
     <>
       <DialogContent className='overflow-visible px-4 pt-0 sm:px-6'>
-        <CustomTextField
-          fullWidth
-          label={"Sorting Number"}
-          variant='outlined'
-          value={data.sorting_no}
-          type='number'
-          onChange={e => handleChange('sorting_no', e.target.value)}
-          placeholder={`Enter Sorting Number`}
-          className='mb-4'
-          error={!!errors.sorting_no}
-          helperText={errors.sorting_no}
-        />
+        
         <CustomTextField
           fullWidth
           label={'Arabic Verse'}
@@ -187,7 +175,7 @@ const AddContent = ({ open, handleClose, handleAdd, title, loading }) => {
       </DialogContent>
       <DialogActions className='flex flex-col sm:flex-row sm:justify-end gap-3 px-4 pb-4 sm:px-6 sm:pb-6'>
         <Button type='submit' variant='contained' onClick={handleSubmit} disabled={loading}>
-          Create
+          {loading ? 'Creating...' : 'Create'}
         </Button>
         <Button onClick={handleClose} variant='outlined'>
           Cancel

@@ -17,7 +17,7 @@ import Keywords from "@/services/keywords/createKeywordService"
 import { Grid } from '@mui/system';
 
 const EditKeywordManager = ({ businessKeyword, handleKeyword, keywords, data, handleNextClick,handlePreviousClick }) => {
-  console.log(data?.keywords, 'data in EditKeywordManager'  );
+  
   
   
   const [localBusinessKeyword, setLocalBusinessKeyword] = useState([]);
@@ -37,7 +37,7 @@ const EditKeywordManager = ({ businessKeyword, handleKeyword, keywords, data, ha
   }, [data])
 
 
-  console.log(data, 'keywords');
+
   
 
 
@@ -135,8 +135,6 @@ const EditKeywordManager = ({ businessKeyword, handleKeyword, keywords, data, ha
 
     loadKeywords();
   }, [keywords, allKeyword]);
-
-  console.log(localAllKeyword, 'loddd')
   const handleKeywordToggle = (keyword) => {
     setSelectedKeywords(prev =>
       prev.some(k => k.id === keyword.id)
@@ -189,7 +187,6 @@ const EditKeywordManager = ({ businessKeyword, handleKeyword, keywords, data, ha
     return [...businessKeywordsToShow, ...searchResults];
   }, [searchTerm, localBusinessKeyword, localAllKeyword, keywords]);
 
-  console.log(filteredKeywords, 'filteredKeywords')
   if (loading) {
     return (
       <Box display="flex" justifyContent="center" alignItems="center" minHeight="200px">

@@ -2,7 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { Card, CardContent, Typography, Button, Table, TableBody, TableCell, TableRow, TableHead, Divider, FormControlLabel, Checkbox } from '@mui/material';
 import { Grid } from '@mui/system';
 import { CheckIcon } from 'lucide-react';
-const EditBannerListingInvoice = ({ formData, getPrice, handlePreviousClick }) => {
+import  InvoiceBanner from "@/services/premium-listing/banner.service"
+import { toast } from 'react-toastify';
+
+
+const EditBannerListingInvoice = ({ formData, getPrice, setOpen,getBanner, bannerId }) => {
     const packageName = formData?.basicDetails.bannerPackage
     const price = Number(formData?.basicDetails?.perDayPrice) || 0;
     const days = Number(formData?.basicDetails?.validity) || 0;
@@ -50,18 +54,20 @@ const EditBannerListingInvoice = ({ formData, getPrice, handlePreviousClick }) =
     // console.log(roundUpAmmount)
 
 
-    const handleToggle = () => {
+    const handleToggle = async() => {
         setIsChecked(!isChecked);
-        // Add invoice generation logic when toggled ON
-        if (!isChecked) {
-            console.log('Invoice generation initiated');
-            // Your API call or logic here
+        const bannerIds = bannerId
+        const data = {
+            status: "INVOICED",
+            invoiceDate: new Date().toISOString()
         }
+        const result=await  InvoiceBanner.invoiceGenerate(bannerIds,data)
+        toast.success(result.message)
+        setOpen()
+        getBanner()
     };
 
-    const handlePriviouse = () => {
-        handlePreviousClick()
-    }
+
 
 
     return (
