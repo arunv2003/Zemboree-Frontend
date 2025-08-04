@@ -8,7 +8,7 @@ import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
-import { Divider, Paper, Box, TextField } from '@mui/material'
+import { Divider, Paper} from '@mui/material'
 // Third-party Imports
 import { toast } from 'react-toastify'
 import Image from '@/services/imageService'
@@ -351,7 +351,7 @@ const EditStory = ({ EditSelectedStory, onsuccess, getData }) => {
                             <MenuItem value='' disabled>
                                 -- Created For --
                             </MenuItem>
-                            <MenuItem value='Admin'>Happening Bazaar</MenuItem>
+                            {/* <MenuItem value='Admin'>Happening Bazaar</MenuItem> */}
                             <MenuItem value='Business'>Business</MenuItem>
                             <MenuItem value='Mandir'>Mandir</MenuItem>
                         </CustomTextField>

@@ -446,7 +446,7 @@ const CreatePost = ({ onsuccess, getData }) => {
               }}
             >
               <MenuItem value="" disabled>-- Created For --</MenuItem>
-              <MenuItem value="Admin">Happening Bazaar</MenuItem>
+              {/* <MenuItem value="Admin">Happening Bazaar</MenuItem> */}
               <MenuItem value="Business">Business</MenuItem>
               <MenuItem value="Mandir">Spritual</MenuItem>
             </CustomTextField>

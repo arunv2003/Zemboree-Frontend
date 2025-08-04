@@ -430,7 +430,7 @@ const EditPosts = ({ EditSelectedPost, onsuccess, getData }) => {
               <MenuItem value='' disabled>
                 -- Created For --
               </MenuItem>
-              <MenuItem value='Admin'>Happening Bazaar</MenuItem>
+              {/* <MenuItem value='Admin'>Happening Bazaar</MenuItem> */}
               <MenuItem value='Business'>Business</MenuItem>
               <MenuItem value='Mandir'>Mandir</MenuItem>
             </CustomTextField>
