@@ -26,30 +26,37 @@ import { useAuth } from '@/contexts/AuthContext';
 
 // --- Start of AI API Integration ---
 // Using the environment variable name you specified
-const GEMINI_API_KEY = "AIzaSyCz6GT-wec3m3WeTEMLRTF3uLN4dQ1NMKM"; 
+const GEMINI_API_KEY = "AIzaSyCz6GT-wec3m3WeTEMLRTF3uLN4dQ1NMKM";
 
 const generateKeywordsFromAI = async (categoryName, subcategoryName, userPrompt) => {
   if (!GEMINI_API_KEY) {
-    throw new Error('Gemini API Key (NEXT_PUBLIC_GENERATE_KEYWORD) is not configured. Please check your .env.local file.'); 
-    //Gemini API AI
+    throw new Error('Gemini API Key (NEXT_PUBLIC_GENERATE_KEYWORD) is not configured. Please check your .env.local file.');
   }
   if (!categoryName || !subcategoryName) {
     throw new Error('Category and Subcategory are required for AI keyword generation.');
   }
 
-  // console.log(GEMINI_API_KEY, "GEMINI_API_KEYGEMINI_API_KEY"); // Keep for debugging if needed
+ 
 
   const { GoogleGenerativeAI } = await import('@google/generative-ai');
   const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 
-  const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' }); 
+  const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
 
-  
-  const defaultPrompt = `Generate a list of keywords (21-51 words, comma-separated) that are highly relevant to the category "${categoryName}" and subcategory "${subcategoryName}". Consider common search terms, related concepts, and variations. Do not include any introductory or concluding sentences, just the comma-separated keywords. Ensure keywords do not contain special characters like asterisks (*) or quotation marks (").`;
-  
-  const finalPrompt = userPrompt && userPrompt.trim() !== ''
-    ? userPrompt // Use user's prompt if provided
-    : defaultPrompt; // Use default if user's prompt is empty
+
+  const defaultPrompt = `Generate 11–21 more relevant keywords for the category "${categoryName}" and subcategory "${subcategoryName}". Each keyword should be 2 to 4 words long and comma-separated. Focus on commonly searched terms, related concepts, and close variations. Exclude any special characters)`;
+
+  const userPrompts = `Generate 11–21 more relevant keywords for the category "${categoryName}", subcategory "${subcategoryName}", and based on the user input "${userPrompt}". Each keyword should be 3 to 4 words long and comma-separated. Focus on commonly searched terms, related concepts, and close variations. Exclude any special characters.`;
+
+
+
+  const finalPrompt = userPrompts && userPrompts.trim() !== ''
+    ? userPrompts
+    : defaultPrompt;
+
+
+ 
+
 
   try {
     const result = await model.generateContent(finalPrompt);
@@ -65,24 +72,18 @@ const generateKeywordsFromAI = async (categoryName, subcategoryName, userPrompt)
       })
       .map((keyword) => keyword.replace(/["*]/g, ''))
       .filter((keyword) => keyword.length > 0); // Filter again for any strings that became empty after the second map
-
-    if (keywords.length < 21) {
-      console.warn('AI generated fewer than 21 keywords. Consider refining the prompt.');
-    }
-    if (keywords.length > 51) {
-      // Truncate if more than 51 keywords are generated
-      return keywords.slice(0, 51); 
+    if (keywords.length > 7) {
+      return keywords.slice(0, 15);
     }
 
     return keywords;
   } catch (error) {
-    console.error('Error generating keywords from AI:', error);
     if (error.response && error.response.status === 400 && error.response.errorInfo && error.response.errorInfo.reason === 'API_KEY_INVALID') {
       toast.error('API key not valid. Please check your API key configuration.');
     } else if (error.response && error.response.status === 503) {
       toast.error('The AI model is currently overloaded. Please try again later.');
     } else if (error.message.includes('API Key (NEXT_PUBLIC_GENERATE_KEYWORD) is not configured')) {
-        toast.error(error.message); // Specific error for missing API key
+      toast.error(error.message); // Specific error for missing API key
     }
     else {
       toast.error('Failed to generate keywords via AI. Please check console for details.');
@@ -143,7 +144,7 @@ const ManageKeyword = () => {
     const hasError = Object.values(newErrors).some((error) => error !== '');
     if (hasError) return;
 
-    console.log('formData', formData);
+  
     setLoading(true);
     try {
       const result = await KeywordService.addKeyword(formData);
@@ -160,9 +161,7 @@ const ManageKeyword = () => {
     } catch (error) {
       toast.error('Failed to save keywords.');
       console.error('Error saving keywords:', error);
-    } finally {
-      setLoading(false);
-    }
+    } 
   };
 
   const getCategories = async () => {
@@ -190,7 +189,7 @@ const ManageKeyword = () => {
     }
 
     setLoading(true);
-    try {
+    
       // Pass the userPrompt to the generation function
       const generatedKeywords = await generateKeywordsFromAI(
         selectedCategory.name,
@@ -206,11 +205,7 @@ const ManageKeyword = () => {
       } else {
         toast.info('AI did not generate any keywords based on your prompt or the API returned no results.');
       }
-    } catch (error) {
-      console.error(error); 
-    } finally {
-      setLoading(false);
-    }
+    
   };
 
   return (
@@ -248,7 +243,7 @@ const ManageKeyword = () => {
 
       <Dialog
         open={openGenderModal}
-        maxWidth='md' 
+        maxWidth='md'
         scroll='body'
         sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
       >
@@ -261,15 +256,15 @@ const ManageKeyword = () => {
         </DialogTitle>
 
         <DialogContent>
-          <Grid container spacing={6} > 
-            <Grid size={{xs:12,md:6}}> 
+          <Grid container spacing={6} >
+            <Grid size={{ xs: 12, md: 6 }}>
               <CustomTextField
                 select
                 fullWidth
                 label='Category'
                 value={formData.category}
                 onChange={(e) => {
-                  setFormData({ ...formData, category: e.target.value, subcategory: '' }); 
+                  setFormData({ ...formData, category: e.target.value, subcategory: '' });
                   getSubCategories(e.target.value);
                 }}
                 error={!!errors.category}
@@ -297,7 +292,7 @@ const ManageKeyword = () => {
               </CustomTextField>
             </Grid>
 
-            <Grid size={{xs:12,md:6}}> 
+            <Grid size={{ xs: 12, md: 6 }}>
               <CustomTextField
                 select
                 fullWidth
@@ -330,13 +325,13 @@ const ManageKeyword = () => {
             </Grid>
 
             {/* User Prompt Input */}
-            <Grid size={{xs:12,md:12}}>
+            <Grid size={{ xs: 12, md: 12 }}>
               <CustomTextField
                 fullWidth
                 label='Custom AI Prompt (Optional)'
                 placeholder='e.g., "Generate  keywords for [category] [subcategory] for a tech blog. Focus on long-tail keywords. Exclude brand names."'
                 multiline
-                rows={3} 
+                rows={3}
                 value={formData.userPrompt}
                 onChange={(e) => setFormData({ ...formData, userPrompt: e.target.value })}
                 error={!!errors.userPrompt}
@@ -347,19 +342,19 @@ const ManageKeyword = () => {
               </label>
             </Grid>
 
-            <Grid size={{xs:12,md:12}}> 
+            <Grid size={{ xs: 12, md: 12 }}>
               <Button
-                variant='outlined' 
-                fullWidth 
-                className=' text-primary' 
+                variant='outlined'
+                fullWidth
+                className=' text-primary'
                 onClick={handleGenerateViaAI}
-                disabled={loading || !formData.category || !formData.subcategory} 
+                disabled={loading || !formData.category || !formData.subcategory}
               >
                 {loading ? 'Generating...' : 'Generate Via AI'}
               </Button>
             </Grid>
 
-            <Grid size={{xs:12,md:12}}>
+            <Grid size={{ xs: 12, md: 12 }}>
               <Autocomplete
                 multiple
                 freeSolo
@@ -385,7 +380,7 @@ const ManageKeyword = () => {
                 renderTags={(value, getTagProps) =>
                   value.map((option, index) => (
                     <Chip
-                      key={index}
+                      key={option+index}
                       variant='outlined'
                       label={option}
                       {...getTagProps({ index })}
@@ -399,8 +394,8 @@ const ManageKeyword = () => {
                     fullWidth
                     label='Keywords'
                     placeholder='Add keywords'
-                    error={!!errors.name} 
-                    helperText={errors.name} 
+                    error={!!errors.name}
+                    helperText={errors.name}
                   />
                 )}
               />
