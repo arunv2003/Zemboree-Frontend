@@ -13,15 +13,15 @@ const containerStyle = {
 }
 
 
-export default function GoogleMapLocation({ onSelect, latitude, longitude }) {
+export default function GoogleMapLocation({ onSelect, latitude, longitude, Editlat, Editlong }) {
     const [input, setInput] = useState('')
     const [selectedLocation, setSelectedLocation] = useState(null)
     const autocompleteRef = useRef(null)
     const mapRef = useRef(null)
 
     const defaultCenter = {
-        lat: Number(latitude) || 20.5937,
-        lng: Number(longitude) || 78.9629 // India center by default
+        lat: Number(latitude) || Number(Editlat) || 20.5937,
+        lng: Number(longitude) || Number(Editlong) || 78.9629 // India center by default
     }
 
     // set marker for edit form

@@ -102,24 +102,33 @@ function Redeemhistory() {
 
     // console.log(getmsg)
     const getsubmitcode = () => {
+        const lastCode =
+            Array.isArray(RedeemData?.couponcode) && RedeemData.couponcode.length > 0
+                ? RedeemData.couponcode[RedeemData.couponcode.length - 1].code
+                : '';
+
         setsendCode({
-            couponcode: RedeemData?.couponcode,
+            couponcode: lastCode,
             couponId: RedeemData?.couponId,
             customerId: RedeemData?.customerId,
         });
     };
 
+
+
+    // redeem
     const SentCodeFun = async () => {
         try {
             const res = await RedeemRoute.sendCodeData(sendCode);
-            setRedeemMsg(res.data);
+            setRedeemMsg(res?.data);
             console.log(res);
+            // GetCode(res?.data.couponcode)
+
         } catch (error) {
             console.log(error, 'njdjndnj')
         }
-
-
     };
+
 
 
 
@@ -222,7 +231,7 @@ function Redeemhistory() {
                             Generate Code
                         </Button>
                         <div className="mx-2">
-                            <CustomTextField
+                            {/* <CustomTextField
                                 // value={RedeemData.couponcode || ''}
                                 value={RedeemData?.couponcode || ''}
 
@@ -230,7 +239,20 @@ function Redeemhistory() {
                                 rows={1}
                                 variant="outlined"
                                 disabled
+                            /> */}
+
+                            <CustomTextField
+                                value={
+                                    Array.isArray(RedeemData?.couponcode) && RedeemData.couponcode.length > 0
+                                        ? RedeemData.couponcode[RedeemData.couponcode.length - 1].code
+                                        : ''
+                                }
+                                multiline
+                                rows={1}
+                                variant="outlined"
+                                disabled
                             />
+
                         </div>
                     </div>
 

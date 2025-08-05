@@ -83,26 +83,25 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
 
 
     const fetchcategory = async () => {
-        const res = await QuizCategoryRoute.Get();
+        const res = await QuizCategoryRoute.category();
         setcategory(res.data);
+
     }
-
-
-    useEffect(() => {
-        fetchcategory()
-    }, []);
 
     // fetch Sub Category 
 
     const fetchsubcategory = async () => {
-        const res = await QuizSubCategoryRoute.Get();
-        setsubcategory(res.data);
+        const res = await QuizSubCategoryRoute.subcategory(Adddata?.category || []);
+        setsubcategory(res.data || []);
+
     }
 
-
     useEffect(() => {
-        fetchsubcategory()
-    }, []);
+        if (Adddata?.category) {
+            fetchsubcategory();
+        }
+    }, [Adddata?.category])
+
 
     useEffect(() => {
         if (open) {
@@ -112,7 +111,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
                 // Add other default fields if needed
             });
             setFormErrors({});
-
+            fetchcategory()
         }
     }, [open]);
 
@@ -185,7 +184,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
                         >
                             <MenuItem value="" disabled>Select Category</MenuItem>
                             {category
-                                .filter(type => type.status === 'ACTIVE')
+                                // .filter(type => type.status === 'ACTIVE')
                                 .map(type => (
                                     <MenuItem key={type._id} value={type._id}>
                                         {type.categoryName}
@@ -209,7 +208,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
                         >
                             <MenuItem value="" disabled>Select SubCategory</MenuItem>
                             {subcategory
-                                .filter(type => type.status === 'ACTIVE')
+                                // .filter(type => type.status === 'ACTIVE')
                                 .map(type => (
                                     <MenuItem key={type._id} value={type._id}>
                                         {type.categoryName}

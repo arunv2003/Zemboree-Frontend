@@ -13,9 +13,7 @@ import TabPanel from '@mui/lab/TabPanel'
 import CustomTabList from '@core/components/mui/TabList'
 
 const AddProductPage = ({ tabContentList }) => {
-    // States
     const [activeTab, setActiveTab] = useState('addProduct')
-
 
     const handleChange = (event, value) => {
         setActiveTab(value)
@@ -27,13 +25,8 @@ const AddProductPage = ({ tabContentList }) => {
                 <Grid size={{ xs: 12 }}>
                     <CustomTabList onChange={handleChange} variant='scrollable' pill='true'>
                         <Tab label='All Product' icon={<i className='tabler-settings' />} iconPosition='start' value='addProduct' />
-                        <Tab label='Product Group' icon={<i className='tabler-category-plus' />} iconPosition='start' value='productGroup' />
-                        <Tab
-                            label='Rejected Product'
-                            icon={<i className="tabler-ban" />}
-                            iconPosition='start'
-                            value='rejectedProduct'
-                        />
+                        <Tab label='Pending Product' icon={<i className='tabler-category-plus' />} iconPosition='start' value='pendingProduct' />
+                        <Tab label='Rejected Product' icon={<i className="tabler-ban" />} iconPosition='start' value='rejectedProduct' />
                     </CustomTabList>
                 </Grid>
                 <Grid size={{ xs: 12 }}>

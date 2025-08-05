@@ -87,26 +87,27 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
 
 
     const fetchcategory = async () => {
-        const res = await GuesTheWordCategoryRoute.Get();
-        setcategory(res.data);
+        const res = await GuesTheWordCategoryRoute.category();
+        setcategory(res.data || []);
     }
-
-
-    useEffect(() => {
-        fetchcategory()
-    }, []);
 
     // fetch Sub Category 
 
     const fetchsubcategory = async () => {
-        const res = await GuesTheWordSubCategoryRoute.Get();
-        setsubcategory(res.data);
+        const res = await GuesTheWordSubCategoryRoute.subcategory(EditData?.category || []);
+        setsubcategory(res.data || []);
     }
 
 
     useEffect(() => {
-        fetchsubcategory()
-    }, []);
+        if (open) {
+
+            if (EditData?.category) {
+                fetchsubcategory()
+            }
+            fetchcategory()
+        }
+    }, [EditData?.category, open]);
 
     // console.log(EditData, "hii")
 
@@ -186,7 +187,7 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
                         >
                             <MenuItem value="" disabled>Select Category</MenuItem>
                             {category
-                                .filter(type => type.status === 'ACTIVE')
+                                // .filter(type => type.status === 'ACTIVE')
                                 .map(type => (
                                     <MenuItem key={type._id} value={type._id}>
                                         {type.categoryName}
@@ -210,7 +211,7 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
                         >
                             <MenuItem value="" disabled>Select SubCategory</MenuItem>
                             {subcategory
-                                .filter(type => type.status === 'ACTIVE')
+                                // .filter(type => type.status === 'ACTIVE')
                                 .map(type => (
                                     <MenuItem key={type._id} value={type._id}>
                                         {type.categoryName}

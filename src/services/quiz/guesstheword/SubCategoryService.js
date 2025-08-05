@@ -121,6 +121,20 @@ const GuesTheWordSubCategoryRoute = {
             throw error;
         }
     },
+    subcategory: async (category) => {
+        const token = sessionStorage.getItem("user_token");
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            };
+            const response = await axios.post(`${BASE_URL}/guesetheword-subcategory/subcategory`, {category}, { headers });
+            return response.data;
+        } catch (error) {
+            console.error(error);
+            throw error;
+        }
+    },
 
 }
 export default GuesTheWordSubCategoryRoute

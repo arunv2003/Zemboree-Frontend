@@ -121,6 +121,20 @@ const FunAndLearnSubCategoryRoute = {
             return error.data
         }
     },
+    subcategory: async (category) => {
+        const token = sessionStorage.getItem("user_token");
+        // console.log(categories, "categories");
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            };
+            const response = await axios.post(`${BASE_URL}/fun-and-learn-subcategory/subcategory`, { category }, { headers });
+            return response.data;
+        } catch (error) {
+            return error.data
+        }
+    },
 
 
 

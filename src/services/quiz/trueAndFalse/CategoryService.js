@@ -108,6 +108,20 @@ const TrueAndFalseCategoryRoute = {
             console.error(error);
         }
     },
+    category: async () => {
+        const token = sessionStorage.getItem("user_token");
+        // console.log(categories, "categories");
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            };
+            const response = await axios.get(`${BASE_URL}/true-and-false-category/category`, { headers });
+            return response.data;
+        } catch (error) {
+            console.error(error);
+        }
+    },
 
 
 }
