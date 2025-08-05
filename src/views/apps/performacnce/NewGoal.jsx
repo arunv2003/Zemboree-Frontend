@@ -1,18 +1,7 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
-import {
-  Box,
-  Grid,
-  Card,
-  Button,
-  MenuItem,
-  Typography,
-  Checkbox,
-  List,
-  ListItem,
-  ListItemText
-} from '@mui/material'
+import { Box, Grid, Card, Button, MenuItem, Typography, Checkbox, List, ListItem, ListItemText } from '@mui/material'
 import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Underline from '@tiptap/extension-underline'
@@ -25,7 +14,6 @@ import EmployeeService from '@/services/employee/EmployeeService'
 import goalService from '@/services/performance/goal'
 import { useRouter } from 'next/navigation'
 import CustomTextField from '@/@core/components/mui/TextField'
-
 
 const goalTypes = [
   'ENROLL_FRESH_BUSINESS',
@@ -87,7 +75,12 @@ const NewGoal = () => {
     const updatedForm = { ...form, [name]: value }
     setForm(updatedForm)
 
-    if ((name === 'branch' || name === 'department' || name === 'designation') && updatedForm.branch && updatedForm.department && updatedForm.designation) {
+    if (
+      (name === 'branch' || name === 'department' || name === 'designation') &&
+      updatedForm.branch &&
+      updatedForm.department &&
+      updatedForm.designation
+    ) {
       try {
         const query = {
           branch: updatedForm.branch,
@@ -149,13 +142,24 @@ const NewGoal = () => {
 
   return (
     <Card sx={{ p: 4, minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <Typography variant='h4' gutterBottom>New Goal</Typography>
+      <Typography variant='h4' gutterBottom>
+        New Goal
+      </Typography>
 
       <Grid container spacing={4}>
         {/* LEFT */}
         <Grid item xs={12} md={6}>
           <Grid container spacing={3}>
-            <Grid item xs={12}><CustomTextField fullWidth label='Subject' name='subject' value={form.subject} onChange={handleChange} required /></Grid>
+            <Grid item xs={12}>
+              <CustomTextField
+                fullWidth
+                label='Subject'
+                name='subject'
+                value={form.subject}
+                onChange={handleChange}
+                required
+              />
+            </Grid>
             <Grid item xs={12}>
               <CustomTextField
                 select
@@ -166,11 +170,26 @@ const NewGoal = () => {
                 onChange={handleChange}
                 required
               >
-                <MenuItem value='' disabled>Select Goal Model</MenuItem>
-                {goalModels.map(model => <MenuItem key={model} value={model}>{model}</MenuItem>)}
+                <MenuItem value='' disabled>
+                  Select Goal Model
+                </MenuItem>
+                {goalModels.map(model => (
+                  <MenuItem key={model} value={model}>
+                    {model}
+                  </MenuItem>
+                ))}
               </CustomTextField>
             </Grid>
-            <Grid item xs={12}><CustomTextField fullWidth label='Incentive (Amount)' name='inactiveAmount' value={form.inactiveAmount} onChange={handleChange} disabled={form.goalModel !== 'Paid'} /></Grid>
+            <Grid item xs={12}>
+              <CustomTextField
+                fullWidth
+                label='Incentive (Amount)'
+                name='inactiveAmount'
+                value={form.inactiveAmount}
+                onChange={handleChange}
+                disabled={form.goalModel !== 'Paid'}
+              />
+            </Grid>
             <Grid item xs={12}>
               <CustomTextField
                 select
@@ -181,16 +200,61 @@ const NewGoal = () => {
                 onChange={handleChange}
                 required
               >
-                <MenuItem value='' disabled>Select Goal Type</MenuItem>
-                {goalTypes.map(type => <MenuItem key={type} value={type}>{type.replaceAll('_', ' ')}</MenuItem>)}
+                <MenuItem value='' disabled>
+                  Select Goal Type
+                </MenuItem>
+                {goalTypes.map(type => (
+                  <MenuItem key={type} value={type}>
+                    {type.replaceAll('_', ' ')}
+                  </MenuItem>
+                ))}
               </CustomTextField>
             </Grid>
-            <Grid item xs={12}><CustomTextField fullWidth label='Target Goal Value' name='targetGoalValue' value={form.targetGoalValue} onChange={handleChange} required /></Grid>
-            <Grid item xs={12}><CustomTextField fullWidth label='Start Date' type='date' name='startDate' InputLabelProps={{ shrink: true }} value={form.startDate} onChange={handleChange} required /></Grid>
-            <Grid item xs={12}><CustomTextField fullWidth label='End Date' type='date' name='endDate' InputLabelProps={{ shrink: true }} value={form.endDate} onChange={handleChange} required /></Grid>
+            <Grid item xs={12}>
+              <CustomTextField
+                fullWidth
+                label='Target Goal Value'
+                name='targetGoalValue'
+                value={form.targetGoalValue}
+                onChange={handleChange}
+                required
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <CustomTextField
+                fullWidth
+                label='Start Date'
+                type='date'
+                name='startDate'
+                InputLabelProps={{ shrink: true }}
+                value={form.startDate}
+                onChange={handleChange}
+                required
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <CustomTextField
+                fullWidth
+                label='End Date'
+                type='date'
+                name='endDate'
+                InputLabelProps={{ shrink: true }}
+                value={form.endDate}
+                onChange={handleChange}
+                required
+              />
+            </Grid>
             <Grid item xs={12}>
               <Typography variant='subtitle1'>Description</Typography>
-              <Box sx={{ border: '1px solid #ccc', borderRadius: 2, p: 2, minHeight: '150px', '& .ProseMirror': { outline: 'none', minHeight: '100px' } }}>
+              <Box
+                sx={{
+                  border: '1px solid #ccc',
+                  borderRadius: 2,
+                  p: 2,
+                  minHeight: '150px',
+                  '& .ProseMirror': { outline: 'none', minHeight: '100px' }
+                }}
+              >
                 <EditorContent editor={editor} />
               </Box>
             </Grid>
@@ -209,8 +273,14 @@ const NewGoal = () => {
                 value={form.branch}
                 onChange={handleChange}
               >
-                <MenuItem value='' disabled>Select Branch</MenuItem>
-                {branchList.map(branch => <MenuItem key={branch._id} value={branch._id}>{branch.name}</MenuItem>)}
+                <MenuItem value='' disabled>
+                  Select Branch
+                </MenuItem>
+                {branchList.map(branch => (
+                  <MenuItem key={branch._id} value={branch._id}>
+                    {branch.name}
+                  </MenuItem>
+                ))}
               </CustomTextField>
             </Grid>
             <Grid item xs={12}>
@@ -222,8 +292,14 @@ const NewGoal = () => {
                 value={form.department}
                 onChange={handleChange}
               >
-                <MenuItem value='' disabled>Select Department</MenuItem>
-                {departmentList.map(dep => <MenuItem key={dep._id} value={dep._id}>{dep.name}</MenuItem>)}
+                <MenuItem value='' disabled>
+                  Select Department
+                </MenuItem>
+                {departmentList.map(dep => (
+                  <MenuItem key={dep._id} value={dep._id}>
+                    {dep.name}
+                  </MenuItem>
+                ))}
               </CustomTextField>
             </Grid>
             <Grid item xs={12}>
@@ -235,22 +311,46 @@ const NewGoal = () => {
                 value={form.designation}
                 onChange={handleChange}
               >
-                <MenuItem value='' disabled>Select Designation</MenuItem>
-                {designationList.map(des => <MenuItem key={des._id} value={des._id}>{des.name}</MenuItem>)}
+                <MenuItem value='' disabled>
+                  Select Designation
+                </MenuItem>
+                {designationList.map(des => (
+                  <MenuItem key={des._id} value={des._id}>
+                    {des.name}
+                  </MenuItem>
+                ))}
               </CustomTextField>
             </Grid>
-            <Grid item xs={12}><Typography>Points Get On Successfully Goal</Typography><CustomTextField fullWidth name='points' value={form.points} onChange={handleChange} placeholder='Enter point(s) awarded' /></Grid>
+            <Grid item xs={12}>
+              <Typography>Points Get On Successfully Goal</Typography>
+              <CustomTextField
+                fullWidth
+                name='points'
+                value={form.points}
+                onChange={handleChange}
+                placeholder='Enter point(s) awarded'
+              />
+            </Grid>
             {employeeList.length > 0 && (
               <Grid item xs={12}>
                 <Typography variant='subtitle1'>Select Employees</Typography>
                 <List dense>
                   <ListItem disablePadding key='select-all'>
-                    <Checkbox edge='start' checked={selectAll} indeterminate={selectedEmployees.length > 0 && selectedEmployees.length < employeeList.length} onChange={handleSelectAll} />
+                    <Checkbox
+                      edge='start'
+                      checked={selectAll}
+                      indeterminate={selectedEmployees.length > 0 && selectedEmployees.length < employeeList.length}
+                      onChange={handleSelectAll}
+                    />
                     <ListItemText primary='Select All Employees' />
                   </ListItem>
                   {employeeList.map(emp => (
                     <ListItem key={emp._id} disablePadding>
-                      <Checkbox edge='start' checked={selectedEmployees.includes(emp._id)} onChange={() => handleToggleEmployee(emp._id)} />
+                      <Checkbox
+                        edge='start'
+                        checked={selectedEmployees.includes(emp._id)}
+                        onChange={() => handleToggleEmployee(emp._id)}
+                      />
                       <ListItemText primary={`${emp.name} (${emp.employee_id})`} />
                     </ListItem>
                   ))}
@@ -272,5 +372,4 @@ const NewGoal = () => {
   )
 }
 
-
-export default NewGoal;
+export default NewGoal

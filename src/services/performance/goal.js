@@ -88,7 +88,32 @@ const goalService = {
       console.error('Error deleting goal:', error)
       throw error?.response?.data || { message: 'Something went wrong while deleting the goal' }
     }
-  }
+  },
+
+
+  getFreshBusiness: async ({ start, end, employee }) => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`
+      }
+
+      const response = await axios.get(`${BASE_URL}/admin/goal/getFreshBusiness`, {
+        params: { start, end, employee },
+        headers
+      })
+
+      
+      
+
+      return response.data
+    } catch (error) {
+      console.error('Error fetching goal:', error)
+      throw error?.response?.data || { message: 'Something went wrong while fetching goal' }
+    }
+  },
+
 
 }
 
