@@ -36,8 +36,6 @@ const generateKeywordsFromAI = async (categoryName, subcategoryName, userPrompt)
     throw new Error('Category and Subcategory are required for AI keyword generation.');
   }
 
- 
-
   const { GoogleGenerativeAI } = await import('@google/generative-ai');
   const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 
@@ -53,10 +51,6 @@ const generateKeywordsFromAI = async (categoryName, subcategoryName, userPrompt)
   const finalPrompt = userPrompts && userPrompts.trim() !== ''
     ? userPrompts
     : defaultPrompt;
-
-
- 
-
 
   try {
     const result = await model.generateContent(finalPrompt);

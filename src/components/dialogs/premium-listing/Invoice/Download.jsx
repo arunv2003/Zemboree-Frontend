@@ -14,47 +14,36 @@ import { Grid } from '@mui/system';
 import Image from 'next/image';
 import React from 'react';
 import { useParams } from 'next/navigation';
-import BannerDetails from "@/services/premium-listing/banner.service"
+import BannerDetails from "@/services/premium-listing/banner.service";
 
 export default function DownloadInvoice() {
     const [openSidebar, setOpenSidebar] = useState(false);
     const handleOpenSidebar = () => setOpenSidebar(true);
     const handleCloseSidebar = () => setOpenSidebar(false);
-    const [data, setData] = useState()
+    const [data, setData] = useState();
 
-    console.log(data, "datadata");
-
-
-    const bannerId = useParams()
-    // console.log(bannerId?.id, 'ddddd');
-
+    const bannerId = useParams();
 
     useEffect(() => {
         const fetchBannerDetails = async () => {
             if (bannerId?.id) {
                 const result = await BannerDetails.getDetails(bannerId.id);
-                setData(result.data)
+                setData(result.data);
             }
         };
-
         fetchBannerDetails();
     }, [bannerId?.id]);
 
-
-
-    const handlePrint=()=>{
-        window.print()
-    }
-
-
-
+    const handlePrint = () => {
+        window.print();
+    };
 
     return (
         <div className="bg-gray-50 min-h-screen">
-            <Grid container spacing={2} >
+            <Grid container spacing={2}>
                 {/* Invoice Section */}
                 <Grid size={{ xs: 12, md: 9 }}>
-                    <Card className="shadow-xl">
+                    <Card id="print-section" className="shadow-xl">
                         <CardHeader
                             title={
                                 <Grid container justifyContent="space-between" alignItems="flex-start">
@@ -80,7 +69,6 @@ export default function DownloadInvoice() {
                                     </Grid>
                                     <Grid size={{ xs: 12, md: 6 }} textAlign="right">
                                         <p className="font-semibold">{data?.InvoiceId}</p>
-                                        
                                         <p>
                                             Date Issued: <strong>{data?.invoiceDate ? new Date(data.invoiceDate).toLocaleDateString('en-IN', {
                                                 day: '2-digit',
@@ -88,11 +76,8 @@ export default function DownloadInvoice() {
                                                 year: 'numeric',
                                             }) : '-'}</strong>
                                         </p>
-                                        {data?.status==="INVOICED"&&<p className="font-semibold text-red-700">Unpaid</p>}
-                                        {data?.status==="PAID"&&<p className="font-semibold text-green-700">Paid</p>}
-                                        
-
-                                        {/* <p>Date Due: <strong>May 25, 2021</strong></p> */}
+                                        {data?.status === "INVOICED" && <p className="font-semibold text-red-700">Unpaid</p>}
+                                        {data?.status === "PAID" && <p className="font-semibold text-green-700">Paid</p>}
                                     </Grid>
                                 </Grid>
                             }
@@ -108,14 +93,6 @@ export default function DownloadInvoice() {
                                     <p>{data?.basicDetails?.vendor?.contactInfo?.alternateNo}</p>
                                     <p>{data?.basicDetails?.vendor?.contactInfo?.email}</p>
                                 </Grid>
-                               {/* {data?.status==="PAID"&& <Grid size={{ xs: 12, md: 6 }}>
-                                    <h2 className="font-semibold text-gray-800">Bill To:</h2>
-                                    <p>Total Due: <strong>$12,110.55</strong></p>
-                                    <p>Bank Name: American Bank</p>
-                                    <p>Country: United States</p>
-                                    <p>IBAN: ETD95476213874685</p>
-                                    <p>SWIFT code: BR91905</p>
-                                </Grid>} */}
                             </Grid>
 
                             <div className="mt-6 border border-gray-200 rounded-md overflow-hidden">
@@ -123,7 +100,6 @@ export default function DownloadInvoice() {
                                     <thead className="bg-gray-100">
                                         <tr>
                                             <th className="p-3">Subscription</th>
-                                            
                                             <th className="p-3">Per Day Price</th>
                                             <th className="p-3">Validity</th>
                                         </tr>
@@ -146,7 +122,7 @@ export default function DownloadInvoice() {
                                     <div className="text-sm space-y-1">
                                         <div className="flex justify-between">
                                             <span>Subtotal: </span>
-                                            <span> {data?.amount.Subtotal}</span>
+                                            <span>{data?.amount?.Subtotal}</span>
                                         </div>
                                         <div className="flex justify-between">
                                             <span>GST 18%: </span>
@@ -163,8 +139,9 @@ export default function DownloadInvoice() {
                                     </div>
                                 </Grid>
                             </Grid>
+
                             <div className="mt-6">
-                                <p><span className="font-semibold">Salesperson: </span>{ data?.invoiceBy.firstName} {data?.invoiceBy.lastName} </p>
+                                <p><span className="font-semibold">Salesperson: </span>{data?.invoiceBy?.firstName} {data?.invoiceBy?.lastName}</p>
                                 <p className="mt-2 text-gray-600">Thanks for your business</p>
                             </div>
 
@@ -214,6 +191,53 @@ export default function DownloadInvoice() {
                     </Stack>
                 </div>
             </Drawer>
+
+            {/* Print-only styles */}
+            <style jsx global>{`
+     @media print {
+    body * {
+      visibility: hidden;
+    }
+
+    #print-section, #print-section * {
+      visibility: visible;
+    }
+
+    #print-section {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      page-break-inside: avoid;
+      box-shadow: none !important;
+      -webkit-box-shadow: none !important;
+    }
+
+    /* Remove shadows from all children */
+    #print-section * {
+      box-shadow: none !important;
+      -webkit-box-shadow: none !important;
+    }
+
+    /* Optional compression */
+    html {
+      zoom: 90%;
+    }
+
+    table, tr, td, th, div, p, h1, h2, h3, h4 {
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+    }
+  }
+           `}</style>
+
+
+
         </div>
     );
 }
