@@ -57,20 +57,19 @@ const productService = {
         }
     },
 
-    getProductById: async (docid) => {
+    getProductById: async (productId) => {
         const token = sessionStorage.getItem('user_token')
 
         try {
             const headers = {
                 Authorization: `Bearer ${token}`
-                // 'Content-Type': 'application/json'
             }
 
-            const response = await axios.get(`${BASE_URL}/admin/product/${docid}`, { headers })
-            console.log(response.data, 'response service')
+            const response = await axios.get(`${BASE_URL}/admin/product/${productId}`, { headers })
+            console.log(response.data, 'ffffffffffffffffff')
             return response.data
         } catch (error) {
-            console.error('Error adding bank:', error)
+            console.error('Error :', error)
             throw error
         }
     },

@@ -106,6 +106,34 @@ const TrueAndFalseSubCategoryRoute = {
             console.error(error);
         }
     },
+    searchcategory: async (data) => {
+        const token = sessionStorage.getItem("user_token");
+        // console.log(categories, "categories");
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            };
+            const response = await axios.post(`${BASE_URL}/true-and-false-subcategory/search`, data, { headers });
+            return response.data;
+        } catch (error) {
+            console.error(error);
+        }
+    },
+    subcategory: async (category) => {
+        const token = sessionStorage.getItem("user_token");
+        // console.log(categories, "categories");
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            };
+            const response = await axios.post(`${BASE_URL}/true-and-false-subcategory/subcategory`, { category }, { headers });
+            return response.data;
+        } catch (error) {
+            console.error(error);
+        }
+    },
 
 
 

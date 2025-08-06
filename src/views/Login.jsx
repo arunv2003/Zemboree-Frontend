@@ -4,7 +4,6 @@
 import { useEffect, useState } from 'react'
 
 // Next Imports
-import Link from 'next/link'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 
 // MUI Imports
@@ -20,7 +19,7 @@ import Divider from '@mui/material/Divider'
 import Alert from '@mui/material/Alert'
 
 // Third-party Imports
-import { signIn } from 'next-auth/react'
+import { signIn } from "next-auth/react"
 import { Controller, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import { email, object, minLength, string, pipe, nonEmpty } from 'valibot'
@@ -125,19 +124,19 @@ const Login = ({ mode }) => {
   const onSubmit = async data => {
     try {
       setLoading(true)
-
-      const res = await AuthService.login(data)
-      if (res?.succes) {
-        setErrorState(res)
-        toast.error(res?.message || 'Login failed')
-        return
-      }
-
-      console.log(res, 'response response')
+      const res = await signIn('credentials', {
+        redirect: false,
+        ...data
+      })
+      // if (res?.succes) {
+      //   setErrorState(res)
+      //   toast.error(res?.message || 'Login failed')
+      //   return
+      // }
    
-      sessionStorage.setItem('user_token', res.data.accessToken)
-      localStorage.setItem('user_token', res.data.accessToken)
-      toast.success(res?.message || 'Login successful')
+      // sessionStorage.setItem('user_token', res.data.accessToken)
+      // localStorage.setItem('user_token', res.data.accessToken)
+      // toast.success(res?.message || 'Login successful')
 
       setTimeout(() => {
         router.push('/dashboards/crm')
@@ -161,8 +160,12 @@ const Login = ({ mode }) => {
   useEffect(() => {
     // Check if the authentication cookie exists
     const token = sessionStorage.getItem('user_token')
+    console.log('token', token);
+    
 
     if (token) {
+      console.log("i am in login page useEffect");
+      
       setIsAuthenticated(true)
       router.push('/dashboards/crm')
     } else {

@@ -31,6 +31,8 @@ import TestService from '@/services/premium-listing/test.service'
 import Location from '@/services/location/area.services'
 
 const CompanyCard = ({ getFixedListing, getPaidListing, getFreeListing }) => {
+    console.log(getFreeListing,"getFixedListinggetFixedListinggetFixedListing");
+    
     const hasData =
         (getFixedListing?.length || 0) > 0 || (getPaidListing?.length || 0) > 0 || (getFreeListing?.length || 0) > 0
 
@@ -52,6 +54,11 @@ const CompanyCard = ({ getFixedListing, getPaidListing, getFreeListing }) => {
                         />
                         <CardContent className='flex-1 p-0 flex flex-col justify-between'>
                             <Grid container direction='column' spacing={1}>
+                                <Grid item>
+                                    <Typography variant='h6' className='font-bold'>
+                                        BusinessId: {company.vendorId}
+                                    </Typography>
+                                </Grid>
                                 <Grid item>
                                     <Typography variant='h6' className='font-bold'>
                                         Position: {company.position}
@@ -144,6 +151,11 @@ const CompanyCard = ({ getFixedListing, getPaidListing, getFreeListing }) => {
                                     </Grid>
                                     <Grid item>
                                         <Typography variant='h6' className='font-bold'>
+                                            Company Id: {company.basicDetails.vendorId}
+                                        </Typography>
+                                    </Grid>
+                                    <Grid item>
+                                        <Typography variant='h6' className='font-bold'>
                                             Order: {company?.basicDetails?.order}
                                         </Typography>
                                     </Grid>
@@ -224,6 +236,11 @@ const CompanyCard = ({ getFixedListing, getPaidListing, getFreeListing }) => {
                                     <Grid item>
                                         <Typography variant='h6' className='font-bold text-lg sm:text-xl'>
                                             Company Name: {company?.companyInfo?.companyName}
+                                        </Typography>
+                                    </Grid>
+                                    <Grid item>
+                                        <Typography variant='h6' className='font-bold text-lg sm:text-xl'>
+                                            Company Id: {company?.vendorId}
                                         </Typography>
                                     </Grid>
                                     <Grid item>

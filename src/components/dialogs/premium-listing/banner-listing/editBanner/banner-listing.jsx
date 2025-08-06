@@ -11,6 +11,12 @@ import EditBasicDetail from './basic-details';
 import { set } from 'date-fns';
 
 export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
+
+  console.log(banner);
+  
+
+  const bannerId=banner?._id
+  
   const [tabIndex, setTabIndex] = useState(0);
   const [businessKeyword, setBusinessKeyword] = useState();
   // Form state for all tabs with proper initialization
@@ -38,10 +44,12 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
         basicDetails: {
           ...prev.basicDetails,
           bannerPackage: banner?.basicDetails?.bannerPackage || '',
+          companyName:banner?.basicDetails?.companyName||"",
           vendorId: banner?.basicDetails?.vendorId || '',
           validity: banner?.basicDetails?.validity || '',
           publishDate: banner?.basicDetails?.publishDate || '',
           image: banner?.basicDetails?.image || '',
+          vendor:banner?.basicDetails?.vendor||"",
           perDayPrice: banner?.basicDetails?.perDayPrice || ''
         },
       }));
@@ -193,7 +201,7 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
 
   useEffect(() => {
     if (banner?.location) {
-      console.log(banner.location, 'location'); // Corrected console.log for clarity
+      // console.log(banner.location, 'location'); // Corrected console.log for clarity
 
       setLocation({
         country: banner.location.country || null,
@@ -207,7 +215,7 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
     }
   }, [banner]);
 
-  console.log("formData", formData);
+  // console.log("formData", formData);
 
   return (
     <Card className="shadow-none p-4">
@@ -294,6 +302,9 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
 
         {tabIndex === 3 && (
           <EditBannerListingInvoice
+          getBanner={getBanner}
+          setOpen={setModalOpen}
+           bannerId={bannerId}
             handlePreviousClick={handlePreviousClick}
             formData={formData}
             getPrice={getPrice}

@@ -18,6 +18,8 @@ import CustomTextField from '@core/components/mui/TextField'
 import GoogleMapLocation from '../GoogleLocution'
 import getVendor from '@/services/utsav/banner/HomeBannerServices'
 const EditPolls = ({ EditSelectedPost, onsuccess, getData }) => {
+
+
     // State for vendor data and search
     const [vendorData, setVendorData] = useState([])
     const [query, setQuery] = useState('')
@@ -259,13 +261,14 @@ const EditPolls = ({ EditSelectedPost, onsuccess, getData }) => {
                             fullWidth
                             label="Created For"
                             className='text-start'
+                            disabled
                             value={formData.chooseType}
                             onChange={e => setFormData({ ...formData, chooseType: e.target.value })}
                             error={!!errors.chooseType}
                             helperText={errors.chooseType}
                         >
                             <MenuItem value="" disabled>-- Created For --</MenuItem>
-                            <MenuItem value="Admin">Happening Bazaar</MenuItem>
+                            {/* <MenuItem value="Admin">Happening Bazaar</MenuItem> */}
                             <MenuItem value="Business">Business</MenuItem>
                             <MenuItem value="Mandir">Mandir</MenuItem>
                         </CustomTextField>
@@ -289,104 +292,7 @@ const EditPolls = ({ EditSelectedPost, onsuccess, getData }) => {
                         </CustomTextField>
                     </Grid>
 
-                    {/* Vendor/Mandir Search */}
-                    {(formData.chooseType === "Business" || formData.chooseType === "Mandir") && (
-                        <Grid size={{ xs: 12, md: 12 }}>
-                            <CustomTextField
-                                fullWidth
-                                label={`Search ${formData.chooseType} ID`}
-                                placeholder={`Enter ${formData.chooseType} ID`}
-                                value={query}
-                                onChange={e => setQuery(e.target.value)}
-                                disabled={!!formData.chooseTypeId}
-                            />
-
-                            {/* Search Results */}
-                            {!formData.chooseTypeId && results.length > 0 && (
-                                <Paper
-                                    elevation={3}
-                                    sx={{
-                                        mt: 1,
-                                        maxHeight: 200,
-                                        overflow: 'auto',
-                                        borderRadius: 1
-                                    }}
-                                >
-                                    {results.map(item => (
-                                        <MenuItem
-                                            key={item._id}
-                                            onClick={() => {
-                                                setQuery(item.vendorId);
-                                                setResults([]);
-                                                setFormData(prev => ({ ...prev, chooseTypeId: item._id }));
-                                                setVendorDetail(item);
-                                            }}
-                                            sx={{
-                                                py: 1.5,
-                                                borderBottom: '1px solid',
-                                                borderColor: 'divider',
-                                                '&:hover': {
-                                                    backgroundColor: 'action.hover',
-                                                },
-                                                '&:last-child': {
-                                                    borderBottom: 'none'
-                                                }
-                                            }}
-                                        >
-                                            <div className="flex gap-1 flex-col">
-                                                <Typography variant="body1" fontWeight={500} className='text-start'>
-                                                    <strong>Business Id :</strong> {item.vendorId}
-                                                </Typography>
-                                                {item.companyInfo?.companyName && (
-                                                    <Typography variant="body2" color="text.secondary" className='text-start'>
-                                                        <strong>BusinessName :</strong>  {item.companyInfo.companyName}
-                                                    </Typography>
-                                                )}
-                                                {item.contactInfo?.phoneNo && (
-                                                    <Typography variant="body2" color="text.secondary" className='text-start'>
-                                                        <strong>Phone :</strong> {item.contactInfo.phoneNo}
-                                                    </Typography>
-                                                )}
-                                            </div>
-                                        </MenuItem>
-                                    ))}
-                                </Paper>
-                            )}
-
-                        </Grid>
-                    )}
-
-                    {/* Vendor/Mandir Details Display */}
-                    {vendorDetail && (formData.chooseType === "Business" || formData.chooseType === "Mandir") && (
-                        <Grid size={{ xs: 12, md: 12 }} className="mt-6">
-                            <Paper elevation={0} variant="outlined" sx={{ p: 2 }}>
-                                <Grid size={{ xs: 12, md: 12 }}>
-                                    <Typography variant="subtitle1" fontWeight={500}>
-                                        {formData.chooseType} Information
-                                    </Typography>
-                                </Grid>
-                                <Divider />
-                                <Grid container spacing={1}>
-                                    <Grid container size={{ xs: 12, md: 12 }} justifyContent="space-between">
-                                        <Typography>{formData.chooseType} ID:</Typography>
-                                        <Typography>{vendorDetail.vendorId || 'N/A'}</Typography>
-                                    </Grid>
-                                    <Grid container size={{ xs: 12, md: 12 }} justifyContent="space-between">
-                                        <Typography>Mobile:</Typography>
-                                        <Typography>{vendorDetail.contactInfo?.phoneNo || 'N/A'}</Typography>
-                                    </Grid>
-                                    <Grid container size={{ xs: 12, md: 12 }} justifyContent="space-between">
-                                        <Typography>Business Name:</Typography>
-                                        <Typography>{vendorDetail.companyInfo?.companyName || 'N/A'}</Typography>
-                                    </Grid>
-                                    <Grid container size={{ xs: 12, md: 12 }} justifyContent="space-between">
-                                        <Typography>Email:</Typography>
-                                        <Typography>{vendorDetail.contactInfo?.email || 'N/A'}</Typography>
-                                    </Grid>
-                                </Grid>
-                            </Paper>
-                        </Grid>
-                    )}
+                   
 
                     {/* Google Maps Section */}
                     <Grid size={{ xs: 12, md: 12 }}>

@@ -3,11 +3,7 @@ import { get } from 'react-hook-form'
 import { toast } from 'react-toastify'
 
 const BASE_URL = `${process.env.NEXT_PUBLIC_URL}/spritual/islam`
-const token = sessionStorage.getItem('user_token')
-const headers = {
-    Authorization: `Bearer ${token}`,
-}
-axios.defaults.headers.common['Authorization'] = headers.Authorization
+
 
 const IslamDuaCategoryService = {
     getAll: async () => {
@@ -25,11 +21,7 @@ const IslamDuaCategoryService = {
     },
     create: async (data) => {
         try {
-            const response = await axios.post(`${BASE_URL}/dua/category`, data,{
-                headers: {
-                    'content-type': 'multipart/form-data'
-                }
-            })
+            const response = await axios.post(`${BASE_URL}/dua/category`, data)
             toast.success(response.data.message || 'Dua category created successfully')
             return response.data
         } catch (error) {
@@ -39,11 +31,7 @@ const IslamDuaCategoryService = {
     },
     update: async (id, data) => {
         try {
-            const response = await axios.put(`${BASE_URL}/dua/category/${id}`, data,{
-                headers: {
-                    'content-type': 'multipart/form-data'
-                }
-            })
+            const response = await axios.put(`${BASE_URL}/dua/category/${id}`, data)
             toast.success(response.data.message || 'Dua category updated successfully')
             return response.data
         } catch (error) {
@@ -63,6 +51,16 @@ const IslamDuaCategoryService = {
             console.log(error);
             
             toast.error(error.response?.data?.message || 'Error deleting Dua category')
+            throw error
+        }
+    },
+    updateOrder: async (data) => {
+        try {
+            const response = await axios.put(`${BASE_URL}/dua/category/updateOrder`, data)
+            toast.success(response.data.message || 'Dua category order updated successfully')
+            return response.data
+        } catch (error) {
+            toast.error(error.response?.data?.message || 'Error updating Dua category order')
             throw error
         }
     }

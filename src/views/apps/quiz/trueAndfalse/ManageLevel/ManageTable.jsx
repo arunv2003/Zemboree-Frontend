@@ -18,9 +18,7 @@ import {
     DialogContent,
     DialogActions,
     Box,
-    RadioGroup,
-    FormControlLabel,
-    Radio,
+
     TextField,
     InputLabel,
     Chip
@@ -35,8 +33,7 @@ import Image from '@/services/imageService'
 import { useAuth } from '@/contexts/AuthContext'
 import Link from '@/components/Link'
 import EditModal from './EditModal'
-import FunQuesService from '@/services/quiz/funAndLearn/FunQuesService'
-import FunAndLearnLevelRoute from '@/services/quiz/funAndLearn/LevelServices'
+
 import TrueAndFalseLevelRoute from '@/services/quiz/trueAndFalse/LevelServices'
 import TrueFalseQuesService from '@/services/quiz/trueAndFalse/TrueFalseQuesService'
 import { useParams } from 'next/navigation'
@@ -303,7 +300,7 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
                 <Table className={tableStyles.table}>
                     <TableHead>
                         <TableRow>
-                            {['Category', 'Sub Category', 'Title', 'Level', 'Max Questions', 'Added Question', 'winning %'].map((head, index) => (
+                            {['Category', 'Sub Category', 'Title', 'Level', 'Max Questions', , 'Entry_Fee', 'Prize', 'Added Question', 'winning %'].map((head, index) => (
                                 <TableCell key={index} className='p-2'>
                                     <TableSortLabel
                                         active={orderBy === head.toLowerCase()}
@@ -328,6 +325,8 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
                                 <TableCell className='p-2'>{row?.title}</TableCell>
                                 <TableCell className='p-2'>{row?.level}</TableCell>
                                 <TableCell className='p-2'>{row?.maxQues}</TableCell>
+                                <TableCell className='p-2'>{row?.entry_fee}</TableCell>
+                                <TableCell className='p-2'>{row?.prize}</TableCell>
                                 <TableCell className='p-2'>{row?.questionCount}</TableCell>
                                 <TableCell className='p-2'>{row?.winning}</TableCell>
                                 <TableCell className='p-2'>

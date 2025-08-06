@@ -228,7 +228,6 @@ const AddCountryInfo = ({ open, setOpen, data, onSuccess }) => {
                       )
                     }}
                   />
-
                   <Button component='label' variant='tonal'>
                     Choose
                     <input hidden type='file' onChange={handleFileUpload} ref={fileInputRef} />

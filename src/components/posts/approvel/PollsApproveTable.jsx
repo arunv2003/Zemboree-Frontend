@@ -56,7 +56,7 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
 
 const productStatusObj = {
     PENDING: { title: 'PENDING', color: 'warning' },
-    APPROVED: { title: 'ACTIVE', color: 'success' },
+    APPROVED: { title: 'APPROVED', color: 'success' },
     REJECTED: { title: 'INACTIVE', color: 'error' },
 }
 
@@ -87,15 +87,12 @@ const PollsApprovelTable = () => {
     const [singlePolls, setSinglePolls] = useState(null)
     const getPolls = async () => {
         const res = await getAllPolls.getPolls()
-        console.log(res, 'polls data')
-        console.log(res.data)
         setData(res.data)
     }
 
     const handleView = async (id) => {
         const result = await getAllPolls.getPollsById(id)
         setSinglePolls(result.data)
-        console.log(id, 'id')
         setModalviewOpen(true)
     }
 
@@ -151,8 +148,8 @@ const PollsApprovelTable = () => {
             columnHelper.accessor('chooseTypeId', {
                 header: 'Unique Id',
                 cell: ({ row }) => (
-                    <Typography>
-                        {row.original.chooseTypeId?.vendorId || 'ADMIN'}
+                     <Typography>
+                        {row.original.chooseTypeId?.vendorId || row.original?.chooseTypeId?.gurudwara_id || row.original?.chooseTypeId?.temple_id || row.original?.chooseTypeId?.mosque_id || 'ADMIN'}
                     </Typography>
                 )
             }),
@@ -166,9 +163,9 @@ const PollsApprovelTable = () => {
                 </Typography>
             }),
 
-            columnHelper.accessor('source', {
+            columnHelper.accessor('likes', {
                 header: 'Like',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
+                cell: ({ row }) => <Typography>{row?.original.likes?.length}</Typography>
             }),
             columnHelper.accessor('source', {
                 header: 'Share ',
@@ -204,7 +201,7 @@ const PollsApprovelTable = () => {
             columnHelper.accessor('createdBy', {
                 header: 'Created By',
                 cell: ({ row }) => <Typography color='text.primary'>
-                    {row.original.createdBy.fullName}
+                    {row.original.createdBy.firstName}  {row.original.createdBy.lastName}
                 </Typography>
             }),
 
@@ -341,7 +338,7 @@ const PollsApprovelTable = () => {
                         {table.getHeaderGroups().map(headerGroup => (
                             <tr key={headerGroup._id}>
                                 {headerGroup.headers.map(header => (
-                                    <th key={header._id}>
+                                    <th key={header.id}>
                                         {header.isPlaceholder ? null : (
                                             <div
                                                 className={classnames({

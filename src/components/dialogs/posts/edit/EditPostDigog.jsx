@@ -25,6 +25,9 @@ import DialogCloseButton from '../../DialogCloseButton'
 import GoogleMapLocation from '../GoogleLocution'
 const EditPosts = ({ EditSelectedPost, onsuccess, getData }) => {
 
+  console.log(EditSelectedPost);
+  
+
   // State for vendor data and search
   const [vendorData, setVendorData] = useState([])
   const [query, setQuery] = useState('')
@@ -110,7 +113,7 @@ const EditPosts = ({ EditSelectedPost, onsuccess, getData }) => {
         lattitute: EditSelectedPost.latCoordinage || '',
         longitude: EditSelectedPost.langCoordinagee || '',
       })
-      setQuery(EditSelectedPost.chooseTypeId?.vendorId)
+      setQuery(EditSelectedPost.chooseTypeId?.vendorId||EditSelectedPost.chooseTypeId?.gurudwara_id||EditSelectedPost.chooseTypeId?.temple_id||EditSelectedPost.chooseTypeId?.mosque_id ||"Admin")
       setVendorDetail(EditSelectedPost.chooseTypeId?._id)
 
       // Set lat/lng for map
@@ -127,7 +130,8 @@ const EditPosts = ({ EditSelectedPost, onsuccess, getData }) => {
       const SearchVendar = await getVendor.getsearch(data);
       setVendorData(SearchVendar.data);
     };
-
+     console.log(query,"qqqq");
+     
     if (query?.trim()) {
       GetVendar();
     }
@@ -135,7 +139,7 @@ const EditPosts = ({ EditSelectedPost, onsuccess, getData }) => {
 
   useEffect(() => {
     const delayDebounce = setTimeout(() => {
-      if (query.trim() === '') {
+      if (query?.trim() === '') {
         setResults([])
         return
       }
@@ -155,14 +159,17 @@ const EditPosts = ({ EditSelectedPost, onsuccess, getData }) => {
 
 
   // Handle vendor detail selection
-  const handleGetVendorDetail = (id) => {
-    const selectedVendor = vendorData.find(item => item._id === id)
+  // const handleGetVendorDetail = (id) => {
+  //   const selectedVendor = vendorData.find(item => item._id === id)
 
 
-    setVendorDetail(selectedVendor)
-    setResults([])
-  }
+  //   setVendorDetail(selectedVendor)
+  //   setResults([])
+  // }
 
+  // useEffect(()=>{
+  //  handleGetVendorDetail(EditSelectedPost?.chooseTypeId?._id)
+  // },[EditSelectedPost?.chooseTypeId])
 
 
   // Initialize Google Map
@@ -339,7 +346,7 @@ const EditPosts = ({ EditSelectedPost, onsuccess, getData }) => {
               {formData.imgSrcList.map((item, idx) => {
                 const url = typeof item === 'string' ? item : item.url;
                 const type = typeof item === 'string'
-                  ? url.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? 'image'
+                  ? url.match(/\.(jpg|jpeg|png|gif|webp|avif)$/i) ? 'image' 
                     : url.match(/\.(mp4|webm|ogg)$/i) ? 'video'
                       : 'unknown'
                   : item.type;
@@ -414,6 +421,7 @@ const EditPosts = ({ EditSelectedPost, onsuccess, getData }) => {
               fullWidth
               label='Created For'
               className='text-start'
+              disabled
               value={formData.chooseType}
               onChange={e => setFormData({ ...formData, chooseType: e.target.value })}
               error={!!errors.chooseType}
@@ -422,7 +430,7 @@ const EditPosts = ({ EditSelectedPost, onsuccess, getData }) => {
               <MenuItem value='' disabled>
                 -- Created For --
               </MenuItem>
-              <MenuItem value='Admin'>Happening Bazaar</MenuItem>
+              {/* <MenuItem value='Admin'>Happening Bazaar</MenuItem> */}
               <MenuItem value='Business'>Business</MenuItem>
               <MenuItem value='Mandir'>Mandir</MenuItem>
             </CustomTextField>
@@ -455,7 +463,7 @@ const EditPosts = ({ EditSelectedPost, onsuccess, getData }) => {
               />
 
               {/* Search Results */}
-              {!formData.chooseTypeId && results.length > 0 && (
+              {/* {!formData.chooseTypeId && results.length > 0 && (
                 <Paper
                   elevation={3}
                   sx={{
@@ -504,11 +512,12 @@ const EditPosts = ({ EditSelectedPost, onsuccess, getData }) => {
                     </MenuItem>
                   ))}
                 </Paper>
-              )}
+              )} */}
 
             </Grid>
           )}
-          {vendorDetail && (formData.chooseType === 'Business' || formData.chooseType === 'Mandir') && (
+
+          {/* {vendorDetail && (formData.chooseType === 'Business' || formData.chooseType === 'Mandir') && (
             <Grid size={{ xs: 12, md: 12 }} className='mt-6'>
               <Paper elevation={0} variant='outlined' sx={{ p: 2 }}>
                 <Grid item xs={12}>
@@ -537,7 +546,7 @@ const EditPosts = ({ EditSelectedPost, onsuccess, getData }) => {
                 </Grid>
               </Paper>
             </Grid>
-          )}
+          )} */}
           <Grid size={{ xs: 12, md: 12 }}>
             <GoogleMapLocation formData={formData} errors={errors} googleMapData={{ latitude: formData.latCoordinage, longitude: formData.langCoordinagee }} setFormData={setFormData} />
           </Grid>

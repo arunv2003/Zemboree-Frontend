@@ -2,12 +2,7 @@ import axios from 'axios'
 import { toast } from 'react-toastify'
 
 const BASE_URL = `${process.env.NEXT_PUBLIC_URL}/spritual/islam`
-const token = sessionStorage.getItem('user_token')
-const headers = {
-    Authorization: `Bearer ${token}`,
-    'Content-Type': 'application/json'
-}
-axios.defaults.headers.common['Authorization'] = headers.Authorization
+
 
 
 const DikhrasService = {
@@ -57,6 +52,17 @@ const DikhrasService = {
             throw error
         }
     },
+    updateOrder:async (values) => {
+        try {
+            const response = await axios.put(`${BASE_URL}/dikhras/updateOrder`, values)
+            toast.success(response.data.message)
+            return response.data
+        } catch (error) {
+            toast.error(error.response?.data?.message || 'Error updating dikhras order')
+            console.error('Error fetching data:', error)
+            throw error
+        }
+    }
 }
 
 export default DikhrasService

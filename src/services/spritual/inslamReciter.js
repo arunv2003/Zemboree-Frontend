@@ -2,12 +2,7 @@ import axios from 'axios'
 import { toast } from 'react-toastify'
 
 const BASE_URL = `${process.env.NEXT_PUBLIC_URL}/spritual/islam/reciter`
-const token = sessionStorage.getItem('user_token')
-const headers = {
-    Authorization: `Bearer ${token}`,
-    'Content-Type': 'application/json'
-}
-axios.defaults.headers.common['Authorization'] = headers.Authorization
+
 
 const IslamReciterService = {
     create: async (values) => {
@@ -47,6 +42,16 @@ const IslamReciterService = {
         } catch (error) {
             console.error('Error deleting reciter:', error)
             toast.error(error.response?.data?.message || 'Error deleting reciter')
+        }
+    },
+    updateOrder: async (data) => {
+        try {
+            const response = await axios.put(`${BASE_URL}/updateorder`,data)
+            toast.success(response.data.message)
+            return response.data
+        } catch (error) {
+            console.error('Error updating reciter order:', error)
+            toast.error(error.response?.data?.message || 'Error updating reciter order')
         }
     }
 }

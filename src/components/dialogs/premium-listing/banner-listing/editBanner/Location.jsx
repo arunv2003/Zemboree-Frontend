@@ -26,7 +26,7 @@ import GetArea from "@/services/location/area.services";
 // import Keyword from "@/services/premium-listing/fixedPackage.service"; // Not directly used in this component logic
 
 const LocationSelection = ({ handleNextClick, handlePreviousClick, data, GetLocution }) => {
-  console.log(data, 'datadatadata');
+  // console.log(data, 'datadatadata');
 
   const [country, setCountry] = useState([]);
   const [state, setState] = useState([]);
@@ -43,8 +43,6 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, GetLocu
   // Use a ref to track if initial data has been processed
   const isDataProcessedRef = useRef(false);
 
-  // Effect to populate formData from 'data' prop on initial mount or data change
-  // This needs to be carefully managed to avoid conflicts with user interactions
   useEffect(() => {
     if (data && !isDataProcessedRef.current) {
       setFormData({

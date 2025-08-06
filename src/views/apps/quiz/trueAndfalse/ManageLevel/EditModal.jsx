@@ -13,13 +13,9 @@ import DialogActions from '@mui/material/DialogActions'
 import DialogCloseButton from '@components/dialogs/DialogCloseButton'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { MenuItem } from '@mui/material'
-import QuizCategoryRoute from '@/services/quiz/quizCategoryServices'
-import QuizSubCategoryRoute from '@/services/quiz/quizSubCategoryService'
 import { toast } from 'react-toastify'
 import { useAuth } from '@/contexts/AuthContext'
-import FunAndLearnLevelRoute from '@/services/quiz/funAndLearn/LevelServices'
-import FunCategoryRoute from '@/services/quiz/funAndLearn/CategoryService'
-import FunAndLearnSubCategoryRoute from '@/services/quiz/funAndLearn/SubCategoryService'
+
 import TrueAndFalseSubCategoryRoute from '@/services/quiz/trueAndFalse/SubCategoryService'
 import TrueAndFalseLevelRoute from '@/services/quiz/trueAndFalse/LevelServices'
 import TrueAndFalseCategoryRoute from '@/services/quiz/trueAndFalse/CategoryService'
@@ -47,7 +43,8 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
         if (!data.category) errors.category = 'Category is required'
         if (!data.subcategory) errors.subcategory = 'Sub Category  is required'
         if (!data.status) errors.status = 'Status is required'
-        if (!data.status) errors.status = 'Status is required'
+        if (!data.prize) errors.prize = 'Prize is required'
+        if (!data.entry_fee) errors.entry_fee = 'Entry_Fee is required'
         if (!data.terms) errors.terms = 'Terms and Conditions is required'
         if (!data.title) errors.title = 'Title is required'
 
@@ -87,28 +84,28 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
     const { hasPermission } = useAuth();
 
 
-
     const fetchcategory = async () => {
-        const res = await TrueAndFalseCategoryRoute.Get();
-        setcategory(res.data);
+        const res = await TrueAndFalseCategoryRoute.category();
+        setcategory(res?.data || []);
     }
-
-
-    useEffect(() => {
-        fetchcategory()
-    }, []);
 
     // fetch Sub Category 
 
     const fetchsubcategory = async () => {
-        const res = await TrueAndFalseSubCategoryRoute.Get();
-        setsubcategory(res.data);
+        const res = await TrueAndFalseSubCategoryRoute.subcategory(EditData?.category || []);
+        setsubcategory(res?.data || []);
     }
 
 
     useEffect(() => {
-        fetchsubcategory()
-    }, []);
+        if (open) {
+            if (EditData?.category) {
+                fetchsubcategory()
+            }
+            fetchcategory();
+        }
+    }, [open, EditData?.category]);
+
 
     // console.log(EditData, "hii")
 
@@ -118,6 +115,8 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
                 category: selectedLevel?.category?._id || '',
                 subcategory: selectedLevel?.subcategory?._id || '',
                 title: selectedLevel?.title || '',
+                prize: selectedLevel?.prize || '',
+                entry_fee: selectedLevel?.entry_fee || '',
                 maxQues: selectedLevel?.maxQues || '',
                 winning: selectedLevel?.winning || '',
                 level: selectedLevel?.level || '',
@@ -165,7 +164,7 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
             >
                 <DialogTitle id='customized-dialog-title'>
                     <Typography variant='h5' component='span'>
-                        Add Level In Quiz Zone
+                        Edit Level In True and False
                     </Typography>
                     <DialogCloseButton onClick={handlelevelEditClose} disableRipple>
                         <i className='tabler-x' />
@@ -186,7 +185,7 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
                         >
                             <MenuItem value="" disabled>Select Category</MenuItem>
                             {category
-                                .filter(type => type.status === 'ACTIVE')
+                                // .filter(type => type.status === 'ACTIVE')
                                 .map(type => (
                                     <MenuItem key={type._id} value={type._id}>
                                         {type.categoryName}
@@ -210,7 +209,7 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
                         >
                             <MenuItem value="" disabled>Select SubCategory</MenuItem>
                             {subcategory
-                                .filter(type => type.status === 'ACTIVE')
+                                // .filter(type => type.status === 'ACTIVE')
                                 .map(type => (
                                     <MenuItem key={type._id} value={type._id}>
                                         {type.categoryName}
@@ -261,6 +260,54 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
                         />
                     </div>
 
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='entry_fee'
+                            label='Entry Fee (Coins) Deduct'
+                            type='number'
+                            onChange={handleChange}
+                            value={EditData.entry_fee || ''}
+                            variant='outlined'
+                            error={!!formErrors.entry_fee}
+                            helperText={formErrors.entry_fee}
+                            inputProps={{
+                                min: 0,
+                                // max: 100,
+                                onKeyDown: (e) => {
+                                    // Prevent negative numbers and scientific notation
+                                    if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+                                        e.preventDefault();
+                                    }
+                                }
+                            }}
+                        />
+                    </div>
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='prize'
+                            label='Prize (Coins)'
+                            type='number'
+                            onChange={handleChange}
+                            value={EditData.prize || ''}
+                            variant='outlined'
+                            error={!!formErrors.prize}
+                            helperText={formErrors.prize}
+                            inputProps={{
+                                min: 0,
+                                // max: 100,
+                                onKeyDown: (e) => {
+                                    // Prevent negative numbers and scientific notation
+                                    if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+                                        e.preventDefault();
+                                    }
+                                }
+                            }}
+                        />
+                    </div>
+
                     {/* For winning field */}
                     <div className='m-2'>
                         <CustomTextField
@@ -268,8 +315,15 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
                             name='winning'
                             label='Winning Percentage'
                             type='number'
-                            onChange={handleChange}
                             value={EditData.winning || ''}
+                            onChange={(e) => {
+                                const value = Number(e.target.value);
+                                if (value >= 0 && value <= 100) {
+                                    handleChange(e); // only update when valid
+                                } else if (e.target.value === '') {
+                                    handleChange(e); // allow clearing the input
+                                }
+                            }}
                             variant='outlined'
                             error={!!formErrors.winning}
                             helperText={formErrors.winning}
@@ -277,8 +331,8 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
                                 min: 0,
                                 max: 100,
                                 onKeyDown: (e) => {
-                                    // Prevent negative numbers and scientific notation
-                                    if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+                                    // Block negative and scientific notation
+                                    if (['-', 'e', 'E'].includes(e.key)) {
                                         e.preventDefault();
                                     }
                                 }

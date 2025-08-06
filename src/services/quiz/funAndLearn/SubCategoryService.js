@@ -71,8 +71,9 @@ const FunAndLearnSubCategoryRoute = {
 
             const response = await axios.delete(`${BASE_URL}/fun-and-learn-subcategory/${id}`, { headers });
             // console.log(response.data);
+            return response.data;
         } catch (error) {
-            console.error(error);
+            return error.data;
         }
     },
 
@@ -104,6 +105,34 @@ const FunAndLearnSubCategoryRoute = {
             return response.data;
         } catch (error) {
             console.error(error);
+        }
+    },
+    searchcategory: async (categories) => {
+        const token = sessionStorage.getItem("user_token");
+        // console.log(categories, "categories");
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            };
+            const response = await axios.post(`${BASE_URL}/fun-and-learn-subcategory/search`, categories, { headers });
+            return response.data;
+        } catch (error) {
+            return error.data
+        }
+    },
+    subcategory: async (category) => {
+        const token = sessionStorage.getItem("user_token");
+        // console.log(categories, "categories");
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            };
+            const response = await axios.post(`${BASE_URL}/fun-and-learn-subcategory/subcategory`, { category }, { headers });
+            return response.data;
+        } catch (error) {
+            return error.data
         }
     },
 

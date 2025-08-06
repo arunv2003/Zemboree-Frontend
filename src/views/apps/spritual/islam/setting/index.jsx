@@ -11,6 +11,8 @@ import IslamSettingService from '@/services/spritual/islamSetting'
 import ImageCropDialog from '@/components/dialogs/image-crop'
 import { ORIENTATION_TO_ANGLE, getRotatedImage, getCroppedImg } from '@/utils/canvasUtils'
 import { getOrientation } from 'get-orientation/browser'
+import { set } from 'date-fns'
+import { m } from 'framer-motion'
 
 const IslamSetting = () => {
     const { hasPermission } = useAuth()
@@ -120,6 +122,7 @@ const IslamSetting = () => {
             maqaah_live: { ...defaultImage },
         },
         donation: { ...defaultImage, link: '' },
+        makkah_live_url: '',
     })
 
     const fetchSettings = async () => {
@@ -135,6 +138,8 @@ const IslamSetting = () => {
             console.error('Error fetching settings:', error)
         }
     }
+    console.log('settings:', settings);
+
 
     useEffect(() => {
         fetchSettings()
@@ -249,7 +254,7 @@ const IslamSetting = () => {
             console.log(section)
             console.log(dataKey);
             return (
-                <Grid item xs={12} sm={6}  key={fieldKey}>
+                <Grid item xs={12} sm={6} key={fieldKey}>
                     <FileUploader
                         key={fieldKey}
                         label={type === 'web_image' ? 'Web Image' : 'Mobile Image'}
@@ -353,16 +358,33 @@ const IslamSetting = () => {
                         <Grid container spacing={2}>
                             {renderImageFields(section)}
                         </Grid>
+                        <CustomTextField
+                            label="Link"
+                            value={settings[section].link || ''}
+                            onChange={(e) => handleSimpleImageChange(section, 'link', e.target.value)}
+                            fullWidth
+                            margin="normal"
+                        />
                     </Card>
+
+                </Grid>
+            ))}
+            <Grid item xs={12} key={'makkah_live_link'}>
+                <Card className="p-4">
+                    <Typography variant="h6">Makkah Live Link</Typography>
                     <CustomTextField
                         label="Link"
-                        value={settings[section].link || ''}
-                        onChange={(e) => handleSimpleImageChange(section, 'link', e.target.value)}
+                        value={settings.makkah_live_url || ''}
+                        onChange={(e) => setSettings(prev => ({
+                            ...prev,
+                            makkah_live_url: e.target.value
+                        }))}
+                        // onChange={(e) => handleSimpleImageChange(section, 'link', e.target.value)}
                         fullWidth
                         margin="normal"
                     />
-                </Grid>
-            ))}
+                </Card>
+            </Grid>
 
             {/* Submit Button */}
             <Grid item xs={12}>

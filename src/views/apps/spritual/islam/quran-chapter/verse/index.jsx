@@ -285,10 +285,8 @@ const QuranVerses = () => {
         try {
             const orderPayload = updatedOrder.map(({ _id, sorting_no }) => ({ _id, sorting_no }))
             await QuranVerseService.updateOrder(updatedOrder)
-            toast.success('Chapter order updated.')
         } catch (err) {
             console.error('Reordering failed', err)
-            toast.error('Failed to update order. Reverting changes.')
             setData(data) // Revert on failure
         }
     }

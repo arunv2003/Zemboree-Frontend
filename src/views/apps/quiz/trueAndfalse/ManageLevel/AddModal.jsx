@@ -13,15 +13,10 @@ import DialogActions from '@mui/material/DialogActions'
 import DialogCloseButton from '@components/dialogs/DialogCloseButton'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { MenuItem } from '@mui/material'
-import QuizCategoryRoute from '@/services/quiz/quizCategoryServices'
-import QuizSubCategoryRoute from '@/services/quiz/quizSubCategoryService'
-import Subcategory from '@/views/apps/subcategory'
-import QuizLevelRoute from '@/services/quiz/quizLevel.route'
+
 import { toast } from 'react-toastify'
 import { useAuth } from '@/contexts/AuthContext'
-import FunAndLearnLevelRoute from '@/services/quiz/funAndLearn/LevelServices'
-import FunCategoryRoute from '@/services/quiz/funAndLearn/CategoryService'
-import FunAndLearnSubCategoryRoute from '@/services/quiz/funAndLearn/SubCategoryService'
+
 import TrueAndFalseCategoryRoute from '@/services/quiz/trueAndFalse/CategoryService'
 import TrueAndFalseSubCategoryRoute from '@/services/quiz/trueAndFalse/SubCategoryService'
 import TrueAndFalseLevelRoute from '@/services/quiz/trueAndFalse/LevelServices'
@@ -45,7 +40,8 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
         if (!data.category) errors.category = 'Category is required'
         if (!data.subcategory) errors.subcategory = 'Sub Category  is required'
         if (!data.status) errors.status = 'Status is required'
-        if (!data.status) errors.status = 'Status is required'
+        if (!data.prize) errors.prize = 'Prize is required'
+        if (!data.entry_fee) errors.entry_fee = 'Entry_Fee is required'
         if (!data.terms) errors.terms = 'Terms and Conditions is required'
         if (!data.title) errors.title = 'Title is required'
 
@@ -87,26 +83,26 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
 
 
     const fetchcategory = async () => {
-        const res = await TrueAndFalseCategoryRoute.Get();
-        setcategory(res.data);
+        const res = await TrueAndFalseCategoryRoute.category();
+        setcategory(res?.data || []);
     }
-
-
-    useEffect(() => {
-        fetchcategory()
-    }, []);
 
     // fetch Sub Category 
 
     const fetchsubcategory = async () => {
-        const res = await TrueAndFalseSubCategoryRoute.Get();
-        setsubcategory(res.data);
+        const res = await TrueAndFalseSubCategoryRoute.subcategory(Adddata?.category || []);
+        setsubcategory(res?.data || []);
     }
 
 
     useEffect(() => {
-        fetchsubcategory()
-    }, []);
+        if (open) {
+            if (Adddata?.category) {
+                fetchsubcategory()
+            }
+            fetchcategory();
+        }
+    }, [open, Adddata?.category]);
 
     useEffect(() => {
         if (open) {
@@ -165,7 +161,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
             >
                 <DialogTitle id='customized-dialog-title'>
                     <Typography variant='h5' component='span'>
-                        Add Level In Quiz Zone
+                        Add Level In True And False
                     </Typography>
                     <DialogCloseButton onClick={handleClose} disableRipple>
                         <i className='tabler-x' />
@@ -173,174 +169,232 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
                 </DialogTitle>
                 <DialogContent>
                     {/* <Typography> */}
-                        <div >
-                            <CustomTextField
-                                className='m-2 w-96'
-                                select
-                                name='category'
-                                label='Category'
-                                value={Adddata.category || ''}
-                                onChange={e => setAdddata({ ...Adddata, category: e.target.value })}
-                                error={!!formErrors.category}
-                                helperText={formErrors.category}
-                            >
-                                <MenuItem value="" disabled>Select Category</MenuItem>
-                                {category
-                                    .filter(type => type.status === 'ACTIVE')
-                                    .map(type => (
-                                        <MenuItem key={type._id} value={type._id}>
-                                            {type.categoryName}
-                                        </MenuItem>
-                                    ))}
-                            </CustomTextField>
-                        </div>
+                    <div >
+                        <CustomTextField
+                            className='m-2 w-96'
+                            select
+                            name='category'
+                            label='Category'
+                            value={Adddata.category || ''}
+                            onChange={e => setAdddata({ ...Adddata, category: e.target.value })}
+                            error={!!formErrors.category}
+                            helperText={formErrors.category}
+                        >
+                            <MenuItem value="" disabled>Select Category</MenuItem>
+                            {category
+                                // .filter(type => type.status === 'ACTIVE')
+                                .map(type => (
+                                    <MenuItem key={type._id} value={type._id}>
+                                        {type.categoryName}
+                                    </MenuItem>
+                                ))}
+                        </CustomTextField>
+                    </div>
 
 
 
-                        <div>
-                            <CustomTextField
-                                className='m-2 w-96'
-                                select
-                                name='subcategory'
-                                label='Sub Category'
-                                value={Adddata.subcategory || ''}
-                                onChange={e => setAdddata({ ...Adddata, subcategory: e.target.value })}
-                                error={!!formErrors.subcategory}
-                                helperText={formErrors.subcategory}
-                            >
-                                <MenuItem value="" disabled>Select SubCategory</MenuItem>
-                                {subcategory
-                                    .filter(type => type.status === 'ACTIVE')
-                                    .map(type => (
-                                        <MenuItem key={type._id} value={type._id}>
-                                            {type.categoryName}
-                                        </MenuItem>
-                                    ))}
-                            </CustomTextField>
-                        </div>
+                    <div>
+                        <CustomTextField
+                            className='m-2 w-96'
+                            select
+                            name='subcategory'
+                            label='Sub Category'
+                            value={Adddata.subcategory || ''}
+                            onChange={e => setAdddata({ ...Adddata, subcategory: e.target.value })}
+                            error={!!formErrors.subcategory}
+                            helperText={formErrors.subcategory}
+                        >
+                            <MenuItem value="" disabled>Select SubCategory</MenuItem>
+                            {subcategory
+                                // .filter(type => type.status === 'ACTIVE')
+                                .map(type => (
+                                    <MenuItem key={type._id} value={type._id}>
+                                        {type.categoryName}
+                                    </MenuItem>
+                                ))}
+                        </CustomTextField>
+                    </div>
 
 
 
 
-                        <div className='m-2'>
-                            <CustomTextField
-                                className='w-96'
-                                name='title'
-                                label='Title'
-                                onChange={handleChange}
-                                value={Adddata.title || ''}
-                                multiline
-                                rows={1}
-                                variant='outlined'
-                                error={!!formErrors.title}
-                                helperText={formErrors.title}
-                            />
-                        </div>
-                        {/* For maxQues field */}
-                        <div className='m-2'>
-                            <CustomTextField
-                                className='w-96'
-                                name='maxQues'
-                                label='Maximum Questions'
-                                type='number'
-                                onChange={handleChange}
-                                value={Adddata.maxQues || ''}
-                                variant='outlined'
-                                error={!!formErrors.maxQues}
-                                helperText={formErrors.maxQues}
-                                inputProps={{
-                                    min: 0,
-                                    onKeyDown: (e) => {
-                                        // Prevent negative numbers from being entered
-                                        if (e.key === '-' || e.key === 'e' || e.key === 'E') {
-                                            e.preventDefault();
-                                        }
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='title'
+                            label='Title'
+                            onChange={handleChange}
+                            value={Adddata.title || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.title}
+                            helperText={formErrors.title}
+                        />
+                    </div>
+                    {/* For maxQues field */}
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='maxQues'
+                            label='Maximum Questions'
+                            type='number'
+                            onChange={handleChange}
+                            value={Adddata.maxQues || ''}
+                            variant='outlined'
+                            error={!!formErrors.maxQues}
+                            helperText={formErrors.maxQues}
+                            inputProps={{
+                                min: 0,
+                                onKeyDown: (e) => {
+                                    // Prevent negative numbers from being entered
+                                    if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+                                        e.preventDefault();
                                     }
-                                }}
-                            />
-                        </div>
+                                }
+                            }}
+                        />
+                    </div>
 
-                        {/* For winning field */}
-                        <div className='m-2'>
-                            <CustomTextField
-                                className='w-96'
-                                name='winning'
-                                label='Winning Percentage'
-                                type='number'
-                                onChange={handleChange}
-                                value={Adddata.winning || ''}
-                                variant='outlined'
-                                error={!!formErrors.winning}
-                                helperText={formErrors.winning}
-                                inputProps={{
-                                    min: 0,
-                                    max: 100,
-                                    onKeyDown: (e) => {
-                                        // Prevent negative numbers and scientific notation
-                                        if (e.key === '-' || e.key === 'e' || e.key === 'E') {
-                                            e.preventDefault();
-                                        }
+
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='entry_fee'
+                            label='Entry Fee (Coins) Deduct'
+                            type='number'
+                            onChange={handleChange}
+                            value={Adddata.entry_fee || ''}
+                            variant='outlined'
+                            error={!!formErrors.entry_fee}
+                            helperText={formErrors.entry_fee}
+                            inputProps={{
+                                min: 0,
+                                // max: 100,
+                                onKeyDown: (e) => {
+                                    // Prevent negative numbers and scientific notation
+                                    if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+                                        e.preventDefault();
                                     }
-                                }}
-                            />
-                        </div>
+                                }
+                            }}
+                        />
+                    </div>
 
-                        {/* For level field */}
-                        <div className='m-2'>
-                            <CustomTextField
-                                className='w-96'
-                                name='level'
-                                label='Level'
-                                type='number'
-                                onChange={handleChange}
-                                value={Adddata.level || ''}
-                                variant='outlined'
-                                error={!!formErrors.level}
-                                helperText={formErrors.level}
-                                inputProps={{
-                                    min: 1,
-                                    onKeyDown: (e) => {
-                                        // Prevent negative numbers and scientific notation
-                                        if (e.key === '-' || e.key === 'e' || e.key === 'E') {
-                                            e.preventDefault();
-                                        }
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='prize'
+                            label='Prize (Coins)'
+                            type='number'
+                            onChange={handleChange}
+                            value={Adddata.prize || ''}
+                            variant='outlined'
+                            error={!!formErrors.prize}
+                            helperText={formErrors.prize}
+                            inputProps={{
+                                min: 0,
+                                // max: 100,
+                                onKeyDown: (e) => {
+                                    // Prevent negative numbers and scientific notation
+                                    if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+                                        e.preventDefault();
                                     }
-                                }}
-                            />
-                        </div>
+                                }
+                            }}
+                        />
+                    </div>
+
+                    {/* For winning field */}
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='winning'
+                            label='Winning Percentage'
+                            type='number'
+                            value={Adddata.winning || ''}
+                            onChange={(e) => {
+                                const value = Number(e.target.value);
+                                if (value >= 0 && value <= 100) {
+                                    handleChange(e); // only update when valid
+                                } else if (e.target.value === '') {
+                                    handleChange(e); // allow clearing the input
+                                }
+                            }}
+                            variant='outlined'
+                            error={!!formErrors.winning}
+                            helperText={formErrors.winning}
+                            inputProps={{
+                                min: 0,
+                                max: 100,
+                                onKeyDown: (e) => {
+                                    // Block negative and scientific notation
+                                    if (['-', 'e', 'E'].includes(e.key)) {
+                                        e.preventDefault();
+                                    }
+                                }
+                            }}
+                        />
+                    </div>
 
 
-                        <div className='m-2'>
-                            <CustomTextField
-                                className='w-96'
-                                name='terms'
-                                label='Terms and Conditions'
-                                onChange={handleChange}
-                                value={Adddata.terms || ''}
-                                multiline
-                                rows={4}
-                                variant='outlined'
-                                error={!!formErrors.terms}
-                                helperText={formErrors.terms}
-                            />
-                        </div>
+                    {/* For level field */}
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='level'
+                            label='Level'
+                            type='number'
+                            onChange={handleChange}
+                            value={Adddata.level || ''}
+                            variant='outlined'
+                            error={!!formErrors.level}
+                            helperText={formErrors.level}
+                            inputProps={{
+                                min: 1,
+                                onKeyDown: (e) => {
+                                    // Prevent negative numbers and scientific notation
+                                    if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+                                        e.preventDefault();
+                                    }
+                                }
+                            }}
+                        />
+                    </div>
 
 
-                        <div className='m-2'>
-                            <CustomTextField
-                                select
-                                className='w-96'
-                                name='status'
-                                label='Status'
-                                value={Adddata.status}
-                                onChange={handleChange}
-                                error={!!formErrors.status}
-                                helperText={formErrors.status}
-                            >
-                                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-                                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
-                            </CustomTextField>
-                        </div>
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='terms'
+                            label='Terms and Conditions'
+                            onChange={handleChange}
+                            value={Adddata.terms || ''}
+                            multiline
+                            rows={4}
+                            variant='outlined'
+                            error={!!formErrors.terms}
+                            helperText={formErrors.terms}
+                        />
+                    </div>
+
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            select
+                            className='w-96'
+                            name='status'
+                            label='Status'
+                            value={Adddata.status}
+                            onChange={handleChange}
+                            error={!!formErrors.status}
+                            helperText={formErrors.status}
+                        >
+                            <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                            <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+                        </CustomTextField>
+                    </div>
 
 
                     {/* </Typography> */}

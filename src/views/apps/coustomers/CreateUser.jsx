@@ -66,7 +66,7 @@ const CreateUserForm = () => {
     maritalStatus: '',
     interest: [],
     gender: '',
-    dathOfBirth: '',
+    dateOfBirth: '',
     imgSrc: '/images/avatars/1.png',
     image: '',
     referralCode: '',
@@ -255,7 +255,7 @@ const CreateUserForm = () => {
 
   const validateForm = () => {
     const newErrors = {}
-    const { email, phone, password, status, confirmPassword, firstName, lastName, maritalStatus, interest, occupation, country, state, city, area, gender, dathOfBirth } = formData
+    const { email, phone, password, status, confirmPassword, firstName, lastName, maritalStatus, interest, occupation, country, state, city, area, gender, dateOfBirth } = formData
 
     if (!firstName) newErrors.firstName = 'First Name is required'
     if (!lastName) newErrors.lastName = 'Last Name is required'
@@ -272,7 +272,7 @@ const CreateUserForm = () => {
     if (!city) newErrors.city = 'City is required'
     if (!area) newErrors.area = 'Area is required'
     if (!gender) newErrors.gender = 'Gender is required'
-    if (!dathOfBirth) newErrors.dathOfBirth = 'Date is required'
+    if (!dateOfBirth) newErrors.dateOfBirth = 'Date is required'
     if (!status) newErrors.status = "Status is Required"
 
     setErrors(newErrors)
@@ -498,11 +498,11 @@ const CreateUserForm = () => {
               type='date'
               fullWidth
               label='Date Of Birth'
-              value={formData.dathOfBirth}
-              onChange={e => setFormData({ ...formData, dathOfBirth: e.target.value })}
+              value={formData.dateOfBirth}
+              onChange={e => setFormData({ ...formData, dateOfBirth: e.target.value })}
               InputLabelProps={{ shrink: true }}
-              error={!!errors.dathOfBirth}
-              helperText={errors.dathOfBirth}
+              error={!!errors.dateOfBirth}
+              helperText={errors.dateOfBirth}
             />
           </Grid>
           <Grid size={{ xs: 12, md: 3 }}>

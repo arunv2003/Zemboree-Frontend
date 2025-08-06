@@ -43,13 +43,9 @@ import Grid from '@mui/material/Grid2'
 import classnames from 'classnames'
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
-
 import TablePagination from '@mui/material/TablePagination'
-import { getLocalizedUrl } from '@/utils/i18n'
 import tableStyles from '@core/styles/table.module.css'
 import EditUser from '@/components/dialogs/posts/edit/EditPostDigog'
-
-import UserDetails from '@/views/apps/coustomers/userDetails'
 import AddPost from '@/components/dialogs/posts/createpost'
 
 import getAllPosts from '@/services/posts/post.service'
@@ -95,7 +91,7 @@ const ProductListTable = () => {
     useEffect(() => {
         getusers()
     }, [])
-const { hasPermission } = useAuth()
+    const { hasPermission } = useAuth()
     const getusers = async () => {
         const res = await getAllPosts.getAllPostedData()
         console.log(res.data)
@@ -108,9 +104,7 @@ const { hasPermission } = useAuth()
         getusers()
     }
 
-    const handleUpdate = async (id) => {
 
-    }
 
     const [rowSelection, setRowSelection] = useState({})
     const [data, setData] = useState([])
@@ -119,7 +113,7 @@ const { hasPermission } = useAuth()
     const [statusFilter, setStatusFilter] = useState('ALL')
     const [modalOpen, setModalOpen] = useState(false)
     const [modalMode, setModalMode] = useState('view')
-    const [selectedUser, setSelectedUser] = useState(null)
+
 
     const [EditModalOpen, setEditModalOpen] = useState(false)
     const [EditModalMode, setEditModalMode] = useState('edit')
@@ -161,7 +155,7 @@ const { hasPermission } = useAuth()
                 header: 'Unique Id',
                 cell: ({ row }) => (
                     <Typography>
-                        {row.original.chooseTypeId?.vendorId || 'ADMIN'}
+                        {row.original.chooseTypeId?.vendorId || row.original?.chooseTypeId?.gurudwara_id || row.original?.chooseTypeId?.temple_id || row.original?.chooseTypeId?.mosque_id || 'ADMIN'}
                     </Typography>
                 )
             }),
@@ -177,36 +171,36 @@ const { hasPermission } = useAuth()
 
             columnHelper.accessor('likes', {
                 header: 'Like',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
+                cell: ({ row }) => <Typography>{row.original.likes?.length}</Typography>
             }),
-            columnHelper.accessor('likes', {
+            columnHelper.accessor('reactionCount', {
                 header: 'Love',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
+                cell: ({ row }) => <Typography>{row.original.reactionCount?.LOVE || "0"}</Typography>
             }),
-            columnHelper.accessor('likes', {
+            columnHelper.accessor('reactionCount', {
                 header: 'Haa',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
+                cell: ({ row }) => <Typography>{row.original?.reactionCount?.HAHA || "0"}</Typography>
             }),
-            columnHelper.accessor('likes', {
+            columnHelper.accessor('reactionCount', {
                 header: 'surprise',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
+                cell: ({ row }) => <Typography>{row.original.reactionCount?.SURPRISE || "0"}</Typography>
             }),
-            columnHelper.accessor('likes', {
+            columnHelper.accessor('reactionCount', {
                 header: 'sad',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
+                cell: ({ row }) => <Typography>{row.original.reactionCount?.SAD || "0"}</Typography>
             }),
-            columnHelper.accessor('likes', {
+            columnHelper.accessor('reactionCount', {
                 header: 'angry',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
+                cell: ({ row }) => <Typography>{row.original.reactionCount?.ANGRY || "0"}</Typography>
             }),
 
             columnHelper.accessor('shares', {
                 header: 'Share',
                 cell: ({ row }) => <Typography>{'108'}</Typography>
             }),
-            columnHelper.accessor('comments', {
+            columnHelper.accessor('commentCount', {
                 header: 'Comment',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
+                cell: ({ row }) => <Typography>{row?.original?.commentCount}</Typography>
             }),
 
 
@@ -253,7 +247,7 @@ const { hasPermission } = useAuth()
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-2' >
-                       {hasPermission("happening_post:edit")&&  <IconButton
+                        {hasPermission("happening_post:edit") && <IconButton
                             onClick={() => {
                                 setEditModalMode('edit')
                                 setEditSelectedPost(row.original)
@@ -266,7 +260,7 @@ const { hasPermission } = useAuth()
                             </Tooltip>
 
                         </IconButton>}
-                       {hasPermission("happening_post:delete")&&  <IconButton onClick={() => handleDelete(row.original._id)}>
+                        {hasPermission("happening_post:delete") && <IconButton onClick={() => handleDelete(row.original._id)}>
                             <Tooltip title="Delete" placement="top-end">
                                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
                             </Tooltip>
@@ -280,7 +274,7 @@ const { hasPermission } = useAuth()
     }, [])
 
     const table = useReactTable({
-        data:filteredData,
+        data: filteredData,
         columns,
         filterFns: { fuzzy: fuzzyFilter },
         state: { rowSelection, globalFilter },
@@ -360,9 +354,9 @@ const { hasPermission } = useAuth()
                     </CustomTextField>
                     <Grid container xs={8} className='flex items-center justify-between px-5'>
 
-                       {hasPermission("happening_post:add")&& <Button
-                            variant='outlined'
-                            className='bg-[#7367F0] text-white px-10'
+                        {hasPermission("happening_post:add") && <Button
+                            variant='contained'
+                            className='px-10'
                             onClick={() => setModalOpen(true)}
                         >
                             Add Posts

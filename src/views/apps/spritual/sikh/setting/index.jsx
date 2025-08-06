@@ -13,6 +13,7 @@ import { ORIENTATION_TO_ANGLE, getRotatedImage, getCroppedImg } from '@/utils/ca
 import ImageCropDialog from '@/components/dialogs/image-crop'
 import { getOrientation } from 'get-orientation/browser'
 import BuddhismSettingService from '@/services/spritual/buddhaSetting'
+import SikhSettingService from '@/services/spritual/sikhSetting'
 
 const SikhSetting = () => {
     const {hasPermission} = useAuth()

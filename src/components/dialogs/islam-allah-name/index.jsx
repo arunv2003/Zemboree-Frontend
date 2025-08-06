@@ -18,8 +18,8 @@ import IslamDuaCategoryService from '@/services/spritual/islamduacategory'
 
 
 const AddContent = ({ open, handleClose, handleAdd, title, loading }) => {
-    const [data, setData] = useState({ name_arabic:'', name_english:'', meaning:'' , benefits:'', sorting_no:'' })
-    const [errors, setErrors] = useState({ sorting_no: '', name_arabic: '', name_english: '', meaning: '', benefits: '' })
+    const [data, setData] = useState({ name_arabic:'', name_english:'', meaning:'' , benefits:'' })
+    const [errors, setErrors] = useState({ name_arabic: '', name_english: '', meaning: '', benefits: '' })
 
 
     const handleChange = (name, value) => {
@@ -29,7 +29,6 @@ const AddContent = ({ open, handleClose, handleAdd, title, loading }) => {
 
     const validate = () => {
         const newErrors = {}
-        if (!data.sorting_no) newErrors.sorting_no = `Sorting number is required`
         if (!data.name_arabic) newErrors.name_arabic = 'Name (Arabic) is required'
         if (!data.name_english) newErrors.name_english = 'Name (English) is required'
         if (!data.meaning) newErrors.meaning = 'Meaning is required'
@@ -53,18 +52,7 @@ const AddContent = ({ open, handleClose, handleAdd, title, loading }) => {
     return (
         <>
             <DialogContent className=' px-4 pt-0 sm:px-6 scrollable-content'>
-                <CustomTextField
-                    fullWidth
-                    label={"Sorting Number"}
-                    variant='outlined'
-                    value={data.sorting_no}
-                    type='number'
-                    onChange={e => handleChange('sorting_no', e.target.value)}
-                    placeholder={`Enter Sorting Number`}
-                    className='mb-4'
-                    error={!!errors.sorting_no}
-                    helperText={errors.sorting_no}
-                />
+                
                 <CustomTextField
                     fullWidth
                     label={'Name (Arabic)'}

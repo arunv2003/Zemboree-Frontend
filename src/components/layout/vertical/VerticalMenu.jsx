@@ -146,6 +146,11 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {hasPermission('product_update_product:view') && (
           <SubMenu label={'Product & Group'} icon={<i className='tabler-box' />}>
             <MenuItem href={`/${locale}/apps/product/update-product`}>Add / Update Product</MenuItem>
+            <MenuItem href={`/${locale}/apps/product/category`}>Category</MenuItem>
+
+            <MenuItem href={`/${locale}/apps/product1/update-product`}>Product</MenuItem>
+            <MenuItem href={`/${locale}/apps/product1/attribute-set`}>Attribute Set</MenuItem>
+            <MenuItem href={`/${locale}/apps/product1/attribute`}>Attributes</MenuItem>
           </SubMenu>
         )}
         {/* End Product Sidebar */}
@@ -476,6 +481,11 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {hasPermission('event_withdraw_requests:view') && (
                 <MenuItem href={`/${locale}/apps/event/withdraw_requests`}>Withdraw Requests</MenuItem>
               )}
+              {hasPermission('event_banner:view') && (
+                <MenuItem href={`/${locale}/apps/event/banner`}>Home Banner</MenuItem>
+              )}
+
+
               {hasPermission('event_event_approval:view') && (
                 <SubMenu label='Event Approval' icon={<FileCheck size={20} />}>
                   {hasPermission('event_event_approval:view') && (
@@ -709,6 +719,22 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                   </SubMenu>
                 )}
 
+
+              {
+                <SubMenu label={'Invoice'}>
+                  <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/paid-listing-approvel`}>
+                    Paid Listing Invoice{' '}
+                  </MenuItem>
+                  <MenuItem href={`/${locale}/apps/premium-listing/fixed-listing/approvel-fixed-listing`}>
+                    Fiexd Listing Invoice
+                  </MenuItem>
+                  <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/banner-invoice`}>
+                    Banner Listing Invoice
+                  </MenuItem>
+                </SubMenu>
+              }
+
+
               {(hasPermission('premium_listing_approvel_banner') ||
                 hasPermission('premium_listing_approvel_fixed,') ||
                 hasPermission('premium_listing_approvel_paid:view')) && (
@@ -765,11 +791,11 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {(hasPermission('follow_up_meeting:global_view') || hasPermission('follow_up_meeting:view')) && (
                 <MenuItem
                   activeUrl={[
-                    `/${locale}/apps/followup/all-meetings/${user.userId?._id}`,
+                    `/${locale}/apps/followup/all-meetings/${user?.userId?._id}`,
                     `/${locale}/apps/followup/all-meetings`,
                     `/${locale}/apps/followup/create`
                   ]}
-                  href={`/${locale}/apps/followup/all-meetings${user.userType === 'Employee' ? '/' + user.userId?._id : '/'}`}
+                  href={`/${locale}/apps/followup/all-meetings${user?.userType === 'Employee' ? '/' + user?.userId?._id : '/'}`}
                 >
                   All Meetings
                 </MenuItem>
@@ -777,10 +803,10 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {(hasPermission('follow_up_meeting:view') || hasPermission('follow_up_meeting:global_view')) && (
                 <MenuItem
                   activeUrl={[
-                    `/${locale}/apps/followup/scheduled/${user.userId?._id}`,
+                    `/${locale}/apps/followup/scheduled/${user?.userId?._id}`,
                     `/${locale}/apps/followup/scheduled`
                   ]}
-                  href={`/${locale}/apps/followup/scheduled${user.userType === 'Employee' ? '/' + user.userId?._id : '/'}`}
+                  href={`/${locale}/apps/followup/scheduled${user?.userType === 'Employee' ? '/' + user?.userId?._id : '/'}`}
                 >
                   Scheduled Meetings
                 </MenuItem>
@@ -792,7 +818,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                     `/${locale}/apps/followup/create-call`,
                     `${pathname.includes('/apps/followup/scheduled/edit/') ? pathname : null}`
                   ]}
-                  href={`/${locale}/apps/followup/all-calls${user.userType === 'Employee' ? '/' + user.userId?._id : '/'}`}
+                  href={`/${locale}/apps/followup/all-calls${user?.userType === 'Employee' ? '/' + user?.userId?._id : '/'}`}
                 >
                   All Calls
                 </MenuItem>
@@ -802,9 +828,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                   activeUrl={[
                     `/${locale}/apps/followup/scheduled-calls`,
                     `${pathname.includes('/apps/followup/scheduled-calls/edit/') ? pathname : null}`,
-                    `/${locale}/apps/followup/scheduled-calls/${user.userId?._id}`
+                    `/${locale}/apps/followup/scheduled-calls/${user?.userId?._id}`
                   ]}
-                  href={`/${locale}/apps/followup/scheduled-calls${user.userType === 'Employee' ? '/' + user.userId?._id : '/'}`}
+                  href={`/${locale}/apps/followup/scheduled-calls${user?.userType === 'Employee' ? '/' + user?.userId?._id : '/'}`}
                 >
                   Scheduled Calls
                 </MenuItem>
@@ -995,7 +1021,52 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           )}
         {/* End keyword side bar */}
 
-    
+        {/* Start Blog Side bar Page */}
+        {(hasPermission('blog_master:view') ||
+          hasPermission('blog_all_blogs:view') ||
+          hasPermission('blog_approve:view')) && (
+            <SubMenu label='Blog' icon={<i className='tabler-notes' />}>
+              {hasPermission('blog_master:view') && (
+                <SubMenu label='Master'>
+                  <MenuItem icon={<i className='custom-blog-icon' />} href={`/${locale}/apps/blogs/category`}>
+                    {'Category'}
+                  </MenuItem>
+                  <MenuItem icon={<i className='custom-blog-icon' />} href={`/${locale}/apps/blogs/masters`}>
+                    {'Tag'}
+                  </MenuItem>
+                </SubMenu>
+              )}
+              {hasPermission('blog_all_blogs:view') && (
+                <MenuItem
+                  activeUrl={[`/${locale}/apps/blogs/blog-list`, `/${locale}/apps/blogs/add-blog`]}
+                  href={`/${locale}/apps/blogs/blog-list`}
+                >
+                  {'Blog List'}
+                </MenuItem>
+              )}
+              {hasPermission('blog_approve:view') && (
+                <MenuItem href={`/${locale}/apps/blogs/approve-blogs`}>{'Blog Approval '}</MenuItem>
+              )}
+            </SubMenu>
+          )}
+        {/* End Blog side bar Page */}
+
+           {/*Live Meeting Start here */}
+       {hasPermission('live_meeting_all_meetings:view') && <SubMenu label = "Live Meetings" icon={<i className='tabler tabler-video' />}
+>
+         <MenuItem href={`/${locale}/apps/live-meeting`}>Live Metting</MenuItem>
+        </SubMenu>}
+
+        {/*Live Meeting end here  */}
+
+        {/* Calendar side bar start here */}
+        {hasPermission('event_calendar_calendar:view') && (
+          <MenuItem href={`/${locale}/apps/calendar`} icon={<TbCalendar size={20} />}>
+            Calendar
+          </MenuItem>
+        )}
+        {/* Calendar side bar end here */}
+
 
 
 

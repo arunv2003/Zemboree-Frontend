@@ -1,7 +1,23 @@
 'use client'
 
 import React, { useEffect, useMemo, useState } from 'react'
-import { Box, Grid, Typography, Button, Card, CardContent, Chip } from '@mui/material'
+import {
+  Box,
+  Grid,
+  Typography,
+  Button,
+  Card,
+  CardContent,
+  Chip,
+  IconButton,
+  Menu,
+  MenuItem
+} from '@mui/material'
+
+import * as XLSX from 'xlsx'
+import jsPDF from 'jspdf'
+import html2canvas from 'html2canvas'
+import TuneIcon from '@mui/icons-material/Tune';
 
 import {
   useReactTable,
@@ -13,11 +29,10 @@ import {
   getFilteredRowModel,
   getFacetedRowModel,
   getFacetedUniqueValues,
-  getFacetedMinMaxValues,
+  getFacetedMinMaxValues
 } from '@tanstack/react-table'
 
 import goalService from '@/services/performance/goal'
-import manageBusinessService from '@/services/business/manageBusiness.service'
 import { useRouter } from 'next/navigation'
 import tableStyles from '@core/styles/table.module.css'
 import classnames from 'classnames'
@@ -25,11 +40,10 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import TablePagination from '@mui/material/TablePagination'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { toast } from 'react-toastify'
+
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
-
   addMeta({ itemRank })
-
   return itemRank.passed
 }
 
@@ -37,6 +51,7 @@ const columnHelper = createColumnHelper()
 
 const GoalReport = ({ id }) => {
   const router = useRouter()
+
   const [rowSelection, setRowSelection] = useState({})
   const [globalFilter, setGlobalFilter] = useState('')
   const [form, setForm] = useState({
@@ -49,7 +64,6 @@ const GoalReport = ({ id }) => {
     department: '',
     designation: ''
   })
-  console.log(form, 'formformform')
 
   const [data, setData] = useState([])
   const [assignedEmployees, setAssignedEmployees] = useState([])
@@ -57,39 +71,39 @@ const GoalReport = ({ id }) => {
   const [filteredData, setFilteredData] = useState([])
   const [businessDetails, setBusinessDetails] = useState([])
 
+  const [anchorEl, setAnchorEl] = useState(null)
+  const open = Boolean(anchorEl)
+
+  const handleMenuClick = event => setAnchorEl(event.currentTarget)
+  const handleMenuClose = () => setAnchorEl(null)
+
+  const statusMap = {
+    PENDING: { label: 'Pending', color: 'warning' },
+    ACTIVE: { label: 'Active', color: 'success' },
+    INACTIVE: { label: 'Inactive', color: 'default' },
+    FAILED: { label: 'Failed', color: 'error' }
+  }
+
   const handleEmpSelection = empId => {
     setSelectedEmpIds(prev => {
       const newSelection = prev.includes(empId) ? prev.filter(id => id !== empId) : [...prev, empId]
-      if (newSelection.length > 0) {
-        const filtered = data.filter(emp => newSelection.includes(emp.employee?.user_id))
-        setFilteredData(filtered)
-      } else {
-        setFilteredData([])
-      }
+      setFilteredData(newSelection.length > 0 ? data.filter(emp => newSelection.includes(emp.employee?.user_id)) : [])
       return newSelection
     })
   }
 
-const statusMap = {
-  PENDING: { label: 'Pending', color: 'warning' },
-  ACTIVE: { label: 'Active', color: 'success' },
-  INACTIVE: { label: 'Inactive', color: 'default' },
-  FAILED: { label: 'Failed', color: 'error' }
-}
-
-  const columns = useMemo(() => {
-    return [
-       columnHelper.accessor(row => `${row.createdBy?.firstName || ''} ${row.createdBy?.lastName || ''}`, {
+  const columns = useMemo(
+    () => [
+      columnHelper.accessor(row => `${row.createdBy?.firstName || ''} ${row.createdBy?.lastName || ''}`, {
         id: 'createdBy',
         header: 'EMP NAME',
         cell: info => info.getValue()
       }),
-      
       columnHelper.accessor('vendorId', {
         header: 'UNIQUE ID',
         cell: info => info.getValue()
       }),
-     columnHelper.accessor(row => row.companyInfo?.companyName || '', {
+      columnHelper.accessor(row => row.companyInfo?.companyName || '', {
         id: 'companyName',
         header: 'Company Name',
         cell: info => info.getValue()
@@ -100,25 +114,24 @@ const statusMap = {
           const value = info.getValue()
           return value
             ? new Date(value).toLocaleDateString('en-IN', {
-              month: 'short',
-              day: 'numeric',
-              year: 'numeric'
-            })
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+              })
             : ''
         }
       }),
-     columnHelper.accessor('status', {
-  header: 'Status',
-  cell: info => {
-    const status = info.getValue()
-    const statusData = statusMap[status] || { label: status, color: 'default' }
-
-    return <Chip label={statusData.label} color={statusData.color} variant="tonal" />
-  }
-})
-    ]
-  }, [])
-
+      columnHelper.accessor('status', {
+        header: 'Status',
+        cell: info => {
+          const status = info.getValue()
+          const statusData = statusMap[status] || { label: status, color: 'default' }
+          return <Chip label={statusData.label} color={statusData.color} variant='tonal' />
+        }
+      })
+    ],
+    []
+  )
 
   const table = useReactTable({
     data: businessDetails,
@@ -139,13 +152,11 @@ const statusMap = {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-
   const getGoal = async () => {
     try {
       const res = await goalService.getGoalById(id)
       if (res?.data) {
         const goal = res.data
-
         setForm({
           subject: goal.subject || '',
           goalType: goal.goalType || '',
@@ -156,14 +167,8 @@ const statusMap = {
           department: goal.department || '',
           designation: goal.designation || ''
         })
-
-        if (Array.isArray(goal.employeeTargets)) {
-          setData(goal.employeeTargets)
-        }
-
-        if (Array.isArray(goal.assignedEmployees)) {
-          setAssignedEmployees(goal.assignedEmployees)
-        }
+        setData(goal.employeeTargets || [])
+        setAssignedEmployees(goal.assignedEmployees || [])
       }
     } catch (error) {
       toast.error('Failed to fetch goal data.')
@@ -171,87 +176,107 @@ const statusMap = {
   }
 
   useEffect(() => {
-    if (id) {
-      getGoal()
-    }
+    if (id) getGoal()
   }, [id])
 
-  const handleShowReport = async () => {
-    const response = await manageBusinessService.getAllBusiness()
-    if (selectedEmpIds.length === 0) {
-      toast.warning('Please select at least one employee to show report.')
-      return
-    }
-
-    const filtered = data.filter(emp => selectedEmpIds.includes(emp.employee?.user_id))
-
-    setFilteredData(filtered)
-
-    if (filtered.length === 0) {
-      toast.error('No data found for selected employee')
-    } else {
-      toast.success(`Report generated for ${filtered.length} employee.`)
-    }
-  }
-
   const handleSelectedReport = async () => {
-    const start = form.startDate
-    const end = form.endDate
-    const employee = selectedEmpIds
-
     try {
-      const response = await goalService.getFreshBusiness({ start, end, employee })
-      if (Array.isArray(response)) {
-        setBusinessDetails(response)
-      } else {
-        setBusinessDetails([response]) // wrap in array if single object
-      }
+      const response = await goalService.getFreshBusiness({
+        start: form.startDate,
+        end: form.endDate,
+        employee: selectedEmpIds
+      })
+      setBusinessDetails(Array.isArray(response) ? response : [response])
     } catch (error) {
       console.error('Error fetching business data:', error)
     }
   }
 
-
-
-
-
-  const handleSelectAll = () => {
-    const allIds = assignedEmployees.map(emp => emp.user_id)
-    setSelectedEmpIds(allIds)
-
-    // Filter data for all employees
-    const filtered = data.filter(emp => allIds.includes(emp.employee?.user_id))
-    setFilteredData(filtered)
+  const handlePrint = () => {
+    const printContents = document.getElementById('report-table-only')
+    const printWindow = window.open('', '', 'height=800,width=1000')
+    if (printWindow && printContents) {
+      printWindow.document.write(`
+        <html>
+          <head>
+            <title>Goal Report Table</title>
+            <style>
+              body { font-family: Arial, sans-serif; margin: 20px; }
+              table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+              th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+              th { background-color: #f5f5f5; font-weight: bold; }
+            </style>
+          </head>
+          <body>
+            <h2>Goal Report Table</h2>
+            ${printContents.innerHTML}
+          </body>
+        </html>
+      `)
+      printWindow.document.close()
+      printWindow.print()
+    }
   }
 
-  const handleClearAll = () => {
-    setSelectedEmpIds([])
-    setFilteredData([])
+  const handleExportPDF = async () => {
+    const input = document.getElementById('report-table-only')
+    if (!input) return
+    try {
+      const canvas = await html2canvas(input, { scale: 2, useCORS: true, allowTaint: true })
+      const imgData = canvas.toDataURL('image/png')
+      const pdf = new jsPDF('p', 'mm', 'a4')
+      const pdfWidth = pdf.internal.pageSize.getWidth()
+      const pdfHeight = (canvas.height * pdfWidth) / canvas.width
+      pdf.setFontSize(16)
+      pdf.text('Goal Report Table', 20, 20)
+      pdf.addImage(imgData, 'PNG', 10, 30, pdfWidth - 20, pdfHeight)
+      pdf.save('goal-report-table.pdf')
+    } catch (error) {
+      toast.error('Failed to generate PDF')
+    }
   }
 
-  const formatDate = dateString => {
-    if (!dateString) return ''
-    return new Date(dateString).toLocaleDateString('en-GB', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric'
+  const handleExportExcel = () => {
+    const tableData = table.getRowModel().rows.map(row => {
+      const obj = {}
+      row.getVisibleCells().forEach(cell => {
+        const columnName = cell.column.columnDef.header
+        obj[columnName] = cell.getContext().getValue()
+      })
+      return obj
     })
+
+    const worksheet = XLSX.utils.json_to_sheet(tableData)
+    const workbook = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Goal Report')
+    XLSX.writeFile(workbook, 'goal-report.xlsx')
   }
 
+  const formatDate = dateString =>
+    dateString
+      ? new Date(dateString).toLocaleDateString('en-GB', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        })
+      : ''
 
+  const totalConfirmed = businessDetails.filter(row => row.status === 'ACTIVE').length
+  const totalFailed = businessDetails.filter(row => row.status === 'FAILED').length
+  const totalPending = businessDetails.filter(row => row.status === 'PENDING').length
 
-
-
+  
 
   return (
     <Box>
+      {/* Header */}
       <Card sx={{ mb: 4 }}>
         <Typography sx={{ p: { xs: 4 } }} variant='h4'>
           Goal Report
         </Typography>
         <CardContent sx={{ p: { xs: 2, sm: 4 } }}>
           <Grid container spacing={3}>
-            {/* Left: Goal Details */}
+            {/* Left Side: Form */}
             <Grid item xs={12} md={6}>
               <Grid container spacing={2}>
                 <Grid item xs={12}>
@@ -264,29 +289,29 @@ const statusMap = {
                 </Grid>
                 <Grid item xs={12}>
                   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                    <Typography variant='body1'>
+                    <Typography>
                       <strong>Goal Type:</strong> {form.goalType}
                     </Typography>
-                    <Typography variant='body1'>
-                      <strong>Target Start Date:</strong> {formatDate(form.startDate)}
+                    <Typography>
+                      <strong>Start Date:</strong> {formatDate(form.startDate)}
                     </Typography>
-                    <Typography variant='body1'>
-                      <strong>Target End Date:</strong> {formatDate(form.endDate)}
+                    <Typography>
+                      <strong>End Date:</strong> {formatDate(form.endDate)}
                     </Typography>
-                    <Typography variant='body1'>
+                    <Typography>
                       <strong>Target Goal Value:</strong> {form.targetGoalValue}
                     </Typography>
                   </Box>
                 </Grid>
                 <Grid item xs={12}>
                   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                    <Typography variant='body1'>
+                    <Typography>
                       <strong>Branch:</strong> {form.branch?.name || form.branch}
                     </Typography>
-                    <Typography variant='body1'>
+                    <Typography>
                       <strong>Department:</strong> {form.department?.name || form.department}
                     </Typography>
-                    <Typography variant='body1'>
+                    <Typography>
                       <strong>Designation:</strong> {form.designation?.name || form.designation}
                     </Typography>
                   </Box>
@@ -294,113 +319,148 @@ const statusMap = {
               </Grid>
             </Grid>
 
+            {/* Right Side: Employees */}
             <Grid item xs={12} md={6}>
-              <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                  <Typography variant='h6'>Assigned Employees</Typography>
-                </Box>
-
-                <Box sx={{ flexGrow: 1, mb: 2, maxHeight: '200px', overflowY: 'auto' }}>
-                  {assignedEmployees.length > 0 ? (
-                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                      {assignedEmployees.map(emp => (
-                        <Box
-                          key={emp.user_id}
-                          sx={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            p: 1,
-                            border: '1px solid #ccc'
-                          }}
-                          onClick={() => handleEmpSelection(emp.user_id)}
-                        >
-                          <input
-                            type='checkbox'
-                            checked={selectedEmpIds.includes(emp.user_id)}
-                            onClick={e => e.stopPropagation()}
-                            onChange={() => handleEmpSelection(emp.user_id)}
-                            style={{ marginRight: 8 }}
-                          />
-                          <Box>
-                            <Typography variant='body2' sx={{ fontWeight: 'bold' }}>
-                              {emp.name}
-                            </Typography>
-                            <Typography variant='caption'>ID: {emp.employee_id}</Typography>
-                          </Box>
-                        </Box>
-                      ))}
+              <Typography variant='h6'>Assigned Employees</Typography>
+              <Box sx={{ maxHeight: '200px', overflowY: 'auto', mt: 2 }}>
+                {assignedEmployees.map(emp => (
+                  <Box
+                    key={emp.user_id}
+                    sx={{ display: 'flex', alignItems: 'center', p: 1, border: '1px solid #ccc' }}
+                    onClick={() => handleEmpSelection(emp.user_id)}
+                  >
+                    <input
+                      type='checkbox'
+                      checked={selectedEmpIds.includes(emp.user_id)}
+                      onClick={e => e.stopPropagation()}
+                      onChange={() => handleEmpSelection(emp.user_id)}
+                      style={{ marginRight: 8 }}
+                    />
+                    <Box>
+                      <Typography fontWeight='bold'>{emp.name}</Typography>
+                      <Typography variant='caption'>ID: {emp.employee_id}</Typography>
                     </Box>
-                  ) : (
-                    <Typography color='text.secondary'>No assigned employees</Typography>
-                  )}
-                </Box>
-
-                <Box sx={{ display: 'flex', gap: 2, justifyContent: 'flex-end' }}>
-                  <Button variant='outlined' onClick={() => router.push('/en/apps/goal/manage-goal')}>
-                    Back
-                  </Button>
-                  <Button variant='contained' onClick={() => handleSelectedReport()}>
-                    Show Report
-                  </Button>
-                </Box>
+                  </Box>
+                ))}
+              </Box>
+              <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, mt: 40 }}>
+                <Button variant='outlined' onClick={() => router.push('/en/apps/goal/manage-goal')}>
+                  Back
+                </Button>
+                <Button variant='contained' onClick={handleSelectedReport}>
+                  Show Report
+                </Button>
               </Box>
             </Grid>
           </Grid>
         </CardContent>
       </Card>
 
-      {/* Table Card */}
+      {/* Table and Export */}
       <Card>
         <CardContent>
-          <Box>
-            {filteredData.length > 0 && (
-              <Typography variant='body2'>Showing {filteredData.length} record(s)</Typography>
-            )}
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 2,
+              mb: 3
+            }}
+          >
+            <Box sx={{ display: 'flex', gap: 2 }}>
+              <Chip label={`${totalConfirmed} Confirmed`} color='success' variant='outlined' />
+              <Chip label={`${totalFailed} Failed`} color='error' variant='outlined' />
+              <Chip label={`${totalPending} Pending`} color='warning' variant='outlined' />
+            </Box>
+<Box sx={{ ml: 'auto' }}>
+  <CustomTextField
+    select
+    value={table.getState().pagination.pageSize}
+    onChange={e => table.setPageSize(Number(e.target.value))}
+    sx={{
+      width: '70px',
+      height: '40px',
+      '& .MuiInputBase-root': {
+        height: '40px',
+        fontSize: '14px',
+        padding: '0 8px',
+      },
+      '& .MuiSelect-select': {
+        display: 'flex',
+        alignItems: 'center', // fix 'right' to 'center'
+      },
+      '& .MuiOutlinedInput-notchedOutline': {
+        borderRadius: '8px',
+      }
+    }}
+  >
+    <MenuItem value={10}>10</MenuItem>
+    <MenuItem value={25}>25</MenuItem>
+    <MenuItem value={50}>50</MenuItem>
+  </CustomTextField>
+</Box>
+
+            {/* Dropdown Menu */}
+            <Box>
+              <IconButton onClick={handleMenuClick}>
+                <TuneIcon />
+              </IconButton>
+              <Menu anchorEl={anchorEl} open={open} onClose={handleMenuClose}>
+                <MenuItem onClick={() => { handlePrint(); handleMenuClose() }}>Print Report</MenuItem>
+                <MenuItem onClick={() => { handleExportPDF(); handleMenuClose() }}>Export to PDF</MenuItem>
+                <MenuItem onClick={() => { handleExportExcel(); handleMenuClose() }}>Export to Excel</MenuItem>
+              </Menu>
+            </Box>
           </Box>
 
-          <div className='overflow-x-auto max-h-[500px] overflow-y-auto'>
-            <table className={tableStyles.table}>
-              <thead>
-                {table.getHeaderGroups().map(headerGroup => (
-                  <tr key={headerGroup.id}>
-                    {headerGroup.headers.map(header => (
-                      <th key={header.id}>
-                        {!header.isPlaceholder && (
-                          <div
-                            className={classnames({
-                              'flex items-center': header.column.getIsSorted(),
-                              'cursor-pointer select-none': header.column.getCanSort()
-                            })}
-                            onClick={header.column.getToggleSortingHandler()}
-                          >
-                            {flexRender(header.column.columnDef.header, header.getContext())}
-                            {header.column.getIsSorted() === 'asc' && <i className='tabler-chevron-up text-xl' />}
-                            {header.column.getIsSorted() === 'desc' && <i className='tabler-chevron-down text-xl' />}
-                          </div>
-                        )}
-                      </th>
-                    ))}
-                  </tr>
-                ))}
-              </thead>
-              <tbody>
-                {table.getFilteredRowModel().rows.length === 0 ? (
-                  <tr>
-                    <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                      {selectedEmpIds.length === 0}
-                    </td>
-                  </tr>
-                ) : (
-                  table.getRowModel().rows.map(row => (
-                    <tr key={row.id}>
-                      {row.getVisibleCells().map(cell => (
-                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+          {/* Table Display */}
+          <div id='report-table-only'>
+            <div className='overflow-x-auto max-h-[500px] overflow-y-auto'>
+              <table className={tableStyles.table}>
+                <thead>
+                  {table.getHeaderGroups().map(headerGroup => (
+                    <tr key={headerGroup.id}>
+                      {headerGroup.headers.map(header => (
+                        <th key={header.id}>
+                          {!header.isPlaceholder && (
+                            <div
+                              className={classnames({
+                                'flex items-center': header.column.getIsSorted(),
+                                'cursor-pointer select-none': header.column.getCanSort()
+                              })}
+                              onClick={header.column.getToggleSortingHandler()}
+                            >
+                              {flexRender(header.column.columnDef.header, header.getContext())}
+                              {header.column.getIsSorted() === 'asc' && <i className='tabler-chevron-up text-xl' />}
+                              {header.column.getIsSorted() === 'desc' && <i className='tabler-chevron-down text-xl' />}
+                            </div>
+                          )}
+                        </th>
                       ))}
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                  ))}
+                </thead>
+                <tbody>
+                  {table.getFilteredRowModel().rows.length === 0 ? (
+                    <tr>
+                      <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                        No data found
+                      </td>
+                    </tr>
+                  ) : (
+                    table.getRowModel().rows.map(row => (
+                      <tr key={row.id}>
+                        {row.getVisibleCells().map(cell => (
+                          <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                        ))}
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
 
           <TablePagination

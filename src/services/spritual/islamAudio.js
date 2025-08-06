@@ -2,12 +2,7 @@ import axios from 'axios'
 import { toast } from 'react-toastify'
 
 const BASE_URL = `${process.env.NEXT_PUBLIC_URL}/spritual/islam`
-const token = sessionStorage.getItem('user_token')
-const headers = {
-    Authorization: `Bearer ${token}`,
-    'Content-Type': 'application/json'
-}
-axios.defaults.headers.common['Authorization'] = headers.Authorization
+
 
 const IslamAudioService = {
     create: async (data) => {
@@ -57,6 +52,16 @@ const IslamAudioService = {
             throw error
         }
     },
+    updateOrder: async (data) => {
+        try {
+            const response = await axios.put(`${BASE_URL}/reciteraudio/updateorder`, data)
+            toast.success('Audio order updated successfully')
+            return response.data
+        } catch (error) {
+            toast.error('Error updating audio order')
+            throw error
+        }
+    }
 };
 
 export default IslamAudioService;

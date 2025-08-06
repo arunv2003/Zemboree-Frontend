@@ -8,12 +8,12 @@ import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
-import { Divider, Paper, Box, TextField } from '@mui/material'
+import { Divider, Paper, Box, TextField, RadioGroup, FormControlLabel, Radio } from '@mui/material'
 import CreateStorys from '@/services/posts/story.service'
 import { toast } from 'react-toastify'
 import UploadImage from '@/services/imageService'
 import PostGoogleMapLocation from './GoogleLocution'
-// Component Imports
+import SpritualServices from '@/services/posts/spritual.service'
 import CustomTextField from '@core/components/mui/TextField'
 import DialogCloseButton from '../DialogCloseButton'
 import getVendor from '@/services/utsav/banner/HomeBannerServices'
@@ -30,6 +30,7 @@ const CreateStory = ({ onsuccess, getData }) => {
     description: '',
     chooseType: '',
     status: 'PENDING',
+    chooseTypeModel: "",
     chooseTypeId: '',
     locution: '',
     Visibility: '',
@@ -60,77 +61,149 @@ const CreateStory = ({ onsuccess, getData }) => {
 
   // Fetch vendor data
   useEffect(() => {
-    const GetVendar = async () => {
+    const GetVendor = async () => {
       const data = { search: query };
-      const SearchVendar = await getVendor.getsearch(data);
-      setVendorData(SearchVendar.data);
+      const SearchVendor = await getVendor.getsearch(data);
+      setVendorData(SearchVendor.data);
     };
 
-    if (query?.trim()) {
-      GetVendar();
+    if (formData?.chooseType === "Business" && query?.trim()) {
+      GetVendor();
     }
-  }, [query]);
+  }, [query, formData?.chooseType]);
+
+
+  useEffect(() => {
+    const getHinduMandir = async () => {
+      const result = await SpritualServices.searchHinduTabmple(query);
+      setVendorData(result.data)
+    };
+
+    if (
+      formData?.chooseType === "Mandir" &&
+      formData?.chooseTypeModel === "temples" &&
+      query?.trim()
+    ) {
+      getHinduMandir();
+    }
+  }, [query, formData?.chooseType, formData?.chooseTypeModel]);
+
+   
+
+  useEffect(() => {
+    const getSikhMandir = async () => {
+      const result = await SpritualServices.SearchGurudwara(query);
+      setVendorData(result.data)
+    };
+    if (
+      formData?.chooseType === "Mandir" &&
+      formData?.chooseTypeModel === "gurudwaras" &&
+      query?.trim()
+    ) {
+      getSikhMandir();
+    }
+
+  }, [query, formData?.chooseType, formData?.chooseTypeModel])
+
+
+  useEffect(() => {
+    const getChurchMandir = async () => {
+      const result = await SpritualServices.SearchChurch(query);
+      setVendorData(result.data)
+    };
+
+    if (
+      formData?.chooseType === "Mandir" &&
+      formData?.chooseTypeModel === "christian_temple" &&
+      query?.trim()
+    ) {
+      getChurchMandir();
+    }
+  }, [query, formData?.chooseType, formData?.chooseTypeModel])
+
+
+ 
+
+  useEffect(() => {
+    const getJinalayaMandir = async () => {
+      const result = await SpritualServices.SearchJain(query); 
+      setVendorData(result.data)
+    };
+
+    if (
+      formData?.chooseType === "Mandir" &&
+      formData?.chooseTypeModel === "jain_temples" &&
+      query?.trim()
+    ) {
+      getJinalayaMandir();
+    }
+  }, [query, formData?.chooseType, formData?.chooseTypeModel])
+
+    
+
+
+  useEffect(() => {
+    const getChaityaMandir = async () => {
+      const result = await SpritualServices.SearchChaitya(query); 
+      setVendorData(result.data)
+    };
+
+    if (
+      formData?.chooseType === "Mandir" &&
+      formData?.chooseTypeModel === "buddhism_temples" &&
+      query?.trim()
+    ) {
+      getChaityaMandir();
+    }
+  }, [query, formData?.chooseType, formData?.chooseTypeModel])
+
+  useEffect(() => {
+    const getIsalamMandir = async () => {
+      const result = await SpritualServices.SearchIslam(query); 
+      setVendorData(result.data)
+    };
+
+    
+
+    if (
+      formData?.chooseType === "Mandir" &&
+      formData?.chooseTypeModel === "NearByMosque" &&
+      query?.trim()
+    ) {
+      getIsalamMandir();
+    }
+  }, [query, formData?.chooseType, formData?.chooseTypeModel])
+
 
 
   useEffect(() => {
     const delayDebounce = setTimeout(() => {
-      if (query.trim() === '') {
+      if (query?.trim() === '') {
         setResults([])
         return
       }
 
+      // console.log(vendorDetail, "vendorDatavendorData");
+
+
       const filtered = vendorData.filter(item => {
+        console.log(item, "dasdsdsddssd");
+
         return (
-          item.vendorId.toLowerCase().includes(query.toLowerCase()) ||
-          item.companyInfo?.companyName?.toLowerCase().includes(query.toLowerCase()) ||
-          item.contactInfo?.phoneNo?.toLowerCase().includes(query.toLowerCase())
+          item.vendorId || item?.temple_id?.toLowerCase().includes(query.toLowerCase()) ||
+          item.companyInfo?.companyName || item?.name?.toLowerCase().includes(query.toLowerCase()) ||
+          item.contactInfo?.phoneNo || item?.contact_number?.toLowerCase().includes(query.toLowerCase())
         )
       })
 
       setResults(filtered)
-      // setResults([])
     }, 300)
 
     return () => clearTimeout(delayDebounce)
-  }, [query])
+  }, [query, vendorData])
 
-  // Initialize Google Map
-  useEffect(() => {
-    if (!isMapLoaded || typeof window.google === 'undefined') return
 
-    const center = {
-      lat: lat ? parseFloat(lat) : 40.7128,
-      lng: lng ? parseFloat(lng) : -74.006
-    }
 
-    const map = new window.google.maps.Map(mapRef.current, {
-      zoom: 12,
-      center
-    })
-
-    const marker = new window.google.maps.Marker({
-      position: center,
-      map,
-      draggable: true
-    })
-
-    marker.addListener('dragend', () => {
-      const pos = marker.getPosition()
-      const lattitute = pos.lat().toFixed(6)
-      const longitude = pos.lng().toFixed(6)
-
-      setLat(lattitute)
-      setLng(longitude)
-      setGoogleMapData({ lattitute, longitude })
-      setFormData(prev => ({
-        ...prev,
-        latCoordinage: lattitute,
-        langCoordinagee: longitude
-      }))
-    })
-
-    markerRef.current = marker
-  }, [isMapLoaded, lat, lng])
 
 
   // Handle file upload
@@ -223,9 +296,7 @@ const CreateStory = ({ onsuccess, getData }) => {
         const errorMessage = error.response?.data?.message || error.message || "Something went wrong"
         toast.error(errorMessage)
       }
-    } else {
-      toast.error('Please fix the errors.')
-    }
+    } 
   }
 
   return (
@@ -266,7 +337,7 @@ const CreateStory = ({ onsuccess, getData }) => {
               {formData.imgSrcList.map((item, idx) => {
                 const url = typeof item === 'string' ? item : item.url;
                 const type = typeof item === 'string'
-                  ? url.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? 'image'
+                  ? url.match(/\.(jpg|jpeg|png|gif|webp|avif)$/i) ? 'image'
                     : url.match(/\.(mp4|webm|ogg)$/i) ? 'video'
                       : 'unknown'
                   : item.type;
@@ -345,7 +416,7 @@ const CreateStory = ({ onsuccess, getData }) => {
               label="Created For"
               className='text-start'
               value={formData.chooseType}
-              onChange={e => setFormData({ ...formData, chooseType: e.target.value })}
+              onChange={e => setFormData({ ...formData, chooseType: e.target.value, chooseTypeModel: e.target.value })}
               error={!!errors.chooseType}
               helperText={errors.chooseType}
               SelectProps={{
@@ -360,7 +431,7 @@ const CreateStory = ({ onsuccess, getData }) => {
               }}
             >
               <MenuItem value="" disabled>-- Created For --</MenuItem>
-              <MenuItem value="Admin">Happening Bazaar</MenuItem>
+              {/* <MenuItem value="Admin">Happening Bazaar</MenuItem> */}
               <MenuItem value="Business">Business</MenuItem>
               <MenuItem value="Mandir">Mandir</MenuItem>
             </CustomTextField>
@@ -381,6 +452,30 @@ const CreateStory = ({ onsuccess, getData }) => {
             >
             </CustomTextField>
           </Grid>
+
+
+         
+          {formData.chooseType === "Mandir" && (
+            <RadioGroup
+              row
+              aria-label="controlled"
+              name="controlled"
+              value={formData.chooseTypeModel}
+
+              onChange={(e) =>
+                setFormData({ ...formData, chooseTypeModel: e.target.value  })
+              }
+            >
+              <FormControlLabel value="temples" control={<Radio />} label="Mandir (Hindu)" />
+              <FormControlLabel value="gurudwaras" control={<Radio />} label="Gurudwara (Sikh) " />
+              <FormControlLabel value="christian_temple" control={<Radio />} label="Church (Christian)" />
+              <FormControlLabel value="jain_temples" control={<Radio />} label="Jinalaya (Jain)" />
+              <FormControlLabel value="buddhism_temples" control={<Radio />} label="Chaitya (Buddhism)" />
+              <FormControlLabel value="NearByMosque" control={<Radio />} label="Masjid (Ishlam)" />
+            </RadioGroup>
+          )}
+
+
           {/* Vendor/Mandir Search */}
           {(formData.chooseType === "Business" || formData.chooseType === "Mandir") && (
             <Grid size={{ xs: 12, md: 12 }}>
@@ -394,57 +489,78 @@ const CreateStory = ({ onsuccess, getData }) => {
               />
 
               {/* Search Results */}
-              {!formData.chooseTypeId && results.length > 0 && (
-                <Paper
-                  elevation={3}
-                  sx={{
-                    mt: 1,
-                    maxHeight: 200,
-                    overflow: 'auto',
-                    borderRadius: 1
-                  }}
-                >
-                  {results.map(item => (
-                    <MenuItem
-                      key={item._id}
-                      onClick={() => {
-                        setQuery(item.vendorId);
-                        setResults([]);
-                        setFormData(prev => ({ ...prev, chooseTypeId: item._id }));
-                        setVendorDetail(item);
-                      }}
-                      sx={{
-                        py: 1.5,
-                        borderBottom: '1px solid',
-                        borderColor: 'divider',
-                        '&:hover': {
-                          backgroundColor: 'action.hover',
-                        },
-                        '&:last-child': {
-                          borderBottom: 'none'
-                        }
-                      }}
-                    >
-                      <div className="flex gap-1 flex-col">
-                        <Typography variant="body1" fontWeight={500} className='text-start'>
-                          <strong>Business Id :</strong> {item.vendorId}
-                        </Typography>
-                        {item.companyInfo?.companyName && (
-                          <Typography variant="body2" color="text.secondary" className='text-start'>
-                            <strong>BusinessName :</strong>  {item.companyInfo.companyName}
-                          </Typography>
-                        )}
-                        {item.contactInfo?.phoneNo && (
-                          <Typography variant="body2" color="text.secondary" className='text-start'>
-                            <strong>Phone :</strong> {item.contactInfo.phoneNo}
-                          </Typography>
-                        )}
-                      </div>
-                    </MenuItem>
-                  ))}
-                </Paper>
-              )}
+              <Paper
+                elevation={3}
+                sx={{
+                  mt: 1,
+                  maxHeight: 250,
+                  overflow: 'auto',
+                  display: results.length ? 'block' : 'none',
+                  borderRadius: 1
+                }}
+              >
+                {results.length > 0 && !vendorDetail && (
+                  <Paper
+                    elevation={3}
+                    sx={{
+                      mt: 1,
+                      maxHeight: 200,
+                      overflow: 'auto',
+                      display: 'block',
+                      borderRadius: 1
+                    }}
+                  >
+                    {results.map(item => (
+                      console.log(item?._id, "itemsssssss"),
 
+                      <MenuItem
+                        key={item._id}
+                        onClick={() => {
+                          setQuery(item?.vendorId || item?.temple_id || item?.gurudwara_id || item?.mosque_id); // show selected ID in input
+                          setFormData(prev => ({ ...prev, chooseTypeId: item._id }));
+                          setVendorDetail(item);
+                          setResults([]);
+                        }}
+                        sx={{
+                          py: 1.5,
+                          borderBottom: '1px solid',
+                          borderColor: 'divider',
+                          '&:hover': {
+                            backgroundColor: 'action.hover',
+                          },
+                          '&:last-child': {
+                            borderBottom: 'none'
+                          }
+                        }}
+                      >
+                        <div className="flex gap-1 flex-col">
+                          {item?.vendorId ? (
+                            <Typography variant="body2" color="text.secondary" className="text-start">
+                              <strong>Business Id :</strong> {item.vendorId}
+                            </Typography>
+                          ) : item?.temple_id || item?.gurudwara_id || item?.mosque_id ? (
+                            <Typography variant="body2" color="text.secondary" className="text-start">
+                              <strong>Temple Id :</strong> {item?.temple_id || item?.gurudwara_id || item?.mosque_id}
+                            </Typography>
+                          ) : null}
+
+                          {item?.companyInfo?.companyName || item?.name && (
+                            <Typography variant="body2" color="text.secondary" className='text-start'>
+                              <strong>Name :</strong>  {item?.companyInfo?.companyName || item?.name}
+                            </Typography>
+                          )}
+                          {item?.contactInfo?.phoneNo || item?.contact_number && (
+                            <Typography variant="body2" color="text.secondary" className='text-start'>
+                              <strong>Phone No :</strong> {item?.contactInfo?.phoneNo || item?.contact_number}
+                            </Typography>
+                          )}
+                        </div>
+                      </MenuItem>
+                    ))}
+                  </Paper>
+                )}
+
+              </Paper>
             </Grid>
           )}
 
@@ -461,19 +577,19 @@ const CreateStory = ({ onsuccess, getData }) => {
                 <Grid size={{ xs: 12 }} container direction="column" spacing={1}>
                   <Grid container direction="row" justifyContent="space-between">
                     <Typography>{formData.chooseType} ID:</Typography>
-                    <Typography>{vendorDetail.vendorId || 'N/A'}</Typography>
+                    <Typography>{vendorDetail.vendorId || vendorDetail?.temple_id ||vendorDetail?.mosque_id|| 'N/A'}</Typography>
                   </Grid>
                   <Grid container direction="row" justifyContent="space-between">
-                    <Typography>Mobile:</Typography>
-                    <Typography>{vendorDetail.contactInfo?.phoneNo || 'N/A'}</Typography>
+                    <Typography>Mobile No:</Typography>
+                    <Typography>{vendorDetail.contactInfo?.phoneNo || vendorDetail?.contact_number || 'N/A'}</Typography>
                   </Grid>
                   <Grid container direction="row" justifyContent="space-between">
-                    <Typography>Business Name:</Typography>
-                    <Typography>{vendorDetail.companyInfo?.companyName || 'N/A'}</Typography>
+                    <Typography>Name:</Typography>
+                    <Typography>{vendorDetail?.companyInfo?.companyName || vendorDetail?.name || 'N/A'}</Typography>
                   </Grid>
                   <Grid container direction="row" justifyContent="space-between">
                     <Typography>Email:</Typography>
-                    <Typography>{vendorDetail.contactInfo?.email || 'N/A'}</Typography>
+                    <Typography>{vendorDetail.contactInfo?.email || vendorDetail?.user_id?.email || 'N/A'}</Typography>
                   </Grid>
                 </Grid>
               </Paper>
