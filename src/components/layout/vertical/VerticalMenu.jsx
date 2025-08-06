@@ -1051,10 +1051,10 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           )}
         {/* End Blog side bar Page */}
 
-           {/*Live Meeting Start here */}
-       {hasPermission('live_meeting_all_meetings:view') && <SubMenu label = "Live Meetings" icon={<i className='tabler tabler-video' />}
->
-         <MenuItem href={`/${locale}/apps/live-meeting`}>Live Metting</MenuItem>
+        {/*Live Meeting Start here */}
+        {hasPermission('live_meeting_all_meetings:view') && <SubMenu label="Live Meetings" icon={<i className='tabler tabler-video' />}
+        >
+          <MenuItem href={`/${locale}/apps/live-meeting`}>Live Metting</MenuItem>
         </SubMenu>}
 
         {/*Live Meeting end here  */}
