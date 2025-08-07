@@ -747,44 +747,22 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                   </SubMenu>
                 )}
 
-
               {
-                <SubMenu label={'Invoice'}>
-                  <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/paid-listing-approvel`}>
-                    Paid Listing Invoice{' '}
-                  </MenuItem>
-                  <MenuItem href={`/${locale}/apps/premium-listing/fixed-listing/approvel-fixed-listing`}>
-                    Fiexd Listing Invoice
-                  </MenuItem>
-                  <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/banner-invoice`}>
-                    Banner Listing Invoice
-                  </MenuItem>
-                </SubMenu>
+                <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/proposal`}>
+                  Proposal
+                </MenuItem>
               }
+              {
+                <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/banner-invoice`}>
+                  Invoice
+                </MenuItem>
+              }
+              {hasPermission('premium_listing_approvel_banner:view') && (
+                <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/banner-approvel`}>
+                  Approvel
+                </MenuItem>
+              )}
 
-
-              {(hasPermission('premium_listing_approvel_banner') ||
-                hasPermission('premium_listing_approvel_fixed,') ||
-                hasPermission('premium_listing_approvel_paid:view')) && (
-                  <SubMenu label={'Approval'}>
-                    {hasPermission('premium_listing_approvel_paid:view') && (
-                      <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/paid-listing-approvel`}>
-                        Paid Listing{' '}
-                      </MenuItem>
-                    )}
-
-                    {hasPermission('premium_listing_approvel_fixed:view') && (
-                      <MenuItem href={`/${locale}/apps/premium-listing/fixed-listing/approvel-fixed-listing`}>
-                        Fiexd Listing
-                      </MenuItem>
-                    )}
-                    {hasPermission('premium_listing_approvel_banner:view') && (
-                      <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/banner-approvel`}>
-                        Banner Listing
-                      </MenuItem>
-                    )}
-                  </SubMenu>
-                )}
             </SubMenu>
           )}
         {/* End Premium Listing sidebar here */}

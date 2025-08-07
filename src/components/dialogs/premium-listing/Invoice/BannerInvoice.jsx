@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react'
 import CustomTextField from "@/@core/components/mui/TextField"
-import { Button, Card, MenuItem} from "@mui/material"
+import { Button, Card, MenuItem } from "@mui/material"
 import Banner from '@/services/premium-listing/banner.service'
 import { toast } from 'react-toastify'
 import { format } from 'date-fns'
@@ -14,7 +14,9 @@ const BannerInvoiced = ({ banner, setModalOpen, getBanner }) => {
     approveDate: '',
     rejectedDate: '',
     message: '',
-  })
+    paidDate: new Date().toISOString().split('T')[0]  // Format: "YYYY-MM-DD"
+  });
+
 
   const [errors, setErrors] = useState({
     status: '',
@@ -65,7 +67,7 @@ const BannerInvoiced = ({ banner, setModalOpen, getBanner }) => {
   return (
     <Card className='shadow-none' sx={{ p: 2 }}>
       <Grid container spacing={2}>
-        <Grid size={{xs: 12, md: 12}} >
+        <Grid size={{ xs: 12, md: 12 }} >
           <CustomTextField
             select
             fullWidth
@@ -96,7 +98,7 @@ const BannerInvoiced = ({ banner, setModalOpen, getBanner }) => {
         </Grid>
 
         {formData.status === 'REJECTED' && (
-          <Grid size={{xs: 12, md: 12}}>
+          <Grid size={{ xs: 12, md: 12 }}>
             <CustomTextField
               fullWidth
               label="Message"
@@ -111,7 +113,7 @@ const BannerInvoiced = ({ banner, setModalOpen, getBanner }) => {
           </Grid>
         )}
 
-        <Grid size={{xs: 12, md: 12}}>
+        <Grid size={{ xs: 12, md: 12 }}>
           <Button
             variant='contained'
             size='large'

@@ -3,20 +3,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
     Card,
-    Divider,
-    Button,
     MenuItem,
     IconButton,
     Typography,
     Dialog,
     DialogTitle,
-    DialogContent,
-    DialogActions,
     Tooltip,
     CardHeader,
     Chip,
-    Tabs,
-    Tab
 } from '@mui/material'
 
 import {
@@ -33,7 +27,6 @@ import {
 } from '@tanstack/react-table'
 
 import { rankItem } from '@tanstack/match-sorter-utils'
-import Grid from '@mui/material/Grid2'
 import classnames from 'classnames'
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
@@ -43,21 +36,13 @@ import AllBanner from '@/services/premium-listing/banner.service'
 import dayjs from 'dayjs'
 import { toast } from 'react-toastify'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
-import EditPackageListing from '@/components/dialogs/premium-listing/banner-listing/master/Edit-banner-listing'
-// import AddPackageListing from '@/components/dialogs/premium-listing/banner-listing/add-banner-listing'
-import AddBannerListing from '@/components/dialogs/premium-listing/banner-listing/banner/banner-listings'
-import BannerListingDetail from '@/components/dialogs/premium-listing/banner-listing/banner/Banner-listing-Details'
-import MultiTabForm from '@/components/dialogs/premium-listing/banner-listing/banner/banner-listings'
 import Banner from '@/services/premium-listing/banner.service'
-import EditMultiTabForm from '@/components/dialogs/premium-listing/banner-listing/editBanner/banner-listing'
 import BannerApprovel from '@/components/dialogs/premium-listing/Approvel/BannerApprovel'
 import { useRouter } from 'next/navigation'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value)
-
     addMeta({ itemRank })
-
     return itemRank.passed
 }
 const productStatusObj = {
@@ -198,12 +183,12 @@ const BannerListingApprovelTable = () => {
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-2'>
-                        <IconButton onClick={() => handleDownloadInvoice(row.original._id)}>
+                        {/* <IconButton onClick={() => handleDownloadInvoice(row.original._id)}>
                             <Tooltip title="Download" placement="top-end" >
                                 <i className='tabler-download gray-900 text-2xl cursor-pointer' />
                             </Tooltip>
 
-                        </IconButton>
+                        </IconButton> */}
                         <IconButton
                             onClick={() => {
                                 setEditModalMode('edit')
@@ -211,7 +196,7 @@ const BannerListingApprovelTable = () => {
                                 setEditModalOpen(true)
                             }}
                         >
-                            <Tooltip title='Edit' placement='top-end'>
+                            <Tooltip title='Approve' placement='top-end'>
                                 <i className='tabler-edit text-blue-600 text-2xl cursor-pointer' />
                             </Tooltip>
                         </IconButton>
@@ -278,7 +263,7 @@ const BannerListingApprovelTable = () => {
         <Card className='shadow-none '>
             <div className='flex flex-wrap justify-between gap-4 p-6'>
                 <div className='flex flex-wrap items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
-                    <CardHeader title='Banner Approvel' />
+                    <CardHeader title='Approvel' />
                 </div>
                 <div className='flex flex-wrap items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
                     <DebouncedInput

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
     Card,
     CardContent,
@@ -15,6 +15,7 @@ import Image from 'next/image';
 import React from 'react';
 import { useParams } from 'next/navigation';
 import BannerDetails from "@/services/premium-listing/banner.service";
+import { toast } from 'react-toastify';
 
 export default function DownloadInvoice() {
     const [openSidebar, setOpenSidebar] = useState(false);
@@ -23,6 +24,21 @@ export default function DownloadInvoice() {
     const [data, setData] = useState();
 
     const bannerId = useParams();
+    const fileInputRef = useRef(null);
+    const [formData, setFormData] = useState({
+        from: 'testing@gahmar.in',
+        to: '',
+        subject: 'Invoice of purchased Admin Templates',
+        message: `Dear Queen Consolidated,\nThank you for your business, always a pleasure to work with you!\nWe have generated a new invoice in the amount of $95.59\nWe would appreciate payment of this invoice by 05/11/2021`,
+    });
+    const [selectedFile, setSelectedFile] = useState(null);
+    const [fileName, setFileName] = useState("");
+   
+
+    console.log(data,"datadatadata");
+    
+
+
 
     useEffect(() => {
         const fetchBannerDetails = async () => {
@@ -38,12 +54,59 @@ export default function DownloadInvoice() {
         window.print();
     };
 
+
+
+    // const handleButtonClick = () => {
+    //     fileInputRef.current.click(); // Trigger hidden file input
+    // };
+
+    
+    const handleChange = (event) => {
+        const { name, value } = event.target;
+        setFormData((prev) => ({ ...prev, [name]: value }));
+    };
+
+    
+    const handleFileChange = (event) => {
+        const file = event.target.files[0];
+        if (file) {
+            setSelectedFile(file);
+            setFileName(file.name)
+        }
+    };
+
+    const handleButtonClick = () => {
+        fileInputRef.current.click();
+    };
+
+    const handleMail = async () => {
+        const SubmitData = new FormData();
+        SubmitData.append('to', formData.to);
+        SubmitData.append('subject', formData.subject);
+        SubmitData.append('message', formData.message);
+        SubmitData.append("invoiceNumber", data?.InvoiceId)
+        SubmitData.append("name", data?.basicDetails?.vendor?.companyInfo?.companyName)
+        SubmitData.append('html', formData.message); // Optional, fallback
+        if (selectedFile) {
+            SubmitData.append('attachments', selectedFile);
+        }
+        try {
+            const result = await BannerDetails.sendMail(SubmitData);
+            console.log(result, "Mail Sent Response");
+            toast.success(result.message)
+            handleCloseSidebar()
+        } catch (err) {
+            console.error("Error sending mail:", err);
+        }
+    };
+
+
     return (
         <div className="bg-gray-50 min-h-screen">
             <Grid container spacing={2}>
                 {/* Invoice Section */}
                 <Grid size={{ xs: 12, md: 9 }}>
-                    <Card id="print-section" className="shadow-xl">
+                    <Card id="print-section" className="shadow-lg">
                         <CardHeader
                             title={
                                 <Grid container justifyContent="space-between" alignItems="flex-start">
@@ -68,14 +131,22 @@ export default function DownloadInvoice() {
                                         </div>
                                     </Grid>
                                     <Grid size={{ xs: 12, md: 6 }} textAlign="right">
-                                        <p className="font-semibold">{data?.InvoiceId}</p>
-                                        <p>
+                                        {data?.status==="INVOICED"&&<p className="font-semibold">{data?.InvoiceId}</p>}
+                                        {data?.status==="PROPOSAL"&&<p className="font-semibold">{data?.PROPOSALId}</p>}
+                                       {data?.status==="INVOICED"&& <p>
                                             Date Issued: <strong>{data?.invoiceDate ? new Date(data.invoiceDate).toLocaleDateString('en-IN', {
                                                 day: '2-digit',
                                                 month: 'short',
                                                 year: 'numeric',
                                             }) : '-'}</strong>
-                                        </p>
+                                        </p>}
+                                        {data?.status==="PROPOSAL"&&<p>
+                                            Date Issued: <strong>{data?.proposalDate ? new Date(data.invoiceDate).toLocaleDateString('en-IN', {
+                                                day: '2-digit',
+                                                month: 'short',
+                                                year: 'numeric',
+                                            }) : '-'}</strong>
+                                        </p>}
                                         {data?.status === "INVOICED" && <p className="font-semibold text-red-700">Unpaid</p>}
                                         {data?.status === "PAID" && <p className="font-semibold text-green-700">Paid</p>}
                                     </Grid>
@@ -157,11 +228,11 @@ export default function DownloadInvoice() {
                     <div className="sticky top-20 bg-white p-4 rounded-lg shadow-md space-y-3">
                         <Stack direction="column" spacing={2}>
                             <Button variant="contained" color="primary" fullWidth onClick={handleOpenSidebar}>
-                                Send Invoice
+                                Send To Email
                             </Button>
-                            <Button variant="outlined" color="inherit" fullWidth>
+                            {/* <Button variant="outlined" color="inherit" fullWidth>
                                 Download
-                            </Button>
+                            </Button> */}
                             <Button onClick={handlePrint} variant="outlined" color="inherit" fullWidth>
                                 Print
                             </Button>
@@ -174,19 +245,55 @@ export default function DownloadInvoice() {
             <Drawer anchor="right" open={openSidebar} onClose={handleCloseSidebar}>
                 <div className="w-[500px] p-6 space-y-4">
                     <h2 className="text-lg font-semibold">Send Invoice</h2>
-                    <TextField fullWidth label="From" defaultValue="shelbyCompany@email.com" />
-                    <TextField fullWidth label="To" defaultValue="qConsolidated@email.com" />
-                    <TextField fullWidth label="Subject" defaultValue="Invoice of purchased Admin Templates" />
+
+                    <TextField
+                        fullWidth
+                        label="From"
+                        name="from"
+                        value={formData.from}
+                        disabled
+                    />
+                    <TextField
+                        fullWidth
+                        label="To"
+                        name="to"
+                        value={formData.to}
+                        placeholder='abc@gmail.com'
+                        onChange={handleChange}
+                    />
+                    <TextField
+                        fullWidth
+                        label="Subject"
+                        name="subject"
+                        value={formData.subject}
+                        onChange={handleChange}
+                    />
                     <TextField
                         fullWidth
                         label="Message"
+                        name="message"
                         multiline
                         rows={6}
-                        defaultValue={`Dear Queen Consolidated,\nThank you for your business, always a pleasure to work with you!\nWe have generated a new invoice in the amount of $95.59\nWe would appreciate payment of this invoice by 05/11/2021`}
+                        value={formData.message}
+                        onChange={handleChange}
                     />
-                    <Button variant="text" size="small">📎 Invoice Attached</Button>
+                    <input
+                        type="file"
+                        ref={fileInputRef}
+                        onChange={handleFileChange}
+                        accept=".pdf,image/*"
+                        style={{ display: 'none' }}
+                    />
+
+                    <Button variant="text" size="small" onClick={handleButtonClick}>📎File Attached</Button>
+                    {fileName && (
+                        <div style={{ marginTop: "8px", fontSize: "0.9rem", color: "#555" }}>
+                            Selected file: {fileName}
+                        </div>
+                    )}
+
                     <Stack direction="row" spacing={2}>
-                        <Button variant="contained" onClick={handleCloseSidebar}>Send</Button>
+                        <Button variant="contained" onClick={handleMail}>Send</Button>
                         <Button variant="outlined" onClick={handleCloseSidebar}>Cancel</Button>
                     </Stack>
                 </div>
@@ -194,47 +301,54 @@ export default function DownloadInvoice() {
 
             {/* Print-only styles */}
             <style jsx global>{`
-     @media print {
+  @media print {
+    /* Hide everything */
     body * {
       visibility: hidden;
     }
 
-    #print-section, #print-section * {
+    /* Show only the print section */
+    #print-section,
+    #print-section * {
       visibility: visible;
     }
 
     #print-section {
       position: absolute;
-      left: 0;
       top: 0;
+      left: 0;
       width: 100%;
-      page-break-inside: avoid;
+      height: 100vh; /* Limit to 1 page */
+      overflow: hidden !important; /* Cut off rest */
       box-shadow: none !important;
       -webkit-box-shadow: none !important;
     }
 
-    /* Remove shadows from all children */
-    #print-section * {
-      box-shadow: none !important;
-      -webkit-box-shadow: none !important;
-    }
-
-    /* Optional compression */
+    /* Optional scaling */
     html {
       zoom: 90%;
     }
 
+    /* Prevent splitting */
     table, tr, td, th, div, p, h1, h2, h3, h4 {
       page-break-inside: avoid !important;
       break-inside: avoid !important;
     }
 
+    /* Remove padding/margins */
     body {
-      margin: 0;
-      padding: 0;
+      margin: 0 !important;
+      padding: 0 !important;
+      height: 100vh;
+      overflow: hidden !important;
+    }
+
+    .min-h-screen {
+      min-height: auto !important;
     }
   }
-           `}</style>
+`}</style>
+
 
 
 
