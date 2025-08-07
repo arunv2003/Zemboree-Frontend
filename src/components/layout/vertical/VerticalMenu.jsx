@@ -803,6 +803,12 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           )}
         {/* END BUSINESS ENQUIRY SIDEBAR */}
 
+        {/* START BUSINESS RATING SIDEBAR */}
+        <SubMenu label={'Business Rating'} icon={<i className='tabler-stars' />}>
+          <MenuItem href={`/${locale}/apps/rating`}>All Rating</MenuItem>
+        </SubMenu>
+        {/* END BUSINESS RATING SIDEBAR */}
+
         {/* follow up start */}
         {(hasPermission('follow_up_master:view') ||
           hasPermission('follow_up_team:view') ||
