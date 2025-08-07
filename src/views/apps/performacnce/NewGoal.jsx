@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react'
 import { Box, Grid, Card, Button, MenuItem, Typography, Checkbox, List, ListItem, ListItemText } from '@mui/material'
 import { useEditor, EditorContent } from '@tiptap/react'
-import StarterKit from '@tiptap/starter-kit'
+
 import Underline from '@tiptap/extension-underline'
 import TextAlign from '@tiptap/extension-text-align'
 import Placeholder from '@tiptap/extension-placeholder'
@@ -14,6 +14,7 @@ import EmployeeService from '@/services/employee/EmployeeService'
 import goalService from '@/services/performance/goal'
 import { useRouter } from 'next/navigation'
 import CustomTextField from '@/@core/components/mui/TextField'
+import StarterKit from '@tiptap/starter-kit'
 
 const goalTypes = [
   'ENROLL_FRESH_BUSINESS',

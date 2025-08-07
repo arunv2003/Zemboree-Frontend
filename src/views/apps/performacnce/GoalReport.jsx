@@ -1,23 +1,12 @@
 'use client'
 
 import React, { useEffect, useMemo, useState } from 'react'
-import {
-  Box,
-  Grid,
-  Typography,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  IconButton,
-  Menu,
-  MenuItem
-} from '@mui/material'
+import { Box, Grid, Typography, Button, Card, CardContent, Chip, IconButton, Menu, MenuItem } from '@mui/material'
 
 import * as XLSX from 'xlsx'
 import jsPDF from 'jspdf'
 import html2canvas from 'html2canvas'
-import TuneIcon from '@mui/icons-material/Tune';
+import TuneIcon from '@mui/icons-material/Tune'
 
 import {
   useReactTable,
@@ -54,6 +43,8 @@ const GoalReport = ({ id }) => {
 
   const [rowSelection, setRowSelection] = useState({})
   const [globalFilter, setGlobalFilter] = useState('')
+ const [datas, setDatas] = useState(null)
+
   const [form, setForm] = useState({
     subject: '',
     goalType: '',
@@ -179,18 +170,42 @@ const GoalReport = ({ id }) => {
     if (id) getGoal()
   }, [id])
 
+
   const handleSelectedReport = async () => {
     try {
+      if (!selectedEmpIds.length) return
+
       const response = await goalService.getFreshBusiness({
         start: form.startDate,
         end: form.endDate,
-        employee: selectedEmpIds
+        employee: selectedEmpIds[0]
       })
+      
+
       setBusinessDetails(Array.isArray(response) ? response : [response])
     } catch (error) {
-      console.error('Error fetching business data:', error)
+      console.error('Error fetching report:', error)
     }
   }
+
+ const handelUpdateBusiness = async () => {
+  try {
+    const res = await goalService.getUpdateBusiness({
+      start: form.startDate,
+      end: form.endDate,
+      employee: selectedEmpIds?.[0]  
+    });
+    //  setDatas(res)
+     setBusinessDetails(res)
+    console.log('Updated Business:', res); 
+  } catch (error) {
+    console.error('Error in handelUpdateBusiness:', error?.message || error);
+  }
+};
+
+useEffect(()=>{
+  handelUpdateBusiness()
+},[selectedEmpIds])
 
   const handlePrint = () => {
     const printContents = document.getElementById('report-table-only')
@@ -264,8 +279,6 @@ const GoalReport = ({ id }) => {
   const totalConfirmed = businessDetails.filter(row => row.status === 'ACTIVE').length
   const totalFailed = businessDetails.filter(row => row.status === 'FAILED').length
   const totalPending = businessDetails.filter(row => row.status === 'PENDING').length
-
-  
 
   return (
     <Box>
@@ -374,33 +387,33 @@ const GoalReport = ({ id }) => {
               <Chip label={`${totalFailed} Failed`} color='error' variant='outlined' />
               <Chip label={`${totalPending} Pending`} color='warning' variant='outlined' />
             </Box>
-<Box sx={{ ml: 'auto' }}>
-  <CustomTextField
-    select
-    value={table.getState().pagination.pageSize}
-    onChange={e => table.setPageSize(Number(e.target.value))}
-    sx={{
-      width: '70px',
-      height: '40px',
-      '& .MuiInputBase-root': {
-        height: '40px',
-        fontSize: '14px',
-        padding: '0 8px',
-      },
-      '& .MuiSelect-select': {
-        display: 'flex',
-        alignItems: 'center', // fix 'right' to 'center'
-      },
-      '& .MuiOutlinedInput-notchedOutline': {
-        borderRadius: '8px',
-      }
-    }}
-  >
-    <MenuItem value={10}>10</MenuItem>
-    <MenuItem value={25}>25</MenuItem>
-    <MenuItem value={50}>50</MenuItem>
-  </CustomTextField>
-</Box>
+            <Box sx={{ ml: 'auto' }}>
+              <CustomTextField
+                select
+                value={table.getState().pagination.pageSize}
+                onChange={e => table.setPageSize(Number(e.target.value))}
+                sx={{
+                  width: '70px',
+                  height: '40px',
+                  '& .MuiInputBase-root': {
+                    height: '40px',
+                    fontSize: '14px',
+                    padding: '0 8px'
+                  },
+                  '& .MuiSelect-select': {
+                    display: 'flex',
+                    alignItems: 'center' // fix 'right' to 'center'
+                  },
+                  '& .MuiOutlinedInput-notchedOutline': {
+                    borderRadius: '8px'
+                  }
+                }}
+              >
+                <MenuItem value={10}>10</MenuItem>
+                <MenuItem value={25}>25</MenuItem>
+                <MenuItem value={50}>50</MenuItem>
+              </CustomTextField>
+            </Box>
 
             {/* Dropdown Menu */}
             <Box>
@@ -408,9 +421,30 @@ const GoalReport = ({ id }) => {
                 <TuneIcon />
               </IconButton>
               <Menu anchorEl={anchorEl} open={open} onClose={handleMenuClose}>
-                <MenuItem onClick={() => { handlePrint(); handleMenuClose() }}>Print Report</MenuItem>
-                <MenuItem onClick={() => { handleExportPDF(); handleMenuClose() }}>Export to PDF</MenuItem>
-                <MenuItem onClick={() => { handleExportExcel(); handleMenuClose() }}>Export to Excel</MenuItem>
+                <MenuItem
+                  onClick={() => {
+                    handlePrint()
+                    handleMenuClose()
+                  }}
+                >
+                  Print Report
+                </MenuItem>
+                <MenuItem
+                  onClick={() => {
+                    handleExportPDF()
+                    handleMenuClose()
+                  }}
+                >
+                  Export to PDF
+                </MenuItem>
+                <MenuItem
+                  onClick={() => {
+                    handleExportExcel()
+                    handleMenuClose()
+                  }}
+                >
+                  Export to Excel
+                </MenuItem>
               </Menu>
             </Box>
           </Box>
