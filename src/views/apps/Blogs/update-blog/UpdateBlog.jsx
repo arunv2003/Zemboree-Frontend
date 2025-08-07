@@ -38,6 +38,7 @@ import Image from '@/services/imageService'
 import GeminiService from '@/services/mail/GeminiService'
 
 import '@/libs/styles/tiptapEditor.css'
+import CustomTextField from '@/@core/components/mui/TextField'
 
 // Editor Toolbar
 const EditorToolbar = ({ editor }) => {
