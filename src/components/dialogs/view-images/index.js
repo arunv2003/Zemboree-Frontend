@@ -30,7 +30,7 @@ const ViewBusinessImage = ({ open, setOpen, data: businessId, onSuccess }) => {
         if (businessId) {
             getPendingImages(businessId);
         }
-    }, [businessId]);
+    }, [businessId, open]);
 
     const getPendingImages = async (businessId) => {
         try {

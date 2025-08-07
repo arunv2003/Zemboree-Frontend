@@ -162,14 +162,15 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           hasPermission('approval_review_approval:view')) && (
             <SubMenu label={'Manage Approval'} icon={<i className='tabler-box' />}>
               {hasPermission('approval_listing_approval:view') && (
-                <MenuItem href={`/${locale}/apps/approval/listing-approval`}>Business Listing Approval</MenuItem>
+                <MenuItem href={`/${locale}/apps/approval/listing-approval`}>Listing Approval</MenuItem>
               )}
               {hasPermission('approval_image_approval:view') && (
-                <MenuItem href={`/${locale}/apps/approval/image-approval`}>Business Image Approval</MenuItem>
+                <MenuItem href={`/${locale}/apps/approval/image-approval`}>Image Approval</MenuItem>
               )}
-              {hasPermission('approval_review_approval:view') && <MenuItem href='#'>Business Review Approval</MenuItem>}
+              {hasPermission('approval_review_approval:view') && (
+                <MenuItem href={`/${locale}/apps/approval/rating-approval`}>Rating Approval</MenuItem>)}
               {hasPermission('approval_product_approval:view') && (
-                <MenuItem href={`/${locale}/apps/approval/product-approval`}>Business Product Approval</MenuItem>
+                <MenuItem href={`/${locale}/apps/approval/product-approval`}>Product Approval</MenuItem>
               )}
             </SubMenu>
           )}
@@ -654,7 +655,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {/* End Quiz Sidebar Here */}
 
 
-        
+
 
         {/* Start Premium Listing sidebar here */}
         {(hasPermission('premium_listing_paid_master:view') ||
@@ -899,7 +900,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         )}
         {/* Custmore Care Tickets End Here */}
 
-            {/* Start Blog Side bar Page */}
+        {/* Start Blog Side bar Page */}
         {(hasPermission('blog_master:view') ||
           hasPermission('blog_all_blogs:view') ||
           hasPermission('blog_approve:view')) && (
@@ -938,9 +939,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {/*Live Meeting end here  */}
 
         {/* Goal Manage Start Here  */}
-       {hasPermission('performance_goal:view') && <SubMenu label="Goal Manage" icon={<TrackChangesIcon/>}>
-          <MenuItem  activeUrl={[`/${locale}/apps/goal/manage-goal`,`/${locale}/apps/goal/add-goal`]}
-           href={`/${locale}/apps/goal/manage-goal`}>Goal Manage List</MenuItem>
+        {hasPermission('performance_goal:view') && <SubMenu label="Goal Manage" icon={<TrackChangesIcon />}>
+          <MenuItem activeUrl={[`/${locale}/apps/goal/manage-goal`, `/${locale}/apps/goal/add-goal`]}
+            href={`/${locale}/apps/goal/manage-goal`}>Goal Manage List</MenuItem>
         </SubMenu>}
 
         {/* Goal Manage End Here  */}
