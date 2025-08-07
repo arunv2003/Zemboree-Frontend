@@ -18,6 +18,8 @@ import { parseISO, isValid, addDays, format } from 'date-fns'
 import CustomTextField from '@core/components/mui/TextField'
 
 const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, handleNextClick }) => {
+    console.log(data,"datadata");
+    
     const [formData, setFormData] = useState({
         vendorId: '',
         paidListingPackage: '',
@@ -26,7 +28,7 @@ const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, ha
         validity: '',
     })
 
-    console.log(formData,"formDataformDataformData");
+    // console.log(formData,"formDataformDataformData");
     
 
     const [showInfo, setShowInfo] = useState(false)
@@ -138,7 +140,7 @@ const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, ha
                 const vendors = await fetchVendorDetails(formData.vendorId);
                 const vendorData = vendors.find(item => item.vendorId === formData.vendorId);
 
-                console.log(vendorData?.companyInfo,'vendorData?.companyInfovendorData?.companyInfo');
+                // console.log(vendorData?.companyInfo,'vendorData?.companyInfovendorData?.companyInfo');
                 // Merge vendor details with existing formData
                 const updatedData = {
                     ...formData,
@@ -224,7 +226,7 @@ const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, ha
     useEffect(() => { getPackage() }, [])
 
 
-    console.log(formData,"formssssssssssssssssssss");
+    // console.log(formData,"formssssssssssssssssssss");
     
 
     return (
