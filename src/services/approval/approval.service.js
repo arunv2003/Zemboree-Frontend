@@ -174,6 +174,23 @@ const approvalService = {
         }
     },
 
+    // approve rating
+    RatingApproval: async (ratingId, requestBody) => {
+        const token = sessionStorage.getItem('user_token')
+
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+            }
+
+            const response = await axios.put(`${BASE_URL}/admin/approval/rating-status/${ratingId}`, requestBody, { headers })
+            return response.data
+        } catch (error) {
+            console.error('Error updating rating status:', error)
+            throw error
+        }
+    }
+
 }
 
 export default approvalService
