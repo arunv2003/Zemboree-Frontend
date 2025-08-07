@@ -172,7 +172,7 @@ const AddListing = ({ tabContentList }) => {
         </Grid>
         <Grid >
           <Box display="flex" justifyContent="flex-end" mt={2}>
-            {hasPermission("listing_add_listing:add") &&
+            {hasPermission("listing_all_listing:add") &&
               <Button
                 variant="contained"
                 onClick={handleNext}

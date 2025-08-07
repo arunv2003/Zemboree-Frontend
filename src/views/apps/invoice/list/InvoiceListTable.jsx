@@ -379,7 +379,7 @@ const InvoiceListTable = ({ invoiceData }) => {
               </tr>
             ))}
           </thead>
-          {table.getFilteredRowModel().rows.length === 0 ? (
+          {/* {table.getFilteredRowModel().rows.length === 0 ? (
             <tbody>
               <tr>
                 <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
@@ -402,12 +402,12 @@ const InvoiceListTable = ({ invoiceData }) => {
                   )
                 })}
             </tbody>
-          )}
+          )} */}
         </table>
       </div>
       <TablePagination
         component={() => <TablePaginationComponent table={table} />}
-        count={table.getFilteredRowModel().rows.length}
+       // count={table.getFilteredRowModel().rows.length}
         rowsPerPage={table.getState().pagination.pageSize}
         page={table.getState().pagination.pageIndex}
         onPageChange={(_, page) => {

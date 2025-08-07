@@ -94,7 +94,7 @@ export default function UpdateCategory({ categoryId, onClose, onSuccess, categor
         <CardContent sx={{ pt: 1 }}>
           <Grid container spacing={2}>
             <Grid item xs={12}>
-              <TextField
+              <CustomTextField
                 fullWidth
                 label='Sorting No *'
                 value={sortingNo}
@@ -112,7 +112,7 @@ export default function UpdateCategory({ categoryId, onClose, onSuccess, categor
             </Grid>
 
             <Grid item xs={12}>
-              <TextField
+              <CustomTextField
                 fullWidth
                 label='Name *'
                 size='small'
@@ -161,8 +161,6 @@ export default function UpdateCategory({ categoryId, onClose, onSuccess, categor
                   Browse
                 </Button>
               </Box>
-
-              {/* ✅ Show existing or uploaded image preview */}
               {uploadedImageUrl && (
                 <Box sx={{ mt: 2, textAlign: 'center' }}>
                   <img src={uploadedImageUrl} alt='Category' style={{ maxWidth: '100%', maxHeight: 150 }} />

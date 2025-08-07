@@ -23,7 +23,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
         vendorId: '',
         bannerPackage: '',
         perDayPrice: '',
-        publishDate: format(data.publishDate || new Date(), 'yyyy-MM'),
+        publishDate: format(data?.publishDate || new Date(), 'yyyy-MM'),
         validity: '',
         image: ''
     })
@@ -276,7 +276,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
         };
 
         fetchVendorKeywords();
-    }, [formData.vendorId, keyword, data.keywords]);
+    }, [formData.vendorId, keyword, data?.keywords]);
 
 
     const getPackage = async () => {

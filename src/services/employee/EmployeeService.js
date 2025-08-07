@@ -60,7 +60,6 @@ const EmployeeService = {
       toast.success(response.data.message)
       return response.data
     } catch (error) {
-      console.error('Error fetching data:', error)
       toast.error(error.response?.data.message || 'Failed to delete employee')
     }
   },
@@ -74,7 +73,22 @@ const EmployeeService = {
       });
       return response.data;
     } catch (error) {
-      console.error('Error fetching employee by mobile:', error);
+      toast.error(error.response?.data.message || 'Failed to fetch employee details');
+    }
+  },
+
+   getSearchEmployee: async (query) => {
+    console.log("data",query);
+    
+    try {
+      const response = await axios.get(`${BASE_URL}/search`, {
+        params:{...query},
+        headers: {
+          Authorization: `Bearer ${token}`, 
+        },
+      });
+      return response.data;
+    } catch (error) {
       toast.error(error.response?.data.message || 'Failed to fetch employee details');
     }
   },

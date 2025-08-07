@@ -61,13 +61,14 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 const productStatusObj = {
-    PENDING: { title: 'PENDING', color: 'warning' },
-    APPROVED: { title: 'ACTIVE', color: 'success' },
-    PAID: { title: 'PAID', color: 'secondary' },
-    INVOICED: { title: 'INVOICED', color: 'primary' },
-    INACTIVE: { title: 'INACTIVE', color: 'info' },
-    REJECTED: { title: 'REJECTED', color: 'error' },
-    EXPIRE: { title: 'EXPIRE', color: 'error' },
+    PENDING: { title: 'PENDING', color: 'warning' },     // amber/orange
+    APPROVED: { title: 'ACTIVE', color: 'success' },     // green
+    PROPOSAL: { title: 'PROPOSAL', color: 'secondary' },       // light blue
+    PAID: { title: 'PAID', color: 'info' },   // purple/grey
+    INVOICED: { title: 'INVOICED', color: 'primary' },    // blue
+    INACTIVE: { title: 'INACTIVE', color: 'default' },    // grey
+    REJECTED: { title: 'REJECTED', color: 'error' },      // red
+    EXPIRE: { title: 'EXPIRE', color: 'error' }
 }
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
@@ -106,14 +107,6 @@ const BannerListingTable = () => {
     const [bannerData, setBannerData] = useState()
 
 
-
-
-
-
-
-
-
-
     useEffect(() => {
         getBanner()
     }, [])
@@ -141,6 +134,7 @@ const BannerListingTable = () => {
         if (statusFilter === 'ACTIVE') return data.filter(item => item.status === 'APPROVED')
         if (statusFilter === 'INVOICED') return data.filter(item => item.status === 'INVOICED')
         if (statusFilter === 'PAID') return data.filter(item => item.status === 'PAID')
+        if (statusFilter === 'PROPOSAL') return data.filter(item => item.status === 'PROPOSAL')
         if (statusFilter === 'EXPIRE') return data.filter(item => item.status === 'EXPIRE')
         return data
     }, [data, statusFilter])
@@ -384,6 +378,7 @@ const BannerListingTable = () => {
                     <Tab label="All" value="ALL" />
                     <Tab label="Active" value="ACTIVE" />
                     <Tab label="Pending" value="PENDING" />
+                     <Tab label="Proposal" value="PROPOSAL" />
                     <Tab label="Invoice" value="INVOICED" />
                     <Tab label="Paid" value="PAID" />
                     <Tab label="Expired" value="EXPIRE" />
@@ -456,7 +451,7 @@ const BannerListingTable = () => {
                     <i className='tabler-x' />
                 </DialogCloseButton >
                 <DialogTitle variant='h4' className='flex gap-2 flex-col text-center '>
-                    <BannerListingDetail banner={bannerId} />
+                    <BannerListingDetail banner={bannerId} closeModel={setModelDetail} getBanner={getBanner} />
                 </DialogTitle>
             </Dialog>
 

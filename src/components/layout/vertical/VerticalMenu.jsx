@@ -24,6 +24,8 @@ import menuSectionStyles from '@core/styles/vertical/menuSectionStyles'
 import { useAuth } from '@/contexts/AuthContext'
 import EventIcon from '@mui/icons-material/Event';
 import { BarChart2, BookOpenCheck, BrainCircuit, CalendarDays, CheckCircle, FileCheck, FileQuestion, ListTree, Mail, Puzzle, Trophy } from 'lucide-react'
+import TrackChangesIcon from '@mui/icons-material/TrackChanges';
+
 
 
 const RenderExpandIcon = ({ open, transitionDuration }) => (
@@ -652,37 +654,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {/* End Quiz Sidebar Here */}
 
 
-        {/* Utsav Package Start */}
-        {(hasPermission('utsav_package_voucher_type_list:view') ||
-          hasPermission('utsav_package_utsav_packages_list:view') ||
-          hasPermission('utsav_package_discount_List:view') ||
-          hasPermission('utsav_package_All_orders:view') ||
-          hasPermission('utsav_package_members_list:view')) && (
-            <SubMenu label='Utsav Package' icon={<i className='tabler-package' />}>
-              {hasPermission('utsav_package_voucher_type_list:view') && (
-                <SubMenu label='Master'>
-                  <MenuItem href={`/${locale}/apps/utsav-package/voucher-list`}>Voucher Type List</MenuItem>
-                </SubMenu>
-              )}
-
-              {hasPermission('utsav_package_utsav_packages_list:view') && (
-                <MenuItem activeUrl={[`/${locale}/apps/utsav-package/utsav-packages`, `/${locale}/apps/utsav-package/add-new`]} href={`/${locale}/apps/utsav-package/utsav-packages`}>Utsav Package List</MenuItem>
-              )}
-
-              {hasPermission('utsav_package_discount_List:view') && (
-                <MenuItem activeUrl={[`/${locale}/apps/utsav-package/discount-code`, `/${locale}/apps/utsav-package/create-discount`]} href={`/${locale}/apps/utsav-package/discount-code `}>Discount List</MenuItem>
-              )}
-
-              {hasPermission('utsav_package_All_orders:view') && (
-                <MenuItem activeUrl={[`/${locale}/apps/utsav-package/all-order`, `/${locale}/apps/utsav-package/create-order`]} href={`/${locale}/apps/utsav-package/all-order`}>All Orders</MenuItem>
-              )}
-
-              {hasPermission('utsav_package_members_list:view') && (
-                <MenuItem href={`/${locale}/apps/utsav-package/members-list`}>Members List</MenuItem>
-              )}
-            </SubMenu>
-          )}
-        {/* Utsav Package End */}
+        
 
         {/* Start Premium Listing sidebar here */}
         {(hasPermission('premium_listing_paid_master:view') ||
@@ -747,44 +719,22 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                   </SubMenu>
                 )}
 
-
               {
-                <SubMenu label={'Invoice'}>
-                  <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/paid-listing-approvel`}>
-                    Paid Listing Invoice{' '}
-                  </MenuItem>
-                  <MenuItem href={`/${locale}/apps/premium-listing/fixed-listing/approvel-fixed-listing`}>
-                    Fiexd Listing Invoice
-                  </MenuItem>
-                  <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/banner-invoice`}>
-                    Banner Listing Invoice
-                  </MenuItem>
-                </SubMenu>
+                <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/proposal`}>
+                  Proposal
+                </MenuItem>
               }
+              {
+                <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/banner-invoice`}>
+                  Invoice
+                </MenuItem>
+              }
+              {hasPermission('premium_listing_approvel_banner:view') && (
+                <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/banner-approvel`}>
+                  Approvel
+                </MenuItem>
+              )}
 
-
-              {(hasPermission('premium_listing_approvel_banner') ||
-                hasPermission('premium_listing_approvel_fixed,') ||
-                hasPermission('premium_listing_approvel_paid:view')) && (
-                  <SubMenu label={'Approval'}>
-                    {hasPermission('premium_listing_approvel_paid:view') && (
-                      <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/paid-listing-approvel`}>
-                        Paid Listing{' '}
-                      </MenuItem>
-                    )}
-
-                    {hasPermission('premium_listing_approvel_fixed:view') && (
-                      <MenuItem href={`/${locale}/apps/premium-listing/fixed-listing/approvel-fixed-listing`}>
-                        Fiexd Listing
-                      </MenuItem>
-                    )}
-                    {hasPermission('premium_listing_approvel_banner:view') && (
-                      <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/banner-approvel`}>
-                        Banner Listing
-                      </MenuItem>
-                    )}
-                  </SubMenu>
-                )}
             </SubMenu>
           )}
         {/* End Premium Listing sidebar here */}
@@ -886,6 +836,39 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         )}
         {/* Employee Side bar End */}
 
+
+        {/* Utsav Package Start */}
+        {(hasPermission('utsav_package_voucher_type_list:view') ||
+          hasPermission('utsav_package_utsav_packages_list:view') ||
+          hasPermission('utsav_package_discount_List:view') ||
+          hasPermission('utsav_package_All_orders:view') ||
+          hasPermission('utsav_package_members_list:view')) && (
+            <SubMenu label='Utsav Package' icon={<i className='tabler-package' />}>
+              {hasPermission('utsav_package_voucher_type_list:view') && (
+                <SubMenu label='Master'>
+                  <MenuItem href={`/${locale}/apps/utsav-package/voucher-list`}>Voucher Type List</MenuItem>
+                </SubMenu>
+              )}
+
+              {hasPermission('utsav_package_utsav_packages_list:view') && (
+                <MenuItem activeUrl={[`/${locale}/apps/utsav-package/utsav-packages`, `/${locale}/apps/utsav-package/add-new`]} href={`/${locale}/apps/utsav-package/utsav-packages`}>Utsav Package List</MenuItem>
+              )}
+
+              {hasPermission('utsav_package_discount_List:view') && (
+                <MenuItem activeUrl={[`/${locale}/apps/utsav-package/discount-code`, `/${locale}/apps/utsav-package/create-discount`]} href={`/${locale}/apps/utsav-package/discount-code `}>Discount List</MenuItem>
+              )}
+
+              {hasPermission('utsav_package_All_orders:view') && (
+                <MenuItem activeUrl={[`/${locale}/apps/utsav-package/all-order`, `/${locale}/apps/utsav-package/create-order`]} href={`/${locale}/apps/utsav-package/all-order`}>All Orders</MenuItem>
+              )}
+
+              {hasPermission('utsav_package_members_list:view') && (
+                <MenuItem href={`/${locale}/apps/utsav-package/members-list`}>Members List</MenuItem>
+              )}
+            </SubMenu>
+          )}
+        {/* Utsav Package End */}
+
         {/* Customer Care Tickets Start Here */}
         {(hasPermission('customer_care_ticket_predefined_reply:view') || hasPermission('customer_care_ticket_all_tickets:view')) && (
           <SubMenu label='Customer Care' icon={<i className='tabler-headset' />}>
@@ -915,6 +898,61 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           </SubMenu>
         )}
         {/* Custmore Care Tickets End Here */}
+
+            {/* Start Blog Side bar Page */}
+        {(hasPermission('blog_master:view') ||
+          hasPermission('blog_all_blogs:view') ||
+          hasPermission('blog_approve:view')) && (
+            <SubMenu label='Blog' icon={<i className='tabler-notes' />}>
+              {hasPermission('blog_master:view') && (
+                <SubMenu label='Master'>
+                  <MenuItem icon={<i className='custom-blog-icon' />} href={`/${locale}/apps/blogs/category`}>
+                    {'Category'}
+                  </MenuItem>
+                  <MenuItem icon={<i className='custom-blog-icon' />} href={`/${locale}/apps/blogs/masters`}>
+                    {'Tag'}
+                  </MenuItem>
+                </SubMenu>
+              )}
+              {hasPermission('blog_all_blogs:view') && (
+                <MenuItem
+                  activeUrl={[`/${locale}/apps/blogs/blog-list`, `/${locale}/apps/blogs/add-blog`]}
+                  href={`/${locale}/apps/blogs/blog-list`}
+                >
+                  {'Blog List'}
+                </MenuItem>
+              )}
+              {hasPermission('blog_approve:view') && (
+                <MenuItem href={`/${locale}/apps/blogs/approve-blogs`}>{'Blog Approval '}</MenuItem>
+              )}
+            </SubMenu>
+          )}
+        {/* End Blog side bar Page */}
+
+        {/*Live Meeting Start here */}
+        {hasPermission('live_meeting_all_meetings:view') && <SubMenu label="Live Meetings" icon={<i className='tabler tabler-video' />}
+        >
+          <MenuItem href={`/${locale}/apps/live-meeting`}>Live Metting</MenuItem>
+        </SubMenu>}
+        {/* performance_goal */}
+        {/*Live Meeting end here  */}
+
+        {/* Goal Manage Start Here  */}
+       {hasPermission('performance_goal:view') && <SubMenu label="Goal Manage" icon={<TrackChangesIcon/>}>
+          <MenuItem  activeUrl={[`/${locale}/apps/goal/manage-goal`,`/${locale}/apps/goal/add-goal`]}
+           href={`/${locale}/apps/goal/manage-goal`}>Goal Manage List</MenuItem>
+        </SubMenu>}
+
+        {/* Goal Manage End Here  */}
+
+        {/* Calendar side bar start here */}
+        {hasPermission('event_calendar_calendar:view') && (
+          <MenuItem href={`/${locale}/apps/calendar`} icon={<TbCalendar size={20} />}>
+            Calendar
+          </MenuItem>
+        )}
+        {/* Calendar side bar end here */}
+
 
         {/* bug menu side bar start */}
         {(hasPermission('bug_all_bugs:view') || hasPermission('bug_category:view')) && (

@@ -13,10 +13,10 @@ import { set } from 'date-fns';
 export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
 
   console.log(banner);
-  
 
-  const bannerId=banner?._id
-  
+
+  const bannerId = banner?._id
+
   const [tabIndex, setTabIndex] = useState(0);
   const [businessKeyword, setBusinessKeyword] = useState();
   // Form state for all tabs with proper initialization
@@ -24,7 +24,7 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
     basicDetails: {
       vendorId: '', validity: '', publishDate: "", image: "", perDayPrice: "", bannerPackage: ""
     },
-    status: "PENDING",
+    status: "",
     keywords: { keywords: [] }, // Properly initialized
     location: { country: "", selectedCity: '', selectedState: '', area: [] },
     amount: { TAX18: '', Subtotal: '', RoundOFF: '', EstimateTotal: '' },
@@ -44,12 +44,12 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
         basicDetails: {
           ...prev.basicDetails,
           bannerPackage: banner?.basicDetails?.bannerPackage || '',
-          companyName:banner?.basicDetails?.companyName||"",
+          companyName: banner?.basicDetails?.companyName || "",
           vendorId: banner?.basicDetails?.vendorId || '',
           validity: banner?.basicDetails?.validity || '',
           publishDate: banner?.basicDetails?.publishDate || '',
           image: banner?.basicDetails?.image || '',
-          vendor:banner?.basicDetails?.vendor||"",
+          vendor: banner?.basicDetails?.vendor || "",
           perDayPrice: banner?.basicDetails?.perDayPrice || ''
         },
       }));
@@ -60,6 +60,11 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
         keywords: banner.keywords.map(element => element)
       }));
     }
+    setFormData((prev) => ({
+      ...prev,
+      status: banner.status
+    }));
+
     if (banner?.amount) {
       setFormData((prev) => ({
         ...prev,
@@ -190,8 +195,8 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
       setTabIndex(tabIndex + 1);
     } else {
 
-      console.log(formData,'formDataformData');
-      
+      console.log(formData, 'formDataformData');
+
       const result = await BannerSevice.updateBanner(banner?._id, formData);
       setModalOpen(false)
       toast.success(result?.message)
@@ -302,9 +307,9 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
 
         {tabIndex === 3 && (
           <EditBannerListingInvoice
-          getBanner={getBanner}
-          setOpen={setModalOpen}
-           bannerId={bannerId}
+            getBanner={getBanner}
+            setOpen={setModalOpen}
+            bannerId={bannerId}
             handlePreviousClick={handlePreviousClick}
             formData={formData}
             getPrice={getPrice}
@@ -314,22 +319,22 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
         )}
 
         <Box className="mt-6 flex justify-between">
-          {tabIndex >=3 && (
+          {tabIndex >= 3 && (
             <Button variant="outlined" onClick={handlePreviousClick}>
               Previous
             </Button>
           )}
-          
-            <span>
-              {tabIndex === 3 && <Button
-                variant="contained"
-                color="primary"
-                onClick={handleNextClick}
 
-              >
-                {tabIndex === 3 ? 'Submit' : 'Next'}
-              </Button>}
-            </span>
+          <span>
+            {tabIndex === 3 && <Button
+              variant="contained"
+              color="primary"
+              onClick={handleNextClick}
+
+            >
+              {tabIndex === 3 ? 'Submit' : 'Next'}
+            </Button>}
+          </span>
         </Box>
       </form>
     </Card>

@@ -89,7 +89,7 @@ const AddDiscountCode = () => {
                   }
                 }}
                 render={({ field }) => (
-                  <CustomTextField
+                  <CustomTextField 
                     {...field}
                     fullWidth
                     label='Discount'
