@@ -302,6 +302,8 @@ const PaidListingTable = () => {
         document.body.removeChild(link)
     }
 
+    console.log(EditSelectedPaidListing,"EditSelectedPaidListingEditSelectedPaidListingEditSelectedPaidListing");
+    
     return (
         <Card className='shadow-none '>
 
