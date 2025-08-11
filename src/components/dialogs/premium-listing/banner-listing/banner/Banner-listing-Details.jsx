@@ -1,21 +1,21 @@
-import { Box, Card, CardContent, CardMedia, Divider, Typography } from "@mui/material"
+import { Box, Button, Card, CardContent, CardMedia, Divider, Typography } from "@mui/material"
 import { Grid } from "@mui/system"
 import Image from "next/image";
 import BannerListing from "@/services/premium-listing/banner.service"
+import GenerateInvoiceBanner from "@/services/premium-listing/banner.service"
 import { useEffect, useState } from "react";
 import dayjs from 'dayjs'
+import { toast } from "react-toastify";
 
-const BannerListingDetail = ({ banner }) => {
-    // console.log(banner, 'banner in BannerListingDetail')
+const BannerListingDetail = ({ banner ,closeModel,getBanner }) => {
+    console.log(banner, 'banner in BannerListingDetail')
     const [bannerData, setBannerData] = useState()
     useEffect(() => {
         setBannerData(banner)
     }, [banner])
 
     const getSingleBanner = async (banner) => {
-        console.log(banner, 'banner')
         const result = await BannerListing.getSingleBanner(banner)
-        console.log(result, 'rrrrrrrrrrrrrrrrrrrr')
         setBannerData(result.data || [])
     }
     useEffect(() => {
@@ -24,6 +24,27 @@ const BannerListingDetail = ({ banner }) => {
 
         }
     }, [banner])
+
+
+
+
+    const handleInvoice = async () => {
+
+        const bannerId = banner
+        const data = {
+            status: "INVOICED",
+            invoiceDate: new Date().toISOString()
+        }
+        const result = await GenerateInvoiceBanner.invoiceGenerate(bannerId, data)
+        console.log(result,"rrrrresult");
+        
+        toast.success(result.message)
+        getBanner()
+        closeModel(false)
+
+    }
+
+
 
     return (
         <Box className="">
@@ -283,6 +304,17 @@ const BannerListingDetail = ({ banner }) => {
                                 </Typography>
                             </CardContent>
                         </Box>
+                        {bannerData?.status === "PROPOSAL" && (
+                            <Grid item>
+                                <Button
+                                    variant="contained"
+                                    color="primary"
+                                    onClick={handleInvoice}
+                                >
+                                    Convert To Invoice
+                                </Button>
+                            </Grid>
+                        )}
 
 
                     </Card>
