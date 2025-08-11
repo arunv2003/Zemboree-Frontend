@@ -137,6 +137,12 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                   <MenuItem href={`/${locale}/apps/listing/masters/gst-turnover`}>Business GST Turnover</MenuItem>
                 </SubMenu>
               )}
+              <SubMenu label='Service Category'>
+                <MenuItem href={`/${locale}/apps/listing/service/attribute-set`}>Attribte Set</MenuItem>
+                <MenuItem href={`/${locale}/apps/listing/service/attribute`}>Attribte</MenuItem>
+                <MenuItem href={`/${locale}/apps/listing/service/category`}>Category</MenuItem>
+              </SubMenu>
+
               {/* <MenuItem href={`/${locale}/apps/listing/listing-approval`}>Listing Approval</MenuItem> */}
             </SubMenu>
           )}
