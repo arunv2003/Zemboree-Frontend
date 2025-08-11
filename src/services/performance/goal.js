@@ -150,8 +150,28 @@ const goalService = {
       console.error('Error fetching fresh temple:', error)
       throw error?.response?.data || { message: 'Something went wrong while fetching fresh temple' }
     }
-  }
+  },
 
+  getGuruDwara: async ({ start, end, employee }) => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`
+      }
+
+      const response = await axios.get(`${BASE_URL}/admin/goal/getGuruDwara`, {
+        params: { start, end, employee },
+        headers
+      })
+      console.log(response);
+      
+
+      return response.data
+    } catch (error) {
+      throw error?.response?.data || { message: 'Something went wrong while fetching fresh temple' }
+    }
+  }
 
 }
 

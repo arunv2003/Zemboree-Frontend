@@ -199,8 +199,13 @@ const GoalReport = ({ id }) => {
           end: form.endDate,
           employee: selectedEmpIds[0]
         })
-        console.log(response,"hhhhhhhhhhhhhhhhhh");
-        
+
+      } else if (form.goalType === 'ENROLL_FRESH_GURUDWARA') {
+        response = await goalService.getGuruDwara({
+          start: form.startDate,
+          end: form.endDate,
+          employee: selectedEmpIds[0]
+        })
       } else {
         toast.error('Unknown goal type. Please check the goal configuration.')
         return
