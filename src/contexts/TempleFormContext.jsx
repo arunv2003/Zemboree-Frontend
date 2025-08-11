@@ -161,6 +161,8 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
     }
 
     const handleChange = (field) => (e) => {
+        console.log(field, e.target.value);
+
         const value = e.target.value
         setFormData((prev) => ({ ...prev, [field]: value }))
         if (field === 'email') {

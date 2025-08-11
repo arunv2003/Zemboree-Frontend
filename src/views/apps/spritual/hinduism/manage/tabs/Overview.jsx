@@ -14,11 +14,8 @@ import CustomTextField from '@/@core/components/mui/TextField'
 import { useTempleContext } from '@/contexts/TempleFormContext'
 import GoogleMapLocation from './sections/component/GoogleMapLocation'
 import FileUploader from '@components/FileUploader.jsx'
-import ImageService from '@/services/imageService'
 import { useRouter } from 'next/navigation'
-import ImageCropDialog from '@/components/dialogs/image-crop'
-import { ORIENTATION_TO_ANGLE, getRotatedImage, getCroppedImg } from '@/utils/canvasUtils'
-import { getOrientation } from 'get-orientation/browser'
+
 
 const TempleOverview = ({ nextHandle, handleCancel }) => {
     const { formData,
@@ -111,9 +108,7 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
                         initialFile={formData.main_image}
                         label="Upload Temple Main Image"
                         name={"main_image"}
-                        onFileSelect={e => {
-                            handleChange("main_image", e)
-                        }}
+                        onFileSelect={handleChange("main_image")}
                         cropSize={{ width: 800, height: 600 }}
                         isWatermark={false}
                     />
