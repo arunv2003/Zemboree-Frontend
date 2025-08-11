@@ -69,7 +69,6 @@ const goalService = {
     }
   },
 
-
   deleteGoal: async Id => {
     const token = sessionStorage.getItem('user_token')
     console.log('Deleting goal with token:', token) // debug
@@ -89,7 +88,6 @@ const goalService = {
       throw error?.response?.data || { message: 'Something went wrong while deleting the goal' }
     }
   },
-
 
   getFreshBusiness: async ({ start, end, employee }) => {
     const token = sessionStorage.getItem('user_token')
@@ -131,6 +129,26 @@ const goalService = {
     } catch (error) {
       console.error('Error fetching updated business:', error)
       throw error?.response?.data || { message: 'Something went wrong while fetching updated business' }
+    }
+  },
+
+  getFreshTemple: async ({ start, end, employee }) => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`
+      }
+
+      const response = await axios.get(`${BASE_URL}/admin/goal/getFreshTemple`, {
+        params: { start, end, employee },
+        headers
+      })
+
+      return response.data
+    } catch (error) {
+      console.error('Error fetching fresh temple:', error)
+      throw error?.response?.data || { message: 'Something went wrong while fetching fresh temple' }
     }
   }
 

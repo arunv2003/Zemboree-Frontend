@@ -53,6 +53,7 @@ const NewGoal = () => {
   const [selectedEmployees, setSelectedEmployees] = useState([])
   const [selectAll, setSelectAll] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [errors, setErrors] = useState({})
 
   const editor = useEditor({
     extensions: [
@@ -75,6 +76,11 @@ const NewGoal = () => {
     const { name, value } = e.target
     const updatedForm = { ...form, [name]: value }
     setForm(updatedForm)
+
+    // Clear error for the field being updated
+    if (errors[name]) {
+      setErrors(prev => ({ ...prev, [name]: '' }))
+    }
 
     if (
       (name === 'branch' || name === 'department' || name === 'designation') &&
@@ -116,7 +122,63 @@ const NewGoal = () => {
     }
   }
 
+  const validateForm = () => {
+    const newErrors = {}
+
+    // Required field validations
+    if (!form.subject.trim()) newErrors.subject = 'Subject is required'
+    if (!form.goalModel) newErrors.goalModel = 'Goal Model is required'
+    if (!form.goalType) newErrors.goalType = 'Goal Type is required'
+    if (!form.targetGoalValue.trim()) newErrors.targetGoalValue = 'Target Goal Value is required'
+    if (!form.startDate) newErrors.startDate = 'Start Date is required'
+    if (!form.endDate) newErrors.endDate = 'End Date is required'
+
+    // Date validation
+    if (form.startDate && form.endDate) {
+      const startDate = new Date(form.startDate)
+      const endDate = new Date(form.endDate)
+      if (startDate >= endDate) {
+        newErrors.endDate = 'End date must be after start date'
+      }
+    }
+
+    // Target goal value validation (should be a positive number)
+    if (form.targetGoalValue && isNaN(Number(form.targetGoalValue))) {
+      newErrors.targetGoalValue = 'Target Goal Value must be a valid number'
+    }
+
+    if (form.targetGoalValue && Number(form.targetGoalValue) <= 0) {
+      newErrors.targetGoalValue = 'Target Goal Value must be greater than 0'
+    }
+
+    // Points validation if provided
+    if (form.points && isNaN(Number(form.points))) {
+      newErrors.points = 'Points must be a valid number'
+    }
+
+    // Incentive amount validation for Paid goals
+    if (form.goalModel === 'Paid' && !form.inactiveAmount.trim()) {
+      newErrors.inactiveAmount = 'Incentive amount is required for Paid goals'
+    }
+
+    if (form.inactiveAmount && isNaN(Number(form.inactiveAmount))) {
+      newErrors.inactiveAmount = 'Incentive amount must be a valid number'
+    }
+
+    // Employee selection validation
+    if (employeeList.length > 0 && selectedEmployees.length === 0) {
+      newErrors.employees = 'At least one employee must be selected'
+    }
+
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
+  }
+
   const handleSubmit = async () => {
+    if (!validateForm()) {
+      return
+    }
+
     try {
       setLoading(true)
       const payload = {
@@ -134,8 +196,14 @@ const NewGoal = () => {
         inactiveAmount: form.inactiveAmount,
         points: form.points
       }
-      await goalService.createGoal(payload)
-      router.push('/en/apps/goal/manage-goal')
+      
+      const response = await goalService.createGoal(payload)
+      
+      // Only navigate if the goal was created successfully
+      if (response) {
+        router.push('/en/apps/goal/manage-goal')
+      }
+    } catch (error) {
     } finally {
       setLoading(false)
     }
@@ -159,6 +227,8 @@ const NewGoal = () => {
                 value={form.subject}
                 onChange={handleChange}
                 required
+                error={!!errors.subject}
+                helperText={errors.subject}
               />
             </Grid>
             <Grid item xs={12}>
@@ -170,6 +240,8 @@ const NewGoal = () => {
                 value={form.goalModel}
                 onChange={handleChange}
                 required
+                error={!!errors.goalModel}
+                helperText={errors.goalModel}
               >
                 <MenuItem value='' disabled>
                   Select Goal Model
@@ -189,6 +261,8 @@ const NewGoal = () => {
                 value={form.inactiveAmount}
                 onChange={handleChange}
                 disabled={form.goalModel !== 'Paid'}
+                error={!!errors.inactiveAmount}
+                helperText={errors.inactiveAmount}
               />
             </Grid>
             <Grid item xs={12}>
@@ -200,6 +274,8 @@ const NewGoal = () => {
                 value={form.goalType}
                 onChange={handleChange}
                 required
+                error={!!errors.goalType}
+                helperText={errors.goalType}
               >
                 <MenuItem value='' disabled>
                   Select Goal Type
@@ -219,6 +295,8 @@ const NewGoal = () => {
                 value={form.targetGoalValue}
                 onChange={handleChange}
                 required
+                error={!!errors.targetGoalValue}
+                helperText={errors.targetGoalValue}
               />
             </Grid>
             <Grid item xs={12}>
@@ -231,6 +309,8 @@ const NewGoal = () => {
                 value={form.startDate}
                 onChange={handleChange}
                 required
+                error={!!errors.startDate}
+                helperText={errors.startDate}
               />
             </Grid>
             <Grid item xs={12}>
@@ -243,6 +323,8 @@ const NewGoal = () => {
                 value={form.endDate}
                 onChange={handleChange}
                 required
+                error={!!errors.endDate}
+                helperText={errors.endDate}
               />
             </Grid>
             <Grid item xs={12}>
@@ -330,11 +412,18 @@ const NewGoal = () => {
                 value={form.points}
                 onChange={handleChange}
                 placeholder='Enter point(s) awarded'
+                error={!!errors.points}
+                helperText={errors.points}
               />
             </Grid>
             {employeeList.length > 0 && (
               <Grid item xs={12}>
                 <Typography variant='subtitle1'>Select Employees</Typography>
+                {errors.employees && (
+                  <Typography color='error' variant='caption' sx={{ display: 'block', mb: 1 }}>
+                    {errors.employees}
+                  </Typography>
+                )}
                 <List dense>
                   <ListItem disablePadding key='select-all'>
                     <Checkbox

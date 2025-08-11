@@ -43,7 +43,7 @@ const GoalReport = ({ id }) => {
 
   const [rowSelection, setRowSelection] = useState({})
   const [globalFilter, setGlobalFilter] = useState('')
- const [datas, setDatas] = useState(null)
+  const [datas, setDatas] = useState(null)
 
   const [form, setForm] = useState({
     subject: '',
@@ -72,7 +72,8 @@ const GoalReport = ({ id }) => {
     PENDING: { label: 'Pending', color: 'warning' },
     ACTIVE: { label: 'Active', color: 'success' },
     INACTIVE: { label: 'Inactive', color: 'default' },
-    FAILED: { label: 'Failed', color: 'error' }
+    FAILED: { label: 'Failed', color: 'error' },
+    APPROVED: { label: 'Approved', color: 'success' }
   }
 
   const handleEmpSelection = empId => {
@@ -85,11 +86,15 @@ const GoalReport = ({ id }) => {
 
   const columns = useMemo(
     () => [
-      columnHelper.accessor(row => `${row.createdBy?.firstName || ''} ${row.createdBy?.lastName || ''}`, {
-        id: 'createdBy',
-        header: 'EMP NAME',
-        cell: info => info.getValue()
-      }),
+      columnHelper.accessor(
+        row =>
+          `${row.createdBy?.firstName || row.updatedBy?.firstName || ''} ${row.createdBy?.lastName || row.updatedBy?.lastName || ''}`,
+        {
+          id: 'createdBy || updatedBy',
+          header: 'EMP NAME',
+          cell: info => info.getValue()
+        }
+      ),
       columnHelper.accessor('vendorId', {
         header: 'UNIQUE ID',
         cell: info => info.getValue()
@@ -170,42 +175,44 @@ const GoalReport = ({ id }) => {
     if (id) getGoal()
   }, [id])
 
-
   const handleSelectedReport = async () => {
     try {
       if (!selectedEmpIds.length) return
 
-      const response = await goalService.getFreshBusiness({
-        start: form.startDate,
-        end: form.endDate,
-        employee: selectedEmpIds[0]
-      })
-      
+      let response
+
+      if (form.goalType === 'ENROLL_FRESH_BUSINESS') {
+        response = await goalService.getFreshBusiness({
+          start: form.startDate,
+          end: form.endDate,
+          employee: selectedEmpIds[0]
+        })
+      } else if (form.goalType === 'UPDATE_EXISTING_BUSINESS') {
+        response = await goalService.getUpdateBusiness({
+          start: form.startDate,
+          end: form.endDate,
+          employee: selectedEmpIds[0]
+        })
+      } else if (form.goalType === 'ENROLL_FRESH_TEMPLE') {
+        response = await goalService.getFreshTemple({
+          start: form.startDate,
+          end: form.endDate,
+          employee: selectedEmpIds[0]
+        })
+        console.log(response,"hhhhhhhhhhhhhhhhhh");
+        
+      } else {
+        toast.error('Unknown goal type. Please check the goal configuration.')
+        return
+      }
 
       setBusinessDetails(Array.isArray(response) ? response : [response])
     } catch (error) {
-      console.error('Error fetching report:', error)
+      console.log(error, "error in goal report");
+      
+      toast.error(error?.message || 'Failed to fetch report data.')
     }
   }
-
- const handelUpdateBusiness = async () => {
-  try {
-    const res = await goalService.getUpdateBusiness({
-      start: form.startDate,
-      end: form.endDate,
-      employee: selectedEmpIds?.[0]  
-    });
-    //  setDatas(res)
-     setBusinessDetails(res)
-    console.log('Updated Business:', res); 
-  } catch (error) {
-    console.error('Error in handelUpdateBusiness:', error?.message || error);
-  }
-};
-
-useEffect(()=>{
-  handelUpdateBusiness()
-},[selectedEmpIds])
 
   const handlePrint = () => {
     const printContents = document.getElementById('report-table-only')
@@ -402,7 +409,7 @@ useEffect(()=>{
                   },
                   '& .MuiSelect-select': {
                     display: 'flex',
-                    alignItems: 'center' // fix 'right' to 'center'
+                    alignItems: 'center'
                   },
                   '& .MuiOutlinedInput-notchedOutline': {
                     borderRadius: '8px'
