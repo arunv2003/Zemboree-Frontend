@@ -123,8 +123,6 @@ const Predefined = () => {
     try {
       setLoading(true)
       const response = await GeminiService.GetGemini(query)
-
-      // ✅ Format response with paragraph tags
       const formatted = `<p>${response.trim().replace(/\n\s*\n/g, '</p><p>').replace(/\n/g, '<br />')}</p>`
 
       editor?.commands.setContent(formatted)

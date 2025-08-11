@@ -33,14 +33,14 @@ const predefinedReply = {
                 headers: {
                     Authorization: `Bearer ${token}`,
                 },
-                params: params, // explicitly passing params
+                params: params, 
             });
 
-            console.log("Response from backend:", response.data);
+          
             return response.data;
         } catch (error) {
             if (error.response?.status === 401) {
-                throw new Error("Session expired. Please log in again.");
+                throw new Error("Session expired. Please loged in again.");
             }
 
             console.error("Error fetching replies:", error);

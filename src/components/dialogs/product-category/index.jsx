@@ -7,8 +7,6 @@ import Button from '@mui/material/Button'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
-import IconButton from '@mui/material/IconButton'
-import InputAdornment from '@mui/material/InputAdornment'
 import MenuItem from '@mui/material/MenuItem'
 import { toast } from 'react-toastify'
 
@@ -18,6 +16,7 @@ import FiberManualRecordOutlinedIcon from '@mui/icons-material/FiberManualRecord
 
 import DialogCloseButton from '../DialogCloseButton' // Ensure this path is correct
 import CustomTextField from '@core/components/mui/TextField' // Ensure this path is correct
+import { IconButton, InputAdornment } from '@mui/material'
 
 const initialData = {
     name: '',
@@ -28,7 +27,7 @@ const initialData = {
 
 const statusOptions = ['ACTIVE', 'INACTIVE']
 
-const AddProductCategoryInfo = ({ open, setOpen, data, onSuccess }) => {
+const AddProductCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess }) => {
     const [userData, setUserData] = useState(data || initialData)
     const [fileName, setFileName] = useState('')
     const [file, setFile] = useState(null) // Unused for image display, but kept if needed for other logic
@@ -36,6 +35,7 @@ const AddProductCategoryInfo = ({ open, setOpen, data, onSuccess }) => {
     const [imageLoader, setImageLoader] = useState(false)
     const [allCategories, setAllCategories] = useState([]) // Keep this for storing the raw flat data
     const [categoryTree, setCategoryTree] = useState([]) // This will store the built hierarchical tree
+    console.log(data, "data data data data");
 
     const buildCategoryTree = (categories, parentId = null) => {
         if (!Array.isArray(categories)) {
@@ -84,7 +84,6 @@ const AddProductCategoryInfo = ({ open, setOpen, data, onSuccess }) => {
                         {node.name}
                     </div>
                 </MenuItem>,
-
             ];
 
             if (node.children && node.children.length > 0) {
@@ -103,23 +102,16 @@ const AddProductCategoryInfo = ({ open, setOpen, data, onSuccess }) => {
                 image: data.image || '',
                 status: data.status || 'INACTIVE',
             })
-            if (data.image) {
-                try {
-                    // Using URL constructor for safer parsing
-                    const url = new URL(data.image);
-                    const pathParts = url.pathname.split('/');
-                    setFileName(pathParts[pathParts.length - 1]);
-                } catch (error) {
-                    setFileName(''); // Fallback if URL is invalid or missing
-                }
-            } else {
-                setFileName('');
-            }
+            // ... existing image handling ...
         } else {
-            setUserData(initialData)
+            // If parentCategory is provided, set it as the parent
+            setUserData({
+                ...initialData,
+                parent: parentCategory ? parentCategory._id : ''
+            })
             setFileName('')
         }
-    }, [data, open])
+    }, [data, open, parentCategory])
 
     const handleClose = () => {
         setOpen(false)
@@ -158,17 +150,15 @@ const AddProductCategoryInfo = ({ open, setOpen, data, onSuccess }) => {
     const handleSubmit = async e => {
         e.preventDefault() // Prevent default form submission behavior
 
-        // Basic validation
         if (!userData.name || !userData.status) {
             toast.error('Please fill all required fields (Category Name, Status).')
             return
         }
 
-        // Prepare payload for API
         const payload = {
             name: userData.name,
             parent: userData.parent === '' ? null : userData.parent,
-            // image: userData.image || '', // Send empty string if no image
+            image: userData.image || '', // Send empty string if no image
             status: userData.status,
         }
 
@@ -213,7 +203,7 @@ const AddProductCategoryInfo = ({ open, setOpen, data, onSuccess }) => {
 
                         <Grid item xs={12}>
                             <CustomTextField
-                                select // Makes it a select dropdown
+                                select
                                 fullWidth
                                 label='Parent Category'
                                 value={userData.parent || ''} // Controls selected value, defaults to empty string for "None"
@@ -228,12 +218,11 @@ const AddProductCategoryInfo = ({ open, setOpen, data, onSuccess }) => {
                                 }}
                             >
                                 <MenuItem value=''>None</MenuItem> {/* Option for no parent */}
-                                {/* Render the hierarchical options from the built categoryTree */}
                                 {renderCategoryOptions(categoryTree)}
                             </CustomTextField>
                         </Grid>
 
-                        {/* <Grid item xs={12}>
+                        <Grid item xs={12}>
                             <div className='flex items-end gap-4'>
                                 <CustomTextField
                                     label='Category Image*'
@@ -260,7 +249,7 @@ const AddProductCategoryInfo = ({ open, setOpen, data, onSuccess }) => {
                                     <input hidden type='file' onChange={handleFileUpload} ref={fileInputRef} />
                                 </Button>
                             </div>
-                        </Grid> */}
+                        </Grid>
 
                         <Grid item xs={12}>
                             <CustomTextField

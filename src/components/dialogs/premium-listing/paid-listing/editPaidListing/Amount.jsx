@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Card, CardContent, Typography, Button, Table, TableBody, TableCell, TableRow, TableHead, Divider, FormControlLabel, Checkbox } from '@mui/material';
+import { Card, CardContent, Typography, Button, Table, TableBody, TableCell, TableRow, TableHead, Divider } from '@mui/material';
 import { Grid } from '@mui/system';
 import { CheckIcon } from 'lucide-react';
 const EditPaidListingInvoice = ({ formData, getPrice }) => {
+    console.log(formData);
+    
     const packageName = formData?.basicDetails.bannerPackage
     const price = Number(formData?.basicDetails?.perDayPrice) || 0;
     const days = Number(formData?.basicDetails?.validity) || 0;
@@ -50,14 +52,25 @@ const EditPaidListingInvoice = ({ formData, getPrice }) => {
     // console.log(roundUpAmmount)
 
 
-    const handleToggle = () => {
+    const handleToggle = async () => {
+
         setIsChecked(!isChecked);
-        // Add invoice generation logic when toggled ON
-        if (!isChecked) {
-            console.log('Invoice generation initiated');
-            // Your API call or logic here
+        const bannerIds = bannerId
+        const data = {
+            status: "PROPOSAL",
+            proposalDate: new Date().toISOString()
         }
+        const result = await ProposalGenerateBanner.proposalGenerate(bannerIds, data)
+        toast.success(result.message)
+        setOpen()
+        getBanner()
     };
+
+    useEffect(() => {
+        if(formData.status==="PROPOSAL"){
+            setIsChecked(true)
+        }
+    }, [formData?.status])
 
 
     return (

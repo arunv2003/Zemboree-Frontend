@@ -16,6 +16,7 @@ import CustomTextField from '@/@core/components/mui/TextField'
 import { toast } from 'react-toastify'
 
 import { useAuth } from '@/contexts/AuthContext'
+import GoogleMapLocation from '../ManageEvent/GoogleMapLocation'
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
@@ -78,12 +79,17 @@ function BannerTable(props) {
         setAdddata({
             id: row._id,
             event: row?.event?._id || '',
-            icon: row?.icon,
+            webBanner: row?.webBanner,
+            mobBanner: row?.mobBanner,
+            latitude: row?.latitude,
+            longitude: row?.longitude,
+            status: row?.status,
+            address: row?.address
         })
         setInputValueArtist(row?.event?.event_title || '') // ✅ show title in Autocomplete
         setEditOpen(true)
     }
-    
+
 
 
     const handleEditClose = () => {
@@ -158,12 +164,30 @@ function BannerTable(props) {
         }
     }
 
+    const handleChange = (e) => {
+        const { name, value } = e.target
+        setAdddata(prev => ({ ...prev, [name]: value }))
+        if (formErrors[name]) {
+            setFormErrors(prev => ({ ...prev, [name]: '' }))
+        }
+    }
+
+    const handleLocationSelect = (location) => {
+        setAdddata(prev => ({
+            ...prev,
+            latitude: location.lat,
+            longitude: location.lng,
+            address: location.address,
+        }));
+    };
+
 
     return (
         <div>
             <Dialog
                 onClose={handleEditClose}
                 open={Editopen}
+                maxWidth='md'
                 closeAfterTransition={false}
                 PaperProps={{ sx: { overflow: 'visible' } }}
             >
@@ -177,84 +201,192 @@ function BannerTable(props) {
                 </DialogTitle>
 
                 <DialogContent>
-                    <Autocomplete
-                        options={event.filter(e => typeof e?.event_title === 'string')}
-                        className="w-96 mx-2"
-                        value={event.find(e => e._id === Adddata.event) || null}
-                        inputValue={inputValueArtist}
-                        onInputChange={(event, newInputValue, reason) => {
-                            if (reason !== 'reset') {
-                                setInputValueArtist(newInputValue);
-                                setsearch(newInputValue); // <-- triggers useEffect
+                    <div className='flex flex-row justify-between'>
+
+                        <Autocomplete
+                            options={event.filter(e => typeof e?.event_title === 'string')}
+                            className="w-96 mx-2"
+                            value={event.find(e => e._id === Adddata.event) || null}
+                            inputValue={inputValueArtist}
+                            onInputChange={(event, newInputValue, reason) => {
+                                if (reason !== 'reset') {
+                                    setInputValueArtist(newInputValue);
+                                    setsearch(newInputValue); // <-- triggers useEffect
+                                }
+                            }}
+                            onChange={(e, newValue) =>
+                                setAdddata(prev => ({
+                                    ...prev,
+                                    event: newValue?._id || '',
+                                }))
                             }
-                        }}
-                        onChange={(e, newValue) =>
-                            setAdddata(prev => ({
-                                ...prev,
-                                event: newValue?._id || '',
-                            }))
-                        }
-                        getOptionLabel={(option) => option?.event_title || ''}
-                        isOptionEqualToValue={(option, value) => option._id === value._id}
-                        filterOptions={(options, { inputValue }) => options}
-                        renderOption={(props, option) => (
-                            <li {...props} key={option._id}>
-                                {option.event_title}
-                            </li>
-                        )}
-                        noOptionsText={
-                            inputValueArtist.length < 3
-                                ? 'Type at least 3 characters to search'
-                                : 'No events found'
-                        }
-                        renderInput={(params) => (
-                            <CustomTextField
-                                {...params}
-                                label="Event"
-                                variant="outlined"
-                                fullWidth
-                                placeholder="Type at least 3 characters..."
-                                error={!!formErrors.event}
-                                helperText={formErrors.event}
-                            />
-                        )}
-                    />
-
-
-
-                    <div className='m-2'>
-                        <label htmlFor='icon' className='text-sm'>
-                            Image
-                        </label>
-                        <div>
-                            <Button
-                                variant='outlined'
-                                component='label'
-                                className='w-96'
-
-                            >
-                                Upload File
-                                <input
-                                    type='file'
-                                    hidden
-                                    name='icon'
-                                    onChange={onchangeimage}
-                                    key={Adddata.icon ? 'file-selected' : 'file-empty'} // Add key to force re-render
+                            getOptionLabel={(option) => option?.event_title || ''}
+                            isOptionEqualToValue={(option, value) => option._id === value._id}
+                            filterOptions={(options, { inputValue }) => options}
+                            renderOption={(props, option) => (
+                                <li {...props} key={option._id}>
+                                    {option.event_title}
+                                </li>
+                            )}
+                            noOptionsText={
+                                inputValueArtist.length < 3
+                                    ? 'Type at least 3 characters to search'
+                                    : 'No events found'
+                            }
+                            renderInput={(params) => (
+                                <CustomTextField
+                                    {...params}
+                                    label="Event"
+                                    variant="outlined"
+                                    fullWidth
+                                    placeholder="Type at least 3 characters..."
+                                    error={!!formErrors.event}
+                                    helperText={formErrors.event}
                                 />
-                            </Button>
-                            {Adddata.icon && (
-                                <Typography variant='body2' component={'div'} className='mt-2 text-green-700 truncate w-96 align-bottom'>
-                                    Selected: {imageName}
-                                    <Avatar src={Adddata?.icon} />
-                                </Typography>
                             )}
-                            {formErrors.icon && (
-                                <Typography variant='body2' color="error">
-                                    {formErrors.icon}
-                                </Typography>
-                            )}
+                        />
+
+
+
+                        <div className='mx-2'>
+                            <label htmlFor='icon' className='text-sm'>
+                                Image
+                            </label>
+                            <div>
+                                <Button
+                                    variant='outlined'
+                                    component='label'
+                                    className='w-96'
+
+                                >
+                                    Upload File
+                                    <input
+                                        type='file'
+                                        hidden
+                                        name='webBanner'
+                                        onChange={onchangeimage}
+                                        key={Adddata.webBanner ? 'file-selected' : 'file-empty'} // Add key to force re-render
+                                    />
+                                </Button>
+                                {Adddata.webBanner && (
+                                    <Typography variant='body2' component={'div'} className='mt-2 text-green-700 truncate w-96 align-bottom'>
+                                        Selected: {Adddata?.webBanner || imageName?.webBanner}
+                                        {/* <Avatar src={Adddata?.icon} /> */}
+                                    </Typography>
+                                )}
+                                {formErrors.webBanner && (
+                                    <Typography variant='body2' color="error">
+                                        {formErrors?.webBanner}
+                                    </Typography>
+                                )}
+                            </div>
                         </div>
+
+
                     </div>
+
+                    <div className='flex flex-row justify-between items-center flex-wrap'>
+
+                        <div className='mx-2'>
+                            <label htmlFor='icon' className='text-sm'>
+                                MobBanner Image
+                            </label>
+                            <div>
+                                <Button
+                                    variant='outlined'
+                                    component='label'
+                                    className='w-96'
+
+                                >
+                                    Upload File
+                                    <input
+                                        type='file'
+                                        hidden
+                                        name='mobBanner'
+                                        onChange={onchangeimage}
+                                        key={Adddata.mobBanner ? 'file-selected' : 'file-empty'} // Add key to force re-render
+                                    />
+                                </Button>
+                                {Adddata.mobBanner && (
+                                    <Typography variant='body2' component={'div'} className='mt-2 text-green-700 truncate w-96 align-bottom'>
+                                        Selected: {Adddata?.mobBanner || imageName?.mobBanner}
+                                        {/* <Avatar src={Adddata?.mobBanner} /> */}
+                                    </Typography>
+                                )}
+                                {formErrors.mobBanner && (
+                                    <Typography variant='body2' color="error">
+                                        {formErrors?.mobBanner}
+                                    </Typography>
+                                )}
+                            </div>
+                        </div>
+
+                        <div>
+
+                            <CustomTextField
+                                disabled
+                                className='w-96 mx-2'
+                                name='address'
+                                label='Address'
+                                value={Adddata?.address || ''}
+                                onChange={handleChange}
+                                error={!!formErrors.address}
+                                helperText={formErrors.address}
+                            />
+                        </div>
+
+                    </div>
+
+                    <div className='flex flex-row justify-between items-center m-2 flex-wrap'>
+
+                        <CustomTextField
+                            className='w-96'
+                            name='latitude'
+                            label='Latitude'
+                            value={Adddata?.latitude || ''}
+                            onChange={handleChange}
+                            error={!!formErrors.latitude}
+                            helperText={formErrors.latitude}
+                            disabled
+                        />
+
+                        <CustomTextField
+                            className='w-96'
+                            name='longitude'
+                            label='Longitude'
+                            value={Adddata?.longitude || ''}
+                            onChange={handleChange}
+                            error={!!formErrors.longitude}
+                            helperText={formErrors.longitude}
+                            disabled
+                        />
+
+                    </div>
+                    <div className=' my-4 mx-2'>
+
+                        <GoogleMapLocation onSelect={handleLocationSelect} />
+                    </div>
+
+
+
+
+                    <div>
+                        <CustomTextField
+                            select
+                            className='w-96 mx-2'
+                            name='status'
+                            label='Status'
+                            value={Adddata.status || ''}
+                            onChange={handleChange}
+                            error={!!formErrors.status}
+                            helperText={formErrors.status}
+                        >
+                            <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                            <MenuItem value='PENDING'>PENDING</MenuItem>
+
+                        </CustomTextField>
+                    </div>
+
 
                 </DialogContent>
 
@@ -306,7 +438,7 @@ function BannerTable(props) {
                 <Table className={tableStyles.table}>
                     <TableHead>
                         <TableRow>
-                            {['Event Name', 'Banner'].map(col => (
+                            {['Event Name', 'webBanner', 'MobBanner', , 'latitude', 'longitude', 'status'].map(col => (
                                 <TableCell key={col} className='p-2'>
                                     <TableSortLabel
                                         active={orderBy === col}
@@ -325,7 +457,19 @@ function BannerTable(props) {
                             <TableRow key={row._id} className='border-b'>
                                 <TableCell className='p-2'>{row?.event?.event_title}</TableCell>
                                 <TableCell className='p-2'>
-                                    <Avatar src={row?.icon} />
+                                    <Avatar src={row?.webBanner} />
+                                </TableCell>
+                                <TableCell className='p-2'>
+                                    <Avatar src={row?.mobBanner} />
+                                </TableCell>
+                                <TableCell className='p-2'>
+                                    {row?.latitude}
+                                </TableCell>
+                                <TableCell className='p-2'>
+                                    {row?.longitude}
+                                </TableCell>
+                                <TableCell className='p-2'>
+                                    {row?.status}
                                 </TableCell>
 
                                 <TableCell className='p-2'>

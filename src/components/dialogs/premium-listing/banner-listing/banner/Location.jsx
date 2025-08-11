@@ -175,14 +175,6 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
   }, [formData.city, allCities]); // Depend on allCities list to ensure it's loaded
 
 
-  // This useEffect was likely for displaying keywords; it's not directly related to location auto-selection.
-  // If you still need this for other parts of the component, keep it.
-  // useEffect(() => {
-  //   if (keywords?.length) {
-  //     setKeywordState(prev => ({ ...prev, keywords }));
-  //   }
-  // }, [keywords]);
-
   const renderSelectedValue = (selectedId, dataList, placeholder) => {
     if (!selectedId || dataList.length === 0) return <span>{placeholder}</span>;
     const selectedItem = dataList.find(item => item._id === selectedId);
@@ -197,33 +189,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
       area: formData.areas // formData.areas already contains _ids
     };
 
-    // If keywords logic is still needed, uncomment and ensure keywordAreaData is managed
-    // For simplicity, I'm assuming keywordAreaData is not part of the 'back' navigation issue
-    /*
-    for (const keyName in keywordAreaData) {
-      if (Object.hasOwnProperty.call(keywordAreaData, keyName)) {
-        const keywordAreas = keywordAreaData[keyName];
-        const selectedAreasForKeyword = keywordAreas.filter(item =>
-          item.isSelected && formData.areas.includes(item.areaId)
-        );
 
-        if (selectedAreasForKeyword.length > 0) {
-          if (!selectedLocationData.keywords) {
-            selectedLocationData.keywords = [];
-          }
-          selectedLocationData.keywords.push({
-            keyName: keyName,
-            areas: selectedAreasForKeyword.map(item => ({
-              area: item.area,
-              areaId: item.areaId,
-              position: item.position,
-              budget: item.budget
-            }))
-          });
-        }
-      }
-    }
-    */
     GetLocution(selectedLocationData);
     handleNextClick();
   };
@@ -240,7 +206,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
             { label: 'State', name: 'state', list: state, disabled: !formData.country },
             { label: 'City', name: 'city', list: allCities, disabled: !formData.state },
           ].map(({ label, name, list, disabled }) => (
-            <Grid size={{xs:12,md:6}} key={name}> {/* Changed size to item xs and md for correct Grid usage */}
+            <Grid size={{ xs: 12, md: 6 }} key={name}> {/* Changed size to item xs and md for correct Grid usage */}
               <CustomTextField
                 select
                 fullWidth
@@ -266,7 +232,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
           ))}
 
           {/* Multi-select Area field */}
-          <Grid size={{xs:12,md:6}}> {/* Changed size to item xs and md */}
+          <Grid size={{ xs: 12, md: 6 }}> {/* Changed size to item xs and md */}
             <Autocomplete
               multiple
               options={allAreas}
@@ -282,24 +248,34 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
                   areas: newValue.map(item => item._id) // Store only IDs in formData
                 }));
               }}
-              renderOption={(props, option, { selected }) => (
-                <li {...props}>
-                  <Checkbox
-                    icon={icon}
-                    checkedIcon={checkedIcon}
-                    checked={selected}
-                    style={{ marginRight: 8 }}
-                  />
-                  {option.name}
-                </li>
-              )}
-              renderTags={(value, getTagProps) =>
-                value.map((option, index) => (
-                  <span key={index} {...getTagProps({ index })}>
+              renderOption={(props, option, { selected }) => {
+                const { key, ...rest } = props;
+                return (
+                  <li key={key} {...rest}>
+                    <Checkbox
+                      icon={icon}
+                      checkedIcon={checkedIcon}
+                      checked={selected}
+                      style={{ marginRight: 8 }}
+                    />
                     {option.name}
-                  </span>
-                ))
+                  </li>
+                );
+              }}
+
+              renderTags={(value, getTagProps) =>
+                value.map((option, index) => {
+                  const tagProps = getTagProps({ index });
+                  const { key, ...rest } = tagProps;
+
+                  return (
+                    <span key={key} {...rest}>
+                      {option.name}
+                    </span>
+                  );
+                })
               }
+
               renderInput={(params) => (
                 <CustomTextField
                   {...params}
@@ -320,7 +296,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
             />
           </Grid>
 
-          <Grid size={{xs:12,md:12}} className="flex justify-between mt-4"> {/* Changed size to item xs and md */}
+          <Grid size={{ xs: 12, md: 12 }} className="flex justify-between mt-4"> {/* Changed size to item xs and md */}
             <Button variant="outlined" onClick={handlePreviousClick}>
               Previous
             </Button>

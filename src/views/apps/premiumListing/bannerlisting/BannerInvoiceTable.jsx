@@ -63,6 +63,7 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
 }
 const productStatusObj = {
     INVOICED: { title: 'INVOICED', color: 'primary' },
+    PAID: { title: 'PAID', color: 'error' },
 }
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
@@ -103,6 +104,13 @@ const BannerListingApprovelTable = () => {
     useEffect(() => {
         getBanner()
     }, [])
+    const filteredData = useMemo(() => {
+        if (statusFilter === 'ALL') return data
+        if (statusFilter === 'INVOICED') return data.filter(item => item.status === 'INVOICED')
+        if (statusFilter === 'PAID') return data.filter(item => item.status === 'PAID')
+
+        return data
+    }, [data, statusFilter])
 
     const getBanner = async () => {
         const res = await AllBanner.getInvoiceBanner()
@@ -116,14 +124,8 @@ const BannerListingApprovelTable = () => {
     }
 
     const handleDownloadInvoice = (id) => {
-        console.log('helllooo');
-
         router.push(`/en/apps/premium-listing/banner-listing/${id}`);
     }
-
-
-
-
 
     useEffect(() => {
         setBannerData(EditSelectedPackage?._id)
@@ -167,7 +169,7 @@ const BannerListingApprovelTable = () => {
                     </Typography>
                 )
             }),
-            
+
             columnHelper.accessor('basicDetails', {
                 header: 'Business Name',
                 cell: ({ row }) => (
@@ -239,8 +241,9 @@ const BannerListingApprovelTable = () => {
                                 setEditSelectedPackage(row.original)
                                 setEditModalOpen(true)
                             }}
+                            disabled={row.original.status === 'PAID'}
                         >
-                            <Tooltip title="Edit" placement="top-end" >
+                            <Tooltip title="Paid" placement="top-end" >
                                 <i className='tabler-edit text-blue-600 text-2xl cursor-pointer' />
                             </Tooltip>
 
@@ -253,7 +256,7 @@ const BannerListingApprovelTable = () => {
     }, [])
 
     const table = useReactTable({
-        data,
+        data:filteredData,
         columns,
         filterFns: { fuzzy: fuzzyFilter },
         state: { rowSelection, globalFilter },
@@ -309,7 +312,7 @@ const BannerListingApprovelTable = () => {
 
             <div className='flex flex-wrap justify-between gap-4 p-6'>
                 <div className='flex flex-wrap items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
-                    <CardHeader title='Banner Invoice' />
+                    <CardHeader title='Invoice' />
 
 
                 </div>
@@ -337,7 +340,7 @@ const BannerListingApprovelTable = () => {
 
 
             <div className='overflow-x-auto'>
-                {/* <Tabs
+                <Tabs
                     value={statusFilter}
                     onChange={(event, newValue) => setStatusFilter(newValue)}
                     // className="px-6 mb-4"
@@ -345,11 +348,9 @@ const BannerListingApprovelTable = () => {
                     indicatorColor="primary"
                 >
                     <Tab label="All" value="ALL" />
-                    <Tab label="Active" value="ACTIVE" />
-                    <Tab label="Pending" value="PENDING" />
-                    <Tab label="Rejected" value="REJECTED" />
-                    <Tab label="Expired" value="EXPIRE" />
-                </Tabs> */}
+                    <Tab label="Invoiced" value="INVOICED" />
+                    <Tab label="Paid" value="PAID" />
+                </Tabs>
                 <table className={tableStyles.table}>
 
                     <thead>

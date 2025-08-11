@@ -1,6 +1,6 @@
 'use client'
 import React, { useState } from 'react'
-import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material'
+import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Chip } from '@mui/material'
 import tableStyles from '@core/styles/table.module.css'
 import PaginationRounded from '../../../announce/list/pagination'
 import { Pencil, Trash2 } from 'lucide-react'
@@ -11,6 +11,7 @@ import { toast } from 'react-toastify'
 import LevelRoute from '@/services/quiz/quiz-contest/LevelService'
 import Link from '@/components/Link'
 import { useAuth } from '@/contexts/AuthContext'
+import { useParams } from 'next/navigation'
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
@@ -146,9 +147,12 @@ function LevelTable({ handleClickOpen, GetLevel, GetLevelFun, contest }) {
         }
     }
 
+    const { lang } = useParams();
 
-
-
+    const statusStyle = {
+        ACTIVE: 'success',
+        PENDING: "error"
+    }
     return (
         <div>
             <Dialog
@@ -167,126 +171,126 @@ function LevelTable({ handleClickOpen, GetLevel, GetLevelFun, contest }) {
                     </DialogCloseButton>
                 </DialogTitle>
                 <DialogContent>
-                    <Typography>
+                    {/* <Typography> */}
 
-                        <div >
-                            <CustomTextField
-                                className='m-2 w-96'
-                                select
-                                name='contestid'
-                                label='Contest'
-                                value={EditData?.contestid || ''}
-                                onChange={e => setEditData({ ...EditData, contestid: e.target.value })}
-                                error={!!formErrors.contestid}
-                                helperText={formErrors.contestid}
-                            >
-                                <MenuItem value="" disabled>Select Contest</MenuItem>
-                                {contest
-                                    .filter(type => type.status === 'ACTIVE')
-                                    .map(type => (
-                                        <MenuItem key={type._id} value={type._id}>
-                                            {type.name}
-                                        </MenuItem>
-                                    ))}
-                            </CustomTextField>
-                        </div>
-
-
-                        <div className='m-2'>
-                            <CustomTextField
-                                className='w-96'
-                                name='title'
-                                label='Title'
-                                onChange={handleChange}
-                                value={EditData?.title || ''}
-                                multiline
-                                rows={1}
-                                variant='outlined'
-                                error={!!formErrors.title}
-                                helperText={formErrors.title}
-                            />
-                        </div>
-
-                        <div className='m-2'>
-                            <CustomTextField
-                                className='w-96'
-                                name='maxQues'
-                                label='Maximum Questions'
-                                onChange={handleChange}
-                                value={EditData?.maxQues || ''}
-                                multiline
-                                rows={1}
-                                variant='outlined'
-                                error={!!formErrors.maxQues}
-                                helperText={formErrors.maxQues}
-                            />
-                        </div>
-
-                        <div className='m-2'>
-                            <CustomTextField
-                                className='w-96'
-                                name='winning'
-                                label='Winning Percentage'
-                                onChange={handleChange}
-                                value={EditData?.winning || ''}
-                                multiline
-                                rows={1}
-                                variant='outlined'
-                                error={!!formErrors.winning}
-                                helperText={formErrors.winning}
-                            />
-                        </div>
-
-                        <div className='m-2'>
-                            <CustomTextField
-                                className='w-96'
-                                name='level'
-                                label='Level'
-                                onChange={handleChange}
-                                value={EditData?.level || ''}
-                                multiline
-                                rows={1}
-                                variant='outlined'
-                                error={!!formErrors.title}
-                                helperText={formErrors.title}
-                            />
-                        </div>
+                    <div >
+                        <CustomTextField
+                            className='m-2 w-96'
+                            select
+                            name='contestid'
+                            label='Contest'
+                            value={EditData?.contestid || ''}
+                            onChange={e => setEditData({ ...EditData, contestid: e.target.value })}
+                            error={!!formErrors.contestid}
+                            helperText={formErrors.contestid}
+                        >
+                            <MenuItem value="" disabled>Select Contest</MenuItem>
+                            {contest
+                                .filter(type => type.status === 'ACTIVE')
+                                .map(type => (
+                                    <MenuItem key={type._id} value={type._id}>
+                                        {type.name}
+                                    </MenuItem>
+                                ))}
+                        </CustomTextField>
+                    </div>
 
 
-                        <div className='m-2'>
-                            <CustomTextField
-                                className='w-96'
-                                name='terms'
-                                label='Terms and Conditions'
-                                onChange={handleChange}
-                                value={EditData?.terms || ''}
-                                multiline
-                                rows={4}
-                                variant='outlined'
-                                error={!!formErrors.terms}
-                                helperText={formErrors.terms}
-                            />
-                        </div>
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='title'
+                            label='Title'
+                            onChange={handleChange}
+                            value={EditData?.title || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.title}
+                            helperText={formErrors.title}
+                        />
+                    </div>
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='maxQues'
+                            label='Maximum Questions'
+                            onChange={handleChange}
+                            value={EditData?.maxQues || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.maxQues}
+                            helperText={formErrors.maxQues}
+                        />
+                    </div>
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='winning'
+                            label='Winning Percentage'
+                            onChange={handleChange}
+                            value={EditData?.winning || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.winning}
+                            helperText={formErrors.winning}
+                        />
+                    </div>
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='level'
+                            label='Level'
+                            onChange={handleChange}
+                            value={EditData?.level || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.title}
+                            helperText={formErrors.title}
+                        />
+                    </div>
 
 
-                        <div className='m-2'>
-                            <CustomTextField
-                                select
-                                className='w-96'
-                                name='status'
-                                label='Status'
-                                value={EditData?.status}
-                                onChange={handleChange}
-                                error={!!formErrors.status}
-                                helperText={formErrors.status}
-                            >
-                                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-                                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
-                            </CustomTextField>
-                        </div>
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='terms'
+                            label='Terms and Conditions'
+                            onChange={handleChange}
+                            value={EditData?.terms || ''}
+                            multiline
+                            rows={4}
+                            variant='outlined'
+                            error={!!formErrors.terms}
+                            helperText={formErrors.terms}
+                        />
+                    </div>
 
 
-                    </Typography>
+                    <div className='m-2'>
+                        <CustomTextField
+                            select
+                            className='w-96'
+                            name='status'
+                            label='Status'
+                            value={EditData?.status}
+                            onChange={handleChange}
+                            error={!!formErrors.status}
+                            helperText={formErrors.status}
+                        >
+                            <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                            <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+                        </CustomTextField>
+                    </div>
+
+
+                    {/* </Typography> */}
                 </DialogContent>
                 <DialogActions>
                     {hasPermission('quiz_contest:edit') &&
@@ -391,6 +395,15 @@ function LevelTable({ handleClickOpen, GetLevel, GetLevelFun, contest }) {
                                 </TableSortLabel>
                             </TableCell>
 
+                            <TableCell className='p-2'>
+                                <TableSortLabel
+                                    active={orderBy === 'status'}
+                                    direction={orderBy === 'status' ? order : 'asc'}
+                                    onClick={() => handleRequestSort('status')}
+                                >
+                                    Status
+                                </TableSortLabel>
+                            </TableCell>
                             <TableCell className='p-2'>Action</TableCell>
                         </TableRow>
                     </TableHead>
@@ -398,13 +411,16 @@ function LevelTable({ handleClickOpen, GetLevel, GetLevelFun, contest }) {
                         {paginatedData.map((row) => (
                             <TableRow key={row._id} className='border-b'>
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                    <div className='font-medium'>{row.contestid.name}</div>
+                                    <div className='font-medium'>{row?.contestid?.name}</div>
                                 </TableCell>
-                                <TableCell className='p-2'>{row.title}</TableCell>
-                                <TableCell className='p-2'>{row.level}</TableCell>
-                                <TableCell className='p-2'>{row.maxQues}</TableCell>
-                                <TableCell className='p-2'>{row.winning}</TableCell>
-                                <TableCell className='p-2'>{row.questionCount}</TableCell>
+                                <TableCell className='p-2'>{row?.title}</TableCell>
+                                <TableCell className='p-2'>{row?.level}</TableCell>
+                                <TableCell className='p-2'>{row?.maxQues}</TableCell>
+                                <TableCell className='p-2'>{row?.winning}</TableCell>
+                                <TableCell className='p-2'>{row?.questionCount}</TableCell>
+                                <TableCell className='p-2'>
+                                    <Chip label={row?.status} variant='tonal' color={statusStyle[row?.status]} />
+                                </TableCell>
                                 <TableCell className='p-2 flex items-center'>
                                     {hasPermission('quiz_contest:edit') &&
                                         (row.questionCount <= 0) ?

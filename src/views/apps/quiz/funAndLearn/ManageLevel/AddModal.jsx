@@ -86,26 +86,25 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
 
 
     const fetchcategory = async () => {
-        const res = await FunCategoryRoute.Get();
+        const res = await FunCategoryRoute.category();
         setcategory(res.data);
     }
-
-
-    useEffect(() => {
-        fetchcategory()
-    }, []);
 
     // fetch Sub Category 
 
     const fetchsubcategory = async () => {
-        const res = await FunAndLearnSubCategoryRoute.Get();
+        const res = await FunAndLearnSubCategoryRoute.subcategory(Adddata?.category || []);
         setsubcategory(res.data);
     }
 
 
     useEffect(() => {
-        fetchsubcategory()
-    }, []);
+        if (Adddata?.category) {
+            fetchsubcategory()
+        }
+        fetchcategory()
+    }, [Adddata?.category]);
+
 
     useEffect(() => {
         if (open) {
@@ -183,7 +182,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
                             >
                                 <MenuItem value="" disabled>Select Category</MenuItem>
                                 {category
-                                    .filter(type => type.status === 'ACTIVE')
+                                    // .filter(type => type.status === 'ACTIVE')
                                     .map(type => (
                                         <MenuItem key={type._id} value={type._id}>
                                             {type.categoryName}
@@ -207,10 +206,10 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
                             >
                                 <MenuItem value="" disabled>Select SubCategory</MenuItem>
                                 {subcategory
-                                    .filter(type => type.status === 'ACTIVE')
+                                    // .filter(type => type.status === 'ACTIVE')
                                     .map(type => (
-                                        <MenuItem key={type._id} value={type._id}>
-                                            {type.categoryName}
+                                        <MenuItem key={type?._id} value={type?._id}>
+                                            {type?.categoryName}
                                         </MenuItem>
                                     ))}
                             </CustomTextField>

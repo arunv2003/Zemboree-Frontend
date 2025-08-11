@@ -31,6 +31,7 @@ import { Placeholder } from '@tiptap/extension-placeholder'
 import { TextAlign } from '@tiptap/extension-text-align'
 
 import CustomIconButton from '@core/components/mui/IconButton'
+import CustomTextField from '@core/components/mui/TextField' // Import CustomTextField
 import blogService from '@/services/blog/blogservice'
 import blogTagService from '@/services/blog/blogTagService'
 import blogCategoryService from '@/services/blog/blogCategoryservice'
@@ -45,19 +46,53 @@ const EditorToolbar = ({ editor }) => {
 
   const buttons = [
     { icon: 'tabler-bold', action: () => editor.chain().focus().toggleBold().run(), active: editor.isActive('bold') },
-    { icon: 'tabler-underline', action: () => editor.chain().focus().toggleUnderline().run(), active: editor.isActive('underline') },
-    { icon: 'tabler-italic', action: () => editor.chain().focus().toggleItalic().run(), active: editor.isActive('italic') },
-    { icon: 'tabler-strikethrough', action: () => editor.chain().focus().toggleStrike().run(), active: editor.isActive('strike') },
-    { icon: 'tabler-align-left', action: () => editor.chain().focus().setTextAlign('left').run(), active: editor.isActive({ textAlign: 'left' }) },
-    { icon: 'tabler-align-center', action: () => editor.chain().focus().setTextAlign('center').run(), active: editor.isActive({ textAlign: 'center' }) },
-    { icon: 'tabler-align-right', action: () => editor.chain().focus().setTextAlign('right').run(), active: editor.isActive({ textAlign: 'right' }) },
-    { icon: 'tabler-align-justified', action: () => editor.chain().focus().setTextAlign('justify').run(), active: editor.isActive({ textAlign: 'justify' }) }
+    {
+      icon: 'tabler-underline',
+      action: () => editor.chain().focus().toggleUnderline().run(),
+      active: editor.isActive('underline')
+    },
+    {
+      icon: 'tabler-italic',
+      action: () => editor.chain().focus().toggleItalic().run(),
+      active: editor.isActive('italic')
+    },
+    {
+      icon: 'tabler-strikethrough',
+      action: () => editor.chain().focus().toggleStrike().run(),
+      active: editor.isActive('strike')
+    },
+    {
+      icon: 'tabler-align-left',
+      action: () => editor.chain().focus().setTextAlign('left').run(),
+      active: editor.isActive({ textAlign: 'left' })
+    },
+    {
+      icon: 'tabler-align-center',
+      action: () => editor.chain().focus().setTextAlign('center').run(),
+      active: editor.isActive({ textAlign: 'center' })
+    },
+    {
+      icon: 'tabler-align-right',
+      action: () => editor.chain().focus().setTextAlign('right').run(),
+      active: editor.isActive({ textAlign: 'right' })
+    },
+    {
+      icon: 'tabler-align-justified',
+      action: () => editor.chain().focus().setTextAlign('justify').run(),
+      active: editor.isActive({ textAlign: 'justify' })
+    }
   ]
 
   return (
     <div className='flex flex-wrap gap-x-3 gap-y-1 pbs-6 pbe-4 pli-6'>
       {buttons.map((btn, idx) => (
-        <CustomIconButton key={idx} {...(btn.active && { color: 'primary' })} variant='tonal' size='small' onClick={btn.action}>
+        <CustomIconButton
+          key={idx}
+          {...(btn.active && { color: 'primary' })}
+          variant='tonal'
+          size='small'
+          onClick={btn.action}
+        >
           <i className={btn.icon} />
         </CustomIconButton>
       ))}
@@ -174,7 +209,10 @@ const AddBlog = ({ data }) => {
     try {
       setLoading(true)
       const response = await GeminiService.GetGemini(query)
-      const formatted = `<p>${response.trim().replace(/\n\s*\n/g, '</p><p>').replace(/\n/g, '<br />')}</p>`
+      const formatted = `<p>${response
+        .trim()
+        .replace(/\n\s*\n/g, '</p><p>')
+        .replace(/\n/g, '<br />')}</p>`
       editor?.commands.setContent(formatted)
       toast.success('AI content generated')
       handleCloseAi()
@@ -185,7 +223,7 @@ const AddBlog = ({ data }) => {
     }
   }
 
-  const onSubmit = async (data) => {
+  const onSubmit = async data => {
     if (!formData.image) return toast.error('Image is required')
     if (!editorContent.trim()) return toast.error('Content is required')
 
@@ -212,12 +250,11 @@ const AddBlog = ({ data }) => {
   }
 
   return (
-   
     <Box sx={{ p: 3 }}>
       <Card sx={{ p: 4, mx: 'auto' }}>
         {/* Header */}
         <Box display='flex' justifyContent='space-between' alignItems='center' mb={3}>
-          <Typography variant='h4'>{isEditMode ? '' : 'Add New Blog'}</Typography>
+          <Typography variant='h4'>{isEditMode ? 'Edit Blog' : 'Add New Blog'}</Typography>
           <Button onClick={() => router.push('/en/apps/blogs/blog-list')} variant='outlined' startIcon={<ArrowLeft />}>
             Back
           </Button>
@@ -230,9 +267,16 @@ const AddBlog = ({ data }) => {
               <Controller
                 name='title'
                 control={control}
-                rules={{ required: 'Title required' }}
-                render={({ field }) => (
-                  <TextField {...field} label='Blog Title ' fullWidth error={!!errors.title} helperText={errors.title?.message} />
+                rules={{ required: 'Blog title is required' }}
+                render={({ field, fieldState }) => (
+                  <CustomTextField
+                    {...field}
+                    fullWidth
+                    label='Blog Title'
+                    placeholder='Enter blog title'
+                    error={!!fieldState.error}
+                    helperText={fieldState.error?.message}
+                  />
                 )}
               />
             </Grid>
@@ -240,9 +284,16 @@ const AddBlog = ({ data }) => {
               <Controller
                 name='author'
                 control={control}
-                rules={{ required: 'Author required' }}
-                render={({ field }) => (
-                  <TextField {...field} label='Author ' fullWidth error={!!errors.author} helperText={errors.author?.message} />
+                rules={{ required: 'Author name is required' }}
+                render={({ field, fieldState }) => (
+                  <CustomTextField
+                    {...field}
+                    fullWidth
+                    label='Author Name'
+                    placeholder='Enter author name'
+                    error={!!fieldState.error}
+                    helperText={fieldState.error?.message}
+                  />
                 )}
               />
             </Grid>
@@ -258,13 +309,23 @@ const AddBlog = ({ data }) => {
                 onChange={(e, newValue) => {
                   const last = newValue.at(-1)
                   if (typeof last === 'string' && last.includes(',')) {
-                    const split = last.split(',').map(i => i.trim()).filter(Boolean)
+                    const split = last
+                      .split(',')
+                      .map(i => i.trim())
+                      .filter(Boolean)
                     setProductKeywords([...new Set([...newValue.slice(0, -1), ...split])])
                   } else {
                     setProductKeywords(newValue)
                   }
                 }}
-                renderInput={params => <TextField {...params} fullWidth label='Product Keywords' />}
+                renderInput={params => (
+                  <CustomTextField 
+                    {...params} 
+                    fullWidth 
+                    label='Product Keywords' 
+                    placeholder='Add keywords separated by commas'
+                  />
+                )}
               />
             </Grid>
             <Grid item xs={12} md={6}>
@@ -278,7 +339,14 @@ const AddBlog = ({ data }) => {
                     getOptionLabel={opt => opt.name || ''}
                     value={field.value}
                     onChange={(_, val) => field.onChange(val)}
-                    renderInput={params => <TextField {...params} label='Tags' fullWidth />}
+                    renderInput={params => (
+                      <CustomTextField 
+                        {...params} 
+                        label='Blog Tags' 
+                        fullWidth 
+                        placeholder='Select tags'
+                      />
+                    )}
                   />
                 )}
               />
@@ -289,118 +357,172 @@ const AddBlog = ({ data }) => {
               <Controller
                 name='category'
                 control={control}
-                rules={{ required: 'Category required' }}
-                render={({ field }) => (
-                  <TextField
+                rules={{ required: 'Category is required' }}
+                render={({ field, fieldState }) => (
+                  <CustomTextField
                     {...field}
                     select
-                    label='Category '
                     fullWidth
-                    error={!!errors.category}
-                    helperText={errors.category?.message}
+                    label='Blog Category'
+                    placeholder='Select category'
+                    error={!!fieldState.error}
+                    helperText={fieldState.error?.message}
                   >
                     {blogCategoryList.map(item => (
                       <MenuItem key={item._id} value={item._id}>
                         {item.name}
                       </MenuItem>
                     ))}
-                  </TextField>
+                  </CustomTextField>
                 )}
               />
             </Grid>
             <Grid item xs={12} md={6}>
               <Typography variant='subtitle1' mb={1}>
-                Blog Image 
+                Blog Image *
               </Typography>
               {formData.image && (
                 <Box mb={2} textAlign='center'>
                   <img
                     src={formData.image || originalImage}
-                    alt='Blog'
-                    style={{ maxWidth: '100%', height: 180, borderRadius: 8 }}
+                    alt='Blog Preview'
+                    style={{ 
+                      maxWidth: '100%', 
+                      height: 180, 
+                      borderRadius: 8,
+                      objectFit: 'cover',
+                      border: '1px solid #e0e0e0'
+                    }}
                   />
                 </Box>
               )}
               <input
                 ref={fileInputRef}
                 type='file'
-                accept='image'
+                accept='image/*'
                 onChange={handleFileUpload}
                 disabled={imageLoader}
-                style={{ width: '100%' }}
+                style={{ 
+                  width: '100%',
+                  padding: '8px',
+                  border: '1px solid #e0e0e0',
+                  borderRadius: '4px'
+                }}
               />
-              {fileName && <Typography variant='body2' mt={1}>{fileName}</Typography>}
-              {imageLoader && <CircularProgress size={20} sx={{ mt: 1 }} />}
+              {fileName && (
+                <Typography variant='body2' mt={1} color='text.secondary'>
+                  Selected: {fileName}
+                </Typography>
+              )}
+              {imageLoader && (
+                <Box display='flex' alignItems='center' mt={1}>
+                  <CircularProgress size={16} sx={{ mr: 1 }} />
+                  <Typography variant='body2'>Uploading...</Typography>
+                </Box>
+              )}
             </Grid>
 
             {/* Blog Content Editor Full Width */}
             <Grid item xs={12}>
               <Typography variant='subtitle1' mb={1}>
-                Blog Content
+                Blog Content *
               </Typography>
               <Box sx={{ position: 'relative', border: '1px solid #e0e0e0', borderRadius: 1 }}>
-  <EditorToolbar editor={editor} />
-  <Divider />
-  <EditorContent editor={editor} style={{ minHeight: 200, padding: 16 }} />
-  <Box sx={{ position: 'absolute', top: 8, right: 16 }}>
-    <Tooltip title='Use AI to generate blog content'>
-      <Button onClick={handleClickAi} variant='text' size='small'>
-        Generate with AI
-      </Button>
-    </Tooltip>
-  </Box>
-</Box>
+                <EditorToolbar editor={editor} />
+                <Divider />
+                <EditorContent editor={editor} style={{ minHeight: 200, padding: 16 }} />
+                <Box sx={{ position: 'absolute', top: 8, right: 16 }}>
+                  <Tooltip title='Use AI to generate blog content'>
+                    <Button onClick={handleClickAi} variant='text' size='small' color='primary'>
+                      ✨ Generate with AI
+                    </Button>
+                  </Tooltip>
+                </Box>
+              </Box>
+            </Grid>
+
+            {/* SEO Section Title */}
+            <Grid item xs={12}>
+              <Divider sx={{ my: 2 }} />
+              <Typography variant='h5' mt={2} mb={1} color='primary'>
+                SEO Configuration
+              </Typography>
             </Grid>
 
             {/* SEO Keywords */}
-
-           {/* SEO Section Title */}
-<Grid item xs={12}>
-  <Typography variant='h4' mt={2} mb={1}>
-    SEO Section
-  </Typography>
-</Grid>
             <Grid item xs={12} md={6}>
-              <Autocomplete 
-                multiple 
-                freeSolo 
-                disableCloseOnSelect 
-                options={[]} 
-                value={seoKeywords} 
+              <Autocomplete
+                multiple
+                freeSolo
+                disableCloseOnSelect
+                options={[]}
+                value={seoKeywords}
                 onChange={(e, newValue) => {
                   const last = newValue.at(-1)
                   if (typeof last === 'string' && last.includes(',')) {
-                    const split = last.split(',').map(i => i.trim()).filter(Boolean)
+                    const split = last
+                      .split(',')
+                      .map(i => i.trim())
+                      .filter(Boolean)
                     setSeoKeywords([...new Set([...newValue.slice(0, -1), ...split])])
                   } else {
                     setSeoKeywords(newValue)
                   }
-                }} 
-                renderInput={params => <TextField {...params} fullWidth label='SEO Keywords' />} 
+                }}
+                renderInput={params => (
+                  <CustomTextField 
+                    {...params} 
+                    fullWidth 
+                    label='SEO Keywords' 
+                    placeholder='Add SEO keywords separated by commas'
+                  />
+                )}
               />
             </Grid>
 
             {/* Meta Title */}
             <Grid item xs={12} md={6}>
-              <Controller 
-                name='metaTitle' 
-                control={control} 
-                rules={{ required: 'Meta title required' }} 
-                render={({ field }) => (
-                  <TextField {...field} label='Meta Title ' fullWidth error={!!errors.metaTitle} helperText={errors.metaTitle?.message} />
-                )} 
+              <Controller
+                name='metaTitle'
+                control={control}
+                rules={{ 
+                  required: 'Meta title is required',
+                  maxLength: { value: 60, message: 'Meta title should be under 60 characters' }
+                }}
+                render={({ field, fieldState }) => (
+                  <CustomTextField
+                    {...field}
+                    fullWidth
+                    label='Meta Title'
+                    placeholder='Enter meta title (recommended: 50-60 characters)'
+                    error={!!fieldState.error}
+                    helperText={fieldState.error?.message || `${field.value?.length || 0}/60 characters`}
+                  />
+                )}
               />
             </Grid>
 
             {/* Meta Description */}
             <Grid item xs={12} md={6}>
-              <Controller 
-                name='metaDescription' 
-                control={control} 
-                rules={{ required: 'Meta description required' }} 
-                render={({ field }) => (
-                  <TextField {...field} label='Meta Description ' fullWidth multiline rows={4} error={!!errors.metaDescription} helperText={errors.metaDescription?.message} />
-                )} 
+              <Controller
+                name='metaDescription'
+                control={control}
+                rules={{ 
+                  required: 'Meta description is required',
+                  maxLength: { value: 160, message: 'Meta description should be under 160 characters' }
+                }}
+                render={({ field, fieldState }) => (
+                  <CustomTextField
+                    {...field}
+                    fullWidth
+                    multiline
+                    rows={4}
+                    label='Meta Description'
+                    placeholder='Enter meta description (recommended: 150-160 characters)'
+                    error={!!fieldState.error}
+                    helperText={fieldState.error?.message || `${field.value?.length || 0}/160 characters`}
+                  />
+                )}
               />
             </Grid>
 
@@ -410,27 +532,37 @@ const AddBlog = ({ data }) => {
                 name='status'
                 control={control}
                 render={({ field }) => (
-                  <TextField
-                    {...field}
-                    select
-                    label='Status'
+                  <CustomTextField 
+                    {...field} 
+                    select 
                     fullWidth
+                    label='Publication Status' 
                     disabled={true}
                   >
-                    <MenuItem value='PENDING'>Pending</MenuItem>
-                   
-                  </TextField>
+                    <MenuItem value='PENDING'>Pending Review</MenuItem>
+                    <MenuItem value='PUBLISHED'>Published</MenuItem>
+                    <MenuItem value='DRAFT'>Draft</MenuItem>
+                  </CustomTextField>
                 )}
               />
             </Grid>
 
             {/* Submit Buttons */}
-            <Grid item xs={12} textAlign='right'>
+            <Grid item xs={12}>
+              <Divider sx={{ my: 2 }} />
               <Box display='flex' gap={2} justifyContent='flex-end'>
-                <Button variant='outlined' onClick={() => reset()}>
-                  Reset
+                <Button 
+                  variant='outlined' 
+                  onClick={() => router.push('/en/apps/blogs/blog-list')}
+                >
+                  Cancel
                 </Button>
-                <Button variant='contained' type='submit' disabled={!isValid || imageLoader}>
+                <Button 
+                  variant='contained' 
+                  type='submit' 
+                  disabled={!isValid || imageLoader || !formData.image}
+                  size='large'
+                >
                   {imageLoader ? 'Processing...' : isEditMode ? 'Update Blog' : 'Create Blog'}
                 </Button>
               </Box>
@@ -439,30 +571,40 @@ const AddBlog = ({ data }) => {
         </form>
       </Card>
 
-      {/* AI Dialog */}
-      <Dialog open={openAi} onClose={handleCloseAi} fullWidth maxWidth='sm'>
+      {/* AI Content Generation Dialog */}
+      <Dialog open={openAi} onClose={handleCloseAi} fullWidth maxWidth='md'>
         <DialogTitle>
-          <Typography variant='h6'>Chat with Gemini</Typography>
+          <Typography variant='h6'>✨ Generate Content with AI</Typography>
+          <Typography variant='body2' color='text.secondary'>
+            Describe what you want to write about and AI will generate content for your blog
+          </Typography>
         </DialogTitle>
         <DialogContent>
-          <TextField
+          <CustomTextField
             fullWidth
             multiline
-            minRows={3}
-            placeholder='Ask Gemini to generate blog content...'
+            minRows={4}
+            label='Content Prompt'
+            placeholder='e.g., "Write a blog post about the benefits of sustainable living, including practical tips for beginners..."'
             value={query}
             onChange={e => setQuery(e.target.value)}
+            sx={{ mt: 2 }}
           />
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleCloseAi}>Cancel</Button>
-          <Button onClick={generateAIContent} disabled={loading} variant='contained'>
-            {loading ? 'Generating...' : 'Generate'}
+          <Button onClick={handleCloseAi} variant='outlined'>
+            Cancel
+          </Button>
+          <Button 
+            onClick={generateAIContent} 
+            disabled={loading || !query.trim()} 
+            variant='contained'
+            startIcon={loading ? <CircularProgress size={16} /> : null}
+          >
+            {loading ? 'Generating...' : 'Generate Content'}
           </Button>
         </DialogActions>
       </Dialog>
-
-      
     </Box>
   )
 }

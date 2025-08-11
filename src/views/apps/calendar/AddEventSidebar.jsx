@@ -521,4 +521,4 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
 }
 
 export default AddEventSidebar
-// event_calendar_calendar
+

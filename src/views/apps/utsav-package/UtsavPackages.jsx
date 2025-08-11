@@ -303,7 +303,7 @@ const UtsavPackages = () => {
         <DialogCloseButton onClick={() => setUtsavPackageEditOpen(false)} disableRipple>
           <i className='tabler-x' />
         </DialogCloseButton>
-        <DialogTitle className='text-center'>Edit Utsav Package</DialogTitle>
+       
         <PackageEdit
           utsavPackageEdit={selectedUtsavPackage}
           setselectedUtsavPackage={setSelectedUtsavPackage}

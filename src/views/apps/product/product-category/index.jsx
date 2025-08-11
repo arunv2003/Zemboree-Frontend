@@ -9,7 +9,7 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import Grid from '@mui/material/Grid'
 import { Box, CardContent, IconButton, TextField, List, ListItem, ListItemText, Collapse, CircularProgress } from '@mui/material'
-import { styled } from '@mui/material/styles'; // Import styled for custom components or overrides
+import { styled } from '@mui/material/styles'
 import { toast } from 'react-toastify'
 
 // Services and Components
@@ -17,136 +17,156 @@ import productCategoryService from '@/services/product/productCategory'
 import AddProductCategory from '@/components/dialogs/product-category/index'
 
 // Icons
-import FiberManualRecordOutlinedIcon from '@mui/icons-material/FiberManualRecordOutlined';
-import ExpandLess from '@mui/icons-material/ExpandLess';
-import ExpandMore from '@mui/icons-material/ExpandMore';
+import FiberManualRecordOutlinedIcon from '@mui/icons-material/FiberManualRecordOutlined'
+import ExpandLess from '@mui/icons-material/ExpandLess'
+import ExpandMore from '@mui/icons-material/ExpandMore'
+import AddIcon from '@mui/icons-material/Add'
 import DeleteConfirmationDialog from '../../deleteConfirmation'
-
 
 // Styled ListItem for consistent row height and spacing
 const StyledListItem = styled(ListItem)(({ theme, level }) => ({
-    // Min height for rows
-    minHeight: '64px', // Adjust as needed, e.g., '56px', '72px'
-    borderBottom: '1px solid rgba(0, 0, 0, 0.08)', // Subtle separator
+    minHeight: '64px',
+    borderBottom: '1px solid rgba(0, 0, 0, 0.08)',
     '&:last-child': {
-        borderBottom: 'none', // No border on the last item
+        borderBottom: 'none',
     },
-    // Alternating row color for better readability
     backgroundColor: level % 2 === 0 ? theme.palette.action.hover : theme.palette.background.paper,
-    // Base padding + padding per level for indentation
-    paddingLeft: theme.spacing(2 + level * 2), // Example: level 0 = 2 units, level 1 = 4 units, etc.
-    paddingRight: theme.spacing(2), // Padding for the right side
-
-    // Ensure icons/content are vertically centered
+    paddingLeft: theme.spacing(2 + level * 2),
+    paddingRight: theme.spacing(2),
     alignItems: 'center',
     display: 'flex',
-    justifyContent: 'space-between', // Push primary and secondary actions apart
-}));
+    justifyContent: 'space-between',
+}))
 
+const CategoryTreeItem = ({
+    category,
+    level = 0,
+    onEditCategory,
+    globalFilter,
+    onAddSubcategory
+}) => {
+    const [open, setOpen] = useState(false)
 
-// Recursive component to render individual categories and their children
-const CategoryTreeItem = ({ category, level = 0, onEditCategory, globalFilter }) => {
-    const [open, setOpen] = useState(false);
-
-    // Memoize the filter check for performance
     const matchesFilter = useMemo(() => {
-        if (!globalFilter) return true;
-        const lowerCaseFilter = globalFilter.toLowerCase();
+        if (!globalFilter) return true
+        const lowerCaseFilter = globalFilter.toLowerCase()
 
-        // Helper recursive function to check if this node or any of its children match
         const checkMatch = (node) => {
-            if (node.name.toLowerCase().includes(lowerCaseFilter)) return true;
+            if (node.name.toLowerCase().includes(lowerCaseFilter)) return true
             if (node.children) {
                 for (const child of node.children) {
-                    if (checkMatch(child)) return true;
+                    if (checkMatch(child)) return true
                 }
             }
-            return false;
-        };
-        return checkMatch(category);
-    }, [category, globalFilter]);
+            return false
+        }
+        return checkMatch(category)
+    }, [category, globalFilter])
 
-    // Effect for automatic expansion/collapse based on filter match
     useEffect(() => {
-        if (globalFilter) { // Only auto-manage expansion if a filter is active
+        if (globalFilter) {
             if (matchesFilter && category.children && category.children.length > 0) {
-                setOpen(true);
+                setOpen(true)
             } else if (!matchesFilter) {
-                setOpen(false);
+                setOpen(false)
             }
         }
-    }, [matchesFilter, category.children, globalFilter]);
+    }, [matchesFilter, category.children, globalFilter])
 
     const handleToggle = useCallback(() => {
-        setOpen(prevOpen => !prevOpen);
-    }, []);
+        setOpen(prevOpen => !prevOpen)
+    }, [])
 
-    // Memoize highlight function to prevent re-creation on every render
     const highlightMatch = useCallback((text, filter) => {
-        if (!filter) return text;
-        const parts = text.split(new RegExp(`(${filter})`, 'gi'));
+        if (!filter) return text
+        const parts = text.split(new RegExp(`(${filter})`, 'gi'))
         return (
             <span>
                 {parts.map((part, i) =>
                     part.toLowerCase() === filter.toLowerCase() ? (
-                        <mark key={i} style={{ backgroundColor: 'yellow', padding: '2px 0', borderRadius: '2px' }}>{part}</mark>
+                        <mark key={i} style={{ backgroundColor: 'yellow', padding: '2px 0', borderRadius: '2px' }}>
+                            {part}
+                        </mark>
                     ) : (
                         part
                     )
                 )}
             </span>
-        );
-    }, []);
-
-    // Don't render if filter is active and this node/its children don't match
-    if (globalFilter && !matchesFilter) {
-        return null;
-    }
+        )
+    }, [])
 
     const handleDelete = async (id) => {
-        alert("clicked")
         const data = await productCategoryService.deleteProductCategory(id)
         toast.success('Category Deleted Successfully')
         fetchCategories()
     }
 
+    if (globalFilter && !matchesFilter) {
+        return null
+    }
+
     return (
         <>
-            <StyledListItem level={level} secondaryAction={
-                <Box sx={{ display: 'flex', gap: 1 }}>
-                    <IconButton onClick={() => onEditCategory(category)}>
-                        <i className='tabler-edit text-blue-500' />
-                    </IconButton>
-                    <DeleteConfirmationDialog
-                        itemName="category"
-                        onConfirm={() => handleDelete(row.original._id)}
-                        icon={<i className='tabler-trash text-red-500' />}
-                    />
-                </Box>
-            }>
+            <StyledListItem
+                level={level}
+                secondaryAction={
+                    <Box sx={{ display: 'flex', gap: 1 }}>
+                        <IconButton
+                            size="small"
+                            onClick={() => onAddSubcategory(category)}
+                            title="Add subcategory"
+                            sx={{ color: 'success.main' }}
+                        >
+                            <AddIcon fontSize="small" />
+                        </IconButton>
+                        <IconButton
+                            size="small"
+                            onClick={() => onEditCategory(category)}
+                            title="Edit category"
+                        >
+                            <i className='tabler-edit text-blue-500' />
+                        </IconButton>
+                        <DeleteConfirmationDialog
+                            itemName="category"
+                            onConfirm={() => handleDelete(category._id)}
+                            icon={<i className='tabler-trash text-red-500' />}
+                        />
+                    </Box>
+                }
+            >
                 <ListItemText
                     primary={
                         <Box sx={{ display: 'flex', alignItems: 'center' }}>
                             {category.children && category.children.length > 0 && (
-                                <IconButton size="small" onClick={handleToggle} sx={{ p: 0, mr: 0.5, mt: 3 }}>
+                                <IconButton
+                                    size="small"
+                                    onClick={handleToggle}
+                                    sx={{ p: 0, mr: 0.5, mt: 3 }}
+                                >
                                     {open ? <ExpandLess fontSize="inherit" /> : <ExpandMore fontSize="inherit" />}
                                 </IconButton>
                             )}
-                            {/* Adjusted margin for the bullet point based on whether there's an expand icon */}
-                            <FiberManualRecordOutlinedIcon sx={{ fontSize: '0.7rem', mr: 1, mt: 3, ml: category.children && category.children.length > 0 ? 0 : 2 }} />
-                            <Typography variant="body1" component="span" sx={{ mt: 3 }}> {/* Use component="span" to avoid nested p tags */}
+                            <FiberManualRecordOutlinedIcon sx={{
+                                fontSize: '0.7rem',
+                                mr: 1,
+                                mt: 3,
+                                ml: category.children && category.children.length > 0 ? 0 : 2
+                            }} />
+                            <Typography variant="body1" component="span" sx={{ mt: 3 }}>
                                 {highlightMatch(category.name, globalFilter)}
                             </Typography>
                         </Box>
                     }
                     secondary={
-                        <Typography variant="caption" color="text.secondary" sx={{ ml: category.children && category.children.length > 0 ? 3.5 : 5.5 }}>
-                            {/* Adjusted ml to align with the name */}
-                            {/* ID: {category._id} */}
+                        <Typography variant="caption" color="text.secondary" sx={{
+                            ml: category.children && category.children.length > 0 ? 3.5 : 5.5
+                        }}>
                             {category.status && ` | Status: ${category.status}`}
                             {category.image && (
                                 <span style={{ marginLeft: '10px' }}>
-                                    <a href={category.image} target="_blank" rel="noopener noreferrer">View Image</a>
+                                    <a href={category.image} target="_blank" rel="noopener noreferrer">
+                                        View Image
+                                    </a>
                                 </span>
                             )}
                         </Typography>
@@ -156,7 +176,6 @@ const CategoryTreeItem = ({ category, level = 0, onEditCategory, globalFilter })
             {category.children && category.children.length > 0 && (
                 <Collapse in={open} timeout="auto" unmountOnExit>
                     <List component="div" disablePadding>
-                        {/* CORRECTED LINE: Iterate directly over category.children */}
                         {category.children.map(child => (
                             <CategoryTreeItem
                                 key={child._id}
@@ -164,93 +183,98 @@ const CategoryTreeItem = ({ category, level = 0, onEditCategory, globalFilter })
                                 level={level + 1}
                                 onEditCategory={onEditCategory}
                                 globalFilter={globalFilter}
+                                onAddSubcategory={onAddSubcategory}
                             />
                         ))}
                     </List>
                 </Collapse>
             )}
         </>
-    );
-};
-
+    )
+}
 
 const ProductCategoryTable = () => {
-    const router = useRouter();
-    const [openAddEditDialog, setOpenAddEditDialog] = useState(false);
-    const [editCategoryData, setEditCategoryData] = useState(null);
-    const [categoryData, setCategoryData] = useState([]); // Raw fetched data
-    const [loading, setLoading] = useState(true);
-    const [globalFilter, setGlobalFilter] = useState('');
+    const router = useRouter()
+    const [openAddEditDialog, setOpenAddEditDialog] = useState(false)
+    const [editCategoryData, setEditCategoryData] = useState(null)
+    const [categoryData, setCategoryData] = useState([])
+    const [loading, setLoading] = useState(true)
+    const [globalFilter, setGlobalFilter] = useState('')
+    const [parentCategoryForAdd, setParentCategoryForAdd] = useState(null)
 
     const fetchCategories = useCallback(async () => {
-        setLoading(true);
+        setLoading(true)
         try {
-            const res = await productCategoryService.getAllProductCategory();
-            setCategoryData(res.data || []);
+            const res = await productCategoryService.getAllProductCategory()
+            setCategoryData(res.data || [])
         } catch (err) {
-            console.error("Error fetching categories:", err);
-            toast.error('Failed to load categories');
+            console.error("Error fetching categories:", err)
+            toast.error('Failed to load categories')
         } finally {
-            setLoading(false);
+            setLoading(false)
         }
-    }, []);
+    }, [])
 
     useEffect(() => {
-        fetchCategories();
-    }, [fetchCategories]);
+        fetchCategories()
+    }, [fetchCategories])
 
     const handleAddCategoryClick = useCallback(() => {
-        setEditCategoryData(null);
-        setOpenAddEditDialog(true);
-    }, []);
+        setEditCategoryData(null)
+        setParentCategoryForAdd(null)
+        setOpenAddEditDialog(true)
+    }, [])
+
+    const handleAddSubcategory = useCallback((parentCategory) => {
+        setEditCategoryData(null)
+        setParentCategoryForAdd(parentCategory)
+        setOpenAddEditDialog(true)
+    }, [])
 
     const handleEditCategory = useCallback((category) => {
-        setEditCategoryData(category);
-        setOpenAddEditDialog(true);
-    }, []);
+        setEditCategoryData(category)
+        setParentCategoryForAdd(null)
+        setOpenAddEditDialog(true)
+    }, [])
 
     const handleDialogSuccess = useCallback(() => {
-        fetchCategories();
-        setOpenAddEditDialog(false);
-        setEditCategoryData(null);
-    }, [fetchCategories]);
+        fetchCategories()
+        setOpenAddEditDialog(false)
+        setEditCategoryData(null)
+        setParentCategoryForAdd(null)
+    }, [fetchCategories])
 
     const handleCloseDialog = useCallback(() => {
-        setOpenAddEditDialog(false);
-        setEditCategoryData(null);
-    }, []);
+        setOpenAddEditDialog(false)
+        setEditCategoryData(null)
+        setParentCategoryForAdd(null)
+    }, [])
 
-
-
-    // Helper function for recursive filtering - this one is only used here
-    // and correctly passed to useMemo to create the top-level filtered tree
     const filterTreeNodes = useCallback((nodes, filter) => {
         if (!filter) {
-            return nodes;
+            return nodes
         }
 
-        const lowerCaseFilter = filter.toLowerCase();
-        let filtered = [];
+        const lowerCaseFilter = filter.toLowerCase()
+        let filtered = []
 
         for (const node of nodes) {
-            const matchesSelf = node.name.toLowerCase().includes(lowerCaseFilter);
-            const filteredChildren = node.children ? filterTreeNodes(node.children, filter) : [];
+            const matchesSelf = node.name.toLowerCase().includes(lowerCaseFilter)
+            const filteredChildren = node.children ? filterTreeNodes(node.children, filter) : []
 
             if (matchesSelf || filteredChildren.length > 0) {
                 filtered.push({
                     ...node,
                     children: filteredChildren
-                });
+                })
             }
         }
-        return filtered;
-    }, []);
+        return filtered
+    }, [])
 
-    // Memoize the top-level filtered tree for efficient rendering
     const topLevelFilteredCategories = useMemo(() => {
-        return filterTreeNodes(categoryData, globalFilter);
-    }, [categoryData, globalFilter, filterTreeNodes]);
-
+        return filterTreeNodes(categoryData, globalFilter)
+    }, [categoryData, globalFilter, filterTreeNodes])
 
     return (
         <>
@@ -301,6 +325,7 @@ const ProductCategoryTable = () => {
                                         category={category}
                                         onEditCategory={handleEditCategory}
                                         globalFilter={globalFilter}
+                                        onAddSubcategory={handleAddSubcategory}
                                     />
                                 ))
                             )}
@@ -313,11 +338,12 @@ const ProductCategoryTable = () => {
                 open={openAddEditDialog}
                 setOpen={setOpenAddEditDialog}
                 data={editCategoryData}
+                parentCategory={parentCategoryForAdd}
                 onSuccess={handleDialogSuccess}
                 onClose={handleCloseDialog}
             />
         </>
-    );
+    )
 }
 
-export default ProductCategoryTable;
+export default ProductCategoryTable

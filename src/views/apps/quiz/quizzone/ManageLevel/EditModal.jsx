@@ -85,26 +85,26 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
 
 
     const fetchcategory = async () => {
-        const res = await QuizCategoryRoute.Get();
+        const res = await QuizCategoryRoute.category();
         setcategory(res.data);
+
     }
-
-
-    useEffect(() => {
-        fetchcategory()
-    }, []);
 
     // fetch Sub Category 
 
     const fetchsubcategory = async () => {
-        const res = await QuizSubCategoryRoute.Get();
-        setsubcategory(res.data);
+        const res = await QuizSubCategoryRoute.subcategory(EditData?.category || []);
+        setsubcategory(res.data || []);
+
     }
 
-
     useEffect(() => {
-        fetchsubcategory()
-    }, []);
+        if (EditData?.category) {
+            fetchsubcategory();
+        }
+        fetchcategory();
+    }, [EditData?.category])
+
 
     // console.log(EditData, "hii")
 
@@ -184,7 +184,7 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
                         >
                             <MenuItem value="" disabled>Select Category</MenuItem>
                             {category
-                                .filter(type => type.status === 'ACTIVE')
+                                // .filter(type => type.status === 'ACTIVE')
                                 .map(type => (
                                     <MenuItem key={type._id} value={type._id}>
                                         {type.categoryName}
@@ -208,7 +208,7 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
                         >
                             <MenuItem value="" disabled>Select SubCategory</MenuItem>
                             {subcategory
-                                .filter(type => type.status === 'ACTIVE')
+                                // .filter(type => type.status === 'ACTIVE')
                                 .map(type => (
                                     <MenuItem key={type._id} value={type._id}>
                                         {type.categoryName}
