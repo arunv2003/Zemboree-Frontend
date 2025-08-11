@@ -33,6 +33,7 @@ import { MenuItem } from '@mui/material'
 
 // 👇 Replace this with your actual attribute service
 import serviceAttributeService from '@/services/business/service/serviceAttribute.service.js'
+import DeleteConfirmationDialog from '@/views/apps/deleteConfirmation'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value)
@@ -152,14 +153,16 @@ const AttributeListTable = () => {
                     <div className='flex items-center gap-2'>
                         <>
                             {hasPermission("attribute:update") && (
-                                <IconButton onClick={() => router.push(`/en/apps/product1/attribute/update/${row.original._id}`)}>
+                                <IconButton onClick={() => router.push(`/en/apps/listing/service/attribute/update/${row.original._id}`)}>
                                     <i className='tabler-edit text-blue-500' />
                                 </IconButton>
                             )}
                             {hasPermission("attribute:delete") && (
-                                <IconButton onClick={() => handleDelete(row.original._id)}>
-                                    <i className='tabler-trash text-red-500' />
-                                </IconButton>
+                                <DeleteConfirmationDialog
+                                    itemName="Attribute"
+                                    onConfirm={() => handleDelete(row.original._id)}
+                                    icon={<i className='tabler-trash text-red-500' />}
+                                />
                             )}
                         </>
                     </div>

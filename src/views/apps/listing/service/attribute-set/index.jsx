@@ -34,6 +34,7 @@ import { MenuItem } from '@mui/material'
 
 // 👇 Replace this with your actual attribute service
 import serviceAttributeService from '@/services/business/service/serviceAttribute.service.js'
+import DeleteConfirmationDialog from '@/views/apps/deleteConfirmation'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value)
@@ -49,11 +50,11 @@ const AttributeListTable = () => {
     const [rowSelection, setRowSelection] = useState({})
     const [globalFilter, setGlobalFilter] = useState('')
     const [newAttribute, setNewAttribute] = useState('')
-    const [status, setStatus] = useState('INACTIVE')
+    const [status, setStatus] = useState('ACTIVE')
 
     const [editId, setEditId] = useState(null)
     const [editName, setEditName] = useState('')
-    const [editStatus, setEditStatus] = useState('INACTIVE')
+    const [editStatus, setEditStatus] = useState('ACTIVE')
 
     const { hasPermission } = useAuth()
 
@@ -65,7 +66,7 @@ const AttributeListTable = () => {
 
     const handleAdd = async () => {
         if (!newAttribute.trim()) {
-            toast.error("Attribute name is required")
+            toast.error("Attribute Set is required")
             return
         }
 
@@ -74,12 +75,12 @@ const AttributeListTable = () => {
                 name: newAttribute.trim(),
                 status
             })
-            toast.success("Attribute added successfully")
+            toast.success("Attribute Set added successfully")
             setNewAttribute('')
-            setStatus('INACTIVE') // Reset status to default
+            setStatus('ACTIVE') // Reset status to default
             handleGet()
         } catch (err) {
-            toast.error("Error adding attribute")
+            toast.error("Error adding attribute set")
         }
     }
 
@@ -92,7 +93,7 @@ const AttributeListTable = () => {
 
     const handleUpdate = async () => {
         if (!newAttribute.trim()) {
-            toast.error("Attribute name is required")
+            toast.error("Attribute Set is required")
             return
         }
 
@@ -104,17 +105,17 @@ const AttributeListTable = () => {
             toast.success("Attribute updated successfully")
             setEditId(null)
             setNewAttribute('')
-            setStatus('INACTIVE')
+            setStatus('ACTIVE')
             handleGet()
         } catch (err) {
-            toast.error("Error updating attribute")
+            toast.error("Error updating attribute set")
         }
     }
 
 
     const handleDelete = async id => {
         await serviceAttributeService.deleteServiceAttributeSet(id)
-        toast.success('Attribute deleted successfully')
+        toast.success('Attribute set deleted successfully')
         handleGet()
     }
 
@@ -159,9 +160,11 @@ const AttributeListTable = () => {
                                     </IconButton>
                                 )}
                                 {hasPermission("attribute:delete") && (
-                                    <IconButton onClick={() => handleDelete(row.original._id)}>
-                                        <i className='tabler-trash text-red-500' />
-                                    </IconButton>
+                                    <DeleteConfirmationDialog
+                                        itemName="Attribute set"
+                                        onConfirm={() => handleDelete(row.original._id)}
+                                        icon={<i className='tabler-trash text-red-500' />}
+                                    />
                                 )}
                             </>
                         )}
@@ -220,7 +223,7 @@ const AttributeListTable = () => {
                             <Button variant='outlined' color='secondary' onClick={() => {
                                 setEditId(null)
                                 setNewAttribute('')
-                                setStatus('INACTIVE')
+                                setStatus('ACTIVE')
                             }}>
                                 Cancel
                             </Button>

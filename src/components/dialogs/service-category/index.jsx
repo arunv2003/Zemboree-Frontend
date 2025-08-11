@@ -27,7 +27,7 @@ const initialData = {
     thumbImage: '',
     iconImage: '',
     content: '',
-    visibility: '',
+    visibility: false,
     keywords: '',
     metaTitle: '',
     metaDescription: '',
@@ -158,7 +158,7 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
             if (imageUrls?.data?.url) {
                 setIconFileName(selectedFile.name)
                 setUserData(prev => ({ ...prev, iconImage: imageUrls.data.url }))
-                toast.success('IconImage Image uploaded successfully.')
+                toast.success('Icon Image Image uploaded successfully.')
             } else {
                 throw new Error('IconImage Image upload failed: No URL returned')
             }
@@ -186,9 +186,11 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
                 res = await serviceCategoryService.updateServiceCategory(data._id, payload)
             } else {
                 res = await serviceCategoryService.addServiceCategory(payload)
+
             }
             toast.success(`Category ${data ? 'updated' : 'created'} successfully.`)
             onSuccess && onSuccess()
+            setUserData(initialData)
             handleClose()
         } catch (err) {
             console.error("API call error:", err)
