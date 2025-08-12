@@ -65,6 +65,20 @@ const AuthService = {
       console.error('Error fetching user data:', error)
       throw error
     }
+  },
+  updateProfile:async (data) => {
+    try {
+      const response = await axios.put(`${BASE_URL}/users/user`, data, {
+        headers: {
+          Authorization: `Bearer ${sessionStorage.getItem('user_token')}`,
+          'Content-Type': 'application/json',
+        },
+      })
+      return response.data
+    } catch (error) {
+      console.error('Error updating profile:', error)
+      throw error
+    }
   }
 }
 

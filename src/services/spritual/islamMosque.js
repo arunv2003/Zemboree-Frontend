@@ -24,9 +24,9 @@ const IslamMosqueService = {
             throw error
         }
     },
-    update: async (data) => {
+    update: async (id,data) => {
         try {
-            const response = await axios.put(`${BASE_URL}/mosque`, data)
+            const response = await axios.put(`${BASE_URL}/mosque/${id}`, data)
             toast.success(response.data.message || 'Mosque updated successfully')
             return response.data
         } catch (error) {
