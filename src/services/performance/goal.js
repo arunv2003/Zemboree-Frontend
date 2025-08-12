@@ -169,9 +169,47 @@ const goalService = {
 
       return response.data
     } catch (error) {
-      throw error?.response?.data || { message: 'Something went wrong while fetching fresh temple' }
+      throw error?.response?.data || { message: 'Something went wrong while fetching guru dwara data' }
+    }
+  },
+
+   getMosque: async ({ start, end, employee }) => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`
+      }
+
+      const response = await axios.get(`${BASE_URL}/admin/goal/getMosque`, {
+        params: { start, end, employee },
+        headers
+      })
+
+      return response.data
+    } catch (error) {
+      throw error?.response?.data || { message: 'Something went wrong while fetching mosque data' }
+    }
+  },
+   getPaidBannerListing: async ({ start, end, employee }) => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`
+      }
+
+      const response = await axios.get(`${BASE_URL}/admin/goal/paidBannerListing`, {
+        params: { start, end, employee },
+        headers
+      })
+
+      return response.data
+    } catch (error) {
+      throw error?.response?.data || { message: 'Something went wrong while fetching paid Banner listing data' }
     }
   }
+
 
 }
 

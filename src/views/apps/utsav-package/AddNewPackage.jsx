@@ -5,17 +5,7 @@ import { useForm } from 'react-hook-form'
 import { useRouter } from 'next/navigation'
 import { toast } from 'react-toastify'
 import { ArrowLeft } from 'lucide-react'
-import {
-  Button,
-  Card,
-  MenuItem,
-  Grid,
-  Typography,
-  Box,
-  CircularProgress,
-  Tooltip,
-  IconButton
-} from '@mui/material'
+import { Button, Card, MenuItem, Grid, Typography, Box, CircularProgress, Tooltip, IconButton } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import createPackageService from '@/services/utsav-packages/utsavPackageService'
 import Image from '@/services/imageService'
@@ -57,10 +47,7 @@ const AddNewPackageForm = ({ data }) => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [voucherRes, packageRes] = await Promise.all([
-          vocherType.getVocher(),
-          createPackageService.getPackage()
-        ])
+        const [voucherRes, packageRes] = await Promise.all([vocherType.getVocher(), createPackageService.getPackage()])
 
         setVoucherTypes(voucherRes?.data || [])
         setExistingPackages(packageRes?.data || [])
@@ -164,14 +151,17 @@ const AddNewPackageForm = ({ data }) => {
       <Card sx={{ p: 4, mx: 'auto' }}>
         <Box display='flex' justifyContent='space-between' alignItems='center' mb={3}>
           <Typography variant='h4'>Add New Package</Typography>
-          <Button onClick={() => router.push('/en/apps/utsav-package/utsav-packages')} variant='outlined' startIcon={<ArrowLeft />}>
+          <Button
+            onClick={() => router.push('/en/apps/utsav-package/utsav-packages')}
+            variant='outlined'
+            startIcon={<ArrowLeft />}
+          >
             Back
           </Button>
         </Box>
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <Grid container spacing={2}>
-
             <Grid item xs={12} md={6}>
               <CustomTextField
                 label='Title '
@@ -192,19 +182,33 @@ const AddNewPackageForm = ({ data }) => {
               />
             </Grid>
 
-            <Grid item xs={12} md={6}>
+            <Grid item xs={12} md={6} sx={{ position: 'relative' }}>
               <CustomTextField
                 select
-                label='Voucher Type '
+                label='Voucher Type'
                 fullWidth
                 {...register('voucherType', { required: 'Voucher Type is required' })}
                 error={!!errors.voucherType}
                 helperText={errors.voucherType?.message}
               >
                 {voucherTypes.map(item => (
-                  <MenuItem key={item?._id} value={item.voucherType}>{item.voucherType}</MenuItem>
+                  <MenuItem key={item?._id} value={item.voucherType}>
+                    {item.voucherType}
+                  </MenuItem>
                 ))}
               </CustomTextField>
+
+              <IconButton
+                size='small'
+                sx={{
+                  position: 'absolute',
+                  top: 1,
+                  right: 8,
+                  '& i': { fontSize: '20px' }
+                }}
+              >
+                <i className='tabler-plus' />
+              </IconButton>
             </Grid>
 
             <Grid item xs={12} md={6} sx={{ position: 'relative' }}>
@@ -214,15 +218,28 @@ const AddNewPackageForm = ({ data }) => {
                 fullWidth
                 {...register('noOfRedeemLimit')}
               />
+
               <Tooltip title={`Redeem Limit: ${noOfRedeemLimitValue}`} arrow>
+                <IconButton
+                  size='small'
+                  variant='contained'
+                  sx={{
+                    position: 'absolute',
+                    top: 1,
+                    right: 20,
+                    '& i': { fontSize: '20px' }
+                  }}
+                >
+                  <i className='tabler-plus' />
+                </IconButton>
                 <IconButton
                   size='small'
                   sx={{
                     position: 'absolute',
                     top: 1,
                     right: 1,
-                  
-                    '& i': { fontSize: '20px', }
+
+                    '& i': { fontSize: '20px' }
                   }}
                 >
                   <i className='tabler-info-circle' />
@@ -242,12 +259,7 @@ const AddNewPackageForm = ({ data }) => {
             </Grid>
 
             <Grid item xs={12} md={6}>
-              <CustomTextField
-                label='Validity (Days)'
-                type='number'
-                fullWidth
-                {...register('packageValiditydays')}
-              />
+              <CustomTextField label='Validity (Days)' type='number' fullWidth {...register('packageValiditydays')} />
             </Grid>
 
             <Grid item xs={12} md={6}>
@@ -266,10 +278,16 @@ const AddNewPackageForm = ({ data }) => {
             </Grid>
 
             <Grid item xs={12} md={6}>
-              <Typography variant='subtitle1' mb={1}>Package Image</Typography>
+              <Typography variant='subtitle1' mb={1}>
+                Package Image
+              </Typography>
               {formData.image && (
                 <Box mb={2} textAlign='center'>
-                  <img src={formData.image || originalImage} alt='Package' style={{ maxWidth: '100%', height: 180, borderRadius: 8, border: '1px solid #ccc' }} />
+                  <img
+                    src={formData.image || originalImage}
+                    alt='Package'
+                    style={{ maxWidth: '100%', height: 180, borderRadius: 8, border: '1px solid #ccc' }}
+                  />
                 </Box>
               )}
               <input
@@ -280,7 +298,11 @@ const AddNewPackageForm = ({ data }) => {
                 disabled={imageLoader}
                 style={{ width: '100%' }}
               />
-              {fileName && <Typography variant='body2' mt={1}>{fileName}</Typography>}
+              {fileName && (
+                <Typography variant='body2' mt={1}>
+                  {fileName}
+                </Typography>
+              )}
               {imageLoader && <CircularProgress size={20} sx={{ mt: 1 }} />}
             </Grid>
 

@@ -62,6 +62,7 @@ const GoalReport = ({ id }) => {
   const [filteredData, setFilteredData] = useState([])
   const [businessDetails, setBusinessDetails] = useState([])
 
+
   const [anchorEl, setAnchorEl] = useState(null)
   const open = Boolean(anchorEl)
 
@@ -84,50 +85,197 @@ const GoalReport = ({ id }) => {
     })
   }
 
-  const columns = useMemo(
-    () => [
-      columnHelper.accessor(
-        row =>
-          `${row.createdBy?.firstName || row.updatedBy?.firstName || ''} ${row.createdBy?.lastName || row.updatedBy?.lastName || ''}`,
-        {
-          id: 'createdBy || updatedBy',
-          header: 'EMP NAME',
+  // ENROLL_FRESH_MOSQUE
+  const columns = useMemo(() => {
+    if (form.goalType === 'ENROLL_FRESH_MOSQUE') {
+      return [
+        columnHelper.accessor('name', {
+          header: 'MOSQUE NAME',
           cell: info => info.getValue()
-        }
-      ),
-      columnHelper.accessor('vendorId', {
-        header: 'UNIQUE ID',
-        cell: info => info.getValue()
-      }),
-      columnHelper.accessor(row => row.companyInfo?.companyName || '', {
-        id: 'companyName',
-        header: 'Company Name',
-        cell: info => info.getValue()
-      }),
-      columnHelper.accessor('createdAt', {
-        header: 'DATE',
-        cell: info => {
-          const value = info.getValue()
-          return value
-            ? new Date(value).toLocaleDateString('en-IN', {
+        }),
+        columnHelper.accessor('mosque_id', {
+          header: 'MOSQUE ID',
+          cell: info => info.getValue()
+        }),
+        columnHelper.accessor('createdAt', {
+          header: 'CREATED DATE',
+          cell: info => {
+            const value = info.getValue()
+            return value
+              ? new Date(value).toLocaleDateString('en-IN', {
                 month: 'short',
                 day: 'numeric',
                 year: 'numeric'
               })
+              : ''
+          }
+        }),
+        columnHelper.accessor('status', {
+          header: 'STATUS',
+          cell: info => {
+            const status = info.getValue()
+            const statusData = statusMap[status] || { label: status, color: 'default' }
+            return <Chip label={statusData.label} color={statusData.color} variant='tonal' />
+          }
+        })
+      ]
+    }
+
+    if (form.goalType === 'ENROLL_FRESH_GURUDWARA') {
+      return [
+        columnHelper.accessor('name', {
+          header: 'GURUDWARA NAME',
+          cell: info => info.getValue()
+        }),
+        columnHelper.accessor('gurudwara_id', {
+          header: 'GURUDWARA ID',
+          cell: info => info.getValue()
+        }),
+        columnHelper.accessor('createdAt', {
+          header: 'CREATED DATE',
+          cell: info => {
+            const value = info.getValue()
+            return value
+              ? new Date(value).toLocaleDateString('en-IN', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+              })
+              : ''
+          }
+        }),
+        columnHelper.accessor('status', {
+          header: 'STATUS',
+          cell: info => {
+            const status = info.getValue()
+            const statusData = statusMap[status] || { label: status, color: 'default' }
+            return <Chip label={statusData.label} color={statusData.color} variant='tonal' />
+          }
+        })
+      ]
+    }
+
+    if (form.goalType === 'ENROLL_FRESH_TEMPLE') {
+      return [
+        columnHelper.accessor('name', {
+          header: 'TEMPLE NAME',
+          cell: info => info.getValue()
+        }),
+        columnHelper.accessor('temple_id', {
+          header: 'TEMPLE ID',
+          cell: info => info.getValue()
+        }),
+        columnHelper.accessor('createdAt', {
+          header: 'CREATED DATE',
+          cell: info => {
+            const value = info.getValue()
+            return value
+              ? new Date(value).toLocaleDateString('en-IN', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+              })
+              : ''
+          }
+        }),
+        columnHelper.accessor('status', {
+          header: 'STATUS',
+          cell: info => {
+            const status = info.getValue()
+            const statusData = statusMap[status] || { label: status, color: 'default' }
+            return <Chip label={statusData.label} color={statusData.color} variant='tonal' />
+          }
+        })
+      ]
+    }
+
+    if (form.goalType === 'UPDATE_EXISTING_BUSINESS') {
+      return [
+        columnHelper.accessor(
+          row =>
+            `${row.updatedBy?.firstName || ''} ${row.updatedBy?.lastName || ''}`.trim(),
+          {
+            id: 'updatedBy',
+            header: 'UPDATED BY',
+            cell: info => info.getValue()
+          }
+        ),
+        columnHelper.accessor('vendorId', {
+          header: 'VENDOR ID',
+          cell: info => info.getValue()
+        }),
+        columnHelper.accessor(row => row.companyInfo?.companyName || '', {
+          id: 'companyName',
+          header: 'COMPANY NAME',
+          cell: info => info.getValue()
+        }),
+        columnHelper.accessor('createdAt', {
+          header: 'DATE',
+          cell: info => {
+            const value = info.getValue()
+            return value
+              ? new Date(value).toLocaleDateString('en-IN', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+              })
+              : ''
+          }
+        }),
+        columnHelper.accessor('status', {
+          header: 'STATUS',
+          cell: info => {
+            const status = info.getValue()
+            const statusData = statusMap[status] || { label: status, color: 'default' }
+            return <Chip label={statusData.label} color={statusData.color} variant='tonal' />
+          }
+        })
+      ]
+    }
+
+    //  ENROLL_FRESH_BUSINESS
+    return [
+      columnHelper.accessor(
+        row =>
+          `${row.createdBy?.firstName || ''} ${row.createdBy?.lastName || ''}`.trim(),
+        {
+          id: 'createdBy',
+          header: 'CREATED BY',
+          cell: info => info.getValue()
+        }
+      ),
+      columnHelper.accessor('vendorId', {
+        header: 'VENDOR ID',
+        cell: info => info.getValue()
+      }),
+      columnHelper.accessor(row => row.companyInfo?.companyName || '', {
+        id: 'companyName',
+        header: 'COMPANY NAME',
+        cell: info => info.getValue()
+      }),
+      columnHelper.accessor('createdAt', {
+        header: 'CREATED DATE',
+        cell: info => {
+          const value = info.getValue()
+          return value
+            ? new Date(value).toLocaleDateString('en-IN', {
+              month: 'short',
+              day: 'numeric',
+              year: 'numeric'
+            })
             : ''
         }
       }),
       columnHelper.accessor('status', {
-        header: 'Status',
+        header: 'STATUS',
         cell: info => {
           const status = info.getValue()
           const statusData = statusMap[status] || { label: status, color: 'default' }
           return <Chip label={statusData.label} color={statusData.color} variant='tonal' />
         }
       })
-    ],
-    []
-  )
+    ]
+  }, [form.goalType])
 
   const table = useReactTable({
     data: businessDetails,
@@ -187,7 +335,16 @@ const GoalReport = ({ id }) => {
           end: form.endDate,
           employee: selectedEmpIds[0]
         })
-      } else if (form.goalType === 'UPDATE_EXISTING_BUSINESS') {
+      }
+      // this code is working now 
+      else if (form.goalType === 'PAID_BANNER_LISTING') {
+        response = await goalService.getPaidBannerListing({
+          start: form.startDate,
+          end: form.endDate,
+          employee: selectedEmpIds[0]
+        })
+      }
+      else if (form.goalType === 'UPDATE_EXISTING_BUSINESS') {
         response = await goalService.getUpdateBusiness({
           start: form.startDate,
           end: form.endDate,
@@ -199,9 +356,14 @@ const GoalReport = ({ id }) => {
           end: form.endDate,
           employee: selectedEmpIds[0]
         })
-
       } else if (form.goalType === 'ENROLL_FRESH_GURUDWARA') {
         response = await goalService.getGuruDwara({
+          start: form.startDate,  
+          end: form.endDate,
+          employee: selectedEmpIds[0]
+        })
+      } else if (form.goalType === 'ENROLL_FRESH_MOSQUE') {
+        response = await goalService.getMosque({
           start: form.startDate,
           end: form.endDate,
           employee: selectedEmpIds[0]
@@ -211,10 +373,10 @@ const GoalReport = ({ id }) => {
         return
       }
 
-      setBusinessDetails(Array.isArray(response) ? response : [response])
+  
+      setBusinessDetails(response?.data || [])
     } catch (error) {
-      console.log(error, "error in goal report");
-      
+    
       toast.error(error?.message || 'Failed to fetch report data.')
     }
   }
@@ -223,10 +385,11 @@ const GoalReport = ({ id }) => {
     const printContents = document.getElementById('report-table-only')
     const printWindow = window.open('', '', 'height=800,width=1000')
     if (printWindow && printContents) {
+      const goalTypeTitle = getGoalTypeTitle()
       printWindow.document.write(`
         <html>
           <head>
-            <title>Goal Report Table</title>
+            <title>${goalTypeTitle} Report</title>
             <style>
               body { font-family: Arial, sans-serif; margin: 20px; }
               table { width: 100%; border-collapse: collapse; margin-top: 20px; }
@@ -235,7 +398,7 @@ const GoalReport = ({ id }) => {
             </style>
           </head>
           <body>
-            <h2>Goal Report Table</h2>
+            <h2>${goalTypeTitle} Report</h2>
             ${printContents.innerHTML}
           </body>
         </html>
@@ -254,10 +417,11 @@ const GoalReport = ({ id }) => {
       const pdf = new jsPDF('p', 'mm', 'a4')
       const pdfWidth = pdf.internal.pageSize.getWidth()
       const pdfHeight = (canvas.height * pdfWidth) / canvas.width
+      const goalTypeTitle = getGoalTypeTitle()
       pdf.setFontSize(16)
-      pdf.text('Goal Report Table', 20, 20)
+      pdf.text(`${goalTypeTitle} Report`, 20, 20)
       pdf.addImage(imgData, 'PNG', 10, 30, pdfWidth - 20, pdfHeight)
-      pdf.save('goal-report-table.pdf')
+      pdf.save(`${goalTypeTitle.toLowerCase().replace(/\s+/g, '-')}-report.pdf`)
     } catch (error) {
       toast.error('Failed to generate PDF')
     }
@@ -275,20 +439,38 @@ const GoalReport = ({ id }) => {
 
     const worksheet = XLSX.utils.json_to_sheet(tableData)
     const workbook = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Goal Report')
-    XLSX.writeFile(workbook, 'goal-report.xlsx')
+    const goalTypeTitle = getGoalTypeTitle()
+    XLSX.utils.book_append_sheet(workbook, worksheet, `${goalTypeTitle} Report`)
+    XLSX.writeFile(workbook, `${goalTypeTitle.toLowerCase().replace(/\s+/g, '-')}-report.xlsx`)
+  }
+
+  const getGoalTypeTitle = () => {
+    switch (form.goalType) {
+      case 'ENROLL_FRESH_MOSQUE':
+        return 'Mosque Enrollment'
+      case 'ENROLL_FRESH_GURUDWARA':
+        return 'Gurudwara Enrollment'
+      case 'ENROLL_FRESH_TEMPLE':
+        return 'Temple Enrollment'
+      case 'UPDATE_EXISTING_BUSINESS':
+        return 'Business Update'
+      case 'ENROLL_FRESH_BUSINESS':
+        return 'Fresh Business Enrollment'
+      default:
+        return 'Goal Report'
+    }
   }
 
   const formatDate = dateString =>
     dateString
       ? new Date(dateString).toLocaleDateString('en-GB', {
-          day: '2-digit',
-          month: 'short',
-          year: 'numeric'
-        })
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      })
       : ''
 
-  const totalConfirmed = businessDetails.filter(row => row.status === 'ACTIVE').length
+  const totalConfirmed = businessDetails.filter(row => row.status === 'ACTIVE' || row.status === 'APPROVED').length
   const totalFailed = businessDetails.filter(row => row.status === 'FAILED').length
   const totalPending = businessDetails.filter(row => row.status === 'PENDING').length
 
@@ -297,7 +479,7 @@ const GoalReport = ({ id }) => {
       {/* Header */}
       <Card sx={{ mb: 4 }}>
         <Typography sx={{ p: { xs: 4 } }} variant='h4'>
-          Goal Report
+          {getGoalTypeTitle()} Report
         </Typography>
         <CardContent sx={{ p: { xs: 2, sm: 4 } }}>
           <Grid container spacing={3}>
