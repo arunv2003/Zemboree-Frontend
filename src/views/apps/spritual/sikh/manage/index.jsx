@@ -97,8 +97,7 @@ const SikhismManage = ({ handleAddEmployee }) => {
   const fetchData = async () => {
     try {
       setLoading(true)
-      const response = await SikhService.getAllGurudwaras ()
-      
+      const response = await SikhService.getAllGurudwaras()
 
       console.log(response)
       setData(response.data)
