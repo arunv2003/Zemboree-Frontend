@@ -1,6 +1,6 @@
 'use client'
 import React, { useState } from 'react'
-import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Box, TextField } from '@mui/material'
+import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Box, TextField, Chip } from '@mui/material'
 import tableStyles from '@core/styles/table.module.css'
 import PaginationRounded from '../../announce/list/pagination'
 import { Pencil } from 'lucide-react'
@@ -12,12 +12,8 @@ const rowsPerPageOptions = [5, 10, 25, 50]
 const paymentMethods = ['All', 'PayPal', 'Bank of America', 'Citibank']
 const paymentStatuses = ['All', 'Completed', 'Pending']
 
-function EventReportTable({ handleClickOpen }) {
-    // const [quizType, setQuizType] = useState([])
-    const quizType = [{
-        categoryName: "hiii",
-        _id: 1
-    }]
+function EventReportTable({ handleClickOpen, data }) {
+
     const [filters, setFilters] = useState({
         from: '',
         to: '',
@@ -50,7 +46,7 @@ function EventReportTable({ handleClickOpen }) {
         setOrderBy(property)
     }
 
-    const sortedData = [...quizType].sort((a, b) => {
+    const sortedData = [...data].sort((a, b) => {
         if (a[orderBy] < b[orderBy]) {
             return order === 'asc' ? -1 : 1
         }
@@ -68,9 +64,13 @@ function EventReportTable({ handleClickOpen }) {
         setCurrentPage(1)
     }
 
-    // setQuizType[{ categoryname: "hey" }]
-    const {hasPermission}= useAuth();
-
+    // setdata[{ categoryname: "hey" }]
+    const { hasPermission } = useAuth();
+    const statusStyles = {
+        PENDING: "warning",
+        COMPLETED: "success",
+        FAILED: "error"
+    }
     return (
 
         <div>
@@ -210,194 +210,153 @@ function EventReportTable({ handleClickOpen }) {
                     </Box>
                 </div>
                 <Table className={tableStyles.table}>
-                    <TableHead>
-                        <TableRow>
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'id'}
-                                    direction={orderBy === 'id' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('id')}
-                                >
-                                    Ticket No.
-                                </TableSortLabel>
-                            </TableCell>
+          <TableHead>
+            <TableRow>
+              <TableCell className='p-2'>
+                <TableSortLabel
+                  active={orderBy === 'orderid'}
+                  direction={orderBy === 'orderid' ? order : 'asc'}
+                  onClick={() => handleRequestSort('orderid')}
+                >
+                  Order ID
+                </TableSortLabel>
+              </TableCell>
+              <TableCell className='p-2'>
+                <TableSortLabel
+                  active={orderBy === 'transactionid'}
+                  direction={orderBy === 'transactionid' ? order : 'asc'}
+                  onClick={() => handleRequestSort('transactionid')}
+                >
+                  Transaction ID
+                </TableSortLabel>
+              </TableCell>
 
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'event_title'}
-                                    direction={orderBy === 'event_title' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('event_title')}
-                                >
-                                    Event
-                                </TableSortLabel>
-                            </TableCell>
+              <TableCell className='p-2'>
+                <TableSortLabel
+                  active={orderBy === 'event_title'}
+                  direction={orderBy === 'event_title' ? order : 'asc'}
+                  onClick={() => handleRequestSort('event_title')}
+                >
+                  Event
+                </TableSortLabel>
+              </TableCell>
 
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'user.firstName'}
-                                    direction={orderBy === 'user.firstName' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('user.firstName')}
-                                >
-                                    Customer Name
-                                </TableSortLabel>
-                            </TableCell>
+              <TableCell className='p-2'>
+                <TableSortLabel
+                  active={orderBy === 'image'}
+                  direction={orderBy === 'image' ? order : 'asc'}
+                  onClick={() => handleRequestSort('image')}
+                >
+                  Customer Name
+                </TableSortLabel>
+              </TableCell>
 
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'isPremium'}
-                                    direction={orderBy === 'isPremium' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('isPremium')}
-                                >
-                                    Discount
-                                </TableSortLabel>
-                            </TableCell>
+              <TableCell className='p-2'>
+                <TableSortLabel
+                  active={orderBy === 'Eventid.organizer.companyInfo.companyName'}
+                  direction={orderBy === 'Eventid.organizer.companyInfo.companyName' ? order : 'asc'}
+                  onClick={() => handleRequestSort('Eventid.organizer.companyInfo.companyName')}
+                >
+                  Organizer
+                </TableSortLabel>
+              </TableCell>
 
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'quantity'}
-                                    direction={orderBy === 'quantity' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('quantity')}
-                                >
-                                    Quantity
-                                </TableSortLabel>
-                            </TableCell>
+              <TableCell className='p-2'>
+                <TableSortLabel
+                  active={orderBy === 'quantity'}
+                  direction={orderBy === 'quantity' ? order : 'asc'}
+                  onClick={() => handleRequestSort('quantity')}
+                >
+                  Quantity
+                </TableSortLabel>
+              </TableCell>
 
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'totalQuestion'}
-                                    direction={orderBy === 'totalQuestion' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('totalQuestion')}
-                                >
-                                    Total
-                                </TableSortLabel>
-                            </TableCell>
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'user.email'}
-                                    direction={orderBy === 'user.email' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('user.email')}
-                                >
-                                    Email
-                                </TableSortLabel>
-                            </TableCell>
+              <TableCell className='p-2'>
+                <TableSortLabel
+                  active={orderBy === 'cust_paid'}
+                  direction={orderBy === 'cust_paid' ? order : 'asc'}
+                  onClick={() => handleRequestSort('cust_paid')}
+                >
+                  Amount Paid
+                </TableSortLabel>
+              </TableCell>
+              <TableCell className='p-2'>
+                <TableSortLabel
+                  active={orderBy === 'paid_via'}
+                  direction={orderBy === 'paid_via' ? order : 'asc'}
+                  onClick={() => handleRequestSort('paid_via')}
+                >
+                  Payment  Method
+                </TableSortLabel>
+              </TableCell>
 
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'totalQuestion'}
-                                    direction={orderBy === 'totalQuestion' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('totalQuestion')}
-                                >
-                                    Phone
-                                </TableSortLabel>
-                            </TableCell>
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'city'}
-                                    direction={orderBy === 'city' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('city')}
-                                >
-                                    City
-                                </TableSortLabel>
-                            </TableCell>
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'state'}
-                                    direction={orderBy === 'state' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('state')}
-                                >
-                                    State
-                                </TableSortLabel>
-                            </TableCell>
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'country'}
-                                    direction={orderBy === 'country' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('country')}
-                                >
-                                    Country
-                                </TableSortLabel>
-                            </TableCell>
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'totalQuestion'}
-                                    direction={orderBy === 'totalQuestion' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('totalQuestion')}
-                                >
-                                    Zip Code
-                                </TableSortLabel>
-                            </TableCell>
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'totalQuestion'}
-                                    direction={orderBy === 'totalQuestion' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('totalQuestion')}
-                                >
-                                    Gateway
-                                </TableSortLabel>
-                            </TableCell>
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'totalQuestion'}
-                                    direction={orderBy === 'totalQuestion' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('totalQuestion')}
-                                >
-                                    Payment
-                                </TableSortLabel>
-                            </TableCell>
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'totalQuestion'}
-                                    direction={orderBy === 'totalQuestion' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('totalQuestion')}
-                                >
-                                    Date
-                                </TableSortLabel>
-                            </TableCell>
+              <TableCell className='p-2'>
+                <TableSortLabel
+                  active={orderBy === 'status'}
+                  direction={orderBy === 'status' ? order : 'asc'}
+                  onClick={() => handleRequestSort('status')}
+                >
+                  Payment Status
+                </TableSortLabel>
+              </TableCell>
+
+              <TableCell className='p-2'>
+                <TableSortLabel
+                  active={orderBy === 'createdAt'}
+                  direction={orderBy === 'createdAt' ? order : 'asc'}
+                  onClick={() => handleRequestSort('createdAt')}
+                >
+                  Date
+                </TableSortLabel>
+              </TableCell>
 
 
-                            <TableCell className='p-2'>Receipt</TableCell>
-                        </TableRow>
-                    </TableHead>
-                    <TableBody>
-                        {paginatedData.map((row) => (
-                            <TableRow key={row?._id} className='border-b'>
-                                <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                    <div className='font-medium'>{row.id}</div>
-                                </TableCell>
-                                <TableCell className='p-2'>{row.categoryName}</TableCell>
-                                <TableCell className='p-2'>{row.image}</TableCell>
-                                <TableCell className='p-2'>{row.isPremium ? 'Yes' : 'No'}</TableCell>
-                                <TableCell className='p-2'>{row.coins}</TableCell>
-                                <TableCell className='p-2'>{row.totalQuestion}</TableCell>
-                                <TableCell className='p-2'>{row.totalQuestion}</TableCell>
-                                <TableCell className='p-2'>{row.totalQuestion}</TableCell>
-                                <TableCell className='p-2'>{row.totalQuestion}</TableCell>
-                                <TableCell className='p-2'>{row.totalQuestion}</TableCell>
-                                <TableCell className='p-2'>{row.totalQuestion}</TableCell>
-                                <TableCell className='p-2'>{row.totalQuestion}</TableCell>
-                                <TableCell className='p-2'>{row.totalQuestion}</TableCell>
-                                <TableCell className='p-2'>{row.totalQuestion}</TableCell>
-                                <TableCell className='p-2'>{row.totalQuestion}</TableCell>
-                                <TableCell className='p-2'>
-                                    {hasPermission('event_manageEvents:edit') && (
+              <TableCell className='p-2'>Action</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {paginatedData.map((row) => (
+              <TableRow key={row?._id} className='border-b'>
+                <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
+                  <div className='font-medium'>{row?.orderid}</div>
+                </TableCell>
+                <TableCell className='p-2'>{row?.transactionid}</TableCell>
+                <TableCell className='p-2'>{row?.Eventid?.event_title}</TableCell>
+                <TableCell className='p-2'>{row?.user?.firstName} {row?.user?.lastName}</TableCell>
+                <TableCell className='p-2'>{row?.Eventid?.organizer?.companyInfo?.companyName}</TableCell>
+                <TableCell className='p-2'>{row?.quantity}</TableCell>
+                <TableCell className='p-2'>{row?.cust_paid}</TableCell>
+                <TableCell className='p-2'>{row?.paid_via}</TableCell>
+                <TableCell className='p-2'>
+                  <Chip label={row?.status} color={statusStyles[row?.status]} variant='tonal' />
+                </TableCell>
+                <TableCell className='p-2'>{new Date(row?.createdAt).toLocaleDateString("en-GB")},{new Date(row?.createdAt).toLocaleTimeString("en-GB", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  hour12: true
+                })}</TableCell>
 
-                                        <Pencil
-                                            onClick={() => handleEditOpen()}
-                                            className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
-                                        />
-                                    )}
-                                </TableCell>
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
+
+                <TableCell className='p-2'>
+                  {hasPermission('event_manageEvents:edit') && (
+                    <Pencil
+                      onClick={() => handleEditOpen()}
+                      className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
+                    />
+
+                  )}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
 
                 <div className='flex flex-col sm:flex-row justify-between items-center m-4 gap-4'>
                     <Typography variant='body2' className='text-gray-600'>
-                        Showing {(currentPage - 1) * rowsPerPage + 1}–{Math.min(currentPage * rowsPerPage, quizType.length)} of {quizType.length} entries
+                        Showing {(currentPage - 1) * rowsPerPage + 1}–{Math.min(currentPage * rowsPerPage, data.length)} of {data.length} entries
                     </Typography>
                     <PaginationRounded
-                        count={Math.ceil(quizType.length / rowsPerPage)}
+                        count={Math.ceil(data.length / rowsPerPage)}
                         page={currentPage}
                         onChange={(event, value) => setCurrentPage(value)}
                     />
