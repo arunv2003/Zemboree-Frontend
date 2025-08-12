@@ -6,7 +6,8 @@ import {
     TableSortLabel, TableBody, Typography, Button, FormControl,
     Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions,
     Autocomplete,
-    Avatar
+    Avatar,
+    Chip
 } from '@mui/material'
 import tableStyles from '@core/styles/table.module.css'
 import PaginationRounded from '../../announce/list/pagination'
@@ -20,6 +21,11 @@ import GoogleMapLocation from '../ManageEvent/GoogleMapLocation'
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
+
+const statusStyle = {
+    ACTIVE: "success",
+    PENDING: "error",
+}
 function BannerTable(props) {
 
 
@@ -469,7 +475,8 @@ function BannerTable(props) {
                                     {row?.longitude}
                                 </TableCell>
                                 <TableCell className='p-2'>
-                                    {row?.status}
+
+                                    <Chip label={row?.status} size='small' variant='tonal' color={statusStyle[row?.status]} />
                                 </TableCell>
 
                                 <TableCell className='p-2'>

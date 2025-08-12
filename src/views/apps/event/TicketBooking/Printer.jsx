@@ -20,13 +20,13 @@ const Printer = ({ open, handleClose, ticketid }) => {
     const reactToPrintFn = useReactToPrint({
         contentRef: printRef
     })
-
+    console.log(ticketid, "ss")
 
     // console.log(ticketid, "printer");
 
     const printInfo = async () => {
         const response = await TicketSettingService.Print(ticketid);
-        // console.log(response.data, "hiii");
+        console.log(response, "hiii");
         setdata(response?.data);
 
     }

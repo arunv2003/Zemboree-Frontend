@@ -1,21 +1,45 @@
 'use client'
-import React, { useState } from 'react'
-import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Box, TextField } from '@mui/material'
+import React, { useEffect, useState } from 'react'
+import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Box, TextField, Chip } from '@mui/material'
 import tableStyles from '@core/styles/table.module.css'
 import PaginationRounded from '../../announce/list/pagination'
 import { Pencil } from 'lucide-react'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import { useAuth } from '@/contexts/AuthContext'
+import { useParams } from 'next/navigation'
+import BookedTicket from '@/services/event/event_mgmt/BookedTicket'
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
 
+
 function TransactionTable({ handleClickOpen }) {
-  // const [quizType, setQuizType] = useState([])
-  const quizType = [{
-    categoryName: "hiii",
-    _id: 1
-  }]
+  const { id } = useParams();
+
+  const [event_id, setevent_id] = useState('');
+  const [data, setdata] = useState([]);
+
+
+  const Transaction = async () => {
+    const response = await BookedTicket.getbyEventid(id);
+    console.log(response, "dds")
+    setdata(response?.data || [])
+  }
+
+  useEffect(() => {
+    if (id) {
+      setevent_id(id);
+      Transaction()
+    }
+  }, [id])
+
+
+
+  // const [data, setdata] = useState([])
+  // const data = [{
+  //   categoryName: "hiii",
+  //   _id: 1
+  // }]
 
 
   const [currentPage, setCurrentPage] = useState(1)
@@ -37,7 +61,7 @@ function TransactionTable({ handleClickOpen }) {
     setOrderBy(property)
   }
 
-  const sortedData = [...quizType].sort((a, b) => {
+  const sortedData = [...data].sort((a, b) => {
     if (a[orderBy] < b[orderBy]) {
       return order === 'asc' ? -1 : 1
     }
@@ -55,8 +79,12 @@ function TransactionTable({ handleClickOpen }) {
     setCurrentPage(1)
   }
 
-  // setQuizType[{ categoryname: "hey" }]
+  // setdata[{ categoryname: "hey" }]
   const { hasPermission } = useAuth();
+  const statusStyles = {
+    PENDING: "warning",
+    COMPLETED: "success"
+  }
 
   return (
 
@@ -129,9 +157,18 @@ function TransactionTable({ handleClickOpen }) {
             <TableRow>
               <TableCell className='p-2'>
                 <TableSortLabel
-                  active={orderBy === 'id'}
-                  direction={orderBy === 'id' ? order : 'asc'}
-                  onClick={() => handleRequestSort('id')}
+                  active={orderBy === 'orderid'}
+                  direction={orderBy === 'orderid' ? order : 'asc'}
+                  onClick={() => handleRequestSort('orderid')}
+                >
+                  Order ID
+                </TableSortLabel>
+              </TableCell>
+              <TableCell className='p-2'>
+                <TableSortLabel
+                  active={orderBy === 'transactionid'}
+                  direction={orderBy === 'transactionid' ? order : 'asc'}
+                  onClick={() => handleRequestSort('transactionid')}
                 >
                   Transaction ID
                 </TableSortLabel>
@@ -139,9 +176,9 @@ function TransactionTable({ handleClickOpen }) {
 
               <TableCell className='p-2'>
                 <TableSortLabel
-                  active={orderBy === 'categoryName'}
-                  direction={orderBy === 'categoryName' ? order : 'asc'}
-                  onClick={() => handleRequestSort('categoryName')}
+                  active={orderBy === 'event_title'}
+                  direction={orderBy === 'event_title' ? order : 'asc'}
+                  onClick={() => handleRequestSort('event_title')}
                 >
                   Event
                 </TableSortLabel>
@@ -159,9 +196,9 @@ function TransactionTable({ handleClickOpen }) {
 
               <TableCell className='p-2'>
                 <TableSortLabel
-                  active={orderBy === 'isPremium'}
-                  direction={orderBy === 'isPremium' ? order : 'asc'}
-                  onClick={() => handleRequestSort('isPremium')}
+                  active={orderBy === 'Eventid.organizer.companyInfo.companyName'}
+                  direction={orderBy === 'Eventid.organizer.companyInfo.companyName' ? order : 'asc'}
+                  onClick={() => handleRequestSort('Eventid.organizer.companyInfo.companyName')}
                 >
                   Organizer
                 </TableSortLabel>
@@ -169,9 +206,9 @@ function TransactionTable({ handleClickOpen }) {
 
               <TableCell className='p-2'>
                 <TableSortLabel
-                  active={orderBy === 'coins'}
-                  direction={orderBy === 'coins' ? order : 'asc'}
-                  onClick={() => handleRequestSort('coins')}
+                  active={orderBy === 'quantity'}
+                  direction={orderBy === 'quantity' ? order : 'asc'}
+                  onClick={() => handleRequestSort('quantity')}
                 >
                   Quantity
                 </TableSortLabel>
@@ -179,18 +216,18 @@ function TransactionTable({ handleClickOpen }) {
 
               <TableCell className='p-2'>
                 <TableSortLabel
-                  active={orderBy === 'totalQuestion'}
-                  direction={orderBy === 'totalQuestion' ? order : 'asc'}
-                  onClick={() => handleRequestSort('totalQuestion')}
+                  active={orderBy === 'cust_paid'}
+                  direction={orderBy === 'cust_paid' ? order : 'asc'}
+                  onClick={() => handleRequestSort('cust_paid')}
                 >
-                  Payment
+                  Amount Paid
                 </TableSortLabel>
               </TableCell>
               <TableCell className='p-2'>
                 <TableSortLabel
-                  active={orderBy === 'totalQuestion'}
-                  direction={orderBy === 'totalQuestion' ? order : 'asc'}
-                  onClick={() => handleRequestSort('totalQuestion')}
+                  active={orderBy === 'paid_via'}
+                  direction={orderBy === 'paid_via' ? order : 'asc'}
+                  onClick={() => handleRequestSort('paid_via')}
                 >
                   Payment  Method
                 </TableSortLabel>
@@ -198,9 +235,9 @@ function TransactionTable({ handleClickOpen }) {
 
               <TableCell className='p-2'>
                 <TableSortLabel
-                  active={orderBy === 'totalQuestion'}
-                  direction={orderBy === 'totalQuestion' ? order : 'asc'}
-                  onClick={() => handleRequestSort('totalQuestion')}
+                  active={orderBy === 'status'}
+                  direction={orderBy === 'status' ? order : 'asc'}
+                  onClick={() => handleRequestSort('status')}
                 >
                   Payment Status
                 </TableSortLabel>
@@ -208,9 +245,9 @@ function TransactionTable({ handleClickOpen }) {
 
               <TableCell className='p-2'>
                 <TableSortLabel
-                  active={orderBy === 'totalQuestion'}
-                  direction={orderBy === 'totalQuestion' ? order : 'asc'}
-                  onClick={() => handleRequestSort('totalQuestion')}
+                  active={orderBy === 'createdAt'}
+                  direction={orderBy === 'createdAt' ? order : 'asc'}
+                  onClick={() => handleRequestSort('createdAt')}
                 >
                   Date
                 </TableSortLabel>
@@ -224,16 +261,23 @@ function TransactionTable({ handleClickOpen }) {
             {paginatedData.map((row) => (
               <TableRow key={row?._id} className='border-b'>
                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                  <div className='font-medium'>{row.id}</div>
+                  <div className='font-medium'>{row?.orderid}</div>
                 </TableCell>
-                <TableCell className='p-2'>{row.categoryName}</TableCell>
-                <TableCell className='p-2'>{row.image}</TableCell>
-                <TableCell className='p-2'>{row.isPremium ? 'Yes' : 'No'}</TableCell>
-                <TableCell className='p-2'>{row.coins}</TableCell>
-                <TableCell className='p-2'>{row.totalQuestion}</TableCell>
-                <TableCell className='p-2'>{row.totalQuestion}</TableCell>
-                <TableCell className='p-2'>{row.totalQuestion}</TableCell>
-                <TableCell className='p-2'>{row.totalQuestion}</TableCell>
+                <TableCell className='p-2'>{row?.transactionid}</TableCell>
+                <TableCell className='p-2'>{row?.Eventid?.event_title}</TableCell>
+                <TableCell className='p-2'>{row?.user?.firstName} {row?.user?.lastName}</TableCell>
+                <TableCell className='p-2'>{row?.Eventid?.organizer?.companyInfo?.companyName}</TableCell>
+                <TableCell className='p-2'>{row?.quantity}</TableCell>
+                <TableCell className='p-2'>{row?.cust_paid}</TableCell>
+                <TableCell className='p-2'>{row?.paid_via}</TableCell>
+                <TableCell className='p-2'>
+                  <Chip label={row?.status} color={statusStyles[row?.status]} variant='tonal' />
+                </TableCell>
+                <TableCell className='p-2'>{new Date(row?.createdAt).toLocaleDateString("en-GB")},{new Date(row?.createdAt).toLocaleTimeString("en-GB", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  hour12: true
+                })}</TableCell>
 
 
                 <TableCell className='p-2'>
@@ -252,10 +296,10 @@ function TransactionTable({ handleClickOpen }) {
 
         <div className='flex flex-col sm:flex-row justify-between items-center m-4 gap-4'>
           <Typography variant='body2' className='text-gray-600'>
-            Showing {(currentPage - 1) * rowsPerPage + 1}–{Math.min(currentPage * rowsPerPage, quizType.length)} of {quizType.length} entries
+            Showing {(currentPage - 1) * rowsPerPage + 1}–{Math.min(currentPage * rowsPerPage, data.length)} of {data.length} entries
           </Typography>
           <PaginationRounded
-            count={Math.ceil(quizType.length / rowsPerPage)}
+            count={Math.ceil(data.length / rowsPerPage)}
             page={currentPage}
             onChange={(event, value) => setCurrentPage(value)}
           />

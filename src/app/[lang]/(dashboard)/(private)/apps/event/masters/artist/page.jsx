@@ -7,9 +7,11 @@ function page() {
     <div>
       <ProtectedRoute permission={"event_masters:view"} >
         <SubCategoryPage />
+        
       </ProtectedRoute>
     </div>
   )
 }
+
 
 export default page

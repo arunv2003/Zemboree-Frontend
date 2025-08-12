@@ -54,7 +54,7 @@ const AttendeesService = {
 
             return response.data;
         } catch (error) {
-            return error;
+            return error?.response?.data;
         }
     },
 
@@ -104,6 +104,23 @@ const AttendeesService = {
             return error;
         }
     },
+
+
+    GetEvent: async (id) => {
+        const token = sessionStorage.getItem("user_token");
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                //   'Content-Type': 'application/json',
+            };
+
+            const response = await axios.get(`${BASE_URL}/event-management/check-in/GetEvent/${id}`, { headers });
+            return response.data;
+
+        } catch (error) {
+            return error;
+        }
+    }
 
 
 
