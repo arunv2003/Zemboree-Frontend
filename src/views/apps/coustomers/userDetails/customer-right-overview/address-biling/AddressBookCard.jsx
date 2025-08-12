@@ -1,6 +1,7 @@
 'use client'
+
 // React Imports
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -13,71 +14,30 @@ import Typography from '@mui/material/Typography'
 import { useTheme } from '@mui/material/styles'
 import IconButton from '@mui/material/IconButton'
 import Button from '@mui/material/Button'
+import UserAddress from "@/services/customers/createService" // Assuming this path is correct
 
 // Component Imports
 import OptionMenu from '@core/components/option-menu'
-import AddNewAddress from '@components/dialogs/add-edit-address'
-import OpenDialogOnElementClick from '@components/dialogs/OpenDialogOnElementClick'
+import AddNewAddress from '@components/dialogs/add-edit-address' // Assuming this path is correct
+import OpenDialogOnElementClick from '@components/dialogs/OpenDialogOnElementClick' // Assuming this path is correct
+import { toast } from 'react-toastify' // Assuming toast is correctly imported and configured
 
-const propData = [
-  {
-    typeOfAddress: 'Home',
-    isDefaultAddress: true,
-    name: 'Violet Mendoza',
-    streetAddress: '23 Shatinon Mekalan',
-    area: 'Melbourne, VIC 3000,',
-    city: 'London'
-  },
-  {
-    typeOfAddress: 'Office',
-    isDefaultAddress: false,
-    name: 'Archie Mendoza',
-    streetAddress: '45 Roker Terrace',
-    area: 'Latheronwheel',
-    city: 'London'
-  },
-  {
-    typeOfAddress: 'Family',
-    isDefaultAddress: false,
-    name: 'George Mendoza',
-    streetAddress: '512 Water Plant',
-    area: 'Melbourne, VIC 3000',
-    city: 'London'
-  }
-]
-
-// Vars
-const data = {
-  firstName: 'Violet',
-  lastName: 'Mendoza',
-  email: 'sbaser0@boston.com',
-  country: 'UK',
-  address1: '23 Shatinon Mekalan',
-  address2: 'Melbourne, VIC 3000',
-  landmark: 'Near Water Plant',
-  city: 'London',
-  state: 'Capholim',
-  zipCode: '403114',
-  taxId: 'TAX-875623',
-  vatNumber: 'SDF754K77',
-  contact: '+1 (234) 464-0600'
-}
-
-const CustomerAddress = props => {
-  // Props
-  const { typeOfAddress, isDefaultAddress, name, streetAddress, area, city } = props
-
-  // States
+const CustomerAddress = ({ typeOfAddress, isDefaultAddress, name, addressLine1, area, city, userId,id}) => {
   const [expanded, setExpanded] = useState(isDefaultAddress ? true : false)
+  const theme = useTheme()
 
-  // Vars
   const iconButtonProps = {
     children: <i className='tabler-edit' />,
     className: 'text-textSecondary'
   }
+  
 
-  // Hooks
-  const theme = useTheme()
+  const handleSetDefault = () => {
+ console.log(id, "userIduserId");
+    console.log("ddddddddddddddddd");
+
+  }
+
 
   return (
     <>
@@ -102,24 +62,29 @@ const CustomerAddress = props => {
               </Typography>
               {isDefaultAddress && <Chip variant='tonal' color='success' label='Default Address' size='small' />}
             </div>
-            <Typography>{streetAddress}</Typography>
+            {/* Displaying addressLine1 as streetAddress based on common usage */}
+            <Typography>{addressLine1}</Typography>
           </div>
         </div>
         <div className='mis-10'>
           <OpenDialogOnElementClick
             element={IconButton}
             elementProps={iconButtonProps}
-            dialog={AddNewAddress}
-            dialogProps={{ data }}
+            dialog={AddNewAddress} // Component type
+            dialogProps={{ userId }} // Pass props here
           />
-          <IconButton>
+          <IconButton >
             <i className='tabler-trash text-textSecondary' />
           </IconButton>
-          <OptionMenu
-            iconClassName='text-textSecondary'
-            iconButtonProps={{ size: 'medium' }}
-            options={['Set as Default Address']}
-          />
+          
+          <IconButton onClick={handleSetDefault}>
+            <i className='tabler-exclamation-mark text-textSecondary' />
+          </IconButton>
+
+
+
+
+
         </div>
       </div>
       <Collapse in={expanded} timeout={300}>
@@ -128,7 +93,8 @@ const CustomerAddress = props => {
             {name}
           </Typography>
           <div>
-            <Typography>{streetAddress}</Typography>
+            {/* Displaying addressLine1 as streetAddress and area as part of the address details */}
+            <Typography>{addressLine1}</Typography>
             <Typography>{area}</Typography>
             <Typography>{city}</Typography>
           </div>
@@ -138,8 +104,29 @@ const CustomerAddress = props => {
   )
 }
 
-const AddressBook = () => {
-  // Vars
+
+const AddressBook = ({ userId }) => {
+  const id = userId?.selectedUser
+  const [addresses, setAddresses] = useState([])
+
+  useEffect(() => {
+    const fetchAddress = async () => {
+      try {
+        const result = await UserAddress.getAddress(id)
+        if (result?.data) {
+          setAddresses(Array.isArray(result.data) ? result.data : [result.data])
+        }
+      } catch (error) {
+        console.error("Failed to fetch address:", error)
+        toast.error("Failed to load addresses.") // Provide user feedback on error
+      }
+    }
+
+    if (id) { // Only fetch if userId is available
+      fetchAddress()
+    }
+  }, [id]) // Depend on 'id' to re-fetch when selectedUser changes
+
   const buttonProps = {
     variant: 'tonal',
     children: 'Add New Address',
@@ -150,15 +137,40 @@ const AddressBook = () => {
     <Card>
       <CardHeader
         title='Address Book'
-        action={<OpenDialogOnElementClick element={Button} elementProps={buttonProps} dialog={AddNewAddress} />}
+        action={
+          <OpenDialogOnElementClick
+            element={Button}
+            elementProps={buttonProps}
+            dialog={AddNewAddress} // Component type
+            dialogProps={{ userId }} // Props passed here
+          />
+        }
       />
       <CardContent>
-        {propData.map((address, index) => (
-          <div key={index}>
-            <CustomerAddress {...address} />
-            {index !== propData.length - 1 && <Divider />}
-          </div>
-        ))}
+        {/* Iterate over the 'addresses' state variable */}
+        {addresses.length > 0 ? (
+          addresses.map((address, index) => (
+            <div key={index}>
+              {/* Pass appropriate props from the address object. 
+                  Renamed streetAddress to addressLine1 to match API response. */}
+              <CustomerAddress
+                typeOfAddress={address.type} // Assuming 'type' from API is typeOfAddress
+                isDefaultAddress={address.isDefault}
+                name={address.firstName + ' ' + address.lastName} // Assuming firstName and lastName
+                addressLine1={address.addressLine1} // This now matches the API field
+                area={address.landmark} // Assuming 'landmark' from API is area
+                city={address.city}
+                userId={userId}
+                id={address._id}
+              />
+              {index !== addresses.length - 1 && <Divider />}
+            </div>
+          ))
+        ) : (
+          <Typography align="center" color="textSecondary">
+            No addresses found. Add a new address!
+          </Typography>
+        )}
       </CardContent>
     </Card>
   )

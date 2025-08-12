@@ -15,7 +15,7 @@ import OpenDialogOnElementClick from '@components/dialogs/OpenDialogOnElementCli
 
 const CustomerDetails = ({ customerData, user }) => {
 
-  console.log('user', user)
+  // console.log('user', user)
 
 
   // Vars

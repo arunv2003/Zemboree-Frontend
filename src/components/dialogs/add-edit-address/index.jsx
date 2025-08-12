@@ -10,31 +10,35 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-import Grid from '@mui/material/Grid2'
 import MenuItem from '@mui/material/MenuItem'
 import Switch from '@mui/material/Switch'
 import FormControlLabel from '@mui/material/FormControlLabel'
+import AddAddress from "@/services/customers/createService"
 
-// Third-party Imports
+// Custom Imports
 import classnames from 'classnames'
-
-// Component Imports
 import CustomInputVertical from '@core/components/custom-inputs/Vertical'
 import DialogCloseButton from '../DialogCloseButton'
 import CustomTextField from '@core/components/mui/TextField'
+import GoogleAddressMapLocation from './GoogleSearch'
+import { Grid } from '@mui/system'
+import axios from 'axios'
+import { toast } from 'react-toastify'
 
-const countries = ['Select Country', 'France', 'Russia', 'China', 'UK', 'US']
 
 const initialAddressData = {
   firstName: '',
-  lastName: '',
   country: '',
   address1: '',
-  address2: '',
   landmark: '',
   city: '',
+  flat: "",
+  mobile: "",
   state: '',
-  zipCode: ''
+  zipCode: '',
+  latitude: '',
+  longitude: '',
+  isDefault: false,
 }
 
 const customInputData = [
@@ -53,26 +57,49 @@ const customInputData = [
   }
 ]
 
-const AddEditAddress = ({ open, setOpen, data }) => {
-  // Vars
-  const initialSelected = customInputData?.find(item => item.isSelected)?.value || ''
+const AddEditAddress = ({ open, setOpen, data, userId }) => {
 
-  // States
+
+  const initialSelected = customInputData.find(item => item.isSelected)?.value || ''
   const [selected, setSelected] = useState(initialSelected)
   const [addressData, setAddressData] = useState(initialAddressData)
 
-  const handleChange = prop => {
-    if (typeof prop === 'string') {
-      setSelected(prop)
-    } else {
-      setSelected(prop.target.value)
-    }
-  }
-
   useEffect(() => {
     setAddressData(data ?? initialAddressData)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open])
+  }, [open, data])
+
+  const handleChange = prop => {
+    setSelected(typeof prop === 'string' ? prop : prop.target.value)
+  }
+
+  const handleAddress = async () => {
+    const id = userId?.selectedUser
+    const payload = {
+      type: selected, 
+      deliveryTime: selected === 'home' ? '7am - 9pm' : '10am - 6pm', // optional
+      firstName: addressData.firstName || '',
+      country: addressData.country || '',
+      addressLine1: addressData.address1 || '',
+      landmark: addressData.landmark || '',
+      city: addressData.city || '',
+      flat: addressData.flat || '',
+      mobile: addressData.mobile || '',
+      state: addressData.state || '',
+      zipCode: addressData.zipCode || '',
+      latitude: addressData.latitude || '',
+      longitude: addressData.longitude || '',
+      isDefault: addressData.isDefault
+    }
+    const result = await AddAddress.addAddress(id, payload)
+    toast.success(result.message)
+
+  }
+
+  const handleToggleDefault = (event) => {
+    setAddressData({ ...addressData, isDefault: event.target.checked })
+  }
+
+
 
   return (
     <Dialog
@@ -83,154 +110,145 @@ const AddEditAddress = ({ open, setOpen, data }) => {
         setOpen(false)
         setSelected(initialSelected)
       }}
-      closeAfterTransition={false}
       sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
     >
-      <DialogTitle variant='h4' className='flex gap-2 flex-col text-center sm:pbs-16 sm:pbe-6 sm:pli-16'>
+      <DialogTitle variant='h4' className='flex flex-col text-center'>
         {data ? 'Edit Address' : 'Add New Address'}
-        <Typography component='span' className='flex flex-col text-center'>
+        <Typography component='span'>
           {data ? 'Edit Address for future billing' : 'Add address for billing address'}
         </Typography>
       </DialogTitle>
       <form onSubmit={e => e.preventDefault()}>
-        <DialogContent className='pbs-0 sm:pli-16'>
+        <DialogContent>
           <DialogCloseButton onClick={() => setOpen(false)} disableRipple>
             <i className='tabler-x' />
           </DialogCloseButton>
+
           <Grid container spacing={6}>
-            {customInputData.map((item, index) => {
-              let asset
+            {customInputData.map((item, index) => (
+              <Grid size={{ xs: 12, md: 6 }} key={index}>
+                <CustomInputVertical
+                  type='radio'
+                  data={{ ...item, asset: <i className={classnames(item.asset, 'text-[28px]')} /> }}
+                  selected={selected}
+                  name='addressType'
+                  handleChange={handleChange}
+                />
+              </Grid>
+            ))}
 
-              if (item.asset && typeof item.asset === 'string') {
-                asset = <i className={classnames(item.asset, 'text-[28px]')} />
-              }
-
-              return (
-                <Grid size={{ xs: 12, sm: 6 }} key={index}>
-                  <CustomInputVertical
-                    type='radio'
-                    key={index}
-                    data={{ ...item, asset }}
-                    selected={selected}
-                    name='addressType'
-                    handleChange={handleChange}
-                  />
-                </Grid>
-              )
-            })}
-            <Grid size={{ xs: 12, sm: 6 }}>
+            <Grid size={{ xs: 12, md: 6 }}>
               <CustomTextField
                 fullWidth
-                label='First Name'
+                label='Name'
                 name='firstName'
-                variant='outlined'
                 placeholder='John'
-                value={addressData?.firstName}
+                value={addressData.firstName}
                 onChange={e => setAddressData({ ...addressData, firstName: e.target.value })}
               />
             </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
+            <Grid size={{ xs: 12, md: 6 }}>
               <CustomTextField
                 fullWidth
-                label='Last Name'
-                name='lastName'
-                variant='outlined'
-                placeholder='Doe'
-                value={addressData?.lastName}
-                onChange={e => setAddressData({ ...addressData, lastName: e.target.value })}
+                label='Mobile No'
+                name='mobile'
+                placeholder='Enter Number'
+                value={addressData.mobile}
+                onChange={e => setAddressData({ ...addressData, mobile: e.target.value })}
               />
             </Grid>
-            <Grid size={{ xs: 12 }}>
-              <CustomTextField
-                select
-                fullWidth
-                label='Country'
-                name='country'
-                variant='outlined'
-                value={addressData?.country?.toLowerCase().replace(/\s+/g, '-') || ''}
-                onChange={e => setAddressData({ ...addressData, country: e.target.value })}
-              >
-                {countries.map((item, index) => (
-                  <MenuItem key={index} value={index === 0 ? '' : item.toLowerCase().replace(/\s+/g, '-')}>
-                    {item}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-            </Grid>
-            <Grid size={{ xs: 12 }}>
-              <CustomTextField
-                fullWidth
-                label='Address Line 1'
-                name='address1'
-                variant='outlined'
-                placeholder='12, Business Park'
-                value={addressData?.address1}
-                onChange={e => setAddressData({ ...addressData, address1: e.target.value })}
+
+            {/* Location Search Component */}
+            <Grid size={{ xs: 12, md: 12 }}>
+              <GoogleAddressMapLocation
+                setFormData={setAddressData}
+                googleMapData={{
+                  latitude: addressData.latitude || 28.6139,
+                  longitude: addressData.longitude || 77.2090
+                }}
               />
             </Grid>
-            <Grid size={{ xs: 12 }}>
+
+
+
+            <Grid size={{ xs: 12, md: 6 }}>
               <CustomTextField
                 fullWidth
-                label='Address Line 2'
-                name='address1'
-                variant='outlined'
-                placeholder='Mall Road'
-                value={addressData?.address2}
-                onChange={e => setAddressData({ ...addressData, address2: e.target.value })}
+                label='Flat No/House No/Building Name'
+                name='Flat number'
+                placeholder='Nr. Hard Rock Cafe'
+                value={addressData.flat}
+                onChange={e => setAddressData({ ...addressData, flat: e.target.value })}
               />
             </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
+
+
+            <Grid size={{ xs: 12, md: 6 }}>
               <CustomTextField
                 fullWidth
                 label='Landmark'
                 name='landmark'
-                variant='outlined'
                 placeholder='Nr. Hard Rock Cafe'
-                value={addressData?.landmark}
+                value={addressData.landmark}
                 onChange={e => setAddressData({ ...addressData, landmark: e.target.value })}
               />
             </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
+
+
+
+            <Grid size={{ xs: 12, md: 6 }}>
               <CustomTextField
                 fullWidth
+                sx={{ display: 'none' }}
                 label='City'
                 name='city'
-                variant='outlined'
                 placeholder='Los Angeles'
-                value={addressData?.city}
+                value={addressData.city}
                 onChange={e => setAddressData({ ...addressData, city: e.target.value })}
               />
             </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
+
+            <Grid size={{ xs: 12, md: 6 }}>
               <CustomTextField
+                sx={{ display: 'none' }}
                 fullWidth
                 label='State'
                 name='state'
-                variant='outlined'
                 placeholder='California'
-                value={addressData?.state}
+                value={addressData.state}
                 onChange={e => setAddressData({ ...addressData, state: e.target.value })}
               />
             </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
+
+
+
+            <Grid size={{ xs: 12, md: 12 }}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    checked={addressData.isDefault}
+                    onChange={handleToggleDefault}
+                  />
+                }
+                label='Make this default Delivery address'
+              />
+            </Grid>
+            <Grid size={{ xs: 12, md: 6 }}>
               <CustomTextField
+                sx={{ display: 'none' }}
                 fullWidth
-                label='Zip Code'
-                type='number'
+                label='Pin Code'
                 name='zipCode'
-                variant='outlined'
                 placeholder='99950'
-                value={addressData?.zipCode}
+                value={addressData.zipCode}
                 onChange={e => setAddressData({ ...addressData, zipCode: e.target.value })}
               />
             </Grid>
-            <Grid size={{ xs: 12 }}>
-              <FormControlLabel control={<Switch defaultChecked />} label='Make this default shipping address' />
-            </Grid>
           </Grid>
         </DialogContent>
-        <DialogActions className='justify-center pbs-0 sm:pbe-16 sm:pli-16'>
-          <Button variant='contained' onClick={() => setOpen(false)} type='submit'>
+
+        <DialogActions className='justify-center'>
+          <Button variant='contained' onClick={handleAddress}>
             {data ? 'Update' : 'Submit'}
           </Button>
           <Button
@@ -240,7 +258,6 @@ const AddEditAddress = ({ open, setOpen, data }) => {
               setOpen(false)
               setSelected(initialSelected)
             }}
-            type='reset'
           >
             Cancel
           </Button>

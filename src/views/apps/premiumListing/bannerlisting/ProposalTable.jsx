@@ -160,11 +160,11 @@ const ProposalTable = () => {
         const columnHelper = createColumnHelper()
 
         return [
-            columnHelper.accessor('BannerId', {
-                header: 'Banner Id',
+            columnHelper.accessor('PROPOSALId', {
+                header: 'PROPOSAL Id',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original?.BannerId}
+                        {row.original?.PROPOSALId}
 
                     </Typography>
                 )
@@ -192,8 +192,7 @@ const ProposalTable = () => {
                 header: 'PACKAGE NAME',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original?.basicDetails?.bannerPackage}
-
+                        {row.original?.basicDetails?.bannerPackage}{row.original?.basicDetails?.paidListingPackage}
                     </Typography>
                 )
             }),
