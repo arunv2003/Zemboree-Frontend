@@ -406,25 +406,25 @@ const AddcouponModal = () => {
               <div className='flex flex-row items-center '>
                 <p>Country:</p>
                 <p className='mx-2'>
-                  {addcoupondata.BusinessId?.locationInfo?.country?.name || 'N/A'}
+                  {addcoupondata.BusinessId?.locationInfo?.country || 'N/A'}
                 </p>
               </div>
               <div className='flex flex-row items-center '>
                 <p>State:</p>
                 <p className='mx-2'>
-                  {addcoupondata.BusinessId?.locationInfo?.state?.name || 'N/A'}
+                  {addcoupondata.BusinessId?.locationInfo?.state || 'N/A'}
                 </p>
               </div>
               <div className='flex flex-row items-center '>
                 <p>City:</p>
                 <p className='mx-2'>
-                  {addcoupondata.BusinessId?.locationInfo?.city?.name || 'N/A'}
+                  {addcoupondata.BusinessId?.locationInfo?.city || 'N/A'}
                 </p>
               </div>
               <div className='flex flex-row items-center '>
                 <p>Area:</p>
                 <p className='mx-2'>
-                  {addcoupondata.BusinessId?.locationInfo?.area?.name || 'N/A'}
+                  {addcoupondata.BusinessId?.locationInfo?.area || 'N/A'}
                 </p>
               </div>
             </div>
@@ -762,7 +762,7 @@ const AddcouponModal = () => {
           >
             <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
             <MenuItem value='EXPIRED'>EXPIRED</MenuItem>
-            <MenuItem value='INACTIVE'>PENDING</MenuItem>
+            <MenuItem value='PENDING'>PENDING</MenuItem>
           </CustomTextField>
         </div>
       </div>
