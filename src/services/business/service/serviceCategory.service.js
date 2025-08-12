@@ -94,6 +94,20 @@ const serviceCategoryService = {
             throw error; // Re-throw the error for the calling component to handle
         }
     },
+
+    // GET ATTRIBUTE BY CATEGORY ID
+    getAttributeByCatId: async id => {
+        const token = sessionStorage.getItem('user_token')
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+            }
+            const response = await axios.get(`${BASE_URL}/admin/service-category/getbyCat/${id}`, { headers })
+            return response.data
+        } catch (error) {
+            throw error
+        }
+    },
 }
 
 export default serviceCategoryService

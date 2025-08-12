@@ -138,7 +138,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                 </SubMenu>
               )}
               <SubMenu label='Service Category'>
-                <MenuItem href={`/${locale}/apps/listing/service/attribute-set`}>Attribte Set</MenuItem>
+                {/* <MenuItem href={`/${locale}/apps/listing/service/attribute-set`}>Attribte Set</MenuItem> */}
                 <MenuItem href={`/${locale}/apps/listing/service/attribute`}>Attribte</MenuItem>
                 <MenuItem href={`/${locale}/apps/listing/service/category`}>Category</MenuItem>
               </SubMenu>

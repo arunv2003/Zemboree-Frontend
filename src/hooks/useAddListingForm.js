@@ -10,6 +10,7 @@ import stateService from '@/services/location/state.services'
 import CityService from '@/services/location/city.service'
 import areaService from '@/services/location/area.services'
 import bankService from '@/services/business/bank.service'
+import serviceCategoryService from '@/services/business/service/serviceCategory.service'
 import Image from '@/services/imageService'
 
 // Add these constants at the top of your useAddListingForm.js file
@@ -239,6 +240,7 @@ export const AddListingProvider = ({ onSuccess, children }) => {
   const [isCitiesLoading, setIsCitiesLoading] = useState(false)
   const [isAreasLoading, setIsAreasLoading] = useState(false)
   const [bankerName, setBankerName] = useState([])
+  const [categoryTree, setCategoryTree] = useState([])
 
   const allData = {
     companyFormData,
@@ -268,6 +270,7 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     getCities()
     getAreas()
     getBankerName()
+    getServiceCategory()
   }, [])
 
   // Start Getting data From services
@@ -281,6 +284,12 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     const res = await categoryService.getCategories()
 
     setCategory(res.data)
+  }
+
+  // service category
+  const getServiceCategory = async () => {
+    const res = await serviceCategoryService.getAllServiceCategory()
+    setCategoryTree(res.data)
   }
 
   const getBusinessSubCategory = async () => {
@@ -923,6 +932,7 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     isCitiesLoading,
     isAreasLoading,
     bankerName,
+    categoryTree,
     allData,
     handleSecurityChange,
     validate, // Expose validation functions

@@ -5,7 +5,6 @@ import { useState, useEffect } from 'react'
 // MUI Imports
 import Card from '@mui/material/Card'
 import Grid from '@mui/material/Grid2'
-import Button from '@mui/material/Button'
 import Divider from '@mui/material/Divider'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
@@ -15,14 +14,16 @@ import CardActions from '@mui/material/CardActions'
 // Components Imports
 import CustomTextField from '@core/components/mui/TextField'
 import OtpVerification from './OtpVerification'
-import subCategoryService from '@/services/category/subCategory.service'
-
+// import subCategoryService from '@/services/category/subCategory.service'
+import FiberManualRecordOutlinedIcon from '@mui/icons-material/FiberManualRecordOutlined'
 import { useAddListingFormContext } from '@/hooks/useAddListingForm'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import serviceAttributeService from '@/services/business/service/serviceAttribute.service'
 
 const FormLayoutsSeparator = ({ nextHandle }) => {
   const [subCategories, setSubCategories] = useState([])
   const [isSubCategoriesLoading, setIsSubCategoriesLoading] = useState(false)
+  const [attributes, setAttributes] = useState([]);
 
   const {
     companyFormData,
@@ -36,10 +37,11 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
     legalStatus,
     employeeNumber,
     category,
+    categoryTree,
     setContactVerified
   } = useAddListingFormContext()
 
-  const handleSubmit = (e) => {
+  const handleSubmit = e => {
     e.preventDefault()
 
     const isValid = validateCompany()
@@ -55,27 +57,58 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
 
   useEffect(() => {
     if (companyFormData.businessCategory) {
-      fetchSubCategories(companyFormData.businessCategory)
+      fetchServiceAttribute(companyFormData.businessCategory)
     } else {
       setSubCategories([])
     }
   }, [companyFormData.businessCategory])
 
+  const renderCategoryOptions = (nodes, level = 0) => {
+    return nodes.flatMap(node => {
+      const indentation = '\u00A0\u00A0'.repeat(level)
 
-  const fetchSubCategories = async (categoryId) => {
+      const items = [
+        <MenuItem key={node._id} value={node._id}>
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            {indentation}
+            <FiberManualRecordOutlinedIcon style={{ fontSize: '0.6rem', marginRight: 4 }} />
+            {node.name}
+          </div>
+        </MenuItem>
+      ]
+
+      if (node.children && node.children.length > 0) {
+        items.push(...renderCategoryOptions(node.children, level + 1))
+      }
+
+      return items
+    })
+  }
+
+  // const fetchSubCategories = async categoryId => {
+  //   try {
+  //     setIsSubCategoriesLoading(true)
+  //     const res = await subCategoryService.getByCategoryId(categoryId)
+  //     setSubCategories(res.data)
+  //   } catch (error) {
+  //     console.error('Failed to fetch subcategories:', error)
+  //     setSubCategories([])
+  //   } finally {
+  //     setIsSubCategoriesLoading(false)
+  //   }
+  // }
+
+  const fetchServiceAttribute = async (categoryId) => {
     try {
-      setIsSubCategoriesLoading(true)
-      const res = await subCategoryService.getByCategoryId(categoryId)
-      setSubCategories(res.data)
+      const res = await serviceAttributeService.getServiceAttributeByCatId(categoryId)
+      setAttributes(res.data)
+      console.log('Service Attributes:', res.data)
     } catch (error) {
-      console.error('Failed to fetch subcategories:', error)
-      setSubCategories([])
-    } finally {
-      setIsSubCategoriesLoading(false)
+      console.error('Failed to fetch service attributes:', error)
     }
   }
 
-  const handleCategoryChange = (e) => {
+  const handleCategoryChange = e => {
     handleCompanyChange('businessCategory')(e)
     handleCompanyChange('businessSubCategory')({ target: { value: '' } })
   }
@@ -96,7 +129,11 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
             <Grid size={{ xs: 12, sm: 6 }}>
               <CustomTextField
                 fullWidth
-                label={<>Company Name <span style={{ color: 'red' }}>*</span> </>}
+                label={
+                  <>
+                    Company Name <span style={{ color: 'red' }}>*</span>{' '}
+                  </>
+                }
                 placeholder='Ex: Easy solutions pvt ltd'
                 name='companyName'
                 value={companyFormData.companyName}
@@ -126,13 +163,17 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                     helperText={companyErrors.establishYear}
                   />
                 }
-                placeholderText="Ex: 19XX"
+                placeholderText='Ex: 19XX'
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <CustomTextField
                 fullWidth
-                label={<>Company CEO Name <span style={{ color: 'red' }}>*</span> </>}
+                label={
+                  <>
+                    Company CEO Name <span style={{ color: 'red' }}>*</span>{' '}
+                  </>
+                }
                 placeholder='Ex: Peter parker '
                 name='companyCeo'
                 value={companyFormData.companyCeo}
@@ -145,20 +186,29 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
               <CustomTextField
                 select
                 fullWidth
-                label={<>Nature Of Business <span style={{ color: 'red' }}>*</span> </>}
+                label={
+                  <>
+                    Nature Of Business <span style={{ color: 'red' }}>*</span>{' '}
+                  </>
+                }
                 value={companyFormData.businessNature}
                 onChange={handleCompanyChange('businessNature')}
                 error={!!companyErrors.businessNature}
                 helperText={companyErrors.businessNature}
               >
-                <MenuItem value='' disabled>Select Business Nature</MenuItem>
-                {businessNature && businessNature.map((item) => (
-                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                ))}
+                <MenuItem value='' disabled>
+                  Select Business Nature
+                </MenuItem>
+                {businessNature &&
+                  businessNature.map(item => (
+                    <MenuItem key={item._id} value={item._id}>
+                      {item.name}
+                    </MenuItem>
+                  ))}
               </CustomTextField>
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
-              <CustomTextField
+              {/* <CustomTextField
                 select
                 fullWidth
                 label={<>Business Category <span style={{ color: 'red' }}>*</span> </>}
@@ -171,9 +221,33 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 {category && category.map((item) => (
                   <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
                 ))}
+              </CustomTextField> */}
+              <CustomTextField
+                select
+                fullWidth
+                size='small'
+                label={
+                  <>
+                    Business Category <span style={{ color: 'red' }}>*</span>{' '}
+                  </>
+                }
+                value={companyFormData.businessCategory}
+                onChange={handleCategoryChange}
+                // SelectProps={{ multiple: true }}
+                error={!!companyErrors.businessCategory}
+                helperText={companyErrors.businessCategory}
+                MenuProps={{
+                  PaperProps: {
+                    style: { maxHeight: 250, overflowY: 'auto' }
+                  }
+                }}
+              >
+                <MenuItem value=''>None</MenuItem>
+                {renderCategoryOptions(categoryTree)}
               </CustomTextField>
             </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
+
+            {/* <Grid size={{ xs: 12, sm: 6 }}>
               <CustomTextField
                 select
                 fullWidth
@@ -195,37 +269,75 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                   <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
                 ))}
               </CustomTextField>
-            </Grid>
+            </Grid> */}
+
+            {attributes && attributes.map((attribute, index) => (
+              <Grid key={attribute._id || index} size={{ xs: 12, sm: 6 }}>
+                <CustomTextField
+                  fullWidth
+                  select
+                  label={attribute.name}
+                  placeholder={`Select ${attribute.name}`}
+                  value={companyFormData[attribute.name] || ''}
+                  onChange={(e) => handleCompanyChange(attribute.name, e.target.value)}
+                >
+                  {attribute.values?.map((option) => (
+                    <MenuItem key={option._id} value={option.text}>
+                      {option.text}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+              </Grid>
+            ))}
+
             <Grid size={{ xs: 12, sm: 6 }}>
               <CustomTextField
                 select
                 fullWidth
-                label={<>Number Of Employee <span style={{ color: 'red' }}>*</span> </>}
+                label={
+                  <>
+                    Number Of Employee <span style={{ color: 'red' }}>*</span>{' '}
+                  </>
+                }
                 value={companyFormData.employeeNumber}
                 onChange={handleCompanyChange('employeeNumber')}
                 error={!!companyErrors.employeeNumber}
                 helperText={companyErrors.employeeNumber}
               >
-                <MenuItem value='' disabled>Select Employee Number</MenuItem>
-                {employeeNumber && employeeNumber.map((item) => (
-                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                ))}
+                <MenuItem value='' disabled>
+                  Select Employee Number
+                </MenuItem>
+                {employeeNumber &&
+                  employeeNumber.map(item => (
+                    <MenuItem key={item._id} value={item._id}>
+                      {item.name}
+                    </MenuItem>
+                  ))}
               </CustomTextField>
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <CustomTextField
                 select
                 fullWidth
-                label={<>Business Legal Status <span style={{ color: 'red' }}>*</span> </>}
+                label={
+                  <>
+                    Business Legal Status <span style={{ color: 'red' }}>*</span>{' '}
+                  </>
+                }
                 value={companyFormData.businessLegal}
                 onChange={handleCompanyChange('businessLegal')}
                 error={!!companyErrors.businessLegal}
                 helperText={companyErrors.businessLegal}
               >
-                <MenuItem value='' disabled>Select Legal Status</MenuItem>
-                {legalStatus && legalStatus.map((item) => (
-                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                ))}
+                <MenuItem value='' disabled>
+                  Select Legal Status
+                </MenuItem>
+                {legalStatus &&
+                  legalStatus.map(item => (
+                    <MenuItem key={item._id} value={item._id}>
+                      {item.name}
+                    </MenuItem>
+                  ))}
               </CustomTextField>
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
@@ -242,7 +354,11 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 fullWidth
                 rows={4}
                 multiline
-                label={<>About Us <span style={{ color: 'red' }}>*</span> </>}
+                label={
+                  <>
+                    About Us <span style={{ color: 'red' }}>*</span>{' '}
+                  </>
+                }
                 placeholder='Write Something about Business and Services'
                 value={companyFormData.aboutUs}
                 onChange={handleCompanyChange('aboutUs')}
@@ -264,7 +380,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 label='Office Landline'
                 placeholder='Ex: 4455xxxxxx'
                 value={contactFormData.officeLandline}
-                onChange={(e) => {
+                onChange={e => {
                   const value = e.target.value.replace(/\D/g, '')
                   if (value.length <= 10) {
                     handleContactChange('officeLandline')({ target: { value } })
@@ -281,7 +397,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 label='Toll Free Number'
                 placeholder='Ex: 4455xxxxxx'
                 value={contactFormData.tollFreeNumber}
-                onChange={(e) => {
+                onChange={e => {
                   const value = e.target.value.replace(/\D/g, '')
                   if (value.length <= 10) {
                     handleContactChange('tollFreeNumber')({ target: { value } })
@@ -318,7 +434,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 type='mobile'
                 to='primary'
                 value={contactFormData.phoneNo}
-                onChange={(e) => {
+                onChange={e => {
                   const value = e.target.value.replace(/\D/g, '')
                   if (value.length <= 10) {
                     handleContactChange('phoneNo')({ target: { value } })
@@ -341,7 +457,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 type='mobile'
                 to='alternate'
                 value={contactFormData.alternateNo}
-                onChange={(e) => {
+                onChange={e => {
                   const value = e.target.value.replace(/\D/g, '')
                   if (value.length <= 10) {
                     handleContactChange('alternateNo')({ target: { value } })
