@@ -152,6 +152,10 @@ const ChristManage = ({ handleAddEmployee }) => {
         header: 'City',
         cell: ({ row }) => <Typography color='text.primary'>{row.original.location.city.name.toString() || 'N/A'}</Typography>
       }),
+      columnHelper.accessor('status', {
+        header: 'Status',
+        cell: ({ row }) => <Typography color='text.primary'>{row.original?.status || 'N/A'}</Typography>
+      }),
       columnHelper.accessor('createdAt', {
         header: 'Added Date',
         cell: ({ row }) => (
@@ -187,11 +191,11 @@ const ChristManage = ({ handleAddEmployee }) => {
         )
       }),
       columnHelper.accessor('updatedBy', {
-      header: 'Updated By',
+        header: 'Updated By',
         cell: ({ row }) => <Typography color='text.primary'>{row.original.updatedBy?.userType === "ADMIN" ? 'ADMIN' : row.original.updatedBy?.userId?.employee_id || "N/A"}</Typography>
       }),
       columnHelper.accessor('createdBy', {
-      header: 'Created By',
+        header: 'Created By',
         cell: ({ row }) => <Typography color='text.primary'>{row.original.createdBy?.userType === "ADMIN" ? 'ADMIN' : row.original.createdBy?.userId?.employee_id || "N/A"}</Typography>
       }),
       columnHelper.accessor('action', {

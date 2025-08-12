@@ -8,7 +8,7 @@ import React, { useState } from 'react'
 const page = () => {
     const [addTemple, setaddTemple] = useState(false)
     return (
-       <ProtectedRoute permission={"jainism_manage_temple:view"} >
+       <ProtectedRoute permission={"spiritual_jain_manage_temple:view"} >
         <JainismFormProvider onSuccess={() => setaddTemple(false)}>
             {addTemple ? <AddJainTemple handleAddView={() => setaddTemple(false)} /> : <JainismManage handleAddEmployee={() => setaddTemple(true)} />}
         </JainismFormProvider>
