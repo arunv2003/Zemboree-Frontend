@@ -98,6 +98,8 @@ const ProductListTable = () => {
 
   const getusers = async () => {
     const res = await getAllusers.allusers()
+    console.log(res,"resres");
+    
     setData(res.data)
   }
 
@@ -110,7 +112,7 @@ const ProductListTable = () => {
   const [rowSelection, setRowSelection] = useState({})
   const [data, setData] = useState([])
   const [globalFilter, setGlobalFilter] = useState('')
-  const { lang: locale } = useParams()
+  
 
   const [modalOpen, setModalOpen] = useState(false)
   const [modalMode, setModalMode] = useState('view')

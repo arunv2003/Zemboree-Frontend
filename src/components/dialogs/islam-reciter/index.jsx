@@ -10,13 +10,14 @@ import CustomTextField from '@core/components/mui/TextField'
 import DialogCloseButton from '../DialogCloseButton'
 import { useState } from 'react'
 import { MenuItem } from '@mui/material'
-import FileUploader from './FileUploader'
+// import FileUploader from './FileUploader'
 import ImageService from '@/services/imageService'
 import { position } from 'stylis'
+import FileUploader from '@/components/FileUploader'
 
 const AddContent = ({ handleClose, handleAdd, title }) => {
-  const [data, setData] = useState({ name: '', position: '', profile_image: '' })
-  const [errors, setErrors] = useState({ name: '', position: '', profile_image: '' })
+  const [data, setData] = useState({ name: '', profile_image: '' })
+  const [errors, setErrors] = useState({ name: '', profile_image: '' })
   //image upload state
   const [imageUploading, setImageUploading] = useState(false)
   const [imageId, setImageId] = useState('')
@@ -26,10 +27,16 @@ const AddContent = ({ handleClose, handleAdd, title }) => {
     setErrors(prev => ({ ...prev, [name]: '' })) // clear error
   }
 
+  const handleImageChange = (e) => {
+    const {name , value} = e.target
+    if (name === 'profile_image' && value) {
+      setData({ ...data, profile_image: value })
+    }
+  }
+
   const validate = () => {
     const newErrors = {}
     if (!data.name.trim()) newErrors.name = `${title} is required'`
-    if (!data.position) newErrors.position = 'Position is required'
     if (!data.profile_image) newErrors.profile_image = 'Profile image is required'
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
@@ -57,40 +64,8 @@ const AddContent = ({ handleClose, handleAdd, title }) => {
           error={!!errors.name}
           helperText={errors.name}
         />
-        <CustomTextField
-          fullWidth
-          label={'Position'}
-          variant='outlined'
-          value={data.position}
-          type='number'
-          onChange={e => handleChange('position', e.target.value)}
-          placeholder={`Select Position`}
-          className='mb-4'
-          error={!!errors.position}
-          helperText={errors.position}
-        />
 
-        <FileUploader
-          onFileSelect={async (file) => {
-            setImageUploading(true)
-            if (file) {
-              const url = URL.createObjectURL(file)
-              const formData = new FormData()
-              formData.append('image', file)
-              const uploadedFile = await ImageService.uploadImage(formData)
-              const imageUrl = uploadedFile.data.url
-              setImageId(uploadedFile.data.public_id)
-              handleChange('profile_image', imageUrl)
-              setImageUploading(false)
-            }
-            setImageUploading(false)
-          }}
-          imageUploading={imageUploading}
-          error_text={errors.profile_image}
-          initialFile={data.profile_image}
-          imageId={imageId}
-          setImageUploading={setImageUploading}
-        />
+        <FileUploader acceptedFiles={['image/jpeg', 'image/png']} error_text={errors.profile_image} initialFile={data.profile_image} label={"Reciter Image"} name={"profile_image"} onFileSelect={handleImageChange} cropSize={{ width: 400, height: 400 }} isWatermark={false} />
 
       </DialogContent>
       <DialogActions className='flex flex-col sm:flex-row sm:justify-end gap-3 px-4 pb-4 sm:px-6 sm:pb-6'>
@@ -111,11 +86,17 @@ const EditContent = ({ handleClose, data, handleUpdate, title }) => {
   const [imageId, setImageId] = useState('')
   const [imageUploading, setImageUploading] = useState(false)
   console.log('EditContent data:', data);
-  
+
 
   const handleChange = (name, value) => {
     setEditData({ ...editData, [name]: value })
     setErrors(prev => ({ ...prev, [name]: '' }))
+  }
+  const handleImageChange = (e) => {
+    const { name, value } = e.target
+    if (name === 'profile_image' && value) {
+      setEditData({ ...editData, profile_image: value })
+    }
   }
 
   const validate = () => {
@@ -163,27 +144,7 @@ const EditContent = ({ handleClose, data, handleUpdate, title }) => {
           helperText={errors.position}
         />
 
-        <FileUploader
-          onFileSelect={async (file) => {
-            setImageUploading(true)
-            if (file) {
-              const url = URL.createObjectURL(file)
-              const formData = new FormData()
-              formData.append('image', file)
-              const uploadedFile = await ImageService.uploadImage(formData)
-              const imageUrl = uploadedFile.data.url
-              setImageId(uploadedFile.data.public_id)
-              handleChange('profile_image', imageUrl)
-              setImageUploading(false)
-            }
-            setImageUploading(false)
-          }}
-          imageUploading={imageUploading}
-          error_text={errors.profile_image}
-          initialFile={data.profile_image}
-          imageId={imageId}
-          setImageUploading={setImageUploading}
-        />
+        <FileUploader acceptedFiles={['image/jpeg', 'image/png']} error_text={errors.profile_image} initialFile={data.profile_image} label={"Reciter Image"} name={"profile_image"} onFileSelect={handleImageChange} cropSize={{ width: 400, height: 400 }} isWatermark={false} />
 
       </DialogContent>
       <DialogActions className='flex flex-col sm:flex-row sm:justify-end gap-3 px-4 pb-4 sm:px-6 sm:pb-6'>

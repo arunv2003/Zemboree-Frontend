@@ -70,7 +70,7 @@ const CustomerDetails = ({ customerData, selectedUser }) => {
               { label: 'City', value: selectedUser?.city?.name },
               { label: 'Area', value: selectedUser?.area?.name },
               { label: 'Gender', value: selectedUser?.gender?.name },
-              { label: 'Date of Birth', value: selectedUser?.dathOfBirth && new Date(selectedUser.dathOfBirth).toLocaleDateString() },
+              { label: 'Date of Birth', value: selectedUser?.dateOfBirth && new Date(selectedUser.dateOfBirth).toLocaleDateString() },
 
 
               {

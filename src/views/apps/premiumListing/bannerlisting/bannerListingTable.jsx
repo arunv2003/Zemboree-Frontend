@@ -61,11 +61,14 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 const productStatusObj = {
-    PENDING: { title: 'PENDING', color: 'warning' },
-    APPROVED: { title: 'ACTIVE', color: 'success' },
-    INACTIVE: { title: 'INACTIVE', color: 'error' },
-    REJECTED: { title: 'REJECTED', color: 'error' },
-    EXPIRE: { title: 'EXPIRE', color: 'error' },
+    PENDING: { title: 'PENDING', color: 'warning' },     // amber/orange
+    APPROVED: { title: 'ACTIVE', color: 'success' },     // green
+    PROPOSAL: { title: 'PROPOSAL', color: 'secondary' },       // light blue
+    PAID: { title: 'PAID', color: 'info' },   // purple/grey
+    INVOICED: { title: 'INVOICED', color: 'primary' },    // blue
+    INACTIVE: { title: 'INACTIVE', color: 'default' },    // grey
+    REJECTED: { title: 'REJECTED', color: 'error' },      // red
+    EXPIRE: { title: 'EXPIRE', color: 'error' }
 }
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
@@ -99,12 +102,10 @@ const BannerListingTable = () => {
     const [statusFilter, setStatusFilter] = useState('ALL')
     const [EditModalOpen, setEditModalOpen] = useState(false)
     const [EditModalMode, setEditModalMode] = useState('edit')
-    const [EditSelectedPackage, setEditSelectedPackage] = useState(null)
+    const [EditSelectedPackage, setEditSelectedPackage] = useState("")
     const [bannerId, setBannerId] = useState(null)
     const [bannerData, setBannerData] = useState()
 
-    console.log(EditSelectedPackage,'EditSelectedPackageEditSelectedPackage');
-    
 
     useEffect(() => {
         getBanner()
@@ -112,8 +113,8 @@ const BannerListingTable = () => {
 
     const getBanner = async () => {
         const res = await AllBanner.getAllBanner()
-        
-        
+        console.log(res, "resssss");
+
         setData(res.data)
     }
     const handleDetail = async (packageId) => {
@@ -131,6 +132,9 @@ const BannerListingTable = () => {
         if (statusFilter === 'ALL') return data
         if (statusFilter === 'PENDING') return data.filter(item => item.status === 'PENDING')
         if (statusFilter === 'ACTIVE') return data.filter(item => item.status === 'APPROVED')
+        if (statusFilter === 'INVOICED') return data.filter(item => item.status === 'INVOICED')
+        if (statusFilter === 'PAID') return data.filter(item => item.status === 'PAID')
+        if (statusFilter === 'PROPOSAL') return data.filter(item => item.status === 'PROPOSAL')
         if (statusFilter === 'EXPIRE') return data.filter(item => item.status === 'EXPIRE')
         return data
     }, [data, statusFilter])
@@ -161,6 +165,15 @@ const BannerListingTable = () => {
         const columnHelper = createColumnHelper()
 
         return [
+            columnHelper.accessor('BannerId', {
+                header: 'Banner Id',
+                cell: ({ row }) => (
+                    <Typography className='font-medium' color='text.primary'>
+                        {row.original?.BannerId}
+
+                    </Typography>
+                )
+            }),
             columnHelper.accessor('basicDetails', {
                 header: 'Business Id',
                 cell: ({ row }) => (
@@ -170,6 +183,7 @@ const BannerListingTable = () => {
                     </Typography>
                 )
             }),
+
             columnHelper.accessor('basicDetails', {
                 header: 'Business Name',
                 cell: ({ row }) => (
@@ -196,6 +210,14 @@ const BannerListingTable = () => {
                     <Typography className='font-medium' color='text.primary'>
 
                         {dayjs(row.original?.basicDetails?.publishDate).format('DD MMM YYYY, hh:mm A')}
+                    </Typography>
+                )
+            }),
+            columnHelper.accessor('createdBy', {
+                header: 'Create By',
+                cell: ({ row }) => (
+                    <Typography className='font-medium' color='text.primary'>
+                        {row.original?.createdBy?.firstName} {row.original?.createdBy?.lastName}
                     </Typography>
                 )
             }),
@@ -356,6 +378,9 @@ const BannerListingTable = () => {
                     <Tab label="All" value="ALL" />
                     <Tab label="Active" value="ACTIVE" />
                     <Tab label="Pending" value="PENDING" />
+                     <Tab label="Proposal" value="PROPOSAL" />
+                    <Tab label="Invoice" value="INVOICED" />
+                    <Tab label="Paid" value="PAID" />
                     <Tab label="Expired" value="EXPIRE" />
                 </Tabs>
                 <table className={tableStyles.table}>
@@ -426,7 +451,7 @@ const BannerListingTable = () => {
                     <i className='tabler-x' />
                 </DialogCloseButton >
                 <DialogTitle variant='h4' className='flex gap-2 flex-col text-center '>
-                    <BannerListingDetail banner={bannerId} />
+                    <BannerListingDetail banner={bannerId} closeModel={setModelDetail} getBanner={getBanner} />
                 </DialogTitle>
             </Dialog>
 

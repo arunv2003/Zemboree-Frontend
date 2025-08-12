@@ -46,6 +46,17 @@ const AllahNameService = {
             console.error('Error fetching data:', error)
             throw error
         }
+    },
+    updateOrder: async (order) => {
+        try {
+            const response = await axios.put(`${BASE_URL}/allahname/updateOrder`,order)
+            toast.success(response.data.message)
+            return response.data
+        } catch (error) {
+            toast.error(error.response?.data?.message || 'Error updating Allah name order')
+            console.error('Error fetching data:', error)
+            throw error
+        }
     }
 }
 

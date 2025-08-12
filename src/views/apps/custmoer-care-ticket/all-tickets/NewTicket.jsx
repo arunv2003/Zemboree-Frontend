@@ -37,6 +37,7 @@ import CustomerService from '@/services/customers/createService.js'
 import HomeBannerRoute from '@/services/utsav/banner/HomeBannerServices'
 import Image from '@/services/imageService'
 import predefinedService from '@/services/custmore-care-ticket/predefinedService'
+import CustomTextField from '@/@core/components/mui/TextField'
 
 const EditorToolbar = ({ editor }) => {
   if (!editor) return null
@@ -219,12 +220,9 @@ const NewTicket = () => {
     const fetchEmployees = async () => {
       try {
         const response = await allTicketService.getEmployeeList()
-        console.log(response?.user_id?._id);
-
         const data = Array.isArray(response.data) ? response.data : [response.data]
         setEmployees(data)
       } catch (error) {
-        console.error('Failed to fetch employees:', error.message)
       }
     }
 
@@ -451,12 +449,12 @@ const NewTicket = () => {
   }
 
   return (
-    <Card>
-      <CardHeader title={<Typography variant='h4'>New Ticket</Typography>} />
+    <Card >
+     <Typography className='ml-4 mt-6' variant='h4'>New Ticket</Typography>
       <div className='flex flex-col md:flex-row gap-6 p-6'>
         <div className='w-full md:w-2/3 space-y-3'>
           {/* Subject */}
-          <TextField
+          <CustomTextField
             label='Subject*'
             fullWidth
             value={formData.subject}
@@ -466,7 +464,7 @@ const NewTicket = () => {
           />
 
           {/* Requester Type */}
-          <TextField
+          <CustomTextField 
             select
             label='Requestor type*'
             fullWidth
@@ -478,12 +476,12 @@ const NewTicket = () => {
             <MenuItem value='Vendor'>Vendor</MenuItem>
             <MenuItem value='Customer'>Customer</MenuItem>
             <MenuItem value='Employee'>Employee</MenuItem>
-          </TextField>
+          </CustomTextField >
 
           {/* Custom Requester Type */}
           {formData.requesterType === 'Other' && (
             <Box mt={2}>
-              <TextField
+              <CustomTextField 
                 label='Specify Requestor Type*'
                 fullWidth
                 value={formData.customRequesterType}
@@ -612,7 +610,7 @@ const NewTicket = () => {
               }}
               renderInput={params => (
                 //
-                <TextField
+                <CustomTextField 
                   {...params}
                   label={` Search by name or mobile or Id ${formData.requesterType}`}
                   helperText={!formData.requesterType}
@@ -666,7 +664,7 @@ const NewTicket = () => {
           </div>
 
           {/* Mobile Number */}
-          <TextField
+          <CustomTextField 
             label='Mobile Number *'
             fullWidth
             value={formData.customerMobile}
@@ -676,7 +674,7 @@ const NewTicket = () => {
           />
 
           {/* Customer Email */}
-          <TextField
+          <CustomTextField 
             label='Customer Email *'
             fullWidth
             value={formData.customerEmail}
@@ -686,7 +684,7 @@ const NewTicket = () => {
           />
 
           {/* CC */}
-          <TextField
+          <CustomTextField 
             label='Cc'
             fullWidth
             // value={formData.cc}
@@ -694,7 +692,7 @@ const NewTicket = () => {
           />
 
           {/* Assign To */}
-          <TextField
+          <CustomTextField 
             select
             label='Assign to Employee*'
             fullWidth
@@ -714,87 +712,88 @@ const NewTicket = () => {
                 {`${emp.employee_id} - ${emp.name}`}
               </MenuItem>
             ))}
-          </TextField>
+          </CustomTextField>
 
           {/* Priority and Status */}
-          <div className='flex items-start gap-4 w-full'>
-            {[
-              {
-                label: 'Priority',
-                value: formData.priority,
-                field: 'priority',
-                error: errors.priority,
-                options: priorityOptions
-              },
-              {
-                label: 'Status',
-                value: formData.status,
-                field: 'status',
-                error: errors.status,
-                options: statusOptions
-              }
-            ].map(({ label, value, field, error, options }) => (
-              <FormControl key={label} className='w-1/2' error={hasSubmitted && !!error}>
-                <InputLabel>{label}</InputLabel>
-                <Select
-                  value={value}
-                  onChange={e =>
-                    setFormData(prev => ({
-                      ...prev,
-                      [field]: e.target.value.toUpperCase() // Always save in uppercase for backend validation
-                    }))
-                  }
-                  label={label}
-                >
-                  {options.map(option => (
-                    <MenuItem key={option} value={option.toUpperCase()}>
-                      {' '}
-                      {/* Value: UPPERCASE */}
-                      {option.charAt(0) + option.slice(1).toLowerCase()} {/* Display: Capitalized */}
-                    </MenuItem>
-                  ))}
-                </Select>
-                <FormHelperText>{hasSubmitted ? error : ''}</FormHelperText>
-              </FormControl>
-            ))}
-          </div>
+        
 
-          {/* Predefined reply */}
-          <div className='mb-4 flex items-center gap-2 w-full'>
-            <Autocomplete
-              multiple
-              freeSolo={false}
-              fullWidth
-              options={results}
-              getOptionLabel={option => option.name || ''}
-              value={[]}
-              inputValue={searchTerm}
-              onInputChange={(event, newInputValue, reason) => {
-                if (reason === 'input') {
-                  setSearchTerm(newInputValue)
-                  setShowReplyList(true)
-                }
-              }}
-              open={showReplyList}
-              onOpen={() => {
-                fetchReplies()
-                setShowReplyList(true)
-              }}
-              onClose={() => setShowReplyList(false)}
-              onChange={(event, newValue, reason) => {
-                if (reason === 'selectOption' && newValue.length > 0) {
-                  const lastSelected = newValue[newValue.length - 1]
-                  if (lastSelected?.name) {
-                    handleAppendContent(lastSelected)
-                  }
-                }
-                clearFieldErrors(['editor'])
-              }}
-              renderInput={params => (
-                <TextField {...params} label='Select Predefined Reply' variant='outlined' size='medium' />
-              )}
-            />
-          </div>
+{/* Priority and Status */}
+<div className='flex items-start gap-4 w-full'>
+  {/* Priority Dropdown */}
+  <CustomTextField
+    select
+    label='Priority'
+    className='w-1/2'
+    value={formData.priority}
+    onChange={handleInputChange('priority')}
+    error={hasSubmitted && !!errors.priority}
+    helperText={hasSubmitted ? errors.priority : ''}
+  >
+    {priorityOptions.map(option => (
+      <MenuItem key={option} value={option.toUpperCase()}>
+        {option.charAt(0) + option.slice(1).toLowerCase()}
+      </MenuItem>
+    ))}
+  </CustomTextField>
+
+  {/* Status Dropdown */}
+  <CustomTextField
+    select
+    label='Status'
+    className='w-1/2'
+    value={formData.status}
+    onChange={handleInputChange('status')}
+    error={hasSubmitted && !!errors.status}
+    helperText={hasSubmitted ? errors.status : ''}
+  >
+    {statusOptions.map(option => (
+      <MenuItem key={option} value={option.toUpperCase()}>
+        {option.charAt(0) + option.slice(1).toLowerCase()}
+      </MenuItem>
+    ))}
+  </CustomTextField>
+</div>
+
+         {/* Predefined Reply Dropdown */}
+<CustomTextField
+  select
+  label='Select Predefined Reply'
+  fullWidth
+  value={formData.selectedPredefinedReply || ''}
+  onChange={(e) => {
+    const selectedReply = results.find(reply => reply._id === e.target.value);
+    if (selectedReply?.name && editor) {
+      const currentText = editor.getText();
+      const needsSpace = currentText && !currentText.endsWith(' ') ? ' ' : '';
+      editor.commands.focus();
+      editor.commands.insertContent(`${needsSpace}${selectedReply.name} `);
+      
+      // Clear the selection after inserting
+      setFormData(prev => ({ ...prev, selectedPredefinedReply: '' }));
+      clearFieldErrors(['editor']);
+    }
+  }}
+  SelectProps={{
+    displayEmpty: true,
+    renderValue: (selected) => {
+      if (!selected) {
+        return <em style={{ color: '#999' }}>Select a predefined reply</em>;
+      }
+      const reply = results.find(r => r._id === selected);
+      return reply?.name || '';
+    }
+  }}
+>
+  <MenuItem value="" disabled>
+    <em>Select a predefined reply</em>
+  </MenuItem>
+  {results.map((reply) => (
+    <MenuItem key={reply._id || reply.name} value={reply._id}>
+      {reply.name}
+    </MenuItem>
+  ))}
+</CustomTextField>
+
 
           {/* here is css problem call unother compnents */}
           <div>
@@ -887,7 +886,7 @@ const NewTicket = () => {
                 <strong>Name :</strong> {selected?.name || 'N/A'}
               </Typography>
 
-              {/* Show business name only if Vendor is selected */}
+        
               {formData.requesterType === 'Vendor' && (
                 <Typography variant='body2' color='text.secondary' mb={2}>
                   <strong>Business name :</strong> {selected?.businessName || 'N/A'}

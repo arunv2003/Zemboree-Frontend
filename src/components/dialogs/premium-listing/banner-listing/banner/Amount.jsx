@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Card, CardContent, Typography, Button, Table, TableBody, TableCell, TableRow, TableHead, Divider, FormControlLabel, Checkbox } from '@mui/material';
+import { Card, CardContent, Typography, Button, Table, TableBody, TableCell, TableRow, TableHead, Divider } from '@mui/material';
 import { Grid } from '@mui/system';
 import { CheckIcon } from 'lucide-react';
-const BannerListingInvoice = ({ formData, getPrice, handlePreviousClick }) => {
+const BannerListingInvoice = ({ formData, getPrice }) => {
+    // console.log(formData, "formDataformData");
+
     const packageName = formData?.basicDetails.bannerPackage
     const price = Number(formData?.basicDetails?.perDayPrice) || 0;
     const days = Number(formData?.basicDetails?.validity) || 0;
@@ -32,6 +34,12 @@ const BannerListingInvoice = ({ formData, getPrice, handlePreviousClick }) => {
     }
 
 
+    useEffect(() => {
+        if(formData.status==="PROPOSAL"){
+            setIsChecked(true)
+        }
+    }, [formData?.status])
+
     const [priceData, setPriceData] = useState({
         TAX18: gstAmount || '',
         Subtotal: displayRoundedTotal || '',
@@ -48,17 +56,15 @@ const BannerListingInvoice = ({ formData, getPrice, handlePreviousClick }) => {
     // console.log(gstAmount)
     // console.log(decimalPart)
     // console.log(roundUpAmmount)
-    const handlePriviouse = async () => {
-        handlePreviousClick()
-    }
 
-    const handleToggle = () => {
+
+    const handleToggle = async () => {
         setIsChecked(!isChecked);
-        // Add invoice generation logic when toggled ON
-        if (!isChecked) {
-            console.log('Invoice generation initiated');
-            // Your API call or logic here
-        }
+        const bannerId = formData?._id
+        console.log(bannerId, "bannnnnnn");
+
+        // const results= await InvoiceBanner.invoiceGenerate()
+        // console.log(results,"sdsdsdsds")
     };
 
 
@@ -126,7 +132,7 @@ const BannerListingInvoice = ({ formData, getPrice, handlePreviousClick }) => {
                                     fontWeight: isChecked ? 'bold' : 'normal'
                                 }}
                             >
-                                {isChecked ? 'Invoice Ready' : 'Generate Invoice'}
+                                {isChecked ? 'Proposal Ready' : 'Proposal Invoice'}
                             </Button>
                         </Grid>
                     </Grid>

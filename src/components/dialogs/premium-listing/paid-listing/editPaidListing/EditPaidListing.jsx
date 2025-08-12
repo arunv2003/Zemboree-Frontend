@@ -11,6 +11,8 @@ import EditPaidLocationSelection from './EditPaidLocution';
 import EditPaidListingInvoice from './Amount';
 
 export default function EditMultiTabForm({ setModalOpen, getBanner, paidListing }) {
+    // console.log(paidListing,"paidListingpaidListing");
+    
     const [tabIndex, setTabIndex] = useState(0);
     const [businessKeyword, setBusinessKeyword] = useState();
     // Form state for all tabs with proper initialization
@@ -45,6 +47,7 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, paidListing 
                 basicDetails: {
                     ...prev.basicDetails,
                     paidListingPackage: paidListing?.basicDetails?.paidListingPackage || '',
+                    companyName:paidListing?.basicDetails?.companyName,
                     vendorId: paidListing?.basicDetails?.vendorId || '',
                     validity: paidListing?.basicDetails?.validity || '',
                     publishDate: paidListing?.basicDetails?.publishDate || '',

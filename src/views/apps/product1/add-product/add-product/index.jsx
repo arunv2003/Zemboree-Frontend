@@ -81,7 +81,6 @@ const AddProductTable = () => {
     const businessId = params?.id // Extract id parameter
 
     const router = useRouter()
-    const [addCategoryOpen, setAddCategoryOpen] = useState(false) // This might be for categories, keeping it for now
     const [rowSelection, setRowSelection] = useState({})
     const [data, setData] = useState([])
     const [globalFilter, setGlobalFilter] = useState('')
@@ -99,7 +98,6 @@ const AddProductTable = () => {
 
     const handleGetProduct1 = async () => {
         const res = await product1Service.getAllProductByBusiness1(businessId)
-        console.log(res.data, "kkkkkkklllllllll");
         setData(res?.data)
     }
 
@@ -159,13 +157,25 @@ const AddProductTable = () => {
                     </div>
                 )
             }),
-            columnHelper.accessor('Stock Status', {
-                header: 'stock',
+            columnHelper.accessor('category', {
+                header: 'Category',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col items-start'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row?.original?.stock}
+                                {row?.original?.categoryId?.name || ''}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('hsnCode', {
+                header: 'Hsn Code',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col items-start'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row?.original?.hsnCode}
                             </Typography>
                         </div>
                     </div>
@@ -185,6 +195,14 @@ const AddProductTable = () => {
                     </div>
                 )
             }),
+            columnHelper.accessor('image', {
+                header: 'Cover Image',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <img src={row?.original?.images[0]?.url || ''} width={38} height={38} className='rounded bg-actionHover' />
+                    </div>
+                )
+            }),
             columnHelper.accessor('status', {
                 header: 'Status',
                 cell: ({ row }) => (
@@ -194,14 +212,6 @@ const AddProductTable = () => {
                         color={productStatusObj[row.original.status].color}
                         size='small'
                     />
-                )
-            }),
-            columnHelper.accessor('image', {
-                header: 'Image',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <img src={row?.original?.images[0]?.url || ''} width={38} height={38} className='rounded bg-actionHover' />
-                    </div>
                 )
             }),
             columnHelper.accessor('actions', {

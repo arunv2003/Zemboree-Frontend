@@ -2,7 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { Card, CardContent, Typography, Button, Table, TableBody, TableCell, TableRow, TableHead, Divider, FormControlLabel, Checkbox } from '@mui/material';
 import { Grid } from '@mui/system';
 import { CheckIcon } from 'lucide-react';
-const EditBannerListingInvoice = ({ formData, getPrice, handlePreviousClick }) => {
+import ProposalGenerateBanner from "@/services/premium-listing/banner.service"
+import { toast } from 'react-toastify';
+
+
+const EditBannerListingInvoice = ({ formData, getPrice, setOpen, getBanner, bannerId }) => {
+    console.log(formData.status,"formDataformData");
+    
     const packageName = formData?.basicDetails.bannerPackage
     const price = Number(formData?.basicDetails?.perDayPrice) || 0;
     const days = Number(formData?.basicDetails?.validity) || 0;
@@ -31,6 +37,7 @@ const EditBannerListingInvoice = ({ formData, getPrice, handlePreviousClick }) =
         roundUpAmmount = Math.floor(roundUpAmmount).toFixed(2) || '00'
     }
 
+    
 
     const [priceData, setPriceData] = useState({
         TAX18: gstAmount || '',
@@ -50,20 +57,25 @@ const EditBannerListingInvoice = ({ formData, getPrice, handlePreviousClick }) =
     // console.log(roundUpAmmount)
 
 
-    const handleToggle = () => {
+    const handleToggle = async () => {
+
         setIsChecked(!isChecked);
-        // Add invoice generation logic when toggled ON
-        if (!isChecked) {
-            console.log('Invoice generation initiated');
-            // Your API call or logic here
+        const bannerIds = bannerId
+        const data = {
+            status: "PROPOSAL",
+            proposalDate: new Date().toISOString()
         }
+        const result = await ProposalGenerateBanner.proposalGenerate(bannerIds, data)
+        toast.success(result.message)
+        setOpen()
+        getBanner()
     };
 
-    const handlePriviouse = () => {
-        handlePreviousClick()
-    }
-
-
+    useEffect(() => {
+        if(formData.status==="PROPOSAL"){
+            setIsChecked(true)
+        }
+    }, [formData?.status])
     return (
         <div className="p-4 max-w-4xl mx-auto">
             <Card elevation={3} className="mb-6 shadow-none">
@@ -116,7 +128,7 @@ const EditBannerListingInvoice = ({ formData, getPrice, handlePreviousClick }) =
                     <Divider className="my-4" />
 
                     <Grid container spacing={2} justifyContent="flex-end">
-                        <Grid item>
+                        {formData?.status!=="PROPOSAL"&&<Grid item>
                             <Button
                                 variant={isChecked ? 'contained' : 'outlined'}
                                 color="primary"
@@ -128,9 +140,9 @@ const EditBannerListingInvoice = ({ formData, getPrice, handlePreviousClick }) =
                                     fontWeight: isChecked ? 'bold' : 'normal'
                                 }}
                             >
-                                {isChecked ? 'Invoice Ready' : 'Generate Invoice'}
+                                {isChecked ? 'Proposal Ready' : 'Generate Proposal'}
                             </Button>
-                        </Grid>
+                        </Grid>}
                     </Grid>
                 </CardContent>
             </Card>

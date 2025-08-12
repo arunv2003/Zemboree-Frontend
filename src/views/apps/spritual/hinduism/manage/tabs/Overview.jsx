@@ -13,12 +13,9 @@ import {
 import CustomTextField from '@/@core/components/mui/TextField'
 import { useTempleContext } from '@/contexts/TempleFormContext'
 import GoogleMapLocation from './sections/component/GoogleMapLocation'
-import FileUploader from './sections/component/FileUploader'
-import ImageService from '@/services/imageService'
+import FileUploader from '@components/FileUploader.jsx'
 import { useRouter } from 'next/navigation'
-import ImageCropDialog from '@/components/dialogs/image-crop'
-import { ORIENTATION_TO_ANGLE, getRotatedImage, getCroppedImg } from '@/utils/canvasUtils'
-import { getOrientation } from 'get-orientation/browser'
+
 
 const TempleOverview = ({ nextHandle, handleCancel }) => {
     const { formData,
@@ -34,35 +31,12 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
     } = useTempleContext()
     const router = useRouter();
     const [zoom, setZoom] = useState(1)
-    const [cropSize, setCropSize] = useState({ width: 400, height: 100 })
 
     // Image cropping states
     const [imageSrc, setImageSrc] = useState(null)
-    const [crop, setCrop] = useState({ x: 0, y: 0 })
-    const [croppedAreaPixels, setCroppedAreaPixels] = useState(null)
-    const [croppedImage, setCroppedImage] = useState(null)
-    const [imageCropDialogOpen, setImageCropDialogOpen] = useState(false)
-    const [currentCropContext, setCurrentCropContext] = useState(null) // To track what's being cropped
-    const [rotation, setRotation] = useState(0) // Add rotation state
 
-    const onCropComplete = (croppedArea, croppedAreaPixels) => {
-        setCroppedAreaPixels(croppedAreaPixels)
-    }
 
-    const showCroppedImage = async () => {
-        try {
-            const croppedImageUrl = await getCroppedImg(
-                imageSrc,
-                croppedAreaPixels,
-                rotation
-            )
 
-            return croppedImageUrl
-        } catch (e) {
-            console.error('Error cropping image:', e)
-            throw e
-        }
-    }
 
     const handleClose = () => {
         setImageCropDialogOpen(false)
@@ -73,60 +47,7 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
         setZoom(1)
     }
 
-    const handleCropConfirm = async (croppedImage) => {
-        if (!croppedImage) {
-            console.error('No cropped image available for upload')
-            return
-        }
-        if (!croppedImage) return
 
-        try {
-            // Convert cropped image to File object for upload
-            const response = await fetch(croppedImage)
-            const blob = await response.blob()
-            const file = new File([blob], 'cropped-image.jpg', { type: 'image/jpeg' })
-
-            // Upload the cropped image
-            const formData = new FormData()
-            formData.append('image', file)
-            const uploaded = await ImageService.uploadImage(formData)
-            const imageUrl = uploaded.data.url
-            setImageId(uploaded.data.public_id)
-            handleChange('main_image')({ target: { value: imageUrl } })
-
-            handleClose()
-        } catch (error) {
-            console.error('Error uploading cropped image:', error)
-        }
-    }
-
-
-     function readFile(file) {
-        return new Promise((resolve) => {
-            const reader = new FileReader()
-            reader.addEventListener('load', () => resolve(reader.result), false)
-            reader.readAsDataURL(file)
-        })
-    }
-
-    const onImageSelect = async (file, cropContext) => {
-        let imageDataUrl = await readFile(file)
-
-        try {
-            const orientation = await getOrientation(file)
-            const rotationAngle = ORIENTATION_TO_ANGLE[orientation]
-            if (rotationAngle) {
-                imageDataUrl = await getRotatedImage(imageDataUrl, rotationAngle)
-            }
-            setRotation(rotationAngle || 0)
-        } catch (e) {
-            console.warn('failed to detect the orientation')
-            setRotation(0)
-        }
-
-        setImageSrc(imageDataUrl)
-        setImageCropDialogOpen(true);
-    }
 
 
     const handleNextButtonClick = (e) => {
@@ -180,39 +101,18 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
 
                 {/* Main Image Upload */}
                 <Grid item xs={12} sm={6}>
-                    <Typography variant="subtitle1" sx={{ mb: 1 }}>
-                        Temple Main Image*
-                    </Typography>
-                    <Box
-                        sx={{
-                            width: '100%',
-                            height: 200,
-                            border: `1px dashed ${errors.main_image ? 'red' : '#ccc'}`,
-                            borderRadius: 2,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            color: 'text.secondary',
-                            fontSize: 14,
-                            textAlign: 'center',
-                        }}
-                    >
-                        <FileUploader
-                            onFileSelect={async (file) => {
-                                setImageUploading(true)
-                                if (file) {
-                                    onImageSelect(file)
-                                }else{
-                                    setImageUploading(false)
-                                }
-                            }}
-                            imageUploading={imageUploading}
-                            error_text={errors.main_image}
-                            initialFile={formData.main_image}
-                            imageId={imageId}
-                            setImageUploading={setImageUploading}
-                        />
-                    </Box>
+
+                    <FileUploader
+                        acceptedFiles={['image/jpeg', 'image/png']}
+                        error_text={errors.main_image}
+                        initialFile={formData.main_image}
+                        label="Upload Temple Main Image"
+                        name={"main_image"}
+                        onFileSelect={handleChange("main_image")}
+                        cropSize={{ width: 800, height: 600 }}
+                        isWatermark={false}
+                    />
+
                 </Grid>
 
                 {/* About Us */}
@@ -436,20 +336,7 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
                     Save & Continue
                 </Button>
             </Box>
-            {/* Image Crop Dialog */}
-            <ImageCropDialog
-                open={imageCropDialogOpen}
-                imageSrc={imageSrc}
-                crop={crop}
-                setCrop={setCrop}
-                onCropComplete={onCropComplete}
-                handleClose={handleClose}
-                showCroppedImage={showCroppedImage}
-                onConfirm={handleCropConfirm}
-                zoom={zoom}
-                setZoom={setZoom}
-                cropSize={cropSize}
-            />
+
         </Card>
     )
 }

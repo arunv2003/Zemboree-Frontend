@@ -139,6 +139,8 @@ console.log(formData,'formData');
     if (tabIndex < 3) {
       setTabIndex(tabIndex + 1);
     } else {
+      console.log(formData,"ffff");
+      
       const result = await BannerSevice.createBanner(formData)
       setModalOpen(false)
       toast.success(result?.message)
