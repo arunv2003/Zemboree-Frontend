@@ -234,14 +234,14 @@ const SikhFestival = ({ handleAddEmployee }) => {
         cell: ({ row }) => (
           <div className='flex gap-2'>
 
-            {hasPermission('spiritual_hinduism_festival:edit') && <button onClick={() => {
+            {hasPermission('spiritual_sikh_festival:edit') && <button onClick={() => {
               setEditValue(row.original)
               setOpen(true)
             }}
 
               className='text-blue-600  tabler-edit text-xl cursor-pointer'
             ></button>}
-            {hasPermission('spiritual_hinduism_festival:delete') && <button
+            {hasPermission('spiritual_sikh_festival:delete') && <button
             onClick={() => handleDelete(row.original._id)}
               className='text-red-500 tabler-trash text-xl cursor-pointer'
             ></button>}
@@ -318,7 +318,7 @@ const SikhFestival = ({ handleAddEmployee }) => {
                   placeholder='Search Festival...'
                   className='max-sm:is-full'
                 />
-                {hasPermission('spiritual_hinduism_festival:add') && <Button variant='contained' onClick={() => {setOpen(true); setEditValue(null)}}>
+                {hasPermission('spiritual_sikh_festival:add') && <Button variant='contained' onClick={() => {setOpen(true); setEditValue(null)}}>
                   Add Festival
                 </Button>}
               </div>

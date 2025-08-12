@@ -7,7 +7,7 @@ import React from 'react'
 
 const page = () => {
     return (
-        <ProtectedRoute permission={"spritual_jain_manage_content:view"} >
+        <ProtectedRoute permission={"spiritual_jain_manage_content:view"} >
             <ManageContent />
         </ProtectedRoute>
     )

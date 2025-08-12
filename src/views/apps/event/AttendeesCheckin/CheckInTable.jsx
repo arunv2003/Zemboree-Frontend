@@ -130,17 +130,23 @@ function CheckInTable({ fetchEvent, AllTickets, Selecteddate }) {
             date: Selecteddate
         }
         const response = await AttendeesService.putData(id, updatePayload);
+
         if (response?.success == true) {
             toast.success(response?.message);
             handleEditClose()
             fetchEvent()
-            return
+            return;
+        }
+
+        if (response?.success == false) {
+            toast.error(response?.message);
+            return;
         }
 
     }
 
 
-
+    console.log(AllTickets, "AllTickets")
 
     return (
         <div>
@@ -258,6 +264,7 @@ function CheckInTable({ fetchEvent, AllTickets, Selecteddate }) {
                     </div>
                 </div>
 
+
                 <Table className={tableStyles.table}>
                     <TableHead>
                         <TableRow>
@@ -312,6 +319,8 @@ function CheckInTable({ fetchEvent, AllTickets, Selecteddate }) {
                                     })}>Check In</Button>
                                 </TableCell>
                             </TableRow>
+
+
                         ))}
                     </TableBody>
                 </Table>

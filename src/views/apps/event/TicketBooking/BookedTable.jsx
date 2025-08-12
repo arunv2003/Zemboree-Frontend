@@ -17,9 +17,9 @@ import Printer from './Printer'
 const rowsPerPageOptions = [5, 10, 25, 50]
 
 const statusStyles = {
-    PENDING: "error",
+    PENDING: "warning",
     COMPLETED: "success",
-    FAILED: "warning",
+    FAILED: "error",
 }
 
 function BookedTable({ quizType, Eventid, lang }) {
@@ -85,7 +85,11 @@ function BookedTable({ quizType, Eventid, lang }) {
 
     const date = (dateString) => {
         const date = new Date(dateString);
-        const newdate = date.toLocaleDateString('en-gb')
+        const newdate = date.toLocaleDateString('en-GB', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true
+        })
         return newdate
     }
 
@@ -157,15 +161,6 @@ function BookedTable({ quizType, Eventid, lang }) {
                                 </TableSortLabel>
                             </TableCell>
 
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'organizer'}
-                                    direction={orderBy === 'organizer' ? order : 'desc'}
-                                    onClick={() => handleRequestSort('organizer')}
-                                >
-                                    Organizer
-                                </TableSortLabel>
-                            </TableCell>
 
                             <TableCell className='p-2'>
                                 <TableSortLabel
@@ -182,18 +177,10 @@ function BookedTable({ quizType, Eventid, lang }) {
                                     direction={orderBy === 'cust_paid' ? order : 'desc'}
                                     onClick={() => handleRequestSort('cust_paid')}
                                 >
-                                    Cust. Paid
+                                    Amount Paid
                                 </TableSortLabel>
                             </TableCell>
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'org_received'}
-                                    direction={orderBy === 'org_received' ? order : 'desc'}
-                                    onClick={() => handleRequestSort('org_received')}
-                                >
-                                    Org Received
-                                </TableSortLabel>
-                            </TableCell>
+
                             <TableCell className='p-2'>
                                 <TableSortLabel
                                     active={orderBy === 'paid_via'}
@@ -214,15 +201,7 @@ function BookedTable({ quizType, Eventid, lang }) {
                                 </TableSortLabel>
                             </TableCell>
 
-                            <TableCell className='p-2'>
-                                <TableSortLabel
-                                    active={orderBy === 'ticket_scan_status'}
-                                    direction={orderBy === 'ticket_scan_status' ? order : 'desc'}
-                                    onClick={() => handleRequestSort('ticket_scan_status')}
-                                >
-                                    Ticket Scan Status
-                                </TableSortLabel>
-                            </TableCell>
+
 
                             <TableCell className='p-2'>Action</TableCell>
                         </TableRow>
@@ -236,15 +215,13 @@ function BookedTable({ quizType, Eventid, lang }) {
                                 <TableCell className='p-2'>{row?.Eventid?.event_title}</TableCell>
                                 <TableCell className='p-2'>{date(row?.createdAt)}</TableCell>
                                 <TableCell className='p-2'>{row?.quantity}</TableCell>
-                                <TableCell className='p-2'>{row?.Eventid?.organizer?.companyInfo?.companyName}</TableCell>
                                 <TableCell className='p-2'>{row?.user?.firstName} {row?.user?.lastName}</TableCell>
                                 <TableCell className='p-2'>{row?.cust_paid}</TableCell>
-                                <TableCell className='p-2'>{row?.org_received}</TableCell>
                                 <TableCell className='p-2'>{row?.paid_via}</TableCell>
                                 <TableCell className='p-2'>
                                     <Chip label={row?.status} color={statusStyles[row?.status]} variant='tonal' />
                                 </TableCell>
-                                <TableCell className='p-2'>{row?.ticket_scan_status || ''}</TableCell>
+
                                 <TableCell className='p-2'>
 
                                     {hasPermission('event_manageEvents:view') && (

@@ -190,12 +190,23 @@ const Security = ({ nextHandle, handleCancel }) => {
 
           {/* Status */}
           <Grid item xs={12} sm={6} md={4}>
-            <CustomTextField select fullWidth label='Status' defaultValue={securityFormData.status}>
+            <CustomTextField select fullWidth label='Spiritual User Status' defaultValue={securityFormData.status}>
               <MenuItem value='PENDING'>Pending</MenuItem>
               <MenuItem value='ACTIVE' disabled={!isEditMode}>
                 Active
               </MenuItem>
               <MenuItem value='INACTIVE' disabled={!isEditMode}>
+                Inactive
+              </MenuItem>
+            </CustomTextField>
+          </Grid>
+
+          <Grid item xs={12} sm={6} md={4}>
+            <CustomTextField select onChange={handleSecurityChange('templeStatus')} fullWidth label='Temple Status' defaultValue={securityFormData.templeStatus}>
+              <MenuItem  value='ACTIVE'>
+                Active
+              </MenuItem>
+              <MenuItem value='INACTIVE'>
                 Inactive
               </MenuItem>
             </CustomTextField>

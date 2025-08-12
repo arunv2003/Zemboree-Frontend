@@ -137,6 +137,12 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                   <MenuItem href={`/${locale}/apps/listing/masters/gst-turnover`}>Business GST Turnover</MenuItem>
                 </SubMenu>
               )}
+              <SubMenu label='Service Category'>
+                <MenuItem href={`/${locale}/apps/listing/service/attribute-set`}>Attribte Set</MenuItem>
+                <MenuItem href={`/${locale}/apps/listing/service/attribute`}>Attribte</MenuItem>
+                <MenuItem href={`/${locale}/apps/listing/service/category`}>Category</MenuItem>
+              </SubMenu>
+
               {/* <MenuItem href={`/${locale}/apps/listing/listing-approval`}>Listing Approval</MenuItem> */}
             </SubMenu>
           )}
@@ -350,7 +356,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                 hasPermission('spiritual_sikh_live_darshan:view') ||
                 hasPermission('spiritual_sikh_setting:view')) && (
                   <SubMenu label={'Sikhism'}>
-                    {hasPermission('spiritual_sikh_manage:view') && (
+                    {hasPermission('spiritual_sikh_manage_gurudwara:view') && (
                       <MenuItem href={`/${locale}/apps/spritual/sikh/manage`}>{'Manage Sikh'}</MenuItem>
                     )}
                     {hasPermission('spiritual_sikh_manage_content:view') && (
