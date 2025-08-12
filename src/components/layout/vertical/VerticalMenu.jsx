@@ -356,7 +356,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                 hasPermission('spiritual_sikh_live_darshan:view') ||
                 hasPermission('spiritual_sikh_setting:view')) && (
                   <SubMenu label={'Sikhism'}>
-                    {hasPermission('spiritual_sikh_manage:view') && (
+                    {hasPermission('spiritual_sikh_manage_gurudwara:view') && (
                       <MenuItem href={`/${locale}/apps/spritual/sikh/manage`}>{'Manage Sikh'}</MenuItem>
                     )}
                     {hasPermission('spiritual_sikh_manage_content:view') && (

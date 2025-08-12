@@ -8,7 +8,7 @@ import React, { useState } from 'react'
 const page = () => {
     const [addTemple, setaddTemple] = useState(false)
     return (
-       <ProtectedRoute permission={"christ_manage_temple:view"} >
+       <ProtectedRoute permission={"spiritual_christ_manage_temple:view"} >
         <ChristFormProvider onSuccess={() => setaddTemple(false)}>
             {addTemple ? <AddChurch handleAddView={() => setaddTemple(false)} /> : <ChristManage handleAddEmployee={() => setaddTemple(true)} />}
         </ChristFormProvider>

@@ -543,7 +543,7 @@ const JainSetting = () => {
 
             {/* Submit Button */}
             <Grid item xs={12}>
-                {hasPermission('jain_setting:add') && <Button
+                {hasPermission('spiritual_jain_setting:add') && <Button
                     variant="contained"
                     color="primary"
                     fullWidth

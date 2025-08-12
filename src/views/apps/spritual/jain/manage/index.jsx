@@ -201,7 +201,7 @@ const JainismManage = ({ handleAddEmployee }) => {
               }}
               className='text-blue-600 tabler-eye text-xl cursor-pointer'
             ></button>
-            {hasPermission('jainism_manage_temple:edit') && <button
+            {hasPermission('spiritual_jain_manage_temple:edit') && <button
               onClick={() => {
                 resetForm()
                 // handleLoadData(row.original)
@@ -210,7 +210,7 @@ const JainismManage = ({ handleAddEmployee }) => {
               }}
               className='text-blue-600  tabler-edit text-xl cursor-pointer'
             ></button>}
-            {hasPermission('jainism_manage_temple:delete') && <button
+            {hasPermission('spiritual_jain_manage_temple:delete') && <button
               onClick={() => { handleDelete(row.original._id) }}
               className='text-red-500 tabler-trash text-xl cursor-pointer'
             ></button>}
@@ -287,7 +287,7 @@ const JainismManage = ({ handleAddEmployee }) => {
                   placeholder='Search Temple...'
                   className='max-sm:is-full'
                 />
-                {hasPermission('jainism_manage_temple:add') && <Button variant='contained' onClick={handleAddEmployee}>
+                {hasPermission('spiritual_jain_manage_temple:add') && <Button variant='contained' onClick={handleAddEmployee}>
                   Add Jainism Temple
                 </Button>}
               </div>

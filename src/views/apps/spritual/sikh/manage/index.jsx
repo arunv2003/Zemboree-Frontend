@@ -196,7 +196,7 @@ const SikhismManage = ({ handleAddEmployee }) => {
               }}
               className='text-blue-600 tabler-eye text-xl cursor-pointer'
             ></button>
-            {hasPermission('sikh_manage_gurudwara:edit') && <button
+            {hasPermission('spiritual_sikh_manage_gurudwara:edit') && <button
               onClick={() => {
                 resetForm()
                 // handleLoadData(row.original)
@@ -205,7 +205,7 @@ const SikhismManage = ({ handleAddEmployee }) => {
               }}
               className='text-blue-600  tabler-edit text-xl cursor-pointer'
             ></button>}
-            {hasPermission('sikh_manage_gurudwara:delete') && <button
+            {hasPermission('spiritual_sikh_manage_gurudwara:delete') && <button
               onClick={() => { handleDelete(row.original._id) }}
               className='text-red-500 tabler-trash text-xl cursor-pointer'
             ></button>}
@@ -282,7 +282,7 @@ const SikhismManage = ({ handleAddEmployee }) => {
                   placeholder='Search Temple...'
                   className='max-sm:is-full'
                 />
-                {hasPermission('sikh_manage_gurudwara:add') && <Button variant='contained' onClick={handleAddEmployee}>
+                {hasPermission('spiritual_sikh_manage_gurudwara:add') && <Button variant='contained' onClick={handleAddEmployee}>
                   Add Gurudwara
                 </Button>}
               </div>
