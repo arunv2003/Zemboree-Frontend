@@ -13,7 +13,7 @@ import EditUserInfo from '@components/dialogs/edit-user-info'
 import OpenDialogOnElementClick from '@components/dialogs/OpenDialogOnElementClick'
 
 const CustomerDetails = ({ customerData, selectedUser }) => {
-  // console.log('selectedUserselectedUserselectedUser', selectedUser)
+  
   // Vars
   const buttonProps = {
     // variant: 'contained',

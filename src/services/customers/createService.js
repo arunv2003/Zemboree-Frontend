@@ -158,6 +158,34 @@ const userRegister = {
       console.log(error)
       toast.error(error?.response?.data?.message)
     }
+  },
+  addAddress:async(userId,data)=>{
+    const token = sessionStorage.getItem("user_token");
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        // Do NOT set "Content-Type" manually when sending FormData
+      };
+      const response = await axios.put(`${BASE_URL}/create-new-user/add-address/${userId}`, data, { headers })
+      return response.data
+    } catch (error) {
+      console.log(error)
+      toast.error(error?.response?.data?.message)
+    }
+  },
+  getAddress:async(id)=>{
+    const token = sessionStorage.getItem("user_token");
+     try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        // Do NOT set "Content-Type" manually when sending FormData
+      };
+      const response = await axios.get(`${BASE_URL}/create-new-user/get-address/${id}`, { headers })
+      return response.data
+    } catch (error) {
+      console.log(error)
+      toast.error(error?.response?.data?.message)
+    }
   }
 
 }

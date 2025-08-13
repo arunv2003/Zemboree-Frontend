@@ -64,11 +64,14 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 const productStatusObj = {
-    PENDING: { title: 'PENDING', color: 'warning' },
-    APPROVED: { title: 'ACTIVE', color: 'success' },
-    INACTIVE: { title: 'INACTIVE', color: 'error' },
-    REJECTED: { title: 'REJECTED', color: 'error' },
-    EXPIRE: { title: 'EXPIRE', color: 'error' },
+    PENDING: { title: 'PENDING', color: 'warning' },     // amber/orange
+    APPROVED: { title: 'ACTIVE', color: 'success' },     // green
+    PROPOSAL: { title: 'PROPOSAL', color: 'secondary' },       // light blue
+    PAID: { title: 'PAID', color: 'info' },   // purple/grey
+    INVOICED: { title: 'INVOICED', color: 'primary' },    // blue
+    INACTIVE: { title: 'INACTIVE', color: 'default' },    // grey
+    REJECTED: { title: 'REJECTED', color: 'error' },      // red
+    EXPIRE: { title: 'EXPIRE', color: 'error' }
 }
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
@@ -127,6 +130,8 @@ const PaidListingTable = () => {
     const filteredData = useMemo(() => {
         if (statusFilter === 'ALL') return data
         if (statusFilter === 'PENDING') return data.filter(item => item.status === 'PENDING')
+        if (statusFilter === 'PROPOSAL') return data.filter(item => item.status === 'PROPOSAL')
+        if (statusFilter === 'INVOICED') return data.filter(item => item.status === 'INVOICED')
         if (statusFilter === 'ACTIVE') return data.filter(item => item.status === 'ACTIVE')
         if (statusFilter === 'EXPIRE') return data.filter(item => item.status === 'EXPIRE')
         return data
@@ -302,7 +307,7 @@ const PaidListingTable = () => {
         document.body.removeChild(link)
     }
 
-    console.log(EditSelectedPaidListing,"EditSelectedPaidListingEditSelectedPaidListingEditSelectedPaidListing");
+    
     
     return (
         <Card className='shadow-none '>
@@ -351,13 +356,14 @@ const PaidListingTable = () => {
                 <Tabs
                     value={statusFilter}
                     onChange={(event, newValue) => setStatusFilter(newValue)}
-                    // className="px-6 mb-4"
                     textColor="primary"
                     indicatorColor="primary"
                 >
                     <Tab label="All" value="ALL" />
                     <Tab label="Active" value="ACTIVE" />
                     <Tab label="Pending" value="PENDING" />
+                    <Tab label="Proposal" value="PROPOSAL" />
+                    <Tab label="Invoice" value="INVOICED" />
                     <Tab label="Expired" value="EXPIRE" />
                 </Tabs>
                 <table className={tableStyles.table}>
@@ -447,7 +453,7 @@ const PaidListingTable = () => {
                     <i className='tabler-x' />
                 </DialogCloseButton>
                 <DialogTitle variant='h4' className='flex gap-2 flex-col text-center  sm:pbe-6 sm:pli-16'>
-                    <EditPaidListing paidListing={EditSelectedPaidListing} setModalOpen={setEditModalOpen} getBanner={getBanner} />
+                    <EditPaidListing paidListing={EditSelectedPaidListing} setModalOpen={setEditModalOpen} getPaidListing={getBanner} />
                 </DialogTitle>
             </Dialog>
         </Card>
