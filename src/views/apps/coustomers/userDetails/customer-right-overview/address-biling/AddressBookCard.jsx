@@ -22,7 +22,7 @@ import AddNewAddress from '@components/dialogs/add-edit-address' // Assuming thi
 import OpenDialogOnElementClick from '@components/dialogs/OpenDialogOnElementClick' // Assuming this path is correct
 import { toast } from 'react-toastify' // Assuming toast is correctly imported and configured
 
-const CustomerAddress = ({ typeOfAddress, isDefaultAddress, name, addressLine1, area, city, userId,id}) => {
+const CustomerAddress = ({ typeOfAddress, isDefaultAddress, name, addressLine1, area, city, userId, id, fetchAddress }) => {
   const [expanded, setExpanded] = useState(isDefaultAddress ? true : false)
   const theme = useTheme()
 
@@ -30,12 +30,22 @@ const CustomerAddress = ({ typeOfAddress, isDefaultAddress, name, addressLine1, 
     children: <i className='tabler-edit' />,
     className: 'text-textSecondary'
   }
-  
 
-  const handleSetDefault = () => {
- console.log(id, "userIduserId");
-    console.log("ddddddddddddddddd");
 
+  const handleSetDefault = async () => {
+    const data = {
+      isDefault: true
+    }
+    const result = await UserAddress.setDefault(id, data)
+    toast.success(result.message)
+    fetchAddress()
+  }
+
+  const deleteAddress = async () => {
+    userId
+    const result = await UserAddress.deleteAdd(id, userId)
+    toast.success(result.message)
+    fetchAddress()
   }
 
 
@@ -73,10 +83,10 @@ const CustomerAddress = ({ typeOfAddress, isDefaultAddress, name, addressLine1, 
             dialog={AddNewAddress} // Component type
             dialogProps={{ userId }} // Pass props here
           />
-          <IconButton >
+          <IconButton onClick={deleteAddress} >
             <i className='tabler-trash text-textSecondary' />
           </IconButton>
-          
+
           <IconButton onClick={handleSetDefault}>
             <i className='tabler-exclamation-mark text-textSecondary' />
           </IconButton>
@@ -109,61 +119,53 @@ const AddressBook = ({ userId }) => {
   const id = userId?.selectedUser
   const [addresses, setAddresses] = useState([])
 
-  useEffect(() => {
-    const fetchAddress = async () => {
-      try {
-        const result = await UserAddress.getAddress(id)
-        if (result?.data) {
-          setAddresses(Array.isArray(result.data) ? result.data : [result.data])
-        }
-      } catch (error) {
-        console.error("Failed to fetch address:", error)
-        toast.error("Failed to load addresses.") // Provide user feedback on error
+  // Fetch function moved outside useEffect
+  const fetchAddress = async () => {
+    try {
+      const result = await UserAddress.getAddress(id)
+      if (result?.data) {
+        setAddresses(Array.isArray(result.data) ? result.data : [result.data])
       }
+    } catch (error) {
+      console.error("Failed to fetch address:", error)
+      toast.error("Failed to load addresses.")
     }
-
-    if (id) { // Only fetch if userId is available
-      fetchAddress()
-    }
-  }, [id]) // Depend on 'id' to re-fetch when selectedUser changes
-
-  const buttonProps = {
-    variant: 'tonal',
-    children: 'Add New Address',
-    size: 'small'
   }
+
+  // Call fetch on mount / when id changes
+  useEffect(() => {
+    if (id) fetchAddress()
+  }, [id])
 
   return (
     <Card>
       <CardHeader
-        title='Address Book'
+        title="Address Book"
         action={
           <OpenDialogOnElementClick
             element={Button}
-            elementProps={buttonProps}
-            dialog={AddNewAddress} // Component type
-            dialogProps={{ userId }} // Props passed here
+            elementProps={{ variant: 'tonal', children: 'Add New Address', size: 'small' }}
+            dialog={AddNewAddress}
+            dialogProps={{ userId }}
           />
         }
       />
       <CardContent>
-        {/* Iterate over the 'addresses' state variable */}
         {addresses.length > 0 ? (
-          addresses.map((address, index) => (
-            <div key={index}>
-              {/* Pass appropriate props from the address object. 
-                  Renamed streetAddress to addressLine1 to match API response. */}
+          addresses.map(address => (
+            <div key={address._id}>
               <CustomerAddress
-                typeOfAddress={address.type} // Assuming 'type' from API is typeOfAddress
+                typeOfAddress={address.type}
                 isDefaultAddress={address.isDefault}
-                name={address.firstName + ' ' + address.lastName} // Assuming firstName and lastName
-                addressLine1={address.addressLine1} // This now matches the API field
-                area={address.landmark} // Assuming 'landmark' from API is area
+                name={`${address.firstName} ${address.lastName}`}
+                addressLine1={address.addressLine1}
+                area={address.landmark}
                 city={address.city}
                 userId={userId}
                 id={address._id}
+                fetchAddress={fetchAddress} // now properly passed
               />
-              {index !== addresses.length - 1 && <Divider />}
+              <Divider />
             </div>
           ))
         ) : (
@@ -175,5 +177,6 @@ const AddressBook = ({ userId }) => {
     </Card>
   )
 }
+
 
 export default AddressBook
