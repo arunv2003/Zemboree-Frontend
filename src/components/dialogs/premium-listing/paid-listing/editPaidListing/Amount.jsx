@@ -2,9 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { Card, CardContent, Typography, Button, Table, TableBody, TableCell, TableRow, TableHead, Divider } from '@mui/material';
 import { Grid } from '@mui/system';
 import { CheckIcon } from 'lucide-react';
-const EditPaidListingInvoice = ({ formData, getPrice }) => {
+import ProposalGeneratePaidListing from "@/services/premium-listing/paidListing.service"
+import { toast } from 'react-toastify';
+const EditPaidListingInvoice = ({ formData, getPrice,PaidListingId ,getPaidListing}) => {
     console.log(formData);
-    
+    const PaidListingIds=PaidListingId
     const packageName = formData?.basicDetails.bannerPackage
     const price = Number(formData?.basicDetails?.perDayPrice) || 0;
     const days = Number(formData?.basicDetails?.validity) || 0;
@@ -55,15 +57,15 @@ const EditPaidListingInvoice = ({ formData, getPrice }) => {
     const handleToggle = async () => {
 
         setIsChecked(!isChecked);
-        const bannerIds = bannerId
+        const PaidListing = PaidListingIds
         const data = {
             status: "PROPOSAL",
             proposalDate: new Date().toISOString()
         }
-        const result = await ProposalGenerateBanner.proposalGenerate(bannerIds, data)
+        const result = await ProposalGeneratePaidListing.generateproposal(PaidListing, data)
         toast.success(result.message)
-        setOpen()
-        getBanner()
+        getPaidListing()
+       
     };
 
     useEffect(() => {

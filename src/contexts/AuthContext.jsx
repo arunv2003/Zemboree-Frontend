@@ -45,16 +45,17 @@ export const AuthProvider = ({ children }) => {
   }
   useEffect(() => {
     if (status === "authenticated") {
-      setUser(data?.user)
       sessionStorage.setItem("user_token", data?.accessToken)
-      setPermissions(flattenPermissions(data?.user?.role?.permissions))
+      // setUser(data?.user)
+      // setPermissions(flattenPermissions(data?.user?.role?.permissions))
+      fetchUser()
     }
   }, [status,data])
 
 
   return (
     <AuthContext.Provider value={{
-      user: data?.user,
+      user: user,
       access_token: data?.accessToken,
       permissions: permissions,
       hasPermission,

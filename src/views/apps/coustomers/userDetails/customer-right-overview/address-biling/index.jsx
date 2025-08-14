@@ -7,11 +7,14 @@ import Grid from '@mui/material/Grid2'
 import AddressBook from './AddressBookCard'
 import PaymentMethod from './Payment'
 
-const AddressBilling = () => {
+const AddressBilling = (selectedUser) => {
+  // console.log(selectedUser,"mmmmm");
+  const id=selectedUser
+  
   return (
     <Grid container spacing={6}>
       <Grid size={{ xs: 12 }}>
-        <AddressBook />
+        <AddressBook  userId={id} />
       </Grid>
       <Grid size={{ xs: 12 }}>
         <PaymentMethod />

@@ -4,6 +4,7 @@ import EntryTable from './EntryTable'
 import { useParams } from 'next/navigation'
 import EventService from '@/services/event/event_mgmt/event'
 import TicketService from '@/services/event/event_mgmt/ticketService'
+import AttendeesService from '@/services/event/event_mgmt/AttendeesService'
 
 function CheckIn() {
     const { id, arrayid } = useParams()
@@ -15,7 +16,7 @@ function CheckIn() {
     // Step 1: Fetch Event and set selected date
     const fetchEvent = async () => {
         try {
-            const response = await EventService.getbyid(id)
+            const response = await AttendeesService.GetEvent(id)
             const event = response?.data || null
             setEventData(event)
 

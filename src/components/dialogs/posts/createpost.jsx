@@ -7,7 +7,7 @@ import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
-import { Divider, Paper, Box, TextField } from '@mui/material'
+import { Divider, Paper, Box, TextField, CircularProgress } from '@mui/material'
 import { Radio, RadioGroup, FormControlLabel, FormLabel } from '@mui/material'
 import Vendors from '@/services/posts/post.service'
 // Third-party Imports
@@ -27,10 +27,14 @@ const CreatePost = ({ onsuccess, getData }) => {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState([])
   const [vendorDetail, setVendorDetail] = useState(null)
-  const [selectedSpritual,setSelectedSpritual]=useState({
-    selectedPlace:""
+  const [imgSrcListd, setimgSrcLists] = useState([])
+  const [mediaList, setMediaList] = useState([])
+  const [selectedSpritual, setSelectedSpritual] = useState({
+    selectedPlace: ""
   })
- 
+
+
+
 
 
   // Form data state
@@ -43,7 +47,7 @@ const CreatePost = ({ onsuccess, getData }) => {
     chooseTypeId: '',
     locution: '',
     Visibility: '',
-    chooseTypeModel:"",
+    chooseTypeModel: "",
     locutionkm: '',
     latCoordinage: '',
     langCoordinagee: ''
@@ -91,7 +95,7 @@ const CreatePost = ({ onsuccess, getData }) => {
     }
   }, [query, formData?.chooseType, formData?.chooseTypeModel]);
 
-   
+
 
   useEffect(() => {
     const getSikhMandir = async () => {
@@ -125,11 +129,11 @@ const CreatePost = ({ onsuccess, getData }) => {
   }, [query, formData?.chooseType, formData?.chooseTypeModel])
 
 
- 
+
 
   useEffect(() => {
     const getJinalayaMandir = async () => {
-      const result = await SpritualServices.SearchJain(query); 
+      const result = await SpritualServices.SearchJain(query);
       setVendorData(result.data)
     };
 
@@ -142,12 +146,12 @@ const CreatePost = ({ onsuccess, getData }) => {
     }
   }, [query, formData?.chooseType, formData?.chooseTypeModel])
 
-    
+
 
 
   useEffect(() => {
     const getChaityaMandir = async () => {
-      const result = await SpritualServices.SearchChaitya(query); 
+      const result = await SpritualServices.SearchChaitya(query);
       setVendorData(result.data)
     };
 
@@ -162,11 +166,11 @@ const CreatePost = ({ onsuccess, getData }) => {
 
   useEffect(() => {
     const getIsalamMandir = async () => {
-      const result = await SpritualServices.SearchIslam(query); 
+      const result = await SpritualServices.SearchIslam(query);
       setVendorData(result.data)
     };
 
-    
+
 
     if (
       formData?.chooseType === "Mandir" &&
@@ -192,8 +196,6 @@ const CreatePost = ({ onsuccess, getData }) => {
 
 
       const filtered = vendorData.filter(item => {
-        console.log(item, "dasdsdsddssd");
-
         return (
           item.vendorId || item?.temple_id?.toLowerCase().includes(query.toLowerCase()) ||
           item.companyInfo?.companyName || item?.name?.toLowerCase().includes(query.toLowerCase()) ||
@@ -215,51 +217,53 @@ const CreatePost = ({ onsuccess, getData }) => {
 
 
   // Handle file upload
-  const handleFileChange = async (event) => {
+  const handleFileChange = (event) => {
+    const files = Array.from(event.target.files)
 
-    const files = event.target.files
-    const updatedFiles = Array.from(files)
-    const newImageSrcList = []
-    let isValid = true
-    let errorMessages = []
+    // Prepare initial mediaList with preview URLs and loading=true
+    const newMedia = files.map(file => ({
+      id: URL.createObjectURL(file), // use preview URL as temporary id, or use uuid
+      file,
+      previewUrl: URL.createObjectURL(file),
+      uploadedUrl: null,
+      loading: true
+    }))
 
-    updatedFiles.forEach((file) => {
-      const fileType = file.type
-      const fileSize = file.size
+    setMediaList(prev => [...prev, ...newMedia])
 
-      if (fileType.startsWith("image") && fileSize > 5 * 1024 * 1024) {
-        isValid = false
-        errorMessages.push(`${file.name} exceeds the 5MB size limit for images.`)
-      }
+    // Upload each file async and update state when done
+    newMedia.forEach(async (mediaItem) => {
+      try {
+        // Replace this with your actual upload function
+        const response = await Image.uploadMultipleImage([mediaItem.file])
 
-      if (fileType.startsWith("video") && fileSize > 50 * 1024 * 1024) {
-        isValid = false
-        errorMessages.push(`${file.name} exceeds the 50MB size limit for videos.`)
-      }
+        const uploadedUrl = response.data[0].url // assuming one file per upload call
 
-      if (isValid) {
-        newImageSrcList.push(URL.createObjectURL(file))
+        console.log(uploadedUrl, "uploadedUrluploadedUrl");
+
+        setFormData(prev => ({
+          ...prev,
+          images: [...prev.images, uploadedUrl]
+        }));
+
+
+        setMediaList(prev =>
+          prev.map(item =>
+            item.id === mediaItem.id
+              ? { ...item, uploadedUrl, loading: false }
+              : item
+          )
+        )
+      } catch (error) {
+        // Handle upload error per file
+        setMediaList(prev =>
+          prev.filter(item => item.id !== mediaItem.id) // remove failed uploads, or set loading false
+        )
       }
     })
-
-    setimageLoader(true)
-
-    const ImageURL = await Image.uploadMultipleImage(updatedFiles)
-    console.log(ImageURL);
-    
-
-    setCloud(ImageURL.data)
-    ImageURL.data.map((url) => {
-      
-      
-      setFormData(prev => ({
-        ...prev,
-        imgSrcList: [...prev.imgSrcList, url?.url],
-        images: [...prev.images, url?.url],
-      }))
-    })
-    setimageLoader(false)
   }
+
+
 
   // Handle image reset
   const handleResetImages = () => {
@@ -268,14 +272,20 @@ const CreatePost = ({ onsuccess, getData }) => {
 
   // Handle single image delete
   const handleSingleDelete = async (item) => {
-    const deleteURL = await Image.deleteImage(item?.public_id)
-    setFormData(prev => ({
-      ...prev,
-      imgSrcList: prev.imgSrcList.filter(url => url !== item.url),
-      images: prev.images.filter(url => url !== item.url)
-    }))
-
+    // item.url contains the URL to delete
+    try {
+      await Image.deleteImage(item.url) // or use public_id if you have it
+      setFormData(prev => ({
+        ...prev,
+        imgSrcList: prev.imgSrcList.filter(url => url !== item.url),
+        images: prev.images.filter(url => url !== item.url)
+      }))
+      setimgSrcLists(prev => prev.filter(url => url !== item.url))
+    } catch (error) {
+      toast.error("Failed to delete image/video.")
+    }
   }
+
 
   // Validate form
   const validateForm = () => {
@@ -308,10 +318,10 @@ const CreatePost = ({ onsuccess, getData }) => {
         const errorMessage = error.response?.data?.message || error.message || "Something went wrong"
         toast.error(errorMessage)
       }
-    } 
+    }
   }
 
-  
+
 
 
   return (
@@ -349,17 +359,14 @@ const CreatePost = ({ onsuccess, getData }) => {
           {/* Media Preview Section */}
           <Grid size={{ xs: 12 }}>
             <div className='flex flex-wrap gap-4'>
-              {formData.imgSrcList.map((item, idx) => {
-                const url = typeof item === 'string' ? item : item.url;
-                const type = typeof item === 'string'
-                  ? url.match(/\.(jpg|jpeg|png|gif|webp|avif)$/i) ? 'image' 
-                    : url.match(/\.(mp4|webm|ogg)$/i) ? 'video'
-                      : 'unknown'
-                  : item.type;
+              {mediaList.map(({ id, previewUrl, uploadedUrl, loading }) => {
+                const url = uploadedUrl || previewUrl
+                const isImage = url.match(/\.(jpg|jpeg|png|gif|webp|avif)$/i)
+                const isVideo = url.match(/\.(mp4|webm|ogg)$/i)
 
                 return (
                   <div
-                    key={idx}
+                    key={id}
                     style={{
                       width: '100px',
                       height: '100px',
@@ -370,43 +377,48 @@ const CreatePost = ({ onsuccess, getData }) => {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      backgroundColor: item.loading ? '#f5f5f5' : 'transparent'
+                      backgroundColor: '#f5f5f5',
                     }}
                   >
-                    {cloud.map((itemc, index) =>
-                      <DialogCloseButton
-                        key={index}
-                        className="absolute right-10 top-10 z-40"
-                        onClick={() => handleSingleDelete(itemc)}
-                        disableRipple
-                      >
-                        <i className='tabler-x' />
-                      </DialogCloseButton>
+                    <button
+                      onClick={() => handleSingleDelete(id)}
+                      style={{ position: 'absolute', top: 4, right: 4, zIndex: 10, background: 'transparent', border: 'none', cursor: 'pointer' }}
+                      aria-label='Delete'
+                    >
+                      ✕
+                    </button>
+
+                    {isImage ? (
+                      <img src={url} alt="preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    ) : isVideo ? (
+                      <video src={url} controls style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    ) : (
+                      <div>Unsupported</div>
                     )}
 
-                    {type === 'image' ? (
-                      <img
-                        src={url}
-                        alt={`Upload ${idx + 1}`}
-                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                      />
-                    ) : type === 'video' ? (
-                      <video
-                        src={url}
-                        controls
-                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                      />
-                    ) : (
-                      <div style={{ padding: '8px', textAlign: 'center' }}>
-                        <i className='tabler-file' style={{ fontSize: '24px' }} />
-                        <div style={{ fontSize: '12px', marginTop: '4px' }}>Unsupported file</div>
+                    {loading && (
+                      <div
+                        style={{
+                          position: 'absolute',
+                          inset: 0,
+                          backgroundColor: 'rgba(255,255,255,0.7)',
+                          display: 'flex',
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          pointerEvents: 'none',
+                        }}
+                      >
+                        {/* You can use MUI CircularProgress */}
+                        <CircularProgress size={24} />
                       </div>
                     )}
                   </div>
-                );
+                )
               })}
             </div>
+
           </Grid>
+
 
           {/* Description Field */}
           <Grid size={{ xs: 12 }}>
@@ -431,7 +443,7 @@ const CreatePost = ({ onsuccess, getData }) => {
               label="Created For"
               className="text-start"
               value={formData.chooseType}
-              onChange={e => setFormData({ ...formData, chooseType: e.target.value ,chooseTypeModel:e.target.value })}
+              onChange={e => setFormData({ ...formData, chooseType: e.target.value, chooseTypeModel: e.target.value })}
               error={!!errors.chooseType}
               helperText={errors.chooseType}
               SelectProps={{
@@ -476,7 +488,7 @@ const CreatePost = ({ onsuccess, getData }) => {
               value={formData.chooseTypeModel}
 
               onChange={(e) =>
-                setFormData({ ...formData, chooseTypeModel: e.target.value  })
+                setFormData({ ...formData, chooseTypeModel: e.target.value })
               }
             >
               <FormControlLabel value="temples" control={<Radio />} label="Mandir (Hindu)" />
@@ -489,7 +501,7 @@ const CreatePost = ({ onsuccess, getData }) => {
           )}
 
 
-        
+
           {/* Vendor/Mandir Search */}
           {(formData.chooseType === "Business" || formData.chooseType === "Mandir") && (
             <Grid size={{ xs: 12, md: 12 }}>
@@ -530,7 +542,7 @@ const CreatePost = ({ onsuccess, getData }) => {
                       <MenuItem
                         key={item._id}
                         onClick={() => {
-                          setQuery(item?.vendorId || item?.temple_id || item?.gurudwara_id||item?.mosque_id); // show selected ID in input
+                          setQuery(item?.vendorId || item?.temple_id || item?.gurudwara_id || item?.mosque_id); // show selected ID in input
                           setFormData(prev => ({ ...prev, chooseTypeId: item._id }));
                           setVendorDetail(item);
                           setResults([]);
@@ -552,9 +564,9 @@ const CreatePost = ({ onsuccess, getData }) => {
                             <Typography variant="body2" color="text.secondary" className="text-start">
                               <strong>Business Id :</strong> {item.vendorId}
                             </Typography>
-                          ) : item?.temple_id || item?.gurudwara_id||item?.mosque_id ? (
+                          ) : item?.temple_id || item?.gurudwara_id || item?.mosque_id ? (
                             <Typography variant="body2" color="text.secondary" className="text-start">
-                              <strong>Temple Id :</strong> {item?.temple_id||item?.gurudwara_id||item?.mosque_id}
+                              <strong>Temple Id :</strong> {item?.temple_id || item?.gurudwara_id || item?.mosque_id}
                             </Typography>
                           ) : null}
 
@@ -591,7 +603,7 @@ const CreatePost = ({ onsuccess, getData }) => {
                 <Grid size={{ xs: 12 }} container direction="column" spacing={1}>
                   <Grid container direction="row" justifyContent="space-between">
                     <Typography>{formData.chooseType} ID:</Typography>
-                    <Typography>{vendorDetail.vendorId || vendorDetail?.temple_id ||vendorDetail?.mosque_id|| 'N/A'}</Typography>
+                    <Typography>{vendorDetail.vendorId || vendorDetail?.temple_id || vendorDetail?.mosque_id || 'N/A'}</Typography>
                   </Grid>
                   <Grid container direction="row" justifyContent="space-between">
                     <Typography>Mobile No:</Typography>

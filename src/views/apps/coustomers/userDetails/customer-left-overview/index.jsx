@@ -8,7 +8,7 @@ import UserPlan from './UserPlan'
 import UserDetails from './UserDetail'
 
 const CustomerLeftOverview = ({ customerData  ,singleuser}) => {
-  console.log('singleuser',singleuser)
+  // console.log('singleuser',singleuser)
   return (
     <Grid container spacing={6}>
       <Grid size={{ xs: 12 }}>

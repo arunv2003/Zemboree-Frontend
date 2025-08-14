@@ -13,9 +13,9 @@ import {
 import CustomTextField from '@/@core/components/mui/TextField'
 import { useTempleContext } from '@/contexts/TempleFormContext'
 import GoogleMapLocation from './sections/component/GoogleMapLocation'
-import FileUploader from './sections/component/FileUploader'
 import ImageService from '@/services/imageService'
 import { useGurudwara } from '@/contexts/GurudwaraFormContext'
+import FileUploader from '@/components/FileUploader'
 
 const TempleOverview = ({ nextHandle, handleCancel }) => {
     const { formData,
@@ -81,45 +81,16 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
 
                 {/* Main Image Upload */}
                 <Grid item xs={12} sm={6}>
-                    <Typography variant="subtitle1" sx={{ mb: 1 }}>
-                        Gurudwara Main Image*
-                    </Typography>
-                    <Box
-                        sx={{
-                            width: '100%',
-                            height: 200,
-                            border: `1px dashed ${errors.main_image ? 'red' : '#ccc'}`,
-                            borderRadius: 2,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            color: 'text.secondary',
-                            fontSize: 14,
-                            textAlign: 'center',
-                        }}
-                    >
-                        <FileUploader
-                            onFileSelect={async (file) => {
-                                setImageUploading(true)
-                                if (file) {
-                                    const url = URL.createObjectURL(file)
-                                    const formData = new FormData()
-                                    formData.append('image', file)
-                                    const uploadedFile = await ImageService.uploadImage(formData)
-                                    const imageUrl = uploadedFile.data.url
-                                    setImageId(uploadedFile.data.public_id)
-                                    handleChange('main_image')({ target: { value: imageUrl } })
-                                    setImageUploading(false)
-                                }
-                                setImageUploading(false)
-                            }}
-                            imageUploading={imageUploading}
-                            error_text={errors.main_image}
-                            initialFile={formData.main_image}
-                            imageId={imageId}
-                            setImageUploading={setImageUploading}
-                        />
-                    </Box>
+                    <FileUploader
+                        acceptedFiles={['image/jpeg', 'image/png']}
+                        error_text={errors.main_image}
+                        initialFile={formData.main_image}
+                        label="Upload Gurudwara Main Image"
+                        name={"main_image"}
+                        onFileSelect={handleChange("main_image")}
+                        cropSize={{ width: 800, height: 600 }}
+                        isWatermark={false}
+                    />
                 </Grid>
 
                 {/* About Us */}

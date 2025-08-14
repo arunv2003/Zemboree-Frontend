@@ -5,10 +5,11 @@ import { useState } from 'react'
 
 const OpenDialogOnElementClick = props => {
   // Props
-  const { element: Element, dialog: Dialog, elementProps, dialogProps } = props
+  const { element: Element, dialog: Dialog, elementProps, data, dialogProps } = props
 
   // States
   const [open, setOpen] = useState(false)
+  // console.log(data?.selectedUser, "userId userIduserId userId userId userId");
 
   // Extract onClick from elementProps
   const { onClick: elementOnClick, ...restElementProps } = elementProps
