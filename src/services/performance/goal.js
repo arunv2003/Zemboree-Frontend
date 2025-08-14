@@ -11,7 +11,7 @@ const goalService = {
       toast.success(response.data.message)
       return response.data
     } catch (error) {
-      console.error('Error fetching goal:', error)
+      
       toast.error(error.response?.data.message || 'Failed to create goal')
     }
   },
@@ -208,9 +208,27 @@ const goalService = {
     } catch (error) {
       throw error?.response?.data || { message: 'Something went wrong while fetching paid Banner listing data' }
     }
+  },
+
+ConvertFreeBusinessToPaid: async ({ start, end, employee }) => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`
+      }
+
+      const response = await axios.get(`${BASE_URL}/admin/goal/ConvertFreeBusinessToPaid`, {
+        params: { start, end, employee },
+        headers
+      })
+
+      return response.data
+    } catch (error) {
+      throw error?.response?.data || { message: 'Something went wrong while fetching Convert Free Business To Paid' }
+    }
   }
-
-
 }
+// /ConvertFreeBusinessToPaid
 
 export default goalService

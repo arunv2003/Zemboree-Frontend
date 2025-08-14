@@ -17,14 +17,14 @@ import CustomTextField from '@/@core/components/mui/TextField'
 import StarterKit from '@tiptap/starter-kit'
 
 const goalTypes = [
-  'ENROLL_FRESH_BUSINESS',
-  'UPDATE_EXISTING_BUSINESS',
-  'CONVERT_FREE_BUSINESS_TO_PAID',
-  'PAID_BANNER_LISTING',
-  'ENROLL_FRESH_TEMPLE',
-  'ENROLL_FRESH_MOSQUE',
-  'ENROLL_FRESH_GURUDWARA'
-]
+'Enroll Fresh Business',
+'Update Existing Business',
+'Convert Free Business To Paid',
+'Paid Banner Listing',
+'Enroll Fresh Temple',
+'Enroll Fresh Mosque',
+'Enroll Fresh Gurudwara'
+];
 
 const goalModels = ['Paid', 'Unpaid']
 
@@ -77,7 +77,7 @@ const NewGoal = () => {
     const updatedForm = { ...form, [name]: value }
     setForm(updatedForm)
 
-    // Clear error for the field being updated
+   
     if (errors[name]) {
       setErrors(prev => ({ ...prev, [name]: '' }))
     }
@@ -142,7 +142,6 @@ const NewGoal = () => {
       }
     }
 
-    // Target goal value validation (should be a positive number)
     if (form.targetGoalValue && isNaN(Number(form.targetGoalValue))) {
       newErrors.targetGoalValue = 'Target Goal Value must be a valid number'
     }
