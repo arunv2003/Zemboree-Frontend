@@ -23,7 +23,7 @@ import CustomTextField from '@core/components/mui/TextField'
 const initialData = {
     name: '',
     parent: '',
-    status: 'INACTIVE',
+    status: 'ACTIVE',
     thumbImage: '',
     iconImage: '',
     content: '',
@@ -41,6 +41,7 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
     const [file, setFile] = useState(null)
     const fileInputRef = useRef(null)
     const [imageLoader, setImageLoader] = useState(false)
+    const [imageThumbLoader, setImagThumbeLoader] = useState(false)
     const [categoryTree, setCategoryTree] = useState([])
     const [showAdvanced, setShowAdvanced] = useState(false)
     const [thumbFileName, setThumbFileName] = useState('')
@@ -125,7 +126,7 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
 
     const handleThumbFileUpload = async (e) => {
         try {
-            setImageLoader(true)
+            setImagThumbeLoader(true)
             const selectedFile = e.target.files?.[0]
             if (!selectedFile) return
             const formData = new FormData()
@@ -142,7 +143,7 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
             console.error("Image upload error:", error)
             toast.error(error.message || 'Image upload failed')
         } finally {
-            setImageLoader(false)
+            setImagThumbeLoader(false)
         }
     }
 
@@ -190,6 +191,8 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
             toast.success(`Category ${data ? 'updated' : 'created'} successfully.`)
             onSuccess && onSuccess()
             setUserData(initialData)
+            setFileName('')
+            setFile(null)
             handleClose()
         } catch (err) {
             console.error("API call error:", err)
@@ -259,7 +262,7 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
                                         )
                                     }}
                                 />
-                                <Button component='label' variant='tonal' disabled={imageLoader}>
+                                <Button component='label' variant='tonal' disabled={imageThumbLoader}>
                                     Choose
                                     <input hidden type='file' onChange={handleThumbFileUpload} />
                                 </Button>
