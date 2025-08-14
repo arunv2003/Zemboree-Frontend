@@ -6,7 +6,9 @@ import { Button, Paper, Stack } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { Grid } from '@mui/system'
 
-const GoogleAddressMapLocation = ({ setFormData, googleMapData }) => {
+const GoogleAddressMapLocation = ({ setFormData, googleMapData, addressLine1 }) => {
+    // console.log(addressLine1, "addressLine1addressLine1addressLine1");
+
     const mapRef = useRef(null)
     const markerRef = useRef(null)
     const autocompleteRef = useRef(null)
@@ -15,33 +17,30 @@ const GoogleAddressMapLocation = ({ setFormData, googleMapData }) => {
 
     const getAddressComponents = components => {
         const result = {
-            address1: '',
+            addressLine1: addressLine1 || '',
             city: '',
             state: '',
-            pinCode: '',
+            zipCode: '',
             country: ''
-        }
-
-        
-        
+        };
 
         components.forEach(component => {
-            if (component.types.includes('route')) result.address1 += component.long_name + ' '
-            if (component.types.includes('street_number')) result.address1 += component.long_name
-            if (component.types.includes('locality')) result.city = component.long_name
-            if (component.types.includes('administrative_area_level_1')) result.state = component.long_name
-            if (component.types.includes('postal_code')) result.zipCode = component.long_name
-            if (component.types.includes('country')) result.country = component.long_name
-        })
+            if (component.types.includes('route')) result.addressLine1 += component.long_name + ' ';
+            if (component.types.includes('street_number')) result.addressLine1 += component.long_name;
+            if (component.types.includes('locality')) result.city = component.long_name;
+            if (component.types.includes('administrative_area_level_1')) result.state = component.long_name;
+            if (component.types.includes('postal_code')) result.zipCode = component.long_name;
+            if (component.types.includes('country')) result.country = component.long_name;
+        });
 
-        return result
-    }
+        return result;
+    };
 
     const updateLocation = (lat, lng, address, components) => {
         const parsed = getAddressComponents(components || [])
         setFormData(prev => ({
             ...prev,
-            address1: address,
+            addressLine1: address || addressLine1,
             city: parsed.city,
             state: parsed.state,
             zipCode: parsed.zipCode,
@@ -123,6 +122,11 @@ const GoogleAddressMapLocation = ({ setFormData, googleMapData }) => {
             autocompleteRef.current = autocomplete
         }
     }, [googleMapData])
+    useEffect(() => {
+        if (addressLine1) {
+            setSearchValue(addressLine1);
+        }
+    }, [addressLine1]);
 
     return (
         <>
@@ -132,7 +136,7 @@ const GoogleAddressMapLocation = ({ setFormData, googleMapData }) => {
             />
             <Paper elevation={0} sx={{ mt: 2 }} >
                 <Grid container spacing={2}>
-                    <Grid size={{xs:12,md:6}}>
+                    <Grid size={{ xs: 12, md: 6 }}>
                         <CustomTextField
                             inputRef={inputRef}
                             label='Choose Location'
@@ -143,8 +147,8 @@ const GoogleAddressMapLocation = ({ setFormData, googleMapData }) => {
                         />
                     </Grid>
 
-                    <Grid size={{xs:12,md:6}} >
-                        <Button variant='contained' className='mt-5'  onClick={handleUseCurrentLocation} fullWidth>
+                    <Grid size={{ xs: 12, md: 6 }} >
+                        <Button variant='contained' className='mt-5' onClick={handleUseCurrentLocation} fullWidth>
                             Use Current Location
                         </Button>
                     </Grid>

@@ -15,14 +15,14 @@ import { useTheme } from '@mui/material/styles'
 import IconButton from '@mui/material/IconButton'
 import Button from '@mui/material/Button'
 import UserAddress from "@/services/customers/createService" // Assuming this path is correct
-
-// Component Imports
-import OptionMenu from '@core/components/option-menu'
 import AddNewAddress from '@components/dialogs/add-edit-address' // Assuming this path is correct
 import OpenDialogOnElementClick from '@components/dialogs/OpenDialogOnElementClick' // Assuming this path is correct
 import { toast } from 'react-toastify' // Assuming toast is correctly imported and configured
 
-const CustomerAddress = ({ typeOfAddress, isDefaultAddress, name, addressLine1, area, city, userId, id, fetchAddress }) => {
+const CustomerAddress = ({ typeOfAddress, isDefaultAddress, flat, mobile, state, zipCode, latitude, longitude, name, addressLine1, area, city, userId, id, fetchAddress, country, addresses }) => {
+
+  // console.log(addressLine1, "addressLine1addressLine1");
+
   const [expanded, setExpanded] = useState(isDefaultAddress ? true : false)
   const theme = useTheme()
 
@@ -81,7 +81,7 @@ const CustomerAddress = ({ typeOfAddress, isDefaultAddress, name, addressLine1, 
             element={IconButton}
             elementProps={iconButtonProps}
             dialog={AddNewAddress} // Component type
-            dialogProps={{ userId }} // Pass props here
+            dialogProps={{ userId, typeOfAddress, isDefaultAddress,fetchAddress, flat, mobile, state, zipCode, latitude, longitude, name, addressLine1, area, city, id, country }} // Pass props here
           />
           <IconButton onClick={deleteAddress} >
             <i className='tabler-trash text-textSecondary' />
@@ -90,11 +90,6 @@ const CustomerAddress = ({ typeOfAddress, isDefaultAddress, name, addressLine1, 
           <IconButton onClick={handleSetDefault}>
             <i className='tabler-exclamation-mark text-textSecondary' />
           </IconButton>
-
-
-
-
-
         </div>
       </div>
       <Collapse in={expanded} timeout={300}>
@@ -146,23 +141,35 @@ const AddressBook = ({ userId }) => {
             element={Button}
             elementProps={{ variant: 'tonal', children: 'Add New Address', size: 'small' }}
             dialog={AddNewAddress}
-            dialogProps={{ userId }}
+            dialogProps={{ userId, addresses }}
+
           />
         }
       />
+
+
       <CardContent>
         {addresses.length > 0 ? (
           addresses.map(address => (
+           
+
             <div key={address._id}>
               <CustomerAddress
-                typeOfAddress={address.type}
-                isDefaultAddress={address.isDefault}
-                name={`${address.firstName} ${address.lastName}`}
-                addressLine1={address.addressLine1}
-                area={address.landmark}
-                city={address.city}
-                userId={userId}
-                id={address._id}
+                typeOfAddress={address.types}
+                isDefaultAddress={address.isDefault|| ''}
+                name={`${address.firstName || ''}`}
+                addressLine1={address.addressLine1|| ''}
+                area={address.landmark|| ''}
+                city={address.city|| ''}
+                userId={userId|| ''}
+                flat={address.flat|| ''}
+                state={address.state|| ''}
+                zipCode={address.zipCode|| ''}
+                latitude={address.latitude|| ''}
+                longitude={address.longitude|| ''}
+                mobile={address.mobile||""}
+                country={address.country|| ''}
+                id={address._id|| ''}
                 fetchAddress={fetchAddress} // now properly passed
               />
               <Divider />
