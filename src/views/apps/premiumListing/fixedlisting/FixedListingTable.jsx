@@ -218,12 +218,12 @@ const FixedListingTable = () => {
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-2' >
-                        {hasPermission("premium_listing_fixed_listing:view")&&<IconButton onClick={() => handleDetail(row.original._id)}>
+                        {hasPermission("premium_fixed_listing:view")&&<IconButton onClick={() => handleDetail(row.original._id)}>
                             <Tooltip title="View" placement="top-end">
                                 <i className='tabler-eye text-green-500 text-2xl cursor-pointer' />
                             </Tooltip>
                         </IconButton>}
-                        {hasPermission("premium_listing_fixed_listing:edit")&&<IconButton
+                        {hasPermission("premium_fixed_listing:edit")&&<IconButton
                             onClick={() => {
                                 setEditModalMode('edit')
                                 setEditSelectedPackage(row.original)
@@ -236,7 +236,7 @@ const FixedListingTable = () => {
                             </Tooltip>
 
                         </IconButton>}
-                       {hasPermission("premium_listing_fixed_listing:delete")&& <IconButton onClick={() => handleDelete(row.original._id)}>
+                       {hasPermission("premium_fixed_listing:delete")&& <IconButton onClick={() => handleDelete(row.original._id)}>
                             <Tooltip title="Delete" placement="top-end">
                                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
                             </Tooltip>
@@ -330,13 +330,13 @@ const FixedListingTable = () => {
                     </CustomTextField>
                     <Grid container xs={8} className='flex items-center justify-between px-5'>
 
-                        <Button
+                        {hasPermission("premium_fixed_listing:add")&&<Button
                             variant='contained'
                             className=' text-white px-10'
                             onClick={() => setModalOpen(true)}
                         >
                             Add Fixed Listing
-                        </Button>
+                        </Button>}
                     </Grid>
 
                 </div>

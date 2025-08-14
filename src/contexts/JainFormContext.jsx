@@ -63,7 +63,8 @@ const initSecurityData = {
     email: '',
     password: '',
     phoneNumber: '',
-    status: "PENDING"
+    status: "PENDING",
+    templeStatus: "ACTIVE"
 }
 
 
@@ -463,6 +464,7 @@ export const JainismFormProvider = ({ children, onSuccess }) => {
             email: data.user_id.email,
             phoneNumber: data.user_id.phone,
             status: data.user_id.status,
+            templeStatus: data.status
         })
 
         setTimingFormData({

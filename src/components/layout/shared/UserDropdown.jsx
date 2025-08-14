@@ -30,6 +30,7 @@ import { useSettings } from '@core/hooks/useSettings'
 import { getLocalizedUrl } from '@/utils/i18n'
 import AuthService from '@/services/authService'
 import { useAuth } from '@/contexts/AuthContext'
+import AdminEmailUpdate from '@/components/dialogs/admin-detail-update'
 
 // Styled component for badge content
 const BadgeContentSpan = styled('span')({
@@ -44,6 +45,7 @@ const BadgeContentSpan = styled('span')({
 const UserDropdown = () => {
   // States
   const [open, setOpen] = useState(false)
+  const [adminProfileModal, setAdminProfileModal] = useState(false)
 
   // Refs
   const anchorRef = useRef(null)
@@ -52,6 +54,7 @@ const UserDropdown = () => {
   const router = useRouter()
   // const { data: session } = useSession()
   const { user } = useAuth()
+
   const { settings } = useSettings()
   const { lang: locale } = useParams()
 
@@ -137,7 +140,7 @@ const UserDropdown = () => {
                     <Avatar alt={session?.user?.name || ''} src={session?.user?.image || ''} />
                     <div className='flex items-start flex-col'>
                       <Typography className='font-medium' color='text.primary'>
-                        {user?.fullName ||session?.user?.fullName || ''}
+                        {user?.firstName + ' ' + user?.lastName || session?.user?.firstName + ' ' + session?.user?.lastName || ''}
                       </Typography>
                       <Typography variant='caption'>{session?.user?.email || ''}</Typography>
                     </div>
@@ -159,6 +162,19 @@ const UserDropdown = () => {
                     <i className='tabler-help-circle' />
                     <Typography color='text.primary'>FAQ</Typography>
                   </MenuItem> */}
+                  {user.userType === "ADMIN" && <div className='flex items-center plb-2 pli-3'>
+                    <Button
+                      fullWidth
+                      variant='contained'
+                      color='primary'
+                      size='small'
+                      startIcon={<i className='tabler-user' />}
+                      onClick={() => setAdminProfileModal(true)}
+                      sx={{ '& .MuiButton-endIcon': { marginInlineStart: 1.5 } }}
+                    >
+                      Update Profile
+                    </Button>
+                  </div>}
                   <div className='flex items-center plb-2 pli-3'>
                     <Button
                       fullWidth
@@ -178,6 +194,7 @@ const UserDropdown = () => {
           </Fade>
         )}
       </Popper>
+      <AdminEmailUpdate open={adminProfileModal} handleClose={() => setAdminProfileModal(false)} />
     </>
   )
 }

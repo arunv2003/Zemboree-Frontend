@@ -13,8 +13,6 @@ import Grid from '@mui/material/Grid2'
 import CustomTabList from '@core/components/mui/TabList'
 
 const CustomerRight = ({ tabContentList, singleuser }) => {
-
-
   // States
   const [activeTab, setActiveTab] = useState('overview')
 

@@ -172,7 +172,7 @@ const FixedPackageTable = () => {
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-2' >
-                        {hasPermission("premium_listing_fixed_master:edit")&&<IconButton
+                        {hasPermission("premium_fixed_master:edit")&&<IconButton
                             onClick={() => {
                                 setEditModalMode('edit')
                                 setEditSelectedPackage(row.original)
@@ -185,7 +185,7 @@ const FixedPackageTable = () => {
                             </Tooltip>
 
                         </IconButton>}
-                        {hasPermission("premium_listing_fixed_master:delete")&&<IconButton onClick={() => handleDelete(row.original._id)}>
+                        {hasPermission("premium_fixed_master:delete")&&<IconButton onClick={() => handleDelete(row.original._id)}>
                             <Tooltip title="Delete" placement="top-end">
                                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
                             </Tooltip>
@@ -279,7 +279,7 @@ const FixedPackageTable = () => {
                     </CustomTextField>
                     <Grid container xs={8} className='flex items-center justify-between px-5'>
 
-                        {hasPermission("premium_listing_fixed_master:add")&&<Button
+                        {hasPermission("premium_fixed_master:add")&&<Button
                             variant='outlined'
                             className='bg-[#7367F0] text-white px-10'
                             onClick={() => setModalOpen(true)}

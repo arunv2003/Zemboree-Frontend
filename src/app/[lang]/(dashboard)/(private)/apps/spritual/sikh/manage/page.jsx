@@ -9,7 +9,7 @@ import React, { useState } from 'react'
 const page = () => {
     const [addGurudwara, setaddGurudwara] = useState(false)
     return (
-       <ProtectedRoute permission={"sikh_manage_gurudwara:view"} >
+       <ProtectedRoute permission={"spiritual_sikh_manage_gurudwara:view"} >
         <GurudwaraFormProvider onSuccess={() => setaddGurudwara(false)}>
             {addGurudwara ? <AddGurudwara handleAddView={() => setaddGurudwara(false)} /> : <SikhismManage handleAddEmployee={() => setaddGurudwara(true)} />}
         </GurudwaraFormProvider>

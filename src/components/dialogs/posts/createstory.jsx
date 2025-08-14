@@ -8,29 +8,30 @@ import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
-import { Divider, Paper, Box, TextField, RadioGroup, FormControlLabel, Radio } from '@mui/material'
+import { Divider, Paper, CircularProgress, RadioGroup, FormControlLabel, Radio } from '@mui/material'
+
+// Services & Components
 import CreateStorys from '@/services/posts/story.service'
 import { toast } from 'react-toastify'
 import UploadImage from '@/services/imageService'
 import PostGoogleMapLocation from './GoogleLocution'
 import SpritualServices from '@/services/posts/spritual.service'
 import CustomTextField from '@core/components/mui/TextField'
-import DialogCloseButton from '../DialogCloseButton'
 import getVendor from '@/services/utsav/banner/HomeBannerServices'
+
 const CreateStory = ({ onsuccess, getData }) => {
-  // State for vendor data and search
   const [vendorData, setVendorData] = useState([])
   const [query, setQuery] = useState('')
   const [results, setResults] = useState([])
   const [vendorDetail, setVendorDetail] = useState(null)
-  // Form data state
+  const [mediaList, setMediaList] = useState([])
+
   const [formData, setFormData] = useState({
     images: [],
-    imgSrcList: [],
     description: '',
     chooseType: '',
     status: 'PENDING',
-    chooseTypeModel: "",
+    chooseTypeModel: '',
     chooseTypeId: '',
     locution: '',
     Visibility: '',
@@ -38,535 +39,280 @@ const CreateStory = ({ onsuccess, getData }) => {
     latCoordinage: '',
     langCoordinagee: ''
   })
-  // Error state
-  const [errors, setErrors] = useState({
-    chooseType: '',
-    description: '',
-    status: '',
-    chooseTypeId: '',
-    locution: '',
-    Visibility: '',
-    locutionkm: ''
-  })
 
-  // Google Maps state
-  const mapRef = useRef(null)
-  const markerRef = useRef(null)
-  const [lat, setLat] = useState('')
-  const [lng, setLng] = useState('')
-  const [isMapLoaded, setIsMapLoaded] = useState(false)
-  const [imageLoader, setimageLoader] = useState(false)
-  const [cloud, setCloud] = useState()
+  const [errors, setErrors] = useState({})
+  const [imageLoader, setImageLoader] = useState(false)
 
-
-  // Fetch vendor data
+  // --- Search Vendors ---
   useEffect(() => {
-    const GetVendor = async () => {
-      const data = { search: query };
-      const SearchVendor = await getVendor.getsearch(data);
-      setVendorData(SearchVendor.data);
-    };
-
-    if (formData?.chooseType === "Business" && query?.trim()) {
-      GetVendor();
+    const searchBusiness = async () => {
+      const { data } = await getVendor.getsearch({ search: query })
+      setVendorData(data)
     }
-  }, [query, formData?.chooseType]);
-
+    if (formData.chooseType === 'Business' && query.trim()) searchBusiness()
+  }, [query, formData.chooseType])
 
   useEffect(() => {
-    const getHinduMandir = async () => {
-      const result = await SpritualServices.searchHinduTabmple(query);
-      setVendorData(result.data)
-    };
-
-    if (
-      formData?.chooseType === "Mandir" &&
-      formData?.chooseTypeModel === "temples" &&
-      query?.trim()
-    ) {
-      getHinduMandir();
+    const searchTemple = async (fn) => {
+      const { data } = await fn(query)
+      setVendorData(data)
     }
-  }, [query, formData?.chooseType, formData?.chooseTypeModel]);
-
-   
-
-  useEffect(() => {
-    const getSikhMandir = async () => {
-      const result = await SpritualServices.SearchGurudwara(query);
-      setVendorData(result.data)
-    };
-    if (
-      formData?.chooseType === "Mandir" &&
-      formData?.chooseTypeModel === "gurudwaras" &&
-      query?.trim()
-    ) {
-      getSikhMandir();
-    }
-
-  }, [query, formData?.chooseType, formData?.chooseTypeModel])
-
-
-  useEffect(() => {
-    const getChurchMandir = async () => {
-      const result = await SpritualServices.SearchChurch(query);
-      setVendorData(result.data)
-    };
-
-    if (
-      formData?.chooseType === "Mandir" &&
-      formData?.chooseTypeModel === "christian_temple" &&
-      query?.trim()
-    ) {
-      getChurchMandir();
-    }
-  }, [query, formData?.chooseType, formData?.chooseTypeModel])
-
-
- 
-
-  useEffect(() => {
-    const getJinalayaMandir = async () => {
-      const result = await SpritualServices.SearchJain(query); 
-      setVendorData(result.data)
-    };
-
-    if (
-      formData?.chooseType === "Mandir" &&
-      formData?.chooseTypeModel === "jain_temples" &&
-      query?.trim()
-    ) {
-      getJinalayaMandir();
-    }
-  }, [query, formData?.chooseType, formData?.chooseTypeModel])
-
-    
-
-
-  useEffect(() => {
-    const getChaityaMandir = async () => {
-      const result = await SpritualServices.SearchChaitya(query); 
-      setVendorData(result.data)
-    };
-
-    if (
-      formData?.chooseType === "Mandir" &&
-      formData?.chooseTypeModel === "buddhism_temples" &&
-      query?.trim()
-    ) {
-      getChaityaMandir();
-    }
-  }, [query, formData?.chooseType, formData?.chooseTypeModel])
-
-  useEffect(() => {
-    const getIsalamMandir = async () => {
-      const result = await SpritualServices.SearchIslam(query); 
-      setVendorData(result.data)
-    };
-
-    
-
-    if (
-      formData?.chooseType === "Mandir" &&
-      formData?.chooseTypeModel === "NearByMosque" &&
-      query?.trim()
-    ) {
-      getIsalamMandir();
-    }
-  }, [query, formData?.chooseType, formData?.chooseTypeModel])
-
-
-
-  useEffect(() => {
-    const delayDebounce = setTimeout(() => {
-      if (query?.trim() === '') {
-        setResults([])
-        return
+    if (formData.chooseType === 'Mandir' && query.trim()) {
+      const map = {
+        temples: SpritualServices.searchHinduTabmple,
+        gurudwaras: SpritualServices.SearchGurudwara,
+        christian_temple: SpritualServices.SearchChurch,
+        jain_temples: SpritualServices.SearchJain,
+        buddhism_temples: SpritualServices.SearchChaitya,
+        NearByMosque: SpritualServices.SearchIslam
       }
+      if (map[formData.chooseTypeModel]) searchTemple(map[formData.chooseTypeModel])
+    }
+  }, [query, formData.chooseType, formData.chooseTypeModel])
 
-      // console.log(vendorDetail, "vendorDatavendorData");
-
-
-      const filtered = vendorData.filter(item => {
-        console.log(item, "dasdsdsddssd");
-
-        return (
-          item.vendorId || item?.temple_id?.toLowerCase().includes(query.toLowerCase()) ||
-          item.companyInfo?.companyName || item?.name?.toLowerCase().includes(query.toLowerCase()) ||
-          item.contactInfo?.phoneNo || item?.contact_number?.toLowerCase().includes(query.toLowerCase())
-        )
-      })
-
+  // --- Filter Results ---
+  useEffect(() => {
+    const delay = setTimeout(() => {
+      if (!query.trim()) return setResults([])
+      const q = query.toLowerCase()
+      const filtered = vendorData.filter(item =>
+        item.vendorId?.toLowerCase().includes(q) ||
+        item.temple_id?.toLowerCase().includes(q) ||
+        item.gurudwara_id?.toLowerCase().includes(q) ||
+        item.mosque_id?.toLowerCase().includes(q) ||
+        item.companyInfo?.companyName?.toLowerCase().includes(q) ||
+        item.name?.toLowerCase().includes(q) ||
+        item.contactInfo?.phoneNo?.includes(q) ||
+        item.contact_number?.includes(q)
+      )
       setResults(filtered)
     }, 300)
-
-    return () => clearTimeout(delayDebounce)
+    return () => clearTimeout(delay)
   }, [query, vendorData])
 
-
-
-
-
-  // Handle file upload
+  // --- Handle File Upload ---
   const handleFileChange = async (event) => {
-    const files = event.target.files
-    const updatedFiles = Array.from(files)
-    const newImageSrcList = []
-    let isValid = true
-    let errorMessages = []
+    const files = Array.from(event.target.files)
+    if (!files.length) return
 
-    updatedFiles.forEach((file) => {
-      const fileType = file.type
-      const fileSize = file.size
+    const newMedia = files.map(file => ({
+      id: URL.createObjectURL(file),
+      file,
+      type: file.type,
+      previewUrl: URL.createObjectURL(file),
+      uploadedUrl: null,
+      loading: true
+    }))
+    setMediaList(prev => [...prev, ...newMedia])
+    setImageLoader(true)
 
-      if (fileType.startsWith("image") && fileSize > 5 * 1024 * 1024) {
-        isValid = false
-        errorMessages.push(`${file.name} exceeds the 5MB size limit for images.`)
-      }
+    try {
+      const uploadPromises = newMedia.map(item => UploadImage.uploadMultipleImage([item.file]))
+      const responses = await Promise.all(uploadPromises)
+      const uploadedUrls = responses.map(res => res.data[0].url)
 
-      if (fileType.startsWith("video") && fileSize > 50 * 1024 * 1024) {
-        isValid = false
-        errorMessages.push(`${file.name} exceeds the 50MB size limit for videos.`)
-      }
-
-      if (isValid) {
-        newImageSrcList.push(URL.createObjectURL(file))
-      }
-    })
-    setimageLoader(true)
-
-
-    const ImageURL = await UploadImage.uploadMultipleImage(updatedFiles)
-
-    setCloud(ImageURL.data)
-    ImageURL.data.map((url) => {
       setFormData(prev => ({
         ...prev,
-        imgSrcList: [...prev.imgSrcList, url?.url],
-        images: [...prev.images, url?.url],
+        images: [...prev.images, ...uploadedUrls]
       }))
-    })
 
-    setimageLoader(false)
-
+      setMediaList(prev =>
+        prev.map(item => {
+          const uploadedUrl = uploadedUrls.shift()
+          return { ...item, uploadedUrl, loading: false }
+        })
+      )
+    } catch {
+      toast.error('One or more uploads failed.')
+    } finally {
+      setImageLoader(false)
+    }
   }
 
-  // Handle image reset
+  // --- Delete Media ---
+  const handleSingleDelete = async (media) => {
+    if (media.uploadedUrl) {
+      await UploadImage.deleteImage(media.public_id) // if API needs public_id
+      setFormData(prev => ({
+        ...prev,
+        images: prev.images.filter(url => url !== media.uploadedUrl)
+      }))
+    }
+    setMediaList(prev => prev.filter(m => m.id !== media.id))
+  }
+
   const handleResetImages = () => {
-    setFormData(prev => ({ ...prev, imgSrcList: [], images: [] }))
+    setMediaList([])
+    setFormData(prev => ({ ...prev, images: [] }))
   }
 
-  // Handle single image delete
-  const handleSingleDelete = async (item) => {
-    const deleteURL = await UploadImage.deleteImage(item?.public_id)
-    setFormData(prev => ({
-      ...prev,
-      imgSrcList: prev.imgSrcList.filter(url => url !== item.url),
-      images: prev.images.filter(url => url !== item.url)
-    }));
-  }
-
-  // Validate form
+  // --- Validate Form ---
   const validateForm = () => {
+    const { chooseType, description, locution, status, locutionkm } = formData
     const newErrors = {}
-    const { chooseType, description, chooseTypeId, locution, locutionkm, status } = formData
-
     if (!chooseType) newErrors.chooseType = 'User Type is required'
-    // if (!chooseTypeId) newErrors.chooseTypeId = 'User Type Id required'
     if (!description) newErrors.description = 'Description is required'
     if (!locution) newErrors.locution = 'Location is required'
     if (!status) newErrors.status = 'Status is required'
     if (!locutionkm) newErrors.locutionkm = 'Visibility KM is required'
-
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
 
-  // Handle form submission
+  // --- Submit ---
   const handleSubmit = async () => {
-    console.log('formData', formData)
-    if (validateForm()) {
-      try {
-        const result = await CreateStorys.createStory(formData)
-        toast.success(result.message)
-        onsuccess(false)
-        getData()
-      } catch (error) {
-        console.error('Error:', error)
-        getData()
-        const errorMessage = error.response?.data?.message || error.message || "Something went wrong"
-        toast.error(errorMessage)
-      }
-    } 
+    if (!validateForm()) return
+    try {
+      const result = await CreateStorys.createStory(formData)
+      toast.success(result.message)
+      onsuccess(false)
+      getData()
+    } catch (error) {
+      const msg = error.response?.data?.message || error.message || "Something went wrong"
+      toast.error(msg)
+      getData()
+    }
   }
 
   return (
     <Card className='shadow-none'>
       <CardContent>
-        <Typography variant='h4' sx={{ mb: 4 }}>
-          Create Story
-        </Typography>
-
+        <Typography variant='h4' sx={{ mb: 4 }}>Create Story</Typography>
         <Grid container spacing={6}>
-          {/* File Upload Section */}
+
+          {/* Upload */}
           <Grid size={{ xs: 12 }}>
-            <div className="flex flex-grow flex-col gap-4 text-start">
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Button component="label" variant="contained">
-                  Upload Photos & Videos
-                  <input
-                    type="file"
-                    accept="image/png, image/jpeg, video/mp4, video/webm, video/ogg"
-                    multiple
-                    hidden
-                    onChange={handleFileChange}
-                  />
-                </Button>
-                <Button variant="outlined" color="error" onClick={handleResetImages}>
-                  Delete all
-                </Button>
-              </div>
-              <Typography variant="body2">
-                Allowed formats: JPG, GIF, PNG, MP4, WebM, or OGG. Maximum image size: 1MB. Maximum video size: 50MB each.
-              </Typography>
+            <div className="flex gap-4 flex-col sm:flex-row">
+              <Button component="label" variant="contained">
+                Upload Photos & Videos
+                <input
+                  type="file"
+                  accept="image/*,video/*"
+                  multiple
+                  hidden
+                  onChange={handleFileChange}
+                />
+              </Button>
+              <Button variant="outlined" color="error" onClick={handleResetImages}>Delete all</Button>
             </div>
           </Grid>
 
-          {/* Media Preview Section */}
+          {/* Preview */}
           <Grid size={{ xs: 12 }}>
             <div className='flex flex-wrap gap-4'>
-              {formData.imgSrcList.map((item, idx) => {
-                const url = typeof item === 'string' ? item : item.url;
-                const type = typeof item === 'string'
-                  ? url.match(/\.(jpg|jpeg|png|gif|webp|avif)$/i) ? 'image'
-                    : url.match(/\.(mp4|webm|ogg)$/i) ? 'video'
-                      : 'unknown'
-                  : item.type;
+              {mediaList.map(media => {
+                const isImage = media.type?.startsWith('image')
+                const isVideo = media.type?.startsWith('video')
+                const url = media.uploadedUrl || media.previewUrl
 
                 return (
-                  <div
-                    key={idx}
-                    style={{
-                      width: '100px',
-                      height: '100px',
-                      overflow: 'hidden',
-                      borderRadius: '8px',
-                      border: '1px solid #ccc',
-                      position: 'relative',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      backgroundColor: item.loading ? '#f5f5f5' : 'transparent'
-                    }}
-                  >
-                    {cloud.map((itemc, index) =>
-                      <DialogCloseButton
-                        key={index}
-                        className="absolute right-10 top-10 z-40"
-                        onClick={() => handleSingleDelete(itemc)}
-                        disableRipple
-                      >
-                        <i className='tabler-x' />
-                      </DialogCloseButton>
-                    )}
+                  <div key={media.id} style={{ width: 100, height: 100, position: 'relative' }}>
+                    <button
+                      onClick={() => handleSingleDelete(media)}
+                      style={{ position: 'absolute', top: 4, right: 4, zIndex: 10, background: 'transparent', border: 'none' }}
+                    >✕</button>
 
-                    {type === 'image' ? (
-                      <img
-                        src={url}
-                        alt={`Upload ${idx + 1}`}
-                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                      />
-                    ) : type === 'video' ? (
-                      <video
-                        src={url}
-                        controls
-                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                      />
-                    ) : (
-                      <div style={{ padding: '8px', textAlign: 'center' }}>
-                        <i className='tabler-file' style={{ fontSize: '24px' }} />
-                        <div style={{ fontSize: '12px', marginTop: '4px' }}>Unsupported file</div>
+                    {isImage ? (
+                      <img src={url} alt="preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    ) : isVideo ? (
+                      <video src={url} controls style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    ) : <div>Unsupported</div>}
+
+                    {media.loading && (
+                      <div style={{
+                        position: 'absolute', inset: 0, background: 'rgba(255,255,255,0.7)',
+                        display: 'flex', justifyContent: 'center', alignItems: 'center'
+                      }}>
+                        <CircularProgress size={24} />
                       </div>
                     )}
                   </div>
-                );
+                )
               })}
             </div>
           </Grid>
 
-          {/* Description Field */}
+          {/* Description */}
           <Grid size={{ xs: 12 }}>
             <CustomTextField
               fullWidth
               label="Description"
-              placeholder="Enter Description"
-              value={formData.description}
               multiline
               rows={4}
+              value={formData.description}
               onChange={e => setFormData({ ...formData, description: e.target.value })}
               error={!!errors.description}
               helperText={errors.description}
             />
           </Grid>
 
-          {/* User Type Selection */}
-          <Grid size={{ xs: 12, md: 6 }} >
+          {/* Choose Type */}
+          <Grid size={{ xs: 12, md: 6 }}>
             <CustomTextField
-              select
-              fullWidth
-              label="Created For"
-              className='text-start'
+              select fullWidth label="Created For"
+              className="text-start"
               value={formData.chooseType}
               onChange={e => setFormData({ ...formData, chooseType: e.target.value, chooseTypeModel: e.target.value })}
-              error={!!errors.chooseType}
-              helperText={errors.chooseType}
-              SelectProps={{
-                displayEmpty: true,
-                renderValue: (selected) => {
-                  if (!selected) {
-                    return <span>Select Sub Choose Type</span>;
-                  }
-                  // Optional: Capitalize or format
-                  return selected;
-                },
-              }}
+              error={!!errors.chooseType} helperText={errors.chooseType}
             >
               <MenuItem value="" disabled>-- Created For --</MenuItem>
-              {/* <MenuItem value="Admin">Happening Bazaar</MenuItem> */}
               <MenuItem value="Business">Business</MenuItem>
               <MenuItem value="Mandir">Mandir</MenuItem>
             </CustomTextField>
           </Grid>
 
-          {/* Status Selection */}
+          {/* Status */}
           <Grid size={{ xs: 12, md: 6 }}>
-            <CustomTextField
-              // select
-              fullWidth
-              label="Status"
-              className='text-start'
-              disabled
-              value={'PENDING'}
-              onChange={e => setFormData({ ...formData, status: "PENDING" })}
-              error={!!errors.status}
-              helperText={errors.status}
-            >
-            </CustomTextField>
+            <CustomTextField fullWidth label="Status" disabled value="PENDING" />
           </Grid>
 
-
-         
+          {/* Mandir Options */}
           {formData.chooseType === "Mandir" && (
-            <RadioGroup
-              row
-              aria-label="controlled"
-              name="controlled"
-              value={formData.chooseTypeModel}
-
-              onChange={(e) =>
-                setFormData({ ...formData, chooseTypeModel: e.target.value  })
-              }
-            >
+            <RadioGroup row value={formData.chooseTypeModel}
+              onChange={e => setFormData({ ...formData, chooseTypeModel: e.target.value })}>
               <FormControlLabel value="temples" control={<Radio />} label="Mandir (Hindu)" />
-              <FormControlLabel value="gurudwaras" control={<Radio />} label="Gurudwara (Sikh) " />
+              <FormControlLabel value="gurudwaras" control={<Radio />} label="Gurudwara (Sikh)" />
               <FormControlLabel value="christian_temple" control={<Radio />} label="Church (Christian)" />
               <FormControlLabel value="jain_temples" control={<Radio />} label="Jinalaya (Jain)" />
               <FormControlLabel value="buddhism_temples" control={<Radio />} label="Chaitya (Buddhism)" />
-              <FormControlLabel value="NearByMosque" control={<Radio />} label="Masjid (Ishlam)" />
+              <FormControlLabel value="NearByMosque" control={<Radio />} label="Masjid (Islam)" />
             </RadioGroup>
           )}
 
-
-          {/* Vendor/Mandir Search */}
+          {/* Search */}
           {(formData.chooseType === "Business" || formData.chooseType === "Mandir") && (
             <Grid size={{ xs: 12, md: 12 }}>
               <CustomTextField
                 fullWidth
                 label={`Search ${formData.chooseType} ID`}
-                placeholder={`Enter ${formData.chooseType} ID`}
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 disabled={!!formData.chooseTypeId}
               />
-
-              {/* Search Results */}
-              <Paper
-                elevation={3}
-                sx={{
-                  mt: 1,
-                  maxHeight: 250,
-                  overflow: 'auto',
-                  display: results.length ? 'block' : 'none',
-                  borderRadius: 1
-                }}
-              >
-                {results.length > 0 && !vendorDetail && (
-                  <Paper
-                    elevation={3}
-                    sx={{
-                      mt: 1,
-                      maxHeight: 200,
-                      overflow: 'auto',
-                      display: 'block',
-                      borderRadius: 1
-                    }}
-                  >
-                    {results.map(item => (
-                      console.log(item?._id, "itemsssssss"),
-
-                      <MenuItem
-                        key={item._id}
-                        onClick={() => {
-                          setQuery(item?.vendorId || item?.temple_id || item?.gurudwara_id || item?.mosque_id); // show selected ID in input
-                          setFormData(prev => ({ ...prev, chooseTypeId: item._id }));
-                          setVendorDetail(item);
-                          setResults([]);
-                        }}
-                        sx={{
-                          py: 1.5,
-                          borderBottom: '1px solid',
-                          borderColor: 'divider',
-                          '&:hover': {
-                            backgroundColor: 'action.hover',
-                          },
-                          '&:last-child': {
-                            borderBottom: 'none'
-                          }
-                        }}
-                      >
-                        <div className="flex gap-1 flex-col">
-                          {item?.vendorId ? (
-                            <Typography variant="body2" color="text.secondary" className="text-start">
-                              <strong>Business Id :</strong> {item.vendorId}
-                            </Typography>
-                          ) : item?.temple_id || item?.gurudwara_id || item?.mosque_id ? (
-                            <Typography variant="body2" color="text.secondary" className="text-start">
-                              <strong>Temple Id :</strong> {item?.temple_id || item?.gurudwara_id || item?.mosque_id}
-                            </Typography>
-                          ) : null}
-
-                          {item?.companyInfo?.companyName || item?.name && (
-                            <Typography variant="body2" color="text.secondary" className='text-start'>
-                              <strong>Name :</strong>  {item?.companyInfo?.companyName || item?.name}
-                            </Typography>
-                          )}
-                          {item?.contactInfo?.phoneNo || item?.contact_number && (
-                            <Typography variant="body2" color="text.secondary" className='text-start'>
-                              <strong>Phone No :</strong> {item?.contactInfo?.phoneNo || item?.contact_number}
-                            </Typography>
-                          )}
-                        </div>
-                      </MenuItem>
-                    ))}
-                  </Paper>
-                )}
-
-              </Paper>
+              {results.length > 0 && !vendorDetail && (
+                <Paper sx={{ mt: 1, maxHeight: 250, overflow: 'auto' }}>
+                  {results.map(item => (
+                    <MenuItem key={item._id} onClick={() => {
+                      setQuery(item.vendorId || item.temple_id || item.gurudwara_id || item.mosque_id)
+                      setFormData(prev => ({ ...prev, chooseTypeId: item._id }))
+                      setVendorDetail(item)
+                      setResults([])
+                    }}>
+                      <div className="flex flex-col">
+                        <Typography variant="body2"><strong>ID:</strong> {item.vendorId || item.temple_id || item.gurudwara_id || item.mosque_id}</Typography>
+                        <Typography variant="body2"><strong>Name:</strong> {item.companyInfo?.companyName || item.name}</Typography>
+                        <Typography variant="body2"><strong>Phone:</strong> {item.contactInfo?.phoneNo || item.contact_number}</Typography>
+                      </div>
+                    </MenuItem>
+                  ))}
+                </Paper>
+              )}
             </Grid>
           )}
 
-          {/* Vendor/Mandir Details Display */}
-          {vendorDetail && (formData.chooseType === "Business" || formData.chooseType === "Mandir") && (
-            <Grid size={{ xs: 12 }} className="mt-6">
+          {/* Vendor Detail */}
+          {vendorDetail && (
+            <Grid size={{ xs: 12, md: 12 }}>
               <Paper elevation={0} variant="outlined" sx={{ p: 2 }}>
                 <Grid size={{ xs: 12 }}>
                   <Typography variant="subtitle1" fontWeight={500}>
@@ -577,7 +323,7 @@ const CreateStory = ({ onsuccess, getData }) => {
                 <Grid size={{ xs: 12 }} container direction="column" spacing={1}>
                   <Grid container direction="row" justifyContent="space-between">
                     <Typography>{formData.chooseType} ID:</Typography>
-                    <Typography>{vendorDetail.vendorId || vendorDetail?.temple_id ||vendorDetail?.mosque_id|| 'N/A'}</Typography>
+                    <Typography>{vendorDetail.vendorId || vendorDetail?.temple_id || vendorDetail?.mosque_id || 'N/A'}</Typography>
                   </Grid>
                   <Grid container direction="row" justifyContent="space-between">
                     <Typography>Mobile No:</Typography>
@@ -596,22 +342,23 @@ const CreateStory = ({ onsuccess, getData }) => {
             </Grid>
           )}
 
-
-          <Grid size={{ xs: 12, md: 12 }}>
-            <PostGoogleMapLocation formData={formData} errors={errors} googleMapData={{ latitude: formData.latCoordinage, longitude: formData.langCoordinagee }} setFormData={setFormData} />
+          {/* Map */}
+          <Grid size={{ xs: 12 }}>
+            <PostGoogleMapLocation
+              formData={formData}
+              errors={errors}
+              googleMapData={{ latitude: formData.latCoordinage, longitude: formData.langCoordinagee }}
+              setFormData={setFormData}
+            />
           </Grid>
-          {/* Submit Button */}
+
+          {/* Submit */}
           <Grid size={{ xs: 12 }} sx={{ mt: 4 }}>
-            <Button
-              variant='contained'
-              size='large'
-              fullWidth
-              onClick={handleSubmit}
-              disabled={imageLoader}
-            >
+            <Button variant="contained" size="large" fullWidth onClick={handleSubmit} disabled={imageLoader}>
               Create Story
             </Button>
           </Grid>
+
         </Grid>
       </CardContent>
     </Card>

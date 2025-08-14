@@ -23,6 +23,22 @@ export const MODULES = [
       { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] }
     ]
   },
+
+  {
+    name: 'premium', submodules: [
+      { name: "paid_listing", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "fixed_listing", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "banner_listing", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "proposal", permissions: ['view'] },
+      { name: "invoice", permissions: ['view'] },
+      { name: "approval", permissions: ['view'] },
+      { name: "paid_master", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "fixed_master", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "banner_master", permissions: ['view', 'add', 'edit', 'delete'] },
+    ]
+  },
+
+
   {
     name: 'product',
     submodules: [
@@ -162,6 +178,7 @@ export const MODULES = [
 
 
 
+
   // follow up module
   {
     name: 'follow_up', submodules: [
@@ -186,16 +203,16 @@ export const MODULES = [
       { name: 'predefined_reply', permissions: ['view', 'add', 'edit', 'delete'] },
     ]
   },
-{
-  name:'live_meeting',
-  submodules:[
-    { name: "all_meetings", permissions: ['view', 'add', 'edit', 'delete','status', 'global_view'] },
-   
-  ]
+  {
+    name: 'live_meeting',
+    submodules: [
+      { name: "all_meetings", permissions: ['view', 'add', 'edit', 'delete', 'status', 'global_view'] },
 
-},
+    ]
 
-   {
+  },
+
+  {
     name: 'event_calendar',
     submodules: [
       { name: "calendar", permissions: ['view', 'add', 'edit', 'delete', 'global_view'] },
@@ -205,9 +222,9 @@ export const MODULES = [
   {
     name: 'performance',
     submodules: [
-    
+
       { name: 'goal', permissions: ['view', 'add', 'edit', 'delete', 'global_view'] }
-    ] 
+    ]
   },
 
   {
