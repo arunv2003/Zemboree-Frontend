@@ -212,6 +212,19 @@ const userRegister = {
       console.log(error)
       toast.error(error?.response?.data?.message)
     }
+  },
+  editAddress: async (userId,data) => {
+    const token = sessionStorage.getItem("user_token")
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+      };
+      const response = await axios.put(`${BASE_URL}/create-new-user/edit-address/${userId}`, data, { headers })
+       return response.data
+    } catch (error) {
+      console.log(error)
+      toast.error(error?.response?.data?.message)
+    }
   }
 }
 
