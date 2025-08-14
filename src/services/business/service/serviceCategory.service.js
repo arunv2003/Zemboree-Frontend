@@ -108,6 +108,30 @@ const serviceCategoryService = {
             throw error
         }
     },
+
+    getAttributeBySearch: async (categoryId, search) => {
+        const token = sessionStorage.getItem('user_token');
+
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+            };
+
+            const response = await axios.get(`${BASE_URL}/admin/service-category/get-attribute`, {
+                headers,
+                params: {
+                    categoryId: categoryId,
+                    keyword: search
+                }
+            });
+
+            console.log(response.data, 'response service searchAttribute');
+            return response.data;
+        } catch (error) {
+            console.error('Error searching attributes:', error);
+            throw error;
+        }
+    }
 }
 
 export default serviceCategoryService

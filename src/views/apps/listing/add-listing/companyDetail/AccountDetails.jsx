@@ -19,11 +19,13 @@ import FiberManualRecordOutlinedIcon from '@mui/icons-material/FiberManualRecord
 import { useAddListingFormContext } from '@/hooks/useAddListingForm'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import serviceAttributeService from '@/services/business/service/serviceAttribute.service'
+import serviceCategoryService from '@/services/business/service/serviceCategory.service'
 
 const FormLayoutsSeparator = ({ nextHandle }) => {
   const [subCategories, setSubCategories] = useState([])
   const [isSubCategoriesLoading, setIsSubCategoriesLoading] = useState(false)
   const [attributes, setAttributes] = useState([]);
+  // const [category, setCategory] = useState()
 
   const {
     companyFormData,
@@ -36,7 +38,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
     businessNature,
     legalStatus,
     employeeNumber,
-    category,
+    // category,
     categoryTree,
     setContactVerified
   } = useAddListingFormContext()
@@ -57,11 +59,12 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
 
   useEffect(() => {
     if (companyFormData.businessCategory) {
-      fetchServiceAttribute(companyFormData.businessCategory)
+      fetchServiceAttributes(companyFormData.businessCategory);
     } else {
-      setSubCategories([])
+      setAttributes([]);
+      handleCompanyChange('attributes')({ target: { value: {} } });
     }
-  }, [companyFormData.businessCategory])
+  }, [companyFormData.businessCategory]);
 
   const renderCategoryOptions = (nodes, level = 0) => {
     return nodes.flatMap(node => {
@@ -98,17 +101,36 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
   //   }
   // }
 
-  const fetchServiceAttribute = async (categoryId) => {
+  const fetchServiceAttributes = async (categoryId) => {
     try {
-      const res = await serviceAttributeService.getServiceAttributeByCatId(categoryId)
-      setAttributes(res.data)
-      console.log('Service Attributes:', res.data)
+      const res = await serviceAttributeService.getServiceAttributeByCatId(categoryId);
+      setAttributes(res.data);
+
+      // Initialize empty values for new attributes
+      const initialAttributes = { ...companyFormData.attributes };
+      res.data.forEach(attr => {
+        if (!initialAttributes[attr._id]) {
+          initialAttributes[attr._id] = '';
+        }
+      });
+
+      handleCompanyChange('attributes')({ target: { value: initialAttributes } });
     } catch (error) {
-      console.error('Failed to fetch service attributes:', error)
+      console.error('Failed to fetch service attributes:', error);
+      setAttributes([]);
     }
-  }
+  };
+
+  const handleAttributeChange = (attributeId) => (event) => {
+    const newAttributes = {
+      ...companyFormData.attributes,
+      [attributeId]: event.target.value
+    };
+    handleCompanyChange('attributes')({ target: { value: newAttributes } });
+  };
 
   const handleCategoryChange = e => {
+    // setCategory(e.target)
     handleCompanyChange('businessCategory')(e)
     handleCompanyChange('businessSubCategory')({ target: { value: '' } })
   }
@@ -271,19 +293,19 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
               </CustomTextField>
             </Grid> */}
 
-            {attributes && attributes.map((attribute, index) => (
-              <Grid key={attribute._id || index} size={{ xs: 12, sm: 6 }}>
+            {attributes.map((attribute) => (
+              <Grid key={attribute._id} size={{ xs: 12, sm: 6 }}>
                 <CustomTextField
                   fullWidth
                   select
                   label={attribute.name}
-                  placeholder={`Select ${attribute.name}`}
-                  value={companyFormData[attribute.name] || ''}
-                  onChange={(e) => handleCompanyChange(attribute.name, e.target.value)}
+                  value={companyFormData.attributes?.[attribute._id] || ''}
+                  onChange={handleAttributeChange(attribute._id)}
                 >
-                  {attribute.values?.map((option) => (
-                    <MenuItem key={option._id} value={option.text}>
-                      {option.text}
+                  <MenuItem value="">Select {attribute.name}</MenuItem>
+                  {attribute.values?.map((value) => (
+                    <MenuItem key={value._id} value={value._id}>
+                      {value.text}
                     </MenuItem>
                   ))}
                 </CustomTextField>
