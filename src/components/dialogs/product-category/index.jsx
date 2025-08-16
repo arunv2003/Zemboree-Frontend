@@ -300,6 +300,7 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
                                             renderTags={(value, getTagProps) =>
                                                 value.map((option, index) => (
                                                     <Chip
+                                                        key={option + index}
                                                         variant="outlined"
                                                         label={option}
                                                         {...getTagProps({ index })}
