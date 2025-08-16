@@ -132,9 +132,9 @@ const AttributeListTable = () => {
             header: 'Name',
             cell: ({ row }) => <Typography>{row.original?.name}</Typography>
         }),
-        columnHelper.accessor('name', {
-            header: 'Attribute Set',
-            cell: ({ row }) => <Typography>{row.original?.attributeSet?.name}</Typography>
+        columnHelper.accessor('categories.name', {
+            header: 'Category Name',
+            cell: ({ row }) => <Typography>{row.original?.categories?.name}</Typography>
         }),
         columnHelper.accessor('status', {
             header: 'Status',

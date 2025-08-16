@@ -12,6 +12,7 @@ import CityService from '@/services/location/city.service'
 import areaService from '@/services/location/area.services'
 import bankService from '@/services/business/bank.service'
 import Image from '@/services/imageService'
+import serviceCategoryService from '@/services/business/service/serviceCategory.service'
 
 // Add these constants at the top of your useAddListingForm.js file
 const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
@@ -210,6 +211,8 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
     const [formData, setFormData] = useState(initialData || initialFormData)
     const [errors, setErrors] = useState(getInitialErrors(initialFormData))
 
+    const [categoryTree, setCategoryTree] = useState([])
+
     const [companyFormData, setCompanyFormData] = useState(initialData.companyFormData || initCompanyFormData)
     const [companyErrors, setCompanyErrors] = useState(getInitialErrors(initialData || initCompanyFormData))
 
@@ -241,6 +244,8 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
     const [logoImage, setLogoImage] = useState(initialData.logoImage || null);
     const [coverImage, setCoverImage] = useState(initialData.coverImage || null);
     const [businessImageList, setBusinessImageList] = useState(initialData.businessImageList || []);
+
+    const [attributes, setAttributes] = useState(initialData.attributes || {});
 
     const [galleryErrors, setGalleryErrors] = useState({});
     const [removedBusinessImageIds, setRemovedBusinessImageIds] = useState([]);
@@ -315,6 +320,21 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
 
 
 
+    const getServiceCategory = async () => {
+        const res = await serviceCategoryService.getAllServiceCategory()
+        setCategoryTree(res.data)
+    }
+
+    useEffect(() => {
+        if (initialData?.attributes) {
+            // Ensure attributes is an object with proper key-value pairs
+            const initialAttributes = {};
+            Object.entries(initialData.attributes).forEach(([key, value]) => {
+                initialAttributes[key] = value;
+            });
+            setAttributes(initialAttributes);
+        }
+    }, [initialData]);
 
     const allData = {
         companyFormData,
@@ -332,6 +352,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         logo: logoImage,
         coverImage: coverImage,
         passwordData,
+        attributes: attributes,
     }
 
     useEffect(() => {
@@ -345,6 +366,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         getCities()
         getAreas()
         getBankerName()
+        getServiceCategory()
     }, [])
 
 
@@ -489,7 +511,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
             'companyCeo',
             'businessNature',
             'businessCategory',
-            'businessSubCategory',
+            // 'businessSubCategory',
             'employeeNumber:'
         ]
 
@@ -534,10 +556,10 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
             valid = false
         }
 
-        if (!companyFormData.businessSubCategory || !companyFormData.businessSubCategory.trim()) {
-            newErrors.businessSubCategory = 'Business Sub Category is required'
-            valid = false
-        }
+        // if (!companyFormData.businessSubCategory || !companyFormData.businessSubCategory.trim()) {
+        //     newErrors.businessSubCategory = 'Business Sub Category is required'
+        //     valid = false
+        // }
 
         if (!companyFormData.employeeNumber || !companyFormData.employeeNumber.trim()) {
             newErrors.employeeNumber = 'Employee Number is required'
@@ -748,98 +770,6 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         // }));
     };
 
-    // const handleLogoChange = async (e) => {
-    //     const file = e.target.files?.[0];
-    //     if (!file) return;
-
-    //     setUploadingStatus(prev => {
-    //         const newState = { ...prev, logo: true };
-    //         setIsImageUploading(checkOverallUploadingStatus(newState));
-    //         return newState;
-    //     });
-    //     setImageErrors(prev => ({ ...prev, logo: '' }));
-
-    //     const formData = new FormData();
-    //     formData.append('image', file);
-
-    //     try {
-    //         const res = await Image.uploadImage(formData);
-    //         if (res?.data?.url) {
-    //             // Store the object with the URL and status
-    //             setImageData(prev => ({
-    //                 ...prev,
-    //                 logo: {
-    //                     url: res.data.url,
-    //                     status: "UPLOADED", // Or "SUCCESS"
-    //                     // Add other properties from res.data if desired
-    //                 }
-    //             }));
-    //         } else {
-    //             setImageErrors(prev => ({ ...prev, logo: 'Uploaded, but URL missing for logo.' }));
-    //         }
-    //     } catch (err) {
-    //         console.error('Logo upload failed', err);
-    //         setImageErrors(prev => ({ ...prev, logo: 'Failed to upload logo.' }));
-    //     } finally {
-    //         setUploadingStatus(prev => {
-    //             const newState = { ...prev, logo: false };
-    //             setIsImageUploading(checkOverallUploadingStatus(newState));
-    //             return newState;
-    //         });
-    //     }
-    // };
-
-    // const handleCoverImageChange = async (e) => {
-    //     const file = e.target.files?.[0];
-    //     if (!file) return;
-
-    //     setUploadingStatus(prev => {
-    //         const newState = { ...prev, coverImage: true };
-    //         setIsImageUploading(checkOverallUploadingStatus(newState));
-    //         return newState;
-    //     });
-    //     setImageErrors(prev => ({ ...prev, coverImage: '' }));
-
-    //     const formData = new FormData();
-    //     formData.append('image', file);
-
-    //     try {
-    //         const res = await Image.uploadImage(formData);
-    //         if (res?.data?.url) {
-    //             // Store the object with the URL and status
-    //             setImageData(prev => ({
-    //                 ...prev,
-    //                 coverImage: {
-    //                     url: res.data.url,
-    //                     status: "UPLOADED", // Or "SUCCESS"
-    //                     // Add other properties from res.data if desired
-    //                 }
-    //             }));
-    //         } else {
-    //             setImageErrors(prev => ({ ...prev, coverImage: 'Uploaded, but URL missing for cover image.' }));
-    //         }
-    //     } catch (err) {
-    //         console.error('Cover image upload failed', err);
-    //         setImageErrors(prev => ({ ...prev, coverImage: 'Failed to upload cover image.' }));
-    //     } finally {
-    //         setUploadingStatus(prev => {
-    //             const newState = { ...prev, coverImage: false };
-    //             setIsImageUploading(checkOverallUploadingStatus(newState));
-    //             return newState;
-    //         });
-    //     }
-    // };
-
-    // const removeBusinessImage = index => {
-    //     setImageData(prev => {
-    //         const updated = [...prev.businessImages]
-
-    //         updated.splice(index, 1)
-
-    //         return { ...prev, businessImages: updated }
-    //     })
-    // }
-
     const validatePassword = () => {
         const newErrors = { ...initPasswordData }
         let valid = true
@@ -1025,6 +955,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         }
     }
 
+
     const handleSubmit = e => {
         e.preventDefault()
         const companyValid = validateCompany()
@@ -1135,7 +1066,18 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         onSuccess,
         getStates,
         getAreas,
-        getCities
+        getCities,
+
+        attributes,
+        setAttributes,
+        categoryTree,
+
+        handleAttributeChange: (attributeId) => (event) => {
+            setAttributes(prev => ({
+                ...prev,
+                [attributeId]: event.target.value
+            }));
+        }
     }
 
 
