@@ -43,7 +43,8 @@ const CategoryTreeItem = ({
     level = 0,
     onEditCategory,
     globalFilter,
-    onAddSubcategory
+    onAddSubcategory,
+    fetchCategories
 }) => {
     const [open, setOpen] = useState(false)
 
@@ -96,7 +97,7 @@ const CategoryTreeItem = ({
     }, [])
 
     const handleDelete = async (id) => {
-        const data = await serviceCategoryService.deleteServiceCategory(id)
+        await serviceCategoryService.deleteServiceCategory(id)
         toast.success('Category Deleted Successfully')
         fetchCategories()
     }
@@ -184,6 +185,7 @@ const CategoryTreeItem = ({
                                 onEditCategory={onEditCategory}
                                 globalFilter={globalFilter}
                                 onAddSubcategory={onAddSubcategory}
+                                fetchCategories={fetchCategories}
                             />
                         ))}
                     </List>
@@ -203,6 +205,7 @@ const ServiceCategoryTable = () => {
     const [parentCategoryForAdd, setParentCategoryForAdd] = useState(null)
 
     const fetchCategories = useCallback(async () => {
+        // alert("dssssssss")
         setLoading(true)
         try {
             const res = await serviceCategoryService.getAllServiceCategory()
@@ -217,7 +220,7 @@ const ServiceCategoryTable = () => {
 
     useEffect(() => {
         fetchCategories()
-    }, [fetchCategories])
+    }, [])
 
     const handleAddCategoryClick = useCallback(() => {
         setEditCategoryData(null)
@@ -326,6 +329,7 @@ const ServiceCategoryTable = () => {
                                         onEditCategory={handleEditCategory}
                                         globalFilter={globalFilter}
                                         onAddSubcategory={handleAddSubcategory}
+                                        fetchCategories={fetchCategories}
                                     />
                                 ))
                             )}
