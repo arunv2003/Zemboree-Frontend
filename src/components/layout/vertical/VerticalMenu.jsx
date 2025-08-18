@@ -152,7 +152,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {hasPermission('product_update_product:view') && (
           <SubMenu label={'Product & Group'} icon={<i className='tabler-box' />}>
             <MenuItem href={`/${locale}/apps/product/update-product`}>Add / Update Product</MenuItem>
-            <MenuItem href={`/${locale}/apps/product/category`}>Category</MenuItem>
+            <MenuItem href={`/${locale}/apps/product1/category`}>Category</MenuItem>
 
             <MenuItem href={`/${locale}/apps/product1/update-product`}>Product</MenuItem>
             <MenuItem href={`/${locale}/apps/product1/attribute-set`}>Attribute Set</MenuItem>
@@ -726,12 +726,12 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                   </SubMenu>
                 )}
 
-              {hasPermission('premium_proposal:view')&&
+              {hasPermission('premium_proposal:view') &&
                 (<MenuItem href={`/${locale}/apps/premium-listing/banner-listing/proposal`}>
                   Proposal
                 </MenuItem>)
               }
-              { hasPermission('premium_invoice:view')&&
+              {hasPermission('premium_invoice:view') &&
                 (<MenuItem href={`/${locale}/apps/premium-listing/banner-listing/banner-invoice`}>
                   Invoice
                 </MenuItem>)
