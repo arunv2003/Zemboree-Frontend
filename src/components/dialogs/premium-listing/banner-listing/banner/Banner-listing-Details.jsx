@@ -2,13 +2,17 @@ import { Box, Button, Card, CardContent, CardMedia, Divider, Typography } from "
 import { Grid } from "@mui/system"
 import Image from "next/image";
 import BannerListing from "@/services/premium-listing/banner.service"
+import PaidListing from "@/services/premium-listing/paidListing.service"
 import GenerateInvoiceBanner from "@/services/premium-listing/banner.service"
 import { useEffect, useState } from "react";
 import dayjs from 'dayjs'
 import { toast } from "react-toastify";
 
-const BannerListingDetail = ({ banner ,closeModel,getBanner }) => {
-    console.log(banner, 'banner in BannerListingDetail')
+const BannerListingDetail = ({ banner, closeModel, getBanner }) => {
+ 
+
+
+    // console.log(banner, 'banner in BannerListingDetail')
     const [bannerData, setBannerData] = useState()
     useEffect(() => {
         setBannerData(banner)
@@ -18,10 +22,20 @@ const BannerListingDetail = ({ banner ,closeModel,getBanner }) => {
         const result = await BannerListing.getSingleBanner(banner)
         setBannerData(result.data || [])
     }
-    useEffect(() => {
-        if (banner) {
-            getSingleBanner(banner);
+    const getPaidListing = async (banner) => {
+        const result = await PaidListing.getSinglePaidListing(banner)
+        console.log(result, 'result in getPaidListing');
 
+        setBannerData(result.data || [])
+    }
+    useEffect(() => {
+        const Id = banner?._id
+        if (banner?.basicDetails?.order) {
+            getPaidListing(Id);
+            return
+        }
+        else {
+            getSingleBanner(Id);
         }
     }, [banner])
 
@@ -29,18 +43,24 @@ const BannerListingDetail = ({ banner ,closeModel,getBanner }) => {
 
 
     const handleInvoice = async () => {
-
-        const bannerId = banner
+        const bannerId = banner?._id
         const data = {
             status: "INVOICED",
             invoiceDate: new Date().toISOString()
         }
-        const result = await GenerateInvoiceBanner.invoiceGenerate(bannerId, data)
-        console.log(result,"rrrrresult");
-        
-        toast.success(result.message)
-        getBanner()
-        closeModel(false)
+        if (banner?.basicDetails?.order) {
+            const result = await PaidListing.generateInvoiced(bannerId, data)
+            toast.success(result.message)
+            getPaidListing(bannerId)
+            getBanner()
+            closeModel(false)
+            return;
+        } else {
+            const result = await GenerateInvoiceBanner.invoiceGenerate(bannerId, data)
+            toast.success(result.message)
+            getBanner()
+            closeModel(false)
+        }
 
     }
 
@@ -54,7 +74,7 @@ const BannerListingDetail = ({ banner ,closeModel,getBanner }) => {
             <Grid container spacing={4}>
                 <Grid size={{ xs: 12, md: 12 }} md={4}>
                     <Card className="shadow-none ">
-                        <img src={bannerData?.basicDetails?.image} alt="" className="w-full h-[350px]" />
+                        {bannerData?.basicDetails?.image && <img src={bannerData?.basicDetails?.image} alt="" className="w-full h-[350px]" />}
                         <Divider orientation="" flexItem className="hidden sm:block" />
                         <Box className="flex flex-col md:flex-row gap-2 mt-2">
                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
@@ -67,7 +87,8 @@ const BannerListingDetail = ({ banner ,closeModel,getBanner }) => {
                                     {"Package:"}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
-                                    {bannerData?.basicDetails?.bannerPackage || "N/A"}
+                                    {bannerData?.basicDetails?.bannerPackage ||
+                                        bannerData?.basicDetails?.paidListingPackage || "N/A"}
                                 </Typography>
                             </CardContent>
                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
@@ -83,7 +104,6 @@ const BannerListingDetail = ({ banner ,closeModel,getBanner }) => {
                                     {bannerData?.basicDetails?.vendorId || "N/A"}
                                 </Typography>
                             </CardContent>
-
                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
                                 <Typography
                                     gutterBottom
@@ -98,7 +118,6 @@ const BannerListingDetail = ({ banner ,closeModel,getBanner }) => {
                                 </Typography>
                             </CardContent>
                         </Box>
-
                         <Box className="flex flex-col md:flex-row gap-2 mt-2">
                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
                                 <Typography
@@ -112,9 +131,7 @@ const BannerListingDetail = ({ banner ,closeModel,getBanner }) => {
                                 <Typography variant="body2" color="text.secondary">
                                     ₹ {bannerData?.basicDetails?.perDayPrice || "N/A"}
                                 </Typography>
-
                             </CardContent>
-
                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
                                 <Typography
                                     gutterBottom
@@ -128,7 +145,6 @@ const BannerListingDetail = ({ banner ,closeModel,getBanner }) => {
                                     {dayjs(bannerData?.basicDetails?.publishDate).format('DD MMM YYYY')}
                                 </Typography>
                             </CardContent>
-
                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
                                 <Typography
                                     gutterBottom
@@ -146,7 +162,6 @@ const BannerListingDetail = ({ banner ,closeModel,getBanner }) => {
 
                     </Card>
                 </Grid>
-
             </Grid>
 
             <Divider />

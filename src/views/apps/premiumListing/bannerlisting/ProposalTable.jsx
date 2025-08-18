@@ -116,6 +116,8 @@ const ProposalTable = () => {
         router.push(`/en/apps/premium-listing/banner-listing/${id}`);
     }
     const handleDetail = async (packageId) => {
+      
+        
         setModelDetail(true)
         setBannerId(packageId)
     }
@@ -242,7 +244,7 @@ const ProposalTable = () => {
                             </Tooltip>
 
                         </IconButton>
-                        {hasPermission("premium_listing_banner_listings:view") && <IconButton onClick={() => handleDetail(row.original._id)}>
+                        {hasPermission("premium_listing_banner_listings:view") && <IconButton onClick={() => handleDetail(row.original)}>
                             <Tooltip title="View" placement="top-end">
                                 <i className='tabler-eye text-green-500 text-2xl cursor-pointer' />
                             </Tooltip>

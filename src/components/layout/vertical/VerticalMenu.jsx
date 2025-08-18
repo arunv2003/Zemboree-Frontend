@@ -1001,9 +1001,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {hasPermission('keywords_manage:view') && (
                 <MenuItem href={`/${locale}/apps/keywords/manage-keyword`}>{'Manage Keyword'}</MenuItem>
               )}
-              {hasPermission('keywords_import:view') && (
+              {/* {hasPermission('keywords_import:view') && (
                 <MenuItem href={`/${locale}/apps/keywords/import-keyword`}>{'Import Keyword'}</MenuItem>
-              )}
+              )} */}
               {hasPermission('keywords_report:view') && (
                 <MenuItem href={`/${locale}/apps/keywords/keyword-report`}>{'Report'}</MenuItem>
               )}

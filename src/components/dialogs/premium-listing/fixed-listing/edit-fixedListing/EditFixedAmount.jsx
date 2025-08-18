@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { Card, CardContent, Typography, Button, Table, TableBody, TableCell, TableRow, TableHead, Divider } from '@mui/material';
 import { Grid } from '@mui/system';
 import { CheckIcon } from 'lucide-react';
-const EditFixedListingInvoice = ({ formData, getPrice }) => {
+const EditFixedListingInvoice = ({ formData, getPrice,fixedListingId }) => {
+    console.log(fixedListingId,"fixedListingIdfixedListingIdfixedListingIdfixedListingId");
+    
     const packageName = formData?.basicDetails.bannerPackage
     const price = Number(formData?.basicDetails?.perDayPrice) || 0;
     const days = Number(formData?.basicDetails?.validity) || 0;
