@@ -105,7 +105,7 @@ const AttributeForm = ({ mode, id = null }) => {
         if (values.filter(v => v.text.trim()).length === 0) return toast.error('At least one value is required')
 
         const payload = {
-            attributeSet,
+            // attributeSet,
             name,
             status,
             categories,
@@ -116,16 +116,20 @@ const AttributeForm = ({ mode, id = null }) => {
 
         try {
             if (mode === 'create') {
-                await serviceAttributeService.addServiceAttribute(payload)
-                toast.success('Attribute created')
+                const res = await serviceAttributeService.addServiceAttribute(payload);
+
+                if (res?.success !== true) {
+                    return toast.error(res.message);
+                } else {
+                    toast.success('Attribute created');
+                }
             } else {
-                await serviceAttributeService.updateServiceAttribute(id, payload)
-                toast.success('Attribute updated')
+                await serviceAttributeService.updateServiceAttribute(id, payload);
+                toast.success('Attribute updated');
             }
-            router.push('/en/apps/listing/service/attribute')
+            router.push('/en/apps/listing/service/attribute');
         } catch (err) {
-            console.error(err)
-            toast.error('Failed to save attribute')
+            toast.error(err?.response?.data?.message || ' attribute');
         }
     }
 
@@ -168,7 +172,7 @@ const AttributeForm = ({ mode, id = null }) => {
 
             {tab === 0 && (
                 <div className="space-y-4">
-                    <TextField
+                    {/* <TextField
                         select
                         label="Attribute Set"
                         size="small"
@@ -182,7 +186,7 @@ const AttributeForm = ({ mode, id = null }) => {
                                 {item.name}
                             </MenuItem>
                         ))}
-                    </TextField>
+                    </TextField> */}
 
                     <TextField
                         label="Name"
@@ -228,10 +232,10 @@ const AttributeForm = ({ mode, id = null }) => {
                                 onChange={e => setFilterable(e.target.checked)}
                             />
                         }
-                        label="Use this attribute for filtering products"
+                        label="Use this attribute for filtering"
                     />
 
-                    <FormControlLabel
+                    {/* <FormControlLabel
                         control={
                             <Checkbox
                                 checked={mandatory}
@@ -239,7 +243,7 @@ const AttributeForm = ({ mode, id = null }) => {
                             />
                         }
                         label="Is it mandatory?"
-                    />
+                    /> */}
 
                     <Button className='flex' variant="contained" onClick={() => setTab(1)}>Next</Button>
                 </div>

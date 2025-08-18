@@ -13,7 +13,8 @@ import Typography from '@mui/material/Typography'
 import CardContent from '@mui/material/CardContent'
 import CardActions from '@mui/material/CardActions'
 import subCategoryService from '@/services/category/subCategory.service'
-
+import serviceAttributeService from '@/services/business/service/serviceAttribute.service'
+import FiberManualRecordOutlinedIcon from '@mui/icons-material/FiberManualRecordOutlined'
 import { useUpdateListingFormContext } from '@/hooks/updateListingForm'
 
 // Components Imports
@@ -24,6 +25,8 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 const FormLayoutsSeparator = () => {
   const [subCategories, setSubCategories] = useState([])
   const [isSubCategoriesLoading, setIsSubCategoriesLoading] = useState(false)
+  const [availableAttributes, setAvailableAttributes] = useState([])
+  const [isAttributesLoading, setIsAttributesLoading] = useState(false)
 
   const {
     companyFormData,
@@ -38,9 +41,11 @@ const FormLayoutsSeparator = () => {
     turnover,
     employeeNumber,
     category,
-    setContactVerified
+    setContactVerified,
+    attributes,
+    handleAttributeChange,
+    categoryTree
   } = useUpdateListingFormContext()
-  console.log(turnover, "turnover turnover turnover");
 
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -48,6 +53,9 @@ const FormLayoutsSeparator = () => {
 
     if (!isValid) return
   }
+
+  console.log(handleAttributeChange, "handleAttributeChange handleAttributeChange handleAttributeChange");
+
 
   const handleCategoryChange = async (e) => {
     const selectedCategoryId = e.target.value
@@ -59,7 +67,39 @@ const FormLayoutsSeparator = () => {
     const res = await subCategoryService.getSubCategories(selectedCategoryId)
     setSubCategories(res.data || [])
     setIsSubCategoriesLoading(false)
+
+    // Fetch attributes when category changes
+    fetchAttributes(selectedCategoryId)
   }
+
+  const fetchAttributes = async (categoryId) => {
+    if (!categoryId) return;
+
+    setIsAttributesLoading(true);
+    try {
+      const res = await serviceAttributeService.getServiceAttributeByCatId(categoryId);
+      console.log('Attributes data:', res.data); // Debug log
+
+      // Ensure we have an array of attributes
+      const attributesData = Array.isArray(res.data) ? res.data : [];
+      setAvailableAttributes(attributesData);
+
+      // If editing, preserve existing selections
+      if (initialData?.attributes) {
+        const updatedAttributes = { ...attributes };
+        attributesData.forEach(attr => {
+          if (initialData.attributes[attr._id] && !updatedAttributes[attr._id]) {
+            updatedAttributes[attr._id] = initialData.attributes[attr._id];
+          }
+        });
+        setAttributes(updatedAttributes);
+      }
+    } catch (error) {
+      console.error('Error fetching attributes:', error);
+    } finally {
+      setIsAttributesLoading(false);
+    }
+  };
 
   useEffect(() => {
     const fetchSubCategories = async () => {
@@ -72,7 +112,31 @@ const FormLayoutsSeparator = () => {
     }
 
     fetchSubCategories()
+    fetchAttributes(companyFormData.businessCategory)
   }, [companyFormData.businessCategory])
+
+
+  const renderCategoryOptions = (nodes, level = 0) => {
+    return nodes.flatMap(node => {
+      const indentation = '\u00A0\u00A0'.repeat(level)
+
+      const items = [
+        <MenuItem key={node._id} value={node._id}>
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            {indentation}
+            <FiberManualRecordOutlinedIcon style={{ fontSize: '0.6rem', marginRight: 4 }} />
+            {node.name}
+          </div>
+        </MenuItem>
+      ]
+
+      if (node.children && node.children.length > 0) {
+        items.push(...renderCategoryOptions(node.children, level + 1))
+      }
+
+      return items
+    })
+  }
 
   return (
     <Card>
@@ -143,7 +207,7 @@ const FormLayoutsSeparator = () => {
               </CustomTextField>
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
-              <CustomTextField
+              {/* <CustomTextField
                 select
                 fullWidth
                 label='Business Category'
@@ -156,9 +220,32 @@ const FormLayoutsSeparator = () => {
                 {category && category.map((item) => (
                   <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
                 ))}
+              </CustomTextField> */}
+              <CustomTextField
+                select
+                fullWidth
+                size='small'
+                label={
+                  <>
+                    Business Category <span style={{ color: 'red' }}>*</span>{' '}
+                  </>
+                }
+                value={companyFormData.businessCategory}
+                onChange={handleCategoryChange}
+                // SelectProps={{ multiple: true }}
+                error={!!companyErrors.businessCategory}
+                helperText={companyErrors.businessCategory}
+                MenuProps={{
+                  PaperProps: {
+                    style: { maxHeight: 250, overflowY: 'auto' }
+                  }
+                }}
+              >
+                <MenuItem value=''>None</MenuItem>
+                {renderCategoryOptions(categoryTree)}
               </CustomTextField>
             </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
+            {/* <Grid size={{ xs: 12, sm: 6 }}>
               <CustomTextField
                 select
                 fullWidth
@@ -180,6 +267,57 @@ const FormLayoutsSeparator = () => {
                   <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
                 ))}
               </CustomTextField>
+            </Grid> */}
+            {/* Attributes Section */}
+            <Grid size={{ xs: 12 }}>
+              <Divider sx={{ my: 4 }} />
+              <Typography variant='body2' className='font-bold' sx={{ fontSize: '1rem', mb: 4 }}>
+                3. BUSINESS ATTRIBUTES
+              </Typography>
+
+              {isAttributesLoading ? (
+                <Typography>Loading attributes...</Typography>
+              ) : availableAttributes.length > 0 ? (
+                <Grid container spacing={6}>
+                  {availableAttributes.map(attribute => {
+                    const selectedValue = attributes[attribute._id] || '';
+                    const selectedValueObj = attribute.values.find(val => val._id === selectedValue);
+
+                    return (
+                      <Grid key={attribute._id} size={{ xs: 12, sm: 6 }}>
+                        <CustomTextField
+                          select
+                          fullWidth
+                          label={attribute.name}
+                          value={selectedValue}
+                          onChange={handleAttributeChange(attribute._id)}
+                          error={!!companyErrors.attributes?.[attribute._id]}
+                          helperText={companyErrors.attributes?.[attribute._id]}
+                        >
+                          <MenuItem value='' disabled>
+                            Select {attribute.name}
+                          </MenuItem>
+                          {attribute.values.map(value => (
+                            <MenuItem
+                              key={value._id}
+                              value={value._id}
+                            >
+                              {value.text}
+                            </MenuItem>
+                          ))}
+                        </CustomTextField>
+                        {selectedValueObj && (
+                          <Typography variant='caption' color='textSecondary'>
+                            Selected: {selectedValueObj.name}
+                          </Typography>
+                        )}
+                      </Grid>
+                    );
+                  })}
+                </Grid>
+              ) : (
+                <Typography>No attributes available for this category</Typography>
+              )}
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <CustomTextField

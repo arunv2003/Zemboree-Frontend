@@ -10,6 +10,7 @@ import stateService from '@/services/location/state.services'
 import CityService from '@/services/location/city.service'
 import areaService from '@/services/location/area.services'
 import bankService from '@/services/business/bank.service'
+import serviceCategoryService from '@/services/business/service/serviceCategory.service'
 import Image from '@/services/imageService'
 
 // Add these constants at the top of your useAddListingForm.js file
@@ -117,7 +118,8 @@ const initCompanyFormData = {
   employeeNumber: '',
   businessLegal: '',
   // companyWebsite: '',
-  aboutUs: ''
+  aboutUs: '',
+  attributes: {}
 }
 const initContactFormData = {
   // homeLandline: '',
@@ -197,10 +199,6 @@ export const AddListingProvider = ({ onSuccess, children }) => {
   const [contactFormData, setContactFormData] = useState(initContactFormData)
   const [contactErrors, setContactErrors] = useState(getInitialErrors(initContactFormData));
 
-  useEffect(() => {
-    console.log("DEBUG 1: AddListingProvider mounted. Initial contactFormData:", JSON.parse(JSON.stringify(contactFormData)));
-  }, [])
-
   const [urlFormData, setUrlFormData] = useState(initUrlFormData)
   const [urlErrors, setUrlErrors] = useState(getInitialErrors(initUrlFormData))
 
@@ -222,7 +220,8 @@ export const AddListingProvider = ({ onSuccess, children }) => {
   const [googleMapErrors, setGoogleMapErrors] = useState(initGoogleMapData)
 
   const [socialLinksData, setSocialLinksData] = useState(initSocialLinksData);
-  // const [socialLinksErrors, setSocialLinksErrors] = useState([]);
+
+  const [keywordsList, setKeywordsList] = useState([])
 
   const [passwordData, setPasswordData] = useState(initPasswordData)
   const [passwordErrors, setPasswordErrors] = useState(initPasswordData)
@@ -239,6 +238,7 @@ export const AddListingProvider = ({ onSuccess, children }) => {
   const [isCitiesLoading, setIsCitiesLoading] = useState(false)
   const [isAreasLoading, setIsAreasLoading] = useState(false)
   const [bankerName, setBankerName] = useState([])
+  const [categoryTree, setCategoryTree] = useState([])
 
   const allData = {
     companyFormData,
@@ -256,6 +256,7 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     logo: logoImage,
     coverImage: coverImage,
     passwordData,
+    attributes: companyFormData.attributes
   }
 
   useEffect(() => {
@@ -268,7 +269,23 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     getCities()
     getAreas()
     getBankerName()
+    getServiceCategory()
   }, [])
+
+
+  // useEffect(() => {
+  //   const getServiceCatData = async () => {
+  //     if (companyFormData.businessCategory) {
+  //       const categoryId = companyFormData.businessCategory;
+  //       const res = await serviceCategoryService.getSingleCategory(categoryId);
+  //       setKeywordsList(res?.data?.keywords || []);
+  //       console.log('Attribute list:', res?.data?.keywords);
+  //       // setCategoryTree(res.data);
+  //     }
+  //   };
+
+  //   getServiceCatData();
+  // }, [companyFormData.businessCategory]);
 
   // Start Getting data From services
   const getBusinessNature = async () => {
@@ -281,6 +298,12 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     const res = await categoryService.getCategories()
 
     setCategory(res.data)
+  }
+
+  // service category
+  const getServiceCategory = async () => {
+    const res = await serviceCategoryService.getAllServiceCategory()
+    setCategoryTree(res.data)
   }
 
   const getBusinessSubCategory = async () => {
@@ -344,7 +367,6 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     try {
       setIsAreasLoading(true)
       const res = await areaService.getAreas(cityId)
-
       setAreas(res.data)
     } catch (error) {
       console.error('Failed to fetch areas:', error)
@@ -356,7 +378,6 @@ export const AddListingProvider = ({ onSuccess, children }) => {
   const getBankerName = async () => {
     {
       const res = await bankService.getBanks()
-
       setBankerName(res.data)
     }
   }
@@ -413,7 +434,7 @@ export const AddListingProvider = ({ onSuccess, children }) => {
       'companyCeo',
       'businessNature',
       'businessCategory',
-      'businessSubCategory',
+      // 'businessSubCategory',
       'employeeNumber:'
     ]
 
@@ -458,10 +479,10 @@ export const AddListingProvider = ({ onSuccess, children }) => {
       valid = false
     }
 
-    if (!companyFormData.businessSubCategory.trim()) {
-      newErrors.businessSubCategory = 'Business Sub Category is required'
-      valid = false
-    }
+    // if (!companyFormData.businessSubCategory.trim()) {
+    //   newErrors.businessSubCategory = 'Business Sub Category is required'
+    //   valid = false
+    // }
 
     if (!companyFormData.employeeNumber.trim()) {
       newErrors.employeeNumber = 'Employee Number is required'
@@ -880,6 +901,7 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     keywordsFormData,
     keywordsErrors,
     validateKeywords,
+    keywordsList,
 
     // imageErrors,
     // handleBusinessImagesChange,
@@ -923,6 +945,7 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     isCitiesLoading,
     isAreasLoading,
     bankerName,
+    categoryTree,
     allData,
     handleSecurityChange,
     validate, // Expose validation functions

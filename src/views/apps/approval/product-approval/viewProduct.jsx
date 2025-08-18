@@ -105,12 +105,6 @@ const ViewProductTable = () => {
         setOpen(true)
     }
 
-    // const handleDelete = async id => {
-    //     const data = await productService.deleteProduct(id)
-    //     toast.success('Product Deleted Successfully')
-    //     handleGetProduct()
-    // }
-
     const productStatusObj = {
         APPROVED: { title: 'APPROVED', color: 'success' },
         PENDING: { title: 'PENDING', color: 'warning' },

@@ -934,12 +934,12 @@ const AddEditProductForm = ({ initialProductData, productId, onFormSubmit, busin
                                                                 hover
                                                                 selected={selectedVariants.indexOf(variant.id) !== -1}
                                                             >
-                                                                <TableCell padding="checkbox">
+                                                                {/* <TableCell padding="checkbox">
                                                                     <Checkbox
                                                                         checked={selectedVariants.indexOf(variant.id) !== -1}
                                                                         onChange={(event) => handleSelectVariant(event, variant.id)}
                                                                     />
-                                                                </TableCell>
+                                                                </TableCell> */}
                                                                 <TableCell>
                                                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                                                         {variant.combination?.map((opt, i) => (
