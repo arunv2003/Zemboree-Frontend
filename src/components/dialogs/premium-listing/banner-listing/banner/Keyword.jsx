@@ -101,7 +101,7 @@ const KeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNextCl
     setLocalBusinessKeyword(transformedBusiness);
     setLocalAllKeyword(transformedAll);
     if (!data) {
-        setAddedKeywords(transformedBusiness);
+      setAddedKeywords(transformedBusiness);
     }
 
     setLoading(false);
@@ -247,14 +247,14 @@ const KeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNextCl
               </div>
 
               <Box mt={2} display="flex" justifyContent="flex-end">
-                <Button
+                {<Button
                   variant="contained"
                   color="primary"
                   onClick={handleAddKeywords}
                   disabled={selectedKeywords.length === 0}
                 >
                   Add Selected ({selectedKeywords.length})
-                </Button>
+                </Button>}
               </Box>
             </CardContent>
           </Card>

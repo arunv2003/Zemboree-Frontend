@@ -51,6 +51,8 @@ const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, ha
 
     useEffect(() => {
         if (data) {
+            console.log(data,"datadatadatadata");
+            
             setFormData({
                 vendorId: data?.vendorId || '',
                 paidListingPackage: data?.paidListingPackage || '',
@@ -58,7 +60,8 @@ const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, ha
                 publishDate: data?.publishDate ? format(parseISO(data.publishDate), 'yyyy-MM') : format(new Date(), 'yyyy-MM'),
                 validity: data?.validity || '',
                 image: data?.image || '',
-                vendor: data._id,
+                vendor: data?.basicDetails?._id,
+                order: data?.basicDetails?.order,
                 companyName: data?.companyInfo?.companyName || '',
                 phoneNo: data?.contactInfo?.phoneNo || '',
                 email: data?.contactInfo?.email || '',

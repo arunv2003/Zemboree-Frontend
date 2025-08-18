@@ -87,20 +87,17 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const StoryApprovelTable = () => {
-    useEffect(() => {
-        getusers()
-    }, [])
+
 
     const getusers = async () => {
         const res = await AllStory.getStory()
         setData(res.data)
     }
 
+    useEffect(() => {
+        getusers()
+    }, [])
 
-
-    const handleUpdate = async (id) => {
-
-    }
 
     const [rowSelection, setRowSelection] = useState({})
     const [data, setData] = useState([])
@@ -144,7 +141,7 @@ const StoryApprovelTable = () => {
             columnHelper.accessor('chooseTypeId', {
                 header: 'Unique Id',
                 cell: ({ row }) => (
-                      <Typography>
+                    <Typography>
                         {row.original.chooseTypeId?.vendorId || row.original?.chooseTypeId?.gurudwara_id || row.original?.chooseTypeId?.temple_id || row.original?.chooseTypeId?.mosque_id || 'ADMIN'}
                     </Typography>
                 )
@@ -159,7 +156,7 @@ const StoryApprovelTable = () => {
                 </Typography>
             }),
 
-             columnHelper.accessor('likes', {
+            columnHelper.accessor('likes', {
                 header: 'Like',
                 cell: ({ row }) => <Typography>{row.original.likes?.length}</Typography>
             }),
