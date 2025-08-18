@@ -172,8 +172,8 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
 
     const handleSubmit = async e => {
         e.preventDefault()
-        if (!userData.name || !userData.status) {
-            toast.error('Please fill all required fields (Category Name, Status).')
+        if (!userData.name || !userData.thumbImage || !userData.iconImage || !userData.status) {
+            toast.error('Please fill all required fields (Category, Thumb and Icon Image, Status).')
             return
         }
         const payload = {

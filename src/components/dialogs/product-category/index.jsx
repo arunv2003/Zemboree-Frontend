@@ -22,7 +22,7 @@ import CustomTextField from '@core/components/mui/TextField'
 const initialData = {
     name: '',
     parent: '',
-    status: 'INACTIVE',
+    status: 'ACTIVE',
     image: '',
     visibility: false,
     keywords: [],
@@ -102,7 +102,7 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
                 name: data.name || '',
                 parent: (data.parent && data.parent._id) ? data.parent._id : data.parent || '',
                 image: data.image || '',
-                status: data.status || 'INACTIVE',
+                status: data.status || 'ACTIVE',
                 visibility: data.visibility || false,
                 keywords: data.keywords || [],
                 content: data.content || '',
@@ -154,8 +154,8 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
     const handleSubmit = async e => {
         e.preventDefault()
 
-        if (!userData.name || !userData.status) {
-            toast.error('Please fill all required fields (Category Name, Status).')
+        if (!userData.name || !userData.status || !userData.image) {
+            toast.error('Please fill all required fields (Category, Image, Status).')
             return
         }
 

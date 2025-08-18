@@ -283,7 +283,7 @@ const ProductCategoryTable = () => {
                     <Grid container spacing={2} alignItems="center" justifyContent='space-between'>
                         <Grid item xs={12} md={6}>
                             <Typography variant='h4' gutterBottom>
-                                Product Categories
+                                Product Categories sdsdsds
                             </Typography>
                         </Grid>
                         <Grid item xs={12} md={6} sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
