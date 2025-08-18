@@ -16,7 +16,8 @@ import {
   DialogContent,
   DialogActions,
   Autocomplete,
-  Chip
+  Chip,
+  CardHeader
 } from '@mui/material'
 
 import {
@@ -42,7 +43,6 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import TablePagination from '@mui/material/TablePagination'
 import tableStyles from '@core/styles/table.module.css'
 import AddMoney from '@/views/apps/keywords/AddMoney'
-import SingleKeywordHits from '@/views/apps/keywords/SingleKrywordHits'
 import { useRouter } from 'next/navigation'
 import Category from '@/services/category/category.service'
 import SubCategory from '@/services/category/subCategory.service'
@@ -219,15 +219,15 @@ const Managekeyword = ({ datas, onSuccess }) => {
         cell: ({ row }) => <Typography color='text.primary'>{'3333'}</Typography>
       }),
 
-      columnHelper.accessor('category', {
-        header: 'Category',
-        cell: ({ row }) => <Typography>{row.original.category?.name}</Typography>
-      }),
+      // columnHelper.accessor('category', {
+      //   header: 'Category',
+      //   cell: ({ row }) => <Typography>{row.original.category?.name}</Typography>
+      // }),
 
-      columnHelper.accessor('subcategory', {
-        header: 'Sub Category',
-        cell: ({ row }) => <Typography>{row.original.subcategory?.name}</Typography>
-      }),
+      // columnHelper.accessor('subcategory', {
+      //   header: 'Sub Category',
+      //   cell: ({ row }) => <Typography>{row.original.subcategory?.name}</Typography>
+      // }),
 
       columnHelper.accessor('actions', {
         header: 'Actions',
@@ -257,7 +257,7 @@ const Managekeyword = ({ datas, onSuccess }) => {
                 <i className='tabler-currency-rupee text-green-500 text-2xl cursor-pointer' />
               </Tooltip>
             </IconButton>}
-            {hasPermission("keywords_manage:edit") && <IconButton
+            {/* {hasPermission("keywords_manage:edit") && <IconButton
               onClick={() => {
                 setEditModalMode('edit')
                 setEditSelectedUser(row.original)
@@ -267,12 +267,12 @@ const Managekeyword = ({ datas, onSuccess }) => {
               <Tooltip title='Update' placement='top-end'>
                 <i className='tabler-edit text-blue-600 text-2xl cursor-pointer' />
               </Tooltip>
-            </IconButton>}
-            {hasPermission("keywords_manage:delete") && <IconButton onClick={() => handleDelete(row.original)}>
+            </IconButton>} */}
+            {/* {hasPermission("keywords_manage:delete") && <IconButton onClick={() => handleDelete(row.original)}>
               <Tooltip title='Delete' placement='top-end'>
                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
               </Tooltip>
-            </IconButton>}
+            </IconButton>} */}
           </div>
         ),
         enableSorting: false
@@ -301,14 +301,19 @@ const Managekeyword = ({ datas, onSuccess }) => {
 
   return (
     <Card className='shadow-none mt-0'>
+      
       <div className='flex flex-wrap justify-between gap-4 pb-6 px-6'>
-        <DebouncedInput
+        <Grid container xs={12} className='flex items-center justify-between'>
+          <CardHeader title='Keyword List' />
+        </Grid>
+        
+        <div className='flex flex-wrap items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
+          <DebouncedInput
           value={globalFilter ?? ''}
           onChange={value => setGlobalFilter(String(value))}
           placeholder='Search keyword'
           className='max-sm:is-full'
         />
-        <div className='flex flex-wrap items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
           <CustomTextField
             select
             value={table.getState().pagination.pageSize}

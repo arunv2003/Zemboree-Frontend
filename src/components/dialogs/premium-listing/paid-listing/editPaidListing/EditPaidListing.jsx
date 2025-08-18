@@ -11,7 +11,7 @@ import EditPaidLocationSelection from './EditPaidLocution';
 import EditPaidListingInvoice from './Amount';
 
 export default function EditMultiTabForm({ setModalOpen, getPaidListing, paidListing }) {
-    console.log(paidListing._id,"paidListingpaidListing");
+    console.log(paidListing,"paidListingpaidListing");
     const PaidListingId=paidListing._id
     
     const [tabIndex, setTabIndex] = useState(0);

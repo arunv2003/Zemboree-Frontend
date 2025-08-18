@@ -47,16 +47,31 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, GetLocu
   // This needs to be carefully managed to avoid conflicts with user interactions
   useEffect(() => {
     if (data && !isDataProcessedRef.current) {
+      const countryId = data.country?.[0]?._id || '';
+      const stateId = data.state?.[0]?._id || '';
+      const cityId = data.city?.[0]?._id || '';
+      const areaIds = Array.isArray(data.area)
+        ? data.area.map(a => a.areaId)
+        : [];
+
       setFormData({
-        country: data.country?._id || '', // Use _id for country
-        state: data.state?._id || '',     // Use _id for state
-        city: data.city?._id || '',       // Use _id for city
-        // Ensure data.area is an array before mapping
-        areas: Array.isArray(data.area) ? data.area.map(area => area.areaId) : []
+        country: countryId,
+        state: stateId,
+        city: cityId,
+        areas: areaIds
       });
-      isDataProcessedRef.current = true; // Mark as processed
+
+      // Trigger fetch chain for dropdown population
+      if (countryId) fetchStates(countryId, true).then(() => {
+        if (stateId) fetchCities(stateId, true).then(() => {
+          if (cityId) fetchAreas(cityId);
+        });
+      });
+
+      isDataProcessedRef.current = true;
     }
   }, [data]);
+
 
   // Cleanup ref on unmount (important if component remounts)
   useEffect(() => {
@@ -228,7 +243,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, GetLocu
             { label: 'State', name: 'state', list: state, disabled: !formData.country },
             { label: 'City', name: 'city', list: allCities, disabled: !formData.state },
           ].map(({ label, name, list, disabled }) => (
-            <Grid size={{xs:12,md:6}} key={name}> {/* Corrected Grid prop from 'size' to 'item' */}
+            <Grid size={{ xs: 12, md: 6 }} key={name}> {/* Corrected Grid prop from 'size' to 'item' */}
               <CustomTextField
                 select
                 fullWidth
@@ -254,7 +269,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, GetLocu
           ))}
 
           {/* Multi-select Area field */}
-          <Grid size={{xs:12,md:6}}> {/* Corrected Grid prop from 'size' to 'item' */}
+          <Grid size={{ xs: 12, md: 6 }}> {/* Corrected Grid prop from 'size' to 'item' */}
             <Autocomplete
               multiple
               options={allAreas}
@@ -307,7 +322,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, GetLocu
             />
           </Grid>
 
-          <Grid size={{xs:12,md:12}} className="flex justify-between mt-4"> {/* Corrected Grid prop from 'size' to 'item' */}
+          <Grid size={{ xs: 12, md: 12 }} className="flex justify-between mt-4"> {/* Corrected Grid prop from 'size' to 'item' */}
             <Button variant="outlined" onClick={handlePriviouse}>
               Previous
             </Button>

@@ -41,14 +41,13 @@ const PaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextCl
     const searchRef = useRef(null)
     const [keyword, setKyeword] = useState()
 
-    // Add a ref to track if a vendor has been explicitly selected from the dropdown
     const isVendorSelectedFromDropdown = useRef(false);
 
     useEffect(() => {
         getKeyKeyword(keyword)
     }, [keyword, getKeyKeyword])
 
-    // New useEffect to fetch vendor details and set keyword if vendorId is initially available
+   
     useEffect(() => {
         const fetchVendorDetails = async () => {
             if (formData.vendorId && !keyword) { // Only fetch if vendorId is present and keyword isn't already set
@@ -74,12 +73,10 @@ const PaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextCl
                 }
             }
         };
-
-        // If data.vendorId is initially passed and valid, fetch details
         if (data.vendorId) {
             fetchVendorDetails();
         }
-    }, [data.vendorId, formData.vendorId, keyword]); // Depend on data.vendorId for initial load and formData.vendorId for updates
+    }, [data.vendorId, formData.vendorId, keyword]); 
 
     const debouncedSearch = debounce(async (value) => {
         if (isVendorSelectedFromDropdown.current) {
@@ -152,7 +149,7 @@ const PaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextCl
     }
 
     const handleSave = () => {
-        console.log(formData, 'Form Datavvvvvvv');
+        // console.log(formData, 'Form Datavvvvvvv');
             besicFormData(formData)
             if (onsuccess) {
                 onsuccess()

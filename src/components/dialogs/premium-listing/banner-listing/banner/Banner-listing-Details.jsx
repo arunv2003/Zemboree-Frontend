@@ -8,7 +8,9 @@ import dayjs from 'dayjs'
 import { toast } from "react-toastify";
 
 const BannerListingDetail = ({ banner ,closeModel,getBanner }) => {
-    console.log(banner, 'banner in BannerListingDetail')
+    console.log(banner,"bannerbanner");
+    
+    // console.log(banner, 'banner in BannerListingDetail')
     const [bannerData, setBannerData] = useState()
     useEffect(() => {
         setBannerData(banner)
