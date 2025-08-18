@@ -332,7 +332,9 @@ export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedP
                         fixedListingId={fixedListingId}
                         formData={formData} // Consider passing only necessary data to avoid prop drilling
                         getPrice={getPrice}
+                        getFixedListing={getFixedListing}
                         data={formData.amount}
+                        setModalOpen={setModalOpen}
                         onChange={handleChange('amount')}
                     />
                 )}
