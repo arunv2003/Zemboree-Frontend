@@ -138,22 +138,20 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                   <MenuItem href={`/${locale}/apps/listing/masters/gst-turnover`}>Business GST Turnover</MenuItem>
                 </SubMenu>
               )}
-
-
-              {/* <MenuItem href={`/${locale}/apps/listing/listing-approval`}>Listing Approval</MenuItem> */}
             </SubMenu>
           )}
         {/* End Listing Sidebar */}
 
         {/* Start Product Sidebar */}
-        {hasPermission('product_update_product:view') && (
+        {(hasPermission('product_add_update:view') || hasPermission('product_master:view')) && (
           <SubMenu label={'Business Products'} icon={<i className='tabler-box' />}>
             {/* <MenuItem href={`/${locale}/apps/product/update-product`}>Add / Update Product</MenuItem> */}
-            <SubMenu label='Master'>
-              <MenuItem href={`/${locale}/apps/product1/category`}>Category</MenuItem>
-              <MenuItem href={`/${locale}/apps/product1/attribute-set`}>Attribute Set</MenuItem>
-              <MenuItem href={`/${locale}/apps/product1/attribute`}>Attributes</MenuItem>
-            </SubMenu>
+            {(hasPermission('product_master:view') &&
+              <SubMenu label='Master'>
+                <MenuItem href={`/${locale}/apps/product1/category`}>Category</MenuItem>
+                <MenuItem href={`/${locale}/apps/product1/attribute-set`}>Attribute Set</MenuItem>
+                <MenuItem href={`/${locale}/apps/product1/attribute`}>Attributes</MenuItem>
+              </SubMenu>)}
             <MenuItem href={`/${locale}/apps/product1/update-product`}>Add/Update Products</MenuItem>
           </SubMenu>
         )}

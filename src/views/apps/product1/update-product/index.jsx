@@ -44,6 +44,7 @@ import tableStyles from '@core/styles/table.module.css'
 import { Box, CardContent, IconButton, TextField } from '@mui/material'
 import { toast } from 'react-toastify'
 import manageBusinessService from '@/services/business/manageBusiness.service'
+import { useAuth } from '@/contexts/AuthContext'
 import countryService from '@/services/location/country.services'
 import stateService from '@/services/location/state.services'
 import cityService from '@/services/location/city.service'
@@ -87,6 +88,7 @@ const columnHelper = createColumnHelper()
 
 const UpdateProductTable = ({ reviewsData }) => {
     const router = useRouter()
+    const { hasPermission } = useAuth()
     const [phone, setPhone] = useState("")
     const [rowSelection, setRowSelection] = useState({})
     const [allData, setAllData] = useState([])
@@ -109,162 +111,6 @@ const UpdateProductTable = ({ reviewsData }) => {
         PENDING: { title: 'PENDING', color: 'warning' },
         REJECTED: { title: 'REJECTED', color: 'error' },
     }
-
-    // Fetch country data on mount
-    // useEffect(() => {
-    //     const fetchCountries = async () => {
-    //         try {
-    //             const res = await countryService.getCountries()
-    //             if (res?.data) {
-    //                 setCountryList(res.data)
-    //             }
-    //         } catch (error) {
-    //             console.error('Failed to fetch countries:', error)
-    //         }
-    //     }
-
-    //     fetchCountries()
-    // }, [])
-
-    // Fetch states when country changes
-    // useEffect(() => {
-    //     const fetchStates = async () => {
-    //         if (!selectedCountry) {
-    //             setStateList([])
-    //             setSelectedState('')
-    //             return
-    //         }
-
-    //         try {
-    //             const res = await stateService.getStateById(selectedCountry)
-    //             if (res?.data) {
-    //                 setStateList(res.data)
-    //             }
-    //         } catch (error) {
-    //             console.error('Failed to fetch states:', error)
-    //         }
-    //     }
-
-    //     fetchStates()
-    // }, [selectedCountry])
-
-    // Fetch cities when state changes
-    // useEffect(() => {
-    //     const fetchCities = async () => {
-    //         if (!selectedState) {
-    //             setCityList([])
-    //             setSelectedCity('')
-    //             return
-    //         }
-
-    //         try {
-    //             const res = await cityService.getCityById(selectedState)
-    //             if (res?.data) {
-    //                 setCityList(res.data)
-    //             }
-    //         } catch (error) {
-    //             console.error('Failed to fetch cities:', error)
-    //         }
-    //     }
-
-    //     fetchCities()
-    // }, [selectedState])
-
-    // Fetch areas when city changes
-    // useEffect(() => {
-    //     const fetchAreas = async () => {
-    //         if (!selectedCity) {
-    //             setAreaList([])
-    //             setSelectedArea('')
-    //             return
-    //         }
-
-    //         try {
-    //             const res = await areaService.getAreaById(selectedCity)
-    //             if (res?.data) {
-    //                 setAreaList(res.data)
-    //             }
-    //         } catch (error) {
-    //             console.error('Failed to fetch areas:', error)
-    //         }
-    //     }
-
-    //     fetchAreas()
-    // }, [selectedCity])
-
-    // const handleCountryChange = (e) => {
-    //     setSelectedCountry(e.target.value)
-    //     setSelectedState('')
-    //     setSelectedCity('')
-    //     setSelectedArea('')
-    // }
-
-    // const handleStateChange = (e) => {
-    //     setSelectedState(e.target.value)
-    //     setSelectedCity('')
-    //     setSelectedArea('')
-    // }
-
-    // const handleCityChange = (e) => {
-    //     setSelectedCity(e.target.value)
-    //     setSelectedArea('')
-    // }
-
-    // const handleAreaChange = (e) => {
-    //     setSelectedArea(e.target.value)
-    // }
-
-    // const handlePhoneSearch = async () => {
-    //     if (!phone) {
-    //         toast.error("Please Enter Phone")
-    //         return
-    //     }
-
-    //     try {
-    //         const res = await manageBusinessService.getBusinessByNumber(phone)
-    //         if (res?.data) {
-    //             const businessArray = [res.data]
-    //             setAllData(businessArray)
-    //             setData(businessArray)
-    //         } else {
-    //             setAllData([])
-    //             setData([])
-    //             toast.info(res?.data?.errors || "Something went wrong")
-    //         }
-    //     } catch (error) {
-    //         const errorMessage = error.response?.data?.message || error.message || "Something went wrong"
-    //         // toast.error(errorMessage)
-    //     }
-    // }
-
-    // const handleLocationSearch = async () => {
-    //     try {
-    //         let queryParams = {}
-
-    //         if (selectedCountry) queryParams.country = selectedCountry
-    //         if (selectedState) queryParams.state = selectedState
-    //         if (selectedCity) queryParams.city = selectedCity
-    //         if (selectedArea) queryParams.area = selectedArea
-
-    //         if (Object.keys(queryParams).length === 0) {
-    //             toast.error("Please select at least one location filter")
-    //             return
-    //         }
-
-    //         const res = await manageBusinessService.getBusinessByLocation(queryParams)
-    //         if (res?.data?.length > 0) {
-    //             setAllData(res.data)
-    //             setData(res.data)
-    //         } else {
-    //             setAllData([])
-    //             setData([])
-    //             toast.info(res?.data?.errors || "Business Not Found ")
-    //         }
-    //     } catch (error) {
-    //         const errorMessage = error.response?.data?.message || error.message || "Something went wrong"
-    //         toast.error(errorMessage)
-    //     }
-    // }
 
     const handleTextSearchChange = async (e) => {
         const value = e.target.value;
@@ -348,30 +194,23 @@ const UpdateProductTable = ({ reviewsData }) => {
                     </div>
                 )
             }),
-            // columnHelper.accessor('status', {
-            //     header: 'Status',
-            //     cell: ({ row }) => (
-            //         <div className='flex items-center gap-3'>
-            //             <Chip
-            //                 label={productStatusObj[row.original.status].title}
-            //                 variant='tonal'
-            //                 color={productStatusObj[row.original.status].color}
-            //                 size='small'
-            //             />
-            //         </div>
-            //     )
-            // }),
             columnHelper.accessor('actions', {
                 header: 'Actions',
-                cell: ({ row }) => (
-                    <div className='flex items-center'>
-                        <Button variant='contained' color='primary' onClick={() => handleEditListing(row.original._id)}>
-                            Manage Products
-                        </Button>
-                    </div>
-                ),
+                cell: ({ row }) =>
+                    hasPermission("product_add_update:view") ? (
+                        <div className='flex items-center'>
+                            <Button
+                                variant='contained'
+                                color='primary'
+                                onClick={() => handleEditListing(row.original._id)}
+                            >
+                                Manage Products
+                            </Button>
+                        </div>
+                    ) : null,
                 enableSorting: false
             })
+
         ],
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [data]
@@ -412,101 +251,7 @@ const UpdateProductTable = ({ reviewsData }) => {
                     <Typography variant='h4' gutterBottom align='center' className='py-4'>
                         Search Vendors
                     </Typography>
-                    {/* <Grid container spacing={4} sx={{ my: 5 }}>
-                        <Grid size={{ xs: 12, md: 1 }}></Grid>
-                        <Grid size={{ xs: 12, md: 2 }}>
-                            <CustomTextField
-                                select
-                                fullWidth
-                                id='country'
-                                value={selectedCountry}
-                                onChange={handleCountryChange}
-                                slotProps={{ select: { displayEmpty: true } }}
-                            >
-                                <MenuItem value=''>Select Country</MenuItem>
-                                {countryList.map(country => (
-                                    <MenuItem key={country._id} value={country._id}>
-                                        {country.name}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
-                        </Grid>
 
-                        <Grid size={{ xs: 12, md: 2 }}>
-                            <CustomTextField
-                                select
-                                fullWidth
-                                id='state'
-                                value={selectedState}
-                                onChange={handleStateChange}
-                                disabled={!selectedCountry}
-                                slotProps={{
-                                    select: { displayEmpty: true }
-                                }}
-                            >
-                                <MenuItem value=''>Select State</MenuItem>
-                                {stateList.map(state => (
-                                    <MenuItem key={state._id} value={state._id}>
-                                        {state.name}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
-                        </Grid>
-                        <Grid size={{ xs: 12, md: 2 }}>
-                            <CustomTextField
-                                select
-                                fullWidth
-                                id='city'
-                                value={selectedCity}
-                                onChange={handleCityChange}
-                                disabled={!selectedState}
-                                slotProps={{
-                                    select: { displayEmpty: true }
-                                }}
-                            >
-                                <MenuItem value=''>Select City</MenuItem>
-                                {cityList.map(city => (
-                                    <MenuItem key={city._id} value={city._id}>
-                                        {city.name}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
-                        </Grid>
-                        <Grid size={{ xs: 12, md: 2 }}>
-                            <CustomTextField
-                                select
-                                fullWidth
-                                id='area'
-                                value={selectedArea}
-                                onChange={handleAreaChange}
-                                disabled={!selectedCity}
-                                slotProps={{
-                                    select: { displayEmpty: true }
-                                }}
-                            >
-                                <MenuItem value=''>Select Area</MenuItem>
-                                {areaList.map(area => (
-                                    <MenuItem key={area.name} value={area.name}>
-                                        {area.name}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
-                        </Grid>
-                        <Grid size={{ xs: 12, md: 2 }} display='flex' alignItems='center'>
-                            <Button
-                                fullWidth
-                                variant='contained'
-                                color='primary'
-                                onClick={handleLocationSearch}
-                                disabled={!selectedCountry && !selectedState && !selectedCity && !selectedArea}
-                            >
-                                Search Business
-                            </Button>
-                        </Grid>
-                    </Grid> */}
-                    {/* <Typography align='center' sx={{ my: 5 }}>
-                        OR
-                    </Typography> */}
                     <Grid container spacing={2} justifyContent='center'>
                         <Grid item xs={12} md={4}>
                             <CustomTextField
@@ -518,26 +263,6 @@ const UpdateProductTable = ({ reviewsData }) => {
                                 placeholder='Type location or phone number'
                             />
                         </Grid>
-                        {/* <Grid size={{ xs: 12, md: 3 }}>
-                            <CustomTextField
-                                fullWidth
-                                label='Mobile Number'
-                                value={phone}
-                                variant='outlined'
-                                onChange={(e) => setPhone(e.target.value)}
-                            />
-                        </Grid>
-                        <Grid size={{ xs: 12, md: 2 }} display='flex' alignItems='center' className='pt-4'>
-                            <Button
-                                fullWidth
-                                variant='contained'
-                                color='primary'
-                                onClick={handlePhoneSearch}
-                                disabled={!phone}
-                            >
-                                Search Business
-                            </Button>
-                        </Grid> */}
                     </Grid>
                 </CardContent>
 
