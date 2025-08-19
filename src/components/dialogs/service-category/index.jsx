@@ -163,7 +163,6 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
                 throw new Error('IconImage Image upload failed: No URL returned')
             }
         } catch (error) {
-            console.error("IconImage Image upload error:", error)
             toast.error(error.message || 'Image upload failed')
         } finally {
             setImageLoader(false)
