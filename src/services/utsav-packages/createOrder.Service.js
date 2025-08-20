@@ -21,13 +21,13 @@ const createUtsavService = {
       throw error?.response?.data || { message: 'Something went wrong while creating the order' }
     }
   },
-  getAllOrder: async () => {
+  getAllOrder: async (memberShipCall = false) => {
     const token = sessionStorage.getItem('user_token')
     try {
-      const headers = {
+      const headers = {   
         Authorization: `Bearer ${token}`
       }
-      const response = await axios.get(`${BASE_URL}/admin/user-form/getAllOrder`, { headers })
+      const response = await axios.get(`${BASE_URL}/admin/user-form/getAllOrder`, { headers, params: { memberShipCall } })
       return response.data
     } catch (error) {
       console.error('Error creating  new voucher:', error)

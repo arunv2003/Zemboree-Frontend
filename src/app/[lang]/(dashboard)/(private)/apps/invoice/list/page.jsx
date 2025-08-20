@@ -26,6 +26,20 @@ import { getInvoiceData } from '@/app/server/actions'
 const InvoiceApp = async () => {
   // Vars
   const data = await getInvoiceData()
+  // const data = [{
+  //   id: 1,
+  //   issuedDate: '2023-01-01',
+  //   address: '123 Main St',
+  //   company: 'Acme Corp',
+  //   companyEmail: 'info@acme.com',
+  //   country: 'USA',
+  //   contact: 'John Doe',
+  //   name: 'John Doe',
+  //   service: 'Web Development',
+  //   total: 100,
+  //   avatar: 'https://i.pravatar.cc/150?img=1',
+  //   avatarColor: 'blue'
+  // }]
 
   return (
     <Grid container>

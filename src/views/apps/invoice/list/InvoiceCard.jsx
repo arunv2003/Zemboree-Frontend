@@ -13,30 +13,30 @@ import useMediaQuery from '@mui/material/useMediaQuery'
 import classnames from 'classnames'
 
 // Vars
-const data = [
-  {
-    title: 24,
-    subtitle: 'Clients',
-    icon: 'tabler-user'
-  },
-  {
-    title: 165,
-    subtitle: 'Invoices',
-    icon: 'tabler-file-invoice'
-  },
-  {
-    title: '$2.46k',
-    subtitle: 'Paid',
-    icon: 'tabler-checks'
-  },
-  {
-    title: '$876',
-    subtitle: 'Unpaid',
-    icon: 'tabler-circle-off'
-  }
-]
+// const data = [
+//   {
+//     title: 24,
+//     subtitle: 'Clients',
+//     icon: 'tabler-user'
+//   },
+//   {
+//     title: 165,
+//     subtitle: 'Invoices',
+//     icon: 'tabler-file-invoice'
+//   },
+//   {
+//     title: '$2.46k',
+//     subtitle: 'Paid',
+//     icon: 'tabler-checks'
+//   },
+//   {
+//     title: '$876',
+//     subtitle: 'Unpaid',
+//     icon: 'tabler-circle-off'
+//   }
+// ]
 
-const InvoiceCard = () => {
+const InvoiceCard = ({ data }) => {
   // Hooks
   const isBelowMdScreen = useMediaQuery(theme => theme.breakpoints.down('md'))
   const isBelowSmScreen = useMediaQuery(theme => theme.breakpoints.down('sm'))

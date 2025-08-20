@@ -3,11 +3,12 @@
 import React from "react";
 
 function Payment() {
+  const token = sessionStorage.getItem("user_token");
   const startPayment = async () => {
     // 1. Create order from backend
     const order = await fetch("http://127.0.0.1:8000/user/event/payment", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         "Ticketid": [
           // {
