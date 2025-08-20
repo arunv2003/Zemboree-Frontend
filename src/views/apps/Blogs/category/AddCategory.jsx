@@ -56,7 +56,7 @@ const columnHelper = createColumnHelper()
 
 const statusObj = {
   ACTIVE: { title: 'ACTIVE', color: 'success' },
-  INACTIVE: { title: 'INACTIVE', color: 'warning' }
+  INACTIVE: { title: 'INACTIVE', color: 'error' }
 }
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {

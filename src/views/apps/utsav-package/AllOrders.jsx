@@ -24,15 +24,16 @@ import { ChevronRight } from 'lucide-react';
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton';
 import OrdersEdit from '@/components/dialogs/utsav-package-order/orderEdit';
 import DeleteConfirmationDialog from '../deleteConfirmation';
+import { FamilyRestroomOutlined } from '@mui/icons-material';
 
 
 const OrdersDialog = ({ open, onClose, order }) => {
   if (!order) return null;
 
   const statusColors = {
-   ACTIVE: 'success',
-    PENDING: 'warning',
-    CANCELLED: 'error'
+    COMPLETED: 'success',
+    PENDING: 'error',
+    FAILED: 'error'
   };
 
   return (
@@ -113,7 +114,9 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 
 const productStatusObj = {
   PENDING: { title: 'PENDING', color: 'warning' },
-  ACTIVE: { title: 'ACTIVE', color: 'success' }
+  COMPLETED: { title: 'COMPLETED', color: 'primary' },
+  ACTIVE: { title: 'ACTIVE', color: 'success' },
+  FAILED: { title: 'FAILED', color: 'error' }
 };
 
 const AllOrders = () => {

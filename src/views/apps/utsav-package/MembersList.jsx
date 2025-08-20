@@ -63,7 +63,8 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 const productStatusObj = {
   PENDING: { title: 'PENDING', color: 'warning' },
   ACTIVE: { title: 'ACTIVE', color: 'success' },
-  COMPLETED: { title: 'COMPLETED', color: 'primary' }
+  COMPLETED: { title: 'COMPLETED', color: 'primary' },
+  FAILED: { title: 'FAILED', color: 'error' }
 };
 
 

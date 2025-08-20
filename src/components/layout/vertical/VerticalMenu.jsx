@@ -1008,55 +1008,6 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           )}
         {/* End keyword side bar */}
 
-        {/* Start Blog Side bar Page */}
-        {(hasPermission('blog_master:view') ||
-          hasPermission('blog_all_blogs:view') ||
-          hasPermission('blog_approve:view')) && (
-            <SubMenu label='Blog' icon={<i className='tabler-notes' />}>
-              {hasPermission('blog_master:view') && (
-                <SubMenu label='Master'>
-                  <MenuItem icon={<i className='custom-blog-icon' />} href={`/${locale}/apps/blogs/category`}>
-                    {'Category'}
-                  </MenuItem>
-                  <MenuItem icon={<i className='custom-blog-icon' />} href={`/${locale}/apps/blogs/masters`}>
-                    {'Tag'}
-                  </MenuItem>
-                </SubMenu>
-              )}
-              {hasPermission('blog_all_blogs:view') && (
-                <MenuItem
-                  activeUrl={[`/${locale}/apps/blogs/blog-list`, `/${locale}/apps/blogs/add-blog`]}
-                  href={`/${locale}/apps/blogs/blog-list`}
-                >
-                  {'Blog List'}
-                </MenuItem>
-              )}
-              {hasPermission('blog_approve:view') && (
-                <MenuItem href={`/${locale}/apps/blogs/approve-blogs`}>{'Blog Approval '}</MenuItem>
-              )}
-            </SubMenu>
-          )}
-        {/* End Blog side bar Page */}
-
-        {/*Live Meeting Start here */}
-        {hasPermission('live_meeting_all_meetings:view') && <SubMenu label="Live Meetings" icon={<i className='tabler tabler-video' />}
-        >
-          <MenuItem href={`/${locale}/apps/live-meeting`}>Live Metting</MenuItem>
-        </SubMenu>}
-
-        {/*Live Meeting end here  */}
-
-        {/* Calendar side bar start here */}
-        {hasPermission('event_calendar_calendar:view') && (
-          <MenuItem href={`/${locale}/apps/calendar`} icon={<TbCalendar size={20} />}>
-            Calendar
-          </MenuItem>
-        )}
-        {/* Calendar side bar end here */}
-
-
-
-
         {/* Newsletter Subscription side bar */}
         {hasPermission('newsletter:view') && (
           <MenuItem href={`/${locale}/apps/news`} icon={<TbMail size={20} />}>

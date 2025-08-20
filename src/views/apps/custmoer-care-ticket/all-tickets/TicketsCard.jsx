@@ -43,12 +43,13 @@ const TicketStatsCards = () => {
 
     const ticketArray = Array.isArray(tickets) ? tickets : []
 
-    const stats = [
-        { title: 'Total Tickets', value: ticketArray.length, color: '#1976d2' },
-        { title: 'Closed Tickets', value: ticketArray.filter(t => t.status === 'Close').length, color: '#4caf50' },
-        { title: 'Open Tickets', value: ticketArray.filter(t => t.status === 'Open').length, color: '#f44336' },
-        { title: 'Pending Tickets', value: ticketArray.filter(t => t.status === 'Pending').length, color: '#ff9800' }
-    ]
+   const stats = [
+  { title: 'Total Tickets', value: ticketArray.length, color: '#1976d2' },
+  { title: 'Closed Tickets', value: ticketArray.filter(t => t.status?.toUpperCase() === 'CLOSE').length, color: '#4caf50' },
+  { title: 'Open Tickets', value: ticketArray.filter(t => t.status?.toUpperCase() === 'OPEN').length, color: '#f44336' },
+  { title: 'Pending Tickets', value: ticketArray.filter(t => t.status?.toUpperCase() === 'PENDING').length, color: '#ff9800' }
+]
+
 
     return (
         <Box>
