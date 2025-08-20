@@ -218,21 +218,23 @@ const AddNewPackageForm = ({ data }) => {
                 ))}
               </Grid>
 
-              <Grid item xs={12}>
-                <Box display='flex' justifyContent='flex-end'>
-                  <Button
-                    startIcon={<Plus />}
-                    size='small'
-                    onClick={() => {
-                      const newId = Date.now()
-                      setVoucherRows(prev => [...prev, { id: newId, value: '' }])
-                      setRedeemRows(prev => [...prev, { id: newId, value: '' }])
-                    }}
-                  >
-                    Add Row
-                  </Button>
-                </Box>
-              </Grid>
+             <Grid item xs={12}>
+  <Box display='flex' justifyContent='flex-end'>
+    <Button
+      startIcon={<Plus />}
+      size='small'
+      disabled={voucherRows.some(r => !r.value)}  
+      onClick={() => {
+        const newId = Date.now()
+        setVoucherRows(prev => [...prev, { id: newId, value: '' }])
+        setRedeemRows(prev => [...prev, { id: newId, value: '' }])
+      }}
+    >
+      Add Row
+    </Button>
+  </Box>
+</Grid>
+
             </Grid>
 
             {/* Price, Validity, Status */}
