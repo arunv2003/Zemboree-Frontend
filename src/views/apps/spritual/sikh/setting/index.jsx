@@ -16,14 +16,14 @@ import BuddhismSettingService from '@/services/spritual/buddhaSetting'
 import SikhSettingService from '@/services/spritual/sikhSetting'
 
 const SikhSetting = () => {
-    const {hasPermission} = useAuth()
+    const { hasPermission } = useAuth()
     const [loading, setLoading] = useState(false)
     const [imageUploading, setImageUploading] = useState(false)
     const [SearchData, setSearchData] = useState([])
     const [uploadingStatus, setUploadingStatus] = useState({});
     const [zoom, setZoom] = useState(1)
     const [cropSize, setCropSize] = useState({ width: 400, height: 100 })
-    
+
     // Image cropping states
     const [imageSrc, setImageSrc] = useState(null)
     const [crop, setCrop] = useState({ x: 0, y: 0 })
@@ -32,7 +32,7 @@ const SikhSetting = () => {
     const [imageCropDialogOpen, setImageCropDialogOpen] = useState(false)
     const [currentCropContext, setCurrentCropContext] = useState(null) // To track what's being cropped
     const [rotation, setRotation] = useState(0) // Add rotation state
-    
+
     const onCropComplete = (croppedArea, croppedAreaPixels) => {
         setCroppedAreaPixels(croppedAreaPixels)
     }
@@ -74,17 +74,17 @@ const SikhSetting = () => {
 
         try {
             const { section, key, type, dataKey, index } = currentCropContext
-            
+
             // Convert cropped image to File object for upload
             const response = await fetch(croppedImage)
             const blob = await response.blob()
             const file = new File([blob], 'cropped-image.jpg', { type: 'image/jpeg' })
-            
+
             // Upload the cropped image
             const formData = new FormData()
             formData.append('image', file)
             const uploaded = await ImageService.uploadImage(formData)
-            
+
             // Update the appropriate state based on context
             if (section === 'chants') {
                 handleChantChange(key, type, uploaded.data.url)
@@ -97,7 +97,7 @@ const SikhSetting = () => {
             } else {
                 handleSimpleImageChange(section, type, uploaded.data.url)
             }
-            
+
             handleClose()
         } catch (error) {
             console.error('Error uploading cropped image:', error)
@@ -137,7 +137,7 @@ const SikhSetting = () => {
             console.log('Fetched settings:', response);
 
             if (response) {
-                const { _id, updatedAt, updatedBy, createdBy, createdAt, updatedByModel , _v, ...rest } = response.data
+                const { _id, updatedAt, updatedBy, createdBy, createdAt, updatedByModel, _v, ...rest } = response.data
 
                 //remove  _id , updatedAt, createdAt from settings
                 setSettings(rest)
@@ -221,7 +221,7 @@ const SikhSetting = () => {
         setImageSrc(imageDataUrl)
         setCurrentCropContext(cropContext)
         console.log('Current crop context:', cropContext);
-        
+
         switch (cropContext.fieldKey) {
             case 'tab1_mobile_image':
                 setCropSize({ width: 400, height: 300 });
@@ -234,7 +234,7 @@ const SikhSetting = () => {
             case 'dharmik_gyaan_mobile_image':
             case 'dharmik_gyaan_web_image':
             case 'mandir_page_mobile_image':
-            case 'mandir_page_web_image':            
+            case 'mandir_page_web_image':
                 setCropSize({ width: 400, height: 300 });
                 break;
             default:
@@ -248,7 +248,7 @@ const SikhSetting = () => {
         }
         if (cropContext.section === 'ad_slider') {
             setCropSize({ width: 400, height: 150 });
-            
+
         }
 
         setImageCropDialogOpen(true);
@@ -454,7 +454,7 @@ const SikhSetting = () => {
                                     }}
                                 />
                                 {ad.businessId && <Grid className="flex items-center justify-between mt-2">
-                                    <Typography variant="body2">Business Name: {ad.businessId?.companyInfo?.companyName || businessDetails[index] || 'Unknown'}</Typography> 
+                                    <Typography variant="body2">Business Name: {ad.businessId?.companyInfo?.companyName || businessDetails[index] || 'Unknown'}</Typography>
                                     <IconButton onClick={() => {
                                         const updatedAds = [...settings.ad_slider];
                                         updatedAds[index] = { ...updatedAds[index], businessId: '' };
@@ -542,12 +542,12 @@ const SikhSetting = () => {
 
             {/* Submit Button */}
             <Grid item xs={12}>
-                {hasPermission('sikhism_setting:add') && <Button
+                {hasPermission('spiritual_sikh_setting:add') && <Button
                     variant="contained"
                     color="primary"
                     fullWidth
                     onClick={handleSubmit}
-                    disabled={loading || imageUploading || Object.values(uploadingStatus).some(status => status) }
+                    disabled={loading || imageUploading || Object.values(uploadingStatus).some(status => status)}
                 >
                     {loading ? 'Submitting...' : 'Submit'}
                 </Button>}

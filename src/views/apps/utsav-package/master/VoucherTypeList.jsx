@@ -10,10 +10,13 @@ import {
   InputAdornment,
   Stack,
   Dialog,
+  DialogTitle,
+  DialogContent,
   Typography,
   Grid,
   useTheme,
-  useMediaQuery
+  useMediaQuery,
+  CircularProgress
 } from '@mui/material'
 import { Search } from 'lucide-react'
 import { toast } from 'react-toastify'
@@ -28,6 +31,7 @@ import {
   createColumnHelper
 } from '@tanstack/react-table'
 import { rankItem } from '@tanstack/match-sorter-utils'
+import classnames from 'classnames'
 import styles from '@core/styles/table.module.css'
 import TablePagination from '@mui/material/TablePagination'
 import TablePaginationComponent from '@components/TablePaginationComponent'
@@ -36,6 +40,7 @@ import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import { useForm } from 'react-hook-form'
 import CustomTextField from '@/@core/components/mui/TextField'
 import DeleteConfirmationDialog from '../../deleteConfirmation'
+import ChevronRight from '@menu/svg/ChevronRight'
 
 const columnHelper = createColumnHelper()
 
@@ -45,25 +50,48 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
   return itemRank.passed
 }
 
+// Debounced Input Component for better search performance
+const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
+  const [value, setValue] = useState(initialValue)
+
+  useEffect(() => {
+    setValue(initialValue)
+  }, [initialValue])
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      onChange(value)
+    }, debounce)
+    return () => clearTimeout(timeout)
+  }, [value, onChange, debounce])
+
+  return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
+}
+
 const VoucherTypePage = () => {
   const { hasPermission } = useAuth()
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
+  const isTablet = useMediaQuery(theme.breakpoints.down('md'))
 
   const [globalFilter, setGlobalFilter] = useState('')
   const [data, setData] = useState([])
   const [editDialogOpen, setEditDialogOpen] = useState(false)
   const [addDialogOpen, setAddDialogOpen] = useState(false)
   const [selectedVoucher, setSelectedVoucher] = useState(null)
+  const [isLoading, setIsLoading] = useState(false)
 
   const fetchVouchers = async () => {
     try {
+      setIsLoading(true)
       const res = await voucherTypeService.getVocher()
       const vouchers = Array.isArray(res) ? res : res?.data || []
       const sorted = vouchers.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
       setData(sorted)
     } catch {
       toast.error('Failed to load voucher types')
+    } finally {
+      setIsLoading(false)
     }
   }
 
@@ -85,13 +113,17 @@ const VoucherTypePage = () => {
     () => [
       columnHelper.accessor('voucherType', {
         header: 'Voucher Type',
-        cell: info => info.getValue()
+        cell: info => (
+          <Typography className='font-medium' color='text.primary'>
+            {info.getValue()}
+          </Typography>
+        )
       }),
       columnHelper.display({
         id: 'actions',
         header: () => <div style={{ textAlign: 'right' }}>Actions</div>,
         cell: ({ row }) => (
-          <div className='flex justify-end'>
+          <div className='flex justify-end items-center'>
             {hasPermission('utsav_package_voucher_type_list:edit') && (
               <Button
                 size='small'
@@ -110,14 +142,10 @@ const VoucherTypePage = () => {
                 icon={<i className='tabler-trash text-2xl text-error' />}
               />
             )}
-            {/* {hasPermission('utsav_package_voucher_type_list:delete') && (
-              <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
-                <i className='tabler-trash' />
-              </Button>
-            )} */}
           </div>
         ),
-        meta: { align: 'right' }
+        meta: { align: 'right' },
+        enableSorting: false
       })
     ],
     [hasPermission]
@@ -126,6 +154,7 @@ const VoucherTypePage = () => {
   const table = useReactTable({
     data,
     columns,
+    filterFns: { fuzzy: fuzzyFilter },
     state: { globalFilter },
     onGlobalFilterChange: setGlobalFilter,
     globalFilterFn: fuzzyFilter,
@@ -139,7 +168,7 @@ const VoucherTypePage = () => {
     const {
       register,
       handleSubmit,
-      formState: { errors, isValid },
+      formState: { errors, isValid, isSubmitting },
       reset
     } = useForm({ mode: 'onChange' })
 
@@ -155,43 +184,63 @@ const VoucherTypePage = () => {
       }
     }
 
+    const handleClose = () => {
+      reset()
+      onClose()
+    }
+
     return (
-      <Box
-        component='form'
-        onSubmit={handleSubmit(onSubmit)}
-        sx={{
-          p: { xs: 3, sm: 4 },
-          width: '100%'
-        }}
-      >
-        <Typography variant='h4' mb={2} >
+      <>
+        <DialogTitle variant='h5' sx={{ px: 0 }}>
           Add New Voucher Type
-        </Typography>
+        </DialogTitle>
 
-        <Grid container spacing={2}>
-          <Grid item xs={12}>
-            <CustomTextField
-              fullWidth
-              label='Voucher Type'
-              placeholder='Enter Voucher Type'
-              {...register('voucherType', { required: 'Voucher type is required' })}
-              error={!!errors.voucherType}
-              helperText={errors.voucherType?.message}
-            />
-          </Grid>
+        <DialogContent sx={{ p: 0, pt: 2 }}>
+          <Box component='form' onSubmit={handleSubmit(onSubmit)}>
+            <Grid container spacing={3}>
+              <Grid item xs={12}>
+                <CustomTextField
+                  fullWidth
+                  label='Voucher Type *'
+                  placeholder='Enter Voucher Type'
+                  {...register('voucherType', { required: 'Voucher type is required' })}
+                  error={!!errors.voucherType}
+                  helperText={errors.voucherType?.message}
+                  disabled={isSubmitting}
+                />
+              </Grid>
 
-          <Grid item xs={12} display='flex' justifyContent='flex-end'>
-            <Button variant='contained' type='submit' disabled={!isValid} sx={{ color: 'white', minWidth: 150 }}>
-              Add Voucher Type
-            </Button>
-          </Grid>
-        </Grid>
-      </Box>
+              <Grid item xs={12}>
+                <Box display='flex' gap={2} flexDirection={{ xs: 'column', sm: 'row' }}>
+                  <Button
+                    fullWidth
+                    variant='contained'
+                    type='submit'
+                    disabled={!isValid || isSubmitting}
+                    sx={{ color: 'white' }}
+                  >
+                    {isSubmitting ? <CircularProgress size={24} color='inherit' /> : 'Add Voucher Type'}
+                  </Button>
+                  <Button 
+                    fullWidth 
+                    variant='outlined' 
+                    onClick={handleClose} 
+                    disabled={isSubmitting}
+                  >
+                    Cancel
+                  </Button>
+                </Box>
+              </Grid>
+            </Grid>
+          </Box>
+        </DialogContent>
+      </>
     )
   }
 
   const EditVoucherForm = ({ voucherTypeData, onClose }) => {
     const [voucherType, setVoucherType] = useState('')
+    const [isSubmitting, setIsSubmitting] = useState(false)
 
     useEffect(() => {
       if (voucherTypeData) {
@@ -201,6 +250,7 @@ const VoucherTypePage = () => {
 
     const handleSubmit = async e => {
       e.preventDefault()
+      setIsSubmitting(true)
       try {
         const updatedData = { voucherType }
         const result = await voucherTypeService.updateVoucher(voucherTypeData._id, updatedData)
@@ -213,77 +263,159 @@ const VoucherTypePage = () => {
         }
       } catch (error) {
         toast.error(error?.response?.data?.message || 'Update failed')
+      } finally {
+        setIsSubmitting(false)
       }
     }
 
+    const handleClose = () => {
+      setVoucherType('')
+      onClose()
+    }
+
     return (
-      <Box component='form' onSubmit={handleSubmit} sx={{ p: 4 }}>
-        <Typography variant='h5' mb={3}>
+      <>
+        <DialogTitle variant='h5' sx={{ px: 0 }}>
           Update Voucher Type
-        </Typography>
-        <Grid container spacing={3}>
-          <Grid item xs={12}>
-            <CustomTextField
-              fullWidth
-              label='Voucher Type'
-              value={voucherType}
-              onChange={e => setVoucherType(e.target.value)}
-              placeholder='Enter Voucher Type'
-            />
-          </Grid>
-          <Grid item xs={12} display='flex' justifyContent='flex-end'>
-            <Button variant='contained' type='submit' sx={{ color: 'white' }}>
-              Update Voucher Type
-            </Button>
-          </Grid>
-        </Grid>
-      </Box>
+        </DialogTitle>
+
+        <DialogContent sx={{ p: 0, pt: 2 }}>
+          <Box component='form' onSubmit={handleSubmit}>
+            <Grid container spacing={3}>
+              <Grid item xs={12}>
+                <CustomTextField
+                  fullWidth
+                  label='Voucher Type *'
+                  value={voucherType}
+                  onChange={e => setVoucherType(e.target.value)}
+                  placeholder='Enter Voucher Type'
+                  disabled={isSubmitting}
+                />
+              </Grid>
+              
+              <Grid item xs={12}>
+                <Box display='flex' gap={2} flexDirection={{ xs: 'column', sm: 'row' }}>
+                  <Button 
+                    fullWidth
+                    variant='contained' 
+                    type='submit' 
+                    sx={{ color: 'white' }}
+                    disabled={isSubmitting}
+                  >
+                    {isSubmitting ? <CircularProgress size={24} color='inherit' /> : 'Update Voucher Type'}
+                  </Button>
+                  <Button 
+                    fullWidth 
+                    variant='outlined' 
+                    onClick={handleClose} 
+                    disabled={isSubmitting}
+                  >
+                    Cancel
+                  </Button>
+                </Box>
+              </Grid>
+            </Grid>
+          </Box>
+        </DialogContent>
+      </>
     )
   }
 
   return (
-    <Card sx={{ p: { xs: 1, sm: 2 } }}>
+    <Card>
       <CardHeader
-        title={<Typography variant='h5'>Voucher Type List</Typography>}
-        action={
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems='center'>
-            <TextField
-              size='small'
-              placeholder='Search'
-              value={globalFilter}
-              onChange={e => setGlobalFilter(e.target.value)}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position='start'>
-                    <Search />
-                  </InputAdornment>
-                )
+        title={
+          <Box
+            display='flex'
+            flexDirection={{ xs: 'column', sm: 'row' }}
+            alignItems={{ xs: 'flex-start', sm: 'center' }}
+            justifyContent='space-between'
+            flexWrap='wrap'
+            gap={2}
+            width='100%'
+          >
+            <Box sx={{ fontWeight: 600, fontSize: '1.25rem' }}>
+              Voucher Type List
+            </Box>
+
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: { xs: 'column', sm: 'row' },
+                gap: 2,
+                width: { xs: '100%', sm: 'auto' }
               }}
-              sx={{ minWidth: { xs: '100%', sm: 200 } }}
-            />
-            {hasPermission('utsav_package_voucher_type_list:add') && (
-              <Button variant='contained' onClick={() => setAddDialogOpen(true)}>
-                Add Voucher Type
-              </Button>
-            )}
-          </Stack>
+            >
+              <DebouncedInput
+                value={globalFilter ?? ''}
+                onChange={value => setGlobalFilter(String(value))}
+                placeholder='Search voucher types...'
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position='start'>
+                      <Search size={20} />
+                    </InputAdornment>
+                  )
+                }}
+                sx={{ width: { xs: '100%', sm: '300px' } }}
+              />
+
+              {hasPermission('utsav_package_voucher_type_list:add') && (
+                <Button
+                  variant='contained'
+                  onClick={() => setAddDialogOpen(true)}
+                  sx={{ 
+                    color: 'white', 
+                    width: { xs: '100%', sm: 'auto' },
+                    whiteSpace: 'nowrap'
+                  }}
+                >
+                  Add Voucher Type
+                </Button>
+              )}
+            </Box>
+          </Box>
         }
       />
 
-      <Box sx={{ overflowX: 'hidden' }}>
+      <Box sx={{ overflowX: 'auto' }}>
         <table className={styles.table}>
           <thead>
             {table.getHeaderGroups().map(headerGroup => (
               <tr key={headerGroup.id}>
                 {headerGroup.headers.map(header => (
-                  <th key={header.id}>{flexRender(header.column.columnDef.header, header.getContext())}</th>
+                  <th key={header.id}>
+                    {header.isPlaceholder ? null : (
+                      <div
+                        className={classnames({
+                          'flex items-center': header.column.getIsSorted(),
+                          'cursor-pointer select-none': header.column.getCanSort()
+                        })}
+                        onClick={header.column.getToggleSortingHandler()}
+                      >
+                        {flexRender(header.column.columnDef.header, header.getContext())}
+                        {{
+                          asc: <ChevronRight fontSize='1.25rem' className='-rotate-90' />,
+                          desc: <ChevronRight fontSize='1.25rem' className='rotate-90' />
+                        }[header.column.getIsSorted()] ?? null}
+                      </div>
+                    )}
+                  </th>
                 ))}
               </tr>
             ))}
           </thead>
-          <tbody>
-            {table.getRowModel().rows.length ? (
-              table.getRowModel().rows.map(row => (
+          {table.getFilteredRowModel().rows.length === 0 ? (
+            <tbody>
+              <tr>
+                <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                  {isLoading ? 'Loading...' : 'No voucher types found.'}
+                </td>
+              </tr>
+            </tbody>
+          ) : (
+            <tbody>
+              {table.getRowModel().rows.map(row => (
                 <tr key={row.id}>
                   {row.getVisibleCells().map(cell => (
                     <td
@@ -294,15 +426,9 @@ const VoucherTypePage = () => {
                     </td>
                   ))}
                 </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan={columns.length} className='text-center'>
-                  No voucher types found.
-                </td>
-              </tr>
-            )}
-          </tbody>
+              ))}
+            </tbody>
+          )}
         </table>
       </Box>
 
@@ -314,25 +440,32 @@ const VoucherTypePage = () => {
         onPageChange={(_, page) => table.setPageIndex(page)}
       />
 
+      {/* Edit Dialog */}
       <Dialog
         fullWidth
         maxWidth='sm'
         open={editDialogOpen}
         onClose={() => setEditDialogOpen(false)}
-        PaperProps={{ sx: { p: 0, m: 0, overflow: 'visible' } }}
+        scroll='body'
+        sx={{ '& .MuiDialog-paper': { overflow: 'visible', borderRadius: 3, p: 3 } }}
       >
         <DialogCloseButton onClick={() => setEditDialogOpen(false)} disableRipple>
           <i className='tabler-x' />
         </DialogCloseButton>
-        <EditVoucherForm voucherTypeData={selectedVoucher} onClose={() => setEditDialogOpen(false)} />
+        <EditVoucherForm 
+          voucherTypeData={selectedVoucher} 
+          onClose={() => setEditDialogOpen(false)} 
+        />
       </Dialog>
 
+      {/* Add Dialog */}
       <Dialog
         fullWidth
         maxWidth='sm'
         open={addDialogOpen}
         onClose={() => setAddDialogOpen(false)}
-        PaperProps={{ sx: { p: 0, m: 0, overflow: 'visible' } }}
+        scroll='body'
+        sx={{ '& .MuiDialog-paper': { overflow: 'visible', borderRadius: 3, p: 3 } }}
       >
         <DialogCloseButton onClick={() => setAddDialogOpen(false)} disableRipple>
           <i className='tabler-x' />

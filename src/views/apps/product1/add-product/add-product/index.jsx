@@ -218,11 +218,11 @@ const AddProductTable = () => {
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex items-center'>
-                        {hasPermission("product_manage_product_group:edit") &&
+                        {hasPermission("product_add_update:edit") &&
                             <IconButton onClick={() => handleEditProduct(row.original)} > {/* Call handleEditProduct */}
                                 <i className='tabler-edit text-blue-500' />
                             </IconButton>}
-                        {hasPermission("product_manage_product_group:delete") &&
+                        {hasPermission("product_add_update:delete") &&
                             <DeleteConfirmationDialog
                                 itemName="product"
                                 onConfirm={() => handleDelete(row.original._id)}
@@ -289,11 +289,10 @@ const AddProductTable = () => {
                             <MenuItem value='15'>15</MenuItem>
                             <MenuItem value='25'>25</MenuItem>
                         </CustomTextField>
-                        {hasPermission("product_manage_product_group:add") &&
+                        {hasPermission("product_add_update:add") &&
                             <Button variant='contained' onClick={handleAddProduct}> {/* Call handleAddProduct */}
                                 Add Product
-                            </Button>
-                        }
+                            </Button>}
                     </div>
 
                 </div>

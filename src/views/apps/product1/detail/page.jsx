@@ -34,6 +34,7 @@ const AddEditProductForm = ({ initialProductData, productId, onFormSubmit, busin
         hsnCode: '',
         weight: '',
         styleCode: '',
+        exchange: '',
         name: '',
         description: '',
         categoryId: '',
@@ -398,145 +399,145 @@ const AddEditProductForm = ({ initialProductData, productId, onFormSubmit, busin
         }));
     };
 
-    const handleSelectAllVariants = (event) => {
-        if (event.target.checked) {
-            const newSelected = formData.variants.map(v => v.id);
-            setSelectedVariants(newSelected);
-            return;
-        }
-        setSelectedVariants([]);
-    };
+    // const handleSelectAllVariants = (event) => {
+    //     if (event.target.checked) {
+    //         const newSelected = formData.variants.map(v => v.id);
+    //         setSelectedVariants(newSelected);
+    //         return;
+    //     }
+    //     setSelectedVariants([]);
+    // };
 
-    const handleSelectVariant = (event, id) => {
-        const selectedIndex = selectedVariants.indexOf(id);
-        let newSelected = [];
+    // const handleSelectVariant = (event, id) => {
+    //     const selectedIndex = selectedVariants.indexOf(id);
+    //     let newSelected = [];
 
-        if (selectedIndex === -1) {
-            newSelected = newSelected.concat(selectedVariants, id);
-        } else if (selectedIndex === 0) {
-            newSelected = newSelected.concat(selectedVariants.slice(1));
-        } else if (selectedIndex === selectedVariants.length - 1) {
-            newSelected = newSelected.concat(selectedVariants.slice(0, -1));
-        } else if (selectedIndex > 0) {
-            newSelected = newSelected.concat(
-                selectedVariants.slice(0, selectedIndex),
-                selectedVariants.slice(selectedIndex + 1)
-            );
-        }
+    //     if (selectedIndex === -1) {
+    //         newSelected = newSelected.concat(selectedVariants, id);
+    //     } else if (selectedIndex === 0) {
+    //         newSelected = newSelected.concat(selectedVariants.slice(1));
+    //     } else if (selectedIndex === selectedVariants.length - 1) {
+    //         newSelected = newSelected.concat(selectedVariants.slice(0, -1));
+    //     } else if (selectedIndex > 0) {
+    //         newSelected = newSelected.concat(
+    //             selectedVariants.slice(0, selectedIndex),
+    //             selectedVariants.slice(selectedIndex + 1)
+    //         );
+    //     }
 
-        setSelectedVariants(newSelected);
-    };
+    //     setSelectedVariants(newSelected);
+    // };
 
-    const handleBulkEdit = (field, value) => {
-        setFormData(prev => ({
-            ...prev,
-            variants: prev.variants.map(v =>
-                selectedVariants.includes(v.id) ? { ...v, [field]: value } : v
-            )
-        }));
-    };
+    // const handleBulkEdit = (field, value) => {
+    //     setFormData(prev => ({
+    //         ...prev,
+    //         variants: prev.variants.map(v =>
+    //             selectedVariants.includes(v.id) ? { ...v, [field]: value } : v
+    //         )
+    //     }));
+    // };
 
-    // --- Attribute Handlers ---
-    const handleAddAttribute = () => {
-        setFormData(prev => ({
-            ...prev,
-            attributes: [
-                ...(prev.attributes || []),
-                {
-                    id: uuidv4(),
-                    attributeId: '',
-                    name: '',
-                    selectedValues: [],
-                    availableValues: []
-                }
-            ]
-        }));
-    };
+    // // --- Attribute Handlers ---
+    // const handleAddAttribute = () => {
+    //     setFormData(prev => ({
+    //         ...prev,
+    //         attributes: [
+    //             ...(prev.attributes || []),
+    //             {
+    //                 id: uuidv4(),
+    //                 attributeId: '',
+    //                 name: '',
+    //                 selectedValues: [],
+    //                 availableValues: []
+    //             }
+    //         ]
+    //     }));
+    // };
 
-    const handleAttributeSelect = (selectedOption, attrIndex) => {
-        const selectedAttribute = attributeList.find(attr => attr._id === selectedOption.value);
-        if (!selectedAttribute) return;
+    // const handleAttributeSelect = (selectedOption, attrIndex) => {
+    //     const selectedAttribute = attributeList.find(attr => attr._id === selectedOption.value);
+    //     if (!selectedAttribute) return;
 
-        setFormData(prev => {
-            const updatedAttributes = [...prev.attributes];
-            updatedAttributes[attrIndex] = {
-                ...updatedAttributes[attrIndex],
-                attributeId: selectedAttribute._id,
-                name: selectedAttribute.name,
-                selectedValues: [],
-                availableValues: selectedAttribute.values.map(val => ({
-                    value: val.text,
-                    label: val.text
-                }))
-            };
-            return { ...prev, attributes: updatedAttributes };
-        });
-    };
+    //     setFormData(prev => {
+    //         const updatedAttributes = [...prev.attributes];
+    //         updatedAttributes[attrIndex] = {
+    //             ...updatedAttributes[attrIndex],
+    //             attributeId: selectedAttribute._id,
+    //             name: selectedAttribute.name,
+    //             selectedValues: [],
+    //             availableValues: selectedAttribute.values.map(val => ({
+    //                 value: val.text,
+    //                 label: val.text
+    //             }))
+    //         };
+    //         return { ...prev, attributes: updatedAttributes };
+    //     });
+    // };
 
-    const handleValueSelect = (selectedOptions, attrIndex) => {
-        setFormData(prev => {
-            const updatedAttributes = [...prev.attributes];
-            updatedAttributes[attrIndex] = {
-                ...updatedAttributes[attrIndex],
-                selectedValues: selectedOptions ? selectedOptions.map(opt => opt.value) : []
-            };
-            return { ...prev, attributes: updatedAttributes };
-        });
-    };
+    // const handleValueSelect = (selectedOptions, attrIndex) => {
+    //     setFormData(prev => {
+    //         const updatedAttributes = [...prev.attributes];
+    //         updatedAttributes[attrIndex] = {
+    //             ...updatedAttributes[attrIndex],
+    //             selectedValues: selectedOptions ? selectedOptions.map(opt => opt.value) : []
+    //         };
+    //         return { ...prev, attributes: updatedAttributes };
+    //     });
+    // };
 
-    const handleRemoveAttribute = (attributeId) => {
-        setFormData(prev => ({
-            ...prev,
-            attributes: (prev.attributes || []).filter(a => a.id !== attributeId)
-        }));
-    };
+    // const handleRemoveAttribute = (attributeId) => {
+    //     setFormData(prev => ({
+    //         ...prev,
+    //         attributes: (prev.attributes || []).filter(a => a.id !== attributeId)
+    //     }));
+    // };
 
-    const handleAttributeChange = (attributeId, field, value) => {
-        setFormData(prev => ({
-            ...prev,
-            attributes: (prev.attributes || []).map(a =>
-                a.id === attributeId ? { ...a, [field]: value } : a
-            )
-        }));
-    };
+    // const handleAttributeChange = (attributeId, field, value) => {
+    //     setFormData(prev => ({
+    //         ...prev,
+    //         attributes: (prev.attributes || []).map(a =>
+    //             a.id === attributeId ? { ...a, [field]: value } : a
+    //         )
+    //     }));
+    // };
 
-    const handleAddAttributeValue = (attributeId) => {
-        setFormData(prev => ({
-            ...prev,
-            attributes: (prev.attributes || []).map(a =>
-                a.id === attributeId
-                    ? { ...a, values: [...(a.values || []), ''] }
-                    : a
-            )
-        }));
-    };
+    // const handleAddAttributeValue = (attributeId) => {
+    //     setFormData(prev => ({
+    //         ...prev,
+    //         attributes: (prev.attributes || []).map(a =>
+    //             a.id === attributeId
+    //                 ? { ...a, values: [...(a.values || []), ''] }
+    //                 : a
+    //         )
+    //     }));
+    // };
 
-    const handleRemoveAttributeValue = (attributeId, valueIndex) => {
-        setFormData(prev => ({
-            ...prev,
-            attributes: (prev.attributes || []).map(a =>
-                a.id === attributeId
-                    ? { ...a, values: (a.values || []).filter((_, i) => i !== valueIndex) }
-                    : a
-            )
-        }));
-    };
+    // const handleRemoveAttributeValue = (attributeId, valueIndex) => {
+    //     setFormData(prev => ({
+    //         ...prev,
+    //         attributes: (prev.attributes || []).map(a =>
+    //             a.id === attributeId
+    //                 ? { ...a, values: (a.values || []).filter((_, i) => i !== valueIndex) }
+    //                 : a
+    //         )
+    //     }));
+    // };
 
-    const handleAttributeValueChange = (attributeId, valueIndex, value) => {
-        setFormData(prev => ({
-            ...prev,
-            attributes: (prev.attributes || []).map(a =>
-                a.id === attributeId
-                    ? {
-                        ...a,
-                        values: (a.values || []).map((v, i) =>
-                            i === valueIndex ? value : v
-                        )
-                    }
-                    : a
-            )
-        }));
-    };
+    // const handleAttributeValueChange = (attributeId, valueIndex, value) => {
+    //     setFormData(prev => ({
+    //         ...prev,
+    //         attributes: (prev.attributes || []).map(a =>
+    //             a.id === attributeId
+    //                 ? {
+    //                     ...a,
+    //                     values: (a.values || []).map((v, i) =>
+    //                         i === valueIndex ? value : v
+    //                     )
+    //                 }
+    //                 : a
+    //         )
+    //     }));
+    // };
 
     return (
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
@@ -670,7 +671,7 @@ const AddEditProductForm = ({ initialProductData, productId, onFormSubmit, busin
                 <Grid container spacing={4} sx={{ flexGrow: 1 }}>
                     <Grid item xs={12} md={9}>
                         <Paper elevation={1} sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column' }}>
-                            <Typography variant="h6" sx={{ mb: 3 }}>General</Typography>
+                            {/* <Typography variant="h6" sx={{ mb: 3 }}>General</Typography> */}
                             <Grid container spacing={3}>
                                 <Grid item xs={12} sm={6}>
                                     <CustomTextField
@@ -728,6 +729,23 @@ const AddEditProductForm = ({ initialProductData, productId, onFormSubmit, busin
                                         name="name"
                                     />
                                 </Grid>
+                                <Grid item xs={12} sm={6}>
+                                    <CustomTextField
+                                        select
+                                        fullWidth
+                                        label="Exchange/Return*"
+                                        name="exchange"
+                                        value={formData.exchange}
+                                        onChange={handleChange}
+                                    >
+                                        {["RETURNABLE", "EXCHANGE", "NOT RETURN/EXCHANGE"].map((option) => (
+                                            <MenuItem key={option} value={option}>
+                                                {option}
+                                            </MenuItem>
+                                        ))}
+                                    </CustomTextField>
+                                </Grid>
+
                             </Grid>
                             {/* Product Description */}
                             <CustomTextField
@@ -934,12 +952,12 @@ const AddEditProductForm = ({ initialProductData, productId, onFormSubmit, busin
                                                                 hover
                                                                 selected={selectedVariants.indexOf(variant.id) !== -1}
                                                             >
-                                                                <TableCell padding="checkbox">
+                                                                {/* <TableCell padding="checkbox">
                                                                     <Checkbox
                                                                         checked={selectedVariants.indexOf(variant.id) !== -1}
                                                                         onChange={(event) => handleSelectVariant(event, variant.id)}
                                                                     />
-                                                                </TableCell>
+                                                                </TableCell> */}
                                                                 <TableCell>
                                                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                                                         {variant.combination?.map((opt, i) => (

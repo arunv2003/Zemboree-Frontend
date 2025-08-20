@@ -169,6 +169,10 @@ const MosqueList = () => {
                 header: 'Created At',
                 cell: ({ row }) => <Typography color='text.primary'>{new Date(row.original?.createdAt).toLocaleString() || 'N/A'}</Typography>
             }),
+            columnHelper.accessor('status', {
+                header: 'Status',
+                cell: ({ row }) => <Typography color='text.primary'>{row.original?.status || 'N/A'}</Typography>
+            }),
             columnHelper.accessor('action', {
                 header: 'Actions',
                 cell: ({ row }) => (

@@ -116,6 +116,8 @@ const ProposalTable = () => {
         router.push(`/en/apps/premium-listing/banner-listing/${id}`);
     }
     const handleDetail = async (packageId) => {
+
+
         setModelDetail(true)
         setBannerId(packageId)
     }
@@ -160,11 +162,11 @@ const ProposalTable = () => {
         const columnHelper = createColumnHelper()
 
         return [
-            columnHelper.accessor('BannerId', {
-                header: 'Banner Id',
+            columnHelper.accessor('PROPOSALId', {
+                header: 'PROPOSAL Id',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original?.BannerId}
+                        {row.original?.PROPOSALId}
 
                     </Typography>
                 )
@@ -192,8 +194,8 @@ const ProposalTable = () => {
                 header: 'PACKAGE NAME',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original?.basicDetails?.bannerPackage}
-
+                        {row.original?.basicDetails?.bannerPackage ||
+                            row.original?.basicDetails?.FixedListing || row.original?.basicDetails?.paidListingPackage}
                     </Typography>
                 )
             }),
@@ -243,7 +245,7 @@ const ProposalTable = () => {
                             </Tooltip>
 
                         </IconButton>
-                        {hasPermission("premium_listing_banner_listings:view") && <IconButton onClick={() => handleDetail(row.original._id)}>
+                        {hasPermission("premium_listing_banner_listings:view") && <IconButton onClick={() => handleDetail(row.original)}>
                             <Tooltip title="View" placement="top-end">
                                 <i className='tabler-eye text-green-500 text-2xl cursor-pointer' />
                             </Tooltip>
@@ -442,7 +444,7 @@ const ProposalTable = () => {
                 </DialogTitle>
             </Dialog>
 
-           
+
 
 
             <Dialog fullWidth open={EditModalOpen} maxWidth='md' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>

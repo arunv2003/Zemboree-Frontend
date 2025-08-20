@@ -31,7 +31,7 @@ import TestService from '@/services/premium-listing/test.service'
 import Location from '@/services/location/area.services'
 
 const CompanyCard = ({ getFixedListing, getPaidListing, getFreeListing }) => {
-    console.log(getFreeListing,"getFixedListinggetFixedListinggetFixedListing");
+    // console.log(getPaidListing,"getFixedListinggetFixedListinggetFixedListing");
     
     const hasData =
         (getFixedListing?.length || 0) > 0 || (getPaidListing?.length || 0) > 0 || (getFreeListing?.length || 0) > 0
@@ -50,7 +50,7 @@ const CompanyCard = ({ getFixedListing, getPaidListing, getFreeListing }) => {
                             component='img'
                             image={company?.vendorCoverImage?.url || ''}
                             alt={company.companyName || 'Company Image'}
-                            className='w-full sm:w-44 h-48 sm:h-auto object-contain rounded shadow-md'
+                            className='w-full sm:w-44 h-48 sm:h-auto object-contain rounded shadow-sm'
                         />
                         <CardContent className='flex-1 p-0 flex flex-col justify-between'>
                             <Grid container direction='column' spacing={1}>
@@ -135,7 +135,7 @@ const CompanyCard = ({ getFixedListing, getPaidListing, getFreeListing }) => {
                                 component='img'
                                 image={vendor?.coverImage?.url || ''}
                                 alt={vendor?.companyInfo?.companyName || 'Company Image'}
-                                className='w-full sm:w-44 h-48 sm:h-auto object-contain rounded shadow-md'
+                                className='w-full sm:w-44 h-48 sm:h-auto object-contain rounded shadow-sm'
                             />
                             <CardContent className='flex-1 p-0 flex flex-col justify-between'>
                                 <Grid container direction='column' spacing={1}>
@@ -227,7 +227,7 @@ const CompanyCard = ({ getFixedListing, getPaidListing, getFreeListing }) => {
                                 component='img'
                                 image={company?.coverImage?.url || ''}
                                 alt={company?.companyInfo?.companyName || 'Company Image'}
-                                className='w-full sm:w-44 h-48 sm:h-auto object-contain rounded shadow-md'
+                                className='w-full sm:w-44 h-48 sm:h-auto object-contain rounded shadow-sm'
                             />
 
                             {/* Content */}
@@ -372,6 +372,8 @@ export default function HomePage() {
             }
             try {
                 const result = await TestService.getAllFixedListing(data)
+                console.log(result.data,"data");
+                
                 setGetFixedListing(result?.data?.fixedData || [])
                 setGetPaidListing(result?.data?.paidData || [])
                 setGetFreeListing(result?.data?.freeData || [])

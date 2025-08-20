@@ -101,7 +101,8 @@ const EditListingPage = ({ params }) => {
                     socialLinksData: data.socialLinks,
                     businessImageList: data.businessImages || [],
                     logoImage: data.logo || '',
-                    coverImage: data.coverImage || ''
+                    coverImage: data.coverImage || '',
+                    attributes: data.attributes || {}
                 }
 
                 setInitialData(transformedData)

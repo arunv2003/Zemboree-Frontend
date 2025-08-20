@@ -207,7 +207,7 @@ const AddContent = ({ open, handleClose, handleAdd, title, loading }) => {
 
 const EditContent = ({ handleClose, editData, handleUpdate, title, open }) => {
     console.log('EditContent editData:', editData);
-    const [data, setData] = useState({ name: editData.name, area: editData.area, city: editData.city._id, state: editData.state._id, country: editData.country._id, coordinates: { latitude: editData.coordinates.latitude, longitude: editData.coordinates.longitude }, address: editData.address })
+    const [data, setData] = useState({ name: editData.name, area: editData.area, city: editData.city._id, state: editData.state._id, country: editData.country._id, coordinates: { latitude: editData.coordinates.latitude, longitude: editData.coordinates.longitude }, address: editData.address, status: editData.status })
     const [errors, setErrors] = useState({ name: '', area: '', city: '', state: '', country: '', latitude: '', longitude: '', address: '' })
     const [countryList, setCountryList] = useState([])
     const [stateList, setStateList] = useState([])
@@ -377,6 +377,14 @@ const EditContent = ({ handleClose, editData, handleUpdate, title, open }) => {
                         cityList.map((item) => (
                             <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
                         ))}
+                </CustomTextField>
+                <CustomTextField select onChange={e => handleChange('status', e.target.value)} fullWidth label='Mosque Status' defaultValue={data.status}>
+                    <MenuItem value='ACTIVE'>
+                        Active
+                    </MenuItem>
+                    <MenuItem value='INACTIVE'>
+                        Inactive
+                    </MenuItem>
                 </CustomTextField>
                 <GoogleMapLocation errors={errors} address={data.address} coordinates={data.coordinates} handleChange={handleChange} />
 

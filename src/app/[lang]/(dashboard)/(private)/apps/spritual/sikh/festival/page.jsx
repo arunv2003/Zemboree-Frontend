@@ -8,7 +8,7 @@ import React, { useState } from 'react'
 
 const page = () => {
     return (
-        <ProtectedRoute permission={"sikh_festival:view"} >
+        <ProtectedRoute permission={"spiritual_sikh_festival:view"} >
             <SikhFestival />
         </ProtectedRoute>
     )

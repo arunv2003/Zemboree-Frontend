@@ -136,6 +136,10 @@ const IslamMosqueViewModal = ({ open, setOpen, data }) => {
 
 
           <RowItem
+            label='Status'
+            value={data?.status || 'N/A'}
+          />
+          <RowItem
             label='Created At'
             value={data?.createdAt ? new Date(data.createdAt).toLocaleString() : 'N/A'}
           />

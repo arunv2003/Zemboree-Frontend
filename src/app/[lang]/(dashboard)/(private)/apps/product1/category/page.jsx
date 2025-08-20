@@ -2,7 +2,7 @@
 import Grid from '@mui/material/Grid2'
 
 // Component Imports
-import ProductCategory from '@views/apps/product/product-category'
+import ProductCategory from '@views/apps/product1/product-category'
 
 const ProductCategoryPage = async () => {
 

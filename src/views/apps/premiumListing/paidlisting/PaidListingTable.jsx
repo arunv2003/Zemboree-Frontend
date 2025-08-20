@@ -64,11 +64,14 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 const productStatusObj = {
-    PENDING: { title: 'PENDING', color: 'warning' },
-    APPROVED: { title: 'ACTIVE', color: 'success' },
-    INACTIVE: { title: 'INACTIVE', color: 'error' },
-    REJECTED: { title: 'REJECTED', color: 'error' },
-    EXPIRE: { title: 'EXPIRE', color: 'error' },
+    PENDING: { title: 'PENDING', color: 'warning' },     // amber/orange
+    APPROVED: { title: 'ACTIVE', color: 'success' },     // green
+    PROPOSAL: { title: 'PROPOSAL', color: 'secondary' },       // light blue
+    PAID: { title: 'PAID', color: 'info' },   // purple/grey
+    INVOICED: { title: 'INVOICED', color: 'primary' },    // blue
+    INACTIVE: { title: 'INACTIVE', color: 'default' },    // grey
+    REJECTED: { title: 'REJECTED', color: 'error' },      // red
+    EXPIRE: { title: 'EXPIRE', color: 'error' }
 }
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
@@ -111,6 +114,8 @@ const PaidListingTable = () => {
 
     const getBanner = async () => {
         const res = await PaidListing.getPaidListing()
+        console.log(res.data);
+
         setData(res.data)
     }
     const handleDetail = async (getSinglePaidListing) => {
@@ -127,6 +132,8 @@ const PaidListingTable = () => {
     const filteredData = useMemo(() => {
         if (statusFilter === 'ALL') return data
         if (statusFilter === 'PENDING') return data.filter(item => item.status === 'PENDING')
+        if (statusFilter === 'PROPOSAL') return data.filter(item => item.status === 'PROPOSAL')
+        if (statusFilter === 'INVOICED') return data.filter(item => item.status === 'INVOICED')
         if (statusFilter === 'ACTIVE') return data.filter(item => item.status === 'ACTIVE')
         if (statusFilter === 'EXPIRE') return data.filter(item => item.status === 'EXPIRE')
         return data
@@ -187,12 +194,22 @@ const PaidListingTable = () => {
             }),
 
 
-            columnHelper.accessor('basicDetails', {
+            columnHelper.accessor('createdBy', {
+                header: 'Create By',
+                cell: ({ row }) => (
+                    // console.log(row.original.createdBy.firstName,"dddd")
+                    <Typography className='font-medium' color='text.primary'>
+                        {row.original?.createdBy?.firstName} {row.original?.createdBy?.lastName}
+                    </Typography>
+                )
+            }),
+            columnHelper.accessor('createdAt', {
                 header: 'Create Date',
                 cell: ({ row }) => (
+                    // console.log(row.original.createdAt,"row.originalrow.original")
+                    
                     <Typography className='font-medium' color='text.primary'>
-
-                        {dayjs(row.original?.basicDetails?.publishDate).format('DD MMM YYYY, hh:mm A')}
+                        {dayjs(row.original?.createdAt).format('DD MMM YYYY, hh:mm A')}
                     </Typography>
                 )
             }),
@@ -217,14 +234,14 @@ const PaidListingTable = () => {
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-2' >
-                        {hasPermission("premium_listing_paid_listing:view") && <IconButton onClick={() => handleDetail(row.original._id)}>
+                        {hasPermission("premium_paid_listing:view") && <IconButton onClick={() => handleDetail(row.original._id)}>
                             <Tooltip title="View" placement="top-end">
                                 <i className='tabler-eye text-green-500 text-2xl cursor-pointer' />
                             </Tooltip>
                         </IconButton>}
 
 
-                        {hasPermission("premium_listing_paid_listing:edit") && <IconButton
+                        {hasPermission("premium_paid_listing:edit") && <IconButton
                             onClick={() => {
                                 setEditModalMode('edit')
                                 setEditSelectedPaidListing(row.original)
@@ -238,7 +255,7 @@ const PaidListingTable = () => {
 
                         </IconButton>}
 
-                        {hasPermission("premium_listing_paid_listing:delete") && <IconButton onClick={() => handleDelete(row.original._id)}>
+                        {hasPermission("premium_paid_listing:delete") && <IconButton onClick={() => handleDelete(row.original._id)}>
                             <Tooltip title="Delete" placement="top-end">
                                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
                             </Tooltip>
@@ -302,8 +319,8 @@ const PaidListingTable = () => {
         document.body.removeChild(link)
     }
 
-    console.log(EditSelectedPaidListing,"EditSelectedPaidListingEditSelectedPaidListingEditSelectedPaidListing");
-    
+
+
     return (
         <Card className='shadow-none '>
 
@@ -334,7 +351,7 @@ const PaidListingTable = () => {
                     </CustomTextField>
                     <Grid container xs={8} className='flex items-center justify-between px-5'>
 
-                        {hasPermission("premium_listing_paid_listing:add") && <Button
+                        {hasPermission("premium_paid_listing:add") && <Button
                             variant='contained'
                             className=' text-white px-10'
                             onClick={() => setModalOpen(true)}
@@ -351,13 +368,14 @@ const PaidListingTable = () => {
                 <Tabs
                     value={statusFilter}
                     onChange={(event, newValue) => setStatusFilter(newValue)}
-                    // className="px-6 mb-4"
                     textColor="primary"
                     indicatorColor="primary"
                 >
                     <Tab label="All" value="ALL" />
                     <Tab label="Active" value="ACTIVE" />
                     <Tab label="Pending" value="PENDING" />
+                    <Tab label="Proposal" value="PROPOSAL" />
+                    <Tab label="Invoice" value="INVOICED" />
                     <Tab label="Expired" value="EXPIRE" />
                 </Tabs>
                 <table className={tableStyles.table}>
@@ -447,7 +465,7 @@ const PaidListingTable = () => {
                     <i className='tabler-x' />
                 </DialogCloseButton>
                 <DialogTitle variant='h4' className='flex gap-2 flex-col text-center  sm:pbe-6 sm:pli-16'>
-                    <EditPaidListing paidListing={EditSelectedPaidListing} setModalOpen={setEditModalOpen} getBanner={getBanner} />
+                    <EditPaidListing paidListing={EditSelectedPaidListing} setModalOpen={setEditModalOpen} getPaidListing={getBanner} />
                 </DialogTitle>
             </Dialog>
         </Card>

@@ -53,7 +53,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 
 const productStatusObj = {
   ACTIVE: { title: 'ACTIVE', color: 'success' },
-  INACTIVE: { title: 'INACTIVE', color: 'warning' }
+  INACTIVE: { title: 'INACTIVE', color: 'error' }
 }
 
 const UtsavPackages = () => {

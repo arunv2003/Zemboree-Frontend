@@ -104,26 +104,26 @@ const BannerListingApprovelTable = () => {
         setBannerData(EditSelectedPackage?._id)
     }, [EditSelectedPackage])
 
-    const getSingleBanner = async bannerId => {
-        const result = await Banner.getSingleBanner(bannerId)
-        setBannerData(result.data || [])
-    }
-    useEffect(() => {
-        if (EditSelectedPackage?._id) {
-            const bannerId = EditSelectedPackage?._id
-            getSingleBanner(bannerId)
-        }
-    }, [EditSelectedPackage?._id])
+    // const getSingleBanner = async bannerId => {
+    //     const result = await Banner.getSingleBanner(bannerId)
+    //     setBannerData(result?.data || [])
+    // }
+    // useEffect(() => {
+    //     if (EditSelectedPackage?._id) {
+    //         const bannerId = EditSelectedPackage?._id
+    //         getSingleBanner(bannerId)
+    //     }
+    // }, [EditSelectedPackage?._id])
 
     const columns = useMemo(() => {
         const columnHelper = createColumnHelper()
 
         return [
-            columnHelper.accessor('BannerId', {
-                header: 'Banner Id',
+            columnHelper.accessor('INVOICEDID', {
+                header: 'INVOICED ID',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original?.BannerId}
+                        {row.original?.INVOICEDID||row.original?.InvoiceId}
                     </Typography>
                 )
             }),
@@ -148,7 +148,7 @@ const BannerListingApprovelTable = () => {
                 header: 'PACKAGE NAME',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original?.basicDetails?.bannerPackage}
+                        {row.original?.basicDetails?.bannerPackage||row.original?.basicDetails?.paidListingPackage||row.original?.basicDetails?.FixedListing}
                     </Typography>
                 )
             }),

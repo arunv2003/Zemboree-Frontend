@@ -170,6 +170,8 @@ export default function FixedMultiTabForm({ setModalOpen, getFixedListing }) {
     if (tabIndex < 3) {
       setTabIndex(tabIndex + 1);
     } else {
+      console.log(formData, "formDataformDataformData");
+      
       const result = await FixedListing.addFixedListing(formData)
       setModalOpen(false)
       toast.success(result?.message)

@@ -10,7 +10,7 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import MenuItem from '@mui/material/MenuItem'
 import { toast } from 'react-toastify'
-import { IconButton, InputAdornment, Collapse, Typography, TextField, FormControlLabel, Checkbox } from '@mui/material'
+import { IconButton, InputAdornment, Collapse, Typography, TextField, FormControlLabel, Checkbox, Autocomplete, Chip } from '@mui/material'
 import { ExpandMore, ExpandLess } from '@mui/icons-material'
 
 // import productCategoryService from '@/services/product/productCategory'
@@ -23,12 +23,12 @@ import CustomTextField from '@core/components/mui/TextField'
 const initialData = {
     name: '',
     parent: '',
-    status: 'INACTIVE',
+    status: 'ACTIVE',
     thumbImage: '',
     iconImage: '',
     content: '',
     visibility: false,
-    keywords: '',
+    keywords: [],
     metaTitle: '',
     metaDescription: '',
 }
@@ -41,6 +41,7 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
     const [file, setFile] = useState(null)
     const fileInputRef = useRef(null)
     const [imageLoader, setImageLoader] = useState(false)
+    const [imageThumbLoader, setImagThumbeLoader] = useState(false)
     const [categoryTree, setCategoryTree] = useState([])
     const [showAdvanced, setShowAdvanced] = useState(false)
     const [thumbFileName, setThumbFileName] = useState('')
@@ -64,7 +65,6 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
         const fetchCategories = async () => {
             try {
                 const res = await serviceCategoryService.getAllServiceCategory()
-
                 setCategoryTree(res.data || [])
             } catch (err) {
                 console.error("Error fetching categories:", err)
@@ -103,7 +103,7 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
                 content: data.content || '',
                 status: data.status || 'INACTIVE',
                 visibility: data.visibility || '',
-                keywords: data.keywords || '',
+                keywords: data.keywords || [],
                 metaTitle: data.metaTitle || '',
                 metaDescription: data.metaDescription || '',
             })
@@ -126,7 +126,7 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
 
     const handleThumbFileUpload = async (e) => {
         try {
-            setImageLoader(true)
+            setImagThumbeLoader(true)
             const selectedFile = e.target.files?.[0]
             if (!selectedFile) return
             const formData = new FormData()
@@ -143,7 +143,7 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
             console.error("Image upload error:", error)
             toast.error(error.message || 'Image upload failed')
         } finally {
-            setImageLoader(false)
+            setImagThumbeLoader(false)
         }
     }
 
@@ -163,7 +163,6 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
                 throw new Error('IconImage Image upload failed: No URL returned')
             }
         } catch (error) {
-            console.error("IconImage Image upload error:", error)
             toast.error(error.message || 'Image upload failed')
         } finally {
             setImageLoader(false)
@@ -172,8 +171,8 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
 
     const handleSubmit = async e => {
         e.preventDefault()
-        if (!userData.name || !userData.status) {
-            toast.error('Please fill all required fields (Category Name, Status).')
+        if (!userData.name || !userData.thumbImage || !userData.iconImage || !userData.status) {
+            toast.error('Please fill all required fields (Category, Thumb and Icon Image, Status).')
             return
         }
         const payload = {
@@ -191,6 +190,8 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
             toast.success(`Category ${data ? 'updated' : 'created'} successfully.`)
             onSuccess && onSuccess()
             setUserData(initialData)
+            setFileName('')
+            setFile(null)
             handleClose()
         } catch (err) {
             console.error("API call error:", err)
@@ -260,7 +261,7 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
                                         )
                                     }}
                                 />
-                                <Button component='label' variant='tonal' disabled={imageLoader}>
+                                <Button component='label' variant='tonal' disabled={imageThumbLoader}>
                                     Choose
                                     <input hidden type='file' onChange={handleThumbFileUpload} />
                                 </Button>
@@ -332,16 +333,59 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
                                         />
                                     </Grid>
 
-                                    <Grid size={{ xs: 12 }}>
-                                        <CustomTextField
-                                            fullWidth
-                                            label='Keywords'
-                                            placeholder="Enter Keywords"
-                                            multiline
-                                            rows={3}
-                                            value={userData.keywords}
-                                            onChange={e => setUserData({ ...userData, keywords: e.target.value })}
+                                    <Grid size={{ xs: 12, md: 12 }}>
+                                        <Autocomplete
+                                            multiple
+                                            freeSolo
+                                            disableCloseOnSelect
+                                            options={[]}
+                                            value={userData.keywords || []}
+                                            onChange={(event, newValue) => {
+                                                if (!newValue) return;
+                                                const last = newValue[newValue.length - 1];
+                                                if (typeof last === 'string' && last.includes(',')) {
+                                                    const split = last.split(',').map((i) => i.trim()).filter(Boolean);
+                                                    setUserData(prev => ({
+                                                        ...prev,
+                                                        keywords: [...new Set([...newValue.slice(0, -1), ...split])]
+                                                    }));
+                                                } else {
+                                                    setUserData(prev => ({
+                                                        ...prev,
+                                                        keywords: newValue
+                                                    }));
+                                                }
+                                            }}
+                                            renderTags={(value, getTagProps) =>
+                                                value.map((option, index) => (
+                                                    <Chip
+                                                        key={option + index}
+                                                        variant='outlined'
+                                                        label={option}
+                                                        {...getTagProps({ index })}
+                                                        onDelete={() => {
+                                                            setUserData(prev => ({
+                                                                ...prev,
+                                                                keywords: prev.keywords.filter(item => item !== option)
+                                                            }));
+                                                        }}
+                                                    />
+                                                ))
+                                            }
+                                            renderInput={(params) => (
+                                                <CustomTextField
+                                                    {...params}
+                                                    fullWidth
+                                                    label='Keywords'
+                                                    multiline
+                                                    rows={2}
+                                                    placeholder='Add keywords (press Enter after each)'
+                                                />
+                                            )}
                                         />
+                                        <label htmlFor='' className='text-red-500 text-sm italic'>
+                                            Press Enter after each keyword, then click Save.
+                                        </label>
                                     </Grid>
                                     <Grid size={{ xs: 12 }}>
                                         <CustomTextField

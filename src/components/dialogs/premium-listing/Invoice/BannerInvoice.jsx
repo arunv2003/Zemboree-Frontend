@@ -4,11 +4,15 @@ import React, { useEffect, useState } from 'react'
 import CustomTextField from "@/@core/components/mui/TextField"
 import { Button, Card, MenuItem } from "@mui/material"
 import Banner from '@/services/premium-listing/banner.service'
+import PaidListing from "@/services/premium-listing/paidListing.service"
 import { toast } from 'react-toastify'
 import { format } from 'date-fns'
 import { Grid } from '@mui/system'
+import FixedListing from '@/services/premium-listing/fixedListing.service'
 
 const BannerInvoiced = ({ banner, setModalOpen, getBanner }) => {
+  console.log(banner, "bannerbanner");
+
   const [formData, setFormData] = useState({
     status: '',
     approveDate: '',
@@ -54,11 +58,32 @@ const BannerInvoiced = ({ banner, setModalOpen, getBanner }) => {
     }
     setErrors({ status: '', message: '' })
     try {
-      const bannerId = banner?._id
-      const result = await Banner.approveBanner(bannerId, formData)
-      toast.success(result?.message || 'Banner status updated successfully')
-      setModalOpen(false)
-      getBanner()
+      if (banner?.basicDetails?.order) {
+        const paidId = banner?._id
+        const result = await PaidListing.approvePaidListing(paidId, formData)
+        toast.success(result?.message)
+        setModalOpen(false)
+        getBanner()
+        return
+      }
+      else if (banner?.location?.keywords) {
+        const FixedId = banner?._id
+        const result = await FixedListing.approvelFixed(FixedId, formData)
+        toast.success(result?.message || 'Paid listing status updated successfully')
+        setModalOpen(false)
+        getBanner()
+        return
+      }
+      else {
+        const bannerId = banner?._id
+        const result = await Banner.approveBanner(bannerId, formData)
+        toast.success(result?.message || 'Banner status updated successfully')
+        setModalOpen(false)
+        getBanner()
+      }
+
+
+
     } catch (error) {
       toast.error('Something went wrong while updating banner status.')
     }

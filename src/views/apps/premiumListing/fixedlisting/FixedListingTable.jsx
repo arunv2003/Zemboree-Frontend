@@ -65,11 +65,14 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 const productStatusObj = {
-   PENDING: { title: 'PENDING', color: 'warning' },
-    APPROVED: { title: 'ACTIVE', color: 'success' },
-    INACTIVE: { title: 'INACTIVE', color: 'error' },
-    REJECTED: { title: 'REJECTED', color: 'error' },
-    EXPIRE: { title: 'EXPIRE', color: 'error' },
+    PENDING: { title: 'PENDING', color: 'warning' },     // amber/orange
+    APPROVED: { title: 'ACTIVE', color: 'success' },     // green
+    PROPOSAL: { title: 'PROPOSAL', color: 'secondary' },       // light blue
+    PAID: { title: 'PAID', color: 'info' },   // purple/grey
+    INVOICED: { title: 'INVOICED', color: 'primary' },    // blue
+    INACTIVE: { title: 'INACTIVE', color: 'default' },    // grey
+    REJECTED: { title: 'REJECTED', color: 'error' },      // red
+    EXPIRE: { title: 'EXPIRE', color: 'error' }
 }
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
@@ -125,9 +128,11 @@ const FixedListingTable = () => {
         getFixedListing()
     }
 
-    const filteredData = useMemo(() => {
+     const filteredData = useMemo(() => {
         if (statusFilter === 'ALL') return data
         if (statusFilter === 'PENDING') return data.filter(item => item.status === 'PENDING')
+        if (statusFilter === 'PROPOSAL') return data.filter(item => item.status === 'PROPOSAL')
+        if (statusFilter === 'INVOICED') return data.filter(item => item.status === 'INVOICED')
         if (statusFilter === 'ACTIVE') return data.filter(item => item.status === 'ACTIVE')
         if (statusFilter === 'EXPIRE') return data.filter(item => item.status === 'EXPIRE')
         return data
@@ -218,12 +223,12 @@ const FixedListingTable = () => {
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-2' >
-                        {hasPermission("premium_listing_fixed_listing:view")&&<IconButton onClick={() => handleDetail(row.original._id)}>
+                        {hasPermission("premium_fixed_listing:view")&&<IconButton onClick={() => handleDetail(row.original._id)}>
                             <Tooltip title="View" placement="top-end">
                                 <i className='tabler-eye text-green-500 text-2xl cursor-pointer' />
                             </Tooltip>
                         </IconButton>}
-                        {hasPermission("premium_listing_fixed_listing:edit")&&<IconButton
+                        {hasPermission("premium_fixed_listing:edit")&&<IconButton
                             onClick={() => {
                                 setEditModalMode('edit')
                                 setEditSelectedPackage(row.original)
@@ -236,7 +241,7 @@ const FixedListingTable = () => {
                             </Tooltip>
 
                         </IconButton>}
-                       {hasPermission("premium_listing_fixed_listing:delete")&& <IconButton onClick={() => handleDelete(row.original._id)}>
+                       {hasPermission("premium_fixed_listing:delete")&& <IconButton onClick={() => handleDelete(row.original._id)}>
                             <Tooltip title="Delete" placement="top-end">
                                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
                             </Tooltip>
@@ -330,13 +335,13 @@ const FixedListingTable = () => {
                     </CustomTextField>
                     <Grid container xs={8} className='flex items-center justify-between px-5'>
 
-                        <Button
+                        {hasPermission("premium_fixed_listing:add")&&<Button
                             variant='contained'
                             className=' text-white px-10'
                             onClick={() => setModalOpen(true)}
                         >
                             Add Fixed Listing
-                        </Button>
+                        </Button>}
                     </Grid>
 
                 </div>
@@ -349,11 +354,12 @@ const FixedListingTable = () => {
                     onChange={(event, newValue) => setStatusFilter(newValue)}
                     textColor="primary"
                     indicatorColor="primary"
-                    className="px-6 mb-4"
                 >
                     <Tab label="All" value="ALL" />
                     <Tab label="Active" value="ACTIVE" />
                     <Tab label="Pending" value="PENDING" />
+                    <Tab label="Proposal" value="PROPOSAL" />
+                    <Tab label="Invoice" value="INVOICED" />
                     <Tab label="Expired" value="EXPIRE" />
                 </Tabs>
                 

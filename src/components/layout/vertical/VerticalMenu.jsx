@@ -112,11 +112,11 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {hasPermission('listing_all_listing:view') && (
                 <MenuItem href={`/${locale}/apps/listing/all-listing`}>All Listing</MenuItem>
               )}
-              {hasPermission('listing_update_listing:view') && (
-                <MenuItem href={`/${locale}/apps/listing/update-listing`}>Update Listing</MenuItem>
-              )}
               {hasPermission('listing_all_listing:add') && (
                 <MenuItem href={`/${locale}/apps/listing/add-listing`}>Add Listing</MenuItem>
+              )}
+              {hasPermission('listing_update_listing:view') && (
+                <MenuItem href={`/${locale}/apps/listing/update-listing`}>Update Listing</MenuItem>
               )}
               {hasPermission('listing_master:view') && (
                 <SubMenu label='Masters'>
@@ -127,8 +127,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                     <MenuItem href={`/${locale}/apps/listing/masters/location/areas`}>Area List</MenuItem>
                   </SubMenu>
                   <SubMenu label='Business Category'>
-                    <MenuItem href={`/${locale}/apps/listing/masters/view-category`}>Category List</MenuItem>
-                    <MenuItem href={`/${locale}/apps/listing/masters/view-subcategory`}>Sub Category List</MenuItem>
+                    {/* <MenuItem href={`/${locale}/apps/listing/service/attribute-set`}>Attribte Set</MenuItem> */}
+                    <MenuItem href={`/${locale}/apps/listing/service/attribute`}>Attribute</MenuItem>
+                    <MenuItem href={`/${locale}/apps/listing/service/category`}>Category</MenuItem>
                   </SubMenu>
                   <MenuItem href={`/${locale}/apps/listing/masters/business-nature`}>Nature Of Business</MenuItem>
                   <MenuItem href={`/${locale}/apps/listing/masters/business-legal`}>Business Legal Status</MenuItem>
@@ -138,26 +139,21 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                   <MenuItem href={`/${locale}/apps/listing/masters/gst-turnover`}>Business GST Turnover</MenuItem>
                 </SubMenu>
               )}
-              <SubMenu label='Service Category'>
-                <MenuItem href={`/${locale}/apps/listing/service/attribute-set`}>Attribte Set</MenuItem>
-                <MenuItem href={`/${locale}/apps/listing/service/attribute`}>Attribte</MenuItem>
-                <MenuItem href={`/${locale}/apps/listing/service/category`}>Category</MenuItem>
-              </SubMenu>
-
-              {/* <MenuItem href={`/${locale}/apps/listing/listing-approval`}>Listing Approval</MenuItem> */}
             </SubMenu>
           )}
         {/* End Listing Sidebar */}
 
         {/* Start Product Sidebar */}
-        {hasPermission('product_update_product:view') && (
-          <SubMenu label={'Product & Group'} icon={<i className='tabler-box' />}>
-            <MenuItem href={`/${locale}/apps/product/update-product`}>Add / Update Product</MenuItem>
-            <MenuItem href={`/${locale}/apps/product/category`}>Category</MenuItem>
-
-            <MenuItem href={`/${locale}/apps/product1/update-product`}>Product</MenuItem>
-            <MenuItem href={`/${locale}/apps/product1/attribute-set`}>Attribute Set</MenuItem>
-            <MenuItem href={`/${locale}/apps/product1/attribute`}>Attributes</MenuItem>
+        {(hasPermission('product_add_update:view') || hasPermission('product_master:view')) && (
+          <SubMenu label={'Business Products'} icon={<i className='tabler-box' />}>
+            {/* <MenuItem href={`/${locale}/apps/product/update-product`}>Add / Update Product</MenuItem> */}
+            {(hasPermission('product_master:view') &&
+              <SubMenu label='Master'>
+                <MenuItem href={`/${locale}/apps/product1/category`}>Category</MenuItem>
+                <MenuItem href={`/${locale}/apps/product1/attribute-set`}>Attribute Set</MenuItem>
+                <MenuItem href={`/${locale}/apps/product1/attribute`}>Attributes</MenuItem>
+              </SubMenu>)}
+            <MenuItem href={`/${locale}/apps/product1/update-product`}>Add/Update Products</MenuItem>
           </SubMenu>
         )}
         {/* End Product Sidebar */}
@@ -167,7 +163,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           hasPermission('approval_image_approval:view') ||
           hasPermission('approval_product_approval:view') ||
           hasPermission('approval_review_approval:view')) && (
-            <SubMenu label={'Manage Approval'} icon={<i className='tabler-box' />}>
+            <SubMenu label={'Manage Approval'} icon={<i className='tabler-file-like' />}>
               {hasPermission('approval_listing_approval:view') && (
                 <MenuItem href={`/${locale}/apps/approval/listing-approval`}>Listing Approval</MenuItem>
               )}
@@ -357,7 +353,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                 hasPermission('spiritual_sikh_live_darshan:view') ||
                 hasPermission('spiritual_sikh_setting:view')) && (
                   <SubMenu label={'Sikhism'}>
-                    {hasPermission('spiritual_sikh_manage:view') && (
+                    {hasPermission('spiritual_sikh_manage_gurudwara:view') && (
                       <MenuItem href={`/${locale}/apps/spritual/sikh/manage`}>{'Manage Sikh'}</MenuItem>
                     )}
                     {hasPermission('spiritual_sikh_manage_content:view') && (
@@ -679,25 +675,25 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
 
         {/* Start Premium Listing sidebar here */}
-        {(hasPermission('premium_listing_paid_master:view') ||
-          hasPermission('premium_listing_paid_listing:view') ||
-          hasPermission('premium_listing_fixed_listings:view') ||
-          hasPermission('premium_listing_fixed_master:view') ||
-          hasPermission('premium_listing_banner_listings:view') ||
-          hasPermission('premium_listing_banner_master:view') ||
-          hasPermission('premium_listing_approvel_banner:view') ||
-          hasPermission('premium_listing_approvel_fixed:view,') ||
-          hasPermission('premium_listing_approvel_paid:view')) && (
+        {(hasPermission('premium_paid_master:view') ||
+          hasPermission('premium_paid_listing:view') ||
+          hasPermission('premium_fixed_listing:view') ||
+          hasPermission('premium_fixed_master:view') ||
+          hasPermission('premium_banner_listing:view') ||
+          hasPermission('premium_banner_master:view') ||
+          hasPermission('premium_proposal:view') ||
+          hasPermission('premium_invoice:view,') ||
+          hasPermission('premium_approval:view')) && (
             <SubMenu label='Premium Listing' icon={<i className='tabler-currency-rupee' size={20} />}>
-              {(hasPermission('premium_listing_paid_master:view') ||
-                hasPermission('premium_listing_paid_listing:view')) && (
+              {(hasPermission('premium_paid_master:view') ||
+                hasPermission('premium_paid_listing:view')) && (
                   <SubMenu label='Paid Listing'>
-                    {hasPermission('premium_listing_paid_master:view') && (
+                    {hasPermission('premium_paid_master:view') && (
                       <SubMenu label={'Master'}>
                         <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/add-package`}>Paid Package</MenuItem>
                       </SubMenu>
                     )}
-                    {hasPermission('premium_listing_paid_listing:view') && (
+                    {hasPermission('premium_paid_listing:view') && (
                       <MenuItem href={`/${locale}/apps/premium-listing/paid-listing/add-paid-listing`}>
                         All Paid Listings
                       </MenuItem>
@@ -705,17 +701,17 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                   </SubMenu>
                 )}
 
-              {(hasPermission('premium_listing_fixed_listings:view') ||
-                hasPermission('premium_listing_fixed_master:view')) && (
+              {(hasPermission('premium_fixed_listing:view') ||
+                hasPermission('premium_fixed_master:view')) && (
                   <SubMenu label='Fixed Listing'>
-                    {hasPermission('premium_listing_fixed_master:view') && (
+                    {hasPermission('premium_fixed_master:view') && (
                       <SubMenu label={'Master'}>
                         <MenuItem href={`/${locale}/apps/premium-listing/fixed-listing/add-package`}>
                           Fixed Package
                         </MenuItem>
                       </SubMenu>
                     )}
-                    {hasPermission('premium_listing_fixed_listings:view') && (
+                    {hasPermission('premium_fixed_listing:view') && (
                       <MenuItem href={`/${locale}/apps/premium-listing/fixed-listing/add-fixed-listing`}>
                         All Fixed Listings
                       </MenuItem>
@@ -723,17 +719,17 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                   </SubMenu>
                 )}
 
-              {(hasPermission('premium_listing_banner_listings:view') ||
-                hasPermission('premium_listing_banner_master:view')) && (
+              {(hasPermission('premium_banner_listing:view') ||
+                hasPermission('premium_banner_master:view')) && (
                   <SubMenu label='Banner Listing'>
-                    {hasPermission('premium_listing_banner_master:view') && (
+                    {hasPermission('premium_banner_master:view') && (
                       <SubMenu label={'Master'}>
                         <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/add-package`}>
                           Banner Package
                         </MenuItem>
                       </SubMenu>
                     )}
-                    {hasPermission('premium_listing_banner_listings:view') && (
+                    {hasPermission('premium_banner_listing:view') && (
                       <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/add-banner`}>
                         All Banners Listings
                       </MenuItem>
@@ -741,17 +737,17 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                   </SubMenu>
                 )}
 
-              {
-                <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/proposal`}>
+              {hasPermission('premium_proposal:view') &&
+                (<MenuItem href={`/${locale}/apps/premium-listing/banner-listing/proposal`}>
                   Proposal
-                </MenuItem>
+                </MenuItem>)
               }
-              {
-                <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/banner-invoice`}>
+              {hasPermission('premium_invoice:view') &&
+                (<MenuItem href={`/${locale}/apps/premium-listing/banner-listing/banner-invoice`}>
                   Invoice
-                </MenuItem>
+                </MenuItem>)
               }
-              {hasPermission('premium_listing_approvel_banner:view') && (
+              {hasPermission('premium_approval:view') && (
                 <MenuItem href={`/${locale}/apps/premium-listing/banner-listing/banner-approvel`}>
                   Approvel
                 </MenuItem>
@@ -1016,9 +1012,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {hasPermission('keywords_manage:view') && (
                 <MenuItem href={`/${locale}/apps/keywords/manage-keyword`}>{'Manage Keyword'}</MenuItem>
               )}
-              {hasPermission('keywords_import:view') && (
+              {/* {hasPermission('keywords_import:view') && (
                 <MenuItem href={`/${locale}/apps/keywords/import-keyword`}>{'Import Keyword'}</MenuItem>
-              )}
+              )} */}
               {hasPermission('keywords_report:view') && (
                 <MenuItem href={`/${locale}/apps/keywords/keyword-report`}>{'Report'}</MenuItem>
               )}
@@ -1026,55 +1022,6 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             </SubMenu>
           )}
         {/* End keyword side bar */}
-
-        {/* Start Blog Side bar Page */}
-        {(hasPermission('blog_master:view') ||
-          hasPermission('blog_all_blogs:view') ||
-          hasPermission('blog_approve:view')) && (
-            <SubMenu label='Blog' icon={<i className='tabler-notes' />}>
-              {hasPermission('blog_master:view') && (
-                <SubMenu label='Master'>
-                  <MenuItem icon={<i className='custom-blog-icon' />} href={`/${locale}/apps/blogs/category`}>
-                    {'Category'}
-                  </MenuItem>
-                  <MenuItem icon={<i className='custom-blog-icon' />} href={`/${locale}/apps/blogs/masters`}>
-                    {'Tag'}
-                  </MenuItem>
-                </SubMenu>
-              )}
-              {hasPermission('blog_all_blogs:view') && (
-                <MenuItem
-                  activeUrl={[`/${locale}/apps/blogs/blog-list`, `/${locale}/apps/blogs/add-blog`]}
-                  href={`/${locale}/apps/blogs/blog-list`}
-                >
-                  {'Blog List'}
-                </MenuItem>
-              )}
-              {hasPermission('blog_approve:view') && (
-                <MenuItem href={`/${locale}/apps/blogs/approve-blogs`}>{'Blog Approval '}</MenuItem>
-              )}
-            </SubMenu>
-          )}
-        {/* End Blog side bar Page */}
-
-        {/*Live Meeting Start here */}
-        {hasPermission('live_meeting_all_meetings:view') && <SubMenu label="Live Meetings" icon={<i className='tabler tabler-video' />}
-        >
-          <MenuItem href={`/${locale}/apps/live-meeting`}>Live Metting</MenuItem>
-        </SubMenu>}
-
-        {/*Live Meeting end here  */}
-
-        {/* Calendar side bar start here */}
-        {hasPermission('event_calendar_calendar:view') && (
-          <MenuItem href={`/${locale}/apps/calendar`} icon={<TbCalendar size={20} />}>
-            Calendar
-          </MenuItem>
-        )}
-        {/* Calendar side bar end here */}
-
-
-
 
         {/* Newsletter Subscription side bar */}
         {hasPermission('newsletter:view') && (
