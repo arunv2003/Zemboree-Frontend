@@ -31,7 +31,7 @@ import TestService from '@/services/premium-listing/test.service'
 import Location from '@/services/location/area.services'
 
 const CompanyCard = ({ getFixedListing, getPaidListing, getFreeListing }) => {
-    console.log(getPaidListing,"getFixedListinggetFixedListinggetFixedListing");
+    // console.log(getPaidListing,"getFixedListinggetFixedListinggetFixedListing");
     
     const hasData =
         (getFixedListing?.length || 0) > 0 || (getPaidListing?.length || 0) > 0 || (getFreeListing?.length || 0) > 0
@@ -372,6 +372,8 @@ export default function HomePage() {
             }
             try {
                 const result = await TestService.getAllFixedListing(data)
+                console.log(result.data,"data");
+                
                 setGetFixedListing(result?.data?.fixedData || [])
                 setGetPaidListing(result?.data?.paidData || [])
                 setGetFreeListing(result?.data?.freeData || [])

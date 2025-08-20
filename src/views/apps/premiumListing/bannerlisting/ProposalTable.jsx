@@ -116,8 +116,8 @@ const ProposalTable = () => {
         router.push(`/en/apps/premium-listing/banner-listing/${id}`);
     }
     const handleDetail = async (packageId) => {
-      
-        
+
+
         setModelDetail(true)
         setBannerId(packageId)
     }
@@ -194,7 +194,8 @@ const ProposalTable = () => {
                 header: 'PACKAGE NAME',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original?.basicDetails?.bannerPackage}{row.original?.basicDetails?.paidListingPackage}
+                        {row.original?.basicDetails?.bannerPackage ||
+                            row.original?.basicDetails?.FixedListing || row.original?.basicDetails?.paidListingPackage}
                     </Typography>
                 )
             }),
@@ -443,7 +444,7 @@ const ProposalTable = () => {
                 </DialogTitle>
             </Dialog>
 
-           
+
 
 
             <Dialog fullWidth open={EditModalOpen} maxWidth='md' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
