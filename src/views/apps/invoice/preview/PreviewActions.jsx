@@ -1,5 +1,8 @@
 // React Imports
-import { useState } from 'react'
+import { useState, useRef } from 'react'
+import { useReactToPrint } from 'react-to-print'
+import { jsPDF } from 'jspdf'
+import html2canvas from 'html2canvas'
 
 // Next Imports
 import Link from 'next/link'
@@ -17,13 +20,32 @@ import SendInvoiceDrawer from '@views/apps/invoice/shared/SendInvoiceDrawer'
 // Util Imports
 import { getLocalizedUrl } from '@/utils/i18n'
 
-const PreviewActions = ({ id, onButtonClick }) => {
+const PreviewActions = ({ id, onButtonClick, componentRef }) => {
   // States
   const [paymentDrawerOpen, setPaymentDrawerOpen] = useState(false)
   const [sendDrawerOpen, setSendDrawerOpen] = useState(false)
 
   // Hooks
   const { lang: locale } = useParams()
+
+  // Handle PDF Download
+  const handleDownloadPdf = async () => {
+    const element = componentRef.current
+    const canvas = await html2canvas(element, {
+      scale: 2, // Higher quality
+      useCORS: true,
+      allowTaint: true
+    })
+    
+    const imgData = canvas.toDataURL('image/png')
+    const pdf = new jsPDF('p', 'mm', 'a4')
+    const imgProps = pdf.getImageProperties(imgData)
+    const pdfWidth = pdf.internal.pageSize.getWidth()
+    const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width
+    
+    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight)
+    pdf.save(`invoice_${id}.pdf`)
+  }
 
   return (
     <>
@@ -38,8 +60,15 @@ const PreviewActions = ({ id, onButtonClick }) => {
           >
             Send Invoice
           </Button>
-          <Button fullWidth color='secondary' variant='tonal' className='capitalize'>
-            Download
+          <Button 
+            fullWidth 
+            color='secondary' 
+            variant='tonal' 
+            className='capitalize'
+            onClick={handleDownloadPdf}
+            startIcon={<i className='tabler-download' />}
+          >
+            Download PDF
           </Button>
           <div className='flex items-center gap-4'>
             <Button fullWidth color='secondary' variant='tonal' className='capitalize' onClick={onButtonClick}>

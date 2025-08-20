@@ -23,8 +23,9 @@ import menuItemStyles from '@core/styles/vertical/menuItemStyles'
 import menuSectionStyles from '@core/styles/vertical/menuSectionStyles'
 import { useAuth } from '@/contexts/AuthContext'
 import EventIcon from '@mui/icons-material/Event';
-import { BarChart2, BookOpenCheck, BrainCircuit, CalendarDays, CheckCircle, FileCheck, FileQuestion, ListTree, Mail, Puzzle, Trophy } from 'lucide-react'
+import { BarChart2, BookOpenCheck, BrainCircuit, CalendarDays, CheckCircle, FileCheck, FileQuestion, ListTree, Mail, Puzzle, Settings, Trophy } from 'lucide-react'
 import TrackChangesIcon from '@mui/icons-material/TrackChanges';
+import { icon } from 'leaflet'
 
 
 
@@ -504,9 +505,22 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {hasPermission('event_event_report:view') && (
                 <MenuItem href={`/${locale}/apps/event/eventReport`}>Console Event Report</MenuItem>
               )}
+
+
+              {hasPermission('event_invoices:view') && (
+                // <MenuItem href={`/${locale}/apps/event/invoices`}>Invoice</MenuItem>
+                <MenuItem href={`/${locale}/apps/invoice/list`}>Invoice</MenuItem>
+              )}
+
             </SubMenu>
           )}
         {/* End manage Events Side bar*/}
+
+        {/* Invoice Setting */}
+        {hasPermission('invoice_setting:view') && (
+          <MenuItem href={`/${locale}/apps/invoice/setting`} icon={<Settings size={20} />}>Invoice Setting</MenuItem>
+        )}
+
 
         {/* Start Utsav  sidebar here */}
         {(hasPermission('utsav_master:view') ||
@@ -660,6 +674,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           )}
         {/* End Quiz Sidebar Here */}
 
+        {/* invoice */}
 
 
 
