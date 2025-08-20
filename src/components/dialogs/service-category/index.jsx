@@ -26,6 +26,7 @@ const initialData = {
     status: 'ACTIVE',
     thumbImage: '',
     iconImage: '',
+    bannerImage: '',
     content: '',
     visibility: false,
     keywords: [],
@@ -42,10 +43,12 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
     const fileInputRef = useRef(null)
     const [imageLoader, setImageLoader] = useState(false)
     const [imageThumbLoader, setImagThumbeLoader] = useState(false)
+    const [imageBannerLoader, setImagBannerLoader] = useState(false)
     const [categoryTree, setCategoryTree] = useState([])
     const [showAdvanced, setShowAdvanced] = useState(false)
     const [thumbFileName, setThumbFileName] = useState('')
     const [iconFileName, setIconFileName] = useState('')
+    const [bannerFileName, setBannerFileName] = useState('')
 
     const buildCategoryTree = (categories, parentId = null) => {
         if (!Array.isArray(categories)) return []
@@ -100,6 +103,7 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
                 parent: data.parent?._id || data.parent || '',
                 thumbImage: data.thumbImage || '',
                 iconImage: data.iconImage || '',
+                bannerImage: data.bannerImage || '',
                 content: data.content || '',
                 status: data.status || 'INACTIVE',
                 visibility: data.visibility || '',
@@ -166,6 +170,28 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
             toast.error(error.message || 'Image upload failed')
         } finally {
             setImageLoader(false)
+        }
+    }
+
+    const handleBannerFileUpload = async (e) => {
+        try {
+            setImagBannerLoader(true)
+            const selectedFile = e.target.files?.[0]
+            if (!selectedFile) return
+            const formData = new FormData()
+            formData.append('image', selectedFile)
+            const imageUrls = await Image.uploadImage(formData)
+            if (imageUrls?.data?.url) {
+                setBannerFileName(selectedFile.name)
+                setUserData(prev => ({ ...prev, bannerImage: imageUrls.data.url }))
+                toast.success('Banner Image uploaded successfully.')
+            } else {
+                throw new Error('Banner Image upload failed: No URL returned')
+            }
+        } catch (error) {
+            toast.error(error.message || 'Image upload failed')
+        } finally {
+            setImagBannerLoader(false)
         }
     }
 
@@ -308,6 +334,40 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
                             )}
                         </Grid>
 
+                        {/* Banner Image */}
+                        <Grid size={{ xs: 12 }}>
+                            <div className='flex items-end gap-4'>
+                                <CustomTextField
+                                    label='Banner Image*'
+                                    type='text'
+                                    placeholder='No file chosen'
+                                    value={bannerFileName || (userData.bannerImage ? userData.bannerImage.split('/').pop() : '')}
+                                    className='flex-auto'
+                                    InputProps={{
+                                        readOnly: true,
+                                        endAdornment: (bannerFileName || userData.bannerImage) && (
+                                            <InputAdornment position='end'>
+                                                <IconButton size='small' edge='end' onClick={() => {
+                                                    setBannerFileName('')
+                                                    setUserData(prev => ({ ...prev, bannerImage: '' }))
+                                                }}>
+                                                    <i className='tabler-x' />
+                                                </IconButton>
+                                            </InputAdornment>
+                                        )
+                                    }}
+                                />
+                                <Button component='label' variant='tonal' disabled={imageBannerLoader}>
+                                    Choose
+                                    <input hidden type='file' onChange={handleBannerFileUpload} />
+                                </Button>
+                            </div>
+                            {userData.bannerImage && (
+                                <div style={{ marginTop: '8px' }}>
+                                    <img src={userData.bannerImage} alt="Banner Preview" style={{ maxHeight: 80, borderRadius: 4 }} />
+                                </div>
+                            )}
+                        </Grid>
 
                         {/* Advanced Options Toggle */}
                         <Grid size={{ xs: 12 }} display="flex" alignItems="center" justifyContent="space-between">
