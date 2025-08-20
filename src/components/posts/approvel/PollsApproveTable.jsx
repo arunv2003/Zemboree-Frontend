@@ -86,7 +86,7 @@ const PollsApprovelTable = () => {
 
     const [singlePolls, setSinglePolls] = useState(null)
     const getPolls = async () => {
-        const res = await getAllPolls.getPolls()
+        const res = await getAllPolls.getPendingPolls()
         setData(res.data)
     }
 
@@ -102,9 +102,7 @@ const PollsApprovelTable = () => {
         getPolls()
     }
 
-    const handleUpdate = async (id) => {
-
-    }
+   
 
     const [rowSelection, setRowSelection] = useState({})
     const [data, setData] = useState([])
@@ -239,7 +237,7 @@ const PollsApprovelTable = () => {
     }, [])
 
     const table = useReactTable({
-        data: filteredData,
+        data,
         columns,
         filterFns: { fuzzy: fuzzyFilter },
         state: { rowSelection, globalFilter },
@@ -319,7 +317,7 @@ const PollsApprovelTable = () => {
                 </div>
             </div>
 
-            <Tabs
+            {/* <Tabs
                 value={statusFilter}
                 onChange={(event, newValue) => setStatusFilter(newValue)}
                 className="px-6 mb-4"
@@ -330,7 +328,7 @@ const PollsApprovelTable = () => {
                 <Tab label="Pending" value="PENDING" />
                 <Tab label="Active" value="ACTIVE" />
                 <Tab label="Rejected" value="REJECTED" />
-            </Tabs>
+            </Tabs> */}
 
             <div className='overflow-x-auto'>
                 <table className={tableStyles.table}>

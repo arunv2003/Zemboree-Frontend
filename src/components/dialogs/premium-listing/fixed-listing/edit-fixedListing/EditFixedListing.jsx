@@ -12,6 +12,8 @@ import EditBasicDetail from './EditFixedBasicDetail';
 
 export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedPosation }) {
     const fixedListingId = FixedPosation?._id;
+    console.log(FixedPosation,"FixedPosationFixedPosation");
+    
 
     const [tabIndex, setTabIndex] = useState(0);
     const [businessKeyword, setBusinessKeyword] = useState([]); // Initialize as an empty array
@@ -59,6 +61,7 @@ export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedP
                     vendorId: FixedPosation.basicDetails?.vendorId || '',
                     validity: FixedPosation.basicDetails?.validity || '',
                     publishDate: FixedPosation.basicDetails?.publishDate || '',
+                    vender: FixedPosation.basicDetails?.vender || '',
                     perDayPrice: FixedPosation.basicDetails?.perDayPrice || '',
                     FixedListing: FixedPosation.basicDetails?.FixedListing || ''
                 },
