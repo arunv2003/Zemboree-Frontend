@@ -15,6 +15,7 @@ import { toast } from 'react-toastify'
 // Services and Components
 import productCategoryService from '@/services/product/productCategory'
 import AddProductCategory from '@/components/dialogs/product-category/index'
+import { useAuth } from '@/contexts/AuthContext'
 
 // Icons
 import FiberManualRecordOutlinedIcon from '@mui/icons-material/FiberManualRecordOutlined'
@@ -45,6 +46,7 @@ const CategoryTreeItem = ({
     globalFilter,
     onAddSubcategory,
     fetchCategories,
+    hasPermission
 }) => {
     const [open, setOpen] = useState(false)
 
@@ -112,26 +114,29 @@ const CategoryTreeItem = ({
                 level={level}
                 secondaryAction={
                     <Box sx={{ display: 'flex', gap: 1 }}>
-                        <IconButton
-                            size="small"
-                            onClick={() => onAddSubcategory(category)}
-                            title="Add subcategory"
-                            sx={{ color: 'success.main' }}
-                        >
-                            <AddIcon fontSize="small" />
-                        </IconButton>
-                        <IconButton
-                            size="small"
-                            onClick={() => onEditCategory(category)}
-                            title="Edit category"
-                        >
-                            <i className='tabler-edit text-blue-500' />
-                        </IconButton>
-                        <DeleteConfirmationDialog
-                            itemName="category"
-                            onConfirm={() => handleDelete(category._id)}
-                            icon={<i className='tabler-trash text-red-500' />}
-                        />
+                        {hasPermission("product_master:add") &&
+                            <IconButton
+                                size="small"
+                                onClick={() => onAddSubcategory(category)}
+                                title="Add subcategory"
+                                sx={{ color: 'success.main' }}
+                            >
+                                <AddIcon fontSize="small" />
+                            </IconButton>}
+                        {hasPermission("product_master:edit") &&
+                            <IconButton
+                                size="small"
+                                onClick={() => onEditCategory(category)}
+                                title="Edit category"
+                            >
+                                <i className='tabler-edit text-blue-500' />
+                            </IconButton>}
+                        {hasPermission("product_master:delete") &&
+                            <DeleteConfirmationDialog
+                                itemName="category"
+                                onConfirm={() => handleDelete(category._id)}
+                                icon={<i className='tabler-trash text-red-500' />}
+                            />}
                     </Box>
                 }
             >
@@ -186,6 +191,7 @@ const CategoryTreeItem = ({
                                 globalFilter={globalFilter}
                                 onAddSubcategory={onAddSubcategory}
                                 fetchCategories={fetchCategories}
+                                hasPermission={hasPermission}
                             />
                         ))}
                     </List>
@@ -197,6 +203,7 @@ const CategoryTreeItem = ({
 
 const ProductCategoryTable = () => {
     const router = useRouter()
+    const { hasPermission } = useAuth()
     const [openAddEditDialog, setOpenAddEditDialog] = useState(false)
     const [editCategoryData, setEditCategoryData] = useState(null)
     const [categoryData, setCategoryData] = useState([])
@@ -298,9 +305,11 @@ const ProductCategoryTable = () => {
                                 size="small"
                                 sx={{ maxWidth: '300px' }}
                             />
-                            <Button variant='contained' onClick={handleAddCategoryClick}>
-                                Add Category
-                            </Button>
+                            {hasPermission('product_master:add') && (
+                                <Button variant='contained' onClick={handleAddCategoryClick}>
+                                    Add Category
+                                </Button>
+                            )}
                         </Grid>
                     </Grid>
                 </CardContent>
@@ -329,6 +338,7 @@ const ProductCategoryTable = () => {
                                         globalFilter={globalFilter}
                                         onAddSubcategory={handleAddSubcategory}
                                         fetchCategories={fetchCategories}
+                                        hasPermission={hasPermission}
                                     />
                                 ))
                             )}

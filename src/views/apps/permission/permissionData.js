@@ -42,8 +42,8 @@ export const MODULES = [
   {
     name: 'product',
     submodules: [
-      { name: "update_product", permissions: ['view', 'edit'] },
-      { name: 'manage_product_group', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "add_update", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
     ]
   },
   { name: 'location_master', permissions: ['view', 'add', 'edit', 'delete'] },

@@ -25,7 +25,7 @@ const AttributeForm = ({ mode, id = null }) => {
     const [filterable, setFilterable] = useState(true)
     const [mandatory, setMandatory] = useState(false)
     const [values, setValues] = useState([{ id: Date.now().toString(), text: '' }])
-    const [status, setStatus] = useState('INACTIVE')
+    const [status, setStatus] = useState('ACTIVE')
 
     const router = useRouter()
 

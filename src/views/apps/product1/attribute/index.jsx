@@ -151,12 +151,12 @@ const AttributeListTable = () => {
                 return (
                     <div className='flex items-center gap-2'>
                         <>
-                            {hasPermission("attribute:update") && (
+                            {hasPermission("product_master:edit") && (
                                 <IconButton onClick={() => router.push(`/en/apps/product1/attribute/update/${row.original._id}`)}>
                                     <i className='tabler-edit text-blue-500' />
                                 </IconButton>
                             )}
-                            {hasPermission("attribute:delete") && (
+                            {hasPermission("product_master:delete") && (
                                 <IconButton onClick={() => handleDelete(row.original._id)}>
                                     <i className='tabler-trash text-red-500' />
                                 </IconButton>
@@ -209,11 +209,12 @@ const AttributeListTable = () => {
                     </CustomTextField>
                 </div>
 
-                <div className='ml-auto'>
-                    <Button variant='contained' onClick={() => router.push('/en/apps/product1/attribute/create')}>
-                        Add Attribute
-                    </Button>
-                </div>
+                {hasPermission("product_master:add") && (
+                    <div className='ml-auto'>
+                        <Button variant='contained' onClick={() => router.push('/en/apps/product1/attribute/create')}>
+                            Add Attribute
+                        </Button>
+                    </div>)}
             </div>
 
             <div className='overflow-x-auto'>

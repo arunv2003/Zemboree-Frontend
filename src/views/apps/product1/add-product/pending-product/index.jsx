@@ -180,11 +180,11 @@ const ProductGroupTable = () => {
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex items-center'>
-                        {hasPermission("product_manage_product_group:edit") &&
+                        {hasPermission("product_add_update:edit") &&
                             <IconButton >
                                 <i className='tabler-edit text-blue-500' onClick={() => handleEditProGroup(row.original)} />
                             </IconButton>}
-                        {hasPermission("product_manage_product_group:delete") &&
+                        {hasPermission("product_add_update:delete") &&
                             <DeleteConfirmationDialog
                                 itemName="product group"
                                 onConfirm={() => handleDelete(row.original._id)}
@@ -250,7 +250,7 @@ const ProductGroupTable = () => {
                             <MenuItem value='15'>15</MenuItem>
                             <MenuItem value='25'>25</MenuItem>
                         </CustomTextField>
-                        {hasPermission("product_manage_product_group:add") &&
+                        {hasPermission("product_add_update:add") &&
                             <OpenDialogOnElementClick
                                 element={Button}
                                 elementProps={buttonProps}
