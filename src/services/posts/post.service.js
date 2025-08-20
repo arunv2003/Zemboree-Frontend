@@ -47,7 +47,7 @@ const postsService = {
         formData.append('status', data?.status || '');
         formData.append('latCoordinage', data?.latCoordinage || '');
         formData.append('langCoordinagee', data?.langCoordinagee || '');
-        formData.append('chooseTypeModel',data?.chooseTypeModel)
+        formData.append('chooseTypeModel', data?.chooseTypeModel)
 
         // Append image(s)
         if (Array.isArray(data?.images)) {
@@ -190,6 +190,21 @@ const postsService = {
             throw error;
         }
     },
+    getPending: async () => {
+        const token = sessionStorage.getItem('user_token');
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+            };
+
+            const response = await axios.get(`${BASE_URL}/post-data/get-post-approvel`, { headers })
+            return response.data
+        } catch (error) {
+            console.error('Error adding post:', error);
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
 
     approveBy: async (id, status) => {
         // console.log(id, 'ddeee')
@@ -210,6 +225,7 @@ const postsService = {
             throw error;
         }
     },
+
     postInActive: async (postId) => {
         const token = sessionStorage.getItem('user_token');
         try {
@@ -217,7 +233,7 @@ const postsService = {
                 Authorization: `Bearer ${token}`,
             };
 
-            const response=await axios.delete(`${BASE_URL}/post-data/reject-post/${postId}`,{headers})
+            const response = await axios.delete(`${BASE_URL}/post-data/reject-post/${postId}`, { headers })
             return response.data
 
         } catch (error) {

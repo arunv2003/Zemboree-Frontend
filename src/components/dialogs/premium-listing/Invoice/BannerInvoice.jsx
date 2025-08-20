@@ -8,6 +8,7 @@ import PaidListing from "@/services/premium-listing/paidListing.service"
 import { toast } from 'react-toastify'
 import { format } from 'date-fns'
 import { Grid } from '@mui/system'
+import FixedListing from '@/services/premium-listing/fixedListing.service'
 
 const BannerInvoiced = ({ banner, setModalOpen, getBanner }) => {
   console.log(banner, "bannerbanner");
@@ -58,9 +59,17 @@ const BannerInvoiced = ({ banner, setModalOpen, getBanner }) => {
     setErrors({ status: '', message: '' })
     try {
       if (banner?.basicDetails?.order) {
-        const bannerId = banner?._id
-        const result = await PaidListing.approvePaidListing(bannerId, formData)
+        const paidId = banner?._id
+        const result = await PaidListing.approvePaidListing(paidId, formData)
         toast.success(result?.message)
+        setModalOpen(false)
+        getBanner()
+        return
+      }
+      else if (banner?.location?.keywords) {
+        const FixedId = banner?._id
+        const result = await FixedListing.approvelFixed(FixedId, formData)
+        toast.success(result?.message || 'Paid listing status updated successfully')
         setModalOpen(false)
         getBanner()
         return

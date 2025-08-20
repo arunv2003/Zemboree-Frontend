@@ -148,7 +148,7 @@ const BannerListingApprovelTable = () => {
                 header: 'PACKAGE NAME',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original?.basicDetails?.bannerPackage||row.original?.basicDetails?.paidListingPackage}
+                        {row.original?.basicDetails?.bannerPackage||row.original?.basicDetails?.paidListingPackage||row.original?.basicDetails?.FixedListing}
                     </Typography>
                 )
             }),
