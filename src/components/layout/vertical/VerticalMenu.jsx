@@ -851,12 +851,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           hasPermission('utsav_package_All_orders:view') ||
           hasPermission('utsav_package_members_list:view')) && (
             <SubMenu label='Utsav Package' icon={<i className='tabler-package' />}>
-              {hasPermission('utsav_package_voucher_type_list:view') && (
-                <SubMenu label='Master'>
-                  <MenuItem href={`/${locale}/apps/utsav-package/voucher-list`}>Voucher Type List</MenuItem>
-                </SubMenu>
-              )}
-
+      
               {hasPermission('utsav_package_utsav_packages_list:view') && (
                 <MenuItem activeUrl={[`/${locale}/apps/utsav-package/utsav-packages`, `/${locale}/apps/utsav-package/add-new`]} href={`/${locale}/apps/utsav-package/utsav-packages`}>Utsav Package List</MenuItem>
               )}

@@ -1,13 +1,24 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { Card, CardHeader, CardContent, Button, Box, Grid, MenuItem, Typography, CircularProgress } from '@mui/material'
+import {
+  Card,
+  CardHeader,
+  CardContent,
+  Button,
+  Box,
+  Grid,
+  MenuItem,
+  Typography,
+  CircularProgress,
+  IconButton
+} from '@mui/material'
 import CustomTextField from '@core/components/mui/TextField'
 import { toast } from 'react-toastify'
 import Image from '@/services/imageService'
-import voucherTypeService from '@/services/utsav-packages/voucherTypeService'
+import voucherRoute from '@/services/utsav/voucher'
 import createUtsavPackage from '@/services/utsav-packages/utsavPackageService'
-import { Plus } from 'lucide-react'
+import { Plus, X } from 'lucide-react'
 
 const EditUtsavPackageForm = ({ utsavPackageEdit, setselectedUtsavPackage, getPackage, onSuccess }) => {
   const fileInputRef = useRef(null)
@@ -15,6 +26,7 @@ const EditUtsavPackageForm = ({ utsavPackageEdit, setselectedUtsavPackage, getPa
   const [voucherTypes, setVoucherTypes] = useState([])
   const [fileName, setFileName] = useState('')
   const [imageLoader, setImageLoader] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
 
   const [voucherRows, setVoucherRows] = useState([{ id: Date.now(), value: '' }])
   const [redeemRows, setRedeemRows] = useState([{ id: Date.now(), value: '' }])
@@ -28,23 +40,51 @@ const EditUtsavPackageForm = ({ utsavPackageEdit, setselectedUtsavPackage, getPa
     image: ''
   })
 
+  const getAvailableVouchersForRow = (currentRowId) => {
+    const selectedVoucherIds = voucherRows
+      .filter(row => row.id !== currentRowId && row.value) 
+      .map(row => row.value)
+    
+    return voucherTypes.filter(voucher => !selectedVoucherIds.includes(voucher._id))
+  }
+
   // Fetch voucher types
   useEffect(() => {
     const fetchVouchers = async () => {
       try {
-        const res = await voucherTypeService.getVocher()
-        const vouchers = Array.isArray(res) ? res : res?.data || []
-        setVoucherTypes(vouchers.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)))
-      } catch {
+        setIsLoading(true)
+        const res = await voucherRoute.getVoucher()
+       
+
+        let vouchers = []
+        if (Array.isArray(res)) {
+          vouchers = res
+        } else if (res?.data && Array.isArray(res.data)) {
+          vouchers = res.data
+        } else if (res?.vouchers && Array.isArray(res.vouchers)) {
+          vouchers = res.vouchers
+        } else {
+          console.warn('Unexpected voucher response structure:', res)
+          vouchers = []
+        }
+
+        const sortedVouchers = vouchers.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+        setVoucherTypes(sortedVouchers)
+      } catch (error) {
+        console.error('Failed to fetch vouchers:', error)
         toast.error('Failed to load voucher types')
+        setVoucherTypes([])
+      } finally {
+        setIsLoading(false)
       }
     }
     fetchVouchers()
   }, [])
 
-  // Populate form in edit mode
   useEffect(() => {
-    if (utsavPackageEdit) {
+    if (utsavPackageEdit && voucherTypes.length > 0) {
+ 
+
       setFormData({
         title: utsavPackageEdit.title || '',
         packageId: utsavPackageEdit.packageId || '',
@@ -55,26 +95,25 @@ const EditUtsavPackageForm = ({ utsavPackageEdit, setselectedUtsavPackage, getPa
       })
       setFileName(utsavPackageEdit.image ? 'Current image' : '')
 
-      // Prepopulate dynamic fields
-      if (Array.isArray(utsavPackageEdit.chooseVoucherType)) {
-        setVoucherRows(utsavPackageEdit.chooseVoucherType.map((v, i) => ({
-          id: Date.now() + i,
-          value: v
-        })))
-      } else if (utsavPackageEdit.chooseVoucherType) {
-        setVoucherRows([{ id: Date.now(), value: utsavPackageEdit.chooseVoucherType }])
+    
+      if (Array.isArray(utsavPackageEdit.chooseVoucherType) && utsavPackageEdit.chooseVoucherType.length > 0) {
+        const voucherRows = utsavPackageEdit.chooseVoucherType.map((voucherId, index) => ({
+          id: Date.now() + index,
+          value: voucherId
+        }))
+        setVoucherRows(voucherRows)
       }
 
-      if (Array.isArray(utsavPackageEdit.noOfRedeemLimit)) {
-        setRedeemRows(utsavPackageEdit.noOfRedeemLimit.map((r, i) => ({
-          id: Date.now() + i,
-          value: r.toString()
-        })))
-      } else if (utsavPackageEdit.noOfRedeemLimit) {
-        setRedeemRows([{ id: Date.now(), value: utsavPackageEdit.noOfRedeemLimit.toString() }])
+   
+      if (Array.isArray(utsavPackageEdit.noOfRedeemLimit) && utsavPackageEdit.noOfRedeemLimit.length > 0) {
+        const redeemRows = utsavPackageEdit.noOfRedeemLimit.map((limit, index) => ({
+          id: Date.now() + index,
+          value: limit.toString()
+        }))
+        setRedeemRows(redeemRows)
       }
     }
-  }, [utsavPackageEdit])
+  }, [utsavPackageEdit, voucherTypes])
 
   const handleInputChange = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }))
@@ -101,6 +140,13 @@ const EditUtsavPackageForm = ({ utsavPackageEdit, setselectedUtsavPackage, getPa
       toast.error('Image upload failed')
     } finally {
       setImageLoader(false)
+    }
+  }
+
+  const removeRow = rowId => {
+    if (voucherRows.length > 1) {
+      setVoucherRows(prev => prev.filter(row => row.id !== rowId))
+      setRedeemRows(prev => prev.filter(row => row.id !== rowId))
     }
   }
 
@@ -149,6 +195,13 @@ const EditUtsavPackageForm = ({ utsavPackageEdit, setselectedUtsavPackage, getPa
     <Card>
       <CardHeader title='Edit Utsav Package' />
       <CardContent>
+        {isLoading && (
+          <Box display="flex" justifyContent="center" mb={2}>
+            <CircularProgress size={24} />
+            <Typography variant="body2" ml={1}>Loading voucher types...</Typography>
+          </Box>
+        )}
+
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2}>
             <Grid item xs={12} md={6}>
@@ -168,62 +221,99 @@ const EditUtsavPackageForm = ({ utsavPackageEdit, setselectedUtsavPackage, getPa
               />
             </Grid>
 
-            {/* Voucher Type & Redeem Limit */}
             <Grid item xs={12} container spacing={2}>
               <Grid item xs={12} md={6}>
-                {voucherRows.map(row => (
-                  <Box key={row.id} display='flex' mb={1}>
-                    <CustomTextField
-                      select
-                      label='Voucher Type'
-                      fullWidth
-                      value={row.value}
-                      onChange={e =>
-                        setVoucherRows(prev => prev.map(r => r.id === row.id ? { ...r, value: e.target.value } : r))
-                      }
-                    >
-                      {voucherTypes
-                        .filter(v => !voucherRows.some(r => r.value === v.voucherType && r.id !== row.id))
-                        .map(v => (
-                          <MenuItem key={v._id} value={v.voucherType}>
-                            {v.voucherType}
+               
+                {voucherRows.map((row, index) => {
+                  const availableVouchers = getAvailableVouchersForRow(row.id)
+                  
+                  return (
+                    <Box key={row.id} display='flex' mb={1} alignItems='center'>
+                      <CustomTextField
+                        select
+                        label={`Voucher Type ${index + 1}`}
+                        fullWidth
+                        value={row.value}
+                        onChange={e =>
+                          setVoucherRows(prev =>
+                            prev.map(r => (r.id === row.id ? { ...r, value: e.target.value } : r))
+                          )
+                        }
+                        disabled={isLoading || voucherTypes.length === 0}
+                      >
+                        {availableVouchers.length === 0 ? (
+                          <MenuItem disabled value="">
+                            {voucherTypes.length === 0 ? 'No voucher types available' : 'All voucher types selected'}
                           </MenuItem>
-                        ))}
-                    </CustomTextField>
-                  </Box>
-                ))}
+                        ) : (
+                          availableVouchers.map(v => (
+                            <MenuItem key={v._id} value={v._id}>
+                              {v.vouchertype}
+                            </MenuItem>
+                          ))
+                        )}
+                        
+                        {row.value && !availableVouchers.find(v => v._id === row.value) && (
+                          <MenuItem key={row.value} value={row.value}>
+                            {voucherTypes.find(v => v._id === row.value)?.vouchertype || 'Selected Voucher'}
+                          </MenuItem>
+                        )}
+                      </CustomTextField>
+                    </Box>
+                  )
+                })}
               </Grid>
+
               <Grid item xs={12} md={6}>
-                {redeemRows.map(row => (
-                  <Box key={row.id} display='flex' mb={1}>
+              
+                {redeemRows.map((row, index) => (
+                  <Box key={row.id} display='flex' mb={1} alignItems='center' gap={1}>
                     <CustomTextField
-                      label='Redeem Limit'
+                      label={`Redeem Limit ${index + 1}`}
                       type='number'
                       fullWidth
                       value={row.value}
                       onChange={e =>
-                        setRedeemRows(prev => prev.map(r => r.id === row.id ? { ...r, value: e.target.value } : r))
+                        setRedeemRows(prev =>
+                          prev.map(r => (r.id === row.id ? { ...r, value: e.target.value } : r))
+                        )
                       }
                     />
+                    {redeemRows.length > 1 && (
+                      <IconButton
+                        onClick={() => removeRow(row.id)}
+                        size="small"
+                        color="error"
+                        sx={{ ml: 1 }}
+                      >
+                        <X size={18} />
+                      </IconButton>
+                    )}
                   </Box>
                 ))}
               </Grid>
-                    <Grid item xs={12}>
-              <Box display='flex' justifyContent='flex-end'>
-                <Button
-                  startIcon={<Plus />}
-                  size='small'
-                  disabled={voucherRows.some(r => !r.value)}  
-                  onClick={() => {
-                    const newId = Date.now()
-                    setVoucherRows(prev => [...prev, { id: newId, value: '' }])
-                    setRedeemRows(prev => [...prev, { id: newId, value: '' }])
-                  }}
-                >
-                  Add Row
-                </Button>
-              </Box>
-            </Grid>
+
+              <Grid item xs={12}>
+                <Box display='flex' justifyContent='flex-end'>
+                  <Button
+                    startIcon={<Plus />}
+                    size='small'
+                    disabled={
+                      isLoading ||
+                      voucherRows.some(r => !r.value) ||
+                      voucherRows.length >= voucherTypes.length ||
+                      voucherTypes.length === 0
+                    }
+                    onClick={() => {
+                      const newId = Date.now()
+                      setVoucherRows(prev => [...prev, { id: newId, value: '' }])
+                      setRedeemRows(prev => [...prev, { id: newId, value: '' }])
+                    }}
+                  >
+                    Add Row
+                  </Button>
+                </Box>
+              </Grid>
             </Grid>
 
             <Grid item xs={12} md={6}>
@@ -259,28 +349,43 @@ const EditUtsavPackageForm = ({ utsavPackageEdit, setselectedUtsavPackage, getPa
 
             {/* Image */}
             <Grid item xs={12} md={6}>
-              <input type='file' ref={fileInputRef} accept='image/*' onChange={handleImageUpload} disabled={imageLoader} />
+              <Typography variant='subtitle1' mb={1}>
+                Package Image *
+              </Typography>
+              {formData.image && (
+                <Box mb={2} textAlign='center'>
+                  <img
+                    src={formData.image}
+                    alt='Package Preview'
+                    style={{
+                      maxWidth: '100%',
+                      height: 120,
+                      objectFit: 'cover',
+                      borderRadius: 8,
+                      border: '1px solid #ccc'
+                    }}
+                  />
+                </Box>
+              )}
+              <input
+                type='file'
+                ref={fileInputRef}
+                accept='image/*'
+                onChange={handleImageUpload}
+                disabled={imageLoader}
+                style={{ width: '100%' }}
+              />
               {fileName && (
                 <Typography variant='body2' sx={{ mt: 1 }}>
                   {imageLoader ? 'Uploading...' : `Selected: ${fileName}`}
                 </Typography>
-              )}
-              {formData.image && (
-                <Box mt={1}>
-                  <Typography variant='body2'>Preview:</Typography>
-                  <img
-                    src={formData.image}
-                    alt='Preview'
-                    style={{ width: 100, height: 100, objectFit: 'cover', borderRadius: 8 }}
-                  />
-                </Box>
               )}
               {imageLoader && <CircularProgress size={20} sx={{ mt: 1 }} />}
             </Grid>
 
             <Grid item xs={12}>
               <Box display='flex' justifyContent='flex-end' gap={2}>
-                <Button variant='contained' color='primary' type='submit' disabled={imageLoader}>
+                <Button variant='contained' color='primary' type='submit' disabled={imageLoader || isLoading}>
                   {imageLoader ? 'Updating...' : 'Update Package'}
                 </Button>
               </Box>
