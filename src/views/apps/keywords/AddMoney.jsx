@@ -18,8 +18,8 @@ import Keyword from "@/services/keywords/createKeywordService"
 const positionList = [1, 2, 3, 4, 5];  // 👈 Used globally in the component
 
 const KeywordPricingForms = ({ selectedKeyword }) => {
-   
-    
+
+
   const [selectedCountry, setSelectedCountry] = useState('');
   const [selectedState, setSelectedState] = useState('');
   const [city, setCity] = useState('');
@@ -41,6 +41,9 @@ const KeywordPricingForms = ({ selectedKeyword }) => {
       const generatedPricingData = AreaList.map((area) => ({
         areaId: area._id,
         area: area.name,
+        latitude: area.latitude,
+        longitude: area.longitude,
+        // Initialize with default values
         listingPrice: '00.00',
         positionPrices: positionList.map(() => '00.00')  // 👈 dynamic init
       }));
@@ -94,6 +97,8 @@ const KeywordPricingForms = ({ selectedKeyword }) => {
 
   const fetchArea = async (cityId) => {
     const response = await areaService.getArea(cityId)
+    console.log(response.data, 'Area Data');
+    
     setAreatList(response.data)
   }
 
@@ -115,30 +120,37 @@ const KeywordPricingForms = ({ selectedKeyword }) => {
     }
   };
 
-  const handleSave =async () => {
-    const keywordId=selectedKeyword?._id
-    const formData = pricingData.map(row => ({
-      country: selectedCountry,
-      state: selectedState,
-      city: city,
-      areaId: row.areaId,
-      areaName: row.area,
-      positionPrices: row.positionPrices
-    }));
+  const handleSave = async () => {
+    const keywordId = selectedKeyword?._id
+    const formData = pricingData.map(row => {
+      console.log(row, 'Row Data in handleSave'); // ✅ log here
 
-    const result=await Keyword.updatePrice(keywordId,formData)
+      return {
+        country: selectedCountry,
+        state: selectedState,
+        city: city,
+        areaId: row.areaId,
+        latitude: row.latitude,
+        longitude: row.longitude,
+        areaName: row.area,
+        positionPrices: row.positionPrices
+      };
+    });
+
+
+    const result = await Keyword.updatePrice(keywordId, formData)
     toast.success(result?.message)
     console.log(result);
-    
+
   };
 
   return (
     <Grid container spacing={7} sx={{ maxWidth: '1200px' }}>
-      <Grid size={{xs:12,md:12}}>
+      <Grid size={{ xs: 12, md: 12 }}>
         <CardHeader title='Add Price on keyword' />
       </Grid>
 
-      <Grid size={{xs:12,md:12}} className='flex items-start'>
+      <Grid size={{ xs: 12, md: 12 }} className='flex items-start'>
         <Typography>
           <strong>Keyword Name :</strong>{' '}
           <span style={{ color: 'orange' }}>{selectedKeyword?.name}</span>
@@ -146,7 +158,7 @@ const KeywordPricingForms = ({ selectedKeyword }) => {
       </Grid>
 
       {/* Country */}
-      <Grid size={{xs:12,md:3}}>
+      <Grid size={{ xs: 12, md: 3 }}>
         <CustomTextField
           select
           fullWidth
@@ -178,7 +190,7 @@ const KeywordPricingForms = ({ selectedKeyword }) => {
       </Grid>
 
       {/* State */}
-      <Grid size={{xs:12,md:3}}>
+      <Grid size={{ xs: 12, md: 3 }}>
         <CustomTextField
           select
           fullWidth
@@ -210,7 +222,7 @@ const KeywordPricingForms = ({ selectedKeyword }) => {
       </Grid>
 
       {/* City */}
-      <Grid size={{xs:12,md:3}}>
+      <Grid size={{ xs: 12, md: 3 }}>
         <CustomTextField
           select
           fullWidth
@@ -240,7 +252,7 @@ const KeywordPricingForms = ({ selectedKeyword }) => {
       </Grid>
 
       {/* Show Button */}
-      <Grid size={{xs:12,md:3}} className='mt-4'>
+      <Grid size={{ xs: 12, md: 3 }} className='mt-4'>
         <Button variant="contained" color="primary" fullWidth onClick={handleShow}>
           Show
         </Button>
