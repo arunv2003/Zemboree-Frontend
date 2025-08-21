@@ -124,22 +124,7 @@ const GoogleMapLocation = ({ setFormData, googleMapData, formData, errors }) => 
     }, [isMapLoaded, searchValue])
 
 
-    // useEffect(() => {
-    //     if (!isMapLoaded || !markerRef.current || typeof window.google === 'undefined') return;
-
-    //     const lat = parseFloat(googleMapData.latitude)
-    //     const lng = parseFloat(googleMapData.longitude)
-
-    //     if (isNaN(lat) || isNaN(lng)) return;
-
-    //     const newPosition = new window.google.maps.LatLng(lat, lng)
-
-    //     // Move marker smoothly
-    //     markerRef.current.setPosition(newPosition)
-
-    //     // Smoothly pan the map
-    //     markerRef.current.getMap().panTo(newPosition)
-    // }, [googleMapData.latitude, googleMapData.longitude, isMapLoaded])
+   
 
     useEffect(() => {
   if (!googleMapData || typeof window.google === 'undefined') return;
