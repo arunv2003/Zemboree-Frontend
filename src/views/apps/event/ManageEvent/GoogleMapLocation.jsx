@@ -141,7 +141,7 @@ export default function GoogleMapLocation({ onSelect, latitude, longitude, Editl
 
     return (
         <>
-            <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
+            <Box sx={{ display: 'flex', gap: 2, mb: 2, flexWrap: 'wrap' }}>
                 <Autocomplete onLoad={handleLoad} onPlaceChanged={handlePlaceChanged}>
                     <TextField
                         label="Search Location"

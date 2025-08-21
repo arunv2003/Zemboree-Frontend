@@ -23,8 +23,9 @@ import menuItemStyles from '@core/styles/vertical/menuItemStyles'
 import menuSectionStyles from '@core/styles/vertical/menuSectionStyles'
 import { useAuth } from '@/contexts/AuthContext'
 import EventIcon from '@mui/icons-material/Event';
-import { BarChart2, BookOpenCheck, BrainCircuit, CalendarDays, CheckCircle, FileCheck, FileQuestion, ListTree, Mail, Puzzle, Trophy } from 'lucide-react'
+import { BarChart2, BookOpenCheck, BrainCircuit, CalendarDays, CheckCircle, FileCheck, FileQuestion, ListTree, Mail, Puzzle, Settings, Trophy } from 'lucide-react'
 import TrackChangesIcon from '@mui/icons-material/TrackChanges';
+import { icon } from 'leaflet'
 
 
 
@@ -500,9 +501,22 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {hasPermission('event_event_report:view') && (
                 <MenuItem href={`/${locale}/apps/event/eventReport`}>Console Event Report</MenuItem>
               )}
+
+
+              {hasPermission('event_invoices:view') && (
+                // <MenuItem href={`/${locale}/apps/event/invoices`}>Invoice</MenuItem>
+                <MenuItem href={`/${locale}/apps/invoice/list`}>Invoice</MenuItem>
+              )}
+
             </SubMenu>
           )}
         {/* End manage Events Side bar*/}
+
+        {/* Invoice Setting */}
+        {hasPermission('invoice_setting:view') && (
+          <MenuItem href={`/${locale}/apps/invoice/setting`} icon={<Settings size={20} />}>Invoice Setting</MenuItem>
+        )}
+
 
         {/* Start Utsav  sidebar here */}
         {(hasPermission('utsav_master:view') ||
@@ -656,6 +670,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           )}
         {/* End Quiz Sidebar Here */}
 
+        {/* invoice */}
 
 
 
@@ -847,12 +862,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           hasPermission('utsav_package_All_orders:view') ||
           hasPermission('utsav_package_members_list:view')) && (
             <SubMenu label='Utsav Package' icon={<i className='tabler-package' />}>
-              {hasPermission('utsav_package_voucher_type_list:view') && (
-                <SubMenu label='Master'>
-                  <MenuItem href={`/${locale}/apps/utsav-package/voucher-list`}>Voucher Type List</MenuItem>
-                </SubMenu>
-              )}
-
+      
               {hasPermission('utsav_package_utsav_packages_list:view') && (
                 <MenuItem activeUrl={[`/${locale}/apps/utsav-package/utsav-packages`, `/${locale}/apps/utsav-package/add-new`]} href={`/${locale}/apps/utsav-package/utsav-packages`}>Utsav Package List</MenuItem>
               )}
@@ -1007,55 +1017,6 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             </SubMenu>
           )}
         {/* End keyword side bar */}
-
-        {/* Start Blog Side bar Page */}
-        {(hasPermission('blog_master:view') ||
-          hasPermission('blog_all_blogs:view') ||
-          hasPermission('blog_approve:view')) && (
-            <SubMenu label='Blog' icon={<i className='tabler-notes' />}>
-              {hasPermission('blog_master:view') && (
-                <SubMenu label='Master'>
-                  <MenuItem icon={<i className='custom-blog-icon' />} href={`/${locale}/apps/blogs/category`}>
-                    {'Category'}
-                  </MenuItem>
-                  <MenuItem icon={<i className='custom-blog-icon' />} href={`/${locale}/apps/blogs/masters`}>
-                    {'Tag'}
-                  </MenuItem>
-                </SubMenu>
-              )}
-              {hasPermission('blog_all_blogs:view') && (
-                <MenuItem
-                  activeUrl={[`/${locale}/apps/blogs/blog-list`, `/${locale}/apps/blogs/add-blog`]}
-                  href={`/${locale}/apps/blogs/blog-list`}
-                >
-                  {'Blog List'}
-                </MenuItem>
-              )}
-              {hasPermission('blog_approve:view') && (
-                <MenuItem href={`/${locale}/apps/blogs/approve-blogs`}>{'Blog Approval '}</MenuItem>
-              )}
-            </SubMenu>
-          )}
-        {/* End Blog side bar Page */}
-
-        {/*Live Meeting Start here */}
-        {hasPermission('live_meeting_all_meetings:view') && <SubMenu label="Live Meetings" icon={<i className='tabler tabler-video' />}
-        >
-          <MenuItem href={`/${locale}/apps/live-meeting`}>Live Metting</MenuItem>
-        </SubMenu>}
-
-        {/*Live Meeting end here  */}
-
-        {/* Calendar side bar start here */}
-        {hasPermission('event_calendar_calendar:view') && (
-          <MenuItem href={`/${locale}/apps/calendar`} icon={<TbCalendar size={20} />}>
-            Calendar
-          </MenuItem>
-        )}
-        {/* Calendar side bar end here */}
-
-
-
 
         {/* Newsletter Subscription side bar */}
         {hasPermission('newsletter:view') && (

@@ -9,25 +9,19 @@ import {
 } from '@mui/material'
 import CheckInTable from './CheckInTable'
 
-function EntryTable({ fetchEvent, eventData, arrayid, AllTickets, Selecteddate }) {
+function EntryTable({ fetchEvent, eventData, arrayid, AllTickets, Selecteddate ,GetBookedUser }) {
   // Total booked quantity from AllTickets
+  console.log(AllTickets, "AllTickets")
   const totalAttendees = Array.isArray(AllTickets)
     ? AllTickets.reduce((sum, t) => sum + (t?.quantity || 0), 0)
     : 0
 
   // Sum of checked-in from variation + withoutVariationBooked[] + freeBookedTickets[]
   const checkedIn = (() => {
-    const variation = eventData?.dateStats?.[arrayid]?.checkedin || 0
-
-    const withoutVariationCount = Array.isArray(eventData?.withoutVariationBooked)
-      ? eventData.withoutVariationBooked.reduce((sum, t) => sum + (t?.checkedin || 0), 0)
-      : 0
-
-    const freeTicketCount = Array.isArray(eventData?.freeBookedTickets)
-      ? eventData.freeBookedTickets.reduce((sum, t) => sum + (t?.checkedin || 0), 0)
-      : 0
-
-    return variation + withoutVariationCount + freeTicketCount
+    if (Array.isArray(AllTickets)) {
+      return AllTickets.reduce((sum, t) => sum + (t?.userCheckin || 0), 0)
+    }
+    return 0
   })()
 
   const percentage =
@@ -97,6 +91,7 @@ function EntryTable({ fetchEvent, eventData, arrayid, AllTickets, Selecteddate }
         fetchEvent={fetchEvent}
         AllTickets={AllTickets}
         Selecteddate={Selecteddate}
+        GetBookedUser={GetBookedUser}
       />
     </div>
   )

@@ -59,8 +59,6 @@ const vocherType = {
     return response.data
   } catch (error) {
 
-    console.log('Update voucher failed:', error.response?.data)
-
    
     throw new Error(error.response?.data?.message || 'Failed to update voucher type')
   }

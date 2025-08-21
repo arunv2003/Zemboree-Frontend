@@ -1,23 +1,12 @@
 'use client'
 
 import React, { useEffect, useMemo, useState } from 'react'
-import {
-  Box,
-  Grid,
-  Typography,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  IconButton,
-  Menu,
-  MenuItem
-} from '@mui/material'
+import { Box, Grid, Typography, Button, Card, CardContent, Chip, IconButton, Menu, MenuItem } from '@mui/material'
 
 import * as XLSX from 'xlsx'
 import jsPDF from 'jspdf'
 import html2canvas from 'html2canvas'
-import TuneIcon from '@mui/icons-material/Tune';
+import TuneIcon from '@mui/icons-material/Tune'
 
 import {
   useReactTable,
@@ -40,6 +29,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import TablePagination from '@mui/material/TablePagination'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { toast } from 'react-toastify'
+import PaidListing from '@/services/premium-listing/paidListing.service'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
@@ -54,6 +44,8 @@ const GoalReport = ({ id }) => {
 
   const [rowSelection, setRowSelection] = useState({})
   const [globalFilter, setGlobalFilter] = useState('')
+  const [datas, setDatas] = useState(null)
+
   const [form, setForm] = useState({
     subject: '',
     goalType: '',
@@ -69,6 +61,7 @@ const GoalReport = ({ id }) => {
   const [assignedEmployees, setAssignedEmployees] = useState([])
   const [selectedEmpIds, setSelectedEmpIds] = useState([])
   const [filteredData, setFilteredData] = useState([])
+
   const [businessDetails, setBusinessDetails] = useState([])
 
   const [anchorEl, setAnchorEl] = useState(null)
@@ -81,7 +74,8 @@ const GoalReport = ({ id }) => {
     PENDING: { label: 'Pending', color: 'warning' },
     ACTIVE: { label: 'Active', color: 'success' },
     INACTIVE: { label: 'Inactive', color: 'default' },
-    FAILED: { label: 'Failed', color: 'error' }
+    FAILED: { label: 'Failed', color: 'error' },
+    APPROVED: { label: 'Approved', color: 'success' }
   }
 
   const handleEmpSelection = empId => {
@@ -92,50 +86,268 @@ const GoalReport = ({ id }) => {
     })
   }
 
-  const columns = useMemo(
-    () => [
-      columnHelper.accessor(row => `${row.createdBy?.firstName || ''} ${row.createdBy?.lastName || ''}`, {
-        id: 'createdBy',
-        header: 'EMP NAME',
-        cell: info => info.getValue()
-      }),
-      columnHelper.accessor('vendorId', {
-        header: 'UNIQUE ID',
-        cell: info => info.getValue()
-      }),
-      columnHelper.accessor(row => row.companyInfo?.companyName || '', {
-        id: 'companyName',
-        header: 'Company Name',
-        cell: info => info.getValue()
-      }),
-      columnHelper.accessor('createdAt', {
-        header: 'DATE',
-        cell: info => {
-          const value = info.getValue()
-          return value
-            ? new Date(value).toLocaleDateString('en-IN', {
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric'
-              })
-            : ''
-        }
-      }),
-      columnHelper.accessor('status', {
-        header: 'Status',
-        cell: info => {
-          const status = info.getValue()
-          const statusData = statusMap[status] || { label: status, color: 'default' }
-          return <Chip label={statusData.label} color={statusData.color} variant='tonal' />
-        }
-      })
-    ],
-    []
-  )
+  const columns = useMemo(() => {
+    if (form.goalType === 'Enroll Fresh Mosque') {
+      return [
+        columnHelper.accessor('name', {
+          header: 'MOSQUE NAME',
+          cell: info => info.getValue()
+        }),
+        columnHelper.accessor('mosque_id', {
+          header: 'MOSQUE ID',
+          cell: info => info.getValue()
+        }),
+        columnHelper.accessor('createdAt', {
+          header: 'CREATED DATE',
+          cell: info => {
+            const value = info.getValue()
+            return value
+              ? new Date(value).toLocaleDateString('en-IN', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric'
+                })
+              : ''
+          }
+        }),
+        columnHelper.accessor('status', {
+          header: 'STATUS',
+          cell: info => {
+            const status = info.getValue()
+            const statusData = statusMap[status] || { label: status, color: 'default' }
+            return <Chip label={statusData.label} color={statusData.color} variant='tonal' />
+          }
+        })
+      ]
+    }
+    if (form.goalType === 'Enroll Fresh Gurudwara') {
+      return [
+        columnHelper.accessor('name', {
+          header: 'GURUDWARA NAME',
+          cell: info => info.getValue()
+        }),
+        columnHelper.accessor('gurudwara_id', {
+          header: 'GURUDWARA ID',
+          cell: info => info.getValue()
+        }),
+        columnHelper.accessor('createdAt', {
+          header: 'CREATED DATE',
+          cell: info => {
+            const value = info.getValue()
+            return value
+              ? new Date(value).toLocaleDateString('en-IN', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric'
+                })
+              : ''
+          }
+        }),
+        columnHelper.accessor('status', {
+          header: 'STATUS',
+          cell: info => {
+            const status = info.getValue()
+            const statusData = statusMap[status] || { label: status, color: 'default' }
+            return <Chip label={statusData.label} color={statusData.color} variant='tonal' />
+          }
+        })
+      ]
+    }
+    if (form.goalType === 'Enroll Fresh Temple') {
+      return [
+        columnHelper.accessor('name', {
+          header: 'TEMPLE NAME',
+          cell: info => info.getValue()
+        }),
+        columnHelper.accessor('temple_id', {
+          header: 'TEMPLE ID',
+          cell: info => info.getValue()
+        }),
+        columnHelper.accessor('createdAt', {
+          header: 'CREATED DATE',
+          cell: info => {
+            const value = info.getValue()
+            return value
+              ? new Date(value).toLocaleDateString('en-IN', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric'
+                })
+              : ''
+          }
+        }),
+        columnHelper.accessor('status', {
+          header: 'STATUS',
+          cell: info => {
+            const status = info.getValue()
+            const statusData = statusMap[status] || { label: status, color: 'default' }
+            return <Chip label={statusData.label} color={statusData.color} variant='tonal' />
+          }
+        })
+      ]
+    }
+    if (form.goalType === 'Update Existing Business') {
+      return [
+        columnHelper.accessor(row => `${row.updatedBy?.firstName || ''} ${row.updatedBy?.lastName || ''}`.trim(), {
+          id: 'updatedBy',
+          header: 'UPDATED BY',
+          cell: info => info.getValue()
+        }),
+        columnHelper.accessor('vendorId', {
+          header: 'VENDOR ID',
+          cell: info => info.getValue()
+        }),
+        columnHelper.accessor(row => row.companyInfo?.companyName || '', {
+          id: 'companyName',
+          header: 'COMPANY NAME',
+          cell: info => info.getValue()
+        }),
+        columnHelper.accessor('createdAt', {
+          header: 'DATE',
+          cell: info => {
+            const value = info.getValue()
+            return value
+              ? new Date(value).toLocaleDateString('en-IN', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric'
+                })
+              : ''
+          }
+        }),
+        columnHelper.accessor('status', {
+          header: 'STATUS',
+          cell: info => {
+            const status = info.getValue()
+            const statusData = statusMap[status] || { label: status, color: 'default' }
+            return <Chip label={statusData.label} color={statusData.color} variant='tonal' />
+          }
+        })
+      ]
+    }
+    if (form.goalType === 'Paid Banner Listing') {
+      return [
+        columnHelper.accessor(row => `${row.createdBy?.firstName || ''} ${row.createdBy?.lastName || ''}`.trim(), {
+          id: 'createdBy',
+          header: 'CREATED BY',
+          cell: info => info.getValue()
+        }),
+        columnHelper.accessor(row => row.basicDetails?.vendorId, {
+          header: 'Vendor ID',
+          cell: info => info.getValue()
+        }),
+        columnHelper.accessor(row => row.basicDetails?.companyName || '', {
+          id: 'basicDetails.companyName',
+          header: 'COMPANY NAME',
+          cell: info => info.getValue()
+        }),
+        columnHelper.accessor('createdAt', {
+          header: 'DATE',
+          cell: info => {
+            const value = info.getValue()
+            return value
+              ? new Date(value).toLocaleDateString('en-IN', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric'
+                })
+              : ''
+          }
+        }),
+        columnHelper.accessor('status', {
+          header: 'STATUS',
+          cell: info => {
+            const status = info.getValue()
+            const statusData = statusMap[status] || { label: status, color: 'default' }
+            return <Chip label={statusData.label} color={statusData.color} variant='tonal' />
+          }
+        })
+      ]
+    }
+    if (form.goalType === 'Enroll Fresh Business') {
+      return [
+        columnHelper.accessor(row => `${row.createdBy?.firstName || ''} ${row.createdBy?.lastName || ''}`.trim(), {
+          id: 'CreatedBy',
+          header: 'CREATED BY',
+          cell: info => info.getValue()
+        }),
+        columnHelper.accessor('vendorId', {
+          header: 'VENDOR ID',
+          cell: info => info.getValue()
+        }),
+        columnHelper.accessor(row => row.companyInfo?.companyName || '', {
+          id: 'companyName',
+          header: 'COMPANY NAME',
+          cell: info => info.getValue()
+        }),
+        columnHelper.accessor('createdAt', {
+          header: 'DATE',
+          cell: info => {
+            const value = info.getValue()
+            return value
+              ? new Date(value).toLocaleDateString('en-IN', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric'
+                })
+              : ''
+          }
+        }),
+        columnHelper.accessor('status', {
+          header: 'STATUS',
+          cell: info => {
+            const status = info.getValue()
+            const statusData = statusMap[status] || { label: status, color: 'default' }
+            return <Chip label={statusData.label} color={statusData.color} variant='tonal' />
+          }
+        })
+      ]
+    }
+    if (form.goalType === 'Convert Free Business To Paid') {
+      return [
+        columnHelper.accessor(row => `${row.createdBy?.firstName || ''} ${row.createdBy?.lastName || ''}`.trim(), {
+          id: 'CreatedBy',
+          header: 'CREATED BY',
+          cell: info => info.getValue()
+        }),
+        columnHelper.accessor(row => row.basicDetails?.vendorId || '', {
+          header: 'VENDOR ID',
+          cell: info => info.getValue()
+        }),
+        columnHelper.accessor(row => row.basicDetails?.companyName || '', {
+          id: 'companyName',
+          header: 'COMPANY NAME',
+          cell: info => info.getValue()
+        }),
+
+        columnHelper.accessor(row => row.createdAt, {
+          header: 'DATE',
+          cell: info => {
+            const value = info.getValue()
+            return value
+              ? new Date(value).toLocaleDateString('en-IN', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric'
+                })
+              : ''
+          }
+        }),
+        columnHelper.accessor('status', {
+          header: 'STATUS',
+          cell: info => {
+            const status = info.getValue()
+            const statusData = statusMap[status] || { label: status, color: 'default' }
+            return <Chip label={statusData.label} color={statusData.color} variant='tonal' />
+          }
+        })
+      ]
+    }
+  }, [form.goalType])
 
   const table = useReactTable({
-    data: businessDetails,
-    columns,
+    data: businessDetails || [],
+    columns: columns || [],
     filterFns: { fuzzy: fuzzyFilter },
     state: { rowSelection, globalFilter },
     initialState: { pagination: { pageSize: 10 } },
@@ -179,16 +391,84 @@ const GoalReport = ({ id }) => {
     if (id) getGoal()
   }, [id])
 
+  const getGoalTypeTitle = () => {
+    switch (form.goalType) {
+      case 'Enroll Fresh Mosque':
+        return 'Mosque Enrollment'
+      case 'Enroll Fresh Gurudwara':
+        return 'Gurudwara Enrollment'
+      case 'Enroll Fresh Temple':
+        return 'Temple Enrollment'
+      case 'Update Existing Business':
+        return 'Business Update'
+      case 'Enroll Fresh Business':
+        return 'Fresh Business Enrollment'
+      case 'Paid Banner Listing':
+        return 'Paid Banner Listing'
+      case 'Convert Free Business To Paid':
+        return 'Convert Free Business To Paid'
+      default:
+        return 'Goal Report'
+    }
+  }
+
   const handleSelectedReport = async () => {
     try {
-      const response = await goalService.getFreshBusiness({
-        start: form.startDate,
-        end: form.endDate,
-        employee: selectedEmpIds
-      })
-      setBusinessDetails(Array.isArray(response) ? response : [response])
+      if (!selectedEmpIds.length) return
+
+      let response
+
+      if (form.goalType === 'Enroll Fresh Business') {
+        response = await goalService.getFreshBusiness({
+          start: form.startDate,
+          end: form.endDate,
+          employee: selectedEmpIds[0]
+        })
+      } else if (form.goalType === 'Paid Banner Listing') {
+        response = await goalService.getPaidBannerListing({
+          start: form.startDate,
+          end: form.endDate,
+          employee: selectedEmpIds[0]
+        })
+      } else if (form.goalType === 'Update Existing Business') {
+        response = await goalService.getUpdateBusiness({
+          start: form.startDate,
+          end: form.endDate,
+          employee: selectedEmpIds[0]
+        })
+      } else if (form.goalType === 'Enroll Fresh Temple') {
+        response = await goalService.getFreshTemple({
+          start: form.startDate,
+          end: form.endDate,
+          employee: selectedEmpIds[0]
+        })
+      } else if (form.goalType === 'Enroll Fresh Gurudwara') {
+        response = await goalService.getGuruDwara({
+          start: form.startDate,
+          end: form.endDate,
+          employee: selectedEmpIds[0]
+        })
+      } else if (form.goalType === 'Convert Free Business To Paid') {
+        response = await goalService.ConvertFreeBusinessToPaid({
+          start: form.startDate,
+          end: form.endDate,
+          employee: selectedEmpIds[0]
+        })
+      } else if (form.goalType === 'Enroll Fresh Mosque') {
+        response = await goalService.getMosque({
+          start: form.startDate,
+          end: form.endDate,
+          employee: selectedEmpIds[0]
+        })
+      } else {
+        toast.error('Unknown goal type. Please check the goal configuration.')
+        return
+      }
+
+      setBusinessDetails(response?.data || [])
     } catch (error) {
-      console.error('Error fetching business data:', error)
+      toast.error(error?.message || 'Failed to fetch report data.')
+      setBusinessDetails([])
     }
   }
 
@@ -196,10 +476,11 @@ const GoalReport = ({ id }) => {
     const printContents = document.getElementById('report-table-only')
     const printWindow = window.open('', '', 'height=800,width=1000')
     if (printWindow && printContents) {
+      const goalTypeTitle = getGoalTypeTitle()
       printWindow.document.write(`
         <html>
           <head>
-            <title>Goal Report Table</title>
+            <title>${goalTypeTitle} Report</title>
             <style>
               body { font-family: Arial, sans-serif; margin: 20px; }
               table { width: 100%; border-collapse: collapse; margin-top: 20px; }
@@ -208,7 +489,7 @@ const GoalReport = ({ id }) => {
             </style>
           </head>
           <body>
-            <h2>Goal Report Table</h2>
+            <h2>${goalTypeTitle} Report</h2>
             ${printContents.innerHTML}
           </body>
         </html>
@@ -227,29 +508,33 @@ const GoalReport = ({ id }) => {
       const pdf = new jsPDF('p', 'mm', 'a4')
       const pdfWidth = pdf.internal.pageSize.getWidth()
       const pdfHeight = (canvas.height * pdfWidth) / canvas.width
+      const goalTypeTitle = getGoalTypeTitle()
       pdf.setFontSize(16)
-      pdf.text('Goal Report Table', 20, 20)
+      pdf.text(`${goalTypeTitle} Report`, 20, 20)
       pdf.addImage(imgData, 'PNG', 10, 30, pdfWidth - 20, pdfHeight)
-      pdf.save('goal-report-table.pdf')
+      pdf.save(`${goalTypeTitle.toLowerCase().replace(/\s+/g, '-')}-report.pdf`)
     } catch (error) {
       toast.error('Failed to generate PDF')
     }
   }
 
   const handleExportExcel = () => {
-    const tableData = table.getRowModel().rows.map(row => {
+    const rows = table.getRowModel()?.rows || []
+    const tableData = rows.map(row => {
       const obj = {}
-      row.getVisibleCells().forEach(cell => {
-        const columnName = cell.column.columnDef.header
-        obj[columnName] = cell.getContext().getValue()
+      const visibleCells = row.getVisibleCells ? row.getVisibleCells() : []
+      visibleCells.forEach(cell => {
+        const columnName = cell.column?.columnDef?.header || 'Unknown'
+        obj[columnName] = cell.getContext ? cell.getContext().getValue() : ''
       })
       return obj
     })
 
     const worksheet = XLSX.utils.json_to_sheet(tableData)
     const workbook = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Goal Report')
-    XLSX.writeFile(workbook, 'goal-report.xlsx')
+    const goalTypeTitle = getGoalTypeTitle()
+    XLSX.utils.book_append_sheet(workbook, worksheet, `${goalTypeTitle} Report`)
+    XLSX.writeFile(workbook, `${goalTypeTitle.toLowerCase().replace(/\s+/g, '-')}-report.xlsx`)
   }
 
   const formatDate = dateString =>
@@ -261,22 +546,19 @@ const GoalReport = ({ id }) => {
         })
       : ''
 
-  const totalConfirmed = businessDetails.filter(row => row.status === 'ACTIVE').length
-  const totalFailed = businessDetails.filter(row => row.status === 'FAILED').length
-  const totalPending = businessDetails.filter(row => row.status === 'PENDING').length
-
-  
+  const safeBusinessDetails = businessDetails || []
+  const totalConfirmed = safeBusinessDetails.filter(row => row.status === 'ACTIVE' || row.status === 'APPROVED').length
+  const totalFailed = safeBusinessDetails.filter(row => row.status === 'FAILED').length
+  const totalPending = safeBusinessDetails.filter(row => row.status === 'PENDING').length
 
   return (
     <Box>
-      {/* Header */}
       <Card sx={{ mb: 4 }}>
         <Typography sx={{ p: { xs: 4 } }} variant='h4'>
-          Goal Report
+          {getGoalTypeTitle()} Report
         </Typography>
         <CardContent sx={{ p: { xs: 2, sm: 4 } }}>
           <Grid container spacing={3}>
-            {/* Left Side: Form */}
             <Grid item xs={12} md={6}>
               <Grid container spacing={2}>
                 <Grid item xs={12}>
@@ -356,7 +638,6 @@ const GoalReport = ({ id }) => {
         </CardContent>
       </Card>
 
-      {/* Table and Export */}
       <Card>
         <CardContent>
           <Box
@@ -374,48 +655,67 @@ const GoalReport = ({ id }) => {
               <Chip label={`${totalFailed} Failed`} color='error' variant='outlined' />
               <Chip label={`${totalPending} Pending`} color='warning' variant='outlined' />
             </Box>
-<Box sx={{ ml: 'auto' }}>
-  <CustomTextField
-    select
-    value={table.getState().pagination.pageSize}
-    onChange={e => table.setPageSize(Number(e.target.value))}
-    sx={{
-      width: '70px',
-      height: '40px',
-      '& .MuiInputBase-root': {
-        height: '40px',
-        fontSize: '14px',
-        padding: '0 8px',
-      },
-      '& .MuiSelect-select': {
-        display: 'flex',
-        alignItems: 'center', // fix 'right' to 'center'
-      },
-      '& .MuiOutlinedInput-notchedOutline': {
-        borderRadius: '8px',
-      }
-    }}
-  >
-    <MenuItem value={10}>10</MenuItem>
-    <MenuItem value={25}>25</MenuItem>
-    <MenuItem value={50}>50</MenuItem>
-  </CustomTextField>
-</Box>
+            <Box sx={{ ml: 'auto' }}>
+              <CustomTextField
+                select
+                value={table.getState().pagination.pageSize}
+                onChange={e => table.setPageSize(Number(e.target.value))}
+                sx={{
+                  width: '70px',
+                  height: '40px',
+                  '& .MuiInputBase-root': {
+                    height: '40px',
+                    fontSize: '14px',
+                    padding: '0 8px'
+                  },
+                  '& .MuiSelect-select': {
+                    display: 'flex',
+                    alignItems: 'center'
+                  },
+                  '& .MuiOutlinedInput-notchedOutline': {
+                    borderRadius: '8px'
+                  }
+                }}
+              >
+                <MenuItem value={10}>10</MenuItem>
+                <MenuItem value={25}>25</MenuItem>
+                <MenuItem value={50}>50</MenuItem>
+              </CustomTextField>
+            </Box>
 
-            {/* Dropdown Menu */}
             <Box>
               <IconButton onClick={handleMenuClick}>
                 <TuneIcon />
               </IconButton>
               <Menu anchorEl={anchorEl} open={open} onClose={handleMenuClose}>
-                <MenuItem onClick={() => { handlePrint(); handleMenuClose() }}>Print Report</MenuItem>
-                <MenuItem onClick={() => { handleExportPDF(); handleMenuClose() }}>Export to PDF</MenuItem>
-                <MenuItem onClick={() => { handleExportExcel(); handleMenuClose() }}>Export to Excel</MenuItem>
+                <MenuItem
+                  onClick={() => {
+                    handlePrint()
+                    handleMenuClose()
+                  }}
+                >
+                  Print Report
+                </MenuItem>
+                <MenuItem
+                  onClick={() => {
+                    handleExportPDF()
+                    handleMenuClose()
+                  }}
+                >
+                  Export to PDF
+                </MenuItem>
+                <MenuItem
+                  onClick={() => {
+                    handleExportExcel()
+                    handleMenuClose()
+                  }}
+                >
+                  Export to Excel
+                </MenuItem>
               </Menu>
             </Box>
           </Box>
 
-          {/* Table Display */}
           <div id='report-table-only'>
             <div className='overflow-x-auto max-h-[500px] overflow-y-auto'>
               <table className={tableStyles.table}>
@@ -443,14 +743,14 @@ const GoalReport = ({ id }) => {
                   ))}
                 </thead>
                 <tbody>
-                  {table.getFilteredRowModel().rows.length === 0 ? (
+                  {!table.getFilteredRowModel()?.rows || table.getFilteredRowModel().rows.length === 0 ? (
                     <tr>
-                      <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                      <td colSpan={table.getVisibleFlatColumns()?.length || 1} className='text-center'>
                         No data found
                       </td>
                     </tr>
                   ) : (
-                    table.getRowModel().rows.map(row => (
+                    table.getRowModel()?.rows?.map(row => (
                       <tr key={row.id}>
                         {row.getVisibleCells().map(cell => (
                           <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
@@ -465,7 +765,7 @@ const GoalReport = ({ id }) => {
 
           <TablePagination
             component={() => <TablePaginationComponent table={table} />}
-            count={table.getFilteredRowModel().rows.length}
+            count={table.getFilteredRowModel()?.rows?.length || 0}
             rowsPerPage={table.getState().pagination.pageSize}
             page={table.getState().pagination.pageIndex}
             onPageChange={(_, page) => table.setPageIndex(page)}
