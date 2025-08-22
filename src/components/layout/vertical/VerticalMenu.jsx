@@ -856,6 +856,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                 <MenuItem activeUrl={[`/${locale}/apps/utsav-package/utsav-packages`, `/${locale}/apps/utsav-package/add-new`]} href={`/${locale}/apps/utsav-package/utsav-packages`}>Utsav Package List</MenuItem>
               )}
 
+              
+               <MenuItem href={`/${locale}/apps/utsav-package/plan-benifits-list`}>Plan Benefits</MenuItem>
+
               {hasPermission('utsav_package_discount_List:view') && (
                 <MenuItem activeUrl={[`/${locale}/apps/utsav-package/discount-code`, `/${locale}/apps/utsav-package/create-discount`]} href={`/${locale}/apps/utsav-package/discount-code `}>Discount List</MenuItem>
               )}
