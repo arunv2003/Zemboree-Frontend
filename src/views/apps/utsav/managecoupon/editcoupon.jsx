@@ -9,7 +9,7 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import Button from '@mui/material/Button'
 
 import DialogCloseButton from '@components/dialogs/DialogCloseButton'
-import { Avatar, Checkbox, FormControl, FormGroup, FormLabel, InputAdornment, MenuItem, TextField } from '@mui/material'
+import { Avatar, Checkbox, CircularProgress, FormControl, FormGroup, FormLabel, InputAdornment, MenuItem, TextField } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import Grid from '@mui/material/Grid2'
@@ -446,44 +446,44 @@ const AddcouponModal = () => {
 
 
         <div>
-   
-             <div className='mx-4 border-2 w-fit p-2 rounded flex items-center'>
-               <label htmlFor="thumbnail">Thumbnail Image</label>
-               <input className='ml-1' type="file" onChange={handleImageChange} name="thumbnailimage" id="thumbnail" />
-               {imageloading.thumbnailimage && <CircularProgress size={24} />}
-               {addcoupondata?.images && (addcoupondata?.images.map((image, index) => (
-                 <Avatar key={index} src={image?.thumbnailimage} />
-               )))}
-             </div>
-             {formErrors.thumbnailimage && <span className='text-red-500 mx-4 text-sm'>{formErrors.thumbnailimage}</span>}
-           </div>
-   
-   
-           <div className='mx-4 flex gap-3 items-center max-sm:flex-wrap'>
-             <div>
-               <div className='border-2 mt-4 w-fit p-2 rounded flex items-center h-fit'>
-                 <label htmlFor="web">Web Image</label>
-                 <input className='mx-2' type="file" onChange={handleImageChange} name="webimage" id="web" />
-                 {imageloading.webimage && <CircularProgress size={24} />}
-                 {addcoupondata?.images && (<Avatar src={addcoupondata?.images[0]?.webimage} />)}
-               </div>
-               {formErrors.webimage && <span className='text-red-500 mx-2 text-sm'>{formErrors.webimage}</span>}
-             </div>
-   
-             <div>
-   
-             <div className='mt-4 border-2 w-fit p-2 rounded flex items-center'>
-               <label htmlFor="mob">Mob Image</label>
-               <input className='mx-2' type="file" onChange={handleImageChange} name="mobimage" id="mob" />
-               {imageloading.mobimage && <CircularProgress size={24} />}
-               {addcoupondata?.images && (<Avatar src={addcoupondata?.images[0]?.mobimage} />)}
-             </div>
-             {formErrors.mobimage && <span className='text-red-500 mx-2 text-sm'>{formErrors.mobimage}</span>}
-           </div>
-   
-           </div>
-   
-   
+
+          <div className='mx-4 border-2 w-fit p-2 rounded flex items-center'>
+            <label htmlFor="thumbnail">Thumbnail Image</label>
+            <input className='ml-1' type="file" onChange={handleImageChange} name="thumbnailimage" id="thumbnail" />
+            {imageloading.thumbnailimage && <CircularProgress size={24} />}
+            {addcoupondata?.images && (addcoupondata?.images.map((image, index) => (
+              <Avatar key={index} src={image?.thumbnailimage} />
+            )))}
+          </div>
+          {formErrors.thumbnailimage && <span className='text-red-500 mx-4 text-sm'>{formErrors.thumbnailimage}</span>}
+        </div>
+
+
+        <div className='mx-4 flex gap-3 items-center max-sm:flex-wrap'>
+          <div>
+            <div className='border-2 mt-4 w-fit p-2 rounded flex items-center h-fit'>
+              <label htmlFor="web">Web Image</label>
+              <input className='mx-2' type="file" onChange={handleImageChange} name="webimage" id="web" />
+              {imageloading.webimage && <CircularProgress size={24} />}
+              {addcoupondata?.images && (<Avatar src={addcoupondata?.images[0]?.webimage} />)}
+            </div>
+            {formErrors.webimage && <span className='text-red-500 mx-2 text-sm'>{formErrors.webimage}</span>}
+          </div>
+
+          <div>
+
+            <div className='mt-4 border-2 w-fit p-2 rounded flex items-center'>
+              <label htmlFor="mob">Mob Image</label>
+              <input className='mx-2' type="file" onChange={handleImageChange} name="mobimage" id="mob" />
+              {imageloading.mobimage && <CircularProgress size={24} />}
+              {addcoupondata?.images && (<Avatar src={addcoupondata?.images[0]?.mobimage} />)}
+            </div>
+            {formErrors.mobimage && <span className='text-red-500 mx-2 text-sm'>{formErrors.mobimage}</span>}
+          </div>
+
+        </div>
+
+
 
 
         <div className='flex flex-col m-2'>
