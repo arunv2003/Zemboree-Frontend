@@ -10,22 +10,14 @@ function Payment() {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        "Ticketid": [
-          // {
-          //   "quantity": 1,
-          //   "_id": "68944cdf02145fd86b8da3ca",
-          //   "amount": 10
-          // },
-          {
-            "quantity": 1,
-            "_id": "68944cf202145fd86b8da3d2",
-            "amount": 15
-          }
-        ],
-        "index": 0,
-        "bookeddate": "2025-08-07T06:47:10.849+00:00",
-        "Eventid": "68944c4e02145fd86b8da317",
-        "paid_via": "Razorpay"
+     
+    "Eventid":"68a58149582c0f931193169b",
+    "quantity":1,
+    "Ticketid":"68a714f55c5050ec37e5c503",
+    "bookeddate":"2025-08-21T07:59:26.000+00:00",
+     "paid_via":"Razorpay"
+    
+    
       })
     }).then((res) => res.json());
 

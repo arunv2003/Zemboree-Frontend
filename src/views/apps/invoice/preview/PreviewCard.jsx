@@ -110,7 +110,7 @@ const PreviewCard = ({ invoiceData }) => {
                       <td>
                         <Typography color='text.primary'>₹{ticket?._id?.without_variation_price}</Typography>
                       </td>
-                      <td>
+                      <td> 
                         <Typography color='text.primary'>₹{(ticket.amount).toFixed(2)}</Typography>
                       </td>
                     </tr>
