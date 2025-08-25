@@ -2,6 +2,7 @@ import axios from "axios";
 import { Voces } from "next/font/google";
 
 import React from 'react'
+import { get } from "react-hook-form";
 const BASE_URL = process.env.NEXT_PUBLIC_URL;
 
 const voucherRoute = {
@@ -12,10 +13,13 @@ const voucherRoute = {
             Authorization: `Bearer ${token}`,
             'Content-Type': 'application/json',
         };
+        
 
         try {
             const response = await axios.get(`${BASE_URL}/voucher/`, { headers });
+            console.log(response.data, "get voucher");
             return response.data;
+          
         } catch (error) {
             console.error(error);
         }

@@ -4,12 +4,12 @@ import React, { useEffect, useState, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { useRouter } from 'next/navigation'
 import { toast } from 'react-toastify'
-import { ArrowLeft, Plus } from 'lucide-react'
-import { Button, Card, MenuItem, Grid, Typography, Box, CircularProgress } from '@mui/material'
+import { ArrowLeft, Plus, X } from 'lucide-react'
+import { Button, Card, MenuItem, Grid, Typography, Box, CircularProgress, IconButton } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import createPackageService from '@/services/utsav-packages/utsavPackageService'
 import Image from '@/services/imageService'
-import vocherType from '@/services/utsav-packages/voucherTypeService'
+import voucherRoute from '@/services/utsav/voucher'
 
 const AddNewPackageForm = ({ data }) => {
   const router = useRouter()
@@ -38,22 +38,22 @@ const AddNewPackageForm = ({ data }) => {
   const [isEditMode, setIsEditMode] = useState(false)
   const [originalImage, setOriginalImage] = useState('')
 
-  // Dynamic fields state
+  // Dynamic fields
   const [voucherRows, setVoucherRows] = useState([{ id: Date.now(), value: '' }])
   const [redeemRows, setRedeemRows] = useState([{ id: Date.now(), value: '' }])
 
-  // Fetch initial data
+  // Fetch vouchers & packages
   useEffect(() => {
-    const fetchData = async () => {
+    ;(async () => {
       try {
-        const [voucherRes, packageRes] = await Promise.all([vocherType.getVocher(), createPackageService.getPackage()])
-        setVoucherTypes(voucherRes?.data || [])
-        setExistingPackages(packageRes?.data || [])
+        const v = await voucherRoute.getVoucher()
+        const p = await createPackageService.getPackage()
+        setVoucherTypes(v?.data || [])
+        setExistingPackages(p?.data || [])
       } catch {
         toast.error('Failed to load data')
       }
-    }
-    fetchData()
+    })()
   }, [])
 
   // Prepopulate edit mode
@@ -77,9 +77,15 @@ const AddNewPackageForm = ({ data }) => {
         if (key !== 'image') setValue(key, updatedForm[key])
       })
 
-      // Prepopulate dynamic rows
-      if (data.voucherType) setVoucherRows([{ id: Date.now(), value: data.voucherType }])
-      if (data.noOfRedeemLimit) setRedeemRows([{ id: Date.now(), value: data.noOfRedeemLimit.toString() }])
+      // Handle existing voucher types and redeem limits for edit mode
+      if (data.chooseVoucherType) {
+        const voucherArray = Array.isArray(data.chooseVoucherType) ? data.chooseVoucherType : [data.chooseVoucherType]
+        setVoucherRows(voucherArray.map((type, index) => ({ id: Date.now() + index, value: type })))
+      }
+      if (data.noOfRedeemLimit) {
+        const redeemArray = Array.isArray(data.noOfRedeemLimit) ? data.noOfRedeemLimit : [data.noOfRedeemLimit]
+        setRedeemRows(redeemArray.map((limit, index) => ({ id: Date.now() + index, value: limit.toString() })))
+      }
     }
   }, [data, setValue])
 
@@ -107,35 +113,51 @@ const AddNewPackageForm = ({ data }) => {
     }
   }
 
-  const onSubmit = async data => {
+  // Remove row function
+  const removeRow = (rowId) => {
+    if (voucherRows.length > 1) {
+      setVoucherRows(prev => prev.filter(row => row.id !== rowId))
+      setRedeemRows(prev => prev.filter(row => row.id !== rowId))
+    }
+  }
+
+  // Submit
+  const onSubmit = async formValues => {
     const voucherValues = voucherRows.map(r => r.value).filter(Boolean)
     const redeemValues = redeemRows.map(r => r.value).filter(Boolean)
 
     if (voucherValues.length === 0) return toast.error('Please add at least one voucher type')
-    if (!data.title?.trim() || !data.packageId?.trim() || !data.price || !data.status)
+    if (!formValues.title?.trim() || !formValues.packageId?.trim() || !formValues.price || !formValues.status)
       return toast.error('Please fill in all required fields')
     if (!formData.image) return toast.error('Package image is required')
 
-    if (!isEditMode && existingPackages.some(pkg => pkg.title?.toLowerCase() === data.title.trim().toLowerCase()))
+    if (
+      !isEditMode &&
+      existingPackages.some(pkg => pkg.title?.toLowerCase() === formValues.title.trim().toLowerCase())
+    ) {
       return toast.error('This title already exists')
+    }
 
     const submitData = new FormData()
-    submitData.append('title', data.title)
-    submitData.append('price', data.price)
-    submitData.append('packageId', data.packageId)
-    submitData.append('packageValiditydays', data.packageValiditydays)
-    submitData.append('status', data.status.toUpperCase())
+    submitData.append('title', formValues.title)
+    submitData.append('price', formValues.price)
+    submitData.append('packageId', formValues.packageId)
+    submitData.append('packageValiditydays', formValues.packageValiditydays)
+    submitData.append('status', formValues.status.toUpperCase())
     submitData.append('image', formData.image)
-    submitData.append('voucherTypes', JSON.stringify(voucherValues))
-    submitData.append('redeemLimits', JSON.stringify(redeemValues))
+
+    // ✅ Fixed: Send with correct field names that match backend expectations
+    submitData.append('chooseVoucherType', JSON.stringify(voucherValues))
+    submitData.append('noOfRedeemLimit', JSON.stringify(redeemValues))
 
     try {
       await (isEditMode
-        ? createPackageService.updatePackage(data._id, submitData)
+        ? createPackageService.updatePackage(formValues._id, submitData)
         : createPackageService.createPackage(submitData))
       toast.success(isEditMode ? 'Package updated successfully' : 'Package created successfully')
       router.push('/en/apps/utsav-package/utsav-packages')
-    } catch {
+    } catch (error) {
+      console.error('Submit error:', error)
       toast.error(isEditMode ? 'Failed to update package' : 'Failed to create package')
     }
   }
@@ -144,7 +166,7 @@ const AddNewPackageForm = ({ data }) => {
     <Box sx={{ p: 3 }}>
       <Card sx={{ p: 4, mx: 'auto' }}>
         <Box display='flex' justifyContent='space-between' alignItems='center' mb={3}>
-          <Typography variant='h4'>Add New Package</Typography>
+          <Typography variant='h4'>{isEditMode ? 'Edit Package' : 'Add New Package'}</Typography>
           <Button
             onClick={() => router.push('/en/apps/utsav-package/utsav-packages')}
             variant='outlined'
@@ -187,14 +209,16 @@ const AddNewPackageForm = ({ data }) => {
                       fullWidth
                       value={row.value}
                       onChange={e =>
-                        setVoucherRows(prev => prev.map(r => (r.id === row.id ? { ...r, value: e.target.value } : r)))
+                        setVoucherRows(prev =>
+                          prev.map(r => (r.id === row.id ? { ...r, value: e.target.value } : r))
+                        )
                       }
                     >
                       {voucherTypes
-                        .filter(v => !voucherRows.some(r => r.value === v.voucherType && r.id !== row.id))
+                        .filter(v => !voucherRows.some(r => r.value === v._id && r.id !== row.id))
                         .map(v => (
-                          <MenuItem key={v._id} value={v.voucherType}>
-                            {v.voucherType}
+                          <MenuItem key={v._id} value={v._id}>
+                            {v.vouchertype}
                           </MenuItem>
                         ))}
                     </CustomTextField>
@@ -204,37 +228,50 @@ const AddNewPackageForm = ({ data }) => {
               {/* Redeem Limit */}
               <Grid item xs={12} md={6}>
                 {redeemRows.map(row => (
-                  <Box key={row.id} display='flex' mb={1} alignItems='center'>
+                  <Box key={row.id} display='flex' mb={1} alignItems='center' gap={1}>
                     <CustomTextField
                       label='Redeem Limit'
                       type='number'
                       fullWidth
                       value={row.value}
                       onChange={e =>
-                        setRedeemRows(prev => prev.map(r => (r.id === row.id ? { ...r, value: e.target.value } : r)))
+                        setRedeemRows(prev =>
+                          prev.map(r => (r.id === row.id ? { ...r, value: e.target.value } : r))
+                        )
                       }
                     />
+                    {redeemRows.length > 1 && (
+                      <IconButton
+                        onClick={() => removeRow(row.id)}
+                        size="small"
+                        color="error"
+                        sx={{ ml: 1 }}
+                      >
+                        <X size={18} />
+                      </IconButton>
+                    )}
                   </Box>
                 ))}
               </Grid>
 
-             <Grid item xs={12}>
-  <Box display='flex' justifyContent='flex-end'>
-    <Button
-      startIcon={<Plus />}
-      size='small'
-      disabled={voucherRows.some(r => !r.value)}  
-      onClick={() => {
-        const newId = Date.now()
-        setVoucherRows(prev => [...prev, { id: newId, value: '' }])
-        setRedeemRows(prev => [...prev, { id: newId, value: '' }])
-      }}
-    >
-      Add Row
-    </Button>
-  </Box>
-</Grid>
-
+              <Grid item xs={12}>
+                <Box display='flex' justifyContent='flex-end'>
+                  <Button
+                    startIcon={<Plus />}
+                    size='small'
+                    disabled={
+                      voucherRows.some(r => !r.value) || voucherRows.length >= voucherTypes.length
+                    }
+                    onClick={() => {
+                      const newId = Date.now()
+                      setVoucherRows(prev => [...prev, { id: newId, value: '' }])
+                      setRedeemRows(prev => [...prev, { id: newId, value: '' }])
+                    }}
+                  >
+                    Add Row
+                  </Button>
+                </Box>
+              </Grid>
             </Grid>
 
             {/* Price, Validity, Status */}

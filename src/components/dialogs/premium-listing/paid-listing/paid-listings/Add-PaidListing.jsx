@@ -26,6 +26,9 @@ export default function PaidMultiTabForm({ setModalOpen, getBanner }) {
   });
   const [businessKeyword, setBusinessKeyword] = useState();
 
+  console.log(formData, 'Form Data in MultiTabForm');
+  
+
   // Handler for basic details
   const handleBasicDetails = (basicDetailsData) => {
     console.log("Basic Details Data:", basicDetailsData);
