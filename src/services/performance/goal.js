@@ -11,7 +11,7 @@ const goalService = {
       toast.success(response.data.message)
       return response.data
     } catch (error) {
-      console.error('Error fetching goal:', error)
+      
       toast.error(error.response?.data.message || 'Failed to create goal')
     }
   },
@@ -69,7 +69,6 @@ const goalService = {
     }
   },
 
-
   deleteGoal: async Id => {
     const token = sessionStorage.getItem('user_token')
     console.log('Deleting goal with token:', token) // debug
@@ -89,7 +88,6 @@ const goalService = {
       throw error?.response?.data || { message: 'Something went wrong while deleting the goal' }
     }
   },
-
 
   getFreshBusiness: async ({ start, end, employee }) => {
     const token = sessionStorage.getItem('user_token')
@@ -114,7 +112,123 @@ const goalService = {
     }
   },
 
+  getUpdateBusiness: async ({ start, end, employee }) => {
+    const token = sessionStorage.getItem('user_token')
 
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`
+      }
+
+      const response = await axios.get(`${BASE_URL}/admin/goal/updatedBusiness`, {
+        params: { start, end, employee },
+        headers
+      })
+
+      return response.data
+    } catch (error) {
+      console.error('Error fetching updated business:', error)
+      throw error?.response?.data || { message: 'Something went wrong while fetching updated business' }
+    }
+  },
+
+  getFreshTemple: async ({ start, end, employee }) => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`
+      }
+
+      const response = await axios.get(`${BASE_URL}/admin/goal/getFreshTemple`, {
+        params: { start, end, employee },
+        headers
+      })
+
+      return response.data
+    } catch (error) {
+      console.error('Error fetching fresh temple:', error)
+      throw error?.response?.data || { message: 'Something went wrong while fetching fresh temple' }
+    }
+  },
+
+  getGuruDwara: async ({ start, end, employee }) => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`
+      }
+
+      const response = await axios.get(`${BASE_URL}/admin/goal/getGuruDwara`, {
+        params: { start, end, employee },
+        headers
+      })
+      console.log(response);
+      
+
+      return response.data
+    } catch (error) {
+      throw error?.response?.data || { message: 'Something went wrong while fetching guru dwara data' }
+    }
+  },
+
+   getMosque: async ({ start, end, employee }) => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`
+      }
+
+      const response = await axios.get(`${BASE_URL}/admin/goal/getMosque`, {
+        params: { start, end, employee },
+        headers
+      })
+
+      return response.data
+    } catch (error) {
+      throw error?.response?.data || { message: 'Something went wrong while fetching mosque data' }
+    }
+  },
+   getPaidBannerListing: async ({ start, end, employee }) => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`
+      }
+
+      const response = await axios.get(`${BASE_URL}/admin/goal/paidBannerListing`, {
+        params: { start, end, employee },
+        headers
+      })
+
+      return response.data
+    } catch (error) {
+      throw error?.response?.data || { message: 'Something went wrong while fetching paid Banner listing data' }
+    }
+  },
+
+ConvertFreeBusinessToPaid: async ({ start, end, employee }) => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`
+      }
+
+      const response = await axios.get(`${BASE_URL}/admin/goal/ConvertFreeBusinessToPaid`, {
+        params: { start, end, employee },
+        headers
+      })
+
+      return response.data
+    } catch (error) {
+      throw error?.response?.data || { message: 'Something went wrong while fetching Convert Free Business To Paid' }
+    }
+  }
 }
+// /ConvertFreeBusinessToPaid
 
 export default goalService

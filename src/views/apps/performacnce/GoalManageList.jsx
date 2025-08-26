@@ -71,8 +71,6 @@ const GoalManageList = () => {
   const getData = async () => {
     try {
       const res = await goalService.getGoal()
-    
-
       if (Array.isArray(res)) {
         setData(res)
       } else if (res?.data && Array.isArray(res.data)) {

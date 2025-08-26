@@ -41,7 +41,7 @@ import DeleteConfirmationDialog from '../deleteConfirmation'
 
 const productStatusObj = {
   active: { title: 'ACTIVE', color: 'success' },
-  inactive: { title: 'INACTIVE', color: 'warning' }
+  inactive: { title: 'INACTIVE', color: 'error' }
 }
 
 const formatDateForDisplay = dateStr => {
@@ -180,11 +180,7 @@ const DiscountCode = () => {
                          icon={<i className='tabler-trash text-2xl text-error' />}
                        />
                      )} 
-          {/* {hasPermission("utsav_package_discount_List:delete") && (
-            <Button size='small' color='error' onClick={() => handleDelete(row.original._id)}>
-              <i className='tabler-trash' />
-            </Button>
-          )} */}
+       
         </Box>
       ),
       enableSorting: false
