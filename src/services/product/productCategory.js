@@ -94,6 +94,23 @@ const productCategoryService = {
             throw error; // Re-throw the error for the calling component to handle
         }
     },
+
+    getCategoryById: async (docid) => {
+        const token = sessionStorage.getItem('user_token')
+
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+            }
+
+            const response = await axios.get(`${BASE_URL}/admin/category/${docid}`, { headers })
+            console.log(response.data, 'response service')
+            return response.data
+        } catch (error) {
+            console.error('Error adding bank:', error)
+            throw error
+        }
+    }
 }
 
 export default productCategoryService
