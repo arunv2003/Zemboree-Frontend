@@ -195,6 +195,18 @@ export const MODULES = [
       { name: 'all_employees', permissions: ['view', 'add', 'edit', 'delete', 'global_view'] }
     ]
   },
+
+  {
+    name: 'utsav_package',
+    submodules: [
+      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'voucher_type', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'utsav_packages', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'discount_List', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'All_orders', permissions: ['view', 'edit', 'delete', 'global_view'] },
+      { name: 'members_list', permissions: ['view', 'add', 'edit', 'delete'] }
+    ]
+  },
   //Support System
   {
     name: 'customer_care_ticket',

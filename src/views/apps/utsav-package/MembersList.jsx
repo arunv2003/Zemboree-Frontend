@@ -161,19 +161,6 @@ const MemberList = () => {
     color={statusData?.color || 'default'}
     size='small'
   />
-{/* 
-  {hasPermission("utsav_package_members_list:view") && (
-    <Button
-      size='small'
-      onClick={() => {
-        setSelectedOrder(row.original);
-        setViewDialogOpen(true);
-      }}
-    >
-      <i className='tabler-eye' />
-    </Button>
-  )} */}
-
   {hasPermission("utsav_package_members_list:edit") && (
     <Button
       size='small'

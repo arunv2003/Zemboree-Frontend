@@ -7,14 +7,10 @@ import {
   Typography,
   Button,
   Box,
-  TablePagination,
   Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  MenuItem
+  CircularProgress,
+  TablePagination
 } from '@mui/material'
-import { useRouter } from 'next/navigation'
 import {
   useReactTable,
   getCoreRowModel,
@@ -24,84 +20,95 @@ import {
   flexRender,
   createColumnHelper
 } from '@tanstack/react-table'
-import { rankItem } from '@tanstack/match-sorter-utils'
+import { toast } from 'react-toastify'
+import classnames from 'classnames'
+import ChevronRight from '@menu/svg/ChevronRight'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
 import styles from '@core/styles/table.module.css'
 import benefitsService from '@/services/utsav-packages/benifits.Service'
 import DeleteConfirmationDialog from '../deleteConfirmation'
+import PlanBenifitsEdit from '@/components/dialogs/plan-benfit/Plan-Benfits-edit'
+import { useAuth } from '@/contexts/AuthContext'
 
 const columnHelper = createColumnHelper()
 
+// ✅ Debounced search input (same as Utsav Packages)
+const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
+  const [value, setValue] = useState(initialValue)
+
+  useEffect(() => setValue(initialValue), [initialValue])
+
+  useEffect(() => {
+    const timeout = setTimeout(() => onChange(value), debounce)
+    return () => clearTimeout(timeout)
+  }, [value])
+
+  return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
+}
+
 const PlanBenefitsList = () => {
-  const router = useRouter()
   const [globalFilter, setGlobalFilter] = useState('')
   const [data, setData] = useState([])
-
-  //  Edit Dialog State
+  const [loading, setLoading] = useState(true)
+  const [openAdd, setOpenAdd] = useState(false)
   const [openEdit, setOpenEdit] = useState(false)
-  const [editRow, setEditRow] = useState(null)
+  const [selectedItem, setSelectedItem] = useState(null)
+  const { hasPermission } = useAuth()
 
-  //  Fetch packages on mount
-  useEffect(() => {
-    const fetchPackages = async () => {
-      try {
-        const response = await benefitsService.getBenefits()
-        if (Array.isArray(response)) setData(response)
-        else if (response?.data && Array.isArray(response.data)) setData(response.data)
-        else if (response?.result && Array.isArray(response.result)) setData(response.result)
-        else setData([])
-      } catch (error) {
-        console.error('Error fetching packages:', error)
-        setData([])
-      }
+  // ✅ Fetch Benefits
+  const fetchPackages = async () => {
+    try {
+      setLoading(true)
+      const response = await benefitsService.getBenefits()
+
+      let benefits = []
+      if (Array.isArray(response)) benefits = response
+      else if (response?.data) benefits = response.data
+      else if (response?.result) benefits = response.result
+
+      benefits.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      setData(benefits)
+    } catch (error) {
+      console.error('Fetch error:', error)
+      toast.error(error.message || 'Failed to fetch benefits')
+      setData([])
+    } finally {
+      setLoading(false)
     }
+  }
+
+  useEffect(() => {
     fetchPackages()
   }, [])
 
-  //  Delete
+  // ✅ Delete
   const handleDelete = async id => {
     const res = await benefitsService.deleteBenefits(id)
     if (res) setData(prev => prev.filter(item => item._id !== id))
   }
 
-  //  Open Edit Dialog (load full record from backend)
-  const handleEditClick = async row => {
-    try {
-      const response = await benefitsService.updateBenefits(row._id)
-      setEditRow(response.data) // full record including choosePackage
+  // ✅ Edit
+  const handleEdit = id => {
+    const itemToEdit = data.find(item => item._id === id)
+    if (itemToEdit) {
+      setSelectedItem(itemToEdit)
       setOpenEdit(true)
-    } catch (error) {
-      console.error('Error loading benefit:', error)
     }
   }
 
-  //  Save edited benefit
-  const handleEditSave = async () => {
-    if (!editRow) return
-
-    try {
-      const payload = {
-        title: editRow.title,
-        subTitle: editRow.subTitle,
-        image: editRow.image,
-        choosePackage: editRow.choosePackage || []
-      }
-
-      const res = await benefitsService.updateBenefits(editRow._id, payload)
-      if (res) {
-        setData(prev => prev.map(item => (item._id === editRow._id ? res.data : item)))
-      }
-    } catch (error) {
-      console.error('Error updating benefit:', error)
-    } finally {
-      setOpenEdit(false)
-    }
+  const handleEditClose = () => {
+    setOpenEdit(false)
+    setSelectedItem(null)
   }
 
-  const hasPermission = () => true
+  const handleSuccess = () => {
+    handleEditClose()
+    setOpenAdd(false)
+    fetchPackages()
+  }
 
-  // Table columns
+  // ✅ Columns
   const columns = useMemo(
     () => [
       columnHelper.accessor('image', {
@@ -110,104 +117,139 @@ const PlanBenefitsList = () => {
           <img
             src={info.getValue()}
             alt='Image'
-            width={60}
-            height={60}
+            width={35}
+            height={35}
             style={{ objectFit: 'cover', borderRadius: 8 }}
           />
         )
       }),
       columnHelper.accessor('choosePackage', {
         header: 'Choose Package',
-        cell: info => info.getValue()
+        cell: info => <Typography variant='body2'>{info.getValue()?.title}</Typography>
       }),
       columnHelper.accessor('title', {
         header: 'Title',
-        cell: info => info.getValue()
+        cell: info => <Typography variant='body2'>{info.getValue()}</Typography>
       }),
       columnHelper.accessor('subTitle', {
         header: 'Sub Title',
-        cell: info => info.getValue()
+        cell: info => (
+          <Typography
+            variant='body2'
+            sx={{ maxWidth: 300, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+          >
+            {info.getValue()}
+          </Typography>
+        )
       }),
       columnHelper.display({
         id: 'actions',
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center gap-2'>
-            {hasPermission('utsav_package_utsav_packages_list:edit') && (
-              <Button size='small' onClick={() => handleEditClick(row.original)}>
+            {hasPermission('utsav_package_master:edit') && (
+              <Button size='small' onClick={() => handleEdit(row.original._id)}>
                 <i className='tabler-edit' />
               </Button>
             )}
-
-            <DeleteConfirmationDialog
-              itemName='Benefit'
-              onConfirm={() => handleDelete(row.original._id)}
-              icon={<i className='tabler-trash text-2xl text-error' />}
-            />
+            {hasPermission('utsav_package_master:delete') && (
+              <DeleteConfirmationDialog
+                itemName='Benefit'
+                onConfirm={() => handleDelete(row.original._id)}
+                icon={<i className='tabler-trash text-2xl text-error' />}
+              />
+            )}
           </div>
         )
       })
     ],
-    []
+    [hasPermission, data]
   )
 
+  // ✅ Table instance
   const table = useReactTable({
     data,
     columns,
-    filterFns: {
-      fuzzy: (row, columnId, value, addMeta) => {
-        const itemRank = rankItem(row.getValue(columnId), value)
-        addMeta({ itemRank })
-        return itemRank.passed
-      }
-    },
     state: { globalFilter },
     onGlobalFilterChange: setGlobalFilter,
-    globalFilterFn: 'fuzzy',
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel()
   })
 
+  if (loading) {
+    return (
+      <Box display='flex' justifyContent='center' alignItems='center' height='50vh'>
+        <CircularProgress />
+      </Box>
+    )
+  }
+
   return (
     <Card>
+      {/* ✅ Header (same as UtsavPackages) */}
       <CardHeader
         title={<Typography variant='h4'>Plan Benefits</Typography>}
         action={
-          <Box sx={{ display: 'flex', gap: 2 }}>
-            <CustomTextField
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 2,
+              flexWrap: 'wrap',
+              flexDirection: { xs: 'column', sm: 'row' },
+              width: { xs: '100%', sm: 'auto' },
+              justifyContent: { xs: 'stretch', sm: 'flex-end' }
+            }}
+          >
+            <DebouncedInput
               value={globalFilter ?? ''}
-              onChange={e => setGlobalFilter(e.target.value)}
-              placeholder='Search...'
-              sx={{ minWidth: 200 }}
+              onChange={value => setGlobalFilter(String(value))}
+              placeholder='Search benefits...'
+              sx={{ minWidth: { xs: '100%', sm: 200 }, maxWidth: { xs: '100%', sm: 300 } }}
             />
-            <Button variant='contained' onClick={() => router.push('/en/apps/utsav-package/plan-benifits')}>
-              Add Plan Benefit
-            </Button>
+            {hasPermission('utsav_package_master:add') && (
+              <Button
+                variant='contained'
+                onClick={() => setOpenAdd(true)}
+                sx={{ color: 'white', width: { xs: '100%', sm: 'auto' } }}
+              >
+                Add Benefit
+              </Button>
+            )}
           </Box>
         }
       />
 
+      {/* ✅ Table (same style as UtsavPackages) */}
       <div className='overflow-x-auto'>
         <table className={styles.table}>
           <thead>
             {table.getHeaderGroups().map(headerGroup => (
               <tr key={headerGroup.id}>
                 {headerGroup.headers.map(header => (
-                  <th key={header.id}>{flexRender(header.column.columnDef.header, header.getContext())}</th>
+                  <th key={header.id}>
+                    {header.isPlaceholder ? null : (
+                      <div
+                        className={classnames({
+                          'flex items-center': header.column.getIsSorted(),
+                          'cursor-pointer select-none': header.column.getCanSort()
+                        })}
+                        onClick={header.column.getToggleSortingHandler()}
+                      >
+                        {flexRender(header.column.columnDef.header, header.getContext())}
+                        {header.column.getIsSorted() === 'asc' && <ChevronRight className='-rotate-90' />}
+                        {header.column.getIsSorted() === 'desc' && <ChevronRight className='rotate-90' />}
+                      </div>
+                    )}
+                  </th>
                 ))}
               </tr>
             ))}
           </thead>
           <tbody>
-            {table.getRowModel().rows.length === 0 ? (
-              <tr>
-                <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                  No benefits available
-                </td>
-              </tr>
-            ) : (
+            {table.getRowModel().rows.length > 0 ? (
               table.getRowModel().rows.map(row => (
                 <tr key={row.id}>
                   {row.getVisibleCells().map(cell => (
@@ -215,11 +257,26 @@ const PlanBenefitsList = () => {
                   ))}
                 </tr>
               ))
+            ) : (
+              <tr>
+                <td colSpan={columns.length} className='text-center py-4'>
+                  No benefits found
+                </td>
+              </tr>
             )}
           </tbody>
         </table>
       </div>
 
+      {/* ✅ Add & Edit Dialogs */}
+      <Dialog open={openAdd} onClose={() => setOpenAdd(false)} maxWidth='md' fullWidth>
+        <PlanBenifitsEdit onClose={() => setOpenAdd(false)} onSuccess={handleSuccess} />
+      </Dialog>
+      <Dialog open={openEdit} onClose={handleEditClose} maxWidth='md' fullWidth>
+        <PlanBenifitsEdit onClose={handleEditClose} editData={selectedItem} onSuccess={handleSuccess} />
+      </Dialog>
+
+      {/* ✅ Pagination */}
       <TablePagination
         component={() => <TablePaginationComponent table={table} />}
         count={table.getFilteredRowModel().rows.length}
@@ -227,46 +284,6 @@ const PlanBenefitsList = () => {
         page={table.getState().pagination.pageIndex}
         onPageChange={(_, page) => table.setPageIndex(page)}
       />
-
-      {/* 🔹 Edit Dialog */}
-      <Dialog open={openEdit} onClose={() => setOpenEdit(false)} fullWidth>
-        <DialogTitle>Edit Benefit</DialogTitle>
-        <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <CustomTextField
-            label='Title'
-            value={editRow?.title || ''}
-            onChange={e => setEditRow({ ...editRow, title: e.target.value })}
-          />
-          <CustomTextField
-            label='Sub Title'
-            value={editRow?.subTitle || ''}
-            onChange={e => setEditRow({ ...editRow, subTitle: e.target.value })}
-          />
-          {/* Show Image only */}
-          {editRow?.image && (
-            <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
-              <img
-                src={editRow.image}
-                alt='Benefit'
-                style={{ width: 150, height: 150, objectFit: 'cover', borderRadius: 8 }}
-              />
-            </Box>
-          )}
-
-          <CustomTextField
-            select
-            label='Choose Package'
-            value={editRow?.choosePackage?.[0] || ''}
-            onChange={e => setEditRow({ ...editRow, choosePackage: [e.target.value] })}
-          ></CustomTextField>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setOpenEdit(false)}>Cancel</Button>
-          <Button variant='contained' onClick={handleEditSave}>
-            Save
-          </Button>
-        </DialogActions>
-      </Dialog>
     </Card>
   )
 }
