@@ -132,9 +132,9 @@ const UtsavPackages = () => {
           <img
             src={info.getValue()}
             alt='Image'
-            width={60}
-            height={60}
-            style={{ objectFit: 'cover', borderRadius: 8 }}
+            width={35}
+            height={35}
+           
           />
         )
       }),

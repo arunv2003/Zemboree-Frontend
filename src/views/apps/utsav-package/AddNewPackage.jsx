@@ -44,7 +44,7 @@ const AddNewPackageForm = ({ data }) => {
 
   // Fetch vouchers & packages
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       try {
         const v = await voucherRoute.getVoucher()
         const p = await createPackageService.getPackage()
@@ -215,12 +215,22 @@ const AddNewPackageForm = ({ data }) => {
                       }
                     >
                       {voucherTypes
-                        .filter(v => !voucherRows.some(r => r.value === v._id && r.id !== row.id))
-                        .map(v => (
-                          <MenuItem key={v._id} value={v._id}>
-                            {v.vouchertype}
-                          </MenuItem>
-                        ))}
+                        .filter(v =>
+                          !voucherRows.some(
+                            r => r.value === v._id && r.id !== row.id
+                          )
+                        )
+                        .map(v => {
+                          if (v.status === "ACTIVE") {
+                            return (
+                              <MenuItem key={v._id} value={v._id}>
+                                {v.vouchertype}
+                              </MenuItem>
+                            )
+                          }
+                        })
+                      }
+
                     </CustomTextField>
                   </Box>
                 ))}
