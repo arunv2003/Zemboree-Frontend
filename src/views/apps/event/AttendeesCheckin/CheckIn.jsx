@@ -36,25 +36,31 @@ function CheckIn() {
     }, [id, arrayid])
 
     // Step 2: Fetch Tickets when `date` is ready
-    useEffect(() => {
-        const GetBookedUser = async () => {
-            try {
-                if (id && date) {
-                    const response = await TicketService.getBookedTicketByEventIdAttendees({ id, date })
-                    setAllTickets(response?.data || [])
-                }
-            } catch (error) {
-                console.error('Error fetching tickets:', error)
-            }
-        }
 
-        GetBookedUser()
+
+    const GetBookedUser = async () => {
+        try {
+            if (id && date) {
+                const response = await TicketService.getBookedTicketByEventIdAttendees({ id, date })
+                setAllTickets(response?.data || [])
+            }
+        } catch (error) {
+            console.error('Error fetching tickets:', error)
+        }
+    }
+
+
+    useEffect(() => {
+        if (id && date) {
+            GetBookedUser()
+
+        }
     }, [id, date])
 
     console.log(date, "entry")
     return (
         <div>
-            <EntryTable fetchEvent={fetchEvent} eventData={eventData} Selecteddate={date} AllTickets={AllTickets} arrayid={arrayid} />
+            <EntryTable fetchEvent={fetchEvent} eventData={eventData} Selecteddate={date} AllTickets={AllTickets} arrayid={arrayid} GetBookedUser={GetBookedUser} />
         </div>
     )
 }

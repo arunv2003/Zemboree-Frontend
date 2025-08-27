@@ -15,7 +15,7 @@ import { toast } from 'react-toastify'
 // Services and Components
 import serviceCategoryService from '@/services/business/service/serviceCategory.service.js'
 import AddServiceCategory from '@/components/dialogs/service-category/index'
-
+import { useAuth } from '@/contexts/AuthContext'
 // Icons
 import FiberManualRecordOutlinedIcon from '@mui/icons-material/FiberManualRecordOutlined'
 import ExpandLess from '@mui/icons-material/ExpandLess'
@@ -43,7 +43,9 @@ const CategoryTreeItem = ({
     level = 0,
     onEditCategory,
     globalFilter,
-    onAddSubcategory
+    onAddSubcategory,
+    fetchCategories,
+    hasPermission
 }) => {
     const [open, setOpen] = useState(false)
 
@@ -96,7 +98,7 @@ const CategoryTreeItem = ({
     }, [])
 
     const handleDelete = async (id) => {
-        const data = await serviceCategoryService.deleteServiceCategory(id)
+        await serviceCategoryService.deleteServiceCategory(id)
         toast.success('Category Deleted Successfully')
         fetchCategories()
     }
@@ -111,26 +113,29 @@ const CategoryTreeItem = ({
                 level={level}
                 secondaryAction={
                     <Box sx={{ display: 'flex', gap: 1 }}>
-                        <IconButton
-                            size="small"
-                            onClick={() => onAddSubcategory(category)}
-                            title="Add subcategory"
-                            sx={{ color: 'success.main' }}
-                        >
-                            <AddIcon fontSize="small" />
-                        </IconButton>
-                        <IconButton
-                            size="small"
-                            onClick={() => onEditCategory(category)}
-                            title="Edit category"
-                        >
-                            <i className='tabler-edit text-blue-500' />
-                        </IconButton>
-                        <DeleteConfirmationDialog
-                            itemName="category"
-                            onConfirm={() => handleDelete(category._id)}
-                            icon={<i className='tabler-trash text-red-500' />}
-                        />
+                        {hasPermission("listing_master:add") &&
+                            <IconButton
+                                size="small"
+                                onClick={() => onAddSubcategory(category)}
+                                title="Add subcategory"
+                                sx={{ color: 'success.main' }}
+                            >
+                                <AddIcon fontSize="small" />
+                            </IconButton>}
+                        {hasPermission("listing_master:edit") &&
+                            <IconButton
+                                size="small"
+                                onClick={() => onEditCategory(category)}
+                                title="Edit category"
+                            >
+                                <i className='tabler-edit text-blue-500' />
+                            </IconButton>}
+                        {hasPermission("listing_master:delete") &&
+                            <DeleteConfirmationDialog
+                                itemName="category"
+                                onConfirm={() => handleDelete(category._id)}
+                                icon={<i className='tabler-trash text-red-500' />}
+                            />}
                     </Box>
                 }
             >
@@ -184,6 +189,8 @@ const CategoryTreeItem = ({
                                 onEditCategory={onEditCategory}
                                 globalFilter={globalFilter}
                                 onAddSubcategory={onAddSubcategory}
+                                fetchCategories={fetchCategories}
+                                hasPermission={hasPermission}
                             />
                         ))}
                     </List>
@@ -195,6 +202,7 @@ const CategoryTreeItem = ({
 
 const ServiceCategoryTable = () => {
     const router = useRouter()
+    const { hasPermission } = useAuth()
     const [openAddEditDialog, setOpenAddEditDialog] = useState(false)
     const [editCategoryData, setEditCategoryData] = useState(null)
     const [categoryData, setCategoryData] = useState([])
@@ -217,7 +225,7 @@ const ServiceCategoryTable = () => {
 
     useEffect(() => {
         fetchCategories()
-    }, [fetchCategories])
+    }, [])
 
     const handleAddCategoryClick = useCallback(() => {
         setEditCategoryData(null)
@@ -296,9 +304,10 @@ const ServiceCategoryTable = () => {
                                 size="small"
                                 sx={{ maxWidth: '300px' }}
                             />
-                            <Button variant='contained' onClick={handleAddCategoryClick}>
-                                Add Category
-                            </Button>
+                            {hasPermission("listing_master:add") &&
+                                <Button variant='contained' onClick={handleAddCategoryClick}>
+                                    Add Category
+                                </Button>}
                         </Grid>
                     </Grid>
                 </CardContent>
@@ -326,6 +335,8 @@ const ServiceCategoryTable = () => {
                                         onEditCategory={handleEditCategory}
                                         globalFilter={globalFilter}
                                         onAddSubcategory={handleAddSubcategory}
+                                        fetchCategories={fetchCategories}
+                                        hasPermission={hasPermission}
                                     />
                                 ))
                             )}

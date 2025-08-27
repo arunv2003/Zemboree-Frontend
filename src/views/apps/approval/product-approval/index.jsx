@@ -168,12 +168,12 @@ const ViewProductTable = () => {
                 )
             }),
             columnHelper.accessor('Stock Status', {
-                header: 'stock',
+                header: 'Category',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col items-start'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row?.original?.stock}
+                                {row?.original?.categoryId?.name || ''}
                             </Typography>
                         </div>
                     </div>

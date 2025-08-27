@@ -131,7 +131,8 @@ const EditListing = ({ tabContentList }) => {
         socialLinksData: allData.socialLinksData,
         logo: getLogoImage(),
         coverImage: getCoverImage(),
-        businessImages: getBusinessImages()
+        businessImages: getBusinessImages(),
+        attributes: allData.attributes,
       }
 
       console.log(payload, "payload for update");

@@ -11,8 +11,8 @@ import EditKeywordManager from './EditFixedKeyword';
 import EditBasicDetail from './EditFixedBasicDetail';
 
 export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedPosation }) {
-
-   
+    const fixedListingId = FixedPosation?._id;
+    console.log(FixedPosation,"FixedPosationFixedPosation");
     
 
     const [tabIndex, setTabIndex] = useState(0);
@@ -61,13 +61,14 @@ export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedP
                     vendorId: FixedPosation.basicDetails?.vendorId || '',
                     validity: FixedPosation.basicDetails?.validity || '',
                     publishDate: FixedPosation.basicDetails?.publishDate || '',
+                    vender: FixedPosation.basicDetails?.vender || '',
                     perDayPrice: FixedPosation.basicDetails?.perDayPrice || '',
                     FixedListing: FixedPosation.basicDetails?.FixedListing || ''
                 },
                 status: FixedPosation.status || "PENDING", // Use FixedPosation.status directly
                 keywords: {
                     keywords: FixedPosation.location?.keywords?.map(kw => // Corrected path to keywords
-                       kw.keyName,
+                        kw.keyName,
                     ) || []
                 },
                 location: {
@@ -90,8 +91,8 @@ export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedP
                 country: FixedPosation.location?.country || null,
                 city: FixedPosation.location?.city || null,
                 state: FixedPosation.location?.state || null,
-                keywords: FixedPosation.location?.keywords|| [],
-                
+                keywords: FixedPosation.location?.keywords || [],
+
             });
 
             setBusinessKeyword(FixedPosation.keywords?.keywords?.map(kw => ({
@@ -102,8 +103,8 @@ export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedP
     }, [FixedPosation]);
 
 
-   
-    
+
+
 
 
     const handlePreviousClick = () => {
@@ -123,18 +124,18 @@ export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedP
 
     // Safe handler for keywords
     const handleKeyword = (keywords) => {
-        
-        
+
+
         // Assuming keywords is an array of objects like { name: "...", _id: "..." }
         setFormData((prev) => ({
             ...prev,
             keywords: {
-                keywords: keywords.map(kw => ({kw}))
+                keywords: keywords.map(kw => ({ kw }))
             },
         }));
     };
 
-    const GetLocution = (LocutionData) => {        
+    const GetLocution = (LocutionData) => {
         setFormData((prev) => ({
             ...prev,
             location: LocutionData
@@ -147,8 +148,8 @@ export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedP
     };
 
 
-   
-    
+
+
 
     // Robust validation functions
     const isBasicDetailsValid = () => {
@@ -225,7 +226,7 @@ export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedP
         if (tabIndex < 3) {
             setTabIndex(prevIndex => prevIndex + 1); // Use functional update
         } else {
-            
+
 
             const paidListingId = FixedPosation?._id;
             try {
@@ -241,7 +242,7 @@ export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedP
     };
 
 
- 
+
 
 
     return (
@@ -331,14 +332,17 @@ export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedP
                 {tabIndex === 3 && (
                     <EditFixedListingInvoice
                         handlePreviousClick={handlePreviousClick}
+                        fixedListingId={fixedListingId}
                         formData={formData} // Consider passing only necessary data to avoid prop drilling
                         getPrice={getPrice}
+                        getFixedListing={getFixedListing}
                         data={formData.amount}
+                        setModalOpen={setModalOpen}
                         onChange={handleChange('amount')}
                     />
                 )}
 
-                 <Box className="mt-6 flex justify-between">
+                <Box className="mt-6 flex justify-between">
                     {tabIndex >= 3 && (
                         <Button variant="outlined" onClick={handlePreviousClick}>
                             Previous

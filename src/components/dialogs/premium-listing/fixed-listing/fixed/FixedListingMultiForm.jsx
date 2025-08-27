@@ -43,6 +43,9 @@ export default function FixedMultiTabForm({ setModalOpen, getFixedListing }) {
     }
   });
 
+  console.log(formData, 'Form Data in MultiTabForm');
+  
+
   const [businessKeyword, setBusinessKeyword] = useState();
 
   // Handler for basic details
@@ -68,6 +71,8 @@ export default function FixedMultiTabForm({ setModalOpen, getFixedListing }) {
 
 
   const GetLocution = async (LocationData) => {
+    console.log(LocationData, 'LocationData in GetLocution');
+    
     // Prepare keyword + area data
     const keywordAreaData = Array.isArray(LocationData?.keywords)
       ? LocationData.keywords.map(kw => ({
@@ -76,6 +81,8 @@ export default function FixedMultiTabForm({ setModalOpen, getFixedListing }) {
         areas: kw.areas || []
       }))
       : [];
+      console.log(keywordAreaData, 'keywordAreaData in GetLocution');
+      
 
     // Set form data with all location values
     setFormData(prev => ({
@@ -170,6 +177,8 @@ export default function FixedMultiTabForm({ setModalOpen, getFixedListing }) {
     if (tabIndex < 3) {
       setTabIndex(tabIndex + 1);
     } else {
+      console.log(formData, "formDataformDataformData");
+      
       const result = await FixedListing.addFixedListing(formData)
       setModalOpen(false)
       toast.success(result?.message)

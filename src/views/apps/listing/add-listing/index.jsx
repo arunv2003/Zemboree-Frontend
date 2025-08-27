@@ -129,7 +129,8 @@ const AddListing = ({ tabContentList }) => {
         socialLinksData: allData.socialLinksData,
         logo: allData.logo,
         coverImage: allData.coverImage,
-        businessImages: allData.businessImages
+        businessImages: allData.businessImages,
+        attributes: allData.attributes,
       }
       console.log(payload, "payload");
 

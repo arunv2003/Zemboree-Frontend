@@ -73,7 +73,7 @@ const MemberList = () => {
   const [data, setData] = useState([]);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState(null);
-  const {hasPermission} =useAuth()
+  const { hasPermission } = useAuth()
 
   useEffect(() => {
     memberList();
@@ -81,7 +81,7 @@ const MemberList = () => {
 
   const memberList = async () => {
     try {
-      const res = await createUtsavService.getAllOrder();
+      const res = await createUtsavService.getAllOrder(true);
       const allOrders = res.data?.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
       setData(allOrders);
     } catch (error) {
@@ -130,29 +130,28 @@ const MemberList = () => {
         header: 'PACKAGE NAME',
         cell: info => info.getValue()?.title || 'N/A'
       }),
-      columnHelper.accessor('purchaseDate', {
+      columnHelper.accessor('updatedAt', {
         header: 'PURCHASE DATE',
         cell: info => {
           const date = info.getValue();
           return date
             ? new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })
-            : '';
+            : "N/A";
         }
       }),
-      columnHelper.accessor('expireDate', {
+      columnHelper.accessor('validDate', {
         header: 'EXPIRE DATE',
         cell: info => {
           const date = info.getValue();
           return date
             ? new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })
-            : '';
+            : 'N/A';
         }
       }),
-      columnHelper.accessor('paymentStatus', {
-        header: 'PAYMENT STATUS',
+      columnHelper.accessor('membershipStatus', {
+        header: 'MemberShip Status',
         cell: ({ row }) => {
-          const status = row.original.paymentStatus?.toUpperCase();
-          const statusData = productStatusObj[status];
+          const status = row.original.membershipStatus;
           return (
             <Box display='flex' alignItems='center' gap={1}>
   <Chip
@@ -264,58 +263,58 @@ const MemberList = () => {
         }}
       />
 
-  <Dialog
-  fullWidth
-  maxWidth='sm'
-  scroll='body'
-  open={editDialogOpen}
-  onClose={() => setEditDialogOpen(false)}
-  sx={{
-    '& .MuiDialog-paper': {
-      overflow: 'visible',
-      borderRadius: 2,
-      padding: 2,
-      border: 'none',
-      boxShadow: 'none',
-      position: 'relative'
-    }
-  }}
->
-  {/* Close Icon in Top Right */}
-  <DialogCloseButton onClick={() => setEditDialogOpen(false)} disableRipple>
-    <i className='tabler-x' />
-  </DialogCloseButton>
-
-  {/* Title */}
-  <DialogTitle className='text-center' sx={{ pb: 2 }}>
-    Edit Payment Status
-  </DialogTitle>
-
-  {/* Content */}
-  <DialogContent sx={{ border: 'none', paddingTop: 0 }}>
-    <Grid container spacing={2} mt={1}>
-      <Grid item xs={12}>
-        <Select
-          fullWidth
-          value={selectedOrder?.paymentStatus?.toUpperCase() || ''}
-          onChange={e =>
-            setSelectedOrder(prev => ({ ...prev, paymentStatus: e.target.value }))
+      <Dialog
+        fullWidth
+        maxWidth='sm'
+        scroll='body'
+        open={editDialogOpen}
+        onClose={() => setEditDialogOpen(false)}
+        sx={{
+          '& .MuiDialog-paper': {
+            overflow: 'visible',
+            borderRadius: 2,
+            padding: 2,
+            border: 'none',
+            boxShadow: 'none',
+            position: 'relative'
           }
-        >
-          <MenuItem value='PENDING'>PENDING</MenuItem>
-          <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-        </Select>
-      </Grid>
-    </Grid>
-  </DialogContent>
+        }}
+      >
+        {/* Close Icon in Top Right */}
+        <DialogCloseButton onClick={() => setEditDialogOpen(false)} disableRipple>
+          <i className='tabler-x' />
+        </DialogCloseButton>
 
-  {/* Actions */}
-  <DialogActions sx={{ borderTop: 'none', justifyContent: 'flex-end', pt: 2 }}>
-    <Button onClick={handleStatusUpdate} variant='contained'>
-      Update
-    </Button>
-  </DialogActions>
-</Dialog>
+        {/* Title */}
+        <DialogTitle className='text-center' sx={{ pb: 2 }}>
+          Edit Payment Status
+        </DialogTitle>
+
+        {/* Content */}
+        <DialogContent sx={{ border: 'none', paddingTop: 0 }}>
+          <Grid container spacing={2} mt={1}>
+            <Grid item xs={12}>
+              <Select
+                fullWidth
+                value={selectedOrder?.paymentStatus?.toUpperCase() || ''}
+                onChange={e =>
+                  setSelectedOrder(prev => ({ ...prev, paymentStatus: e.target.value }))
+                }
+              >
+                <MenuItem value='PENDING'>PENDING</MenuItem>
+                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+              </Select>
+            </Grid>
+          </Grid>
+        </DialogContent>
+
+        {/* Actions */}
+        <DialogActions sx={{ borderTop: 'none', justifyContent: 'flex-end', pt: 2 }}>
+          <Button onClick={handleStatusUpdate} variant='contained'>
+            Update
+          </Button>
+        </DialogActions>
+      </Dialog>
 
 
 

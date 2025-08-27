@@ -11,7 +11,7 @@ import DialogContent from '@mui/material/DialogContent'
 import Typography from '@mui/material/Typography'
 import Divider from '@mui/material/Divider'
 import CustomTextField from '@core/components/mui/TextField'
-import { Box, Tab, Tabs, Stack, MenuItem, DialogActions } from '@mui/material'
+import { Box, Tab, Tabs, Stack, MenuItem, DialogActions, TableContainer, Table, TableHead, TableRow, TableCell, TableBody, Card, CardMedia, CardContent } from '@mui/material'
 import approvalService from "@/services/approval/approval.service"
 
 // Local Component
@@ -174,6 +174,74 @@ const ViewApprovalDetail = ({ open, setOpen, data, onSuccess }) => {
         setActiveTab(newValue)
     }
 
+    const renderAttributeTable = (attributes) => {
+        const attributesArray = Array.isArray(attributes) ? attributes : [attributes];
+        return (
+            <TableContainer>
+                <Table>
+                    <TableHead>
+                        <TableRow>
+                            <TableCell sx={{ fontWeight: 'bold' }}>Attribute</TableCell>
+                            <TableCell sx={{ fontWeight: 'bold' }}>Value</TableCell>
+                        </TableRow>
+                    </TableHead>
+                    <TableBody>
+                        {attributesArray?.length > 0 ? (
+                            attributesArray.map((attr, index) => (
+                                <TableRow key={index}>
+                                    <TableCell>{attr.name || 'N/A'}</TableCell>
+                                    <TableCell>{attr.values?.[0] || 'N/A'}</TableCell>
+                                </TableRow>
+                            ))
+                        ) : (
+                            <TableRow>
+                                <TableCell colSpan={2}>No attributes found</TableCell>
+                            </TableRow>
+                        )}
+                    </TableBody>
+                </Table>
+            </TableContainer>
+        );
+    };
+
+    const renderVariantsTable = (variants) => {
+        return (
+            <TableContainer>
+                <Table>
+                    <TableHead>
+                        <TableRow>
+                            <TableCell sx={{ fontWeight: 'bold' }}>Variant</TableCell>
+                            <TableCell sx={{ fontWeight: 'bold' }}>Price</TableCell>
+                            <TableCell sx={{ fontWeight: 'bold' }}>Happening Price</TableCell>
+                            <TableCell sx={{ fontWeight: 'bold' }}>Quantity</TableCell>
+                            <TableCell sx={{ fontWeight: 'bold' }}>SKU</TableCell>
+                            <TableCell sx={{ fontWeight: 'bold' }}>Track Inventory</TableCell>
+                        </TableRow>
+                    </TableHead>
+                    <TableBody>
+                        {variants?.length > 0 ? (
+                            variants.map((variant) => (
+                                <TableRow key={variant.id}>
+                                    <TableCell>{variant.combination?.[0]?.optionLabel || 'N/A'}</TableCell>
+                                    <TableCell>{variant.price || 'N/A'}</TableCell>
+                                    <TableCell>{variant.specialPrice || 'N/A'}</TableCell>
+                                    <TableCell>{variant.quantity || 'N/A'}</TableCell>
+                                    <TableCell>{variant.sku || 'N/A'}</TableCell>
+                                    <TableCell>{variant.trackInventory ? 'Yes' : 'No'}</TableCell>
+                                </TableRow>
+                            ))
+                        ) : (
+                            <TableRow>
+                                <TableCell colSpan={6}>No variants found</TableCell>
+                            </TableRow>
+                        )}
+                    </TableBody>
+                </Table>
+            </TableContainer>
+        );
+    };
+
+
     return (
         <Dialog
             fullWidth
@@ -190,7 +258,7 @@ const ViewApprovalDetail = ({ open, setOpen, data, onSuccess }) => {
             <DialogTitle variant='h4' className='text-center'>
                 Product Details
             </DialogTitle>
-
+            <Divider />
             <DialogContent dividers>
                 <Tabs value={activeTab} onChange={handleTabChange} variant='scrollable' scrollButtons='auto'>
                     <Tab label='Product Info' />
@@ -200,63 +268,75 @@ const ViewApprovalDetail = ({ open, setOpen, data, onSuccess }) => {
                 <Box sx={{ mt: 3 }}>
                     {/* Product Info Tab */}
                     {activeTab === 0 && data?.product && (
-                        <Grid container spacing={2}>
-                            {/* Company Info Section */}
-                            <Grid size={{ xs: 12 }}>
+                        <Grid container spacing={4}>
+                            {/* Product Information Section */}
+                            <Grid xs={12}>
                                 <Typography variant='h6' className='font-bold py-2' color='primary'>Product Information</Typography>
+                                <Grid container spacing={2}>
+                                    <Grid size={{ xs: 12, md: 6 }}>
+                                        <Typography variant='body1'><Box component="span" fontWeight="bold">Vendor ID:</Box> {product?.businessId?.vendorId || 'N/A'}</Typography>
+                                    </Grid>
+                                    <Grid size={{ xs: 12, md: 6 }}>
+                                        <Typography variant='body1'><Box component="span" fontWeight="bold">Product Name:</Box> {product?.name || 'N/A'}</Typography>
+                                    </Grid>
+                                    <Grid size={{ xs: 12, md: 6 }}>
+                                        <Typography variant='body1'><Box component="span" fontWeight="bold">Category:</Box> {product?.categoryId?.name || 'N/A'}</Typography>
+                                    </Grid>
+                                    <Grid size={{ xs: 12, md: 6 }}>
+                                        <Typography variant='body1'><Box component="span" fontWeight="bold">Weight:</Box> {product?.weight || 'N/A'}</Typography>
+                                    </Grid>
+                                    <Grid size={{ xs: 12, md: 6 }}>
+                                        <Typography variant='body1'><Box component="span" fontWeight="bold">Style Code:</Box> {product?.styleCode || 'N/A'}</Typography>
+                                    </Grid>
+                                    <Grid size={{ xs: 12, md: 6 }}>
+                                        <Typography variant='body1'><Box component="span" fontWeight="bold">HSN Code:</Box> {product?.hsnCode || 'N/A'}</Typography>
+                                    </Grid>
+                                    <Grid size={{ xs: 12, md: 6 }}>
+                                        <Typography variant='body1'><Box component="span" fontWeight="bold">GST:</Box> {product?.gst || 'N/A'}</Typography>
+                                    </Grid>
+                                    <Grid size={{ xs: 12, md: 6 }}>
+                                        <Typography variant='body1'><Box component="span" fontWeight="bold">Status:</Box> {product?.status || 'N/A'}</Typography>
+                                    </Grid>
+                                    <Grid size={{ xs: 12, md: 6 }}>
+                                        <Typography variant='body1'><Box component="span" fontWeight="bold">Description:</Box> {product?.description || 'N/A'}</Typography>
+                                    </Grid>
+                                </Grid>
                             </Grid>
 
-                            <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
-                                <Typography className='font-bold' variant='body1' color='text.secondary'>Vendor Id:</Typography>
-                                <Typography variant='body2'>{data?.product?.businessId?.vendorId || 'N/A'}</Typography>
-                            </Grid>
-                            <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
-                                <Typography className='font-bold' variant='body1' color='text.secondary'>Product Name:</Typography>
-                                <Typography variant='body2'>{data?.product?.name || 'N/A'}</Typography>
-                            </Grid>
-                            <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
-                                <Typography className='font-bold' variant='body1' color='text.secondary'>Product Group Name:</Typography>
-                                <Typography variant='body2'>{data.product?.productGroupId?.name || 'N/A'}</Typography> {/* Corrected access to productGroupId */}
-                            </Grid>
-                            <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
-                                <Typography className='font-bold' variant='body1' color='text.secondary'>Actual Price:</Typography>
-                                <Typography variant='body2'>{data?.product?.actualPrice || 'N/A'}</Typography>
-                            </Grid>
-                            <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
-                                <Typography className='font-bold' variant='body1' color='text.secondary'>Offer Price:</Typography>
-                                <Typography variant='body2'>{data?.product?.offerPrice || 'N/A'}</Typography>
-                            </Grid>
-                            <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
-                                <Typography className='font-bold' variant='body1' color='text.secondary'>Stock:</Typography>
-                                <Typography variant='body2'>{data?.product?.stock || 'N/A'}</Typography>
-                            </Grid>
-                            <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
-                                <Typography className='font-bold' variant='body1' color='text.secondary'>Status:</Typography>
-                                <Typography variant='body2'>{data?.product?.status || 'N/A'}</Typography>
-                            </Grid>
-                            <Grid size={{ xs: 12, md: 6 }} className='flex gap-2 items-center'>
-                                <Typography className='font-bold' variant='body1' color='text.secondary'>Description:</Typography>
-                                <Typography variant='body2'>{data?.product?.description || 'N/A'}</Typography>
-                            </Grid>
-
-                            {/* Divider between sections */}
                             <Grid size={{ xs: 12 }}>
                                 <Divider sx={{ my: 2 }} />
                             </Grid>
-                            <Grid container spacing={2} alignItems="center" justifyContent="space-between" sx={{ pt: 3, width: '100%' }}>
-                                {/* Left side: "Update Status :" label and Dropdown */}
-                                <Grid item xs={12} sm={6}>
-                                    <Stack direction="row" spacing={2} alignItems="center"> {/* Stack them horizontally */}
-                                        <Typography variant='body2' color='text.primary' className='font-bold text-lg' sx={{ whiteSpace: 'nowrap' }} >
+                            {/* Product Attributes Section */}
+                            <Grid size={{ xs: 12 }}>
+                                <Typography variant='h6' className='font-bold py-2' color='primary'>Product Attributes</Typography>
+                                {renderAttributeTable(product?.attributes)}
+                            </Grid>
+
+                            {/* Product Variants Section */}
+                            <Grid size={{ xs: 12 }}>
+                                <Typography variant='h6' className='font-bold py-2' color='primary'>Product Variants</Typography>
+                                {renderVariantsTable(product?.variants)}
+                            </Grid>
+                            <Grid size={{ xs: 12 }}>
+                                <Divider sx={{ my: 2 }} />
+                            </Grid>
+                            {/* Status Update Section */}
+                            <Grid size={{ xs: 12 }} container spacing={2} alignItems="center">
+                                <Grid item size={{ xs: 12, sm: 6 }}>
+                                    <Stack direction="row" spacing={2} alignItems="center">
+                                        <Typography variant='body2' color='text.primary' className='font-bold text-lg' sx={{ whiteSpace: 'nowrap' }}>
                                             Update Status :
                                         </Typography>
-                                        <CustomTextField select fullWidth value={selectedStatus} onChange={handleStatusChange}
+                                        <CustomTextField
+                                            select
+                                            fullWidth
+                                            value={selectedStatus}
+                                            onChange={handleStatusChange}
                                             SelectProps={{
                                                 displayEmpty: true,
                                                 renderValue: (selected) => (!selected ? <span>Select Status</span> : selected)
                                             }}
                                             size="small"
-                                            sx={{ minWidth: 150 }}
                                         >
                                             {statuses.map((statusOption) => (
                                                 <MenuItem key={statusOption.value} value={statusOption.value}>
@@ -269,20 +349,22 @@ const ViewApprovalDetail = ({ open, setOpen, data, onSuccess }) => {
 
                                 {selectedStatus === 'REJECTED' && (
                                     <Grid item xs={12}>
-                                        <CustomTextField label="Reason" multiline minRows={2} fullWidth value={reason} onChange={handleReasonChange} size="small"
-                                            error={Boolean(errors.reason)} helperText={errors.reason}
+                                        <CustomTextField
+                                            label="Reason"
+                                            multiline
+                                            minRows={2}
+                                            fullWidth
+                                            value={reason}
+                                            onChange={handleReasonChange}
+                                            size="small"
+                                            error={Boolean(errors.reason)}
+                                            helperText={errors.reason}
                                         />
                                     </Grid>
                                 )}
 
-                                {/* Right side: Update Status Button and Close Button */}
-                                <Grid item xs={12} sm={6} sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}> {/* Align to end */}
-                                    <Button
-                                        onClick={handleUpdateStatus}
-                                        variant='contained'
-                                        color='primary'
-                                        disabled={!selectedStatus}
-                                    >
+                                <Grid item xs={12} sm={6} sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
+                                    <Button onClick={handleUpdateStatus} variant='contained' disabled={!selectedStatus}>
                                         Update Status
                                     </Button>
                                     <Button onClick={handleClose} variant='outlined' color='secondary'>
@@ -295,92 +377,73 @@ const ViewApprovalDetail = ({ open, setOpen, data, onSuccess }) => {
 
                     {/* Product Image Info Tab */}
                     {activeTab === 1 && data?.images && (
-                        <Grid container spacing={2} direction='column'>
-
-                            {/* Section: Location Info */}
+                        <Grid container spacing={4}>
                             <Grid size={{ xs: 12 }}>
-                                <Typography variant='h6' gutterBottom>Product Images</Typography>
+                                <Typography variant='h6' className='font-bold py-2' color='primary'>Product Images</Typography>
                             </Grid>
-
-                            <Grid container spacing={2} >
-                                {images && images.length > 0 ? (
-                                    <Grid container spacing={4}>
-                                        {images.map((image) => (
-                                            <Grid item xs={12} sm={6} md={4} key={image._id}>
-                                                <Box sx={{ border: '1px solid #eee', borderRadius: 1, p: 2 }}>
-                                                    {/* The Image Preview */}
-                                                    <img
-                                                        src={image.url}
-                                                        alt={`Business Image ${image._id}`}
-                                                        style={{
-                                                            width: '100%',
-                                                            height: '150px', // Fixed height for consistency
-                                                            objectFit: 'cover', // Ensures image covers the area without distortion
-                                                            borderRadius: '4px'
-                                                        }}
-                                                    />
-                                                    <Stack direction="row" spacing={2} alignItems="center" mt={2}>
-                                                        {/* Status Dropdown */}
-                                                        <CustomTextField
-                                                            select
-                                                            fullWidth
-                                                            // label="Status" // Label can be added if desired
-                                                            value={imageStatuses[image._id] || 'PENDING'} // Use state value, or 'PENDING' as default
-                                                            onChange={(e) => handleImageStatusChange(image._id, e.target.value)}
-                                                            size="small"
-                                                        >
-                                                            {allowedImageStatuses.map((option) => (
-                                                                <MenuItem key={option.value} value={option.value}>
-                                                                    {option.label}
-                                                                </MenuItem>
-                                                            ))}
-                                                        </CustomTextField>
-
-                                                        <Button
-                                                            variant="contained"
-                                                            onClick={() => handleUpdateImageStatus(image._id)}
-                                                            // Disable if status hasn't changed from original or is not selected
-                                                            disabled={!imageStatuses[image._id] || imageStatuses[image._id] === image.status}
-                                                        >
-                                                            Update
-                                                        </Button>
-                                                    </Stack>
-
-                                                    <Typography variant="body2" color="text.secondary" mt={1}>
-                                                        Current Status: {image.status || 'PENDING'}
-                                                    </Typography>
-                                                </Box>
-                                            </Grid>
-                                        ))}
+                            {images && images.length > 0 ? (
+                                images.map((image) => (
+                                    <Grid size={{ xs: 12, md: 6, sm: 4 }} key={image._id}>
+                                        <Card>
+                                            <CardMedia
+                                                component="img"
+                                                height="150"
+                                                image={image.url}
+                                                alt={`Product Image ${image._id}`}
+                                                sx={{ objectFit: 'cover' }}
+                                            />
+                                            <CardContent>
+                                                <Typography variant="body2" color="text.secondary" mb={2}>
+                                                    Current Status: {image.status || 'PENDING'}
+                                                </Typography>
+                                                <Stack direction="row" spacing={1} alignItems="center">
+                                                    <CustomTextField
+                                                        select
+                                                        fullWidth
+                                                        value={imageStatuses[image._id] || 'PENDING'}
+                                                        onChange={(e) => handleImageStatusChange(image._id, e.target.value)}
+                                                        size="small"
+                                                    >
+                                                        {allowedImageStatuses.map((option) => (
+                                                            <MenuItem key={option.value} value={option.value}>
+                                                                {option.label}
+                                                            </MenuItem>
+                                                        ))}
+                                                    </CustomTextField>
+                                                    <Button
+                                                        variant="contained"
+                                                        onClick={() => handleUpdateImageStatus(image._id)}
+                                                        disabled={!imageStatuses[image._id] || imageStatuses[image._id] === image.status}
+                                                    >
+                                                        Update
+                                                    </Button>
+                                                </Stack>
+                                            </CardContent>
+                                        </Card>
                                     </Grid>
-                                ) : (
+                                ))
+                            ) : (
+                                <Grid size={{ xs: 12 }}>
                                     <Typography variant="body1" className='text-center'>
                                         No images available for this business.
                                     </Typography>
-                                )}
-                            </Grid>
-
-                            <DialogContent sx={{ justifyContent: 'flex-end', my: 3, gap: 4 }} >
+                                </Grid>
+                            )}
+                            <Grid size={{ xs: 12 }} sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, pt: 4 }}>
                                 {images && images.length > 0 && (
-                                    <Button
-                                        onClick={handleApproveAllProductImages}
-                                        variant='contained'
-                                        color='success'
-                                    >
+                                    <Button onClick={handleApproveAllProductImages} variant='contained' color='success'>
                                         Approve All Pending Images
                                     </Button>
                                 )}
                                 <Button onClick={handleClose} variant='outlined' color='secondary'>
                                     Close
                                 </Button>
-                            </DialogContent>
-
+                            </Grid>
                         </Grid>
                     )}
-
                 </Box>
             </DialogContent>
-        </Dialog >
+        </Dialog>
     )
 }
 

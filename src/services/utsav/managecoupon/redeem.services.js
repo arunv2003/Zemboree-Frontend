@@ -78,6 +78,20 @@ const RedeemRoute = {
             console.error(error);
         }
     },
+    ClaimCoupon: async (data) => {
+        const token = sessionStorage.getItem("user_token");
+        try {
+
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            };
+            const response = await axios.post(`${BASE_URL}/redeem/claims`, data, { headers });
+            return response.data;
+        } catch (error) {
+            return error.response;
+        }
+    },
 
 
 

@@ -23,8 +23,9 @@ import menuItemStyles from '@core/styles/vertical/menuItemStyles'
 import menuSectionStyles from '@core/styles/vertical/menuSectionStyles'
 import { useAuth } from '@/contexts/AuthContext'
 import EventIcon from '@mui/icons-material/Event';
-import { BarChart2, BookOpenCheck, BrainCircuit, CalendarDays, CheckCircle, FileCheck, FileQuestion, ListTree, Mail, Puzzle, Trophy } from 'lucide-react'
+import { BarChart2, BookOpenCheck, BrainCircuit, CalendarDays, CheckCircle, FileCheck, FileQuestion, ListTree, Mail, Puzzle, Settings, Trophy } from 'lucide-react'
 import TrackChangesIcon from '@mui/icons-material/TrackChanges';
+import { icon } from 'leaflet'
 
 
 
@@ -111,11 +112,11 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {hasPermission('listing_all_listing:view') && (
                 <MenuItem href={`/${locale}/apps/listing/all-listing`}>All Listing</MenuItem>
               )}
-              {hasPermission('listing_update_listing:view') && (
-                <MenuItem href={`/${locale}/apps/listing/update-listing`}>Update Listing</MenuItem>
-              )}
               {hasPermission('listing_all_listing:add') && (
                 <MenuItem href={`/${locale}/apps/listing/add-listing`}>Add Listing</MenuItem>
+              )}
+              {hasPermission('listing_update_listing:view') && (
+                <MenuItem href={`/${locale}/apps/listing/update-listing`}>Update Listing</MenuItem>
               )}
               {hasPermission('listing_master:view') && (
                 <SubMenu label='Masters'>
@@ -126,8 +127,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                     <MenuItem href={`/${locale}/apps/listing/masters/location/areas`}>Area List</MenuItem>
                   </SubMenu>
                   <SubMenu label='Business Category'>
-                    <MenuItem href={`/${locale}/apps/listing/masters/view-category`}>Category List</MenuItem>
-                    <MenuItem href={`/${locale}/apps/listing/masters/view-subcategory`}>Sub Category List</MenuItem>
+                    {/* <MenuItem href={`/${locale}/apps/listing/service/attribute-set`}>Attribte Set</MenuItem> */}
+                    <MenuItem href={`/${locale}/apps/listing/service/attribute`}>Attribute</MenuItem>
+                    <MenuItem href={`/${locale}/apps/listing/service/category`}>Category</MenuItem>
                   </SubMenu>
                   <MenuItem href={`/${locale}/apps/listing/masters/business-nature`}>Nature Of Business</MenuItem>
                   <MenuItem href={`/${locale}/apps/listing/masters/business-legal`}>Business Legal Status</MenuItem>
@@ -137,26 +139,22 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                   <MenuItem href={`/${locale}/apps/listing/masters/gst-turnover`}>Business GST Turnover</MenuItem>
                 </SubMenu>
               )}
-              <SubMenu label='Service Category'>
-                <MenuItem href={`/${locale}/apps/listing/service/attribute-set`}>Attribte Set</MenuItem>
-                <MenuItem href={`/${locale}/apps/listing/service/attribute`}>Attribte</MenuItem>
-                <MenuItem href={`/${locale}/apps/listing/service/category`}>Category</MenuItem>
-              </SubMenu>
-
-              {/* <MenuItem href={`/${locale}/apps/listing/listing-approval`}>Listing Approval</MenuItem> */}
             </SubMenu>
           )}
         {/* End Listing Sidebar */}
 
         {/* Start Product Sidebar */}
-        {hasPermission('product_update_product:view') && (
-          <SubMenu label={'Product & Group'} icon={<i className='tabler-box' />}>
-            <MenuItem href={`/${locale}/apps/product/update-product`}>Add / Update Product</MenuItem>
-            <MenuItem href={`/${locale}/apps/product/category`}>Category</MenuItem>
-
-            <MenuItem href={`/${locale}/apps/product1/update-product`}>Product</MenuItem>
-            <MenuItem href={`/${locale}/apps/product1/attribute-set`}>Attribute Set</MenuItem>
-            <MenuItem href={`/${locale}/apps/product1/attribute`}>Attributes</MenuItem>
+        {(hasPermission('product_add_update:view') || hasPermission('product_master:view')) && (
+          <SubMenu label={'Business Products'} icon={<i className='tabler-box' />}>
+            {/* <MenuItem href={`/${locale}/apps/product/update-product`}>Add / Update Product</MenuItem> */}
+            {(hasPermission('product_master:view') &&
+              <SubMenu label='Master'>
+                <MenuItem href={`/${locale}/apps/product1/category`}>Category</MenuItem>
+                <MenuItem href={`/${locale}/apps/product1/attribute-set`}>Attribute Set</MenuItem>
+                <MenuItem href={`/${locale}/apps/product1/attribute`}>Attributes</MenuItem>
+                <MenuItem href={`/${locale}/apps/product1/home-banner`}>Home Banners</MenuItem>
+              </SubMenu>)}
+            <MenuItem href={`/${locale}/apps/product1/update-product`}>Add/Update Products</MenuItem>
           </SubMenu>
         )}
         {/* End Product Sidebar */}
@@ -166,7 +164,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           hasPermission('approval_image_approval:view') ||
           hasPermission('approval_product_approval:view') ||
           hasPermission('approval_review_approval:view')) && (
-            <SubMenu label={'Manage Approval'} icon={<i className='tabler-box' />}>
+            <SubMenu label={'Manage Approval'} icon={<i className='tabler-file-like' />}>
               {hasPermission('approval_listing_approval:view') && (
                 <MenuItem href={`/${locale}/apps/approval/listing-approval`}>Listing Approval</MenuItem>
               )}
@@ -504,9 +502,22 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {hasPermission('event_event_report:view') && (
                 <MenuItem href={`/${locale}/apps/event/eventReport`}>Console Event Report</MenuItem>
               )}
+
+
+              {hasPermission('event_invoices:view') && (
+                // <MenuItem href={`/${locale}/apps/event/invoices`}>Invoice</MenuItem>
+                <MenuItem href={`/${locale}/apps/invoice/list`}>Invoice</MenuItem>
+              )}
+
             </SubMenu>
           )}
         {/* End manage Events Side bar*/}
+
+        {/* Invoice Setting */}
+        {hasPermission('invoice_setting:view') && (
+          <MenuItem href={`/${locale}/apps/invoice/setting`} icon={<Settings size={20} />}>Invoice Setting</MenuItem>
+        )}
+
 
         {/* Start Utsav  sidebar here */}
         {(hasPermission('utsav_master:view') ||
@@ -660,6 +671,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           )}
         {/* End Quiz Sidebar Here */}
 
+        {/* invoice */}
 
 
 
@@ -726,12 +738,12 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                   </SubMenu>
                 )}
 
-              {hasPermission('premium_proposal:view')&&
+              {hasPermission('premium_proposal:view') &&
                 (<MenuItem href={`/${locale}/apps/premium-listing/banner-listing/proposal`}>
                   Proposal
                 </MenuItem>)
               }
-              { hasPermission('premium_invoice:view')&&
+              {hasPermission('premium_invoice:view') &&
                 (<MenuItem href={`/${locale}/apps/premium-listing/banner-listing/banner-invoice`}>
                   Invoice
                 </MenuItem>)
@@ -1003,9 +1015,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {hasPermission('keywords_manage:view') && (
                 <MenuItem href={`/${locale}/apps/keywords/manage-keyword`}>{'Manage Keyword'}</MenuItem>
               )}
-              {hasPermission('keywords_import:view') && (
+              {/* {hasPermission('keywords_import:view') && (
                 <MenuItem href={`/${locale}/apps/keywords/import-keyword`}>{'Import Keyword'}</MenuItem>
-              )}
+              )} */}
               {hasPermission('keywords_report:view') && (
                 <MenuItem href={`/${locale}/apps/keywords/keyword-report`}>{'Report'}</MenuItem>
               )}

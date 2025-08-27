@@ -114,6 +114,8 @@ const PaidListingTable = () => {
 
     const getBanner = async () => {
         const res = await PaidListing.getPaidListing()
+        console.log(res.data);
+
         setData(res.data)
     }
     const handleDetail = async (getSinglePaidListing) => {
@@ -192,12 +194,22 @@ const PaidListingTable = () => {
             }),
 
 
-            columnHelper.accessor('basicDetails', {
+            columnHelper.accessor('createdBy', {
+                header: 'Create By',
+                cell: ({ row }) => (
+                    // console.log(row.original.createdBy.firstName,"dddd")
+                    <Typography className='font-medium' color='text.primary'>
+                        {row.original?.createdBy?.firstName} {row.original?.createdBy?.lastName}
+                    </Typography>
+                )
+            }),
+            columnHelper.accessor('createdAt', {
                 header: 'Create Date',
                 cell: ({ row }) => (
+                    // console.log(row.original.createdAt,"row.originalrow.original")
+                    
                     <Typography className='font-medium' color='text.primary'>
-
-                        {dayjs(row.original?.basicDetails?.publishDate).format('DD MMM YYYY, hh:mm A')}
+                        {dayjs(row.original?.createdAt).format('DD MMM YYYY, hh:mm A')}
                     </Typography>
                 )
             }),
@@ -307,8 +319,8 @@ const PaidListingTable = () => {
         document.body.removeChild(link)
     }
 
-    
-    
+
+
     return (
         <Card className='shadow-none '>
 

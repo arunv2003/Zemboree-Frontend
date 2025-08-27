@@ -96,7 +96,7 @@ const PostApprovel = () => {
     }, [])
 
     const getusers = async () => {
-        const res = await getAllPosts.getAllPostedData()
+        const res = await getAllPosts.getPending()
         console.log(res.data)
         setData(res.data)
     }
@@ -272,7 +272,7 @@ const PostApprovel = () => {
     }, [])
 
     const table = useReactTable({
-        data: filteredData,
+        data,
         columns,
         filterFns: { fuzzy: fuzzyFilter },
         state: { rowSelection, globalFilter },
@@ -355,7 +355,7 @@ const PostApprovel = () => {
                 </div>
             </div>
 
-            <Tabs
+            {/* <Tabs
                 value={statusFilter}
                 onChange={(event, newValue) => setStatusFilter(newValue)}
                 className="px-6 mb-4"
@@ -366,7 +366,7 @@ const PostApprovel = () => {
                 <Tab label="Pending" value="PENDING" />
                 <Tab label="Active" value="ACTIVE" />
                 <Tab label="Rejected" value="REJECTED" />
-            </Tabs>
+            </Tabs> */}
 
             <div className='overflow-x-auto'>
                 <table className={tableStyles.table}>

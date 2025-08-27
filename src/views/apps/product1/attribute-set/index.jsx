@@ -155,12 +155,12 @@ const AttributeListTable = () => {
                             </>
                         ) : (
                             <>
-                                {hasPermission("attribute:update") && (
+                                {hasPermission("product_master:edit") && (
                                     <IconButton onClick={() => handleEdit(row.original)}>
                                         <i className='tabler-edit text-blue-500' />
                                     </IconButton>
                                 )}
-                                {hasPermission("attribute:delete") && (
+                                {hasPermission("product_master:delete") && (
                                     <IconButton onClick={() => handleDelete(row.original._id)}>
                                         <i className='tabler-trash text-red-500' />
                                     </IconButton>
@@ -228,9 +228,11 @@ const AttributeListTable = () => {
                             </Button>
                         </>
                     ) : (
-                        <Button variant='contained' onClick={handleAdd}>
-                            Add Attribute Set
-                        </Button>
+                        hasPermission("product_master:add") && (
+                            <Button variant='contained' onClick={handleAdd}>
+                                Add Attribute Set
+                            </Button>
+                        )
                     )}
                 </div>
             </div>

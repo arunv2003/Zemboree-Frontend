@@ -14,6 +14,8 @@ import CustomTextField from '@core/components/mui/TextField'
 import ReadGoogleMapLocation from '@/components/dialogs/posts/ReadOnlyLocution'
 
 const StoryApprove = ({ EditSelectedStory, onsuccess, getData }) => {
+    console.log(getData);
+    
     const [vendorData, setVendorData] = useState([])
     const [query, setQuery] = useState('')
     const [results, setResults] = useState([])
@@ -152,6 +154,8 @@ const StoryApprove = ({ EditSelectedStory, onsuccess, getData }) => {
 
                 const id = EditSelectedStory._id
                 const StoryUpdate = await Story.approveStoryBy(id, payload)
+                // console.log('Story Update Response:', StoryUpdate);
+                
                 onsuccess(false)
                 getData()
                 toast.success(StoryUpdate.message)

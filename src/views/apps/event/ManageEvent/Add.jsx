@@ -1125,8 +1125,7 @@ function Add() {
                         >
                             <MenuItem value=''>Select Tax %</MenuItem>
                             <MenuItem value='0'>No TAX</MenuItem>
-                            <MenuItem value='18'>18% Inclusive</MenuItem>
-                            <MenuItem value='18'>18% exclusive</MenuItem>
+                            <MenuItem value='18'>18% </MenuItem>
                         </CustomTextField>
 
                         <CustomTextField
