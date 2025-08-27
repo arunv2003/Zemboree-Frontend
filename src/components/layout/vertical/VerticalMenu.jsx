@@ -152,6 +152,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                 <MenuItem href={`/${locale}/apps/product1/category`}>Category</MenuItem>
                 <MenuItem href={`/${locale}/apps/product1/attribute-set`}>Attribute Set</MenuItem>
                 <MenuItem href={`/${locale}/apps/product1/attribute`}>Attributes</MenuItem>
+                <MenuItem href={`/${locale}/apps/product1/home-banner`}>Home Banners</MenuItem>
               </SubMenu>)}
             <MenuItem href={`/${locale}/apps/product1/update-product`}>Add/Update Products</MenuItem>
           </SubMenu>

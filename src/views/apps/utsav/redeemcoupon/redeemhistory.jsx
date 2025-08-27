@@ -20,6 +20,7 @@ import { Autocomplete, TextField } from '@mui/material';
 
 import RedeemRoute from '@/services/utsav/managecoupon/redeem.services';
 import userRegister from '@/services/customers/createService';
+import { toast } from 'react-toastify';
 
 function Redeemhistory() {
     const { id } = useParams();
@@ -140,13 +141,23 @@ function Redeemhistory() {
         setRedeemData({}); // Clear code if needed
         setOpenConfirm(false);
 
+    }
+    const [loading, setloading] = useState(false);
+    const GetClaims = async () => {
+        const result = await RedeemRoute.ClaimCoupon({
+            couponId: id,
+            customerId: sendCode.customerId,
+        });
+
+        console.log(result, "getcklaims")
+        if (result.data == null) {
+            setgetmsg(result);
+            return;
+        }
+        setRedeemData(result?.data || []);
+        toast.success(result?.message);
+        setloading(true);
     };
-
-
-
-
-
-
 
     // console.log(AllUser, "sjknks")
 
@@ -176,7 +187,7 @@ function Redeemhistory() {
                     <CustomTextField
                         className="w-96"
                         label="Coupon Name:"
-                        value={showcoupon.title || ''}
+                        value={showcoupon?.title || ''}
                         multiline
                         rows={1}
                         variant="outlined"
@@ -221,13 +232,15 @@ function Redeemhistory() {
                     />
 
 
-
+                    <div className='mx-2'>
+                        <Button variant="contained" onClick={GetClaims} disabled={!sendCode.customerId}>Claim Coupon</Button>
+                    </div>
 
 
 
                     {/* Generate Coupon Code */}
                     <div className="flex m-2">
-                        <Button variant="contained" onClick={postRedeem}>
+                        <Button variant="contained" onClick={postRedeem} disabled={!loading}>
                             Generate Code
                         </Button>
                         <div className="mx-2">

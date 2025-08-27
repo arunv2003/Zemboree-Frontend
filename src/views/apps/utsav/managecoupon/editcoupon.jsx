@@ -9,7 +9,7 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import Button from '@mui/material/Button'
 
 import DialogCloseButton from '@components/dialogs/DialogCloseButton'
-import { Checkbox, FormControl, FormGroup, FormLabel, InputAdornment, MenuItem, TextField } from '@mui/material'
+import { Avatar, Checkbox, CircularProgress, FormControl, FormGroup, FormLabel, InputAdornment, MenuItem, TextField } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import Grid from '@mui/material/Grid2'
@@ -21,26 +21,17 @@ import CouponRoute from '@/services/utsav/managecoupon/manage'
 import Divider from '@mui/material/Divider'
 
 // Third-party imports
-import { useEditor, EditorContent } from '@tiptap/react'
-import { StarterKit } from '@tiptap/starter-kit'
-import { Underline } from '@tiptap/extension-underline'
-import { Placeholder } from '@tiptap/extension-placeholder'
-import { TextAlign } from '@tiptap/extension-text-align'
-import CustomIconButton from '@core/components/mui/IconButton'
 import { toast } from 'react-toastify'
 import { redirect, useParams } from 'next/navigation'
-import stateService from '@/services/location/state.services'
-import CityService from '@/services/location/city.service'
-import countryService from '@/services/location/country.services'
-import areaService from '@/services/location/area.services'
 import { useAuth } from '@/contexts/AuthContext'
 import Link from '@/components/Link'
+import ImageService from '@/services/imageService'
 
 const AddcouponModal = () => {
   const { hasPermission } = useAuth();
   const [voucherTypes, setVoucherTypes] = useState([])
   const [categoryTypes, setcategoryTypes] = useState([])
-  const [addcoupondata, setaddcoupondata] = useState({ vouchertype: '', category: '' })
+  const [addcoupondata, setaddcoupondata] = useState({ vouchertype: '', category: '', images: [{ webimage: '', mobimage: '', thumbnailimage: '' }] })
   const [fields, setFields] = useState([''])
 
   // handle
@@ -55,15 +46,7 @@ const AddcouponModal = () => {
     setFields(newFields)
   }
 
-  //   const handleChange = (index, event) => {
-  //     const newFields = [...fields]
-  //     newFields[index] = event.target.value
-  //     setFields(newFields)
-  //     setaddcoupondata(prev => ({
-  //       ...prev,
-  //       how_to_redeem: newFields
-  //     }))
-  //   }
+
   const handleChange = (index, event) => {
     const newFields = [...fields]
     newFields[index] = event.target.value
@@ -77,8 +60,7 @@ const AddcouponModal = () => {
   // discount
 
   const [discountType, setDiscountType] = useState(addcoupondata.discountType || '')
-  const [fixedValue, setFixedValue] = useState('')
-  const [percentage, setPercentage] = useState('')
+
 
   const handleChangediscount = event => {
     setDiscountType(event.target.value)
@@ -121,7 +103,7 @@ const AddcouponModal = () => {
     setcategoryTypes(response?.data)
   }
 
-  // country
+
 
   // const [country, setCountry] = useState()
   // const [state, setState] = useState()
@@ -192,12 +174,18 @@ const AddcouponModal = () => {
     if (!data.user_assigned) errors.user_assigned = 'How many coupons per user is required'
     if (!data.redeem_on_single_bill) errors.redeem_on_single_bill = 'Voucher redeem on single bill is required'
     if (!data.how_to_redeem) errors.how_to_redeem = 'How to redeem is required'
-    // if (!data.country) errors.country = 'Country is required'
-    // if (!data.state) errors.state = 'State is required'
-    // if (!data.city) errors.city = 'City is required'
-    // if (!data.area) errors.area = 'Area is required'
     if (!data.terms) errors.terms = 'Terms & Conditions are required'
+    if (!data.subtitle) errors.subtitle = 'Subtitle is required'
+    if (!data.images[0].webimage) {
+      errors.webimage = 'Web Image is required'
+    }
+    if (!data.images[0].mobimage) {
+      errors.mobimage = 'Mobile Image is required'
+    }
 
+    if (!data.images[0].thumbnailimage) {
+      errors.thumbnailimage = 'Thumbnail Image is required'
+    }
     return errors
   }
 
@@ -253,28 +241,36 @@ const AddcouponModal = () => {
   }
 
 
+  // img
+  const [imageloading, setImageLoading] = useState({});
+
+  const handleImageChange = async (e) => {
+    const { name, files } = e.target
+    setImageLoading(prev => ({ ...prev, [name]: true }));
+    const result = await ImageService.uploadImage({ image: files[0] });
+    if (result.data.url) {
+      setaddcoupondata(prev => ({
+        ...prev,
+        images: [
+          {
+            ...prev.images[0],
+            [name]: result.data.url
+          }
+        ]
+      }));
+
+      if (formErrors[name]) {
+        setFormErrors(prev => ({ ...prev, [name]: '' }));
+      }
+    }
+
+    setImageLoading(prev => ({ ...prev, [name]: false }));
+  };
 
 
 
 
 
-
-  //   // add coupon
-  //   const SubmitCoupon = async () => {
-  //     const errors = validateFields(addcoupondata)
-  //     if (Object.keys(errors).length > 0) {
-  //       setFormErrors(errors)
-  //       return
-  //     }
-
-  //     setFormErrors({})
-  //     // let response = await voucherRoute.putData(id, Editvoucher)
-  //     let response = await CouponRoute.PostCoupon(addcoupondata)
-  //     console.log(response)
-  //     toast.success('Coupon Added')
-  //     setaddcoupondata([''])
-  //     console.log(response)
-  //   }
 
 
   useEffect(() => {
@@ -375,11 +371,11 @@ const AddcouponModal = () => {
 
 
             <div className='flex flex-col m-2'>
-              <div className='m-2'>
+              <div className='mx-2'>
                 <CustomTextField
                   className='w-96'
                   name='title'
-                  label='Title'
+                  label='Utsav Voucher Title'
                   onChange={onAddcoupon}
                   // fullWidth
                   multiline
@@ -429,7 +425,61 @@ const AddcouponModal = () => {
               </div>
             </div>
           </div>
+        </div>
 
+        <div className='flex flex-col m-2'>
+          <div className='m-2'>
+            <CustomTextField
+              className='w-96'
+              name='subtitle'
+              label='Utsav Voucher Subtitle'
+              onChange={onAddcoupon}
+              multiline
+              rows={1}
+              variant='outlined'
+              value={addcoupondata.subtitle || ''}
+              error={!!formErrors.subtitle}
+              helperText={formErrors.subtitle}
+            />
+          </div>
+        </div>
+
+
+        <div>
+
+          <div className='mx-4 border-2 w-fit p-2 rounded flex items-center'>
+            <label htmlFor="thumbnail">Thumbnail Image</label>
+            <input className='ml-1' type="file" onChange={handleImageChange} name="thumbnailimage" id="thumbnail" />
+            {imageloading.thumbnailimage && <CircularProgress size={24} />}
+            {addcoupondata?.images && (addcoupondata?.images.map((image, index) => (
+              <Avatar key={index} src={image?.thumbnailimage} />
+            )))}
+          </div>
+          {formErrors.thumbnailimage && <span className='text-red-500 mx-4 text-sm'>{formErrors.thumbnailimage}</span>}
+        </div>
+
+
+        <div className='mx-4 flex gap-3 items-center max-sm:flex-wrap'>
+          <div>
+            <div className='border-2 mt-4 w-fit p-2 rounded flex items-center h-fit'>
+              <label htmlFor="web">Web Image</label>
+              <input className='mx-2' type="file" onChange={handleImageChange} name="webimage" id="web" />
+              {imageloading.webimage && <CircularProgress size={24} />}
+              {addcoupondata?.images && (<Avatar src={addcoupondata?.images[0]?.webimage} />)}
+            </div>
+            {formErrors.webimage && <span className='text-red-500 mx-2 text-sm'>{formErrors.webimage}</span>}
+          </div>
+
+          <div>
+
+            <div className='mt-4 border-2 w-fit p-2 rounded flex items-center'>
+              <label htmlFor="mob">Mob Image</label>
+              <input className='mx-2' type="file" onChange={handleImageChange} name="mobimage" id="mob" />
+              {imageloading.mobimage && <CircularProgress size={24} />}
+              {addcoupondata?.images && (<Avatar src={addcoupondata?.images[0]?.mobimage} />)}
+            </div>
+            {formErrors.mobimage && <span className='text-red-500 mx-2 text-sm'>{formErrors.mobimage}</span>}
+          </div>
 
         </div>
 
