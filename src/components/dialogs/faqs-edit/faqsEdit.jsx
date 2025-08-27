@@ -32,14 +32,15 @@ const EditFaq = ({ open, onClose, faqData }) => {
     setFormData(prev => ({ ...prev, [name]: value }))
   }
 
-  const handleSave = async () => {
-    try {
-      await faqsService.updateFaqs(faqData._id, formData)
-      onClose(true) // true = refresh parent list
-    } catch (err) {
-      console.error('Update failed:', err)
-    }
+ const handleSave = async () => {
+  try {
+    await faqsService.updateFaq(faqData._id, formData)  // ✅ correct function
+    onClose(true) // refresh parent list
+  } catch (err) {
+    console.error('Update failed:', err.response?.data || err.message)
   }
+}
+
 
   return (
     <Dialog open={open} onClose={() => onClose(false)} fullWidth maxWidth="sm">

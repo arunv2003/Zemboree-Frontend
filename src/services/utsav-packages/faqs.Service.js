@@ -17,7 +17,7 @@ const faqsService = {
 
       return response.data
     } catch (error) {
-      console.error('Error creating new benefit:', response?.config?.data)
+      console.error('Error creating new benefit:', error)
       throw error?.response?.data || { message: 'Something went wrong while creating the benefit' }
     }
   },
@@ -34,6 +34,8 @@ const faqsService = {
     }
   },
   updateFaqs: async (id, requestBody) => {
+    
+
     const token = sessionStorage.getItem('user_token')
     if (!token) throw new Error('No token found')
 
@@ -68,7 +70,29 @@ const faqsService = {
       console.error('Error deleting benefit:', error)
       throw error
     }
-  }
+  },
+
+  updateFaq: async (id, requestBody) => {
+    
+    const token = sessionStorage.getItem('user_token')
+    if (!token) throw new Error('No token found')
+
+    try {
+      const response = await axios.put(
+        `${BASE_URL}/admin/user-form/updateFaqDetail/${id}`,
+        requestBody,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      )
+      return response.data
+    } catch (error) {
+      console.error('Error updating benefit:', error)
+      throw error
+    }
+  },
 
 }
 
