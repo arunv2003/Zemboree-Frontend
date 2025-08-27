@@ -36,11 +36,7 @@ const CompanyCard = ({ data }) => {
 
             {/* Free Listing */}
             {data.map((company, i) => (
-                // console.log('Rendering company:', company?.basicDetails?.vender?.googleLocation?.latitude), // Debugging;
-                console.log('Rendering company:', company?.basicDetails?.vender?.locationInfo?.address), // Debugging;
-                // console.log('Rendering company:', company?.basicDetails?.vendor), // Debugging;
-
-
+               
                 <Card
                     key={`free-${i}`}
                     className='flex flex-col sm:flex-row gap-4 p-4 mb-4 w-full'
@@ -73,9 +69,9 @@ const CompanyCard = ({ data }) => {
                             </Typography>
                         </Box>
                         <Box className='flex items-center gap-1 mt-2'>
-                            
+
                             <Typography variant='body2' className='text-gray-500'>
-                               <span className='text-xl text-red-700'>types:</span> {company?.type}
+                                <span className='text-xl text-red-700'>types:</span> {company?.type}
                             </Typography>
                         </Box>
                         {(
