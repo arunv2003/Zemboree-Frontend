@@ -3,12 +3,13 @@ import React, { useState } from 'react'
 import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem } from '@mui/material'
 import tableStyles from '@core/styles/table.module.css'
 import PaginationRounded from '../../../announce/list/pagination'
+import quizRoute from '@/services/quiz/quiztypeServices'
+import { toast } from 'react-toastify'
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
-function PrizeTable() {
-    
-    const [quizType, setQuizType] = useState([])
+function PrizeTable({ data }) {
+
     const [currentPage, setCurrentPage] = useState(1)
     const [rowsPerPage, setRowsPerPage] = useState(10)
 
@@ -22,7 +23,7 @@ function PrizeTable() {
         setOrderBy(property)
     }
 
-    const sortedData = [...quizType].sort((a, b) => {
+    const sortedData = [...data].sort((a, b) => {
         if (a[orderBy] < b[orderBy]) {
             return order === 'asc' ? -1 : 1
         }
@@ -40,8 +41,39 @@ function PrizeTable() {
         setCurrentPage(1)
     }
 
+
+    const [editData, setEditData] = useState({});
+    const handleEdit = () => {
+        const ids = data
+            .filter(item => item._id)
+            .map(item => ({ customer_id: item.user._id, id: item._id, prize: item.prize }));
+
+        setEditData(prev => ({
+            ...prev,
+            ids, // array of { id, prize }
+        }));
+
+        console.log("Updated editData:", ids);
+    };
+
+
+    console.log(editData, "dd");
+
+    const handleDistributePrize = async () => {
+        try {
+            const response = await quizRoute.distribute_Prize(editData.ids);
+            console.log(response, "success")
+            if (response?.success === true) {
+                toast.success(response?.message || "Prize distributed successfully");
+            }
+
+        } catch (error) {
+            toast.error(error.message || "Failed to distribute prize");
+        }
+    };
+
     return (
-        <div>  
+        <div>
             <TableContainer className='shadow p-6'>
                 <div className='flex justify-between items-center mb-4'>
                     <h3 className='mb-4'>Distribute Prize</h3>
@@ -69,9 +101,9 @@ function PrizeTable() {
                         <TableRow>
                             <TableCell className='p-2'>
                                 <TableSortLabel
-                                    active={orderBy === 'id'}
-                                    direction={orderBy === 'id' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('id')}
+                                    active={orderBy === 'user.userId'}
+                                    direction={orderBy === 'user.userId' ? order : 'asc'}
+                                    onClick={() => handleRequestSort('user.userId')}
                                 >
                                     ID
                                 </TableSortLabel>
@@ -79,9 +111,9 @@ function PrizeTable() {
 
                             <TableCell className='p-2'>
                                 <TableSortLabel
-                                    active={orderBy === 'name'}
-                                    direction={orderBy === 'name' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('name')}
+                                    active={orderBy === 'user.firstName'}
+                                    direction={orderBy === 'user.firstName' ? order : 'asc'}
+                                    onClick={() => handleRequestSort('user.firstName')}
                                 >
                                     Name
                                 </TableSortLabel>
@@ -89,9 +121,9 @@ function PrizeTable() {
 
                             <TableCell className='p-2'>
                                 <TableSortLabel
-                                    active={orderBy === 'email'}
-                                    direction={orderBy === 'email' ? order : 'asc'}
-                                    onClick={() => handleRequestSort('email')}
+                                    active={orderBy === 'user.email'}
+                                    direction={orderBy === 'user.email' ? order : 'asc'}
+                                    onClick={() => handleRequestSort('user.email')}
                                 >
                                     Email
                                 </TableSortLabel>
@@ -134,13 +166,13 @@ function PrizeTable() {
                         {paginatedData.map((row) => (
                             <TableRow key={row._id} className='border-b'>
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
-                                    <div className='font-medium'>{row.id}</div>
+                                    <div className='font-medium'>{row?.user?.userId}</div>
                                 </TableCell>
-                                <TableCell className='p-2'>{row.name}</TableCell>
-                                <TableCell className='p-2'>{row.email}</TableCell>
-                                <TableCell className='p-2'>{row.score}</TableCell>
-                                <TableCell className='p-2'>{row.rank}</TableCell>
-                                <TableCell className='p-2'>{row.prize}</TableCell>
+                                <TableCell className='p-2'>{row?.user?.firstName}&nbsp;{row?.user?.lastName}</TableCell>
+                                <TableCell className='p-2'>{row?.user?.email}</TableCell>
+                                <TableCell className='p-2'>{row?.score}</TableCell>
+                                <TableCell className='p-2'>{row?.rank}</TableCell>
+                                <TableCell className='p-2'>{row?.prize ? `${row?.prize} coins` : '0'}</TableCell>
 
                             </TableRow>
                         ))}
@@ -149,10 +181,10 @@ function PrizeTable() {
 
                 <div className='flex flex-col sm:flex-row justify-between items-center m-4 gap-4'>
                     <Typography variant='body2' className='text-gray-600'>
-                        Showing {(currentPage - 1) * rowsPerPage + 1}–{Math.min(currentPage * rowsPerPage, quizType.length)} of {quizType.length} entries
+                        Showing {(currentPage - 1) * rowsPerPage + 1}–{Math.min(currentPage * rowsPerPage, data.length)} of {data.length} entries
                     </Typography>
                     <PaginationRounded
-                        count={Math.ceil(quizType.length / rowsPerPage)}
+                        count={Math.ceil(data.length / rowsPerPage)}
                         page={currentPage}
                         onChange={(event, value) => setCurrentPage(value)}
                     />
@@ -161,7 +193,7 @@ function PrizeTable() {
                 {/* buttons */}
 
                 <div className='flex justify-center'>
-                    <Button variant='contained' color='primary' className='mx-4'>Distribute Prize</Button>
+                    <Button variant='contained' color='primary' onClick={() => { handleEdit(); handleDistributePrize(); }} className='mx-4'>Distribute Prize</Button>
                     <Button className='mx-4 bg-gray-600 text-white'>Cancel</Button>
                 </div>
             </TableContainer>

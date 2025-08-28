@@ -252,7 +252,7 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                     </DialogCloseButton>
                 </DialogTitle>
                 <DialogContent>
-                    <Typography>
+              
                         <div className='m-2'>
                             <CustomTextField
                                 className='w-96'
@@ -354,7 +354,7 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                 <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
                             </CustomTextField>
                         </div>
-                    </Typography>
+               
                 </DialogContent>
                 <DialogActions>
                     {hasPermission('quiz_quiz_zone:edit') &&

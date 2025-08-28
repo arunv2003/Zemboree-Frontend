@@ -23,7 +23,7 @@ const quizRoute = {
     Post: async (formData) => {
 
         // console.log(formData);
-     
+
         const token = sessionStorage.getItem("user_token");
         try {
             const headers = {
@@ -57,7 +57,7 @@ const quizRoute = {
             const response = await axios.put(`${BASE_URL}/quiz-type/${id}`, EditData, { headers });
             console.log(response.data);
         } catch (error) {
-            console.error(error);
+            return error;
         }
     },
 
@@ -92,9 +92,49 @@ const quizRoute = {
             console.error(error);
         }
     },
+    CoinTransaction: async () => {
+        const token = sessionStorage.getItem("user_token");
+        const headers = {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        };
 
+        try {
+            const response = await axios.get(`${BASE_URL}/quiz-type/quiz/transactions`, { headers });
+            return response.data;
+        } catch (error) {
+            return error
+        }
+    },
+    contestScore: async (contestId) => {
+        const token = sessionStorage.getItem("user_token");
+        const headers = {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        };
 
+        try {
+            const response = await axios.get(`${BASE_URL}/quiz-type/contest/${contestId}`, { headers });
+            return response.data;
+        } catch (error) {
+            return error
+        }
+    },
 
+    distribute_Prize: async (ids) => {
+        const token = sessionStorage.getItem("user_token");
+        try {
+
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                // 'Content-Type': 'application/json',
+            };
+            const response = await axios.put(`${BASE_URL}/quiz-type/contest/distribute`, { ids }, { headers });
+            return response.data;
+        } catch (error) {
+            return error.response.data;
+        }
+    },
 
 
 }

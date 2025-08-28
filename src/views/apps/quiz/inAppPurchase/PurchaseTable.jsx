@@ -25,50 +25,19 @@ import { Eye, Trash2 } from 'lucide-react'
 const rowsPerPageOptions = [5, 10, 25, 50]
 
 const stylesStatus = {
-    SUCCESS: 'success',
-    PENDING: 'error',
+    "COMPLETED": "success",
+    "PENDING": "warning",
+    "FAILED": "error"
 
 }
-function PurchaseTable() {
-    const [quizType, setQuizType] = useState([])
+function PurchaseTable({ data }) {
+    // const [data, setdata] = useState(data);
     const [currentPage, setCurrentPage] = useState(1)
     const [rowsPerPage, setRowsPerPage] = useState(10)
     const [search, setSearch] = useState('')
     const [orderBy, setOrderBy] = useState('id')
     const [order, setOrder] = useState('asc')
 
-    useEffect(() => {
-        // Replace this with actual fetch logic
-        const dummyData = [
-            {
-                _id: '1',
-                order_id: 'P001',
-                name: 'John Doe',
-                order_status: 'SUCCESS',
-                payment_status: 'SUCCESS',
-                payment_gateway: 'Paypal',
-                coin_pack_name: 'Coins 100',
-                transaction_id: 'TX123456',
-                product_id: 'coins_100',
-                coins: 100,
-                date: new Date().toLocaleDateString()
-            },
-            {
-                _id: '2',
-                order_id: 'P002',
-                name: 'Jane Smith',
-                order_status: 'PENDING',
-                payment_status: 'PENDING',
-                payment_gateway: 'Paypal',
-                coin_pack_name: 'Coins 500',
-                transaction_id: 'TX654321',
-                product_id: 'coins_500',
-                coins: 500,
-                date: new Date().toLocaleDateString()
-            }
-        ]
-        setQuizType(dummyData)
-    }, [])
 
     const handleRequestSort = (property) => {
         const isAsc = orderBy === property && order === 'asc'
@@ -82,15 +51,14 @@ function PurchaseTable() {
     }
 
     // Filter by search term
-    const filteredData = quizType.filter((row) =>
+    const filteredData = data.filter((row) =>
         row?.id?.toLowerCase().includes(search.toLowerCase()) ||
-        row?.name?.toLowerCase().includes(search.toLowerCase()) ||
+        row?.packageId?.title?.toLowerCase().includes(search.toLowerCase()) ||
         row?.transaction_id?.toLowerCase().includes(search.toLowerCase()) ||
-        row?.product_id?.toLowerCase().includes(search.toLowerCase()) ||
-        row?.coin_pack_name?.toLowerCase().includes(search.toLowerCase()) ||
-        row?.payment_gateway?.toLowerCase().includes(search.toLowerCase()) ||
-        row?.payment_status?.toLowerCase().includes(search.toLowerCase()) ||
-        row?.order_status?.toLowerCase().includes(search.toLowerCase()) ||
+        row?.user?.firstName?.toLowerCase().includes(search.toLowerCase()) ||
+        row?.paid_via?.toLowerCase().includes(search.toLowerCase()) ||
+        row?.status?.toLowerCase().includes(search.toLowerCase()) ||
+        row?.order_id?.toLowerCase().includes(search.toLowerCase()) ||
         row?.coins?.toString().includes(search)
     )
 
@@ -103,6 +71,8 @@ function PurchaseTable() {
 
     // Paginate
     const paginatedData = sortedData.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage)
+
+
 
     return (
         <div>
@@ -149,11 +119,11 @@ function PurchaseTable() {
                             {[
                                 { key: 'order_id', label: 'Order ID' },
                                 { key: 'name', label: 'Name' },
-                                { key: 'coin_pack_name', label: 'Coin Pack Name' },
-                                { key: 'payment_gateway', label: 'Payment Gateway' },
+                                { key: 'title', label: 'Coin Pack Name' },
+                                { key: 'paid_via', label: 'Payment Gateway' },
                                 { key: 'transaction_id', label: 'Transaction ID' },
-                                { key: 'date', label: 'Payment Date' },
-                                { key: 'payment_status', label: 'Payment Status' },
+                                { key: 'createdAt'||'updatedAt', label: 'Payment Date' },
+                                { key: 'status', label: 'Payment Status' },
                                 { key: 'order_status', label: 'Order Status' },
                                 { key: 'action', label: 'Action' },
 
@@ -176,17 +146,17 @@ function PurchaseTable() {
                         {paginatedData.map((row) => (
                             <TableRow key={row._id} className='border-b'>
                                 <TableCell className='p-2'>{row.order_id}</TableCell>
-                                <TableCell className='p-2'>{row.name}</TableCell>
-                                <TableCell className='p-2'>{row.coin_pack_name}</TableCell>
-                                <TableCell className='p-2'>{row.payment_gateway}</TableCell>
+                                <TableCell className='p-2'>{row?.user?.firstName}&nbsp;{row?.user?.lastName}</TableCell>
+                                <TableCell className='p-2'>{row?.packageId?.title}</TableCell>
+                                <TableCell className='p-2'>{row?.paid_via}</TableCell>
                                 <TableCell className='p-2'>{row.transaction_id}</TableCell>
                                 {/* <TableCell className='p-2'>{row.coins}</TableCell> */}
-                                <TableCell className='p-2'>{row.date}</TableCell>
+                                <TableCell className='p-2'>{row?.updatedAt ? <>{new Date(row.updatedAt).toLocaleString()}</> : new Date(row?.createdAt).toLocaleString()}</TableCell>
                                 <TableCell className='p-2'>
-                                    <Chip label={row.payment_status} variant='tonal' color={stylesStatus[row.payment_status]} />
+                                    <Chip label={row.status} variant='tonal' color={stylesStatus[row.status]} />
                                 </TableCell>
                                 <TableCell className='p-2'>
-                                    <Chip label={row.order_status} variant='tonal' color={stylesStatus[row.order_status]} />
+                                    <Chip label={row?.order_status} variant='tonal' color={stylesStatus[row.order_status]} />
                                 </TableCell>
                                 <TableCell className='p-2 flex gap-2 items-center'>
                                     <Eye size={20} className='cursor-pointer text-blue-500' />

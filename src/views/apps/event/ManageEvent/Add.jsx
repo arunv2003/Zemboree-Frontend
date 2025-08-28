@@ -130,6 +130,7 @@ function Add() {
         if (!data.contact_number) errors.contact_number = 'Contact Number is required'
         if (!data.contact_email) errors.contact_email = 'Contact Email is required'
         if (!data.tax_percentage) errors.tax_percentage = 'Tax Percentage is required'
+        if (!data.is_feature) errors.is_feature = 'Is Feature is required'
 
         return errors
     }
@@ -539,12 +540,13 @@ function Add() {
                                             className='w-96'
                                             timeFormat="HH:mm"
                                             timeIntervals={15}
-                                            selected={formData.startDateTime}
+                                            selected={formData?.startDateTime}
                                             onChange={(date) =>
                                                 setFormData(prev => ({ ...prev, startDateTime: date }))
                                             }
                                             customInput={<CustomTextField label="Start Date & Time" fullWidth />}
                                             dateFormat="dd/MM/yyyy h:mm aa"
+                                            minDate={new Date()}
 
                                         />
                                     </Grid>
@@ -561,6 +563,7 @@ function Add() {
                                             }
                                             customInput={<CustomTextField label="End Date & Time" fullWidth />}
                                             dateFormat="dd/MM/yyyy h:mm aa"
+                                            minDate={new Date()}
                                         />
                                     </Grid>
                                 </div>
@@ -585,6 +588,7 @@ function Add() {
                                                 }}
                                                 customInput={<CustomTextField label={`Start Date And Time ${index + 1}`} fullWidth />}
                                                 dateFormat="dd/MM/yyyy h:mm aa"
+                                                minDate={new Date()}
                                             />
 
                                             <AppReactDatepicker
@@ -600,6 +604,7 @@ function Add() {
                                                 }}
                                                 customInput={<CustomTextField label={`End Date And Time ${index + 1}`} fullWidth />}
                                                 dateFormat="dd/MM/yyyy h:mm aa"
+                                                minDate={new Date()}
                                             />
                                         </div>
                                     </Grid>
@@ -1047,6 +1052,8 @@ function Add() {
                             name='youtube_link'
                             placeholder="Enter Youtube Link"
                             variant="outlined"
+                            error={!!formErrors.youtube_link}
+                            helperText={formErrors.youtube_link}
                         />
                         <CustomTextField
                             className='w-96 mx-2'
@@ -1056,6 +1063,8 @@ function Add() {
                             name='external_link'
                             placeholder="Enter External Link"
                             variant="outlined"
+                            error={!!formErrors.external_link}
+                            helperText={formErrors.external_link}
                         />
                         <CustomTextField
                             className='w-96 mx-2'
@@ -1065,6 +1074,7 @@ function Add() {
                             name='instagram'
                             placeholder="Enter Instagram"
                             variant="outlined"
+
                         />
                     </div>
                     <div className='flex flex-row gap-2'>
@@ -1136,6 +1146,8 @@ function Add() {
                             name='commission_percentage'
                             placeholder="Enter Commission %"
                             variant="outlined"
+                            error={!!formErrors.commission_percentage}
+                            helperText={formErrors.commission_percentage}
                         // disabled={formData.tax_percentage === '0'}
                         />
                     </div>
