@@ -152,6 +152,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
                 <MenuItem href={`/${locale}/apps/product1/category`}>Category</MenuItem>
                 <MenuItem href={`/${locale}/apps/product1/attribute-set`}>Attribute Set</MenuItem>
                 <MenuItem href={`/${locale}/apps/product1/attribute`}>Attributes</MenuItem>
+                <MenuItem href={`/${locale}/apps/product1/home-banner`}>Home Banners</MenuItem>
               </SubMenu>)}
             <MenuItem href={`/${locale}/apps/product1/update-product`}>Add/Update Products</MenuItem>
           </SubMenu>
@@ -856,7 +857,10 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
 
         {/* Utsav Package Start */}
+
+
         {(hasPermission('utsav_package_voucher_type_list:view') ||
+          hasPermission('utsav_package_master:view') ||
           hasPermission('utsav_package_utsav_packages_list:view') ||
           hasPermission('utsav_package_discount_List:view') ||
           hasPermission('utsav_package_All_orders:view') ||
@@ -866,6 +870,10 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               {hasPermission('utsav_package_utsav_packages_list:view') && (
                 <MenuItem activeUrl={[`/${locale}/apps/utsav-package/utsav-packages`, `/${locale}/apps/utsav-package/add-new`]} href={`/${locale}/apps/utsav-package/utsav-packages`}>Utsav Package List</MenuItem>
               )}
+
+             {hasPermission('utsav_package_master:view') && (
+               <MenuItem href={`/${locale}/apps/utsav-package/master`}>Master</MenuItem>
+             )}
 
               {hasPermission('utsav_package_discount_List:view') && (
                 <MenuItem activeUrl={[`/${locale}/apps/utsav-package/discount-code`, `/${locale}/apps/utsav-package/create-discount`]} href={`/${locale}/apps/utsav-package/discount-code `}>Discount List</MenuItem>

@@ -154,37 +154,24 @@ const MemberList = () => {
           const status = row.original.membershipStatus;
           return (
             <Box display='flex' alignItems='center' gap={1}>
-              <Chip
-                label={status}
-                variant={'outlined'}
-                color={status === "ACTIVE" ? 'success' : 'error'}
-                size='small'
-              />
-              {/* 
-  {hasPermission("utsav_package_members_list:view") && (
+  <Chip
+    label={statusData?.title || status || 'Unknown'}
+    variant={statusData ? 'tonal' : 'outlined'}
+    color={statusData?.color || 'default'}
+    size='small'
+  />
+  {hasPermission("utsav_package_members_list:edit") && (
     <Button
       size='small'
       onClick={() => {
         setSelectedOrder(row.original);
-        setViewDialogOpen(true);
+        setEditDialogOpen(true);
       }}
     >
-      <i className='tabler-eye' />
+      <i className='tabler-edit' />
     </Button>
-  )} */}
-
-              {hasPermission("utsav_package_members_list:edit") && (
-                <Button
-                  size='small'
-                  onClick={() => {
-                    setSelectedOrder(row.original);
-                    setEditDialogOpen(true);
-                  }}
-                >
-                  <i className='tabler-edit' />
-                </Button>
-              )}
-            </Box>
+  )}
+</Box>
 
           );
         }

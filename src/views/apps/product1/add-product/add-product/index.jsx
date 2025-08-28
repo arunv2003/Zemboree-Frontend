@@ -151,7 +151,7 @@ const AddProductTable = () => {
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col items-start'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.name}
+                                {row.original.productName}
                             </Typography>
                         </div>
                     </div>
@@ -195,25 +195,25 @@ const AddProductTable = () => {
                     </div>
                 )
             }),
-            columnHelper.accessor('image', {
-                header: 'Cover Image',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <img src={row?.original?.images[0]?.url || ''} width={38} height={38} className='rounded bg-actionHover' />
-                    </div>
-                )
-            }),
-            columnHelper.accessor('status', {
-                header: 'Status',
-                cell: ({ row }) => (
-                    <Chip
-                        label={productStatusObj[row.original.status].title}
-                        variant='tonal'
-                        color={productStatusObj[row.original.status].color}
-                        size='small'
-                    />
-                )
-            }),
+            // columnHelper.accessor('image', {
+            //     header: 'Cover Image',
+            //     cell: ({ row }) => (
+            //         <div className='flex items-center gap-3'>
+            //             <img src={row?.original?.images[0]?.url || ''} width={38} height={38} className='rounded bg-actionHover' />
+            //         </div>
+            //     )
+            // }),
+            // columnHelper.accessor('status', {
+            //     header: 'Status',
+            //     cell: ({ row }) => (
+            //         <Chip
+            //             label={productStatusObj[row.original.status].title}
+            //             variant='tonal'
+            //             color={productStatusObj[row.original.status].color}
+            //             size='small'
+            //         />
+            //     )
+            // }),
             columnHelper.accessor('actions', {
                 header: 'Actions',
                 cell: ({ row }) => (
