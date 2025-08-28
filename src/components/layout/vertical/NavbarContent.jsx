@@ -16,6 +16,7 @@ import UserDropdown from '@components/layout/shared/UserDropdown'
 import { verticalLayoutClasses } from '@layouts/utils/layoutClasses'
 import Todo from '../shared/search/Todo'
 import { useAuth } from '@/contexts/AuthContext'
+import PunchInOut from './PunchInOut'
 
 // Vars
 const shortcuts = [
@@ -115,11 +116,13 @@ const NavbarContent = () => {
       </div>
       <div className='flex items-center'>
         {/* <LanguageDropdown /> */}
+        <PunchInOut />
         <ModeDropdown />
         {hasPermission('todos_all_todo:view') && <Todo />}
         {/* <ShortcutsDropdown shortcuts={shortcuts} /> */}
         {/* <NotificationsDropdown notifications={notifications} /> */}
         <UserDropdown />
+
       </div>
     </div>
   )
