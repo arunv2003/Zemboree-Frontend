@@ -102,10 +102,13 @@ function DailyQuizTable({ handleClickOpen, GetDailyQuizFun, setDailyQuizData, Da
     const validateFields = (data) => {
         let errors = {}
         if (!data.date) errors.date = 'Date is required'
-        if (!data.participate_point) errors.participate_point = 'Participate Point is required'
+        if (!data.entry_fee) errors.entry_fee = 'Entry Fee is required'
         if (!data.status) errors.status = 'Status is required'
         if (!data.prize) errors.prize = 'Prize is required'
         if (!data.terms) errors.terms = 'Term and condition is required'
+        if (!data.maxQues) errors.maxQues = 'Maximum Questions is required'
+        if (!data.winning) errors.winning = 'Winning Percentage is required'
+
         return errors
     }
 
@@ -171,12 +174,12 @@ function DailyQuizTable({ handleClickOpen, GetDailyQuizFun, setDailyQuizData, Da
                     <div className='m-2'>
                         <CustomTextField
                             className='w-96'
-                            name='participate_point'
-                            label='Participate Point'
+                            name='entry_fee'
+                            label='Entry Fee'
                             onChange={handleChange}
-                            value={EditData.participate_point || ''}
-                            error={!!formErrors.participate_point}
-                            helperText={formErrors.participate_point}
+                            value={EditData.entry_fee || ''}
+                            error={!!formErrors.entry_fee}
+                            helperText={formErrors.entry_fee}
                         />
                     </div>
 
@@ -189,6 +192,32 @@ function DailyQuizTable({ handleClickOpen, GetDailyQuizFun, setDailyQuizData, Da
                             value={EditData.prize || ''}
                             error={!!formErrors.prize}
                             helperText={formErrors.prize}
+                        />
+                    </div>
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='maxQues'
+                            label='Maximum Questions'
+                            onChange={handleChange}
+                            value={EditData.maxQues || ''}
+                            variant='outlined'
+                            error={!!formErrors.maxQues}
+                            helperText={formErrors.maxQues}
+                        />
+                    </div>
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='winning'
+                            label='Winning Percentage'
+                            onChange={handleChange}
+                            value={EditData.winning || ''}
+                            variant='outlined'
+                            error={!!formErrors.winning}
+                            helperText={formErrors.winning}
                         />
                     </div>
 
@@ -212,7 +241,7 @@ function DailyQuizTable({ handleClickOpen, GetDailyQuizFun, setDailyQuizData, Da
                             className='w-96'
                             name='status'
                             label='Status'
-                            value={EditData.status}
+                            value={EditData.status || ''}
                             onChange={handleChange}
                             error={!!formErrors.status}
                             helperText={formErrors.status}
@@ -275,7 +304,7 @@ function DailyQuizTable({ handleClickOpen, GetDailyQuizFun, setDailyQuizData, Da
                 <Table className={tableStyles.table}>
                     <TableHead>
                         <TableRow>
-                            {['date', 'participate_point', 'prize', 'status'].map(col => (
+                            {['date', 'entry_fee', 'prize', 'maxQues', 'winning %', 'status'].map(col => (
                                 <TableCell key={col} className='p-2'>
                                     <TableSortLabel
                                         active={orderBy === col}
@@ -293,8 +322,10 @@ function DailyQuizTable({ handleClickOpen, GetDailyQuizFun, setDailyQuizData, Da
                         {paginatedData.map((row) => (
                             <TableRow key={row._id} className='border-b'>
                                 <TableCell className='p-2'>{convertDate(row.date)}</TableCell>
-                                <TableCell className='p-2'>{row.participate_point}</TableCell>
-                                <TableCell className='p-2'>{row.prize}</TableCell>
+                                <TableCell className='p-2'>{row?.entry_fee}</TableCell>
+                                <TableCell className='p-2'>{row?.prize}</TableCell>
+                                <TableCell className='p-2'>{row.maxQues ? row.maxQues + " Questions" : '-'}</TableCell>
+                                <TableCell className='p-2'>{row.winning ? row.winning + "%" : '-'}</TableCell>
                                 <TableCell className='p-2'>
                                     <Chip label={row.status} color={statusStyles[row?.status]} variant='tonal' />
                                 </TableCell>

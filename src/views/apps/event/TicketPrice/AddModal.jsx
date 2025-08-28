@@ -178,7 +178,7 @@ const AddModal = ({ open, handleClose, getdata, Eventid }) => {
                         <CustomTextField
                             fullWidth
                             name='without_variation_price'
-                            label='Ticket Price'
+                            label='Ticket Price (Without taxes)'
                             type='number'
                             value={formData.without_variation_price || ''}
                             onChange={handleChange}

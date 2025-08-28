@@ -267,7 +267,7 @@ function ContestTable({ handleClickOpen, contestdata, getdata }) {
                     </DialogCloseButton>
                 </DialogTitle>
                 <DialogContent>
-                    <Typography>
+  
                         <div className='m-2'>
                             <CustomTextField
                                 className='w-96'
@@ -438,7 +438,7 @@ function ContestTable({ handleClickOpen, contestdata, getdata }) {
                                 helperText={formErrors.terms}
                             />
                         </div>
-                    </Typography>
+            
                 </DialogContent>
                 <DialogActions>
                     {hasPermission('quiz_contest:edit') &&
@@ -650,17 +650,17 @@ function ContestTable({ handleClickOpen, contestdata, getdata }) {
                                                                 {
                                                                     text: 'Levels',
                                                                     icon: <i className='tabler-layers-difference text-primary size-5' />,
-                                                                    href: `/apps/quiz/contest/level/${row._id}`
+                                                                    href: `/en/apps/quiz/contest/level/${row._id}`
                                                                 },
                                                                 {
                                                                     text: 'Leaderboard',
                                                                     icon: <i className='tabler-layers-difference text-primary size-5' />,
-                                                                    href: `/apps/quiz/contest/leaderboard/${row._id}`
+                                                                    href: `/en/apps/quiz/contest/leaderboard/${row._id}`
                                                                 },
                                                                 {
                                                                     text: 'Distribute Prize',
                                                                     icon: <i className='tabler-layers-difference text-primary size-5' />,
-                                                                    href: `/apps/quiz/contest/distrubute-prize/${row._id}`
+                                                                    href: `/en/apps/quiz/contest/distrubute-prize/${row._id}`
                                                                 }
                                                             ]}
                                                         />
