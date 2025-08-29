@@ -1,21 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import {
-  Card,
-  CardHeader,
-  TablePagination,
-  Button,
-  Typography,
-  Box,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  TextField
-} from '@mui/material'
-import { useRouter } from 'next/navigation'
-import classnames from 'classnames'
+import { Card, CardHeader, Button, Typography, Box, Dialog, TextField } from '@mui/material'
 import {
   useReactTable,
   getCoreRowModel,
@@ -26,35 +12,32 @@ import {
   createColumnHelper
 } from '@tanstack/react-table'
 import { rankItem } from '@tanstack/match-sorter-utils'
+import classnames from 'classnames'
+import workShiftService from '@/services/attendance/workShift.service'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
 import ChevronRight from '@menu/svg/ChevronRight'
 import styles from '@core/styles/table.module.css'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import DeleteConfirmationDialog from '../../deleteConfirmation'
+import { toast } from 'react-toastify'
+
 
 const columnHelper = createColumnHelper()
 
-// Fuzzy search filter
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
   addMeta({ itemRank })
   return itemRank.passed
 }
 
-// Debounced search input
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
   const [value, setValue] = useState(initialValue)
 
-  useEffect(() => {
-    setValue(initialValue)
-  }, [initialValue])
+  useEffect(() => setValue(initialValue), [initialValue])
 
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      onChange(value)
-    }, debounce)
-
+    const timeout = setTimeout(() => onChange(value), debounce)
     return () => clearTimeout(timeout)
   }, [value])
 
@@ -62,54 +45,84 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const OfficeShift = () => {
-  const router = useRouter()
-
   const [globalFilter, setGlobalFilter] = useState('')
   const [data, setData] = useState([])
+  const [isLoading, setIsLoading] = useState(false)
   const [editOpen, setEditOpen] = useState(false)
   const [addOpen, setAddOpen] = useState(false)
   const [selectedShift, setSelectedShift] = useState(null)
 
-  // New shift form state
   const [newShift, setNewShift] = useState({
-    workShift: '',
-    startDate: '',
-    endDate: ''
+    shiftName: '',
+    startTime: '',
+    endTime: ''
   })
 
+  const fetchShifts = async () => {
+    try {
+      setIsLoading(true)
+      const response = await workShiftService.getWorkShift()
+      console.log('Shifts fetched:', response.data)
+      setData(response.data)
+    } catch (error) {
+      console.error('Failed to fetch shifts:', error.message)
+      setData([])
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchShifts()
+  }, [])
+
+  // Add new shift
   const handleAddOpen = () => {
-    setNewShift({ workShift: '', startDate: '', endDate: '' })
+    setNewShift({ shiftName: '', startTime: '', endTime: '' })
     setAddOpen(true)
   }
 
-  const handleAddSave = () => {
-    // Example: just push to local table data
-    const newEntry = {
-      _id: Date.now(),
-      'sl no': data.length + 1,
-      'working shift': newShift.workShift,
-      'start date': newShift.startDate,
-      'end date': newShift.endDate
+  const handleAddSave = async () => {
+    if (!newShift.shiftName || !newShift.startTime || !newShift.endTime) return
+
+    try {
+      const res = await workShiftService.addWorkShift(newShift)
+      setData(prev => [...prev, res.data || res])
+      setAddOpen(false)
+      toast.success('Shift added successfully')
+    } catch (err) {
+      console.error('Failed to add shift:', err)
+      toast.error(err?.message || 'Failed to add shift')
     }
-    setData([...data, newEntry])
-    setAddOpen(false)
   }
 
-  const handleDelete = id => {
-    setData(prev => prev.filter(item => item._id !== id))
+  // Delete shift
+  const handleDelete = async _id => {
+    if (!_id) return toast.error('Invalid shift ID')
+    try {
+      const res = await workShiftService.deleteShift(_id)
+      console.log('Shift deleted:', res)
+      setData(prev => prev.filter(item => item._id !== _id)) // remove locally
+      toast.success(res.message || 'Shift deleted successfully')
+    } catch (error) {
+      console.error('Failed to delete shift:', error)
+      toast.error(error?.message || 'Failed to delete shift')
+    }
   }
 
+  // Edit shift
   const handleEdit = shift => {
     setSelectedShift(shift)
     setEditOpen(true)
   }
 
+  // Table columns
   const columns = useMemo(
     () => [
-      columnHelper.accessor('sl no', { header: 'S/L', cell: info => info.getValue() }),
-      columnHelper.accessor('working shift', { header: 'Working Shift', cell: info => info.getValue() }),
-      columnHelper.accessor('start date', { header: 'Start Date', cell: info => info.getValue() }),
-      columnHelper.accessor('end date', { header: 'End Date', cell: info => info.getValue() }),
+      columnHelper.accessor((row, i) => i + 1, { header: 'S/L', id: 'srNo' }),
+      columnHelper.accessor('shiftName', { header: 'Shift Name', cell: info => info.getValue() }),
+      columnHelper.accessor('startTime', { header: 'Start Time', cell: info => info.getValue() }),
+      columnHelper.accessor('endTime', { header: 'End Time', cell: info => info.getValue() }),
       columnHelper.display({
         id: 'actions',
         header: 'Actions',
@@ -155,14 +168,13 @@ const OfficeShift = () => {
               placeholder='Search all columns...'
               sx={{ minWidth: 200, maxWidth: 300 }}
             />
-            <Button variant='contained' onClick={handleAddOpen} sx={{ color: 'white' }}>
+            <Button variant='contained' onClick={handleAddOpen}>
               Add Shift
             </Button>
           </Box>
         }
       />
 
-      {/* Table */}
       <div className='overflow-x-auto'>
         <table className={styles.table}>
           <thead>
@@ -192,7 +204,7 @@ const OfficeShift = () => {
             {table.getFilteredRowModel().rows.length === 0 ? (
               <tr>
                 <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                  No data available
+                  {isLoading ? 'Loading...' : 'No data available'}
                 </td>
               </tr>
             ) : (
@@ -208,85 +220,50 @@ const OfficeShift = () => {
         </table>
       </div>
 
-     {/* Add Shift Dialog */}
-<Dialog
-  open={addOpen}
-  onClose={() => setAddOpen(false)}
-  fullWidth
-  maxWidth="sm"
-  scroll="body"
-  sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
->
-  <DialogCloseButton onClick={() => setAddOpen(false)} disableRipple>
-    <i className="tabler-x" />
-  </DialogCloseButton>
-
-  <Box p={4}>
-    <Typography variant="h4" sx={{ mb: 3 }}>
-      Work Shift Name
-    </Typography>
-
-    <TextField
-      label="Work Shift"
-      value={newShift.workShift}
-      onChange={e => setNewShift({ ...newShift, workShift: e.target.value })}
-      fullWidth
-      sx={{ mb: 2 }}
-    />
-    <TextField
-      label="Start Date"
-      type="date"
-      InputLabelProps={{ shrink: true }}
-      value={newShift.startDate}
-      onChange={e => setNewShift({ ...newShift, startDate: e.target.value })}
-      fullWidth
-      sx={{ mb: 2 }}
-    />
-    <TextField
-      label="End Date"
-      type="date"
-      InputLabelProps={{ shrink: true }}
-      value={newShift.endDate}
-      onChange={e => setNewShift({ ...newShift, endDate: e.target.value })}
-      fullWidth
-    />
-
-    <Box mt={4} display="flex" justifyContent="flex-end">
-      <Button variant="contained" onClick={handleAddSave}>
-        Save
-      </Button>
-    </Box>
-  </Box>
-</Dialog>
-
-
-      {/* Edit Dialog */}
-      <Dialog
-        fullWidth
-        maxWidth='sm'
-        scroll='body'
-        open={editOpen}
-        onClose={() => setEditOpen(false)}
-        sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
-      >
-        <DialogCloseButton onClick={() => setEditOpen(false)} disableRipple>
+      {/* Add Shift Dialog */}
+      <Dialog open={addOpen} onClose={() => setAddOpen(false)} fullWidth maxWidth='sm'>
+        <DialogCloseButton onClick={() => setAddOpen(false)}>
           <i className='tabler-x' />
         </DialogCloseButton>
-        <Box p={4}>
-          <Typography variant='h6'>Edit Shift</Typography>
-          <Typography variant='body2' color='text.secondary'>
-            {selectedShift ? `Editing: ${selectedShift['working shift']}` : 'No shift selected'}
+
+        <Box p={4} display='flex' flexDirection='column' gap={3}>
+          <Typography variant='h4' mb={2}>
+            Add New Shift
           </Typography>
+
+          <TextField
+            label='Shift Name'
+            value={newShift.shiftName}
+            onChange={e => setNewShift({ ...newShift, shiftName: e.target.value })}
+            fullWidth
+          />
+
+          <Box display='flex' gap={2}>
+            <TextField
+              label='Start Time'
+              type='time'
+              value={newShift.startTime}
+              onChange={e => setNewShift({ ...newShift, startTime: e.target.value })}
+              fullWidth
+              InputLabelProps={{ shrink: true }}
+            />
+            <TextField
+              label='End Time'
+              type='time'
+              value={newShift.endTime}
+              onChange={e => setNewShift({ ...newShift, endTime: e.target.value })}
+              fullWidth
+              InputLabelProps={{ shrink: true }}
+            />
+          </Box>
+
+          <Box display='flex' justifyContent='flex-end'>
+            <Button variant='contained' onClick={handleAddSave}>
+              Save
+            </Button>
+          </Box>
         </Box>
       </Dialog>
-
-      <TablePagination
-        component={() => <TablePaginationComponent table={table} />}
-        count={table.getFilteredRowModel().rows.length}
-        rowsPerPage={table.getState().pagination.pageSize}
-        page={table.getState().pagination.pageIndex}
-        onPageChange={(_, page) => table.setPageIndex(page)}
-      />
     </Card>
   )
 }
