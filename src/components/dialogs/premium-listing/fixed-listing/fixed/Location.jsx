@@ -17,7 +17,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Autocomplete } from '@mui/material';
 import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank';
 import CheckBoxIcon from '@mui/icons-material/CheckBox';
-
+import AvilPosition from '@/services/premium-listing/fixedListing.service';
 // Services
 import GetCountry from "@/services/location/country.services";
 import GetState from "@/services/location/state.services";
@@ -30,6 +30,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
   const [state, setState] = useState([]);
   const [allCities, setCities] = useState([]);
   const [allAreas, setAllAreas] = useState([]);
+  const [findPosition, setFindPosition] = useState([]);
 
   const [formData, setFormData] = useState({
     country: '',
@@ -38,6 +39,11 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
     areas: [], // This will store area objects with _id, name, lat, long
     keywords: []
   });
+
+  console.log(findPosition, "findPositionfindPositionfindPosition");
+
+
+
 
 
 
@@ -154,8 +160,14 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
         const keyName = keyword.name;
         if (!keyName) return;
         const keywordSpecificAreas = keyword.prices.map(item => {
-          console.log(item, 'Item in keywordAreaData');
-          
+          console.log(findPosition, 'Item in keywordAreaData');
+          findPosition.forEach(pos => {
+            if (pos.keyName === keyName && item.area?._id === pos.areaId
+              && item.latitude === pos.latitude && item.longitude === pos.longitude) {
+              console.log(pos.position, 'Position matched and disabled');
+            }
+          });
+
           const matchingAreaInFormData = formData.keywords?.find(kw => kw.keyName === keyName)?.areas?.find(a => a.areaId === item?.area?._id);
           return {
             area: item?.area?.name || '',
@@ -224,6 +236,37 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
     return overallTotal;
   };
 
+  useEffect(() => {
+    const data = {
+      lat: formData?.areas?.map(item => item.latitude) || [],
+      log: formData?.areas?.map(item => item.longitude) || [],
+      keyName: []
+    };
+    for (const keyName in keywordAreaData) {
+      if (Object.hasOwnProperty.call(keywordAreaData, keyName)) {
+        const keywordAreas = keywordAreaData[keyName];
+        const selectedAreasForKeyword = keywordAreas.filter(item => item.isSelected);
+
+        if (selectedAreasForKeyword.length > 0) {
+          data.keyName.push(keyName); // ✅ push instead of overwrite
+        }
+      }
+    }
+    if (data.lat.length > 0 && data.log.length > 0 && data.keyName.length > 0) {
+      (async () => {
+        try {
+          const result = await AvilPosition.checkAvilablePosition(data);
+          console.log(result?.takenPositions, 'Available Positions Result');
+          setFindPosition(result?.takenPositions || []);
+        } catch (error) {
+          console.error('Error checking available positions:', error);
+        }
+      })();
+    }
+
+
+  }, [formData?.areas, keywordAreaData]);
+
   const handleNextClickSave = async () => {
     const selectedLocationData = {
       country: formData.country,
@@ -235,8 +278,6 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
     for (const keyName in keywordAreaData) {
       if (Object.hasOwnProperty.call(keywordAreaData, keyName)) {
         const keywordAreas = keywordAreaData[keyName];
-        console.log(keywordAreas, 'keywordAreas efgbnm,jhgxbbxsnsxmsxc for', keyName);
-        
         // console.log(`Processing keyword: ${keyName}`, keywordAreas);
         const selectedAreasForKeyword = keywordAreas.filter(item => item.isSelected);
         if (selectedAreasForKeyword.length > 0) {
@@ -305,8 +346,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
               value={formData.areas}
               onChange={(event, newValue) => {
                 const filteredValues = newValue.map(area => {
-                  console.log(area, 'Selected Area'); // log each selected area
-
+                  // log each selected area
                   return {
                     _id: area._id,
                     name: area.name,
@@ -377,9 +417,38 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
                                     </div>
                                     <div className="w-4/12 p-2 text-start">{row.area}</div>
                                     <div className="w-4/12 p-2 text-start">
-                                      <Select value={row.position} onChange={(e) => handlePositionChange(keyName, index, e.target.value)} variant="standard" className="w-full" disableUnderline>
-                                        {positionPricesForArea.map((_, idx) => <MenuItem key={`position${idx + 1}`} value={`position${idx + 1}`}>{`position${idx + 1}`}</MenuItem>)}
+                                      <Select
+                                        value={row.position || ""} // ✅ agar row.position empty hai to blank
+                                        onChange={(e) => handlePositionChange(keyName, index, e.target.value)}
+                                        variant="standard"
+                                        className="w-full"
+                                        disableUnderline
+                                        displayEmpty
+                                      >
+                                        {positionPricesForArea.map((_, idx) => {
+                                          const positionName = `position${idx + 1}`;
+
+                                          const isTaken =
+                                            findPosition.some(
+                                              (pos) =>
+                                                pos.keyName === keyName &&
+                                                pos.latitude === row.latitude &&
+                                                pos.longitude === row.longitude &&
+                                                pos.position === positionName
+                                            ) && row.position !== positionName; 
+
+                                          return (
+                                            <MenuItem
+                                              key={positionName}
+                                              value={positionName}
+                                              disabled={isTaken}
+                                            >
+                                              {positionName}
+                                            </MenuItem>
+                                          );
+                                        })}
                                       </Select>
+
                                     </div>
                                     <div className="w-3/12 p-2 text-start">₹{row.budget}</div>
                                   </div>

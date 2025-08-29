@@ -132,7 +132,6 @@ const postsStoryService = {
         }
     },
     approveStoryBy: async (id, data) => {
-        console.log(data,'data')
         const token = sessionStorage.getItem('user_token');
         try {
             const headers = {
