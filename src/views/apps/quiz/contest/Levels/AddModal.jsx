@@ -128,7 +128,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun, contest, co
                     </DialogCloseButton>
                 </DialogTitle>
                 <DialogContent>
-                    {/* <Typography> */}
+      
                     <div >
                         <CustomTextField
                             className='m-2 w-96'

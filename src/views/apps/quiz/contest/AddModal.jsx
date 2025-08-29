@@ -154,7 +154,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata }) => {
                     </DialogCloseButton>
                 </DialogTitle>
                 <DialogContent>
-                    <Typography>
+              
                         <div className='m-2'>
                             <CustomTextField
                                 className='w-96'
@@ -332,7 +332,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata }) => {
                                 helperText={formErrors.terms}
                             />
                         </div>
-                    </Typography>
+                  
                 </DialogContent>
                 <DialogActions>
                     {hasPermission('quiz_contest:add') &&

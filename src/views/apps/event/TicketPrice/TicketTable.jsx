@@ -176,8 +176,8 @@ function TicketTable({ handleClickOpen, quizType, getdata, Eventid }) {
     };
 
 
-    useEffect(()=>{
-        if (EditData.avail_ticket==="Free") {
+    useEffect(() => {
+        if (EditData.avail_ticket === "Free") {
             setEditData(prev => ({
                 ...prev,
                 limited_ticket: '',
@@ -241,7 +241,7 @@ function TicketTable({ handleClickOpen, quizType, getdata, Eventid }) {
                             <CustomTextField
                                 fullWidth
                                 name='without_variation_price'
-                                label='Ticket Price'
+                                label='Ticket Price (Without taxes)'
                                 type='number'
                                 value={EditData.without_variation_price || ''}
                                 onChange={handleChange}

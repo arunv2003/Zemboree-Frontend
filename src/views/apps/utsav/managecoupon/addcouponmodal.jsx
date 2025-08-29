@@ -151,6 +151,10 @@ const AddcouponModal = () => {
       errors.thumbnailimage = 'Thumbnail Image is required'
     }
     if (!data.terms) errors.terms = 'Terms & Conditions are required'
+    if (isNaN(data.original_price) || data.original_price === '') {
+      errors.original_price = 'Actual Price of Voucher is required and must be a number'
+
+    }
 
     return errors
   }
@@ -384,6 +388,24 @@ const AddcouponModal = () => {
                 />
               </div>
             </div>
+
+
+            <div className='flex flex-col m-2'>
+              <div className='m-2'>
+                <CustomTextField
+                  className='w-96'
+                  name='original_price'
+                  label='Actual Price of Voucher'
+                  onChange={onAddcoupon}
+                  multiline
+                  rows={1}
+                  variant='outlined'
+                  value={addcoupondata.original_price || ''}
+                  error={!!formErrors.original_price}
+                  helperText={formErrors.original_price}
+                />
+              </div>
+            </div>
           </div>
 
           {/* display */}
@@ -430,6 +452,7 @@ const AddcouponModal = () => {
             )))}
           </div>
           {formErrors.thumbnailimage && <span className='text-red-500 mx-4 text-sm'>{formErrors.thumbnailimage}</span>}
+
         </div>
 
 
@@ -446,14 +469,14 @@ const AddcouponModal = () => {
 
           <div>
 
-          <div className='mt-4 border-2 w-fit p-2 rounded flex items-center'>
-            <label htmlFor="mob">Mob Image</label>
-            <input className='mx-2' type="file" onChange={handleImageChange} name="mobimage" id="mob" />
-            {imageloading.mobimage && <CircularProgress size={24} />}
-            {addcoupondata?.images && (<Avatar src={addcoupondata?.images[0]?.mobimage} />)}
+            <div className='mt-4 border-2 w-fit p-2 rounded flex items-center'>
+              <label htmlFor="mob">Mob Image</label>
+              <input className='mx-2' type="file" onChange={handleImageChange} name="mobimage" id="mob" />
+              {imageloading.mobimage && <CircularProgress size={24} />}
+              {addcoupondata?.images && (<Avatar src={addcoupondata?.images[0]?.mobimage} />)}
+            </div>
+            {formErrors.mobimage && <span className='text-red-500 mx-2 text-sm'>{formErrors.mobimage}</span>}
           </div>
-          {formErrors.mobimage && <span className='text-red-500 mx-2 text-sm'>{formErrors.mobimage}</span>}
-        </div>
 
         </div>
 
