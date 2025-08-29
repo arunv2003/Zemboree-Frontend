@@ -92,6 +92,17 @@ const fixedListing = {
             toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }  
+    },
+    checkAvilablePosition:async(data)=>{
+        console.log(data,"datadata");
+        
+       try {
+            const response = await axios.post(`${BASE_URL}/admin/fixed-listing/get-avil-position`,data, { headers })
+            return response.data
+        } catch (error) {
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
     }
 }
 export default fixedListing

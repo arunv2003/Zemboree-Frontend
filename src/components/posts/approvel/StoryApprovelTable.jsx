@@ -87,24 +87,10 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const StoryApprovelTable = () => {
-
-
-    const getusers = async () => {
-        const res = await AllStory.getStory()
-        setData(res.data)
-    }
-
-    useEffect(() => {
-        getusers()
-    }, [])
-
-
     const [rowSelection, setRowSelection] = useState({})
     const [data, setData] = useState([])
     const [globalFilter, setGlobalFilter] = useState('')
-
     const [EditModalOpen, setEditModalOpen] = useState(false)
-    const [EditModalMode, setEditModalMode] = useState('edit')
     const [EditSelectedPost, setEditSelectedPost] = useState(null)
     const [statusFilter, setStatusFilter] = useState('ALL')
     const filteredData = useMemo(() => {
@@ -114,6 +100,17 @@ const StoryApprovelTable = () => {
         if (statusFilter === 'REJECTED') return data.filter(item => item.status === 'REJECTED')
         return data
     }, [data, statusFilter])
+
+    const getusers = async () => {
+        console.log('getusers');
+        
+        const res = await AllStory.getStory()
+        setData(res.data)
+    }
+    useEffect(() => {
+        getusers()
+    }, [])
+
     const columns = useMemo(() => {
         const columnHelper = createColumnHelper()
 
@@ -229,7 +226,6 @@ const StoryApprovelTable = () => {
                     <div className='flex items-center gap-2'>
                         <IconButton
                             onClick={() => {
-                                setEditModalMode('edit')
                                 setEditSelectedPost(row.original)
                                 setEditModalOpen(true)
                             }}
@@ -414,7 +410,7 @@ const StoryApprovelTable = () => {
                     <i className='tabler-x' />
                 </DialogCloseButton>
                 <DialogTitle variant='h4' className='flex gap-2 flex-col text-center  sm:pbe-6 sm:pli-16'>
-                    <StoryApprove EditSelectedStory={EditSelectedPost} onsuccess={setEditModalOpen} getData={getusers} />
+                    <StoryApprove EditSelectedStory={EditSelectedPost} setEditModalOpen={setEditModalOpen} getData={getusers} />
                 </DialogTitle>
             </Dialog>
         </Card>
