@@ -154,12 +154,20 @@ const MemberList = () => {
           const status = row.original.membershipStatus;
           return (
             <Box display='flex' alignItems='center' gap={1}>
-  <Chip
-    label={statusData?.title || status || 'Unknown'}
-    variant={statusData ? 'tonal' : 'outlined'}
-    color={statusData?.color || 'default'}
-    size='small'
-  />
+  {(() => {
+  const statusKey = status?.toUpperCase();
+  const statusInfo = productStatusObj[statusKey];
+
+  return (
+    <Chip
+      label={statusInfo?.title || status || 'Unknown'}
+      variant={statusInfo ? 'tonal' : 'outlined'}
+      color={statusInfo?.color || 'default'}
+      size="small"
+    />
+  );
+})()}
+
   {hasPermission("utsav_package_members_list:edit") && (
     <Button
       size='small'
