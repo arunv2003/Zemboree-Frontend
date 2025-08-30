@@ -99,8 +99,8 @@ const DocumentTypeForm = ({ nextHandle, handleCancel }) => {
           const fileExtension = row.original.fileURL.split('.').pop().toLowerCase();
           const isImage = ['jpg', 'jpeg', 'png', 'gif'].includes(fileExtension);
           return isImage ? (
-            <img
-              className='h-20'
+            <img //set max width 60%
+              className='h-20 max-w-[100%] object-contain'
               src={row.original.fileURL}
               alt='uploaded document'
             />

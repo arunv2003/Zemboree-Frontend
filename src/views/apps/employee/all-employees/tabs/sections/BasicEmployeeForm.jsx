@@ -23,7 +23,8 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
         isEditMode,
         resetForm,
         reportingToList,
-        setTabManagement
+        setTabManagement,
+        workingShiftList,
     } = useEmployeeFormContext();
 
     const handleNextButtonClick = (e) => {
@@ -444,6 +445,35 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
                             {Array.isArray(reportingToList) &&
                                 reportingToList.map((item) => (
                                     <MenuItem key={item._id} value={String(item._id)}>{item.name} | {item.employee_id}</MenuItem>
+                                ))}
+                        </CustomTextField>
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                        <CustomTextField
+                            select
+                            required
+                            fullWidth
+                            label="Working Shift"
+                            value={formData.working_shift}
+                            onChange={e => { handleChange('working_shift')(e) }}
+                            error={!!errors.working_shift}
+                            helperText={errors.working_shift}
+                            slotProps={{
+                                select: {
+                                    displayEmpty: true,
+                                    renderValue: selected => {
+                                        if (selected === '') {
+                                            return <p>Select Working Shift</p>
+                                        }
+                                        const selectedItem = workingShiftList.find(item => item._id === selected)
+                                        return selectedItem ? `${selectedItem.shiftName}` : ''
+                                    }
+                                }
+                            }}
+                        >
+                            {Array.isArray(workingShiftList) &&
+                                workingShiftList.map((item) => (
+                                    <MenuItem key={item._id} value={String(item._id)}>{item.shiftName}</MenuItem>
                                 ))}
                         </CustomTextField>
                     </Grid>
