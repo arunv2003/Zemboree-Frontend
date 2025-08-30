@@ -216,7 +216,66 @@ const reportService = {
             toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
-    }
+    },
+
+    AddReportType: async (formData) => {
+        const token = sessionStorage.getItem('user_token');
+
+          try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+            };
+            const response = await axios.post(`${BASE_URL}/post-data/report-message-add`,formData,{ headers })
+            return response.data
+        } catch (error) {
+            console.error('Error adding post:', error);
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
+    getReportType: async () => {
+        const token = sessionStorage.getItem('user_token');
+
+          try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+            };
+            const response = await axios.get(`${BASE_URL}/post-data/get-report-message-add`,{ headers })
+            return response.data
+        } catch (error) {
+            console.error('Error adding post:', error);
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
+    editReportType: async (data,_id) => {
+        const token = sessionStorage.getItem('user_token');
+          try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+            };
+            const response = await axios.put(`${BASE_URL}/post-data/report-type-edit/${_id}`,data,{ headers })
+            return response.data
+        } catch (error) {
+            console.error('Error adding post:', error);
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
+    deleteReportType: async (_id) => {
+        const token = sessionStorage.getItem('user_token');
+          try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+            };
+            const response = await axios.delete(`${BASE_URL}/post-data/delete-report-type/${_id}`,{ headers })
+            return response.data
+        } catch (error) {
+            console.error('Error adding post:', error);
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
 
 
 }

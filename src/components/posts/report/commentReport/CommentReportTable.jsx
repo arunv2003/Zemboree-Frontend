@@ -80,6 +80,8 @@ const CommentReport = () => {
 
     const getusers = async () => {
         const res = await getAllReport.getPostCommentReport()
+        console.log(res,"resres");
+        
         setData(res.data)
     }
 
@@ -90,7 +92,7 @@ const CommentReport = () => {
         return [
             columnHelper.accessor('message', {
                 header: 'Report Comment',
-                cell: ({ row }) => <Typography>{row.original.message}</Typography>
+                cell: ({ row }) => <Typography>{row.original.message?.message}</Typography>
             }),
             columnHelper.accessor('userId', {
                 header: 'Reported By',
