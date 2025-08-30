@@ -10,7 +10,7 @@ import { startOfToday } from 'date-fns'
 import Button from '@mui/material/Button'
 
 import DialogCloseButton from '@components/dialogs/DialogCloseButton'
-import { Autocomplete, Checkbox, createFilterOptions, FormControl, FormGroup, FormLabel, InputAdornment, MenuItem, TextField } from '@mui/material'
+import { Autocomplete, Avatar, Checkbox, CircularProgress, createFilterOptions, FormControl, FormGroup, FormLabel, InputAdornment, MenuItem, TextField } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import Grid from '@mui/material/Grid'
@@ -19,34 +19,26 @@ import { Plus, Trash2 } from 'lucide-react'
 import voucherRoute from '@/services/utsav/voucher'
 import categoryRoute from '@/services/utsav/category'
 import CouponRoute from '@/services/utsav/managecoupon/manage'
-import Divider from '@mui/material/Divider'
+
 
 // Third-party imports
-import { useEditor, EditorContent } from '@tiptap/react'
-import { StarterKit } from '@tiptap/starter-kit'
-import { Underline } from '@tiptap/extension-underline'
-import { Placeholder } from '@tiptap/extension-placeholder'
-import { TextAlign } from '@tiptap/extension-text-align'
-import CustomIconButton from '@core/components/mui/IconButton'
+
+
 import { toast } from 'react-toastify'
-import manageBusinessService from '@/services/business/manageBusiness.service'
-import countryService from '@/services/location/country.services'
-import stateService from '@/services/location/state.services'
-import CityService from '@/services/location/city.service'
 import { redirect } from 'next/navigation'
-import areaService from '@/services/location/area.services'
-import BannerRoute from '@/services/utsav/banner/bannerServices'
 import { useAuth } from '@/contexts/AuthContext'
+import ImageService from '@/services/imageService'
 
 const AddcouponModal = () => {
   const { hasPermission } = useAuth();
-  const [number, setnumber] = useState({});
+  // const [number, setnumber] = useState({});
   const [BusinessData, setBusinessData] = useState([]);
   const [voucherTypes, setVoucherTypes] = useState([])
   const [categoryTypes, setcategoryTypes] = useState([])
   const [addcoupondata, setaddcoupondata] = useState({
     BusinessId: '',
     vouchertype: '',
+    images: [{ webimage: '', mobimage: '', thumbnailimage: '' }],
     category: '',
     status: "PENDING",
     discountType: '',
@@ -56,7 +48,7 @@ const AddcouponModal = () => {
     country: '',
     state: '',
     city: '',
-    area: ''
+    area: '',
   })
   const [fields, setFields] = useState([''])
 
@@ -123,57 +115,7 @@ const AddcouponModal = () => {
     getcategorydata()
   }, [])
 
-  // location data
-  // const [country, setCountry] = useState([])
-  // const [state, setState] = useState([])
-  // const [allCitys, setcityes] = useState([])
-  // const [allArea, setAllArea] = useState([])
 
-  // const countrys = async () => {
-  //   try {
-  //     const result = await countryService.getCountries()
-  //     setCountry(result.data || [])
-  //   } catch (error) {
-  //     console.error("Error fetching countries:", error)
-  //     setCountry([])
-  //   }
-  // }
-
-  // const states = async (CountryId) => {
-  //   try {
-  //     const result = await stateService.getStateById(CountryId)
-  //     setState(result.data || [])
-  //   } catch (error) {
-  //     console.error("Error fetching states:", error)
-  //     setState([])
-  //   }
-  // }
-
-  // const citys = async (stateId) => {
-  //   try {
-  //     const result = await CityService.getCityById(stateId)
-  //     setcityes(result.data || [])
-  //   } catch (error) {
-  //     console.error("Error fetching cities:", error)
-  //     setcityes([])
-  //   }
-  // }
-
-  // const area = async (cityId) => {
-  //   try {
-  //     const result = await areaService.getAreaById(cityId)
-  //     setAllArea(result.data || [])
-  //   } catch (error) {
-  //     console.error("Error fetching areas:", error)
-  //     setAllArea([])
-  //   }
-  // }
-
-  // useEffect(() => {
-  //   fetchData()
-  //   getcategorydata()
-  //   countrys()
-  // }, [])
 
   // form validation
   const [formErrors, setFormErrors] = useState({})
@@ -197,11 +139,22 @@ const AddcouponModal = () => {
     if (!data.user_assigned) errors.user_assigned = 'How many coupons per user is required'
     if (!data.redeem_on_single_bill) errors.redeem_on_single_bill = 'Voucher redeem on single bill is required'
     if (!data.how_to_redeem) errors.how_to_redeem = 'How to redeem is required'
-    // if (!data.country) errors.country = 'Country is required'
-    // if (!data.state) errors.state = 'State is required'
-    // if (!data.city) errors.city = 'City is required'
-    // if (!data.area) errors.area = 'Area is required'
+    if (!data.subtitle) errors.subtitle = 'Subtitle is required'
+    if (!data.images[0].webimage) {
+      errors.webimage = 'Web Image is required'
+    }
+    if (!data.images[0].mobimage) {
+      errors.mobimage = 'Mobile Image is required'
+    }
+
+    if (!data.images[0].thumbnailimage) {
+      errors.thumbnailimage = 'Thumbnail Image is required'
+    }
     if (!data.terms) errors.terms = 'Terms & Conditions are required'
+    if (isNaN(data.original_price) || data.original_price === '') {
+      errors.original_price = 'Actual Price of Voucher is required and must be a number'
+
+    }
 
     return errors
   }
@@ -230,6 +183,33 @@ const AddcouponModal = () => {
     }
   }
 
+  // img
+  const [imageloading, setImageLoading] = useState({});
+
+  const handleImageChange = async (e) => {
+    const { name, files } = e.target
+    setImageLoading(prev => ({ ...prev, [name]: true }));
+    const result = await ImageService.uploadImage({ image: files[0] });
+    if (result.data.url) {
+      setaddcoupondata(prev => ({
+        ...prev,
+        images: [
+          {
+            ...prev.images[0],
+            [name]: result.data.url
+          }
+        ]
+      }));
+
+      if (formErrors[name]) {
+        setFormErrors(prev => ({ ...prev, [name]: '' }));
+      }
+    }
+
+    setImageLoading(prev => ({ ...prev, [name]: false }));
+  };
+
+
   // search
   const [SearchData, setSearchData] = useState([])
   const [searchValue, setSearchValue] = useState('')
@@ -255,6 +235,8 @@ const AddcouponModal = () => {
   }, [inputValue])
 
   const filter = createFilterOptions()
+  console.log(addcoupondata);
+
 
   return (
     <>
@@ -330,6 +312,7 @@ const AddcouponModal = () => {
               </div>
             </div>
 
+
             <CustomTextField
               className='mx-4 w-96'
               select
@@ -388,6 +371,41 @@ const AddcouponModal = () => {
                 />
               </div>
             </div>
+
+            <div className='flex flex-col m-2'>
+              <div className='m-2'>
+                <CustomTextField
+                  className='w-96'
+                  name='subtitle'
+                  label='Utsav Voucher Subtitle'
+                  onChange={onAddcoupon}
+                  multiline
+                  rows={1}
+                  variant='outlined'
+                  value={addcoupondata.subtitle || ''}
+                  error={!!formErrors.subtitle}
+                  helperText={formErrors.subtitle}
+                />
+              </div>
+            </div>
+
+
+            <div className='flex flex-col m-2'>
+              <div className='m-2'>
+                <CustomTextField
+                  className='w-96'
+                  name='original_price'
+                  label='Actual Price of Voucher'
+                  onChange={onAddcoupon}
+                  multiline
+                  rows={1}
+                  variant='outlined'
+                  value={addcoupondata.original_price || ''}
+                  error={!!formErrors.original_price}
+                  helperText={formErrors.original_price}
+                />
+              </div>
+            </div>
           </div>
 
           {/* display */}
@@ -422,6 +440,48 @@ const AddcouponModal = () => {
           </div>
         </div>
 
+
+        <div>
+
+          <div className='mx-4 border-2 w-fit p-2 rounded flex items-center'>
+            <label htmlFor="thumbnail">Thumbnail Image</label>
+            <input className='ml-1' type="file" onChange={handleImageChange} name="thumbnailimage" id="thumbnail" />
+            {imageloading.thumbnailimage && <CircularProgress size={24} />}
+            {addcoupondata?.images && (addcoupondata?.images.map((image, index) => (
+              <Avatar key={index} src={image?.thumbnailimage} />
+            )))}
+          </div>
+          {formErrors.thumbnailimage && <span className='text-red-500 mx-4 text-sm'>{formErrors.thumbnailimage}</span>}
+
+        </div>
+
+
+        <div className='mx-4 flex gap-3 items-center max-sm:flex-wrap'>
+          <div>
+            <div className='border-2 mt-4 w-fit p-2 rounded flex items-center h-fit'>
+              <label htmlFor="web">Web Image</label>
+              <input className='mx-2' type="file" onChange={handleImageChange} name="webimage" id="web" />
+              {imageloading.webimage && <CircularProgress size={24} />}
+              {addcoupondata?.images && (<Avatar src={addcoupondata?.images[0]?.webimage} />)}
+            </div>
+            {formErrors.webimage && <span className='text-red-500 mx-2 text-sm'>{formErrors.webimage}</span>}
+          </div>
+
+          <div>
+
+            <div className='mt-4 border-2 w-fit p-2 rounded flex items-center'>
+              <label htmlFor="mob">Mob Image</label>
+              <input className='mx-2' type="file" onChange={handleImageChange} name="mobimage" id="mob" />
+              {imageloading.mobimage && <CircularProgress size={24} />}
+              {addcoupondata?.images && (<Avatar src={addcoupondata?.images[0]?.mobimage} />)}
+            </div>
+            {formErrors.mobimage && <span className='text-red-500 mx-2 text-sm'>{formErrors.mobimage}</span>}
+          </div>
+
+        </div>
+
+
+
         <div className='flex flex-col m-2'>
           <div className='m-2'>
             <TextField
@@ -439,6 +499,8 @@ const AddcouponModal = () => {
           </div>
         </div>
       </div>
+
+
 
       {/* validity */}
       <div className='shadow p-6 m-2'>

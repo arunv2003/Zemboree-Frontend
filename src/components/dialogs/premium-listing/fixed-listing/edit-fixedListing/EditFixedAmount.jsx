@@ -2,7 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { Card, CardContent, Typography, Button, Table, TableBody, TableCell, TableRow, TableHead, Divider } from '@mui/material';
 import { Grid } from '@mui/system';
 import { CheckIcon } from 'lucide-react';
-const EditFixedListingInvoice = ({ formData, getPrice }) => {
+import FixedListing from "@/services/premium-listing/fixedListing.service"
+const EditFixedListingInvoice = ({ formData, getPrice, fixedListingId ,setModalOpen,getFixedListing}) => {
+    console.log(fixedListingId, "fixedListingIdfixedListingIdfixedListingIdfixedListingId");
+
     const packageName = formData?.basicDetails.bannerPackage
     const price = Number(formData?.basicDetails?.perDayPrice) || 0;
     const days = Number(formData?.basicDetails?.validity) || 0;
@@ -45,14 +48,27 @@ const EditFixedListingInvoice = ({ formData, getPrice }) => {
 
 
 
-    const handleToggle = () => {
+    const handleToggle = async () => {
+
         setIsChecked(!isChecked);
-        // Add invoice generation logic when toggled ON
-        if (!isChecked) {
-            console.log('Invoice generation initiated');
-            // Your API call or logic here
+        const fixedListing = fixedListingId
+        const data = {
+            status: "PROPOSAL",
+            proposalDate: new Date().toISOString()
         }
+        const result = await FixedListing.sendProposal(fixedListing, data)
+        toast.success(result.message)
+        setModalOpen(false)
+        getFixedListing()
+        getPaidListing()
+       
     };
+
+    useEffect(() => {
+        if(formData.status==="PROPOSAL"){
+            setIsChecked(true)
+        }
+    }, [formData?.status])
 
 
     return (

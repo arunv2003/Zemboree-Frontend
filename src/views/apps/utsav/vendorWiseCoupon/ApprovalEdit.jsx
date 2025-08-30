@@ -9,7 +9,7 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import Button from '@mui/material/Button'
 
 
-import { Checkbox, FormControl, FormGroup, FormLabel, Grid, InputAdornment, MenuItem, TextField } from '@mui/material'
+import { Avatar, Checkbox, CircularProgress, FormControl, FormGroup, FormLabel, Grid, InputAdornment, MenuItem, TextField } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 // import Grid from '@mui/material/Grid2'
@@ -26,11 +26,12 @@ import { redirect, useParams } from 'next/navigation'
 
 import { useAuth } from '@/contexts/AuthContext'
 import Link from '@/components/Link'
+import ImageService from '@/services/imageService'
 
 const ApprovalEdit = () => {
     const [voucherTypes, setVoucherTypes] = useState([])
     const [categoryTypes, setcategoryTypes] = useState([])
-    const [addcoupondata, setaddcoupondata] = useState({ vouchertype: '', category: '' })
+    const [addcoupondata, setaddcoupondata] = useState({ vouchertype: '', category: '', images: [{ webimage: '', thumbnailimage: '', mobimage: '' }] })
     const [fields, setFields] = useState([''])
 
     // handle
@@ -110,78 +111,10 @@ const ApprovalEdit = () => {
         setcategoryTypes(response.data)
     }
 
-    // country
-
-    // const [country, setCountry] = useState()
-    // const [state, setState] = useState()
-    // const [allCitys, setcityes] = useState()
-    // const [allArea, setAllArea] = useState()
-
-    // const countrys = async () => {
-    //     const result = await countryService.getCountries()
-    //     console.log(result.data, "bbbbbbbbbbb")
-    //     setCountry(result.data)
-    // }
-
-    // useEffect(() => {
-    //     countrys()
-    // }, [])
-
-
-
-    // const states = async (CountryId) => {
-    //     const result = await stateService.getStateById(CountryId)
-
-    //     setState(result.data)
-    // }
-
-
-    // const citys = async (stateId) => {
-    //     const result = await CityService.getCityById(stateId)
-    //     setcityes(result.data)
-    // }
-
-
-    // const area = async (cityId) => {
-    //     const result = await areaService.getAreaById(cityId)
-
-    //     setAllArea(result.data);
-
-    // }
-
 
     // form
     const [formErrors, setFormErrors] = useState({})
-    // const validateFields = data => {
-    //     let errors = {}
 
-    //     if (!data.vouchertype) errors.vouchertype = 'voucher Type is required'
-    //     if (!data.status) errors.status = 'Status is required'
-    //     if (!data.description) errors.description = 'Deal Description is required'
-    //     if (!data.title) errors.title = 'Title is required'
-    //     if (!data.category) errors.category = 'Category is required'
-    //     if (!data.expiryDate) errors.expiryDate = 'expiryDate is required'
-    //     if (!data.redeemdays) errors.redeemdays = 'Redeem Days is required'
-    //     if (!data.totaluserAvail) errors.totaluserAvail = 'Total Number of User can Avail This coupon  is required'
-    //     if (!data.user_assigned) errors.user_assigned = 'How Many Coupon Per User Assigned  is required'
-    //     if (!data.redeem_on_single_bill) errors.redeem_on_single_bill = 'Voucher Redeem on Single Bill is required'
-    //     // if (!data.how_to_redeem) errors.how_to_redeem = 'How to Redeem is required'
-    //     if (!data.how_to_redeem || !Array.isArray(data.how_to_redeem) || data.how_to_redeem.some(item => !item.trim())) {
-    //         errors.how_to_redeem = 'All How to Redeem steps must be filled'
-    //     }
-
-
-
-    //     if (!data.country) errors.country = 'Country is required'
-    //     if (!data.state) errors.state = 'State is required'
-    //     if (!data.city) errors.city = 'City is required'
-    //     // if (!data.area) errors.area = 'Area is required'
-    //     if (!data.terms) errors.terms = 'Terms & Condition is required'
-    //     if (!data.fixedvalue) errors.fixedvalue = 'Fixed Value is required'
-    //     // if (!data.percentage) errors.percentage = 'Percentage is required'
-
-    //     return errors
-    // }
 
 
     const validateFields = data => {
@@ -213,12 +146,22 @@ const ApprovalEdit = () => {
         if (!data.how_to_redeem || !Array.isArray(data.how_to_redeem) || data.how_to_redeem.some(item => !item.trim())) {
             errors.how_to_redeem = 'All How to Redeem steps must be filled'
         }
-        // if (!data.country) errors.country = 'Country is required'
-        // if (!data.state) errors.state = 'State is required'
-        // if (!data.city) errors.city = 'City is required'
-        // if (!data.area) errors.area = 'Area is required'
         if (!data.terms) errors.terms = 'Terms & Conditions are required'
+        if (!data.subtitle) errors.subtitle = 'Subtitle is required'
+        if (!data.images[0].webimage) {
+            errors.webimage = 'Web Image is required'
+        }
+        if (!data.images[0].mobimage) {
+            errors.mobimage = 'Mobile Image is required'
+        }
 
+        if (!data.images[0].thumbnailimage) {
+            errors.thumbnailimage = 'Thumbnail Image is required'
+        }
+        if (isNaN(data.original_price) || data.original_price === '') {
+            errors.original_price = 'Actual Price of Voucher is required and must be a number'
+
+        }
         return errors
     }
 
@@ -277,31 +220,6 @@ const ApprovalEdit = () => {
 
 
 
-
-
-
-    //   // add coupon
-    //   const SubmitCoupon = async () => {
-    //     const errors = validateFields(addcoupondata)
-    //     if (Object.keys(errors).length > 0) {
-    //       setFormErrors(errors)
-    //       return
-    //     }
-
-    //     setFormErrors({})
-    //     // let response = await voucherRoute.putData(id, Editvoucher)
-    //     let response = await CouponRoute.PostCoupon(addcoupondata)
-    //     console.log(response)
-    //     toast.success('Coupon Added')
-    //     setaddcoupondata([''])
-    //     console.log(response)
-    //   }
-
-
-
-
-
-
     useEffect(() => {
         if (addcoupondata.fixedvalue) {
             setDiscountType('fixed');
@@ -312,6 +230,32 @@ const ApprovalEdit = () => {
         }
     }, [addcoupondata.fixedvalue, addcoupondata.percentage]);
 
+
+    // img
+    const [imageloading, setImageLoading] = useState({});
+
+    const handleImageChange = async (e) => {
+        const { name, files } = e.target
+        setImageLoading(prev => ({ ...prev, [name]: true }));
+        const result = await ImageService.uploadImage({ image: files[0] });
+        if (result.data.url) {
+            setaddcoupondata(prev => ({
+                ...prev,
+                images: [
+                    {
+                        ...prev.images[0],
+                        [name]: result.data.url
+                    }
+                ]
+            }));
+
+            if (formErrors[name]) {
+                setFormErrors(prev => ({ ...prev, [name]: '' }));
+            }
+        }
+
+        setImageLoading(prev => ({ ...prev, [name]: false }));
+    };
 
 
 
@@ -415,7 +359,47 @@ const ApprovalEdit = () => {
                                 />
                             </div>
                         </div>
+
+                        <div className='flex flex-col m-2'>
+                            <div className='m-2'>
+                                <CustomTextField
+                                    className='w-96'
+                                    name='subtitle'
+                                    label='Utsav Voucher Subtitle'
+                                    onChange={onAddcoupon}
+                                    multiline
+                                    rows={1}
+                                    variant='outlined'
+                                    value={addcoupondata.subtitle || ''}
+                                    error={!!formErrors.subtitle}
+                                    helperText={formErrors.subtitle}
+                                />
+                            </div>
+                        </div>
+
+
+                        <div className='flex flex-col m-2'>
+                            <div className='m-2'>
+                                <CustomTextField
+                                    className='w-96'
+                                    name='original_price'
+                                    label='Actual Price of Voucher'
+                                    onChange={onAddcoupon}
+                                    multiline
+                                    rows={1}
+                                    variant='outlined'
+                                    value={addcoupondata.original_price || ''}
+                                    error={!!formErrors.original_price}
+                                    helperText={formErrors.original_price}
+                                />
+                            </div>
+                        </div>
                     </div>
+
+
+
+
+
 
                     {/* display */}
                     <div className='p-6'>
@@ -456,6 +440,46 @@ const ApprovalEdit = () => {
 
 
                 </div>
+                <div>
+
+                    <div className='mx-4 border-2 w-fit p-2 rounded flex items-center'>
+                        <label htmlFor="thumbnail">Thumbnail Image</label>
+                        <input className='ml-1' type="file" onChange={handleImageChange} name="thumbnailimage" id="thumbnail" />
+                        {imageloading.thumbnailimage && <CircularProgress size={24} />}
+                        {addcoupondata?.images && (addcoupondata?.images.map((image, index) => (
+                            <Avatar key={index} src={image?.thumbnailimage} />
+                        )))}
+                    </div>
+                    {formErrors.thumbnailimage && <span className='text-red-500 mx-4 text-sm'>{formErrors.thumbnailimage}</span>}
+                </div>
+
+
+                <div className='mx-4 flex gap-3 items-center max-sm:flex-wrap'>
+                    <div>
+                        <div className='border-2 mt-4 w-fit p-2 rounded flex items-center h-fit'>
+                            <label htmlFor="web">Web Image</label>
+                            <input className='mx-2' type="file" onChange={handleImageChange} name="webimage" id="web" />
+                            {imageloading.webimage && <CircularProgress size={24} />}
+                            {addcoupondata?.images && (<Avatar src={addcoupondata?.images[0]?.webimage} />)}
+                        </div>
+                        {formErrors.webimage && <span className='text-red-500 mx-2 text-sm'>{formErrors.webimage}</span>}
+                    </div>
+
+                    <div>
+
+                        <div className='mt-4 border-2 w-fit p-2 rounded flex items-center'>
+                            <label htmlFor="mob">Mob Image</label>
+                            <input className='mx-2' type="file" onChange={handleImageChange} name="mobimage" id="mob" />
+                            {imageloading.mobimage && <CircularProgress size={24} />}
+                            {addcoupondata?.images && (<Avatar src={addcoupondata?.images[0]?.mobimage} />)}
+                        </div>
+                        {formErrors.mobimage && <span className='text-red-500 mx-2 text-sm'>{formErrors.mobimage}</span>}
+                    </div>
+
+                </div>
+
+
+
 
                 <div className='flex flex-col m-2'>
                     <div className='m-2'>

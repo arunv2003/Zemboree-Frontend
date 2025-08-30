@@ -179,7 +179,7 @@ const attributeService = {
         } catch (error) {
             console.log('Error adding attribute:', error);
         }
-    }
+    },
 }
 
 export default attributeService

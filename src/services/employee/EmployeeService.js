@@ -66,11 +66,7 @@ const EmployeeService = {
   // Swati sinha work here 
   getEmployeeDetailsByMobile: async (data) => {
     try {
-      const response = await axios.get(`${BASE_URL}/search?data=${data}`, {
-        headers: {
-          Authorization: `Bearer ${token}`, // replace or inject token dynamically
-        },
-      });
+      const response = await axios.get(`${BASE_URL}/search?data=${data}`);
       return response.data;
     } catch (error) {
       toast.error(error.response?.data.message || 'Failed to fetch employee details');
@@ -83,12 +79,11 @@ const EmployeeService = {
     try {
       const response = await axios.get(`${BASE_URL}/search`, {
         params:{...query},
-        headers: {
-          Authorization: `Bearer ${token}`, 
-        },
+       
       });
       return response.data;
     } catch (error) {
+      console.error('Error fetching data:', error);
       toast.error(error.response?.data.message || 'Failed to fetch employee details');
     }
   },

@@ -63,6 +63,24 @@ const PaidListing = {
             toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
+    },
+    generateproposal:async(PaidListingId,data)=>{
+         try {
+            const response = await axios.put(`${BASE_URL}/admin/paid-listing/send-propose/${PaidListingId}`, data, { headers })
+            return response.data
+        } catch (error) {
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
+    generateInvoiced:async(PaidListingId,data)=>{
+         try {
+            const response = await axios.put(`${BASE_URL}/admin/paid-listing/invoiced-generate/${PaidListingId}`, data, { headers })
+            return response.data
+        } catch (error) {
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
     }
 }
 export default PaidListing

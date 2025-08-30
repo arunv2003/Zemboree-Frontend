@@ -23,11 +23,27 @@ export const MODULES = [
       { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] }
     ]
   },
+
+  {
+    name: 'premium', submodules: [
+      { name: "paid_listing", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "fixed_listing", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "banner_listing", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "proposal", permissions: ['view'] },
+      { name: "invoice", permissions: ['view'] },
+      { name: "approval", permissions: ['view'] },
+      { name: "paid_master", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "fixed_master", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "banner_master", permissions: ['view', 'add', 'edit', 'delete'] },
+    ]
+  },
+
+
   {
     name: 'product',
     submodules: [
-      { name: "update_product", permissions: ['view', 'edit'] },
-      { name: 'manage_product_group', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "add_update", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
     ]
   },
   { name: 'location_master', permissions: ['view', 'add', 'edit', 'delete'] },
@@ -162,6 +178,7 @@ export const MODULES = [
 
 
 
+
   // follow up module
   {
     name: 'follow_up', submodules: [
@@ -178,6 +195,18 @@ export const MODULES = [
       { name: 'all_employees', permissions: ['view', 'add', 'edit', 'delete', 'global_view'] }
     ]
   },
+
+  {
+    name: 'utsav_package',
+    submodules: [
+      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'voucher_type', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'utsav_packages', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'discount_List', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'All_orders', permissions: ['view', 'edit', 'delete', 'global_view'] },
+      { name: 'members_list', permissions: ['view', 'add', 'edit', 'delete'] }
+    ]
+  },
   //Support System
   {
     name: 'customer_care_ticket',
@@ -186,16 +215,16 @@ export const MODULES = [
       { name: 'predefined_reply', permissions: ['view', 'add', 'edit', 'delete'] },
     ]
   },
-{
-  name:'live_meeting',
-  submodules:[
-    { name: "all_meetings", permissions: ['view', 'add', 'edit', 'delete','status', 'global_view'] },
-   
-  ]
+  {
+    name: 'live_meeting',
+    submodules: [
+      { name: "all_meetings", permissions: ['view', 'add', 'edit', 'delete', 'status', 'global_view'] },
 
-},
+    ]
 
-   {
+  },
+
+  {
     name: 'event_calendar',
     submodules: [
       { name: "calendar", permissions: ['view', 'add', 'edit', 'delete', 'global_view'] },
@@ -205,9 +234,9 @@ export const MODULES = [
   {
     name: 'performance',
     submodules: [
-    
+
       { name: 'goal', permissions: ['view', 'add', 'edit', 'delete', 'global_view'] }
-    ] 
+    ]
   },
 
   {

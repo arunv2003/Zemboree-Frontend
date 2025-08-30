@@ -134,7 +134,7 @@ const BannerListingApprovelTable = () => {
 
     const getSingleBanner = async (bannerId) => {
         const result = await Banner.getSingleBanner(bannerId);
-        setBannerData(result.data || [])
+        setBannerData(result?.data || [])
     }
     useEffect(() => {
         if (EditSelectedPackage?._id) {
@@ -151,12 +151,11 @@ const BannerListingApprovelTable = () => {
         const columnHelper = createColumnHelper()
 
         return [
-            columnHelper.accessor('BannerId', {
-                header: 'Banner Id',
+            columnHelper.accessor('INVOICEDID', {
+                header: 'INVOICEDID',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original?.BannerId}
-
+                        {row.original?.INVOICEDID||row.original?.InvoiceId}
                     </Typography>
                 )
             }),
@@ -183,12 +182,11 @@ const BannerListingApprovelTable = () => {
                 header: 'PACKAGE NAME',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original?.basicDetails?.bannerPackage}
+                        {row.original?.basicDetails?.bannerPackage||row.original?.basicDetails?.paidListingPackage||row.original?.basicDetails?.FixedListing}
 
                     </Typography>
                 )
             }),
-
 
             columnHelper.accessor('basicDetails', {
                 header: 'Create Date',
@@ -313,8 +311,6 @@ const BannerListingApprovelTable = () => {
             <div className='flex flex-wrap justify-between gap-4 p-6'>
                 <div className='flex flex-wrap items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
                     <CardHeader title='Invoice' />
-
-
                 </div>
                 <div className='flex flex-wrap items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
                     <DebouncedInput

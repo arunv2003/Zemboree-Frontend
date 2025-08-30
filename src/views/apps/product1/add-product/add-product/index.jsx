@@ -151,7 +151,7 @@ const AddProductTable = () => {
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col items-start'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.name}
+                                {row.original.productName}
                             </Typography>
                         </div>
                     </div>
@@ -195,34 +195,34 @@ const AddProductTable = () => {
                     </div>
                 )
             }),
-            columnHelper.accessor('image', {
-                header: 'Cover Image',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <img src={row?.original?.images[0]?.url || ''} width={38} height={38} className='rounded bg-actionHover' />
-                    </div>
-                )
-            }),
-            columnHelper.accessor('status', {
-                header: 'Status',
-                cell: ({ row }) => (
-                    <Chip
-                        label={productStatusObj[row.original.status].title}
-                        variant='tonal'
-                        color={productStatusObj[row.original.status].color}
-                        size='small'
-                    />
-                )
-            }),
+            // columnHelper.accessor('image', {
+            //     header: 'Cover Image',
+            //     cell: ({ row }) => (
+            //         <div className='flex items-center gap-3'>
+            //             <img src={row?.original?.images[0]?.url || ''} width={38} height={38} className='rounded bg-actionHover' />
+            //         </div>
+            //     )
+            // }),
+            // columnHelper.accessor('status', {
+            //     header: 'Status',
+            //     cell: ({ row }) => (
+            //         <Chip
+            //             label={productStatusObj[row.original.status].title}
+            //             variant='tonal'
+            //             color={productStatusObj[row.original.status].color}
+            //             size='small'
+            //         />
+            //     )
+            // }),
             columnHelper.accessor('actions', {
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex items-center'>
-                        {hasPermission("product_manage_product_group:edit") &&
+                        {hasPermission("product_add_update:edit") &&
                             <IconButton onClick={() => handleEditProduct(row.original)} > {/* Call handleEditProduct */}
                                 <i className='tabler-edit text-blue-500' />
                             </IconButton>}
-                        {hasPermission("product_manage_product_group:delete") &&
+                        {hasPermission("product_add_update:delete") &&
                             <DeleteConfirmationDialog
                                 itemName="product"
                                 onConfirm={() => handleDelete(row.original._id)}
@@ -289,11 +289,10 @@ const AddProductTable = () => {
                             <MenuItem value='15'>15</MenuItem>
                             <MenuItem value='25'>25</MenuItem>
                         </CustomTextField>
-                        {hasPermission("product_manage_product_group:add") &&
+                        {hasPermission("product_add_update:add") &&
                             <Button variant='contained' onClick={handleAddProduct}> {/* Call handleAddProduct */}
                                 Add Product
-                            </Button>
-                        }
+                            </Button>}
                     </div>
 
                 </div>

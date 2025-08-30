@@ -26,12 +26,16 @@ import { toast } from 'react-toastify';
 
 
 const ViewCommentReport = ({ ViewSelectedReport, setEditModalOpen, onSuccess }) => {
-    const id = ViewSelectedReport?.commentId
+    const id = ViewSelectedReport?.commentId?._id
+    console.log(id,"idid");
+    
     const [rightData, setRightData] = useState(null)
     const [data, setData] = useState()
     const viewReportData = async () => {
 
         const result = await ViewComment.getSinglePostCommentReport(id)
+        console.log(result,"resultresult");
+        
         setRightData(result.data[0])
         setData(result.data)
     }
@@ -102,16 +106,11 @@ const ViewCommentReport = ({ ViewSelectedReport, setEditModalOpen, onSuccess }) 
                                     flexDirection: { xs: 'column', sm: 'row' },
                                     gap: { xs: 1, sm: 0 }
                                 }}>
-                                {rightData?.commentId?.postId?._id ?
+                                {rightData?.commentId?.postId?._id &&
                                     (<>
                                         <Typography fontWeight={500} color="text.secondary">Comment By</Typography>
-                                        <Typography> {`${rightData?.userId?.firstName} ${rightData?.userId?.lastName}`}</Typography>
-                                    </>) : (
-                                        <>
-                                            <Typography fontWeight={500} color="text.secondary">Comment By</Typography>
-                                            <Typography> {`${rightData?.commentId?.userId?.firstName} ${rightData?.commentId?.userId?.lastName}`}</Typography>
-                                        </>
-                                    )
+                                        <Typography> {`${rightData?.commentId?.userId?.firstName||""} ${rightData?.commentId?.userId?.lastName||""}`}</Typography>
+                                    </>) 
                                 }
 
                             </Grid>
@@ -311,7 +310,7 @@ const ViewCommentReport = ({ ViewSelectedReport, setEditModalOpen, onSuccess }) 
                                             return (
                                                 <TableRow key={index}>
                                                     <TableCell style={{ maxWidth: 300, overflowX: 'auto', whiteSpace: 'nowrap' }}>
-                                                        {`${commentedBy?.userId?.firstName} ${commentedBy?.userId?.lastName}`}
+                                                        {`${commentedBy?.userId?.firstName||""} ${commentedBy?.userId?.lastName||""}`}
                                                     </TableCell>
                                                     <TableCell style={{ maxWidth: 300, overflowX: 'auto', whiteSpace: 'nowrap' }}>
                                                         {commentedBy?.userId?.city?.name}
@@ -336,7 +335,7 @@ const ViewCommentReport = ({ ViewSelectedReport, setEditModalOpen, onSuccess }) 
                                                             textOverflow: 'ellipsis',
                                                         }}
                                                     >
-                                                        {commentedBy?.message}
+                                                        {commentedBy?.message?.message}
                                                     </TableCell>
 
 

@@ -78,7 +78,7 @@ const EditStory = ({ EditSelectedStory, onsuccess, getData }) => {
                 description: EditSelectedStory.description || '',
                 chooseType: EditSelectedStory.chooseType || '',
                 status: EditSelectedStory.status || 'PENDING',
-                chooseTypeId: EditSelectedStory.chooseTypeId || '',
+                chooseTypeId: EditSelectedStory.chooseTypeId?._id || '',
                 locution: EditSelectedStory.locution || '',
                 Visibility: EditSelectedStory.Visibility || '',
                 locutionkm: EditSelectedStory.locutionkm || '',
@@ -210,6 +210,8 @@ const EditStory = ({ EditSelectedStory, onsuccess, getData }) => {
     const handleSubmit = async () => {
         if (validateForm()) {
             try {
+                console.log(formData,"formDataformData");
+                
 
                 const id = EditSelectedStory._id
                 const result = await Story.updateStory(id, formData)

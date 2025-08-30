@@ -181,18 +181,7 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
             return
         }
 
-        // const formData = new FormData()
-        // formData.append("sort_id", EditData.sort_id)
-        // formData.append("categoryName", EditData.categoryName)
-        // formData.append("icon", image.icon)
-        // formData.append("slug", EditData.slug)
-        // formData.append("status", EditData.status)
-        // formData.append("isPremium", EditData.isPremium ? 'true' : 'false')
-        // if (EditData.isPremium) {
-        //     formData.append("coins", EditData.coins || '0') // default to '0' if empty
-        // }
-
-
+     
 
         const response = await QuizCategoryRoute.putData(EditData._id, EditData)
 
@@ -263,7 +252,7 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                     </DialogCloseButton>
                 </DialogTitle>
                 <DialogContent>
-                    <Typography>
+              
                         <div className='m-2'>
                             <CustomTextField
                                 className='w-96'
@@ -365,7 +354,7 @@ function ZoneTable({ handleClickOpen, quizType, GetCategoryFun }) {
                                 <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
                             </CustomTextField>
                         </div>
-                    </Typography>
+               
                 </DialogContent>
                 <DialogActions>
                     {hasPermission('quiz_quiz_zone:edit') &&

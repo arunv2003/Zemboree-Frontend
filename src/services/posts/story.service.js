@@ -60,6 +60,20 @@ const postsStoryService = {
             throw error
         }
     },
+    getPenStory: async () => {
+        const token = sessionStorage.getItem('user_token');
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+            };
+            const response = await axios.get(`${BASE_URL}/post-data/get-pending-exp-story`, { headers });
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching stories:', error)
+            toast.error(error?.response?.data?.message)
+            throw error
+        }
+    },
     deleteStory: async (id) => {
 
         const token = sessionStorage.getItem('user_token');
@@ -132,7 +146,6 @@ const postsStoryService = {
         }
     },
     approveStoryBy: async (id, data) => {
-        console.log(data,'data')
         const token = sessionStorage.getItem('user_token');
         try {
             const headers = {

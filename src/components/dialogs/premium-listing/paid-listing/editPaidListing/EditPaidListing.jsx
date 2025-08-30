@@ -10,8 +10,9 @@ import EditPaidKeywordManager from './EditPaidListingKeyword';
 import EditPaidLocationSelection from './EditPaidLocution';
 import EditPaidListingInvoice from './Amount';
 
-export default function EditMultiTabForm({ setModalOpen, getBanner, paidListing }) {
-    // console.log(paidListing,"paidListingpaidListing");
+export default function EditMultiTabForm({ setModalOpen, getPaidListing, paidListing }) {
+    console.log(paidListing,"paidListingpaidListing");
+    const PaidListingId=paidListing._id
     
     const [tabIndex, setTabIndex] = useState(0);
     const [businessKeyword, setBusinessKeyword] = useState();
@@ -193,7 +194,7 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, paidListing 
             const result = await PaidListingService.updatePaidListing(paidListingId, formData)
             setModalOpen(false)
             toast.success(result?.message)
-            getBanner()
+            getPaidListing()
         }
     };
 
@@ -299,6 +300,8 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, paidListing 
                 {tabIndex === 3 && (
                     <EditPaidListingInvoice
                         handlePreviousClick={handlePreviousClick}
+                        PaidListingId={PaidListingId}
+                        getPaidListing={setModalOpen}
                         formData={formData}
                         getPrice={getPrice}
                         data={formData.amount}

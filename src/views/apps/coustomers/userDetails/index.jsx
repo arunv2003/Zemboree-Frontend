@@ -53,11 +53,14 @@ const SavePostTab = dynamic(
 
 const CustomerDetails = ({ customerData, customerId, selectedUser }) => {
 
+ 
+  const Id=selectedUser?._id
+
   const tabContentList = () => ({
 
     overview: <OverViewTab selectedUser={selectedUser} />,
     security: <SecurityTab />,
-    addressBilling: <AddressBillingTab />,
+    addressBilling: <AddressBillingTab  selectedUser={Id}/>,
     notifications: <NotificationsTab />,
     follow: <FollowTab />,
     savepost:<SavePostTab/>
@@ -65,15 +68,12 @@ const CustomerDetails = ({ customerData, customerId, selectedUser }) => {
 
 
   const [singleuser, setsingleuser] = useState()
-  // console.log(singleuser)
-
-  // console.log(selectedUser?._id)
+  
 
   const userid = selectedUser?._id
 
   const getSingleUser = async () => {
     const response = await SingleUser.getsingle(userid)
-    // console.log(response.data)
     setsingleuser(response.data)
   }
 

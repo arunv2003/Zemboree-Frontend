@@ -45,6 +45,23 @@ const PollsService = {
             throw error;
         }
     },
+    getPendingPolls: async () => {
+        const token = sessionStorage.getItem('user_token');
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+            };
+
+            const response = await axios.get(`${BASE_URL}/post-data/get-approvel-polls`, { headers })
+            console.log(response, 'response from polls');
+            return response.data;
+
+        } catch (error) {
+            console.error('Error adding post:', error);
+            toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
     updatepolls: async (payload, pollsId) => {
         const token = sessionStorage.getItem('user_token');
         try {

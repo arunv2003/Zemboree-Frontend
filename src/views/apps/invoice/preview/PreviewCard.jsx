@@ -12,39 +12,23 @@ import Logo from '@components/layout/shared/Logo'
 import tableStyles from '@core/styles/table.module.css'
 import './print.css'
 
-// Vars
-const data = [
-  {
-    Item: 'Premium Branding Package',
-    Description: 'Branding & Promotion',
-    Hours: 48,
-    Qty: 1,
-    Total: '$32'
-  },
-  {
-    Item: 'Social Media',
-    Description: 'Social media templates',
-    Hours: 42,
-    Qty: 1,
-    Total: '$28'
-  },
-  {
-    Item: 'Web Design',
-    Description: 'Web designing package',
-    Hours: 46,
-    Qty: 1,
-    Total: '$24'
-  },
-  {
-    Item: 'SEO',
-    Description: 'Search engine optimization',
-    Hours: 40,
-    Qty: 1,
-    Total: '$22'
-  }
-]
+const PreviewCard = ({ invoiceData }) => {
+  // Format date function
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
 
-const PreviewCard = ({ invoiceData, id }) => {
+
+  // Calculate subtotal from ticket details
+  const subtotal = invoiceData?.ticketdetails?.reduce((sum, ticket) => sum + (ticket.amount), 0) || 0;
+
   return (
     <Card className='previewCard'>
       <CardContent className='sm:!p-12'>
@@ -57,16 +41,17 @@ const PreviewCard = ({ invoiceData, id }) => {
                     <Logo />
                   </div>
                   <div>
-                    <Typography color='text.primary'>Office 149, 450 South Brand Brooklyn</Typography>
-                    <Typography color='text.primary'>San Diego County, CA 91905, USA</Typography>
-                    <Typography color='text.primary'>+1 (123) 456 7891, +44 (876) 543 2198</Typography>
+                    <Typography color='text.primary'>Event Management System</Typography>
+                    <Typography color='text.primary'>123 Event Street, Venue City</Typography>
+                    <Typography color='text.primary'>+1 (234) 567 8901</Typography>
                   </div>
                 </div>
                 <div className='flex flex-col gap-6'>
-                  <Typography variant='h5'>{`Invoice #${id}`}</Typography>
+                  <Typography variant='h5'>{`Invoice #${invoiceData?.invoiceid}`}</Typography>
                   <div className='flex flex-col gap-1'>
-                    <Typography color='text.primary'>{`Date Issued: ${invoiceData?.issuedDate}`}</Typography>
-                    <Typography color='text.primary'>{`Date Due: ${invoiceData?.dueDate}`}</Typography>
+                    <Typography color='text.primary'>{`Date Issued: ${formatDate(invoiceData?.createdAt)}`}</Typography>
+                    <Typography color='text.primary'>{`Status: ${invoiceData?.status}`}</Typography>
+                    <Typography color='text.primary'>{`Order ID: ${invoiceData?.orderid}`}</Typography>
                   </div>
                 </div>
               </div>
@@ -80,40 +65,19 @@ const PreviewCard = ({ invoiceData, id }) => {
                     Invoice To:
                   </Typography>
                   <div>
-                    <Typography>{invoiceData?.name}</Typography>
-                    <Typography>{invoiceData?.company}</Typography>
-                    <Typography>{invoiceData?.address}</Typography>
-                    <Typography>{invoiceData?.contact}</Typography>
-                    <Typography>{invoiceData?.companyEmail}</Typography>
+                    <Typography>{`${invoiceData?.user?.firstName} ${invoiceData?.user?.lastName}`}</Typography>
+                    <Typography>{`Customer ID: ${invoiceData?.user?._id}`}</Typography>
                   </div>
                 </div>
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
                 <div className='flex flex-col gap-4'>
                   <Typography className='font-medium' color='text.primary'>
-                    Bill To:
+                    Event Details:
                   </Typography>
                   <div>
-                    <div className='flex items-center gap-4'>
-                      <Typography className='min-is-[100px]'>Total Due:</Typography>
-                      <Typography>$12,110.55</Typography>
-                    </div>
-                    <div className='flex items-center gap-4'>
-                      <Typography className='min-is-[100px]'>Bank name:</Typography>
-                      <Typography>American Bank</Typography>
-                    </div>
-                    <div className='flex items-center gap-4'>
-                      <Typography className='min-is-[100px]'>Country:</Typography>
-                      <Typography>United States</Typography>
-                    </div>
-                    <div className='flex items-center gap-4'>
-                      <Typography className='min-is-[100px]'>IBAN:</Typography>
-                      <Typography>ETD95476213874685</Typography>
-                    </div>
-                    <div className='flex items-center gap-4'>
-                      <Typography className='min-is-[100px]'>SWIFT code:</Typography>
-                      <Typography>BR91905</Typography>
-                    </div>
+                    <Typography>{invoiceData?.eventid?.event_title}</Typography>
+                    <Typography>{`Payment ID: ${invoiceData?.razorpay_order_id}`}</Typography>
                   </div>
                 </div>
               </Grid>
@@ -124,30 +88,30 @@ const PreviewCard = ({ invoiceData, id }) => {
               <table className={tableStyles.table}>
                 <thead className='border-bs-0'>
                   <tr>
-                    <th className='!bg-transparent'>Item</th>
+                    <th className='!bg-transparent'>Ticket Type</th>
                     <th className='!bg-transparent'>Description</th>
-                    <th className='!bg-transparent'>Hours</th>
-                    <th className='!bg-transparent'>Qty</th>
+                    <th className='!bg-transparent'>Quantity</th>
+                    <th className='!bg-transparent'>Price</th>
                     <th className='!bg-transparent'>Total</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {data.map((item, index) => (
+                  {invoiceData?.ticketdetails?.map((ticket, index) => (
                     <tr key={index}>
                       <td>
-                        <Typography color='text.primary'>{item.Item}</Typography>
+                        <Typography color='text.primary'>{ticket._id?.ticket_name}</Typography>
                       </td>
                       <td>
-                        <Typography color='text.primary'>{item.Description}</Typography>
+                        <Typography color='text.primary'>{ticket._id?.description}</Typography>
                       </td>
                       <td>
-                        <Typography color='text.primary'>{item.Hours}</Typography>
+                        <Typography color='text.primary'>{ticket.quantity}</Typography>
                       </td>
                       <td>
-                        <Typography color='text.primary'>{item.Qty}</Typography>
+                        <Typography color='text.primary'>₹{ticket?._id?.without_variation_price}</Typography>
                       </td>
-                      <td>
-                        <Typography color='text.primary'>{item.Total}</Typography>
+                      <td> 
+                        <Typography color='text.primary'>₹{(ticket.amount).toFixed(2)}</Typography>
                       </td>
                     </tr>
                   ))}
@@ -158,38 +122,27 @@ const PreviewCard = ({ invoiceData, id }) => {
           <Grid size={{ xs: 12 }}>
             <div className='flex justify-between flex-col gap-y-4 sm:flex-row'>
               <div className='flex flex-col gap-1 order-2 sm:order-[unset]'>
-                <div className='flex items-center gap-2'>
-                  <Typography className='font-medium' color='text.primary'>
-                    Salesperson:
-                  </Typography>
-                  <Typography>Tommy Shelby</Typography>
-                </div>
-                <Typography>Thanks for your business</Typography>
+                <Typography>Thank you for your purchase!</Typography>
+                <Typography>Please contact support for any questions.</Typography>
               </div>
               <div className='min-is-[200px]'>
                 <div className='flex items-center justify-between'>
                   <Typography>Subtotal:</Typography>
                   <Typography className='font-medium' color='text.primary'>
-                    $1800
+                    ₹{subtotal.toFixed(2)}
                   </Typography>
                 </div>
                 <div className='flex items-center justify-between'>
-                  <Typography>Discount:</Typography>
+                  <Typography>Tax (GST):</Typography>
                   <Typography className='font-medium' color='text.primary'>
-                    $28
-                  </Typography>
-                </div>
-                <div className='flex items-center justify-between'>
-                  <Typography>Tax:</Typography>
-                  <Typography className='font-medium' color='text.primary'>
-                    21%
+                    ₹{invoiceData?.gst?.toFixed(2)}
                   </Typography>
                 </div>
                 <Divider className='mlb-2' />
                 <div className='flex items-center justify-between'>
                   <Typography>Total:</Typography>
                   <Typography className='font-medium' color='text.primary'>
-                    $1690
+                    ₹{invoiceData?.amount?.toFixed(2)}
                   </Typography>
                 </div>
               </div>
@@ -203,8 +156,8 @@ const PreviewCard = ({ invoiceData, id }) => {
               <Typography component='span' className='font-medium' color='text.primary'>
                 Note:
               </Typography>{' '}
-              It was a pleasure working with you and your team. We hope you will keep us in mind for future freelance
-              projects. Thank You!
+              This is an automated invoice for your event tickets. Your tickets will be sent to your registered email address.
+              For any issues, please contact our support team with your invoice number.
             </Typography>
           </Grid>
         </Grid>

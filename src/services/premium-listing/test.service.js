@@ -20,8 +20,11 @@ const testService={
         }
     },
     getAllFixedListing:async(data)=>{
+        console.log(data,"dddddddddddddddddddddddddd");
+        
         try {
-            const response = await axios.post(`${BASE_URL}/admin/fixed-listing/get-position-fixed-listing`,data, { headers })
+            
+            const response = await axios.put(`${BASE_URL}/admin/fixed-listing/get-business-listing`,data, { headers })
             return response.data
 
         } catch (error) {

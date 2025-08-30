@@ -127,16 +127,6 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
             return
         }
 
-        // const formData = new FormData()
-        // formData.append("sort_id", Adddata.sort_id)
-        // formData.append("categoryName", Adddata.categoryName)
-        // formData.append("icon", image.icon);
-        // formData.append("slug", Adddata.slug);
-        // formData.append("status", Adddata.status)
-        // formData.append("isPremium", Adddata.isPremium ? 'true' : 'false')
-        // if (Adddata.isPremium) {
-        //     formData.append("coins", Adddata.coins || '0') // default to '0' if empty
-        // }
 
 
         try {
@@ -181,7 +171,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
                     </DialogCloseButton>
                 </DialogTitle>
                 <DialogContent>
-                    <Typography>
+           
 
                         <div className='m-2'>
                             <CustomTextField
@@ -273,7 +263,6 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetCategoryFun }) => {
                         </div>
 
 
-                    </Typography>
                 </DialogContent>
                 <DialogActions>
                     {hasPermission('quiz_quiz_zone:add') &&

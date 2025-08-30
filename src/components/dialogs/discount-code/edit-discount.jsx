@@ -112,7 +112,7 @@ const EditDiscount = () => {
       cell: ({ row }) => (
         <Box display='flex' gap={1}>
           {hasPermission('edit') && (
-            <Button size='small' onClick={() => console.log('Edit', row.original._id)}>
+            <Button size='small' onClick={() => (row.original._id)}>
               <i className='tabler-edit' />
             </Button>
           )}

@@ -2,26 +2,45 @@ import { Box, Button, Card, CardContent, CardMedia, Divider, Typography } from "
 import { Grid } from "@mui/system"
 import Image from "next/image";
 import BannerListing from "@/services/premium-listing/banner.service"
+import PaidListing from "@/services/premium-listing/paidListing.service"
 import GenerateInvoiceBanner from "@/services/premium-listing/banner.service"
 import { useEffect, useState } from "react";
+import FixedListing from "@/services/premium-listing/fixedListing.service"
 import dayjs from 'dayjs'
 import { toast } from "react-toastify";
 
-const BannerListingDetail = ({ banner ,closeModel,getBanner }) => {
-    console.log(banner, 'banner in BannerListingDetail')
+const BannerListingDetail = ({ banner, closeModel, getBanner }) => {
+    // console.log(banner, 'banner in BannerListingDetail')
     const [bannerData, setBannerData] = useState()
     useEffect(() => {
         setBannerData(banner)
     }, [banner])
 
-    const getSingleBanner = async (banner) => {
-        const result = await BannerListing.getSingleBanner(banner)
+    const getSingleBanner = async (id) => {
+        const result = await BannerListing.getSingleBanner(id)
         setBannerData(result.data || [])
     }
-    useEffect(() => {
-        if (banner) {
-            getSingleBanner(banner);
+    const getPaidListing = async (id) => {
+        const result = await PaidListing.getSinglePaidListing(id)
+        setBannerData(result.data || [])
+    }
+    const getFixedListing = async (id) => {
+        const result = await FixedListing.getSingleFixedListing(id)
+        setBannerData(result.data || [])
+    }
 
+
+    useEffect(() => {
+        const Id = banner?._id
+        if (banner?.basicDetails?.order) {
+            getPaidListing(Id);
+            return
+        }
+        else if (banner?.location?.keywords) {
+            getFixedListing(Id)
+        }
+        else {
+            getSingleBanner(Id);
         }
     }, [banner])
 
@@ -29,18 +48,33 @@ const BannerListingDetail = ({ banner ,closeModel,getBanner }) => {
 
 
     const handleInvoice = async () => {
-
-        const bannerId = banner
+        const Id = banner?._id
         const data = {
             status: "INVOICED",
             invoiceDate: new Date().toISOString()
         }
-        const result = await GenerateInvoiceBanner.invoiceGenerate(bannerId, data)
-        console.log(result,"rrrrresult");
-        
-        toast.success(result.message)
-        getBanner()
-        closeModel(false)
+        if (banner?.basicDetails?.order) {
+            const result = await PaidListing.generateInvoiced(Id, data)
+            toast.success(result.message)
+            getPaidListing(Id)
+            getBanner()
+            closeModel(false)
+            return;
+        }
+        else if (banner?.location?.keywords) {
+            const result = await FixedListing.InvoiceGen(Id, data)
+            toast.success(result.message)
+            getPaidListing(Id)
+            getBanner()
+            closeModel(false)
+            return;
+        }
+        else {
+            const result = await GenerateInvoiceBanner.invoiceGenerate(Id, data)
+            toast.success(result.message)
+            getBanner()
+            closeModel(false)
+        }
 
     }
 
@@ -54,7 +88,7 @@ const BannerListingDetail = ({ banner ,closeModel,getBanner }) => {
             <Grid container spacing={4}>
                 <Grid size={{ xs: 12, md: 12 }} md={4}>
                     <Card className="shadow-none ">
-                        <img src={bannerData?.basicDetails?.image} alt="" className="w-full h-[350px]" />
+                        {bannerData?.basicDetails?.image && <img src={bannerData?.basicDetails?.image} alt="" className="w-full h-[350px]" />}
                         <Divider orientation="" flexItem className="hidden sm:block" />
                         <Box className="flex flex-col md:flex-row gap-2 mt-2">
                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
@@ -67,7 +101,8 @@ const BannerListingDetail = ({ banner ,closeModel,getBanner }) => {
                                     {"Package:"}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
-                                    {bannerData?.basicDetails?.bannerPackage || "N/A"}
+                                    {bannerData?.basicDetails?.bannerPackage ||
+                                        bannerData?.basicDetails?.paidListingPackage || bannerData?.basicDetails?.FixedListing || "N/A"}
                                 </Typography>
                             </CardContent>
                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
@@ -83,7 +118,6 @@ const BannerListingDetail = ({ banner ,closeModel,getBanner }) => {
                                     {bannerData?.basicDetails?.vendorId || "N/A"}
                                 </Typography>
                             </CardContent>
-
                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
                                 <Typography
                                     gutterBottom
@@ -98,7 +132,6 @@ const BannerListingDetail = ({ banner ,closeModel,getBanner }) => {
                                 </Typography>
                             </CardContent>
                         </Box>
-
                         <Box className="flex flex-col md:flex-row gap-2 mt-2">
                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
                                 <Typography
@@ -112,9 +145,7 @@ const BannerListingDetail = ({ banner ,closeModel,getBanner }) => {
                                 <Typography variant="body2" color="text.secondary">
                                     ₹ {bannerData?.basicDetails?.perDayPrice || "N/A"}
                                 </Typography>
-
                             </CardContent>
-
                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
                                 <Typography
                                     gutterBottom
@@ -128,7 +159,6 @@ const BannerListingDetail = ({ banner ,closeModel,getBanner }) => {
                                     {dayjs(bannerData?.basicDetails?.publishDate).format('DD MMM YYYY')}
                                 </Typography>
                             </CardContent>
-
                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
                                 <Typography
                                     gutterBottom
@@ -146,17 +176,16 @@ const BannerListingDetail = ({ banner ,closeModel,getBanner }) => {
 
                     </Card>
                 </Grid>
-
             </Grid>
 
             <Divider />
-            <Typography variant="h5" className="mb-6 text-center  font-bold">
+           { bannerData?.keywords&&(<Typography variant="h5" className="mb-6 text-center  font-bold">
                 Keywords
-            </Typography>
+            </Typography>)}
             <Grid container spacing={4}>
                 <Grid size={{ xs: 12, md: 12 }} md={4}>
                     <Card className="shadow-none ">
-                        <Box className="flex flex-col md:flex-row gap-2 mt-2">
+                        {bannerData?.keywords && (<Box className="flex flex-col md:flex-row gap-2 mt-2">
                             {
                                 bannerData?.keywords?.map((keyword, index) => (
                                     <CardContent key={index} className="flex flex-col gap-2 md:flex-row  p-4 text-start">
@@ -166,8 +195,8 @@ const BannerListingDetail = ({ banner ,closeModel,getBanner }) => {
                                     </CardContent>
                                 ))
                             }
-                        </Box>
-
+                        </Box>)}
+                    
                     </Card>
                 </Grid>
 
@@ -222,19 +251,69 @@ const BannerListingDetail = ({ banner ,closeModel,getBanner }) => {
 
                         </Box>
                         <Box>
-                            <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
-                                <Typography
-                                    gutterBottom
-                                    variant="h6"
-                                    component="div"
-                                    className="md:mr-4"
-                                >
-                                    {"Area :"}
+                            <CardContent className="flex flex-col gap-4 p-4 text-start">
+                                {/* Main title */}
+                                <Typography gutterBottom variant="h6" component="div">
+                                    Area:
                                 </Typography>
-                                <Typography variant="body2" color="text.secondary">
-                                    {bannerData?.location?.area.map((area) => area.name).join(' , ') || "N/A"}
-                                </Typography>
+
+                                {/* Display areas */}
+                                {bannerData?.location?.area && (
+                                    <Typography variant="body2" color="text.secondary" className="mb-4">
+                                        {bannerData.location.area.map((area) => area.name).join(", ") || "N/A"}
+                                    </Typography>
+                                )}
+
+                                {/* Keywords section */}
+                                {bannerData?.location?.keywords && (
+                                    <Box className="flex flex-col gap-4 w-full">
+                                        {bannerData.location.keywords.map((keyword, index) => (
+                                            <Box
+                                                key={index}
+                                                className="w-full p-3 rounded-lg border border-gray-300 shadow-sm hover:shadow-md transition-shadow duration-200"
+                                            >
+                                                {/* Optional Keyword header */}
+                                                {keyword.name && (
+                                                    <Typography
+                                                        variant="subtitle1"
+                                                        className="mb-2 font-semibold text-gray-700"
+                                                    >
+                                                        {keyword.name}
+                                                    </Typography>
+                                                )}
+
+                                                {/* Table headers */}
+                                                <Box className="grid grid-cols-3 gap-4 font-semibold border-b border-gray-300 pb-2 mb-2 text-gray-600">
+                                                    <Typography variant="body2">Keyword</Typography>
+                                                    <Typography variant="body2">Area</Typography>
+                                                    <Typography variant="body2">Position</Typography>
+                                                </Box>
+
+                                                {/* Table rows */}
+                                                {keyword.areas.map((area, idx) => (
+                                                    <Box
+                                                        key={idx}
+                                                        className="grid grid-cols-3 gap-4 py-2 border-b last:border-b-0 border-gray-200 hover:bg-gray-50 transition-colors duration-150"
+                                                    >
+                                                        <Typography variant="body2" className="text-gray-800">
+                                                            {keyword.keyName || "-"}
+                                                        </Typography>
+                                                        <Typography variant="body2" className="text-gray-800">
+                                                            {area?.areaId?.name || "N/A"}
+                                                        </Typography>
+                                                        <Typography variant="body2" className="text-gray-800">
+                                                            {area?.position || "-"}
+                                                        </Typography>
+                                                      
+                                                    </Box>
+                                                ))}
+                                            </Box>
+                                        ))}
+                                    </Box>
+                                )}
                             </CardContent>
+
+
                         </Box>
 
                     </Card>

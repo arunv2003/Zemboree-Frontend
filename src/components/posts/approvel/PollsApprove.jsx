@@ -138,7 +138,7 @@ const ApprovePolles = ({ EditSelectedPost, onsuccess, getData }) => {
         </Typography>
         <Grid container spacing={6}>
           {/* question Field */}
-          <Grid size={{xs:12,md:12}}>
+          <Grid size={{ xs: 12, md: 12 }}>
             <CustomTextField
               fullWidth
               disabled
@@ -153,7 +153,7 @@ const ApprovePolles = ({ EditSelectedPost, onsuccess, getData }) => {
           </Grid>
           {/* Display read-only options */}
           {formData.options.length > 0 && (
-            <Grid size={{xs:12,md:12}}>
+            <Grid size={{ xs: 12, md: 12 }}>
               <Paper elevation={1} sx={{ p: 2 }}>
                 <Typography variant='subtitle1' gutterBottom>
                   Poll Options:
@@ -176,7 +176,7 @@ const ApprovePolles = ({ EditSelectedPost, onsuccess, getData }) => {
             </Grid>
           )}
           {/* Created For Selection */}
-          <Grid size={{xs:12,md:6}}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <CustomTextField
               select
               fullWidth
@@ -197,7 +197,7 @@ const ApprovePolles = ({ EditSelectedPost, onsuccess, getData }) => {
             </CustomTextField>
           </Grid>
           {/* Status Selection */}
-          <Grid size={{xs:12,md:6}}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <CustomTextField
               select
               fullWidth
@@ -214,19 +214,20 @@ const ApprovePolles = ({ EditSelectedPost, onsuccess, getData }) => {
             </CustomTextField>
           </Grid>
           {/* Google Map Location */}
-          <Grid size={{xs:12,md:12}}>
+          {/* <Grid size={{xs:12,md:12}}>
             <ReadGoogleMapLocation
               errors={errors}
               formData={formData}
               googleMapData={{ latitude: formData.latCoordinate, longitude: formData.lngCoordinate }}
               setFormData={setFormData}
             />
-          </Grid>
+          </Grid> */}
           {/* Submit Button */}
-          <Grid size={{xs:12,md:12}} sx={{ mt: 4 }}>
-            <Button variant='contained' size='large' fullWidth onClick={handleSubmit}>
-              Approve Poll
+          <Grid size={{ xs: 12, md: 12 }} sx={{ mt: 4 }}>
+            <Button variant="contained" size="large" fullWidth onClick={handleSubmit}>
+              {formData.status.charAt(0).toUpperCase() + formData.status.slice(1).toLowerCase()} Poll
             </Button>
+
           </Grid>
         </Grid>
       </CardContent>
