@@ -130,28 +130,44 @@ function Show() {
 
 
     // show data by id
-
     const ShowData = async () => {
         const response = await EventService.getbyid(id)
         if (response?.success === true) {
             const data = response.data;
-            if (!data) {
-                return
-            }
+            if (!data) return;
 
             // Convert string dates to Date objects
             if (data?.dateType === 'single') {
                 data.startDateTime = new Date(data?.startDateTime);
                 data.endDateTime = new Date(data?.endDateTime);
             } else {
-                // For multiple dates
                 data.startDateTime = data?.startDateTime.map(date => new Date(date));
                 data.endDateTime = data?.endDateTime.map(date => new Date(date));
             }
 
-            setFormData(data);
+            // Set formData
+            setFormData({
+                ...data,
+                country: data.country?._id || data.country,
+                state: data.state?._id || data.state,
+                city: data.city?._id || data.city,
+                area: data.area?._id || data.area,
+            });
+
+            // Ye important hai 👇
+            if (data.country?._id || data.country) {
+                await states(data.country._id || data.country); // state list load karega
+            }
+            if (data.state?._id || data.state) {
+                await citys(data.state._id || data.state); // city list load karega
+            }
+            if (data.city?._id || data.city) {
+                await area(data.city._id || data.city); // area list load karega
+            }
+
         }
-    }
+    };
+
 
     useEffect(() => {
         ShowData()
@@ -304,13 +320,7 @@ function Show() {
 
     const filter = createFilterOptions();
 
-    const selected = [{
-        name: 'John Doe',
-        id: 1
-    }, {
-        name: 'Jane',
-        id: 2
-    }]
+
 
 
     const deleteImage = async () => {
@@ -723,6 +733,7 @@ function Show() {
                         className="w-96"
                         freeSolo
                         options={SearchData}
+                        value={formData.organizer || null}
                         filterOptions={(options, state) => {
                             const input = state.inputValue.toLowerCase();
                             return options.filter((option) => {
@@ -737,9 +748,9 @@ function Show() {
                             });
                         }}
                         getOptionLabel={(option) =>
-                            option.companyInfo?.companyName ||
-                            option.vendorId ||
-                            option.contactInfo?.phoneNo ||
+                            option?.companyInfo?.companyName ||
+                            option?.vendorId ||
+                            option?.contactInfo?.phoneNo ||
                             ''
                         }
                         onInputChange={(event, newInputValue) => {
@@ -747,21 +758,25 @@ function Show() {
                             handleSearch(newInputValue);
                         }}
                         onChange={(event, newValue) => {
-                            if (newValue && newValue._id) {
-                                setFormData(prev => ({
+                            if (newValue) {
+                                setFormData((prev) => ({
                                     ...prev,
-                                    organizer: newValue._id
+                                    organizer: newValue   // 👈 poora object store
                                 }));
-                                setFormErrors(prev => ({ ...prev, organizer: '' }));
+                                setFormErrors((prev) => ({ ...prev, organizer: '' }));
+                            } else {
+                                setFormData((prev) => ({
+                                    ...prev,
+                                    organizer: null
+                                }));
                             }
                         }}
                         renderInput={(params) => (
                             <CustomTextField
                                 {...params}
-                                className='w-96 mx-4'
+                                className="w-96 mx-4"
                                 label="Search Organizer/Vendor"
                                 variant="outlined"
-                                value={formData.organizer || ''}
                                 placeholder="Type at least 3 characters"
                                 error={!!formErrors.organizer}
                                 helperText={formErrors.organizer}
@@ -778,6 +793,7 @@ function Show() {
                                 : "No Organizer/Vendor found"
                         }
                     />
+
                 </div>
 
                 <FormControl className='w-96 mx-2'>
@@ -993,34 +1009,32 @@ function Show() {
 
                         <Autocomplete
                             multiple
-                            options={artists.filter(lang => lang.status === 'ACTIVE')}
+                            options={artists.filter(artist => artist.status === 'ACTIVE')}
                             className="w-96 mx-2"
-                            value={artists.filter((artist) =>
-                                formData.artists.includes(artist._id)
-                            )}
+                            value={formData.artists || []}
                             inputValue={inputValueArtist}
                             onInputChange={(event, newInputValue, reason) => {
                                 if (reason !== 'reset') {
-                                    setInputValueArtist(newInputValue)
+                                    setInputValueArtist(newInputValue);
                                 }
                             }}
                             onChange={(e, newValue) =>
                                 setFormData((prev) => ({
                                     ...prev,
-                                    artists: newValue.map((artist) => artist._id),
+                                    artists: newValue
                                 }))
                             }
                             getOptionLabel={(option) => option.name}
                             isOptionEqualToValue={(option, value) => option._id === value._id}
                             filterOptions={(options, { inputValue }) => {
-                                if (inputValue.length < 3) return []
-                                const searchValue = inputValue.toLowerCase()
+                                if (inputValue.length < 3) return [];
+                                const searchValue = inputValue.toLowerCase();
                                 return options.filter((option) =>
                                     option.name.toLowerCase().includes(searchValue)
-                                )
+                                );
                             }}
                             noOptionsText={
-                                inputValue.length < 3
+                                inputValueArtist.length < 3
                                     ? 'Type at least 3 characters to search'
                                     : 'No options found'
                             }
@@ -1037,10 +1051,8 @@ function Show() {
                             )}
                             renderTags={(selected, getTagProps) =>
                                 selected.map((option, index) => {
-                                    const { key, ...tagProps } = getTagProps({ index })
-                                    return (
-                                        <Chip key={key} label={option.name} {...tagProps} />
-                                    )
+                                    const { key, ...tagProps } = getTagProps({ index });
+                                    return <Chip key={key} label={option.name} {...tagProps} />;
                                 })
                             }
                         />
@@ -1051,30 +1063,25 @@ function Show() {
                             multiple
                             options={languages.filter(lang => lang.status === 'ACTIVE')}
                             className="w-96"
-                            // value={formData.languages}
-                            value={languages.filter((language) =>
-                                formData.languages.includes(language._id)
-                            )}
+                            value={formData.languages || []}
                             inputValue={inputValueLanguage}
                             onInputChange={(event, newInputValue, reason) => {
-                                // Prevent reset on selection
-                                if (reason !== 'reset') setInputValueLanguage(newInputValue)
+                                if (reason !== 'reset') setInputValueLanguage(newInputValue);
                             }}
-
                             onChange={(e, newValue) =>
                                 setFormData((prev) => ({
                                     ...prev,
-                                    languages: newValue.map((language) => language._id),
+                                    languages: newValue
                                 }))
                             }
                             getOptionLabel={(option) => option.name}
-                            isOptionEqualToValue={(option, value) => option.name === value.name}
+                            isOptionEqualToValue={(option, value) => option._id === value._id}
                             filterOptions={(options, { inputValue }) => {
-                                if (inputValue.length < 3) return []
-                                const search = inputValue.toLowerCase()
+                                if (inputValue.length < 3) return [];
+                                const search = inputValue.toLowerCase();
                                 return options.filter((option) =>
                                     option.name.toLowerCase().includes(search)
-                                )
+                                );
                             }}
                             noOptionsText={
                                 inputValueLanguage.length < 3
@@ -1094,13 +1101,12 @@ function Show() {
                             )}
                             renderTags={(selected, getTagProps) =>
                                 selected.map((option, index) => {
-                                    const { key, ...tagProps } = getTagProps({ index })
-                                    return (
-                                        <Chip key={key} label={option.name} {...tagProps} />
-                                    )
+                                    const { key, ...tagProps } = getTagProps({ index });
+                                    return <Chip key={key} label={option.name} {...tagProps} />;
                                 })
                             }
                         />
+
 
                     </div>
 

@@ -20,16 +20,19 @@ import { useAuth } from '@/contexts/AuthContext'
 const AddModal = ({ open, handleClose, handleClickOpen, GetDailyQuizFun }) => {
     const [date, setDate] = useState(new Date())
     const { hasPermission } = useAuth()
-    const [Adddata, setAdddata] = useState({ status: 'INACTIVE' })
+    const [Adddata, setAdddata] = useState({ status: 'INACTIVE', maxQues: '', winning: '' })
     const [formErrors, setFormErrors] = useState({})
 
     const validateFields = (data) => {
         let errors = {}
         if (!data.date) errors.date = 'Date is required'
-        if (!data.participate_point) errors.participate_point = 'Participate Point is required'
+        if (!data.entry_fee) errors.entry_fee = 'Entry Fee is required'
         if (!data.status) errors.status = 'Status is required'
         if (!data.prize) errors.prize = 'Prize is required'
         if (!data.terms) errors.terms = 'Term and condition is required'
+        if (!data.maxQues) errors.maxQues = 'Maximum Questions is required'
+        if (!data.winning) errors.winning = 'Winning Percentage is required'
+
         return errors
     }
 
@@ -88,7 +91,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetDailyQuizFun }) => {
             <DialogContent>
                 <Grid size={{ xs: 12, md: 4 }}>
                     <AppReactDatepicker
-                        selected={Adddata.date ? new Date(Adddata.date) : date}
+                        selected={Adddata.date ? new Date(Adddata.date) : ""}
                         className='m-2 w-96'
                         minDate={new Date()}
                         id='basic-input'
@@ -109,20 +112,20 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetDailyQuizFun }) => {
                 <div className='m-2'>
                     <CustomTextField
                         className='w-96'
-                        name='participate_point'
-                        label='Participate Point'
+                        name='entry_fee'
+                        label='Entry Fee'
                         type='number'
                         inputProps={{ inputMode: 'numeric', pattern: '[0-9]*', min: 0 }}
                         onKeyDown={(e) => {
                             if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault()
                         }}
                         onChange={handleChange}
-                        value={Adddata.participate_point || ''}
+                        value={Adddata.entry_fee || ''}
                         multiline
                         rows={1}
                         variant='outlined'
-                        error={!!formErrors.participate_point}
-                        helperText={formErrors.participate_point}
+                        error={!!formErrors.entry_fee}
+                        helperText={formErrors.entry_fee}
                     />
                 </div>
 
@@ -143,6 +146,32 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetDailyQuizFun }) => {
                         variant='outlined'
                         error={!!formErrors.prize}
                         helperText={formErrors.prize}
+                    />
+                </div>
+
+                <div className='m-2'>
+                    <CustomTextField
+                        className='w-96'
+                        name='maxQues'
+                        label='Maximum Questions'
+                        onChange={handleChange}
+                        value={Adddata.maxQues || ''}
+                        variant='outlined'
+                        error={!!formErrors.maxQues}
+                        helperText={formErrors.maxQues}
+                    />
+                </div>
+
+                <div className='m-2'>
+                    <CustomTextField
+                        className='w-96'
+                        name='winning'
+                        label='Winning Percentage'
+                        onChange={handleChange}
+                        value={Adddata.winning || ''}
+                        variant='outlined'
+                        error={!!formErrors.winning}
+                        helperText={formErrors.winning}
                     />
                 </div>
 

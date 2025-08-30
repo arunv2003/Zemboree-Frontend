@@ -257,67 +257,67 @@ function QuestionTable({ handleClickOpen, GetQuesFun, GetData }) {
                     </DialogCloseButton>
                 </DialogTitle>
                 <DialogContent>
-                    <Typography>
-                        <CustomTextField
-                            fullWidth
-                            name='question'
-                            className='my-2'
-                            label='Question'
-                            multiline
-                            rows={2}
-                            onChange={handleInputChange}
-                            value={EditData.question}
-                            variant='outlined'
-                            error={!!formErrors.question}
-                            helperText={formErrors.question}
+
+                    <CustomTextField
+                        fullWidth
+                        name='question'
+                        className='my-2'
+                        label='Question'
+                        multiline
+                        rows={2}
+                        onChange={handleInputChange}
+                        value={EditData.question}
+                        variant='outlined'
+                        error={!!formErrors.question}
+                        helperText={formErrors.question}
+                    />
+
+                    <Box mb={2}>
+                        <Typography variant='subtitle1'>Question Type</Typography>
+                        <RadioGroup row value={questionType} onChange={(e) => setQuestionType(e.target.value)}>
+                            <FormControlLabel value='option' control={<Radio />} label='options' />
+                            <FormControlLabel value='truefalse' control={<Radio />} label='True / False' />
+                        </RadioGroup>
+                    </Box>
+
+                    <Box display="flex" flexWrap="wrap" gap={2}>
+                        {renderEditData()}
+                    </Box>
+
+                    <Box mt={2}>
+                        <Typography variant='subtitle1'>Image for Question (if any)</Typography>
+                        <input
+                            type='file'
+                            name='icon'
+                            accept='image/png, image/jpeg'
+                            onChange={handleImageChange}
+                            key={image.icon ? 'file-selected' : 'file-empty'}
                         />
+                        {EditData.icon && (
+                            <Avatar src={EditData.icon} className='m-2' />
+                        )}
+                        {formErrors.icon && (
+                            <Typography variant='caption' color='error'>{formErrors.icon}</Typography>
+                        )}
+                    </Box>
 
-                        <Box mb={2}>
-                            <Typography variant='subtitle1'>Question Type</Typography>
-                            <RadioGroup row value={questionType} onChange={(e) => setQuestionType(e.target.value)}>
-                                <FormControlLabel value='option' control={<Radio />} label='options' />
-                                <FormControlLabel value='truefalse' control={<Radio />} label='True / False' />
-                            </RadioGroup>
-                        </Box>
-
-                        <Box display="flex" flexWrap="wrap" gap={2}>
-                            {renderEditData()}
-                        </Box>
-
-                        <Box mt={2}>
-                            <Typography variant='subtitle1'>Image for Question (if any)</Typography>
-                            <input
-                                type='file'
-                                name='icon'
-                                accept='image/png, image/jpeg'
-                                onChange={handleImageChange}
-                                key={image.icon ? 'file-selected' : 'file-empty'}
-                            />
-                            {EditData.icon && (
-                                <Avatar src={EditData.icon} className='m-2' />
+                    <Box mt={3} width="50%">
+                        <FormControl fullWidth error={!!formErrors.answer}>
+                            <InputLabel>Select Right Answer</InputLabel>
+                            <Select
+                                name='answer'
+                                value={EditData.answer}
+                                onChange={handleInputChange}
+                                label='Select Right Answer'
+                            >
+                                {getAnswerEditData()}
+                            </Select>
+                            {formErrors.answer && (
+                                <Typography variant='caption' color='error'>{formErrors.answer}</Typography>
                             )}
-                            {formErrors.icon && (
-                                <Typography variant='caption' color='error'>{formErrors.icon}</Typography>
-                            )}
-                        </Box>
+                        </FormControl>
+                    </Box>
 
-                        <Box mt={3} width="50%">
-                            <FormControl fullWidth error={!!formErrors.answer}>
-                                <InputLabel>Select Right Answer</InputLabel>
-                                <Select
-                                    name='answer'
-                                    value={EditData.answer}
-                                    onChange={handleInputChange}
-                                    label='Select Right Answer'
-                                >
-                                    {getAnswerEditData()}
-                                </Select>
-                                {formErrors.answer && (
-                                    <Typography variant='caption' color='error'>{formErrors.answer}</Typography>
-                                )}
-                            </FormControl>
-                        </Box>
-                    </Typography>
                 </DialogContent>
                 <DialogActions>
                     {hasPermission('quiz_dailyquiz:edit') &&

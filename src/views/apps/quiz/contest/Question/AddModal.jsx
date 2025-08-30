@@ -1,6 +1,6 @@
 'use client'
 // React Imports
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // MUI Imports
 import Button from '@mui/material/Button'
@@ -119,7 +119,14 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, level }) => {
             setAdddata({
                 status: "INACTIVE",
                 level: level,
-                // Add other default fields if needed
+                answer: '',
+                question: '',
+                optionA: '',
+                optionB: '',
+                optionC: '',
+                optionD: '',
+                icon: '',
+                questionType: 'options',
             });
 
             setFormErrors({});
@@ -207,7 +214,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, level }) => {
                     </DialogCloseButton>
                 </DialogTitle>
                 <DialogContent>
-                    <Typography>
+                    {/* <Typography> */}
                         <Box sx={{ pt: 2 }}>
                             {/* Question Input */}
                             <CustomTextField
@@ -306,7 +313,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, level }) => {
 
                         </Box>
 
-                    </Typography>
+                    {/* </Typography> */}
                 </DialogContent>
                 <DialogActions>
                     {hasPermission('quiz_contest:add') &&

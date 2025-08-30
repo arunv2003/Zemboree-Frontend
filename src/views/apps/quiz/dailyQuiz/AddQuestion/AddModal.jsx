@@ -151,7 +151,7 @@ const AddModal = ({ open, handleClose, GetQuesFun, GetData, id }) => {
                     </DialogCloseButton>
                 </DialogTitle>
                 <DialogContent>
-                    <Typography>
+           
                         <CustomTextField
                             fullWidth
                             name='question'
@@ -209,7 +209,7 @@ const AddModal = ({ open, handleClose, GetQuesFun, GetData, id }) => {
                             </FormControl>
                         </Box>
 
-                    </Typography>
+                 
                 </DialogContent>
                 <DialogActions>
                     {hasPermission('quiz_dailyquiz:add') &&

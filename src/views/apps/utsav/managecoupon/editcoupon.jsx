@@ -186,6 +186,10 @@ const AddcouponModal = () => {
     if (!data.images[0].thumbnailimage) {
       errors.thumbnailimage = 'Thumbnail Image is required'
     }
+     if (isNaN(data.original_price) || data.original_price === '') {
+      errors.original_price = 'Actual Price of Voucher is required and must be a number'
+
+    }
     return errors
   }
 
@@ -440,6 +444,23 @@ const AddcouponModal = () => {
               value={addcoupondata.subtitle || ''}
               error={!!formErrors.subtitle}
               helperText={formErrors.subtitle}
+            />
+          </div>
+        </div>
+
+        <div className='flex flex-col m-2'>
+          <div className='m-2'>
+            <CustomTextField
+              className='w-96'
+              name='original_price'
+              label='Actual Price of Voucher'
+              onChange={onAddcoupon}
+              multiline
+              rows={1}
+              variant='outlined'
+              value={addcoupondata.original_price || ''}
+              error={!!formErrors.original_price}
+              helperText={formErrors.original_price}
             />
           </div>
         </div>

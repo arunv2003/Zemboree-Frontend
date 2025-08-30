@@ -29,9 +29,16 @@ const ViewPost = ({ EditSelectedPost, setEditModalOpen, onSuccess }) => {
     const [data, setData] = useState()
     const [rightData, setRightData] = useState()
     const [selectedMedia, setSelectedMedia] = useState();
+
+
+    console.log(rightData,"rightDatarightDatarightData");
+    
+
     const id = EditSelectedPost?.postId?._id
     const viewReportData = async () => {
         const result = await ViewAllPostReport.getSingleReportByPostId(id)
+        console.log(result?.data);
+        
         setRightData(result?.data[0]?.postId)
         setData(result.data)
     }
@@ -239,9 +246,9 @@ const ViewPost = ({ EditSelectedPost, setEditModalOpen, onSuccess }) => {
                                 </Typography>
                             </Grid>
 
-                            <Typography fontWeight={500} mt={2}>Posted Video & Image</Typography>
+                            {rightData?.media&&(<Typography fontWeight={500} mt={2}>Posted Video & Image</Typography>)}
                             <div className="flex flex-wrap gap-4">
-                                {rightData?.images?.map((item, idx) => (
+                                {rightData?.media?.map((item, idx) => (
                                     <div
                                         key={item.id || idx} // Better to use item.id if available
                                         className="relative group"
@@ -258,7 +265,6 @@ const ViewPost = ({ EditSelectedPost, setEditModalOpen, onSuccess }) => {
                                         }}
                                         onClick={() => {
                                             handleMediaClick(item.url)
-                                            console.log(item.url, "uuuururrururururu")
                                         }}
 
                                     >
@@ -386,7 +392,7 @@ const ViewPost = ({ EditSelectedPost, setEditModalOpen, onSuccess }) => {
                                                             : ''}
                                                     </TableCell>
                                                     <TableCell style={{ maxWidth: 300, overflowX: 'auto', whiteSpace: 'nowrap' }}>
-                                                        {reportedBy?.message}
+                                                        {reportedBy?.message?.message}
                                                     </TableCell>
                                                     <TableCell style={{ maxWidth: 300, overflowX: 'auto', whiteSpace: 'nowrap' }}>
                                                         {reportedBy?.status}

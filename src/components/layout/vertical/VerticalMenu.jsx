@@ -243,23 +243,23 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
               </SubMenu>
             )}
 
-            {(hasPermission('happening_post_report:view') ||
-              hasPermission('happening_comment_report:view') ||
-              hasPermission('happening_polls_report:view')) && (
-              <SubMenu label={'Report'}>
-                {hasPermission('happening_post_report:view') && (
-                  <MenuItem href={`/${locale}/apps/posts/reports/report-data`}>Reported Post</MenuItem>
+              {(hasPermission('happening_post_report:view') ||
+                hasPermission('happening_comment_report:view') ||
+                hasPermission('happening_polls_report:view')) && (
+                  <SubMenu label={'Report'}>
+                    {hasPermission('happening_post_report:view') && (
+                      <MenuItem href={`/${locale}/apps/posts/reports/report-data`}>Reported Post</MenuItem>
+                    )}
+                    {hasPermission('happening_comment_report:view') && (
+                      <MenuItem href={`/${locale}/apps/posts/reports/report-comment`}>Reported Comment</MenuItem>
+                    )}
+                    {hasPermission('happening_comment_report:view') && (
+                      <MenuItem href={`/${locale}/apps/posts/reports/report-type`}>Report Type</MenuItem>
+                    )}
+                  </SubMenu>
                 )}
-                {hasPermission('happening_comment_report:view') && (
-                  <MenuItem href={`/${locale}/apps/posts/reports/report-comment`}>Reported Comment</MenuItem>
-                )}
-                {hasPermission('happening_polls_report:view') && (
-                  <MenuItem href={`/${locale}/apps/posts/reports/report-polls`}>Reported Polls</MenuItem>
-                )}
-              </SubMenu>
-            )}
-          </SubMenu>
-        )}
+            </SubMenu>
+          )}
         {/* End Happening Sidebar */}
 
         {/* start spiritual menu */}
