@@ -14,7 +14,6 @@ import {
 import { rankItem } from '@tanstack/match-sorter-utils'
 import classnames from 'classnames'
 import workShiftService from '@/services/attendance/workShift.service'
-import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
 import ChevronRight from '@menu/svg/ChevronRight'
 import styles from '@core/styles/table.module.css'
@@ -22,15 +21,16 @@ import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import DeleteConfirmationDialog from '../../deleteConfirmation'
 import { toast } from 'react-toastify'
 
-
 const columnHelper = createColumnHelper()
 
+// Fuzzy filter for search
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
   addMeta({ itemRank })
   return itemRank.passed
 }
 
+// Debounced input for search
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
   const [value, setValue] = useState(initialValue)
 
@@ -58,11 +58,11 @@ const OfficeShift = () => {
     endTime: ''
   })
 
+  // Fetch all shifts
   const fetchShifts = async () => {
     try {
       setIsLoading(true)
       const response = await workShiftService.getWorkShift()
-      console.log('Shifts fetched:', response.data)
       setData(response.data)
     } catch (error) {
       console.error('Failed to fetch shifts:', error.message)
@@ -76,7 +76,7 @@ const OfficeShift = () => {
     fetchShifts()
   }, [])
 
-  // Add new shift
+  // Add new shift dialog
   const handleAddOpen = () => {
     setNewShift({ shiftName: '', startTime: '', endTime: '' })
     setAddOpen(true)
@@ -101,8 +101,7 @@ const OfficeShift = () => {
     if (!_id) return toast.error('Invalid shift ID')
     try {
       const res = await workShiftService.deleteShift(_id)
-      console.log('Shift deleted:', res)
-      setData(prev => prev.filter(item => item._id !== _id)) // remove locally
+      setData(prev => prev.filter(item => item._id !== _id))
       toast.success(res.message || 'Shift deleted successfully')
     } catch (error) {
       console.error('Failed to delete shift:', error)
@@ -110,8 +109,8 @@ const OfficeShift = () => {
     }
   }
 
-  // Edit shift
-  const handleEdit = shift => {
+  // Open edit dialog
+  const handleEdit = (shift) => {
     setSelectedShift(shift)
     setEditOpen(true)
   }
@@ -140,7 +139,7 @@ const OfficeShift = () => {
         )
       })
     ],
-    [data]
+    []
   )
 
   const table = useReactTable({
@@ -175,7 +174,7 @@ const OfficeShift = () => {
         }
       />
 
-      <div className='overflow-x-auto'>
+      <div>
         <table className={styles.table}>
           <thead>
             {table.getHeaderGroups().map(headerGroup => (
@@ -220,46 +219,125 @@ const OfficeShift = () => {
         </table>
       </div>
 
-      {/* Add Shift Dialog */}
-      <Dialog open={addOpen} onClose={() => setAddOpen(false)} fullWidth maxWidth='sm'>
-        <DialogCloseButton onClick={() => setAddOpen(false)}>
-          <i className='tabler-x' />
+      {/* Add New Shift Dialog */}
+    <Dialog
+  open={addOpen}
+  onClose={() => setAddOpen(false)}
+  fullWidth
+  maxWidth="sm"
+  PaperProps={{
+    sx: {
+      overflow: 'visible', // prevent scrollbars
+      maxHeight: 'none',   // allow full height
+    },
+  }}
+>
+  <DialogCloseButton onClick={() => setAddOpen(false)}>
+    <i className="tabler-x" />
+  </DialogCloseButton>
+
+  <Box
+    p={4}
+    display="flex"
+    flexDirection="column"
+    gap={3}
+    sx={{ overflow: 'visible' }} // prevent Box itself from scrolling
+  >
+    <Typography variant="h4" mb={2}>
+      Add New Shift
+    </Typography>
+
+    <TextField
+      label="Shift Name"
+      value={newShift.shiftName}
+      onChange={e => setNewShift({ ...newShift, shiftName: e.target.value })}
+      fullWidth
+    />
+
+    <Box display="flex" gap={2}>
+      <TextField
+        label="Start Time"
+        type="time"
+        value={newShift.startTime}
+        onChange={e => setNewShift({ ...newShift, startTime: e.target.value })}
+        fullWidth
+        InputLabelProps={{ shrink: true }}
+      />
+      <TextField
+        label="End Time"
+        type="time"
+        value={newShift.endTime}
+        onChange={e => setNewShift({ ...newShift, endTime: e.target.value })}
+        fullWidth
+        InputLabelProps={{ shrink: true }}
+      />
+    </Box>
+
+    <Box display="flex" justifyContent="flex-end">
+      <Button variant="contained" onClick={handleAddSave}>
+        Save
+      </Button>
+    </Box>
+  </Box>
+</Dialog>
+
+      {/* Edit Shift Dialog */}
+      <Dialog
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+        fullWidth
+        maxWidth="sm"
+        PaperProps={{ sx: { maxHeight: 'none', overflowY: 'visible' } }}
+      >
+        <DialogCloseButton onClick={() => setEditOpen(false)}>
+          <i className="tabler-x" />
         </DialogCloseButton>
-
-        <Box p={4} display='flex' flexDirection='column' gap={3}>
-          <Typography variant='h4' mb={2}>
-            Add New Shift
-          </Typography>
-
+        <Box p={4} display="flex" flexDirection="column" gap={3}>
+          <Typography variant="h4">Edit Shift</Typography>
           <TextField
-            label='Shift Name'
-            value={newShift.shiftName}
-            onChange={e => setNewShift({ ...newShift, shiftName: e.target.value })}
+            label="Shift Name"
+            value={selectedShift?.shiftName || ''}
+            onChange={e => setSelectedShift({ ...selectedShift, shiftName: e.target.value })}
             fullWidth
           />
-
-          <Box display='flex' gap={2}>
+          <Box display="flex" gap={2}>
             <TextField
-              label='Start Time'
-              type='time'
-              value={newShift.startTime}
-              onChange={e => setNewShift({ ...newShift, startTime: e.target.value })}
+              label="Start Time"
+              type="time"
+              value={selectedShift?.startTime || ''}
+              onChange={e => setSelectedShift({ ...selectedShift, startTime: e.target.value })}
               fullWidth
               InputLabelProps={{ shrink: true }}
             />
             <TextField
-              label='End Time'
-              type='time'
-              value={newShift.endTime}
-              onChange={e => setNewShift({ ...newShift, endTime: e.target.value })}
+              label="End Time"
+              type="time"
+              value={selectedShift?.endTime || ''}
+              onChange={e => setSelectedShift({ ...selectedShift, endTime: e.target.value })}
               fullWidth
               InputLabelProps={{ shrink: true }}
             />
           </Box>
-
-          <Box display='flex' justifyContent='flex-end'>
-            <Button variant='contained' onClick={handleAddSave}>
-              Save
+          <Box display="flex" justifyContent="flex-end">
+            <Button
+              variant="contained"
+              onClick={async () => {
+                if (!selectedShift.shiftName || !selectedShift.startTime || !selectedShift.endTime) return
+                try {
+                  const res = await workShiftService.updateShift(
+                    selectedShift._id.toString(),
+                    selectedShift
+                  )
+                  setData(prev => prev.map(item => item._id === selectedShift._id ? res.data || res : item))
+                  setEditOpen(false)
+                  toast.success('Shift updated successfully')
+                } catch (err) {
+                  console.error('Failed to update shift:', err)
+                  toast.error(err?.message || 'Failed to update shift')
+                }
+              }}
+            >
+              Save Changes
             </Button>
           </Box>
         </Box>

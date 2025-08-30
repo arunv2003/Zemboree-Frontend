@@ -7,6 +7,7 @@ import AddAttendanceDialog from './AddAttendanceDialog'
 import UpdateAttendance from './UpdatedAttendance'
 import AttendanceTable from './AttendanceTable'
 
+
 const AttendancePage = () => {
   const [data, setData] = useState([])
   const [addOpen, setAddOpen] = useState(false)
@@ -32,12 +33,7 @@ const AttendancePage = () => {
       {/* Add & Update Attendance Card */}
       <Card sx={{ mt: 3 }}>
         <CardContent>
-          {/* Top Right Add Button */}
-          {/* <Box display='flex' justifyContent='flex-end'> */}
-            {/* <Button variant='contained' onClick={() => setAddOpen(true)}>
-              + Add New Attendance
-            </Button> */}
-          {/* </Box> */}
+        
           <UpdateAttendance setAddOpen={setAddOpen} />
 
         </CardContent>

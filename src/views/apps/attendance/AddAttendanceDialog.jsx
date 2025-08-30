@@ -60,6 +60,13 @@ const AddAttendanceDialog = ({ open, onClose, onSave }) => {
     onClose()
   }
 
+  // Disable Add button if any lat/lng is missing
+  const isDisabled =
+    !form.punchInLatitude ||
+    !form.punchInLongitude ||
+    !form.punchOutLatitude ||
+    !form.punchOutLongitude
+
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth='md'>
       <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -104,9 +111,11 @@ const AddAttendanceDialog = ({ open, onClose, onSave }) => {
             />
           </Grid>
 
-          {/* Punch In (Left) & Punch Out (Right) */}
+          {/* Punch In */}
           <Grid item xs={6}>
-            <Typography variant="subtitle1" sx={{ mb: 1 }}>Punch In</Typography>
+            <Typography variant='subtitle1' sx={{ mb: 1 }}>
+              Punch In
+            </Typography>
             <Grid container spacing={2}>
               <Grid item xs={6}>
                 <TextField
@@ -125,19 +134,18 @@ const AddAttendanceDialog = ({ open, onClose, onSave }) => {
                 />
               </Grid>
               <Grid item xs={12}>
-                <Button
-                  fullWidth
-                  variant='outlined'
-                  onClick={() => handleGetLocation('in')}
-                >
+                <Button fullWidth variant='outlined' onClick={() => handleGetLocation('in')}>
                   Get Location
                 </Button>
               </Grid>
             </Grid>
           </Grid>
 
+          {/* Punch Out */}
           <Grid item xs={6}>
-            <Typography variant="subtitle1" sx={{ mb: 1 }}>Punch Out</Typography>
+            <Typography variant='subtitle1' sx={{ mb: 1 }}>
+              Punch Out
+            </Typography>
             <Grid container spacing={2}>
               <Grid item xs={6}>
                 <TextField
@@ -156,11 +164,7 @@ const AddAttendanceDialog = ({ open, onClose, onSave }) => {
                 />
               </Grid>
               <Grid item xs={12}>
-                <Button
-                  fullWidth
-                  variant='outlined'
-                  onClick={() => handleGetLocation('out')}
-                >
+                <Button fullWidth variant='outlined' onClick={() => handleGetLocation('out')}>
                   Get Location
                 </Button>
               </Grid>
@@ -169,8 +173,8 @@ const AddAttendanceDialog = ({ open, onClose, onSave }) => {
         </Grid>
       </DialogContent>
       <DialogActions>
-        <Button variant='contained' onClick={handleSave}>
-      Add
+        <Button variant='contained' onClick={handleSave} disabled={isDisabled}>
+          Add
         </Button>
       </DialogActions>
     </Dialog>

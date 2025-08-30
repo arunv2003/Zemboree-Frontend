@@ -61,7 +61,7 @@ const workShiftService = {
       const headers = {
         Authorization: `Bearer ${token}`
       }
-      const response = await axios.put(`${BASE_URL}/admin/attendance/update/${id}`, formData, { headers })
+      const response = await axios.put(`${BASE_URL}/admin/attendance/updateShift/${id}`, formData, { headers })
       return response.data
     } catch (error) {
       throw error
