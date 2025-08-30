@@ -142,8 +142,6 @@ const StoryApprove = ({ EditSelectedStory, setEditModalOpen, getData }) => {
             status: formData.status
         }
         const id = EditSelectedStory._id
-        console.log('helllll');
-        
         const StoryUpdate = await Story.approveStoryBy(id, payload)
         console.log(StoryUpdate, 'StoryUpdate');
         toast.success(StoryUpdate.message)

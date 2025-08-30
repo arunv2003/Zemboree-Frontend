@@ -104,7 +104,7 @@ const StoryApprovelTable = () => {
     const getusers = async () => {
         console.log('getusers');
         
-        const res = await AllStory.getStory()
+        const res = await AllStory.getPenStory()
         setData(res.data)
     }
     useEffect(() => {
@@ -335,7 +335,6 @@ const StoryApprovelTable = () => {
             >
                 <Tab label="All" value="ALL" />
                 <Tab label="Pending" value="PENDING" />
-                <Tab label="Active" value="ACTIVE" />
                 <Tab label="Rejected" value="REJECTED" />
             </Tabs>
 

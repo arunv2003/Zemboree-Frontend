@@ -12,7 +12,6 @@ import { toast } from 'react-toastify'
 import CustomTextField from '@core/components/mui/TextField'
 import ReadGoogleMapLocation from '@/components/dialogs/posts/ReadOnlyLocution'
 
-
 const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
     const [formData, setFormData] = useState({
         images: [],
@@ -27,18 +26,11 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
         latCoordinate: '',
         langCoordinate: ''
     })
-
-
-
     // State for vendor data and search
     const [vendorData, setVendorData] = useState([])
     const [query, setQuery] = useState('')
     const [results, setResults] = useState([])
     const [vendorDetail, setVendorDetail] = useState(null)
-
-   
-
-
 
     // Initialize form data when EditSelectedPost changes
     useEffect(() => {
@@ -66,7 +58,7 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
             setQuery(EditSelectedPost.chooseTypeId?.vendorId)
             setVendorDetail(EditSelectedPost.chooseTypeId?._id)
             // Set lat/lng for map
-         
+
         }
     }, [EditSelectedPost])
     // Fetch vendor data
@@ -116,12 +108,8 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
         const data = {
             status: formData.status
         }
-
         try {
-
             const result = await Vendors.approveBy(EditSelectedPost._id, data)
-           
-
             onsuccess(false)
             getData()
             toast.success(result.message)
@@ -354,14 +342,15 @@ const Approve = ({ EditSelectedPost, onsuccess, getData }) => {
 
 
                     {/* Google Maps Section */}
-                    <Grid size={{ xs: 12, md: 12 }} disabled readOnly >
+                    {/* <Grid size={{ xs: 12, md: 12 }} disabled readOnly >
                         <ReadGoogleMapLocation errors={errors} formData={formData} googleMapData={{ latitude: formData.latCoordinage, longitude: formData.langCoordinagee }} setFormData={setFormData} />
-                    </Grid>
+                    </Grid> */}
                     {/* Submit Button */}
                     <Grid size={{ xs: 12, md: 12 }}>
-                        <Button variant='contained' size='large' fullWidth onClick={handleSubmit}>
-                            Approve Post
+                        <Button variant="contained" size="large" fullWidth onClick={handleSubmit}>
+                            {formData.status.charAt(0).toUpperCase() + formData.status.slice(1).toLowerCase()} Post
                         </Button>
+
                     </Grid>
                 </Grid>
             </CardContent>

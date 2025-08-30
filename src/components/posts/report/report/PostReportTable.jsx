@@ -75,6 +75,8 @@ const ReportedListTable = () => {
 
     const getusers = async () => {
         const res = await getAllReport.getPostReport()
+        console.log(res?.data,"resresresresresres");
+        
         setData(res.data)
     }
 
@@ -85,7 +87,7 @@ const ReportedListTable = () => {
         return [
             columnHelper.accessor('message', {
                 header: 'Report',
-                cell: ({ row }) => <Typography>{row.original.message}</Typography>
+                cell: ({ row }) => <Typography>{row.original.message?.message}</Typography>
             }),
             columnHelper.accessor('reportedBy', {
                 header: 'Reported By',
@@ -104,29 +106,30 @@ const ReportedListTable = () => {
                 </Typography>
             }),
 
-            columnHelper.accessor('likes', {
+            columnHelper.accessor('postId', {
                 header: 'Like',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
+                cell: ({ row }) => 
+                <Typography>{row?.original?.postId?.totalLikes}</Typography>
             }),
             columnHelper.accessor('love', {
                 header: 'Love',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
+                cell: ({ row }) => <Typography>{row?.original?.postId?.reactionCount?.LOVE||"0"}</Typography>
             }),
             columnHelper.accessor('haa', {
                 header: 'Haa',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
+                cell: ({ row }) => <Typography>{row?.original?.postId?.reactionCount?.HAHA||"0"}</Typography>
             }),
             columnHelper.accessor('surprise', {
                 header: 'surprise',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
+                cell: ({ row }) => <Typography>{row?.original?.postId?.reactionCount?.SURPRISE||"0"}</Typography>
             }),
             columnHelper.accessor('sad', {
                 header: 'sad',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
+                cell: ({ row }) => <Typography>{row?.original?.postId?.reactionCount?.SAD||"0"}</Typography>
             }),
             columnHelper.accessor('angry', {
                 header: 'angry',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
+                cell: ({ row }) => <Typography>{row?.original?.postId?.reactionCount?.ANGRY||"0"}</Typography>
             }),
 
             columnHelper.accessor('shares', {
@@ -135,7 +138,7 @@ const ReportedListTable = () => {
             }),
             columnHelper.accessor('comments', {
                 header: 'Comment',
-                cell: ({ row }) => <Typography>{'108'}</Typography>
+                cell: ({ row }) => <Typography>{row?.original?.postId?.commentCount}</Typography>
             }),
 
 
