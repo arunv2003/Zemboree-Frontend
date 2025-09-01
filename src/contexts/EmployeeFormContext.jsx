@@ -32,6 +32,7 @@ const initialFormData = {
     role: '',
     branch: '',
     reportingto: '',
+    working_shift: '',
 };
 
 const initSecurityFormData = {
@@ -110,6 +111,7 @@ export const EmployeeFormProvider = ({ children, onSuccess  }) => {
     const [designationList, setDesignationList] = useState([])
     const [departmentList, setDepartmentList] = useState([])
     const [branchList, setBranchList] = useState([])
+    const [workingShiftList, setWorkingShiftList] = useState([]) // Added working shift list
     const [reportingToList, setReportingToList] = useState([]) // Added reporting to list
 
     const [roleList, setRoleList] = useState([])
@@ -126,6 +128,7 @@ export const EmployeeFormProvider = ({ children, onSuccess  }) => {
         getBranch()
         getRoles()
         getReportingTo()
+        getWorkingShift()
     }, [])
 
     const getCountry = async () => {
@@ -178,6 +181,12 @@ export const EmployeeFormProvider = ({ children, onSuccess  }) => {
         const result = await BranchService.get()
         setBranchList(result.data)
     }
+
+    const getWorkingShift = async () => {
+        const result = await EmployeeService.getAllShift()
+        setWorkingShiftList(result.data)
+    }
+
     const handleSecurityChange = (field) => (e) => {
         const value = e.target.value
         setSecurityFormData((prev) => ({ ...prev, [field]: value }))
@@ -301,7 +310,7 @@ export const EmployeeFormProvider = ({ children, onSuccess  }) => {
             valid = false
         }
 
-        const requiredFields = ['country', 'state', 'city', 'pincode', 'dob', 'designation', 'department', 'maritalStatus', 'joiningDate', 'role', 'branch', 'reportingto']
+        const requiredFields = ['country', 'state', 'city', 'pincode', 'dob', 'designation', 'department', 'maritalStatus', 'joiningDate', 'role', 'branch', 'reportingto', 'working_shift']
         requiredFields.forEach((field) => {
             if (!formData[field].trim()) {
                 newErrors[field] = `${field} is required`
@@ -460,6 +469,8 @@ export const EmployeeFormProvider = ({ children, onSuccess  }) => {
         setIsEditMode(true);
         seteditEmployeeId(data._id)
 
+        console.log('Received Data:', data.working_shift);
+
         setFormData({
             firstName: data.name.split(' ')[0] || '',
             lastName: data.name.split(' ')[1] || '',
@@ -480,6 +491,7 @@ export const EmployeeFormProvider = ({ children, onSuccess  }) => {
             role: data.role || '',
             reportingto: data.reportingto[0]?._id || '', // Added reportingto field
             branch: data.branch?._id || '',
+            working_shift: data.working_shift?._id || '',
         })
         setSecurityFormData({
             username: data.email || '',
@@ -637,6 +649,7 @@ export const EmployeeFormProvider = ({ children, onSuccess  }) => {
         emailConfigErrors,
         handleEmailConfigChange,
         validateEmailConfig,
+        workingShiftList,
     };
 
     return (

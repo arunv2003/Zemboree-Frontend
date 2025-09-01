@@ -13,9 +13,9 @@ import { toast } from 'react-toastify'
 import CustomTextField from '@core/components/mui/TextField'
 import ReadGoogleMapLocation from '@/components/dialogs/posts/ReadOnlyLocution'
 
-const StoryApprove = ({ EditSelectedStory, onsuccess, getData }) => {
-    console.log(getData);
-    
+const StoryApprove = ({ EditSelectedStory, setEditModalOpen, getData }) => {
+
+
     const [vendorData, setVendorData] = useState([])
     const [query, setQuery] = useState('')
     const [results, setResults] = useState([])
@@ -96,15 +96,7 @@ const StoryApprove = ({ EditSelectedStory, onsuccess, getData }) => {
         }
     }
 
-    // Fetch vendor details
-    const handleGetVendorDetail = async (id) => {
-        try {
-            const result = await Vendors.getVendarDetails(id)
-            setVendorDetail(result.data)
-        } catch (error) {
-            toast.error('Failed to fetch vendor details')
-        }
-    }
+
 
     // Initialize component
     useEffect(() => {
@@ -128,7 +120,7 @@ const StoryApprove = ({ EditSelectedStory, onsuccess, getData }) => {
         return () => clearTimeout(delayDebounce)
     }, [query, vendorData])
 
-   
+
     // Validate form
     const validateForm = () => {
         const newErrors = {}
@@ -149,25 +141,13 @@ const StoryApprove = ({ EditSelectedStory, onsuccess, getData }) => {
         const payload = {
             status: formData.status
         }
-        if (validateForm()) {
-            try {
-
-                const id = EditSelectedStory._id
-                const StoryUpdate = await Story.approveStoryBy(id, payload)
-                // console.log('Story Update Response:', StoryUpdate);
-                
-                onsuccess(false)
-                getData()
-                toast.success(StoryUpdate.message)
-            } catch (error) {
-                console.error('Error:', error)
-                const errorMessage =
-                    error.response?.data?.message || error.message || 'Something went wrong'
-                toast.error(errorMessage)
-            }
-        } else {
-            toast.error('Please fix the errors.')
-        }
+        const id = EditSelectedStory._id
+        const StoryUpdate = await Story.approveStoryBy(id, payload)
+        console.log(StoryUpdate, 'StoryUpdate');
+        toast.success(StoryUpdate.message)
+        setEditModalOpen(false)
+        getData()
+        console.log('Form submitted:', formData);
     }
     return (
         <Card className='shadow-none'>
@@ -375,9 +355,9 @@ const StoryApprove = ({ EditSelectedStory, onsuccess, getData }) => {
                         </Grid>
                     )} */}
                     {/* Google Maps Section */}
-                    <Grid size={{ xs: 12, md: 12 }} disabled readOnly >
+                    {/* <Grid size={{ xs: 12, md: 12 }} disabled readOnly >
                         <ReadGoogleMapLocation errors={errors} formData={formData} googleMapData={{ latitude: formData.latCoordinage, longitude: formData.langCoordinagee }} setFormData={setFormData} />
-                    </Grid>
+                    </Grid> */}
 
                     {/* Submit Button */}
                     <Grid size={{ xs: 12, md: 12 }}>
