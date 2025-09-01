@@ -113,8 +113,6 @@ const BannerListingTable = () => {
 
     const getBanner = async () => {
         const res = await AllBanner.getAllBanner()
-        console.log(res, "resssss");
-
         setData(res.data)
     }
     const handleDetail = async (packageId) => {
