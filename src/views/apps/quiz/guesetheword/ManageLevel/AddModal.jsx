@@ -41,6 +41,13 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
         if (!data.entry_fee) errors.entry_fee = 'Entry_fee is required'
         if (!data.terms) errors.terms = 'Terms and Conditions is required'
         if (!data.title) errors.title = 'Title is required'
+        if (!data.level) errors.level = 'Level is required'
+        if (!data.maxQues) errors.maxQues = 'Maximum Questions is required'
+        if (!data.winning) errors.winning = 'Winning Percentage is required'
+        if (!data.ques_duration) errors.ques_duration = 'Question Duration is required'
+        if (!data.scorePerCorrectAns) errors.scorePerCorrectAns = 'Score Credit Per Correct Answer is required'
+        if (!data.free_hints) errors.free_hints = 'Free Hint is required'
+        if (!data.hint_deduct_Coins) errors.hint_deduct_Coins = 'Hint Deduct Coins is required'
 
         return errors
     }
@@ -348,6 +355,84 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
                                     }
                                 }
                             }}
+                        />
+                    </div>
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='ques_duration'
+                            label='Question Duration'
+                            type='number'
+                            inputProps={{ inputMode: 'numeric', pattern: '[0-9]*', min: 0 }}
+                            onKeyDown={(e) => {
+                                if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault()
+                            }}
+                            onChange={handleChange}
+                            value={Adddata.ques_duration || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.ques_duration}
+                            helperText={formErrors.ques_duration}
+                        />
+                    </div>
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='scorePerCorrectAns'
+                            label='Score Credit Per Correct Answer'
+                            type='number'
+                            inputProps={{ inputMode: 'numeric', pattern: '[0-9]*', min: 0 }}
+                            onKeyDown={(e) => {
+                                if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault()
+                            }}
+                            onChange={handleChange}
+                            value={Adddata.scorePerCorrectAns || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.scorePerCorrectAns}
+                            helperText={formErrors.scorePerCorrectAns}
+                        />
+                    </div>
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='free_hints'
+                            label='Free Hints Per Quiz'
+                            type='number'
+                            inputProps={{ inputMode: 'numeric', pattern: '[0-9]*', min: 0 }}
+                            onKeyDown={(e) => {
+                                if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault()
+                            }}
+                            onChange={handleChange}
+                            value={Adddata.free_hints || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.free_hints}
+                            helperText={formErrors.free_hints}
+                        />
+                    </div>
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='hint_deduct_Coins'
+                            label='Hint Deduct Coins'
+                            type='number'
+                            inputProps={{ inputMode: 'numeric', pattern: '[0-9]*', min: 0 }}
+                            onKeyDown={(e) => {
+                                if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault()
+                            }}
+                            onChange={handleChange}
+                            value={Adddata.hint_deduct_Coins || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.hint_deduct_Coins}
+                            helperText={formErrors.hint_deduct_Coins}
                         />
                     </div>
 

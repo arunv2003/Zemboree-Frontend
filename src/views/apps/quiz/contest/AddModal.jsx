@@ -52,7 +52,6 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata }) => {
 
     const validateFields = (data) => {
         let errors = {}
-        if (!data.sortingNo) errors.sortingNo = 'Sorting No. is required'
         if (!data.name) errors.name = 'Name is required'
         if (!data.icon) errors.icon = 'Image is required'
         if (!data.startDate) errors.startDate = 'Contest Start Date is required'
@@ -95,7 +94,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata }) => {
     useEffect(() => {
         if (open) {
             setAdddata({
-                sortingNo: '',
+             
                 name: '',
                 startDate: '',
                 endDate: '',
@@ -155,20 +154,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata }) => {
                 </DialogTitle>
                 <DialogContent>
               
-                        <div className='m-2'>
-                            <CustomTextField
-                                className='w-96'
-                                name='sortingNo'
-                                label='Sorting No.'
-                                onChange={handleChange}
-                                value={Adddata.sortingNo || ''}
-                                multiline
-                                rows={1}
-                                variant='outlined'
-                                error={!!formErrors.sortingNo}
-                                helperText={formErrors.sortingNo}
-                            />
-                        </div>
+                      
                         <div className='m-2'>
                             <CustomTextField
                                 className='w-96'

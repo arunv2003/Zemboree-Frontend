@@ -90,13 +90,13 @@ const Printer = ({ open, handleClose, ticketid }) => {
                                     <Typography><strong>Status:</strong> {data?.status}</Typography>
                                     <Typography><strong>Paid Via:</strong> {data?.paid_via}</Typography>
                                     <Typography><strong>Customer Paid:</strong> ₹{data?.cust_paid}</Typography>
-                                    <Typography><strong>Organizer Received:</strong> ₹{data?.org_received}</Typography>
+                                    {/* <Typography><strong>Organizer Received:</strong> ₹{data?.org_received}</Typography> */}
                                 </Grid>
 
                                 <Grid item xs={12} sm={6}>
-                                    <Typography><strong>Booking Date:</strong> {data?.bookeddate?.map(date => new Date(date).toLocaleString()).join(', ')}</Typography>
+                                    <Typography><strong>Booking Date:</strong> {data?.eventDatetime?.map(date => new Date(date).toLocaleString()).join(', ')}</Typography>
 
-                                    <Typography><strong>Ticket Type:</strong> {data?.tickettype_price}</Typography>
+                                    <Typography><strong>Ticket Type:</strong> {data?.tickettype_name}</Typography>
                                     <Typography><strong>User:</strong> {data?.user?.firstName} {data?.user?.lastName}</Typography>
                                     <Typography><strong>Email:</strong> {data?.user?.email}</Typography>
                                 </Grid>

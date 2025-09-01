@@ -358,9 +358,9 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
                                 <TableCell className='p-2'>{row?.subcategory?.categoryName}</TableCell>
                                 <TableCell className='p-2'>{row?.title}</TableCell>
                                 <TableCell className='p-2'>{row?.level}</TableCell>
-                                <TableCell className='p-2'>{row?.maxQues}</TableCell>
-                                <TableCell className='p-2'>{row?.entry_fee}</TableCell>
-                                <TableCell className='p-2'>{row?.prize}</TableCell>
+                                <TableCell className='p-2'>{row?.maxQues ? `${row?.maxQues}` + " Questions" : 0}</TableCell>
+                                <TableCell className='p-2'>{row?.entry_fee ? `${row?.entry_fee}` +"Coins" : 0 + "Coins"}</TableCell>
+                                < TableCell className='p-2'>{row?.prize}</TableCell>
                                 <TableCell className='p-2'>{row?.questionCount}</TableCell>
                                 <TableCell className='p-2'>{row?.winning}</TableCell>
                                 <TableCell className='p-2'>
