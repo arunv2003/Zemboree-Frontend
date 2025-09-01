@@ -47,6 +47,13 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
         if (!data.entry_fee) errors.entry_fee = 'Entry_Fee is required'
         if (!data.terms) errors.terms = 'Terms and Conditions is required'
         if (!data.title) errors.title = 'Title is required'
+        if (!data.level) errors.level = 'Level is required'
+        if (!data.maxQues) errors.maxQues = 'Maximum Questions is required'
+        if (!data.winning) errors.winning = 'Winning Percentage is required'
+        if (!data.ques_duration) errors.ques_duration = 'Question Duration is required'
+        if (!data.scorePerCorrectAns) errors.scorePerCorrectAns = 'Score Credit Per Correct Answer is required'
+
+
 
         return errors
     }
@@ -361,6 +368,46 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
                                     }
                                 }
                             }}
+                        />
+                    </div>
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='ques_duration'
+                            label='Question Duration'
+                            type='number'
+                            inputProps={{ inputMode: 'numeric', pattern: '[0-9]*', min: 0 }}
+                            onKeyDown={(e) => {
+                                if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault()
+                            }}
+                            onChange={handleChange}
+                            value={EditData.ques_duration || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.ques_duration}
+                            helperText={formErrors.ques_duration}
+                        />
+                    </div>
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='scorePerCorrectAns'
+                            label='Score Credit Per Correct Answer'
+                            type='number'
+                            inputProps={{ inputMode: 'numeric', pattern: '[0-9]*', min: 0 }}
+                            onKeyDown={(e) => {
+                                if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault()
+                            }}
+                            onChange={handleChange}
+                            value={EditData.scorePerCorrectAns || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.scorePerCorrectAns}
+                            helperText={formErrors.scorePerCorrectAns}
                         />
                     </div>
 

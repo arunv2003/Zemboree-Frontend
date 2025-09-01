@@ -67,12 +67,15 @@ export const MailProvider = ({ children }) => {
     }
 
     const [currentUserEmail, setcurrentUserEmail] = useState('');
+    const [fetchuserLoading, setfetchuserLoading] = useState(false);
     useEffect(() => {
         const fetchid = async () => {
             const id = await UserID();
             setcurrentUserEmail(id.data);
         }
-        fetchid();
+        if (fetchuserLoading) {
+            fetchid();
+        }
     }, []);
 
 
@@ -226,6 +229,7 @@ export const MailProvider = ({ children }) => {
         try {
             const response = await axios.get(`${BASE_URL}/mail/inbox`, { headers });
             // const response = await axios.get(`${BASE_URL}/mail/inbox?page=${page}&limit=${limit}`, { headers });
+            setfetchuserLoading(true);
             return response.data;
         } catch (error) {
             return error.response.data;

@@ -14,6 +14,7 @@ const BookingDetails = () => {
     const { id } = useParams()
     const [booking, setBooking] = useState(null)
 
+    console.log(id);
     const printRef = useRef()
     const reactToPrintFn = useReactToPrint({
         contentRef: printRef
@@ -22,6 +23,7 @@ const BookingDetails = () => {
     const getBookingDetails = async () => {
         try {
             const response = await TicketService.getBookedTicketByTicketId(id)
+            console.log(response, "response")
             if (response.success) {
                 setBooking(response.data)
             }
@@ -104,7 +106,7 @@ const BookingDetails = () => {
                                             Billing Details
                                         </Typography>
                                         {[
-                                            ['Username', `${booking.user.firstName} ${booking.user.lastName}`],
+                                            ['Username', `${booking?.user?.firstName} ${booking?.user?.lastName}`],
 
                                             ['Email', booking?.user?.email],
                                             ['Phone', booking?.user?.phone],
@@ -131,9 +133,9 @@ const BookingDetails = () => {
                                             ['Email', booking?.Eventid?.organizer?.contactInfo?.email],
                                             ['Phone', booking?.Eventid?.organizer?.contactInfo?.phoneNo],
                                             ['Address', booking?.Eventid?.organizer?.locationInfo?.address],
-                                            ['City', booking?.Eventid?.organizer?.locationInfo?.city?.name],
-                                            ['State', booking?.Eventid?.organizer?.locationInfo?.state?.name],
-                                            ['Country', booking?.Eventid?.organizer?.locationInfo?.country?.name]
+                                            ['City', booking?.Eventid?.organizer?.locationInfo?.city],
+                                            ['State', booking?.Eventid?.organizer?.locationInfo?.state],
+                                            ['Country', booking?.Eventid?.organizer?.locationInfo?.country]
                                         ].map(([label, value], index) => (
                                             <Typography key={index} component="div">
                                                 <strong>{label}:</strong> {value}
@@ -164,9 +166,9 @@ const BookingDetails = () => {
                                 <TableBody>
                                     {/* {tickets.map((ticket, idx) => ( */}
                                     <TableRow >
-                                        <TableCell>{booking?.tickettype?.price}</TableCell>
+                                        <TableCell>{booking?.tickettype?.ticket_name}</TableCell>
                                         <TableCell>{booking?.quantity}</TableCell>
-                                        <TableCell>{booking?.cust_paid}</TableCell>
+                                        <TableCell>{booking?.cust_paid ? "₹" + (booking?.cust_paid) : ''}</TableCell>
                                     </TableRow>
                                     {/* ))} */}
                                 </TableBody>

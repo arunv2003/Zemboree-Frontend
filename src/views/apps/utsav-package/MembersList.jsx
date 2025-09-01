@@ -60,6 +60,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />;
 };
 
+// ✅ Status Map Object
 const productStatusObj = {
   PENDING: { title: 'PENDING', color: 'warning' },
   ACTIVE: { title: 'ACTIVE', color: 'success' },
@@ -67,13 +68,12 @@ const productStatusObj = {
   FAILED: { title: 'FAILED', color: 'error' }
 };
 
-
 const MemberList = () => {
   const [globalFilter, setGlobalFilter] = useState('');
   const [data, setData] = useState([]);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState(null);
-  const { hasPermission } = useAuth()
+  const { hasPermission } = useAuth();
 
   useEffect(() => {
     memberList();
@@ -82,7 +82,9 @@ const MemberList = () => {
   const memberList = async () => {
     try {
       const res = await createUtsavService.getAllOrder(true);
-      const allOrders = res.data?.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      const allOrders = res.data?.sort(
+        (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+      );
       setData(allOrders);
     } catch (error) {
       console.error('Failed to fetch orders:', error);
@@ -103,7 +105,9 @@ const MemberList = () => {
     }
 
     try {
-      const res = await createUtsavService.updateOrder(selectedOrder._id, { paymentStatus: statusUpper });
+      const res = await createUtsavService.updateOrder(selectedOrder._id, {
+        paymentStatus: statusUpper
+      });
       if (res?.success) {
         toast.success('Payment status updated successfully');
         memberList();
@@ -116,6 +120,7 @@ const MemberList = () => {
     }
   };
 
+  // ✅ Define Columns
   const columns = useMemo(
     () => [
       columnHelper.accessor('orderId', {
@@ -130,13 +135,17 @@ const MemberList = () => {
         header: 'PACKAGE NAME',
         cell: info => info.getValue()?.title || 'N/A'
       }),
-      columnHelper.accessor('updatedAt', {
-        header: 'PURCHASE DATE',
+      columnHelper.accessor('createdAt', {
+        header: 'CREATED AT',
         cell: info => {
           const date = info.getValue();
           return date
-            ? new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })
-            : "N/A";
+            ? new Date(date).toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: 'long',
+                year: 'numeric'
+              })
+            : 'N/A';
         }
       }),
       columnHelper.accessor('validDate', {
@@ -144,40 +153,45 @@ const MemberList = () => {
         cell: info => {
           const date = info.getValue();
           return date
-            ? new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })
+            ? new Date(date).toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: 'long',
+                year: 'numeric'
+              })
             : 'N/A';
         }
       }),
       columnHelper.accessor('membershipStatus', {
-        header: 'MemberShip Status',
+        header: 'MEMBERSHIP STATUS',
         cell: ({ row }) => {
-          const status = row.original.membershipStatus;
+          const status = row?.original?.membershipStatus;
+          const statusData = productStatusObj[status?.toUpperCase()] || null;
+
           return (
             <Box display='flex' alignItems='center' gap={1}>
-  <Chip
-    label={statusData?.title || status || 'Unknown'}
-    variant={statusData ? 'tonal' : 'outlined'}
-    color={statusData?.color || 'default'}
-    size='small'
-  />
-  {hasPermission("utsav_package_members_list:edit") && (
-    <Button
-      size='small'
-      onClick={() => {
-        setSelectedOrder(row.original);
-        setEditDialogOpen(true);
-      }}
-    >
-      <i className='tabler-edit' />
-    </Button>
-  )}
-</Box>
-
+              <Chip
+                label={statusData?.title || status || 'Unknown'}
+                variant={statusData ? 'tonal' : 'outlined'}
+                color={statusData?.color || 'default'}
+                size='small'
+              />
+              {hasPermission('utsav_package_members_list:edit') && (
+                <Button
+                  size='small'
+                  onClick={() => {
+                    setSelectedOrder(row.original);
+                    setEditDialogOpen(true);
+                  }}
+                >
+                  <i className='tabler-edit' />
+                </Button>
+              )}
+            </Box>
           );
         }
       })
     ],
-    []
+    [hasPermission]
   );
 
   const table = useReactTable({
@@ -219,12 +233,21 @@ const MemberList = () => {
                         })}
                         onClick={header.column.getToggleSortingHandler()}
                       >
-                        {flexRender(header.column.columnDef.header, header.getContext())}
+                        {flexRender(
+                          header.column.columnDef.header,
+                          header.getContext()
+                        )}
                         {header.column.getIsSorted() === 'asc' && (
-                          <ChevronRight fontSize='1.25rem' className='-rotate-90' />
+                          <ChevronRight
+                            fontSize='1.25rem'
+                            className='-rotate-90'
+                          />
                         )}
                         {header.column.getIsSorted() === 'desc' && (
-                          <ChevronRight fontSize='1.25rem' className='rotate-90' />
+                          <ChevronRight
+                            fontSize='1.25rem'
+                            className='rotate-90'
+                          />
                         )}
                       </div>
                     )}
@@ -236,7 +259,10 @@ const MemberList = () => {
           <tbody>
             {table.getFilteredRowModel().rows.length === 0 ? (
               <tr>
-                <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                <td
+                  colSpan={table.getVisibleFlatColumns().length}
+                  className='text-center'
+                >
                   No data available
                 </td>
               </tr>
@@ -244,7 +270,9 @@ const MemberList = () => {
               table.getRowModel().rows.map(row => (
                 <tr key={row.id}>
                   {row.getVisibleCells().map(cell => (
-                    <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                    <td key={cell.id}>
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </td>
                   ))}
                 </tr>
               ))
@@ -280,17 +308,14 @@ const MemberList = () => {
           }
         }}
       >
-        {/* Close Icon in Top Right */}
         <DialogCloseButton onClick={() => setEditDialogOpen(false)} disableRipple>
           <i className='tabler-x' />
         </DialogCloseButton>
 
-        {/* Title */}
         <DialogTitle className='text-center' sx={{ pb: 2 }}>
           Edit Payment Status
         </DialogTitle>
 
-        {/* Content */}
         <DialogContent sx={{ border: 'none', paddingTop: 0 }}>
           <Grid container spacing={2} mt={1}>
             <Grid item xs={12}>
@@ -298,7 +323,10 @@ const MemberList = () => {
                 fullWidth
                 value={selectedOrder?.paymentStatus?.toUpperCase() || ''}
                 onChange={e =>
-                  setSelectedOrder(prev => ({ ...prev, paymentStatus: e.target.value }))
+                  setSelectedOrder(prev => ({
+                    ...prev,
+                    paymentStatus: e.target.value
+                  }))
                 }
               >
                 <MenuItem value='PENDING'>PENDING</MenuItem>
@@ -308,16 +336,12 @@ const MemberList = () => {
           </Grid>
         </DialogContent>
 
-        {/* Actions */}
         <DialogActions sx={{ borderTop: 'none', justifyContent: 'flex-end', pt: 2 }}>
           <Button onClick={handleStatusUpdate} variant='contained'>
             Update
           </Button>
         </DialogActions>
       </Dialog>
-
-
-
     </Card>
   );
 };

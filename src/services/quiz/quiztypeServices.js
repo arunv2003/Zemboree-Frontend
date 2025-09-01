@@ -135,6 +135,48 @@ const quizRoute = {
             return error.response.data;
         }
     },
+    allleaderboard: async () => {
+        const token = sessionStorage.getItem("user_token");
+        try {
+
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            };
+            const response = await axios.get(`${BASE_URL}/quiz-type/allleaderboard`,  { headers });
+            return response.data;
+        } catch (error) {
+            return error.response.data;
+        }
+    },
+    Dailyleaderboard: async () => {
+        const token = sessionStorage.getItem("user_token");
+        try {
+
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            };
+            const response = await axios.get(`${BASE_URL}/quiz-type/dailyleaderboard`,  { headers });
+            return response.data;
+        } catch (error) {
+            return error.response.data;
+        }
+    },
+    monthlyleaderboard: async () => {
+        const token = sessionStorage.getItem("user_token");
+        try {
+
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            };
+            const response = await axios.get(`${BASE_URL}/quiz-type/monthlyleaderboard`,  { headers });
+            return response.data;
+        } catch (error) {
+            return error.response.data;
+        }
+    },
 
 
 }
