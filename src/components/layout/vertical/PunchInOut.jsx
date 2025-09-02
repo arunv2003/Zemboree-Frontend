@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Button,
   Box,
@@ -9,22 +9,34 @@ import {
   Fade,
   Paper,
   ClickAwayListener,
-  MenuList
+  MenuList,
+  Snackbar,
+  Alert
 } from '@mui/material'
 import { useSettings } from '@/@core/hooks/useSettings'
 import { FingerprintIcon } from 'lucide-react'
 import punchService from '@/services/attendance/punchInOut.service'
 
 const PunchInOut = () => {
-  const [punchInTime, setPunchInTime] = useState('')
-  const [punchOutTime, setPunchOutTime] = useState('')
+  const [punchInTime, setPunchInTime] = useState(null)
+  const [punchOutTime, setPunchOutTime] = useState(null)
   const [error, setError] = useState('')
   const [open, setOpen] = useState(false)
+  const [toast, setToast] = useState({ open: false, message: '', severity: 'info' })
+
+  useEffect(() => {
+    const fetchTodayPunch = async () => {
+      const data = await punchService.getTodayStatus()
+      setPunchInTime(data.data.punchIn.time)
+      setPunchOutTime(data.data.punchOut.time)
+
+    }
+    fetchTodayPunch()
+  }, [])
 
   const anchorRef = useRef(null)
   const { settings } = useSettings()
 
-  // Format time for display
   const formatTime = isoString => {
     const date = new Date(isoString)
     const day = String(date.getDate()).padStart(2, '0')
@@ -39,8 +51,17 @@ const PunchInOut = () => {
     return `${day}-${month}-${year} ${formattedHours}:${minutes} ${ampm}`
   }
 
-  // Handle punch
   const handlePunch = async type => {
+    // ✅ Prevent punching twice
+    if ((type === 'in' && punchInTime) || (type === 'out' && punchOutTime)) {
+      setToast({
+        open: true,
+        message: `Already punched ${type === 'in' ? 'in' : 'out'}!`,
+        severity: 'warning'
+      })
+      return
+    }
+
     if (!navigator.geolocation) {
       setError('Geolocation not supported in this browser.')
       return
@@ -60,19 +81,26 @@ const PunchInOut = () => {
 
         try {
           const payload = { type, time, latitude: Number(lat), longitude: Number(lng) }
-          const response = await punchService.punchIn(payload)
+          await punchService.punchIn(payload)
+         
+
+          const formatted = formatTime(time)
 
           if (type === 'in') {
-            setPunchInTime(formatTime(time))
-            setPunchOutTime('') // reset for next cycle
+            setPunchInTime(formatted)
           } else {
-            setPunchOutTime(formatTime(time))
-            setPunchInTime('') // reset punch in
+            setPunchOutTime(formatted)
           }
-
           setError('')
-        } catch {
-          setError('Failed to punch. Please try again.')
+          setToast({
+            open: true,
+            message: `Punch ${type === 'in' ? 'in' : 'out'} successful!`,
+            severity: 'success'
+          })
+        } catch (err) {
+          const msg = err?.response?.data?.message || err?.message || 'Failed to punch. Please try again.'
+          setError(msg)
+          setToast({ open: true, message: msg, severity: 'error' })
         }
       },
       () => setError('Please allow location access.')
@@ -85,20 +113,15 @@ const PunchInOut = () => {
     setOpen(false)
   }
 
+  const handleToastClose = () => setToast({ ...toast, open: false })
+
   return (
     <>
       <Button ref={anchorRef} onClick={handleDropdownOpen} variant='contained'>
         <FingerprintIcon />
       </Button>
 
-      <Popper
-        open={open}
-        transition
-        disablePortal
-        placement='bottom-end'
-        anchorEl={anchorRef.current}
-        className='min-is-[220px] !mbs-3 z-[1]'
-      >
+      <Popper open={open} transition disablePortal anchorEl={anchorRef.current} className='min-is-[220px] !mbs-3 z-[1]'>
         {({ TransitionProps, placement }) => (
           <Fade
             {...TransitionProps}
@@ -106,17 +129,15 @@ const PunchInOut = () => {
               transformOrigin: placement === 'bottom-end' ? 'right top' : 'left top'
             }}
           >
-            <Paper
-              className={settings.skin === 'bordered' ? 'border shadow-none' : 'shadow-lg'}
-            >
-              <ClickAwayListener onClickAway={e => handleDropdownClose(e)}>
+            <Paper className={settings.skin === 'bordered' ? 'border shadow-none' : 'shadow-lg'}>
+              <ClickAwayListener onClickAway={handleDropdownClose}>
                 <MenuList>
                   <Box
                     sx={{
                       display: 'flex',
                       flexDirection: 'column',
                       alignItems: 'center',
-                      gap: 3,
+                      gap: 1,
                       p: 2
                     }}
                   >
@@ -128,7 +149,7 @@ const PunchInOut = () => {
                       onClick={() => handlePunch('in')}
                       disabled={!!punchInTime}
                     >
-                      Punch In {punchInTime && `(${punchInTime})`}
+                      Punch In {punchInTime && `(${formatTime(punchInTime)})`}
                     </Button>
 
                     <Button
@@ -138,7 +159,7 @@ const PunchInOut = () => {
                       disabled={!!punchOutTime}
                       sx={{ mt: 2 }}
                     >
-                      Punch Out {punchOutTime && `(${punchOutTime})`}
+                      Punch Out {punchOutTime && `(${formatTime(punchOutTime)})`}
                     </Button>
 
                     {error && (
@@ -153,6 +174,17 @@ const PunchInOut = () => {
           </Fade>
         )}
       </Popper>
+
+      <Snackbar
+        open={toast.open}
+        autoHideDuration={3000}
+        onClose={handleToastClose}
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+      >
+        <Alert onClose={handleToastClose} severity={toast.severity} sx={{ width: '100%' }}>
+          {toast.message}
+        </Alert>
+      </Snackbar>
     </>
   )
 }
