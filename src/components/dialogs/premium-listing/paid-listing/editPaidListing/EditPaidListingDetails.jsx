@@ -62,7 +62,7 @@ const EditPaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, data, ha
                 image: data?.image || '',
                 vendor: data?.basicDetails?._id,
                 order: data?.basicDetails?.order,
-                companyName: data?.companyInfo?.companyName || '',
+                companyName: data?.companyName || '',
                 phoneNo: data?.contactInfo?.phoneNo || '',
                 email: data?.contactInfo?.email || '',
                 metaCategory: data?.companyInfo?.businessCategory?.name || '',
