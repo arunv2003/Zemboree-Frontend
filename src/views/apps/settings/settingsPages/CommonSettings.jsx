@@ -1,108 +1,171 @@
 "use client";
 
 import { useState } from "react";
-import { Card, CardContent, Divider, Typography } from "@mui/material";
-import { Settings, Mail, Language, Cached, Build, Image, Brush, TableChart, Map, Email } from "@mui/icons-material";
+import {
+  Card,
+  CardContent,
+  Dialog,
+  DialogTitle,
+  Divider,
+  Typography,
+} from "@mui/material";
+import {
+  Settings,
+  Mail,
+  Language,
+  Cached,
+  Build,
+  Image,
+  Brush,
+  TableChart,
+  Map,
+  Email,
+} from "@mui/icons-material";
 import { Grid } from "@mui/system";
-// import SettingsModal from "@/components/SettingsModal";
+import DialogCloseButton from "@/components/dialogs/DialogCloseButton";
+
+// Example sub-component for demo
+const GSTToggle = ({ onClose }) => (
+  <Typography>General Settings Component (with GST Toggle)...</Typography>
+);
 
 const settingsItems = [
-    {
-        id: 1,
-        title: "General",
-        description: "View and update your general settings and activate license",
-        icon: <Settings className="text-gray-600" />,
-    },
-    {
-        id: 2,
-        title: "Email rules",
-        description: "Configure email rules for validation",
-        icon: <Mail className="text-gray-600" />,
-    },
-    {
-        id: 3,
-        title: "Languages",
-        description: "View and update your website languages",
-        icon: <Language className="text-gray-600" />,
-    },
-    {
-        id: 4,
-        title: "Cache",
-        description: "Configure caching for optimized speed",
-        icon: <Cached className="text-gray-600" />,
-    },
-    {
-        id: 5,
-        title: "Optimize",
-        description: "Minify HTML output, inline CSS, remove comments...",
-        icon: <Build className="text-gray-600" />,
-    },
-    {
-        id: 6,
-        title: "Email",
-        description: "View and update your email settings",
-        icon: <Email className="text-gray-600" />,
-    },
-    {
-        id: 7,
-        title: "Media",
-        description: "View and update your media settings",
-        icon: <Image className="text-gray-600" />,
-    },
-    {
-        id: 8,
-        title: "Admin appearance",
-        description: "View and update logo, favicon, layout...",
-        icon: <Brush className="text-gray-600" />,
-    },
-    {
-        id: 9,
-        title: "Datatables",
-        description: "Settings for datatables",
-        icon: <TableChart className="text-gray-600" />,
-    },
-    {
-        id: 10,
-        title: "Sitemap",
-        description: "Manage sitemap configuration",
-        icon: <Map className="text-gray-600" />,
-    },
-
+  {
+    id: 1,
+    title: "General",
+    description: "View and update your general settings and activate license",
+    icon: <Settings className="text-gray-600" />,
+  },
+  {
+    id: 2,
+    title: "Email rules",
+    description: "Configure email rules for validation",
+    icon: <Mail className="text-gray-600" />,
+  },
+  {
+    id: 3,
+    title: "Languages",
+    description: "View and update your website languages",
+    icon: <Language className="text-gray-600" />,
+  },
+  {
+    id: 4,
+    title: "Cache",
+    description: "Configure caching for optimized speed",
+    icon: <Cached className="text-gray-600" />,
+  },
+  {
+    id: 5,
+    title: "Optimize",
+    description: "Minify HTML output, inline CSS, remove comments...",
+    icon: <Build className="text-gray-600" />,
+  },
+  {
+    id: 6,
+    title: "Email",
+    description: "View and update your email settings",
+    icon: <Email className="text-gray-600" />,
+  },
+  {
+    id: 7,
+    title: "Media",
+    description: "View and update your media settings",
+    icon: <Image className="text-gray-600" />,
+  },
+  {
+    id: 8,
+    title: "Admin appearance",
+    description: "View and update logo, favicon, layout...",
+    icon: <Brush className="text-gray-600" />,
+  },
+  {
+    id: 9,
+    title: "Datatables",
+    description: "Settings for datatables",
+    icon: <TableChart className="text-gray-600" />,
+  },
+  {
+    id: 10,
+    title: "Sitemap",
+    description: "Manage sitemap configuration",
+    icon: <Map className="text-gray-600" />,
+  },
 ];
 
 export default function CommonSettings() {
-    const [selectedSetting, setSelectedSetting] = useState(null);
+  const [selectedSetting, setSelectedSetting] = useState(null);
+  const [settingsModalOpen, setSettingsModalOpen] = useState(false);
 
-    return (
-        <Card className="p-6">
-            <Typography className="text-xl font-semibold text-black mb-6">Common Settings</Typography>
-            <Divider/>
-            <Grid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 mt-4">
-                {settingsItems.map((item) => (
-                    <Grid
-                        key={item.id}
-                        className="cursor-pointer rounded-xl transition-transform duration-500 delay-100 ease-out hover:scale-[1.01] hover:shadow-lg hover:bg-gray-50"
-                        onClick={() => setSelectedSetting(item)}
-                    >
-                        <CardContent className="flex items-start gap-3 p-4">
-                            <div className="p-3 bg-gray-100 rounded-lg text-gray-600 group-hover:text-blue-600 transition-colors duration-300">
-                                {item.icon}
-                            </div>
-                            <div>
-                                <Typography
-                                    variant="h6"
-                                    className="font-semibold text-base transition-colors duration-300"
-                                    sx={{ color: "primary.main" }} // <- MUI theme color
-                                >
-                                    {item.title}
-                                </Typography>
-                                <Typography className="text-sm text-gray-500">{item.description}</Typography>
-                            </div>
-                        </CardContent>
-                    </Grid>
-                ))}
+  const handleOpen = (item) => {
+    setSelectedSetting(item);
+    setSettingsModalOpen(true);
+  };
 
-            </Grid>
-        </Card>
-    );
+  const handleClose = () => {
+    setSelectedSetting(null);
+    setSettingsModalOpen(false);
+  };
+
+  return (
+    <Card className="p-6">
+      <Typography className="text-xl font-semibold text-black mb-6">
+        Common Settings
+      </Typography>
+      <Divider />
+      <Grid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 mt-4">
+        {settingsItems.map((item) => (
+          <Grid
+            key={item.id}
+            className="cursor-pointer rounded-xl transition-transform duration-500 delay-100 ease-out hover:scale-[1.01] hover:shadow-lg hover:bg-gray-50"
+            onClick={() => handleOpen(item)}
+          >
+            <CardContent className="flex items-start gap-3 p-4">
+              <div className="p-3 bg-gray-100 rounded-lg text-gray-600 group-hover:text-blue-600 transition-colors duration-300">
+                {item.icon}
+              </div>
+              <div>
+                <Typography
+                  variant="h6"
+                  className="font-semibold text-base transition-colors duration-300"
+                  sx={{ color: "primary.main" }}
+                >
+                  {item.title}
+                </Typography>
+                <Typography className="text-sm text-gray-500">
+                  {item.description}
+                </Typography>
+              </div>
+            </CardContent>
+          </Grid>
+        ))}
+      </Grid>
+
+      {/* Settings Modal */}
+      <Dialog
+        fullWidth
+        open={settingsModalOpen}
+        maxWidth="md"
+        scroll="body"
+        onClose={handleClose}
+        sx={{ "& .MuiDialog-paper": { overflow: "visible" } }}
+      >
+        <DialogCloseButton onClick={handleClose} disableRipple>
+          <i className="tabler-x" />
+        </DialogCloseButton>
+        <DialogTitle className="text-center">
+          {selectedSetting?.title}
+        </DialogTitle>
+
+        <CardContent>
+          {selectedSetting?.id === 1 && <GSTToggle onClose={handleClose} />}
+          {selectedSetting?.id === 2 && (
+            <Typography>Email Rules Configurations...</Typography>
+          )}
+          {selectedSetting?.id === 3 && (
+            <Typography>Language Management Settings...</Typography>
+          )}
+        </CardContent>
+      </Dialog>
+    </Card>
+  );
 }
