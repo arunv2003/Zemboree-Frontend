@@ -112,6 +112,19 @@ const KeywordService = {
             toast.error(error?.response?.data?.message)
             throw error
         }
+    },
+    getKeywordPrice: async (_id) => {
+        const token = sessionStorage.getItem('user_token')
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+            }
+            const response = await axios.get(`${BASE_URL}/keyword/price/${_id}`, { headers })
+            return response.data
+        } catch (error) {
+            toast.error(error?.response?.data?.message)
+            throw error
+        }
     }
 
 }
