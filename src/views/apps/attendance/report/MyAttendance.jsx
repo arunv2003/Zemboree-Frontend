@@ -16,13 +16,22 @@ import {
 
 import TuneIcon from '@mui/icons-material/Tune'
 
-import { useReactTable, getCoreRowModel, getFilteredRowModel, getPaginationRowModel, getSortedRowModel, flexRender, createColumnHelper } from '@tanstack/react-table'
+import {
+  useReactTable,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  flexRender,
+  createColumnHelper
+} from '@tanstack/react-table'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
 import ChevronRight from '@menu/svg/ChevronRight'
 import classnames from 'classnames'
 import styles from '@core/styles/table.module.css'
+import punchService from '@/services/attendance/punchInOut.service'
 
 import * as XLSX from 'xlsx'
 import jsPDF from 'jspdf'
@@ -30,14 +39,14 @@ import html2canvas from 'html2canvas'
 
 const columnHelper = createColumnHelper()
 
-// fuzzy search
+// Fuzzy search
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
   addMeta({ itemRank })
   return itemRank.passed
 }
 
-// Debounced search input
+// Debounced input
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
   const [value, setValue] = useState(initialValue)
   useEffect(() => setValue(initialValue), [initialValue])
@@ -51,42 +60,60 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const AttendanceReport = () => {
-  const [employee, setEmployee] = useState('Admin')
-  const [fromDate, setFromDate] = useState('2025-05-01')
-  const [toDate, setToDate] = useState('2025-05-31')
-
+  const [employee, setEmployee] = useState('')
+  const [fromDate, setFromDate] = useState('')
+  const [toDate, setToDate] = useState('')
   const [globalFilter, setGlobalFilter] = useState('')
   const [data, setData] = useState([])
+  const [summary, setSummary] = useState({}) 
 
-  // menu state
   const [anchorEl, setAnchorEl] = useState(null)
   const openMenu = Boolean(anchorEl)
   const handleMenuOpen = event => setAnchorEl(event.currentTarget)
   const handleMenuClose = () => setAnchorEl(null)
 
-  
-
-  // Summary Data
-  const summary = {
-
-  }
+  // Fetch attendance from backend
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await punchService.getMyAttendance()
+        const records = response.data.records.map(r => ({
+          empName: r.empName || '',
+          date: r.date,
+          status: r.status,
+          clockIn: r.punchIn?.time ? new Date(r.punchIn.time).toLocaleTimeString() : null,
+          inLocation: r.punchIn?.address || null,
+          clockOut: r.punchOut?.time ? new Date(r.punchOut.time).toLocaleTimeString() : null,
+          outLocation: r.punchOut?.address || null,
+          late: r.isLate ? '' : '',
+          earlyLeave: r.earlyLeave ? '' : '',
+          workingTime: r.hours
+        }))
+        setData(records)
+        setSummary(response.data.summary || {})
+      } catch (err) {
+        console.error(err)
+      }
+    }
+    fetchData()
+  }, [])
 
   // Columns
   const columns = useMemo(
     () => [
-      columnHelper.accessor('name', { header: 'Employee Name', cell: info => info.getValue() }),
-      columnHelper.accessor('date', { header: 'Date', cell: info => info.getValue() }),
-      columnHelper.accessor('status', { header: 'Status', cell: info => info.getValue() }),
-      columnHelper.accessor('clockIn', { header: 'Clock In', cell: info => info.getValue() }),
-      columnHelper.accessor('inLocation', { header: 'In Location', cell: info => info.getValue() }),
-      columnHelper.accessor('clockOut', { header: 'Clock Out', cell: info => info.getValue() }),
-      columnHelper.accessor('outLocation', { header: 'Out Location', cell: info => info.getValue() }),
+      columnHelper.accessor('empName', { header: 'Employee Name' }),
+      columnHelper.accessor('date', { header: 'Date' }),
+      columnHelper.accessor('status', { header: 'Status' }),
+      columnHelper.accessor('clockIn', { header: 'Clock In' }),
+      columnHelper.accessor('inLocation', { header: 'In Location' }),
+      columnHelper.accessor('clockOut', { header: 'Clock Out' }),
+      columnHelper.accessor('outLocation', { header: 'Out Location' }),
       columnHelper.accessor('late', {
         header: 'Late',
         cell: info => <span style={{ color: info.getValue() === 'Yes' ? 'red' : 'inherit' }}>{info.getValue()}</span>
       }),
-      columnHelper.accessor('earlyLeaving', { header: 'Early Leaving', cell: info => info.getValue() }),
-      columnHelper.accessor('workingTime', { header: 'Working Time', cell: info => info.getValue() })
+      columnHelper.accessor('earlyLeave', { header: 'Early Leaving' }),
+      columnHelper.accessor('workingTime', { header: 'Working Hours' })
     ],
     []
   )
@@ -104,7 +131,7 @@ const AttendanceReport = () => {
     getPaginationRowModel: getPaginationRowModel()
   })
 
-  // ✅ Export functions
+  // Export & print functions
   const handleDownloadPDF = async () => {
     handleMenuClose()
     const element = document.getElementById('attendance-report')
@@ -169,8 +196,6 @@ const AttendanceReport = () => {
               placeholder='Search...'
               sx={{ minWidth: 200, maxWidth: 300 }}
             />
-
-            {/* Export Menu */}
             <IconButton onClick={handleMenuOpen}>
               <TuneIcon />
             </IconButton>
@@ -253,7 +278,7 @@ const AttendanceReport = () => {
             ))}
           </thead>
           <tbody>
-            {table.getFilteredRowModel().rows.length === 0 ? (
+            {table.getRowModel().rows.length === 0 ? (
               <tr>
                 <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
                   No data available
@@ -272,23 +297,21 @@ const AttendanceReport = () => {
         </table>
       </div>
 
-     
-
       {/* Pagination */}
       <TablePaginationComponent table={table} />
-       {/* Summary */}
+
+      {/* Summary */}
       <Box display='flex' justifyContent='flex-end' p={2}>
         <Box sx={{ border: '1px solid #ddd', p: 2, width: 200 }}>
-          <Typography>Total Working days: {summary.workingDays} Days</Typography>
-          <Typography>Total Present: {summary.present} Days</Typography>
-          <Typography>Total Absence: {summary.absence} Days</Typography>
-          <Typography>Total Leave: {summary.leave} Days</Typography>
-          <Typography>Total Late: {summary.late} Days</Typography>
+          <Typography>Total Working days: {summary.workingDays || 0} Days</Typography>
+          <Typography>Total Present: {summary.present || 0} Days</Typography>
+          <Typography>Total Absence: {summary.absence || 0} Days</Typography>
+          <Typography>Total Leave: {summary.leave || 0} Days</Typography>
+          <Typography>Total Late: {summary.late || 0} Days</Typography>
           <Typography fontWeight='bold'>Total Payable Days</Typography>
         </Box>
       </Box>
     </Card>
-    
   )
 }
 
