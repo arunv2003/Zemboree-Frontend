@@ -47,6 +47,8 @@ const AddNewPackageForm = ({ data }) => {
     ; (async () => {
       try {
         const v = await voucherRoute.getVoucher()
+        console.log(v,"sfrg");
+        
         const p = await createPackageService.getPackage()
         setVoucherTypes(v?.data || [])
         setExistingPackages(p?.data || [])

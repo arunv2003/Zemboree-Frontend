@@ -32,7 +32,8 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetDailyQuizFun }) => {
         if (!data.terms) errors.terms = 'Term and condition is required'
         if (!data.maxQues) errors.maxQues = 'Maximum Questions is required'
         if (!data.winning) errors.winning = 'Winning Percentage is required'
-
+        if (isNaN(data.scorePerCorrectAns) || data.scorePerCorrectAns < 0) errors.scorePerCorrectAns = 'Score Credit Per Correct Answer must be a non-negative number'
+        if (!data.ques_duration) errors.ques_duration = 'Question Duration is required'
         return errors
     }
 
@@ -172,6 +173,47 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetDailyQuizFun }) => {
                         variant='outlined'
                         error={!!formErrors.winning}
                         helperText={formErrors.winning}
+                    />
+                </div>
+
+
+                <div className='m-2'>
+                    <CustomTextField
+                        className='w-96'
+                        name='ques_duration'
+                        label='Question Duration'
+                        type='number'
+                        inputProps={{ inputMode: 'numeric', pattern: '[0-9]*', min: 0 }}
+                        onKeyDown={(e) => {
+                            if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault()
+                        }}
+                        onChange={handleChange}
+                        value={Adddata.ques_duration || ''}
+                        multiline
+                        rows={1}
+                        variant='outlined'
+                        error={!!formErrors.ques_duration}
+                        helperText={formErrors.ques_duration}
+                    />
+                </div>
+
+                <div className='m-2'>
+                    <CustomTextField
+                        className='w-96'
+                        name='scorePerCorrectAns'
+                        label='Score Credit Per Correct Answer'
+                        type='number'
+                        inputProps={{ inputMode: 'numeric', pattern: '[0-9]*', min: 0 }}
+                        onKeyDown={(e) => {
+                            if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault()
+                        }}
+                        onChange={handleChange}
+                        value={Adddata.scorePerCorrectAns || ''}
+                        multiline
+                        rows={1}
+                        variant='outlined'
+                        error={!!formErrors.scorePerCorrectAns}
+                        helperText={formErrors.scorePerCorrectAns}
                     />
                 </div>
 

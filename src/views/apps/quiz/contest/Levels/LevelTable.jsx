@@ -32,12 +32,22 @@ function LevelTable({ handleClickOpen, GetLevel, GetLevelFun, contest }) {
         setEditData({
             _id: row._id,
             contestid: row.contestid?._id || '',
-            title: row.title,
-            level: row.level,
-            maxQues: row.maxQues,
-            winning: row.winning,
-            terms: row.terms,
-            status: row.status
+            title: row.title || '',
+            level: row.level || '',
+            maxQues: row.maxQues || '',
+            winning: row.winning || '',
+            terms: row.terms || '',
+            status: row.status || '',
+            ques_duration: row.ques_duration || '',
+            scorePerCorrectAns: row.scorePerCorrectAns || '',
+            free_bomb_per_level: row.free_bomb_per_level || '',
+            bomb_deduct_Coins: row.bomb_deduct_Coins || '',
+            free_add_time: row.free_add_time || '',
+            add_time_deduct_Coins: row.add_time_deduct_Coins || '',
+            free_poll_per_level: row.free_poll_per_level || '',
+            poll_deduct_Coins: row.poll_deduct_Coins || '',
+            free_skip: row.free_skip || '',
+            skip_deduct_Coins: row.skip_deduct_Coins || '',
         })
         setEditOpen(true)
     }
@@ -90,6 +100,16 @@ function LevelTable({ handleClickOpen, GetLevel, GetLevelFun, contest }) {
         if (!data.title) errors.title = 'Title is required'
         if (!data.maxQues) errors.maxQues = 'Maximum Questions is required'
         if (!data.winning) errors.winning = 'Winning Percentage is required'
+        if (!data.ques_duration) errors.ques_duration = 'Question Duration is required'
+        if (!data.scorePerCorrectAns) errors.scorePerCorrectAns = 'Score Credit Per Correct Answer is required'
+        if (!data.free_bomb_per_level) errors.free_bomb_per_level = 'Free Bomb Per Level is required'
+        if (!data.bomb_deduct_Coins) errors.bomb_deduct_Coins = 'Bomb Deduct Coins is required'
+        if (!data.free_add_time) errors.free_add_time = 'Free Add Time is required'
+        if (!data.add_time_deduct_Coins) errors.add_time_deduct_Coins = 'Add Time Deduct Coins is required'
+        if (!data.free_poll_per_level) errors.free_poll_per_level = 'Free Poll Per Level is required'
+        if (!data.poll_deduct_Coins) errors.poll_deduct_Coins = 'Poll Deduct Coins is required'
+        if (!data.free_skip) errors.free_skip = 'Free Skip Per Level is required'
+        if (!data.skip_deduct_Coins) errors.skip_deduct_Coins = 'Skip Deduct Coins is required'
 
         return errors
     }
@@ -255,6 +275,210 @@ function LevelTable({ handleClickOpen, GetLevel, GetLevelFun, contest }) {
                             helperText={formErrors.title}
                         />
                     </div>
+
+                  
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='ques_duration'
+                            label='Question Duration'
+                            type='number'
+                            inputProps={{ inputMode: 'numeric', pattern: '[0-9]*', min: 0 }}
+                            onKeyDown={(e) => {
+                                if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault()
+                            }}
+                            onChange={handleChange}
+                            value={EditData.ques_duration || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.ques_duration}
+                            helperText={formErrors.ques_duration}
+                        />
+                    </div>
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='scorePerCorrectAns'
+                            label='Score Credit Per Correct Answer'
+                            type='number'
+                            inputProps={{ inputMode: 'numeric', pattern: '[0-9]*', min: 0 }}
+                            onKeyDown={(e) => {
+                                if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault()
+                            }}
+                            onChange={handleChange}
+                            value={EditData.scorePerCorrectAns || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.scorePerCorrectAns}
+                            helperText={formErrors.scorePerCorrectAns}
+                        />
+                    </div>
+
+
+
+
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='free_bomb_per_level'
+                            label='Free Bomb Per Quiz'
+                            type='number'
+                            inputProps={{ inputMode: 'numeric', pattern: '[0-9]*', min: 0 }}
+                            onKeyDown={(e) => {
+                                if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault()
+                            }}
+                            onChange={handleChange}
+                            value={EditData.free_bomb_per_level || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.free_bomb_per_level}
+                            helperText={formErrors.free_bomb_per_level}
+                        />
+                    </div>
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='bomb_deduct_Coins'
+                            label='Bomb Deduct Coins'
+                            type='number'
+                            inputProps={{ inputMode: 'numeric', pattern: '[0-9]*', min: 0 }}
+                            onKeyDown={(e) => {
+                                if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault()
+                            }}
+                            onChange={handleChange}
+                            value={EditData.bomb_deduct_Coins || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.bomb_deduct_Coins}
+                            helperText={formErrors.bomb_deduct_Coins}
+                        />
+                    </div>
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='free_poll_per_level'
+                            label='Free Poll Deduct Coins'
+                            type='number'
+                            inputProps={{ inputMode: 'numeric', pattern: '[0-9]*', min: 0 }}
+                            onKeyDown={(e) => {
+                                if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault()
+                            }}
+                            onChange={handleChange}
+                            value={EditData.free_poll_per_level || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.free_poll_per_level}
+                            helperText={formErrors.free_poll_per_level}
+                        />
+                    </div>
+
+
+
+
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='poll_deduct_Coins'
+                            label='Poll Deduct Coins'
+                            type='number'
+                            inputProps={{ inputMode: 'numeric', pattern: '[0-9]*', min: 0 }}
+                            onKeyDown={(e) => {
+                                if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault()
+                            }}
+                            onChange={handleChange}
+                            value={EditData.poll_deduct_Coins || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.poll_deduct_Coins}
+                            helperText={formErrors.poll_deduct_Coins}
+                        />
+                    </div>
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='free_add_time'
+                            label='Free Add Time'
+                            type='number'
+                            inputProps={{ inputMode: 'numeric', pattern: '[0-9]*', min: 0 }}
+                            onKeyDown={(e) => {
+                                if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault()
+                            }}
+                            onChange={handleChange}
+                            value={EditData.free_add_time || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.free_add_time}
+                            helperText={formErrors.free_add_time}
+                        />
+                    </div>
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='add_time_deduct_Coins'
+                            label='Add Time Deduct Coins'
+                            type='number'
+                            inputProps={{ inputMode: 'numeric', pattern: '[0-9]*', min: 0 }}
+                            onKeyDown={(e) => {
+                                if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault()
+                            }}
+                            onChange={handleChange}
+                            value={EditData.add_time_deduct_Coins || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.add_time_deduct_Coins}
+                            helperText={formErrors.add_time_deduct_Coins}
+                        />
+                    </div>
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='free_skip'
+                            label='Free Skip'
+                            type='number'
+                            inputProps={{ inputMode: 'numeric', pattern: '[0-9]*', min: 0 }}
+                            onKeyDown={(e) => {
+                                if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault()
+                            }}
+                            onChange={handleChange}
+                            value={EditData.free_skip || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.free_skip}
+                            helperText={formErrors.free_skip}
+                        />
+                    </div>
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='skip_deduct_Coins'
+                            label='Skip Deduct Coins'
+                            type='number'
+                            inputProps={{ inputMode: 'numeric', pattern: '[0-9]*', min: 0 }}
+                            onKeyDown={(e) => {
+                                if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault()
+                            }}
+                            onChange={handleChange}
+                            value={EditData.skip_deduct_Coins || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.skip_deduct_Coins}
+                            helperText={formErrors.skip_deduct_Coins}
+                        />
+                    </div>
+
 
 
                     <div className='m-2'>
