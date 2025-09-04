@@ -43,7 +43,8 @@ function QuestionTable({ handleClickOpen, GetQuesFun, GetData }) {
             D: row.optionD,
             icon: row.icon,
             question: row.question,
-            answer: row.answer
+            answer: row.answer,
+            questionType: questionType || (row.optionC || row.optionD ? "option" : "truefalse"),
         })
 
         setEditOpen(true)
@@ -159,6 +160,11 @@ function QuestionTable({ handleClickOpen, GetQuesFun, GetData }) {
 
     }
 
+const handleQuestionTypeChange = (e) => {
+  const value = e.target.value
+  setQuestionType(value)
+  setEditData(prev => ({ ...prev, questionType: value }))  // ✅ keep in EditData
+}
 
 
     const renderOptions = () => {
@@ -274,7 +280,7 @@ function QuestionTable({ handleClickOpen, GetQuesFun, GetData }) {
 
                     <Box mb={2}>
                         <Typography variant='subtitle1'>Question Type</Typography>
-                        <RadioGroup row value={questionType} onChange={(e) => setQuestionType(e.target.value)}>
+                        <RadioGroup row value={questionType}  onChange={handleQuestionTypeChange}>
                             <FormControlLabel value='option' control={<Radio />} label='options' />
                             <FormControlLabel value='truefalse' control={<Radio />} label='True / False' />
                         </RadioGroup>
