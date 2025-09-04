@@ -35,6 +35,11 @@ import styles from '@core/styles/table.module.css'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import { TablePagination } from '@mui/material'
 
+import DepartmentService from '@/services/employee/Master/DepartmentService'
+import DesignationService from '@/services/employee/Master/DesignationService'
+import EmployeeService from '@/services/employee/EmployeeService'
+import BranchService from '@/services/employee/Master/BranchService'
+
 // Fuzzy search filter
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
@@ -84,7 +89,7 @@ const getDaysInMonth = (year, month) => {
 const generateColumns = (year, month) => {
   const daysInMonth = getDaysInMonth(year, month)
   const cols = [
-    columnHelper.accessor('id', { header: 'ID', size: 60 }),
+   
     columnHelper.accessor('name', { header: 'Employee Name', size: 200 })
   ]
   for (let day = 1; day <= daysInMonth; day++) {
@@ -131,6 +136,22 @@ export default function MonthlyAttendanceInfo() {
   const [month, setMonth] = useState(getCurrentMonth())
   const [data] = useState(sampleRows)
   const [anchorEl, setAnchorEl] = useState(null)
+    const [branchList, setBranchList] = useState([])
+    const [departmentList, setDepartmentList] = useState([])
+    const [designationList, setDesignationList] = useState([])
+    const [employeeList, setEmployeeList] = useState([])
+     const [form, setForm] = useState({
+        branch: '',
+        department: '',
+        designation: '',
+        employee: ''
+      })
+  
+    useEffect(() => {
+      BranchService.get().then(res => Array.isArray(res?.data) && setBranchList(res.data))
+      DepartmentService.get().then(res => Array.isArray(res?.data) && setDepartmentList(res.data))
+      DesignationService.get().then(res => Array.isArray(res?.data) && setDesignationList(res.data))
+    }, [])
   
   const open = Boolean(anchorEl)
   const handleMenuClick = event => setAnchorEl(event.currentTarget)
@@ -259,6 +280,31 @@ export default function MonthlyAttendanceInfo() {
     }
   }
 
+   const handleChange = async e => {
+      const { name, value } = e.target
+      const updatedForm = { ...form, [name]: value }
+      setForm(updatedForm)
+  
+      if (errors[name]) {
+        setErrors(prev => ({ ...prev, [name]: '' }))
+      }
+  
+      if (updatedForm.branch && updatedForm.department && updatedForm.designation) {
+        try {
+          const query = {
+            branch: updatedForm.branch,
+            department: updatedForm.department,
+            designation: updatedForm.designation
+          }
+          const res = await EmployeeService.getSearchEmployee(query)
+          setEmployeeList(res?.data || [])
+        } catch (err) {
+          console.error('Failed to fetch employees', err)
+        }
+      } else {
+        setEmployeeList([])
+      }
+    }
   const handleGetData = () => {
 
   }
@@ -359,33 +405,58 @@ export default function MonthlyAttendanceInfo() {
       {/* Filters */}
       <CardContent>
         <Grid container spacing={2} sx={{ mb: 2 }}>
-          <Grid item xs={12} sm={6} md={3}>
-            <TextField 
-              fullWidth 
-              label="Branch" 
-              value={branch} 
-              onChange={e => setBranch(e.target.value)}
-              size="small"
-            />
-          </Grid>
-          <Grid item xs={12} sm={6} md={3}>
-            <TextField 
-              fullWidth 
-              label="Department" 
-              value={department} 
-              onChange={e => setDepartment(e.target.value)}
-              size="small"
-            />
-          </Grid>
-          <Grid item xs={12} sm={6} md={3}>
-            <TextField 
-              fullWidth 
-              label="Designation" 
-              value={designation} 
-              onChange={e => setDesignation(e.target.value)}
-              size="small"
-            />
-          </Grid>
+          <Grid item xs={12} md={3}>
+                  <TextField
+                    select
+                    fullWidth
+                    label='Department'
+                    name='department'
+                    value={form.department}
+                    onChange={handleChange}
+                  >
+                    <MenuItem value=''>Select Department</MenuItem>
+                    {departmentList.map(dep => (
+                      <MenuItem key={dep._id} value={dep._id}>
+                        {dep.name}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                </Grid>
+                <Grid item xs={12} md={3}>
+                  <TextField
+                    select
+                    fullWidth
+                    label='Branch'
+                    name='branch'
+                    value={form.branch}
+                    onChange={handleChange}
+                  >
+                    <MenuItem value=''>Select Branch</MenuItem>
+                    {branchList.map(branch => (
+                      <MenuItem key={branch._id} value={branch._id}>
+                        {branch.name}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                </Grid>
+                <Grid item xs={12} md={3}>
+                  <TextField
+                    select
+                    fullWidth
+                    label='Designation'
+                    name='designation'
+                    value={form.designation}
+                    onChange={handleChange}
+                  >
+                    <MenuItem value=''>Select Designation</MenuItem>
+                    {designationList.map(des => (
+                      <MenuItem key={des._id} value={des._id}>
+                        {des.name}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                </Grid>
+          
           <Grid item xs={12} sm={6} md={3} sx={{ display: 'flex', alignItems: 'center' }}>
             <Button variant="contained" onClick={handleGetData}>
               Get Data

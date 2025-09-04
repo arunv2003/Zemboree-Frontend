@@ -11,7 +11,8 @@ import {
   TextField,
   MenuItem,
   IconButton,
-  Menu
+  Menu,
+  Tooltip
 } from '@mui/material'
 
 import TuneIcon from '@mui/icons-material/Tune'
@@ -78,7 +79,7 @@ const AttendanceReport = () => {
       try {
         const response = await punchService.getMyAttendance()
         const records = response.data.records.map(r => ({
-          empName: r.empName || '',
+          userName: response.data.userName || '',
           date: r.date,
           status: r.status,
           clockIn: r.punchIn?.time ? new Date(r.punchIn.time).toLocaleTimeString() : null,
@@ -101,13 +102,58 @@ const AttendanceReport = () => {
   // Columns
   const columns = useMemo(
     () => [
-      columnHelper.accessor('empName', { header: 'Employee Name' }),
+      columnHelper.accessor('userName', { header: 'Employee Name' }),
       columnHelper.accessor('date', { header: 'Date' }),
       columnHelper.accessor('status', { header: 'Status' }),
       columnHelper.accessor('clockIn', { header: 'Clock In' }),
-      columnHelper.accessor('inLocation', { header: 'In Location' }),
+       columnHelper.accessor('inLocation', {
+              header: 'In Location',
+              cell: info => {
+                const value = info.getValue()
+                return (
+                  <Tooltip title={value || ''}>
+                    <span
+                      style={{
+                        display: 'inline-block',
+                        maxWidth: '150px',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        verticalAlign: 'bottom',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {value}
+                    </span>
+                  </Tooltip>
+                )
+              }
+            }),
       columnHelper.accessor('clockOut', { header: 'Clock Out' }),
-      columnHelper.accessor('outLocation', { header: 'Out Location' }),
+     
+       columnHelper.accessor('outLocation', {
+              header: 'Out Location',
+              cell: info => {
+                const value = info.getValue()
+                return (
+                  <Tooltip title={value || ''}>
+                    <span
+                      style={{
+                        display: 'inline-block',
+                        maxWidth: '150px',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        verticalAlign: 'bottom',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {value}
+                    </span>
+                  </Tooltip>
+                )
+              }
+            }),
       columnHelper.accessor('late', {
         header: 'Late',
         cell: info => <span style={{ color: info.getValue() === 'Yes' ? 'red' : 'inherit' }}>{info.getValue()}</span>

@@ -26,55 +26,37 @@ const punchService = {
       }
       const response = await axios.get(`${BASE_URL}/admin/attendance/today`, { headers })
       return response.data
-    } catch (error) {
-      console.error('Error fetching punch logs:', error)
-    }
+    } catch (error) {}
   },
 
-  
-   getMyAttendance: async () => {
+  getMyAttendance: async () => {
     try {
       const headers = {
         'Content-Type': 'application/json'
       }
       const response = await axios.get(`${BASE_URL}/admin/attendance/myAttendance`, { headers })
       return response.data
-    } catch (error) {
-      console.error('Error fetching punch logs:', error)
-    }
+    } catch (error) {}
   },
 
-  getPunchLogs: async () => {
+  dailyAttendance: async () => {
     try {
-      const token = sessionStorage.getItem('user_token')
-      if (!token) {
-        throw new Error('No authentication token found')
-      }
-
       const headers = {
-        Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json'
       }
+      const response = await axios.get(`${BASE_URL}/admin/attendance/daily`, { headers })
+      return response.data
+    } catch (error) {}
+  },
 
-      const response = await axios.get(`${BASE_URL}/attendance/logs`, { headers })
-
-      if (response.data && response.data.data) {
-        return response.data
-      } else {
-        throw new Error('Invalid response structure')
+   monthAttendance: async () => {
+    try {
+      const headers = {
+        'Content-Type': 'application/json'
       }
-    } catch (error) {
-      console.error('Error fetching punch logs:', error)
-
-      if (error.response) {
-        const errorMessage = error.response.data?.message || 'Server error occurred'
-        throw new Error(errorMessage)
-      } else if (error.request) {
-        throw new Error('Network error - please check your connection')
-      } else {
-        throw new Error(error.message || 'An unexpected error occurred')
-      }
-    }
+      const response = await axios.get(`${BASE_URL}/admin/attendance/monthly`, { headers })
+      return response.data
+    } catch (error) {}
   },
 
   getSinglePunch: async id => {
