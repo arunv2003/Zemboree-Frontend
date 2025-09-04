@@ -32,8 +32,7 @@ const settingsItems = [
     {
         id: 1,
         title: "Good Service Text (GST)",
-        description:
-            "View and update your general settings and activate license",
+        description:"Control and update all Good Service Text (GST) options in one place.",
         icon: <HomeRepairService className="text-gray-600" />,
     },
     {
