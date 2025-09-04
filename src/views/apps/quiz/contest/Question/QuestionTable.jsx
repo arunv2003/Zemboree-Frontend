@@ -25,7 +25,7 @@ function QuestionTable({ handleClickOpen, QuesData, getdata }) {
         optionD: '',
         answer: '',
         icon: '',
-        questionType: 'options',
+        questionType: 'option',
     });
     const [currentPage, setCurrentPage] = useState(1)
     const [rowsPerPage, setRowsPerPage] = useState(10)
@@ -34,7 +34,7 @@ function QuestionTable({ handleClickOpen, QuesData, getdata }) {
     const [Editopen, setEditOpen] = useState(false)
     const handleEditOpen = (row) => {
         setEditData(row)
-        setQuestionType(row.questionType || 'options')
+        setQuestionType(row?.questionType || 'option')
         setEditOpen(true)
     }
     const handleEditClose = () => {
@@ -80,12 +80,15 @@ function QuestionTable({ handleClickOpen, QuesData, getdata }) {
 
 
 
-    const [questionType, setQuestionType] = useState('options')
+    const [questionType, setQuestionType] = useState('option')
     // Question type change handler
     const handleQuestionTypeChange = (e) => {
         const newType = e.target.value
         setQuestionType(newType)
-
+        setEditData(prev => ({
+            ...prev,
+            questionType: newType
+        }))
         // Clear C and D options if switching to true/false
         if (newType === 'truefalse') {
             setEditData(prev => ({
@@ -103,7 +106,7 @@ function QuestionTable({ handleClickOpen, QuesData, getdata }) {
             { name: 'optionB', label: 'Option B' }
         ]
 
-        if (questionType === 'options') {
+        if (questionType === 'option') {
             fields.push(
                 { name: 'optionC', label: 'Option C' },
                 { name: 'optionD', label: 'Option D' }
@@ -127,7 +130,7 @@ function QuestionTable({ handleClickOpen, QuesData, getdata }) {
     // Get answer options based on question type
     const getAnswerOptions = () => {
         const keys = ['A', 'B']
-        if (questionType === 'options') keys.push('C', 'D')
+        if (questionType === 'option') keys.push('C', 'D')
         return keys.map(key => (
             <MenuItem key={key} value={key}>
                 Option {key}
@@ -142,7 +145,7 @@ function QuestionTable({ handleClickOpen, QuesData, getdata }) {
         if (!data.optionA.trim()) errors.optionA = 'Option A is required'
         if (!data.optionB.trim()) errors.optionB = 'Option B is required'
 
-        if (questionType === 'options') {
+        if (questionType === 'option') {
             if (!data.optionC.trim()) errors.optionC = 'Option C is required'
             if (!data.optionD.trim()) errors.optionD = 'Option D is required'
         }
@@ -260,7 +263,7 @@ function QuestionTable({ handleClickOpen, QuesData, getdata }) {
                             name="question"
                             label="Question"
                             onChange={handleInputChange}
-                            value={EditData.question}
+                            value={EditData.question || ''}
                             multiline
                             rows={3}
                             variant="outlined"
@@ -277,11 +280,11 @@ function QuestionTable({ handleClickOpen, QuesData, getdata }) {
                             <FormControl component="fieldset">
                                 <RadioGroup
                                     row
-                                    value={questionType}
+                                    value={EditData?.questionType || 'option'}
                                     onChange={handleQuestionTypeChange}
                                 >
                                     <FormControlLabel
-                                        value="options"
+                                        value="option"
                                         control={<Radio />}
                                         label="Multiple Choice (4 Options)"
                                     />

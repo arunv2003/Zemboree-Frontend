@@ -154,6 +154,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
         }
     }
 
+    console.log(Adddata, "hii")
     return (
         <>
 

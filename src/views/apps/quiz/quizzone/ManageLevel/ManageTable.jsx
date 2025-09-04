@@ -48,118 +48,25 @@ const statusStyles = {
 
 function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
     const [questionType, setQuestionType] = useState('options')
-    const [options, setOptions] = useState({ A: '', B: '', C: '', D: '', answer: '', question: '' })
+    const [options, setOptions] = useState({
+        A: '',
+        B: '',
+        C: '',
+        D: '',
+        answer: '',
+        question: '',
+        questionType: 'options',
+        level: '',
+        icon: ''
+    })
     const [formErrors, setFormErrors] = useState({})
     const [image, setImage] = useState({ icon: null })
 
-    const { lang } = useParams();
-    // Edit Question modal
+    const { lang } = useParams()
 
+    // ========= HANDLERS ===========
 
-
-    const renderOptions = () => {
-        const fields = [
-            { name: 'A', label: 'Option A' },
-            { name: 'B', label: 'Option B' }
-        ]
-
-        if (questionType === 'options') {
-            fields.push({ name: 'C', label: 'Option C' }, { name: 'D', label: 'Option D' })
-        }
-
-        return fields.map(({ name, label }) => (
-            <TextField
-                key={name}
-                name={name}
-                label={label}
-                value={options[name]}
-                onChange={handleInputChange}
-                sx={{ width: '48%', mb: 2 }}
-                error={!!formErrors[name]}
-                helperText={formErrors[name]}
-            />
-        ))
-    }
-
-    const getAnswerOptions = () => {
-        const keys = ['A', 'B']
-        if (questionType === 'options') keys.push('C', 'D')
-        return keys.map(key => (
-            <MenuItem key={key} value={key}>Option {key}</MenuItem>
-        ))
-    }
-
-
-    const [currentPage, setCurrentPage] = useState(1)
-    const [rowsPerPage, setRowsPerPage] = useState(10)
-    const [QuesOpen, setQuesOpen] = useState(false)
-
-    const handleQuesOpen = (id) => {
-        setQuesOpen(true)
-        setOptions({ A: '', B: '', C: '', D: '', answer: '', question: '', level: id })
-    }
-
-    const handleQuesClose = () => {
-        setQuesOpen(false)
-        setFormErrors({})
-        setImage({ icon: null })
-    }
-
-
-    const [selectedLevel, setSelectedLevel] = useState(null)
-
-
-    //level edit modal 
-    const [levelEditOpen, setLevelEditOpen] = useState(false)
-
-    const handlelevelEditOpen = (row) => {
-        setSelectedLevel(row)
-        setLevelEditOpen(true)
-        // setOptions({ A: '', B: '', C: '', D: '', answer: '', question: '', level: id })
-    }
-
-    const handlelevelEditClose = () => {
-        setLevelEditOpen(false)
-        setFormErrors({})
-        // setImage({ icon: null })
-    }
-
-    const [orderBy, setOrderBy] = useState('id')
-    const [order, setOrder] = useState('asc')
-
-    const handleRequestSort = (property) => {
-        const isAsc = orderBy === property && order === 'asc'
-        setOrder(isAsc ? 'desc' : 'asc')
-        setOrderBy(property)
-    }
-
-    const sortedData = [...getlevel].sort((a, b) => {
-        if (a[orderBy] < b[orderBy]) return order === 'asc' ? -1 : 1
-        if (a[orderBy] > b[orderBy]) return order === 'asc' ? 1 : -1
-        return 0
-    })
-
-    const paginatedData = sortedData.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage)
-
-    const handleChangeRowsPerPage = (event) => {
-        setRowsPerPage(parseInt(event.target.value, 10))
-        setCurrentPage(1)
-    }
-
-    const validateFields = (data) => {
-        const errors = {}
-        if (!data.question) errors.question = 'Question is required'
-        if (!data.A) errors.A = 'Option A is required'
-        if (!data.B) errors.B = 'Option B is required'
-        if (questionType === 'options') {
-            if (!data.C) errors.C = 'Option C is required'
-            if (!data.D) errors.D = 'Option D is required'
-        }
-        if (!data.answer) errors.answer = 'Please select the correct answer'
-        if (!data.icon) errors.icon = 'Image is required'
-        return errors
-    }
-
+    // handle input
     const handleInputChange = (e) => {
         const { name, value } = e.target
         setOptions(prev => ({
@@ -167,13 +74,21 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
             [name]: value
         }))
         if (formErrors[name]) {
-            setFormErrors(prev => ({
-                ...prev,
-                [name]: ''
-            }))
+            setFormErrors(prev => ({ ...prev, [name]: '' }))
         }
     }
 
+    // handle question type switch
+    const handleQuestionTypeChange = (e) => {
+        const value = e.target.value
+        setQuestionType(value)
+        setOptions(prev => ({
+            ...prev,
+            questionType: value
+        }))
+    }
+
+    // handle image
     const handleImageChange = async (e) => {
         const { name, files } = e.target
         const result = await Image.uploadImage({ image: files[0] })
@@ -188,6 +103,55 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
         }
     }
 
+    // render options dynamically
+    const renderOptions = () => {
+        const fields = [
+            { name: 'A', label: 'Option A' },
+            { name: 'B', label: 'Option B' }
+        ]
+        if (questionType === 'options') {
+            fields.push({ name: 'C', label: 'Option C' }, { name: 'D', label: 'Option D' })
+        }
+        return fields.map(({ name, label }) => (
+            <TextField
+                key={name}
+                name={name}
+                label={label}
+                value={options[name]}
+                onChange={handleInputChange}
+                sx={{ width: '48%', mb: 2 }}
+                error={!!formErrors[name]}
+                helperText={formErrors[name]}
+            />
+        ))
+    }
+
+    // get answer options
+    const getAnswerOptions = () => {
+        const keys = ['A', 'B']
+        if (questionType === 'options') keys.push('C', 'D')
+        return keys.map(key => (
+            <MenuItem key={key} value={key}>Option {key}</MenuItem>
+        ))
+    }
+
+    // validate
+    const validateFields = (data) => {
+        const errors = {}
+        if (!data.question) errors.question = 'Question is required'
+        if (!data.A) errors.A = 'Option A is required'
+        if (!data.B) errors.B = 'Option B is required'
+        if (data.questionType === 'options') {
+            if (!data.C) errors.C = 'Option C is required'
+            if (!data.D) errors.D = 'Option D is required'
+        }
+        if (!data.answer) errors.answer = 'Please select the correct answer'
+        if (!data.icon) errors.icon = 'Image is required'
+        return errors
+    }
+
+    console.log(options, "dd")
+    // submit
     const handleSubmit = async () => {
         const errors = validateFields(options)
         if (Object.keys(errors).length > 0) {
@@ -195,7 +159,6 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
             toast.error('Please fill all required fields')
             return
         }
-
         try {
             const response = await QuizQuestionRoute.Post(options)
             if (!response.success) {
@@ -211,30 +174,78 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
         }
     }
 
-
-    // delete level
-    const deleteid = async (id) => {
-        const response = await QuizLevelRoute.deleteData(id);
-        if (response.success === true) {
-            toast.success("Quiz Level Deleted Successfully");
-            GetLevelFun();
-            return;
-        }
-        toast.error("Unable to Delete");
+    // ========= ADD QUESTION DIALOG ===========
+    const [QuesOpen, setQuesOpen] = useState(false)
+    const handleQuesOpen = (id) => {
+        setQuesOpen(true)
+        setOptions({
+            A: '',
+            B: '',
+            C: '',
+            D: '',
+            answer: '',
+            question: '',
+            questionType: questionType,
+            level: id,
+            icon: ''
+        })
+    }
+    const handleQuesClose = () => {
+        setQuesOpen(false)
+        setFormErrors({})
+        setImage({ icon: null })
     }
 
+    // ========= LEVEL EDIT ===========
+    const [selectedLevel, setSelectedLevel] = useState(null)
+    const [levelEditOpen, setLevelEditOpen] = useState(false)
+    const handlelevelEditOpen = (row) => {
+        setSelectedLevel(row)
+        setLevelEditOpen(true)
+    }
+    const handlelevelEditClose = () => {
+        setLevelEditOpen(false)
+        setFormErrors({})
+    }
 
-    const { hasPermission } = useAuth();
+    // ========= TABLE SORTING & PAGINATION ===========
+    const [orderBy, setOrderBy] = useState('id')
+    const [order, setOrder] = useState('asc')
+    const handleRequestSort = (property) => {
+        const isAsc = orderBy === property && order === 'asc'
+        setOrder(isAsc ? 'desc' : 'asc')
+        setOrderBy(property)
+    }
+    const [currentPage, setCurrentPage] = useState(1)
+    const [rowsPerPage, setRowsPerPage] = useState(10)
+    const sortedData = [...getlevel].sort((a, b) => {
+        if (a[orderBy] < b[orderBy]) return order === 'asc' ? -1 : 1
+        if (a[orderBy] > b[orderBy]) return order === 'asc' ? 1 : -1
+        return 0
+    })
+    const paginatedData = sortedData.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage)
+    const handleChangeRowsPerPage = (event) => {
+        setRowsPerPage(parseInt(event.target.value, 10))
+        setCurrentPage(1)
+    }
 
+    // ========= DELETE LEVEL ===========
+    const deleteid = async (id) => {
+        const response = await QuizLevelRoute.deleteData(id)
+        if (response.success === true) {
+            toast.success("Quiz Level Deleted Successfully")
+            GetLevelFun()
+            return
+        }
+        toast.error("Unable to Delete")
+    }
 
+    const { hasPermission } = useAuth()
 
-
+    // ========= RENDER ===========
     return (
-
-        // 
-
-
         <div>
+            {/* Add Question Dialog */}
             <Dialog open={QuesOpen} onClose={handleQuesClose} PaperProps={{ sx: { overflow: 'visible' } }}>
                 <DialogTitle>
                     <Typography variant='h5'>Add Questions</Typography>
@@ -256,7 +267,12 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
 
                     <Box mb={2}>
                         <Typography variant='subtitle1'>Question Type</Typography>
-                        <RadioGroup row value={questionType} onChange={(e) => setQuestionType(e.target.value)}>
+                        <RadioGroup
+                            row
+                            value={questionType}
+                            name='questionType'
+                            onChange={handleQuestionTypeChange}
+                        >
                             <FormControlLabel value='options' control={<Radio />} label='Options' />
                             <FormControlLabel value='truefalse' control={<Radio />} label='True / False' />
                         </RadioGroup>
@@ -298,7 +314,6 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
                     </Box>
                 </DialogContent>
                 <DialogActions>
-
                     {hasPermission('quiz_quiz_zone:add') &&
                         <Button onClick={handleSubmit} variant='contained' disabled={!options.icon}>Add Question</Button>
                     }
@@ -307,8 +322,14 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
             </Dialog>
 
             {/* edit modal */}
-            <EditModal levelEditOpen={levelEditOpen} handlelevelEditClose={handlelevelEditClose} GetLevelFun={GetLevelFun} selectedLevel={selectedLevel} />
+            <EditModal
+                levelEditOpen={levelEditOpen}
+                handlelevelEditClose={handlelevelEditClose}
+                GetLevelFun={GetLevelFun}
+                selectedLevel={selectedLevel}
+            />
 
+            {/* Table */}
             <TableContainer className='shadow p-6'>
                 <div className='flex justify-between items-center mb-4'>
                     <h3 className='mb-4'>Quiz Zone Manage Level</h3>
@@ -326,11 +347,11 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
                             </Select>
                         </FormControl>
                         {hasPermission('quiz_quiz_zone:add') && (
-
                             <Button variant='contained' onClick={handleClickOpen}>Add Level</Button>
                         )}
                     </div>
                 </div>
+
                 <Table className={tableStyles.table}>
                     <TableHead>
                         <TableRow>
@@ -358,9 +379,9 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
                                 <TableCell className='p-2'>{row?.subcategory?.categoryName}</TableCell>
                                 <TableCell className='p-2'>{row?.title}</TableCell>
                                 <TableCell className='p-2'>{row?.level}</TableCell>
-                                <TableCell className='p-2'>{row?.maxQues ? `${row?.maxQues}` + " Questions" : 0}</TableCell>
-                                <TableCell className='p-2'>{row?.entry_fee ? `${row?.entry_fee}` +"Coins" : 0 + "Coins"}</TableCell>
-                                < TableCell className='p-2'>{row?.prize}</TableCell>
+                                <TableCell className='p-2'>{row?.maxQues ? `${row?.maxQues} Questions` : '0'}</TableCell>
+                                <TableCell className='p-2'>{row?.entry_fee ? `${row?.entry_fee} Coins` : '0 Coins'}</TableCell>
+                                <TableCell className='p-2'>{row?.prize}</TableCell>
                                 <TableCell className='p-2'>{row?.questionCount}</TableCell>
                                 <TableCell className='p-2'>{row?.winning}</TableCell>
                                 <TableCell className='p-2'>
@@ -374,31 +395,23 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
                                 <TableCell className='p-2'>
                                     {hasPermission('quiz_quiz_zone:add') && (
                                         <Button variant='tonal' size='small' onClick={() => handleQuesOpen(row._id)}>Add Ques</Button>
-
                                     )}
-
                                 </TableCell>
                                 <TableCell className='p-2 flex items-center'>
-
-
-
-                                    {hasPermission('quiz_quiz_zone:edit') &&
-
+                                    {hasPermission('quiz_quiz_zone:edit') && (
                                         <Pencil
                                             className='text-blue-500 size-5 cursor-pointer hover:scale-110 transition mx-2'
-                                            onClick={() => handlelevelEditOpen(row)} disabled={row.questionCount <= 0}
+                                            onClick={() => handlelevelEditOpen(row)}
+                                            disabled={row.questionCount <= 0}
                                         />
-                                    }
-
-                                    {hasPermission('quiz_quiz_zone:delete') &&
-
+                                    )}
+                                    {hasPermission('quiz_quiz_zone:delete') && (
                                         <Trash2
                                             className='text-red-600 size-5 cursor-pointer hover:scale-110 transition'
-                                            onClick={() => deleteid(row._id)} disabled={row.questionCount <= 0}
+                                            onClick={() => deleteid(row._id)}
+                                            disabled={row.questionCount <= 0}
                                         />
-
-                                    }
-
+                                    )}
                                 </TableCell>
                             </TableRow>
                         ))}
@@ -407,7 +420,8 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
 
                 <div className='flex flex-col sm:flex-row justify-between items-center m-4 gap-4'>
                     <Typography variant='body2' className='text-gray-600'>
-                        Showing {(currentPage - 1) * rowsPerPage + 1}–{Math.min(currentPage * rowsPerPage, getlevel.length)} of {getlevel.length} entries
+                        Showing {(currentPage - 1) * rowsPerPage + 1}–
+                        {Math.min(currentPage * rowsPerPage, getlevel.length)} of {getlevel.length} entries
                     </Typography>
                     <PaginationRounded
                         count={Math.ceil(getlevel.length / rowsPerPage)}

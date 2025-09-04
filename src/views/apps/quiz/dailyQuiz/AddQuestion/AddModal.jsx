@@ -1,6 +1,6 @@
 'use client'
 // React Imports
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // MUI Imports
 import Button from '@mui/material/Button'
@@ -23,9 +23,11 @@ const AddModal = ({ open, handleClose, GetQuesFun, GetData, id }) => {
 
     const { hasPermission } = useAuth();
     const [Adddata, setAdddata] = useState({
-        Quizid: id
+        Quizid: id,
+        questionType: 'option'
     });
 
+    console.log(Adddata, "ddj")
     const [formErrors, setFormErrors] = useState({})
     const [image, setImage] = useState({ icon: null })
     const [questionType, setQuestionType] = useState('option');
@@ -71,7 +73,12 @@ const AddModal = ({ open, handleClose, GetQuesFun, GetData, id }) => {
         ))
     }
 
-    console.log(Adddata, "da")
+    const handleQuestionTypeChange = (e) => {
+        const value = e.target.value;
+        setQuestionType(value);
+        setAdddata(prev => ({ ...prev, questionType: value }));
+    };
+
 
     const getAnswerAdddata = () => {
         const keys = ['A', 'B']
@@ -82,6 +89,7 @@ const AddModal = ({ open, handleClose, GetQuesFun, GetData, id }) => {
     }
 
 
+    console.log(Adddata)
     // // Handle form field changes
     const handleInputChange = (e) => {
         const { name, value } = e.target
@@ -93,7 +101,6 @@ const AddModal = ({ open, handleClose, GetQuesFun, GetData, id }) => {
     }
 
 
-    console.log(Adddata)
     // image upload handler
 
     const handleImageChange = async (e) => {
@@ -112,25 +119,33 @@ const AddModal = ({ open, handleClose, GetQuesFun, GetData, id }) => {
 
     // handle submit
     const handleSubmit = async () => {
-        const errors = validateFields({ ...Adddata })
+        const errors = validateFields({ ...Adddata });
         if (Object.keys(errors).length > 0) {
-            setFormErrors(errors)
-            return
+            setFormErrors(errors);
+            return;
         }
-
 
         try {
             const response = await DailyQuizQuesRoute.Post(Adddata);
             if (response.success === true) {
-                toast.success(response.message)
-                GetQuesFun()
-                handleClose()
+                toast.success(response.message);
+                GetQuesFun();
+                handleClose();
             }
         } catch (error) {
-            toast.error("Failed to add banner")
-            console.error(error)
+            toast.error("Failed to add question");
+            console.error(error);
         }
-    }
+    };
+
+    useEffect(() => {
+        if (open) {
+            setAdddata({ Quizid: id, questionType: 'option'  });
+
+        }
+
+    }, [open])
+
 
     return (
         <>
@@ -151,65 +166,70 @@ const AddModal = ({ open, handleClose, GetQuesFun, GetData, id }) => {
                     </DialogCloseButton>
                 </DialogTitle>
                 <DialogContent>
-           
-                        <CustomTextField
-                            fullWidth
-                            name='question'
-                            className='my-2'
-                            label='Question'
-                            multiline
-                            rows={2}
-                            onChange={handleInputChange}
-                            value={Adddata.question}
-                            variant='outlined'
-                            error={!!formErrors.question}
-                            helperText={formErrors.question}
+
+                    <CustomTextField
+                        fullWidth
+                        name='question'
+                        className='my-2'
+                        label='Question'
+                        multiline
+                        rows={2}
+                        onChange={handleInputChange}
+                        value={Adddata.question || ''}
+                        variant='outlined'
+                        error={!!formErrors.question}
+                        helperText={formErrors.question}
+                    />
+
+                    <Box mb={2}>
+                        <Typography variant='subtitle1'>Question Type</Typography>
+                        <RadioGroup
+                            row
+                            value={Adddata.questionType || 'option'}
+                            onChange={handleQuestionTypeChange}
+                        >
+                            <FormControlLabel value='option' control={<Radio />} label='Options' />
+                            <FormControlLabel value='truefalse' control={<Radio />} label='True / False' />
+                        </RadioGroup>
+
+                    </Box>
+
+                    <Box display="flex" flexWrap="wrap" gap={2}>
+                        {renderAdddata()}
+                    </Box>
+
+                    <Box mt={2}>
+                        <Typography variant='subtitle1'>Image for Question (if any)</Typography>
+                        <input
+                            type='file'
+                            name='icon'
+                            accept='image/png, image/jpeg'
+                            onChange={handleImageChange}
+                            key={image.icon ? 'file-selected' : 'file-empty'}
                         />
+                        {formErrors.icon && (
+                            <Typography variant='caption' color='error'>{formErrors.icon}</Typography>
+                        )}
+                    </Box>
 
-                        <Box mb={2}>
-                            <Typography variant='subtitle1'>Question Type</Typography>
-                            <RadioGroup row value={questionType} onChange={(e) => setQuestionType(e.target.value)}>
-                                <FormControlLabel value='option' control={<Radio />} label='options' />
-                                <FormControlLabel value='truefalse' control={<Radio />} label='True / False' />
-                            </RadioGroup>
-                        </Box>
-
-                        <Box display="flex" flexWrap="wrap" gap={2}>
-                            {renderAdddata()}
-                        </Box>
-
-                        <Box mt={2}>
-                            <Typography variant='subtitle1'>Image for Question (if any)</Typography>
-                            <input
-                                type='file'
-                                name='icon'
-                                accept='image/png, image/jpeg'
-                                onChange={handleImageChange}
-                                key={image.icon ? 'file-selected' : 'file-empty'}
-                            />
-                            {formErrors.icon && (
-                                <Typography variant='caption' color='error'>{formErrors.icon}</Typography>
+                    <Box mt={3} width="50%">
+                        <FormControl fullWidth error={!!formErrors.answer}>
+                            <InputLabel>Select Right Answer</InputLabel>
+                            <Select
+                                name='answer'
+                                value={Adddata.answer || ''}
+                                onChange={handleInputChange}
+                                label='Select Right Answer'
+                            >
+                                {getAnswerAdddata()}
+                            </Select>
+                            {formErrors.answer && (
+                                <Typography variant='caption' color='error'>{formErrors.answer}</Typography>
                             )}
-                        </Box>
+                        </FormControl>
+                    </Box>
 
-                        <Box mt={3} width="50%">
-                            <FormControl fullWidth error={!!formErrors.answer}>
-                                <InputLabel>Select Right Answer</InputLabel>
-                                <Select
-                                    name='answer'
-                                    value={Adddata.answer}
-                                    onChange={handleInputChange}
-                                    label='Select Right Answer'
-                                >
-                                    {getAnswerAdddata()}
-                                </Select>
-                                {formErrors.answer && (
-                                    <Typography variant='caption' color='error'>{formErrors.answer}</Typography>
-                                )}
-                            </FormControl>
-                        </Box>
 
-                 
                 </DialogContent>
                 <DialogActions>
                     {hasPermission('quiz_dailyquiz:add') &&

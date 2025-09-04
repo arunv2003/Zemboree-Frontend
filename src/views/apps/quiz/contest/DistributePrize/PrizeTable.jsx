@@ -1,6 +1,6 @@
 'use client'
 import React, { useState } from 'react'
-import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem } from '@mui/material'
+import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, CircularProgress } from '@mui/material'
 import tableStyles from '@core/styles/table.module.css'
 import PaginationRounded from '../../../announce/list/pagination'
 import quizRoute from '@/services/quiz/quiztypeServices'
@@ -43,34 +43,31 @@ function PrizeTable({ data }) {
 
 
     const [editData, setEditData] = useState({});
-    const handleEdit = () => {
-        const ids = data
-            .filter(item => item._id)
-            .map(item => ({ customer_id: item.user._id, id: item._id, prize: item.prize }));
+   const handleEdit = () => {
+  const ids = data
+    .filter(item => item._id)
+    .map(item => ({ customer_id: item.user._id, id: item._id, prize: item.prize }));
 
-        setEditData(prev => ({
-            ...prev,
-            ids, // array of { id, prize }
-        }));
+  return ids;
+};
 
-        console.log("Updated editData:", ids);
-    };
+const[isloading,setIsLoading] = useState(false)
+const handleDistributePrize = async () => {
+  try {
+    setIsLoading(true);
+    const ids = handleEdit(); 
+    const response = await quizRoute.distribute_Prize(ids);
+    console.log(response, "success")
+    if (response?.success === true) {
+      toast.success(response?.message || "Prize distributed successfully");
+    }
+  } catch (error) {
+    toast.error(error.message || "Failed to distribute prize");
+  } finally {
+    setIsLoading(false);
+  }
+};
 
-
-    console.log(editData, "dd");
-
-    const handleDistributePrize = async () => {
-        try {
-            const response = await quizRoute.distribute_Prize(editData.ids);
-            console.log(response, "success")
-            if (response?.success === true) {
-                toast.success(response?.message || "Prize distributed successfully");
-            }
-
-        } catch (error) {
-            toast.error(error.message || "Failed to distribute prize");
-        }
-    };
 
     return (
         <div>
@@ -193,7 +190,8 @@ function PrizeTable({ data }) {
                 {/* buttons */}
 
                 <div className='flex justify-center'>
-                    <Button variant='contained' color='primary' onClick={() => { handleEdit(); handleDistributePrize(); }} className='mx-4'>Distribute Prize</Button>
+                    <Button variant='contained' color='primary' onClick={() => {  handleDistributePrize(); }} className='mx-4'
+                       startIcon={isloading ? <CircularProgress size={20} /> : null} >Distribute Prize</Button>
                     <Button className='mx-4 bg-gray-600 text-white'>Cancel</Button>
                 </div>
             </TableContainer>

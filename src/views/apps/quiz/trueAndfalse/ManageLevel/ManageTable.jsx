@@ -55,6 +55,7 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
     const [QuesOpen, setQuesOpen] = useState(false)
 
     const { lang } = useParams();
+    console.log(lang,"dddhdhj")
     const handleQuesOpen = (id) => {
         setQuesOpen(true)
         setOptions({ A: '', B: '', answer: '', question: '', level: id })
@@ -212,7 +213,7 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
         <div>
             <Dialog open={QuesOpen} onClose={handleQuesClose} PaperProps={{ sx: { overflow: 'visible' } }}>
                 <DialogTitle>
-                    <Typography variant='h5'>Add Questions</Typography>
+                    <Typography variant='div'>Add Questions</Typography>
                     <DialogCloseButton onClick={handleQuesClose}><i className='tabler-x' /></DialogCloseButton>
                 </DialogTitle>
                 <DialogContent>
@@ -335,7 +336,7 @@ function ZoneTable({ handleClickOpen, GetLevelFun, getlevel }) {
                                 <TableCell className='p-2'>
                                     {hasPermission('quiz_trueAndFalse:view') && (
 
-                                        <Link href={`${lang}/apps/quiz/trueAndFalse/managelevel/question/${row._id}`}>
+                                        <Link href={`/${lang}/apps/quiz/trueAndFalse/managelevel/question/${row._id}`}>
                                             <Eye className='text-blue-500 size-5 mx-2 cursor-pointer hover:scale-110 transition' />
                                         </Link>
                                     )}
