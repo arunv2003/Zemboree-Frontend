@@ -121,7 +121,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
     }, [open]);
 
 
-    // console.log(Adddata, "hii")
+   
 
     // handle submit
     const handleSubmit = async () => {
@@ -135,7 +135,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
 
         try {
             const response = await TrueAndFalseLevelRoute.Post(Adddata)
-            // console.log(response, "hiiii")
+           
 
 
             if (response.success === true) {
@@ -378,7 +378,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
                                 if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault()
                             }}
                             onChange={handleChange}
-                            value={Adddata.ques_duration || ''}
+                            value={Adddata?.ques_duration || ''}
                             multiline
                             rows={1}
                             variant='outlined'

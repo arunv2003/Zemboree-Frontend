@@ -35,7 +35,7 @@ const EditModal = ({ levelEditOpen, handlelevelEditClose, GetLevelFun, selectedL
     const [category, setcategory] = useState([]);
     const [subcategory, setsubcategory] = useState([]);
 
-    console.log(selectedLevel, "hiii")
+    // console.log(selectedLevel, "hiii")
 
 
     const validateFields = (data) => {
