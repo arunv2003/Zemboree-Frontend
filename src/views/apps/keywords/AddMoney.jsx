@@ -15,17 +15,15 @@ import areaService from '@/services/customers/countryService';
 import { toast } from 'react-toastify';
 import Keyword from "@/services/keywords/createKeywordService"
 
-const positionList = [1, 2, 3, 4, 5];  // 👈 Used globally in the component
+const positionList = [1, 2, 3, 4, 5];  // 👈 Used globally
 
-const KeywordPricingForms = ({ selectedKeyword }) => {
-
-
+const KeywordPricingForms = ({ selectedKeyword, setModalOpen }) => {
   const [selectedCountry, setSelectedCountry] = useState('');
   const [selectedState, setSelectedState] = useState('');
   const [city, setCity] = useState('');
   const [globalFilter, setGlobalFilter] = useState('');
   const [errors, setErrors] = useState({});
-  const [areaOpen, setAreaOpen] = useState(false)
+  const [areaOpen, setAreaOpen] = useState(false);
 
   const [countryList, setCountryList] = useState([]);
   const [statesList, setStatesList] = useState([]);
@@ -36,21 +34,71 @@ const KeywordPricingForms = ({ selectedKeyword }) => {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
 
-  useEffect(() => {
-    if (AreaList.length > 0) {
-      const generatedPricingData = AreaList.map((area) => ({
-        areaId: area._id,
-        area: area.name,
-        latitude: area.latitude,
-        longitude: area.longitude,
-        // Initialize with default values
-        listingPrice: '00.00',
-        positionPrices: positionList.map(() => '00.00')  // 👈 dynamic init
-      }));
-      setPricingData([...generatedPricingData]);
-    }
-  }, [AreaList]);
+  // ---------------- FETCHERS ----------------
+  const fetchCountries = async () => {
+    const response = await CountryService.getCountries();
+    setCountryList(response.data || []);
+    return response.data || [];
+  };
 
+  const fetchStates = async (countryId) => {
+    const response = await stateService.getStateById(countryId);
+    setStatesList(response.data || []);
+    return response.data || [];
+  };
+
+  const fetchCity = async (stateId) => {
+    const response = await CityService.getCityById(stateId);
+    setStatesCityList(response.data || []);
+    return response.data || [];
+  };
+
+  const fetchArea = async (cityId) => {
+    const response = await areaService.getArea(cityId);
+    setAreatList(response.data || []);
+    return response.data || [];
+  };
+
+  // ---------------- AUTO FILL FROM KEYWORD ----------------
+  useEffect(() => {
+    const loadKeywordData = async () => {
+      if (!selectedKeyword?.prices?.length) return;
+
+      const firstPrice = selectedKeyword.prices[0];
+
+      // 1. Country → load states
+      setSelectedCountry(firstPrice.country);
+      await fetchStates(firstPrice.country);
+
+      // 2. State → load cities
+      setSelectedState(firstPrice.state);
+      await fetchCity(firstPrice.state);
+
+      // 3. City → load areas
+      setCity(firstPrice.city);
+      const areas = await fetchArea(firstPrice.city);
+
+      // 4. Map backend prices to areas
+      const generatedPricingData = areas.map((area) => {
+        const match = selectedKeyword.prices.find((p) => p.area === area._id);
+        return {
+          areaId: area._id,
+          area: area.name,
+          latitude: area.latitude,
+          longitude: area.longitude,
+          listingPrice: match?.listingPrice || '00.00',
+          positionPrices: match?.positionPrices || positionList.map(() => '00.00'),
+        };
+      });
+
+      setPricingData(generatedPricingData);
+      setAreaOpen(true); // auto-open table
+    };
+
+    loadKeywordData();
+  }, [selectedKeyword]);
+
+  // ---------------- HANDLERS ----------------
   const handleInputChange = (idx, field, value) => {
     const newData = [...pricingData];
     newData[idx][field] = value;
@@ -80,32 +128,6 @@ const KeywordPricingForms = ({ selectedKeyword }) => {
     setPage(0);
   };
 
-  const fetchCountries = async () => {
-    const response = await CountryService.getCountries();
-    setCountryList(response.data || []);
-  };
-
-  const fetchStates = async (countryId) => {
-    const response = await stateService.getStateById(countryId);
-    setStatesList(response.data || []);
-  };
-
-  const fetchCity = async (stateId) => {
-    const response = await CityService.getCityById(stateId)
-    setStatesCityList(response.data)
-  }
-
-  const fetchArea = async (cityId) => {
-    const response = await areaService.getArea(cityId)
-    console.log(response.data, 'Area Data');
-    
-    setAreatList(response.data)
-  }
-
-  useEffect(() => {
-    fetchCountries();
-  }, []);
-
   const handleShow = () => {
     const newErrors = {};
     if (!selectedState) newErrors.state = 'State is required';
@@ -121,29 +143,29 @@ const KeywordPricingForms = ({ selectedKeyword }) => {
   };
 
   const handleSave = async () => {
-    const keywordId = selectedKeyword?._id
-    const formData = pricingData.map(row => {
-      console.log(row, 'Row Data in handleSave'); // ✅ log here
+    const keywordId = selectedKeyword?._id;
+    const formData = pricingData.map(row => ({
+      country: selectedCountry,
+      state: selectedState,
+      city: city,
+      areaId: row.areaId,
+      latitude: row.latitude,
+      longitude: row.longitude,
+      areaName: row.area,
+      positionPrices: row.positionPrices
+    }));
 
-      return {
-        country: selectedCountry,
-        state: selectedState,
-        city: city,
-        areaId: row.areaId,
-        latitude: row.latitude,
-        longitude: row.longitude,
-        areaName: row.area,
-        positionPrices: row.positionPrices
-      };
-    });
-
-
-    const result = await Keyword.updatePrice(keywordId, formData)
-    toast.success(result?.message)
-    console.log(result);
-
+    const result = await Keyword.updatePrice(keywordId, formData);
+    toast.success(result?.message);
+    setModalOpen(false);
   };
 
+  // ---------------- INIT ----------------
+  useEffect(() => {
+    fetchCountries();
+  }, []);
+
+  // ---------------- RENDER ----------------
   return (
     <Grid container spacing={7} sx={{ maxWidth: '1200px' }}>
       <Grid size={{ xs: 12, md: 12 }}>
@@ -197,9 +219,9 @@ const KeywordPricingForms = ({ selectedKeyword }) => {
           label='State'
           value={selectedState}
           onChange={e => {
-            const StateId = e.target.value
-            setSelectedState(StateId)
-            fetchCity(StateId)
+            const StateId = e.target.value;
+            setSelectedState(StateId);
+            fetchCity(StateId);
           }}
           error={!!errors.state}
           helperText={errors.state}
@@ -229,9 +251,9 @@ const KeywordPricingForms = ({ selectedKeyword }) => {
           label='City'
           value={city}
           onChange={e => {
-            const CityId = e.target.value
-            fetchArea(CityId)
-            setCity(CityId)
+            const CityId = e.target.value;
+            setCity(CityId);
+            fetchArea(CityId);
           }}
           error={!!errors.city}
           helperText={errors.city}

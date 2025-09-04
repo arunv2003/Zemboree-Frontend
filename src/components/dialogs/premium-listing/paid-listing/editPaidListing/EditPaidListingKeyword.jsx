@@ -17,7 +17,6 @@ import Keywords from "@/services/keywords/createKeywordService";
 import { Grid } from '@mui/system';
 
 const EditPaidKeywordManager = ({ businessKeyword, handleKeyword, keywords, handleNextClick, data ,handlePreviousClick }) => {
-  console.log(data,'datadata');
   
   const [localBusinessKeyword, setLocalBusinessKeyword] = useState([]);
   const [allKeyword, setAllKeywordRaw] = useState([]);

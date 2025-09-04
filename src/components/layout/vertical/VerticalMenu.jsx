@@ -1229,12 +1229,18 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {/* Repost  ti-label-important */}
         {/* Approval  -location-check */}
 
-        <MenuItem
-          href={`/${locale}/apps/premium-listing/test`}
-          icon={<i className='tabler-currency-rupee' size={20} />}
-        >
+
+        <MenuItem href={`/${locale}/apps/setting`} icon={<i className='tabler-settings' size={20} />}>
+         System Settings
+        </MenuItem>
+
+
+        <MenuItem href={`/${locale}/apps/premium-listing/test`} icon={<i className='tabler-currency-rupee' size={20} />}>
           Test Premium Listing
         </MenuItem>
+
+
+
       </Menu>
       {/* </Menu> */}
     </ScrollWrapper>

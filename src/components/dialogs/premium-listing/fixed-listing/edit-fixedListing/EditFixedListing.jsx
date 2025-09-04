@@ -12,8 +12,8 @@ import EditBasicDetail from './EditFixedBasicDetail';
 
 export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedPosation }) {
     const fixedListingId = FixedPosation?._id;
-    console.log(FixedPosation,"FixedPosationFixedPosation");
-    
+    console.log(FixedPosation, "FixedPosationFixedPosation");
+
 
     const [tabIndex, setTabIndex] = useState(0);
     const [businessKeyword, setBusinessKeyword] = useState([]); // Initialize as an empty array
@@ -40,7 +40,8 @@ export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedP
             TAX18: '',
             Subtotal: '',
             RoundOFF: '',
-            EstimateTotal: ''
+            EstimateTotal: '',
+            TAXPER: ''
         },
     });
 
@@ -82,7 +83,8 @@ export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedP
                     TAX18: FixedPosation.amount?.TAX18 || '',
                     Subtotal: FixedPosation.amount?.Subtotal || '',
                     RoundOFF: FixedPosation.amount?.RoundOFF || '',
-                    EstimateTotal: FixedPosation.amount?.EstimateTotal || ''
+                    EstimateTotal: FixedPosation.amount?.EstimateTotal || '',
+                    TAXPER: FixedPosation.amount?.TAXPER ||""
                 },
             });
 
@@ -243,6 +245,8 @@ export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedP
 
 
 
+    console.log(formData.amount,"formData.amountformData.amountformData.amount");
+    
 
 
     return (
@@ -336,7 +340,7 @@ export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedP
                         formData={formData} // Consider passing only necessary data to avoid prop drilling
                         getPrice={getPrice}
                         getFixedListing={getFixedListing}
-                        data={formData.amount}
+                        data={formData?.amount}
                         setModalOpen={setModalOpen}
                         onChange={handleChange('amount')}
                     />

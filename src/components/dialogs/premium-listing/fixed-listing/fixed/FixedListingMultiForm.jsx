@@ -39,7 +39,8 @@ export default function FixedMultiTabForm({ setModalOpen, getFixedListing }) {
       TAX18: '',
       Subtotal: '',
       RoundOFF: '',
-      EstimateTotal: ''
+      EstimateTotal: '',
+      TAXPER:""
     }
   });
 
