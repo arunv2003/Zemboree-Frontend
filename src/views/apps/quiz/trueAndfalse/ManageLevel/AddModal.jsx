@@ -398,7 +398,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, GetLevelFun }) => {
                                 if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault()
                             }}
                             onChange={handleChange}
-                            value={adddata.scorePerCorrectAns || ''}
+                            value={Adddata.scorePerCorrectAns || ''}
                             multiline
                             rows={1}
                             variant='outlined'
