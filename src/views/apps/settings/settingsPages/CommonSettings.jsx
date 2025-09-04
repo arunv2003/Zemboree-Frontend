@@ -23,6 +23,7 @@ import {
 } from "@mui/icons-material";
 import { Grid } from "@mui/system";
 import DialogCloseButton from "@/components/dialogs/DialogCloseButton";
+import SmsSettings from "@/components/dialogs/settings/commonSettings/SMS_Activation";
 
 // Example sub-component for demo
 const GSTToggle = ({ onClose }) => (
@@ -32,10 +33,11 @@ const GSTToggle = ({ onClose }) => (
 const settingsItems = [
   {
     id: 1,
-    title: "General",
-    description: "View and update your general settings and activate license",
+    title: "SMS Activation",
+    description: "Enable and manage SMS activation settings for your account",
     icon: <Settings className="text-gray-600" />,
   },
+
   {
     id: 2,
     title: "Email rules",
@@ -144,7 +146,7 @@ export default function CommonSettings() {
       <Dialog
         fullWidth
         open={settingsModalOpen}
-        maxWidth="md"
+        maxWidth="lg"
         scroll="body"
         onClose={handleClose}
         sx={{ "& .MuiDialog-paper": { overflow: "visible" } }}
@@ -157,7 +159,7 @@ export default function CommonSettings() {
         </DialogTitle>
 
         <CardContent>
-          {selectedSetting?.id === 1 && <GSTToggle onClose={handleClose} />}
+          {selectedSetting?.id === 1 && <SmsSettings onClose={handleClose} />}
           {selectedSetting?.id === 2 && (
             <Typography>Email Rules Configurations...</Typography>
           )}
