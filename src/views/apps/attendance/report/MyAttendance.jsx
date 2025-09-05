@@ -60,13 +60,22 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
+// Convert decimal hours -> HH:MM
+const formatHours = hours => {
+  if (!hours || isNaN(hours)) return '00:00'
+  const totalMinutes = Math.round(hours * 60)
+  const h = Math.floor(totalMinutes / 60)
+  const m = totalMinutes % 60
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
+}
+
 const AttendanceReport = () => {
   const [employee, setEmployee] = useState('')
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
   const [globalFilter, setGlobalFilter] = useState('')
   const [data, setData] = useState([])
-  const [summary, setSummary] = useState({}) 
+  const [summary, setSummary] = useState({})
 
   const [anchorEl, setAnchorEl] = useState(null)
   const openMenu = Boolean(anchorEl)
@@ -78,7 +87,8 @@ const AttendanceReport = () => {
     const fetchData = async () => {
       try {
         const response = await punchService.getMyAttendance()
-        const records = response.data.records.map(r => ({
+
+        const records = (response.data.records || []).map(r => ({
           userName: response.data.userName || '',
           date: r.date,
           status: r.status,
@@ -86,10 +96,11 @@ const AttendanceReport = () => {
           inLocation: r.punchIn?.address || null,
           clockOut: r.punchOut?.time ? new Date(r.punchOut.time).toLocaleTimeString() : null,
           outLocation: r.punchOut?.address || null,
-          late: r.isLate ? '' : '',
-          earlyLeave: r.earlyLeave ? '' : '',
-          workingTime: r.hours
+          late: r.isLate ? 'Yes' : 'No',
+          earlyLeave: r.earlyLeave ? 'Yes' : 'No',
+          workingTime: formatHours(r.hours) // ✅ formatted HH:MM
         }))
+
         setData(records)
         setSummary(response.data.summary || {})
       } catch (err) {
@@ -106,54 +117,53 @@ const AttendanceReport = () => {
       columnHelper.accessor('date', { header: 'Date' }),
       columnHelper.accessor('status', { header: 'Status' }),
       columnHelper.accessor('clockIn', { header: 'Clock In' }),
-       columnHelper.accessor('inLocation', {
-              header: 'In Location',
-              cell: info => {
-                const value = info.getValue()
-                return (
-                  <Tooltip title={value || ''}>
-                    <span
-                      style={{
-                        display: 'inline-block',
-                        maxWidth: '150px',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        verticalAlign: 'bottom',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      {value}
-                    </span>
-                  </Tooltip>
-                )
-              }
-            }),
+      columnHelper.accessor('inLocation', {
+        header: 'In Location',
+        cell: info => {
+          const value = info.getValue()
+          return (
+            <Tooltip title={value || ''}>
+              <span
+                style={{
+                  display: 'inline-block',
+                  maxWidth: '150px',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  verticalAlign: 'bottom',
+                  cursor: 'pointer'
+                }}
+              >
+                {value}
+              </span>
+            </Tooltip>
+          )
+        }
+      }),
       columnHelper.accessor('clockOut', { header: 'Clock Out' }),
-     
-       columnHelper.accessor('outLocation', {
-              header: 'Out Location',
-              cell: info => {
-                const value = info.getValue()
-                return (
-                  <Tooltip title={value || ''}>
-                    <span
-                      style={{
-                        display: 'inline-block',
-                        maxWidth: '150px',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        verticalAlign: 'bottom',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      {value}
-                    </span>
-                  </Tooltip>
-                )
-              }
-            }),
+      columnHelper.accessor('outLocation', {
+        header: 'Out Location',
+        cell: info => {
+          const value = info.getValue()
+          return (
+            <Tooltip title={value || ''}>
+              <span
+                style={{
+                  display: 'inline-block',
+                  maxWidth: '150px',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  verticalAlign: 'bottom',
+                  cursor: 'pointer'
+                }}
+              >
+                {value}
+              </span>
+            </Tooltip>
+          )
+        }
+      }),
       columnHelper.accessor('late', {
         header: 'Late',
         cell: info => <span style={{ color: info.getValue() === 'Yes' ? 'red' : 'inherit' }}>{info.getValue()}</span>
@@ -348,13 +358,14 @@ const AttendanceReport = () => {
 
       {/* Summary */}
       <Box display='flex' justifyContent='flex-end' p={2}>
-        <Box sx={{ border: '1px solid #ddd', p: 2, width: 200 }}>
-          <Typography>Total Working days: {summary.workingDays || 0} Days</Typography>
-          <Typography>Total Present: {summary.present || 0} Days</Typography>
-          <Typography>Total Absence: {summary.absence || 0} Days</Typography>
-          <Typography>Total Leave: {summary.leave || 0} Days</Typography>
-          <Typography>Total Late: {summary.late || 0} Days</Typography>
-          <Typography fontWeight='bold'>Total Payable Days</Typography>
+        <Box sx={{ border: '1px solid #ddd', p: 2, width: 250 }}>
+          <Typography>Total Working days: {summary.totalDays || 0} Days</Typography>
+          <Typography>Total Present: {summary.presentDays || 0} Days</Typography>
+          <Typography>Total Absence: {summary.absentDays || 0} Days</Typography>
+          <Typography>Total Late: {summary.lateDays || 0} Days</Typography>
+          <Typography fontWeight='bold'>
+            Total Hours: {formatHours(summary.totalHours || 0)} {/* ✅ HH:MM */}
+          </Typography>
         </Box>
       </Box>
     </Card>

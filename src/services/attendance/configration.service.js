@@ -10,7 +10,7 @@ addConfig: async requestBody => {
     const token = sessionStorage.getItem('user_token')
     try {
       const headers = {
-        Authorization: `Bearer ${token}`
+        'Content-Type': 'application/json'
       }
 
       const response = await axios.post(`${BASE_URL}/admin/attendance/createConfig`, requestBody, { headers })
@@ -20,11 +20,21 @@ addConfig: async requestBody => {
     }
   },
 
+  getConfig: async () => {
+    try {
+      const headers = {
+        'Content-Type': 'application/json'
+      }
+      const response = await axios.get(`${BASE_URL}/admin/attendance/getConfigration`, { headers })
+      return response.data
+    } catch (error) {}
+  },
+
    updateConfig: async (id, formData) => {
     const token = sessionStorage.getItem('user_token')
     try {
       const headers = {
-        Authorization: `Bearer ${token}`
+       'Content-Type': 'application/json'
       }
       const response = await axios.put(`${BASE_URL}/admin/attendance/updateConfig/${id}`, formData, { headers })
       return response.data
