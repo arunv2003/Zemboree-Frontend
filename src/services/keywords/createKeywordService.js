@@ -125,8 +125,22 @@ const KeywordService = {
             toast.error(error?.response?.data?.message)
             throw error
         }
-    }
-
+    },
+    getStateLavelHites: async (id,data) => {
+        const token = sessionStorage.getItem('user_token')
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+            }
+            const response = await axios.put(`${BASE_URL}/keyword/get-hits-at-single-key/${id}`,data, { headers })
+            return response.data
+        } catch (error) {
+            toast.error(error?.response?.data?.message)
+            throw error
+        }
+    },
 }
+
+
 
 export default KeywordService

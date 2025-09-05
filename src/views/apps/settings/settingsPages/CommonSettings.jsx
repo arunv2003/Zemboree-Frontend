@@ -20,30 +20,30 @@ import {
   TableChart,
   Map,
   Email,
+  Payment,
+  Message,
 } from "@mui/icons-material";
 import { Grid } from "@mui/system";
 import DialogCloseButton from "@/components/dialogs/DialogCloseButton";
 import SmsSettings from "@/components/dialogs/settings/commonSettings/SMS_Activation";
+import PaymentSettings from "@/components/dialogs/settings/commonSettings/PaymentGateway";
 
-// Example sub-component for demo
-const GSTToggle = ({ onClose }) => (
-  <Typography>General Settings Component (with GST Toggle)...</Typography>
-);
 
 const settingsItems = [
   {
     id: 1,
     title: "SMS Activation",
     description: "Enable and manage SMS activation settings for your account",
-    icon: <Settings className="text-gray-600" />,
+    icon: <Message className="text-gray-600" />,
   },
 
   {
     id: 2,
-    title: "Email rules",
-    description: "Configure email rules for validation",
-    icon: <Mail className="text-gray-600" />,
+    title: "Payment Gateway",
+    description: "Manage and configure payment gateway settings",
+    icon: <Payment className="text-gray-600" />,
   },
+
   {
     id: 3,
     title: "Languages",
@@ -161,7 +161,7 @@ export default function CommonSettings() {
         <CardContent>
           {selectedSetting?.id === 1 && <SmsSettings onClose={handleClose} />}
           {selectedSetting?.id === 2 && (
-            <Typography>Email Rules Configurations...</Typography>
+           <PaymentSettings/>
           )}
           {selectedSetting?.id === 3 && (
             <Typography>Language Management Settings...</Typography>

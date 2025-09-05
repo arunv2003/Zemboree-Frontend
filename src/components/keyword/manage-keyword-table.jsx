@@ -108,7 +108,6 @@ const Managekeyword = ({ datas, onSuccess }) => {
 
   const [globalFilter, setGlobalFilter] = useState('')
 
-  const { lang: locale } = useParams()
 
   const [modalOpen, setModalOpen] = useState(false)
   const [singleOpen, setSingleOpen] = useState(false)
@@ -215,7 +214,7 @@ const Managekeyword = ({ datas, onSuccess }) => {
 
       columnHelper.accessor('totalHits', {
         header: 'Total Hits',
-        cell: ({ row }) => <Typography color='text.primary'>{'3333'}</Typography>
+        cell: ({ row }) => <Typography color='text.primary'>{row.original?.keywordTotalHist}</Typography>
       }),
 
       // columnHelper.accessor('category', {
@@ -234,10 +233,7 @@ const Managekeyword = ({ datas, onSuccess }) => {
           <div className='flex items-center gap-2'>
             {hasPermission("keywords_manage:view") && <IconButton
               onClick={() => {
-                setModalMode('view')
                 handleSingleKeyword(row.original)
-                setSelectedUser(row)
-                setSingleOpen(true)
               }}
             >
               <Tooltip title='Show Hits' placement='top-end'>
