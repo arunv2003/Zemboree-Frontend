@@ -3,11 +3,6 @@
 import { useEffect, useState } from 'react';
 import Grid from '@mui/material/Grid2';
 import { TextField, Paper, Typography, CardHeader, Button, Card } from '@mui/material';
-
-import KeywordTable from '@/components/keyword/reportTable/KeywordTable';
-import StateTable from '@/components/keyword/reportTable/StateTable';
-import CityTable from '@/components/keyword/reportTable/CityTable';
-import AreaTables from '@/components/keyword/reportTable/AreaTables';
 import SingleStateTable from '@/components/keyword/singletable/SingleStateTable';
 import SingleCityTable from '@/components/keyword/singletable/SingleCity';
 import SingleAreaTable from '@/components/keyword/singletable/SingleArea';
@@ -20,6 +15,8 @@ import KeywordService from '@/services/keywords/createKeywordService'
 export default function SingleKrywordHits() {
 
     const params=useParams()
+ 
+    
     const id=(params?.id)
 
 
@@ -70,7 +67,7 @@ export default function SingleKrywordHits() {
 
     const getKeywordById=async()=>{
         const result =await KeywordService.getSingleKeyword(id)
-        console.log(result)
+        // console.log(result)
         setSingleKeywordData(result.data)
     }
     useEffect(()=>{
@@ -98,7 +95,7 @@ export default function SingleKrywordHits() {
         }
     };
 
-    const handleStateSearch = () => {
+    const handleStateSearch =async () => {
         const newErrors = { startMonth: '', endMonth: '' };
 
         if (!startStateMonth) newErrors.startMonth = 'Start month is required';
@@ -111,7 +108,12 @@ export default function SingleKrywordHits() {
         setErrors(newErrors);
 
         if (!newErrors.startMonth && !newErrors.endMonth) {
-            console.log('State Search clicked', { startStateMonth, endStateMonth });
+            const data={
+                startDate:startStateMonth,
+                endDate:endStateMonth
+            }
+            const result = await KeywordService.getStateLavelHites(id,data)
+            console.log(result,"rrrrrrr")
             setShowStateTable(true);
         }
     };
@@ -147,6 +149,8 @@ export default function SingleKrywordHits() {
         setErrors(newErrors);
 
         if (!newErrors.startMonth && !newErrors.endMonth) {
+  
+            
             console.log('Area Search clicked', { startAreaMonth, endAreaMonth });
             setShowAreaTable(true);
         }

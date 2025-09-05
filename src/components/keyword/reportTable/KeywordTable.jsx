@@ -50,8 +50,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const KeywordTable = ({ keywordsData ,statetrueFalse }) => {
-    console.log('kewords',keywordsData)
-    
+
   const [rowSelection, setRowSelection] = useState({})
   const [globalFilter, setGlobalFilter] = useState('')
   
