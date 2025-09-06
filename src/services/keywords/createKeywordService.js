@@ -139,6 +139,32 @@ const KeywordService = {
             throw error
         }
     },
+    getCityLavelHites:async(id,data)=>{
+       const token = sessionStorage.getItem('user_token')
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+            }
+            const response = await axios.put(`${BASE_URL}/keyword/get-city-hits/${id}`,data, { headers })
+            return response.data
+        } catch (error) {
+            toast.error(error?.response?.data?.message)
+            throw error
+        }  
+    },
+    getAreaLavelHites:async(id,data)=>{
+       const token = sessionStorage.getItem('user_token')
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+            }
+            const response = await axios.put(`${BASE_URL}/keyword/get-area-hits/${id}`,data, { headers })
+            return response.data
+        } catch (error) {
+            toast.error(error?.response?.data?.message)
+            throw error
+        }  
+    }
 }
 
 
