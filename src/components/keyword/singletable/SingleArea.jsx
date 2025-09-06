@@ -19,10 +19,7 @@ import {
 } from '@tanstack/react-table'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import CustomTextField from '@core/components/mui/TextField'
-import TablePaginationComponent from '@components/TablePaginationComponent'
 import tableStyles from '@core/styles/table.module.css'
-
-// Add this import for classnames
 import classnames from 'classnames'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -63,10 +60,10 @@ const SingleAreaTable = ({ keywordDataState,onSuccess }) => {
       columnHelper.accessor('area', {
         header: 'Area',
         cell: ({ row }) => {
-          const keyword = row.original?.area || 'N/A'
+          const keyword = row.original?.areaName || 'N/A'
           return (
             <Typography className='font-medium cursor-default text-blue-400 ' color='text.primary'>
-              {row.original?.firstName} {keyword}
+              {keyword}
             </Typography>
           )
         },
