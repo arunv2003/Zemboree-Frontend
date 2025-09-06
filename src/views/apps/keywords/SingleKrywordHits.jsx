@@ -242,7 +242,7 @@ export default function SingleKrywordHits() {
             {showAreaSection && (
                 <Card className="py-8 w-full text-start shadow-none p-4 rounded-md">
                     <Grid size={{ xs: 12 }}>
-                        <CardHeader title={`city Name:  ${cityName?.cityName || ""}`} />
+                        <CardHeader title={`City Name:  ${cityName?.cityName || ""}`} />
                     </Grid>
                     {/* Area Table */}
                     {showAreaTable && <SingleAreaTable keywordDataState={keywordDataArea} />}
