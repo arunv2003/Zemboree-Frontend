@@ -82,33 +82,51 @@ const AttendanceReport = () => {
   const handleMenuOpen = event => setAnchorEl(event.currentTarget)
   const handleMenuClose = () => setAnchorEl(null)
 
-  // Fetch attendance from backend
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await punchService.getMyAttendance()
+  // ✅ fetch function
+  const fetchData = async (params = {}) => {
+    try {
+      const res = await punchService.getMyAttendance(params)
 
-        const records = (response.data.records || []).map(r => ({
-          userName: response.data.userName || '',
-          date: r.date,
-          status: r.status,
-          clockIn: r.punchIn?.time ? new Date(r.punchIn.time).toLocaleTimeString() : null,
-          inLocation: r.punchIn?.address || null,
-          clockOut: r.punchOut?.time ? new Date(r.punchOut.time).toLocaleTimeString() : null,
-          outLocation: r.punchOut?.address || null,
-          late: r.isLate ? 'Yes' : 'No',
-          earlyLeave: r.earlyLeave ? 'Yes' : 'No',
-          workingTime: formatHours(r.hours) // ✅ formatted HH:MM
-        }))
+      const records = (res?.data?.records || []).map(r => ({
+        userName: res?.data?.userName || '',
+        date: r.date,
+        status: r.status,
+        clockIn: r.punchIn?.time ? new Date(r.punchIn.time).toLocaleTimeString() : null,
+        inLocation: r.punchIn?.address || null,
+        clockOut: r.punchOut?.time ? new Date(r.punchOut.time).toLocaleTimeString() : null,
+        outLocation: r.punchOut?.address || null,
+        late: r.isLate ? 'Yes' : 'No',
+        earlyLeave: r.earlyLeave ? 'Yes' : 'No',
+        workingTime: formatHours(r.hours)
+      }))
 
-        setData(records)
-        setSummary(response.data.summary || {})
-      } catch (err) {
-        console.error(err)
-      }
+      setData(records)
+      setSummary(res?.data?.summary || {})
+    } catch (err) {
+      console.error('Error fetching attendance:', err)
     }
+  }
+
+  // ✅ initial load
+  useEffect(() => {
     fetchData()
   }, [])
+
+  // ✅ filter button
+  const handleFilter = () => {
+    const params = {}
+    if (fromDate) params.fromDate = fromDate
+    if (toDate) params.toDate = toDate
+    if (employee) params.employee = employee
+    fetchData(params)
+  }
+
+  const handleReset = () => {
+    setFromDate('')
+    setToDate('')
+    setEmployee('')
+    fetchData()
+  }
 
   // Columns
   const columns = useMemo(
@@ -275,6 +293,7 @@ const AttendanceReport = () => {
         <Grid container spacing={2}>
           <Grid item xs={12} sm={3}>
             <TextField select fullWidth label='Employee' value={employee} onChange={e => setEmployee(e.target.value)}>
+              <MenuItem value=''>All</MenuItem>
               <MenuItem value='Admin'>Admin</MenuItem>
               <MenuItem value='Employee1'>Employee1</MenuItem>
             </TextField>
@@ -299,9 +318,14 @@ const AttendanceReport = () => {
               fullWidth
             />
           </Grid>
-          <Grid item xs={12} sm={3}>
-            <Button variant='contained' color='primary' fullWidth>
+          <Grid item xs={6} sm={1.5}>
+            <Button variant='contained' color='primary' fullWidth onClick={handleFilter}>
               Filter
+            </Button>
+          </Grid>
+          <Grid item xs={6} sm={1.5}>
+            <Button variant='outlined' color='secondary' fullWidth onClick={handleReset}>
+              Reset
             </Button>
           </Grid>
         </Grid>
@@ -364,7 +388,7 @@ const AttendanceReport = () => {
           <Typography>Total Absence: {summary.absentDays || 0} Days</Typography>
           <Typography>Total Late: {summary.lateDays || 0} Days</Typography>
           <Typography fontWeight='bold'>
-            Total Hours: {formatHours(summary.totalHours || 0)} {/* ✅ HH:MM */}
+            Total Hours: {formatHours(summary.totalHours || 0)}
           </Typography>
         </Box>
       </Box>

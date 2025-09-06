@@ -29,15 +29,26 @@ const punchService = {
     } catch (error) {}
   },
 
-  getMyAttendance: async () => {
-    try {
-      const headers = {
-        'Content-Type': 'application/json'
+ getMyAttendance: async (params = {}) => {
+  try {
+    const headers = {
+      'Content-Type': 'application/json'
+    }
+
+    const response = await axios.get(
+      `${BASE_URL}/admin/attendance/myAttendance`,
+      {
+        headers,
+        params   
       }
-      const response = await axios.get(`${BASE_URL}/admin/attendance/myAttendance`, { headers })
-      return response.data
-    } catch (error) {}
-  },
+    )
+
+    return response.data
+  } catch (error) {
+    console.error('Error fetching attendance:', error)
+    throw error
+  }
+},
 
   dailyAttendance: async () => {
     try {

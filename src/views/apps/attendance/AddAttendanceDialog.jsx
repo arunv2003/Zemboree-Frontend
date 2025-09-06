@@ -14,16 +14,18 @@ import {
 } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 
+const initialForm = {
+  date: '',
+  inTime: '',
+  outTime: '',
+  punchInLongitude: '',
+  punchInLatitude: '',
+  punchOutLongitude: '',
+  punchOutLatitude: ''
+}
+
 const AddAttendanceDialog = ({ open, onClose, onSave }) => {
-  const [form, setForm] = useState({
-    date: '',
-    inTime: '',
-    outTime: '',
-    punchInLongitude: '',
-    punchInLatitude: '',
-    punchOutLongitude: '',
-    punchOutLatitude: ''
-  })
+  const [form, setForm] = useState(initialForm)
 
   const handleGetLocation = type => {
     if (navigator.geolocation) {
@@ -46,18 +48,14 @@ const AddAttendanceDialog = ({ open, onClose, onSave }) => {
     }
   }
 
+  const handleClose = () => {
+    setForm(initialForm) // reset form only on close
+    if (onClose) onClose()
+  }
+
   const handleSave = () => {
     if (onSave) onSave(form)
-    setForm({
-      date: '',
-      inTime: '',
-      outTime: '',
-      punchInLongitude: '',
-      punchInLatitude: '',
-      punchOutLongitude: '',
-      punchOutLatitude: ''
-    })
-    onClose()
+    if (onClose) onClose() // just close, don't reset
   }
 
   // Disable Add button if any lat/lng is missing
@@ -68,13 +66,14 @@ const AddAttendanceDialog = ({ open, onClose, onSave }) => {
     !form.punchOutLongitude
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth='md'>
+    <Dialog open={open} onClose={handleClose} fullWidth maxWidth='md'>
       <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         Add Attendance
-        <IconButton onClick={onClose}>
+        <IconButton onClick={handleClose}>
           <CloseIcon />
         </IconButton>
       </DialogTitle>
+
       <DialogContent>
         <Grid container spacing={2} sx={{ mt: 1 }}>
           {/* Date */}
@@ -172,6 +171,7 @@ const AddAttendanceDialog = ({ open, onClose, onSave }) => {
           </Grid>
         </Grid>
       </DialogContent>
+
       <DialogActions>
         <Button variant='contained' onClick={handleSave} disabled={isDisabled}>
           Add

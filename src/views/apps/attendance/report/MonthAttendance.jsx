@@ -124,7 +124,7 @@ export default function MonthlyAttendanceInfo() {
   const [department, setDepartment] = useState('')
   const [designation, setDesignation] = useState('')
   const [month, setMonth] = useState(getCurrentMonth())
-  const [data, setData] = useState([]) // ✅ now stateful
+  const [data, setData] = useState([])
   const [anchorEl, setAnchorEl] = useState(null)
   const [branchList, setBranchList] = useState([])
   const [departmentList, setDepartmentList] = useState([])
@@ -141,7 +141,6 @@ export default function MonthlyAttendanceInfo() {
   const monthData = async () => {
     try {
       const res = await punchService.monthAttendance()
-      console.log('API Response:', res)
       if (Array.isArray(res)) {
         setData(res)
       } else if (Array.isArray(res?.data)) {
@@ -164,6 +163,69 @@ export default function MonthlyAttendanceInfo() {
     DepartmentService.get().then(res => Array.isArray(res?.data) && setDepartmentList(res.data))
     DesignationService.get().then(res => Array.isArray(res?.data) && setDesignationList(res.data))
   }, [])
+
+  // ✅ Fixed Attendance statistics
+  const attendanceStats = useMemo(() => {
+    const [year, monthIndex] = month.split('-').map(Number)
+    const daysInMonth = getDaysInMonth(year, monthIndex - 1)
+
+    let totalPresent = 0
+    let totalAbsent = 0
+    let totalLeave = 0
+    let totalHolidays = 0
+    let totalOffDays = 0
+    let totalHalfDays = 0
+    let totalLateDays = 0
+
+    data.forEach(employee => {
+      for (let day = 1; day <= daysInMonth; day++) {
+        const status = (employee[`day${day}`] || '').toString().toUpperCase()
+        switch (status) {
+          case 'P':
+          case 'PRESENT':
+            totalPresent++
+            break
+          case 'A':
+          case 'ABSENT':
+            totalAbsent++
+            break
+          case 'L':
+          case 'LEAVE':
+            totalLeave++
+            break
+          case 'H':
+          case 'HOLIDAY':
+            totalHolidays++
+            break
+          case 'O':
+          case 'OFF':
+            totalOffDays++
+            break
+          case 'HD':
+          case 'HALFDAY':
+            totalHalfDays++
+            break
+          default:
+            break
+        }
+      }
+    })
+
+    const totalWorkingDays = daysInMonth * data.length
+    const totalPayableDays = totalPresent + totalHalfDays * 0.5 + totalLeave
+
+    return {
+      totalWorkingDays,
+      totalPresent,
+      totalAbsent,
+      totalLeave,
+      totalHolidays,
+      totalOffDays,
+      totalHalfDays,
+      totalLateDays,
+      totalPayableDays: Math.round(totalPayableDays)
+    }
+  }, [data, month])
 
   const open = Boolean(anchorEl)
   const handleMenuClick = event => setAnchorEl(event.currentTarget)
@@ -267,202 +329,222 @@ export default function MonthlyAttendanceInfo() {
   }
 
   return (
-    <Card>
-      <CardHeader
-        title={<Typography variant='h4'>Monthly Attendance</Typography>}
-        action={
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: { xs: 1, sm: 1 },
-              flexWrap: 'wrap',
-              justifyContent: { xs: 'center', sm: 'flex-end' }
-            }}
-          >
-            <DebouncedInput
-              value={globalFilter ?? ''}
-              onChange={value => setGlobalFilter(String(value))}
-              placeholder='Search employees...'
+    <Box>
+      <Card>
+        <CardHeader
+          title={<Typography variant='h4'>Monthly Attendance</Typography>}
+          action={
+            <Box
               sx={{
-                minWidth: { xs: '100%', sm: 200 },
-                maxWidth: { xs: '100%', sm: 300 }
+                display: 'flex',
+                alignItems: 'center',
+                gap: { xs: 1, sm: 1 },
+                flexWrap: 'wrap',
+                justifyContent: { xs: 'center', sm: 'flex-end' }
               }}
-            />
-            <TextField
-              type='month'
-              value={month}
-              onChange={e => setMonth(e.target.value)}
-              InputLabelProps={{ shrink: true }}
-              size='small'
-              sx={{ minWidth: { xs: '100%', sm: 150 } }}
-            />
-            <Box>
-              <CustomTextField
+            >
+              <DebouncedInput
+                value={globalFilter ?? ''}
+                onChange={value => setGlobalFilter(String(value))}
+                placeholder='Search employees...'
+                sx={{
+                  minWidth: { xs: '100%', sm: 200 },
+                  maxWidth: { xs: '100%', sm: 300 }
+                }}
+              />
+              <TextField
+                type='month'
+                value={month}
+                onChange={e => setMonth(e.target.value)}
+                InputLabelProps={{ shrink: true }}
+                size='small'
+                sx={{ minWidth: { xs: '100%', sm: 150 } }}
+              />
+              <Box>
+                <CustomTextField
+                  select
+                  value={table.getState().pagination.pageSize}
+                  onChange={e => table.setPageSize(Number(e.target.value))}
+                  sx={{ width: '70px', height: '40px' }}
+                >
+                  <MenuItem value={10}>10</MenuItem>
+                  <MenuItem value={25}>25</MenuItem>
+                  <MenuItem value={50}>50</MenuItem>
+                </CustomTextField>
+              </Box>
+              <Box>
+                <IconButton onClick={handleMenuClick}>
+                  <TuneIcon />
+                </IconButton>
+                <Menu anchorEl={anchorEl} open={open} onClose={handleMenuClose}>
+                  <MenuItem
+                    onClick={() => {
+                      window.print()
+                      handleMenuClose()
+                    }}
+                  >
+                    Print Report
+                  </MenuItem>
+                  <MenuItem
+                    onClick={() => {
+                      handleExportPDF()
+                      handleMenuClose()
+                    }}
+                  >
+                    Export to PDF
+                  </MenuItem>
+                  <MenuItem
+                    onClick={() => {
+                      handleExportExcel()
+                      handleMenuClose()
+                    }}
+                  >
+                    Export to Excel
+                  </MenuItem>
+                </Menu>
+              </Box>
+            </Box>
+          }
+        />
+
+        <CardContent>
+          <Grid container spacing={2} sx={{ mb: 2 }}>
+            <Grid item xs={12} md={3}>
+              <TextField
                 select
-                value={table.getState().pagination.pageSize}
-                onChange={e => table.setPageSize(Number(e.target.value))}
-                sx={{ width: '70px', height: '40px' }}
+                fullWidth
+                label='Department'
+                name='department'
+                value={form.department}
+                onChange={handleChange}
               >
-                <MenuItem value={10}>10</MenuItem>
-                <MenuItem value={25}>25</MenuItem>
-                <MenuItem value={50}>50</MenuItem>
-              </CustomTextField>
-            </Box>
-            <Box>
-              <IconButton onClick={handleMenuClick}>
-                <TuneIcon />
-              </IconButton>
-              <Menu anchorEl={anchorEl} open={open} onClose={handleMenuClose}>
-                <MenuItem
-                  onClick={() => {
-                    window.print()
-                    handleMenuClose()
-                  }}
-                >
-                  Print Report
-                </MenuItem>
-                <MenuItem
-                  onClick={() => {
-                    handleExportPDF()
-                    handleMenuClose()
-                  }}
-                >
-                  Export to PDF
-                </MenuItem>
-                <MenuItem
-                  onClick={() => {
-                    handleExportExcel()
-                    handleMenuClose()
-                  }}
-                >
-                  Export to Excel
-                </MenuItem>
-              </Menu>
-            </Box>
-          </Box>
-        }
-      />
-
-      <CardContent>
-        <Grid container spacing={2} sx={{ mb: 2 }}>
-          <Grid item xs={12} md={3}>
-            <TextField
-              select
-              fullWidth
-              label='Department'
-              name='department'
-              value={form.department}
-              onChange={handleChange}
-            >
-              <MenuItem value=''>Select Department</MenuItem>
-              {departmentList.map(dep => (
-                <MenuItem key={dep._id} value={dep._id}>
-                  {dep.name}
-                </MenuItem>
-              ))}
-            </TextField>
-          </Grid>
-          <Grid item xs={12} md={3}>
-            <TextField select fullWidth label='Branch' name='branch' value={form.branch} onChange={handleChange}>
-              <MenuItem value=''>Select Branch</MenuItem>
-              {branchList.map(branch => (
-                <MenuItem key={branch._id} value={branch._id}>
-                  {branch.name}
-                </MenuItem>
-              ))}
-            </TextField>
-          </Grid>
-          <Grid item xs={12} md={3}>
-            <TextField
-              select
-              fullWidth
-              label='Designation'
-              name='designation'
-              value={form.designation}
-              onChange={handleChange}
-            >
-              <MenuItem value=''>Select Designation</MenuItem>
-              {designationList.map(des => (
-                <MenuItem key={des._id} value={des._id}>
-                  {des.name}
-                </MenuItem>
-              ))}
-            </TextField>
-          </Grid>
-          <Grid item xs={12} sm={6} md={3} sx={{ display: 'flex', alignItems: 'center' }}>
-            <Button variant='contained' onClick={handleGetData}>
-              Get Data
-            </Button>
-          </Grid>
-        </Grid>
-
-        <Typography variant='body2' sx={{ mb: 2, p: 2, bgcolor: 'grey.50', borderRadius: 1 }}>
-          <strong>Legend:</strong> Present = <span style={{ color: '#4caf50', fontWeight: 'bold' }}>P</span>, Absent ={' '}
-          <span style={{ color: '#f44336', fontWeight: 'bold' }}>A</span>, Leave ={' '}
-          <span style={{ color: '#ff9800', fontWeight: 'bold' }}>L</span>, Holiday ={' '}
-          <span style={{ color: '#2196f3', fontWeight: 'bold' }}>H</span>, Off Day ={' '}
-          <span style={{ color: '#9e9e9e', fontWeight: 'bold' }}>O</span>, Half Day ={' '}
-          <span style={{ color: '#ffeb3b', fontWeight: 'bold' }}>HD</span>
-        </Typography>
-
-        <Box sx={{ overflowX: 'auto' }}>
-          <div id='monthly-attendance-table'>
-            <table className={styles.table}>
-              <thead>
-                {table.getHeaderGroups().map(headerGroup => (
-                  <tr key={headerGroup.id}>
-                    {headerGroup.headers.map(header => (
-                      <th key={header.id}>
-                        {!header.isPlaceholder && (
-                          <div
-                            className={classnames({
-                              'flex items-center': header.column.getIsSorted(),
-                              'cursor-pointer select-none': header.column.getCanSort()
-                            })}
-                            onClick={header.column.getToggleSortingHandler()}
-                          >
-                            {flexRender(header.column.columnDef.header, header.getContext())}
-                            {header.column.getIsSorted() === 'asc' && <ChevronRight className='-rotate-90' />}
-                            {header.column.getIsSorted() === 'desc' && <ChevronRight className='rotate-90' />}
-                          </div>
-                        )}
-                      </th>
-                    ))}
-                  </tr>
+                <MenuItem value=''>Select Department</MenuItem>
+                {departmentList.map(dep => (
+                  <MenuItem key={dep._id} value={dep._id}>
+                    {dep.name}
+                  </MenuItem>
                 ))}
-              </thead>
-              <tbody>
-                {table.getRowModel().rows.length === 0 ? (
-                  <tr>
-                    <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                      No attendance records found
-                    </td>
-                  </tr>
-                ) : (
-                  table.getRowModel().rows.map(row => (
-                    <tr key={row.id}>
-                      {row.getVisibleCells().map(cell => (
-                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+              </TextField>
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <TextField select fullWidth label='Branch' name='branch' value={form.branch} onChange={handleChange}>
+                <MenuItem value=''>Select Branch</MenuItem>
+                {branchList.map(branch => (
+                  <MenuItem key={branch._id} value={branch._id}>
+                    {branch.name}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <TextField
+                select
+                fullWidth
+                label='Designation'
+                name='designation'
+                value={form.designation}
+                onChange={handleChange}
+              >
+                <MenuItem value=''>Select Designation</MenuItem>
+                {designationList.map(des => (
+                  <MenuItem key={des._id} value={des._id}>
+                    {des.name}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Grid>
+            <Grid item xs={12} sm={6} md={3} sx={{ display: 'flex', alignItems: 'center' }}>
+              <Button variant='contained' onClick={handleGetData}>
+                Get Data
+              </Button>
+            </Grid>
+          </Grid>
+
+          <Typography variant='body2' sx={{ mb: 2, p: 2, bgcolor: 'grey.50', borderRadius: 1 }}>
+            <strong>Legend:</strong> Present = <span style={{ color: '#4caf50', fontWeight: 'bold' }}>P</span>, Absent ={' '}
+            <span style={{ color: '#f44336', fontWeight: 'bold' }}>A</span>, Leave ={' '}
+            <span style={{ color: '#ff9800', fontWeight: 'bold' }}>L</span>, Holiday ={' '}
+            <span style={{ color: '#2196f3', fontWeight: 'bold' }}>H</span>, Off Day ={' '}
+            <span style={{ color: '#9e9e9e', fontWeight: 'bold' }}>O</span>, Half Day ={' '}
+            <span style={{ color: '#ffeb3b', fontWeight: 'bold' }}>HD</span>
+          </Typography>
+
+          <Box sx={{ overflowX: 'auto' }}>
+            <div id='monthly-attendance-table'>
+              <table className={styles.table}>
+                <thead>
+                  {table.getHeaderGroups().map(headerGroup => (
+                    <tr key={headerGroup.id}>
+                      {headerGroup.headers.map(header => (
+                        <th key={header.id} style={{ whiteSpace: 'nowrap' }}>
+                          {!header.isPlaceholder && (
+                            <div
+                              className={classnames({
+                                'flex items-center': header.column.getIsSorted(),
+                                'cursor-pointer select-none': header.column.getCanSort()
+                              })}
+                              onClick={header.column.getToggleSortingHandler()}
+                            >
+                              {flexRender(header.column.columnDef.header, header.getContext())}
+                              {header.column.getIsSorted() === 'asc' && <ChevronRight className='-rotate-90' />}
+                              {header.column.getIsSorted() === 'desc' && <ChevronRight className='rotate-90' />}
+                            </div>
+                          )}
+                        </th>
                       ))}
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </Box>
+                  ))}
+                </thead>
+                <tbody>
+                  {table.getRowModel().rows.length === 0 ? (
+                    <tr>
+                      <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                        No attendance records found
+                      </td>
+                    </tr>
+                  ) : (
+                    table.getRowModel().rows.map(row => (
+                      <tr key={row.id}>
+                        {row.getVisibleCells().map(cell => (
+                          <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                        ))}
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </Box>
 
-        <Box sx={{ mt: 2 }}>
-          <TablePagination
-            component={() => <TablePaginationComponent table={table} />}
-            count={table.getFilteredRowModel().rows.length}
-            rowsPerPage={table.getState().pagination.pageSize}
-            page={table.getState().pagination.pageIndex}
-            onPageChange={(_, page) => table.setPageIndex(page)}
-          />
-        </Box>
-      </CardContent>
-    </Card>
+          <Box sx={{ mt: 2 }}>
+            <TablePagination
+              component={() => <TablePaginationComponent table={table} />}
+              count={table.getFilteredRowModel().rows.length}
+              rowsPerPage={table.getState().pagination.pageSize}
+              page={table.getState().pagination.pageIndex}
+              onPageChange={(_, page) => table.setPageIndex(page)}
+            />
+          </Box>
+        </CardContent>
+      </Card>
+
+      <Card sx={{ mt: 4 }}>
+        
+        <CardContent>
+          <Grid container >
+            {Object.entries(attendanceStats).map(([key, value]) => (
+              <Grid item xs={6} sm={3} md={2} key={key}>
+           
+                  <Typography variant='h6'>{value}</Typography>
+                  <Typography variant='body2' sx={{ textTransform: 'capitalize' }}>
+                    {key.replace(/([A-Z])/g, ' $1')}
+                  </Typography>
+               
+              </Grid>
+            ))}
+          </Grid>
+        </CardContent>
+      </Card>
+    </Box>
   )
 }
