@@ -1044,22 +1044,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {/* announcement side bar end here */}
 
         {/* Start keyword side bar */}
-        {(hasPermission('keywords_manage:view') ||
-          hasPermission('keywords_import:view') ||
-          hasPermission('keywords_report:view')) && (
-            <SubMenu label={'Keywords'} icon={<i className='tabler-tags' />}>
-              {hasPermission('keywords_manage:view') && (
-                <MenuItem href={`/${locale}/apps/keywords/manage-keyword`}>{'Manage Keyword'}</MenuItem>
-              )}
-              {/* {hasPermission('keywords_import:view') && (
-                <MenuItem href={`/${locale}/apps/keywords/import-keyword`}>{'Import Keyword'}</MenuItem>
-              )} */}
-              {hasPermission('keywords_report:view') && (
-                <MenuItem href={`/${locale}/apps/keywords/keyword-report`}>{'Report'}</MenuItem>
-              )}
-              <Menu href={`/${locale}/apps/keywords/import-singleKeyword`}></Menu>
-            </SubMenu>
-          )}
+        {hasPermission('keywords_manage:view') && (
+          <MenuItem icon={<i className='tabler-tags' />} href={`/${locale}/apps/keywords/manage-keyword`}>{'Keywords Analytics'}</MenuItem>
+        )}
         {/* End keyword side bar */}
 
         {/* Newsletter Subscription side bar */}
