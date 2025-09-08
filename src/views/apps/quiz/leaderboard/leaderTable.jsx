@@ -138,8 +138,8 @@ function LeaderTable() {
                         </TableHead>
                         <TableBody>
                             {paginatedData.map((row) => (
-                                <TableRow key={row?.user?._id} className='border-b'>
-                                    <TableCell className='p-2'>{row.id}</TableCell>
+                                <TableRow key={row?.id} className='border-b'>
+                                    <TableCell className='p-2'>{row?.id}</TableCell>
                                     <TableCell className='p-2'>{row?.user?.firstName}&nbsp;{row?.user?.lastName}</TableCell>
                                     <TableCell className='p-2'>{row?.user?.email}</TableCell>
                                     <TableCell className='p-2'>{row?.totalScore}</TableCell>
