@@ -4,7 +4,7 @@ import EventInvoiceService from '@/services/event/invoice/EventInvoiceService';
 import { Button, Card, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
 import { set } from 'date-fns';
 import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
+import {jsPDF} from 'jspdf';
 import { useParams } from 'next/navigation'
 import React, { useEffect, useRef, useState } from 'react'
 import { useReactToPrint } from 'react-to-print';

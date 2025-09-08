@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { useParams } from 'next/navigation'
 import {
   Card,
   MenuItem,
@@ -19,10 +18,7 @@ import {
 } from '@tanstack/react-table'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import CustomTextField from '@core/components/mui/TextField'
-import TablePaginationComponent from '@components/TablePaginationComponent'
 import tableStyles from '@core/styles/table.module.css'
-
-// Add this import for classnames
 import classnames from 'classnames'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -49,24 +45,22 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-const SingleStateTable = ({ keywordDataState,onSuccess }) => {
-    
+const SingleStateTable = ({ keywordDataState,onSuccess,handleCitySearch}) => {
     
   const [rowSelection, setRowSelection] = useState({})
   const [globalFilter, setGlobalFilter] = useState('')
   
-  const { lang: locale } = useParams()
+
 
   const columns = useMemo(() => {
     const columnHelper = createColumnHelper()
     return [
       columnHelper.accessor('state', {
         header: 'State',
-        cell: ({ row }) => {
-          const keyword = row.original?.state || 'N/A'
+        cell: ({ row }) =>{
           return (
             <Typography className='font-medium cursor-pointer hover:underline hover:text-[#7367F0] text-blue-400' color='text.primary'>
-              {row.original?.firstName} {keyword}
+              {row.original?.stateName} 
             </Typography>
           )
         },
@@ -83,7 +77,7 @@ const SingleStateTable = ({ keywordDataState,onSuccess }) => {
   }, [])
 
   const table = useReactTable({
-    data : keywordDataState,
+    data : keywordDataState?.hitsByState,
     columns,
     filterFns: { fuzzy: fuzzyFilter },
     state: { rowSelection, globalFilter },
@@ -143,9 +137,9 @@ const SingleStateTable = ({ keywordDataState,onSuccess }) => {
             ))}
           </thead>
           <tbody>
-            {table.getRowModel().rows.length > 0 ? (
+            {table?.getRowModel().rows.length > 0 ? (
               table.getRowModel().rows.map(row => (
-                <tr key={row.id} className={classnames({ selected: row.getIsSelected() })} onClick={onSuccess} >
+                <tr key={row.id} className={classnames({ selected: row.getIsSelected() })} onClick={()=>handleCitySearch(row?.original)} >
                   {row.getVisibleCells().map(cell => (
                     <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                   ))}

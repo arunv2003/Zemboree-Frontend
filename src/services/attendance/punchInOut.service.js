@@ -18,18 +18,29 @@ const punchService = {
     }
   },
 
-  punchOut: async requestBody => {
-    const token = sessionStorage.getItem('user_token')
-
+  // /today
+  getTodayStatus: async () => {
     try {
       const headers = {
-        Authorization: `Bearer ${token}`
+        'Content-Type': 'application/json'
       }
-
-      const response = await axios.post(`${BASE_URL}/attendance/punch-out`, requestBody, { headers })
+      const response = await axios.get(`${BASE_URL}/admin/attendance/today`, { headers })
       return response.data
     } catch (error) {
-      throw error
+      console.error('Error fetching punch logs:', error)
+    }
+  },
+
+  
+   getMyAttendance: async () => {
+    try {
+      const headers = {
+        'Content-Type': 'application/json'
+      }
+      const response = await axios.get(`${BASE_URL}/admin/attendance/myAttendance`, { headers })
+      return response.data
+    } catch (error) {
+      console.error('Error fetching punch logs:', error)
     }
   },
 

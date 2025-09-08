@@ -2,7 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { Card, CardContent, Typography, Button, Table, TableBody, TableCell, TableRow, TableHead, Divider, FormControlLabel, Checkbox } from '@mui/material';
 import { Grid } from '@mui/system';
 import { CheckIcon } from 'lucide-react';
+import GSTValue from "@/services/premium-listing/gst.service"
+
 const EditPaidListingInvoice = ({ formData, getPrice, handlePreviousClick }) => {
+
+    const [gst, setGst] = useState()
+
     const packageName = formData?.basicDetails.bannerPackage
     const price = Number(formData?.basicDetails?.perDayPrice) || 0;
     const days = Number(formData?.basicDetails?.validity) || 0;
@@ -12,11 +17,8 @@ const EditPaidListingInvoice = ({ formData, getPrice, handlePreviousClick }) => 
     const roundedTotal = Math.round(totalPriceWithGST * 100) / 100;
     const displayRoundedTotal = roundedTotal.toFixed(2);
     const originalPrice = totalPrice;
-    const gstPercentage = 18;
+    const gstPercentage = gst;
     const gstAmount = ((originalPrice * gstPercentage) / 100).toFixed(2)
-
-
-
     let roundUpAmmount = roundedTotal
 
     const [isChecked, setIsChecked] = useState(false);
@@ -31,23 +33,45 @@ const EditPaidListingInvoice = ({ formData, getPrice, handlePreviousClick }) => 
         roundUpAmmount = Math.floor(roundUpAmmount).toFixed(2) || '00'
     }
 
+    const GetGSTPrice = async () => {
+        const result = await GSTValue.getGSTValue()
+        result.data.map((gst) => {
+            const value = gst?.GST?.toString();
+            setGst(value)
+        })
+
+    }
+    useEffect(() => {
+        GetGSTPrice()
+    }, [])
+
 
     const [priceData, setPriceData] = useState({
-        TAX18: gstAmount || '',
-        Subtotal: displayRoundedTotal || '',
-        RoundOFF: decimalPart,
-        EstimateTotal: roundUpAmmount || ''
+        TAX18: '',
+        Subtotal: "",
+        RoundOFF: '',
+        EstimateTotal: '',
+         TAXPER:'',
     })
+
+
+
+    useEffect(() => {
+        setPriceData(prev => ({
+            ...prev,
+            TAX18: gstAmount,
+            Subtotal: displayRoundedTotal || '',
+            EstimateTotal: roundUpAmmount || '',
+            RoundOFF: decimalPart,
+             TAXPER:gst
+        }));
+    }, [gstAmount, decimalPart,displayRoundedTotal,roundUpAmmount]); // add dependencies here
 
     useEffect(() => {
         getPrice(priceData)
-    }, [])
+    }, [priceData])
 
-    // console.log(roundedTotal)
-    // console.log(originalPrice)
-    // console.log(gstAmount)
-    // console.log(decimalPart)
-    // console.log(roundUpAmmount)
+   
 
 
     const handleToggle = () => {
@@ -94,7 +118,7 @@ const EditPaidListingInvoice = ({ formData, getPrice, handlePreviousClick }) => 
                         <Grid size={{ xs: 12, md: 6 }}>
 
                             <div className="flex justify-between mb-2">
-                                <Typography>TAX 18%</Typography>
+                                <Typography>TAX {gst}%</Typography>
                                 <Typography>₹ {gstAmount}</Typography>
                             </div>
                             <div className="flex justify-between mb-2">
@@ -107,7 +131,7 @@ const EditPaidListingInvoice = ({ formData, getPrice, handlePreviousClick }) => 
                                 <Typography>₹ 0.{decimalPart}</Typography>
                             </div>
                             <div className="flex justify-between mb-4">
-                                <Typography>Estimate Total (mr)</Typography>
+                                <Typography>Estimate Total</Typography>
                                 <Typography>₹ {roundUpAmmount}</Typography>
                             </div>
                         </Grid>

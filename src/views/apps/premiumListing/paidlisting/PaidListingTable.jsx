@@ -99,8 +99,6 @@ const PaidListingTable = () => {
     const [globalFilter, setGlobalFilter] = useState('')
     const [modalOpen, setModalOpen] = useState(false)
     const [modalDetail, setModelDetail] = useState(false)
-    const [modalMode, setModalMode] = useState('view')
-    const [selectedUser, setSelectedUser] = useState(null)
     const [statusFilter, setStatusFilter] = useState('ALL')
     const [EditModalOpen, setEditModalOpen] = useState(false)
     const [EditModalMode, setEditModalMode] = useState('edit')
@@ -108,14 +106,13 @@ const PaidListingTable = () => {
     const [paidListingId, setPaidListingId] = useState(null)
     const [bannerData, setBannerData] = useState()
 
+
     useEffect(() => {
         getBanner()
     }, [])
 
     const getBanner = async () => {
         const res = await PaidListing.getPaidListing()
-        console.log(res.data);
-
         setData(res.data)
     }
     const handleDetail = async (getSinglePaidListing) => {
@@ -197,7 +194,6 @@ const PaidListingTable = () => {
             columnHelper.accessor('createdBy', {
                 header: 'Create By',
                 cell: ({ row }) => (
-                    // console.log(row.original.createdBy.firstName,"dddd")
                     <Typography className='font-medium' color='text.primary'>
                         {row.original?.createdBy?.firstName} {row.original?.createdBy?.lastName}
                     </Typography>
@@ -206,8 +202,6 @@ const PaidListingTable = () => {
             columnHelper.accessor('createdAt', {
                 header: 'Create Date',
                 cell: ({ row }) => (
-                    // console.log(row.original.createdAt,"row.originalrow.original")
-                    
                     <Typography className='font-medium' color='text.primary'>
                         {dayjs(row.original?.createdAt).format('DD MMM YYYY, hh:mm A')}
                     </Typography>

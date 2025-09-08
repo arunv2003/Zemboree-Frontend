@@ -21,6 +21,9 @@ import tableStyles from '@core/styles/table.module.css'
 import PaginationRounded from '../../announce/list/pagination'
 import CustomTextField from '@core/components/mui/TextField'
 import { Eye, Trash2 } from 'lucide-react'
+import ShowTransaction from './ShowTransaction'
+import quizRoute from '@/services/quiz/quiztypeServices'
+import { toast } from 'react-toastify'
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
@@ -30,7 +33,16 @@ const stylesStatus = {
     "FAILED": "error"
 
 }
-function PurchaseTable({ data }) {
+function PurchaseTable({ data, GetTransaction }) {
+    // modal
+
+    const [open, setOpen] = useState(false)
+    const [ShowData, setShowData] = useState({});
+    const handleClickOpen = (row) => {
+        setShowData(row);
+        setOpen(true);
+    }
+
     // const [data, setdata] = useState(data);
     const [currentPage, setCurrentPage] = useState(1)
     const [rowsPerPage, setRowsPerPage] = useState(10)
@@ -72,10 +84,26 @@ function PurchaseTable({ data }) {
     // Paginate
     const paginatedData = sortedData.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage)
 
+    const Deletefun = async (id) => {
+        try {
+            const res = await quizRoute.DeleteCoinTransaction(id);
+            if (res.success == true) {
+                toast.success(res?.message || "Coin Transaction Deleted Successfully");
+                GetTransaction();
+                return;
+            }
 
+        } catch (error) {
+            console.log(error, "error");
+            toast.error(error);
+        }
+    }
 
     return (
         <div>
+
+            <ShowTransaction open={open} ShowData={ShowData} handleClickOpen={handleClickOpen} setOpen={setOpen} />
+
             <TableContainer className='shadow p-6'>
                 {/* Search */}
                 <div className='flex justify-between items-center mb-4'>
@@ -122,7 +150,7 @@ function PurchaseTable({ data }) {
                                 { key: 'title', label: 'Coin Pack Name' },
                                 { key: 'paid_via', label: 'Payment Gateway' },
                                 { key: 'transaction_id', label: 'Transaction ID' },
-                                { key: 'createdAt'||'updatedAt', label: 'Payment Date' },
+                                { key: 'createdAt' || 'updatedAt', label: 'Payment Date' },
                                 { key: 'status', label: 'Payment Status' },
                                 { key: 'order_status', label: 'Order Status' },
                                 { key: 'action', label: 'Action' },
@@ -149,18 +177,18 @@ function PurchaseTable({ data }) {
                                 <TableCell className='p-2'>{row?.user?.firstName}&nbsp;{row?.user?.lastName}</TableCell>
                                 <TableCell className='p-2'>{row?.packageId?.title}</TableCell>
                                 <TableCell className='p-2'>{row?.paid_via}</TableCell>
-                                <TableCell className='p-2'>{row.transaction_id}</TableCell>
+                                <TableCell className='p-2'>{row?.transaction_id}</TableCell>
                                 {/* <TableCell className='p-2'>{row.coins}</TableCell> */}
                                 <TableCell className='p-2'>{row?.updatedAt ? <>{new Date(row.updatedAt).toLocaleString()}</> : new Date(row?.createdAt).toLocaleString()}</TableCell>
                                 <TableCell className='p-2'>
                                     <Chip label={row.status} variant='tonal' color={stylesStatus[row.status]} />
                                 </TableCell>
                                 <TableCell className='p-2'>
-                                    <Chip label={row?.order_status} variant='tonal' color={stylesStatus[row.order_status]} />
+                                    <Chip label={row?.orderStatus} variant='tonal' color={stylesStatus[row.orderStatus]} />
                                 </TableCell>
                                 <TableCell className='p-2 flex gap-2 items-center'>
-                                    <Eye size={20} className='cursor-pointer text-blue-500' />
-                                    <Trash2 size={20} className='cursor-pointer text-red-500' />
+                                    <Eye size={20} className='cursor-pointer text-blue-500' onClick={() => handleClickOpen(row)} />
+                                    <Trash2 size={20} className='cursor-pointer text-red-500' onClick={() => Deletefun(row?._id)} />
 
                                     <Button variant='tonal' size='small' color='primary'>
                                         Order Status

@@ -30,12 +30,12 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, level }) => {
         optionC: '',
         optionD: '',
         icon: '',
-        questionType: 'options',
+        questionType: 'option',
     });
     console.log(Adddata, "level")
     const [formErrors, setFormErrors] = useState({})
     const [image, setImage] = useState({ icon: null })
-    const [questionType, setQuestionType] = useState('options')
+    const [questionType, setQuestionType] = useState('option')
     // Question type change handler
     const handleQuestionTypeChange = (e) => {
         const newType = e.target.value
@@ -61,7 +61,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, level }) => {
             { name: 'optionB', label: 'Option B' }
         ]
 
-        if (questionType === 'options') {
+        if (questionType === 'option') {
             fields.push(
                 { name: 'optionC', label: 'Option C' },
                 { name: 'optionD', label: 'Option D' }
@@ -85,7 +85,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, level }) => {
     // Get answer options based on question type
     const getAnswerOptions = () => {
         const keys = ['A', 'B']
-        if (questionType === 'options') keys.push('C', 'D')
+        if (questionType === 'option') keys.push('C', 'D')
         return keys.map(key => (
             <MenuItem key={key} value={key}>
                 Option {key}
@@ -102,7 +102,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, level }) => {
         if (!data.optionA.trim()) errors.optionA = 'Option A is required'
         if (!data.optionB.trim()) errors.optionB = 'Option B is required'
 
-        if (questionType === 'options') {
+        if (questionType === 'option') {
             if (!data.optionC.trim()) errors.optionC = 'Option C is required'
             if (!data.optionD.trim()) errors.optionD = 'Option D is required'
         }
@@ -126,7 +126,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, level }) => {
                 optionC: '',
                 optionD: '',
                 icon: '',
-                questionType: 'options',
+                questionType: 'option',
             });
 
             setFormErrors({});
@@ -215,103 +215,103 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, level }) => {
                 </DialogTitle>
                 <DialogContent>
                     {/* <Typography> */}
-                        <Box sx={{ pt: 2 }}>
-                            {/* Question Input */}
-                            <CustomTextField
-                                className="w-full"
-                                name="question"
-                                label="Question"
-                                onChange={handleInputChange}
-                                value={Adddata.question}
-                                multiline
-                                rows={3}
-                                variant="outlined"
-                                error={!!formErrors.question}
-                                helperText={formErrors.question}
-                                sx={{ mb: 3 }}
-                            />
+                    <Box sx={{ pt: 2 }}>
+                        {/* Question Input */}
+                        <CustomTextField
+                            className="w-full"
+                            name="question"
+                            label="Question"
+                            onChange={handleInputChange}
+                            value={Adddata.question}
+                            multiline
+                            rows={3}
+                            variant="outlined"
+                            error={!!formErrors.question}
+                            helperText={formErrors.question}
+                            sx={{ mb: 3 }}
+                        />
 
-                            {/* Question Type Selection */}
-                            <Box mb={3}>
-                                <Typography variant="subtitle1" gutterBottom>
-                                    Question Type
-                                </Typography>
-                                <FormControl component="fieldset">
-                                    <RadioGroup
-                                        row
-                                        value={questionType}
-                                        onChange={handleQuestionTypeChange}
-                                    >
-                                        <FormControlLabel
-                                            value="options"
-                                            control={<Radio />}
-                                            label="Multiple Choice (4 Options)"
-                                        />
-                                        <FormControlLabel
-                                            value="truefalse"
-                                            control={<Radio />}
-                                            label="True / False"
-                                        />
-                                    </RadioGroup>
-                                </FormControl>
-                                <Typography variant="caption" color="textSecondary">
-                                    {questionType === 'truefalse'
-                                        ? 'Only Option A and B will be available'
-                                        : 'All 4 options will be available'}
-                                </Typography>
-                            </Box>
-
-                            {/* Options */}
-                            <Box display="flex" flexWrap="wrap" gap={2} mb={3}>
-                                {renderOptions()}
-                            </Box>
-
-                            {/* Image Upload */}
-                            <Box mb={3}>
-                                <Typography variant="subtitle1" gutterBottom>
-                                    Question Image (Optional)
-                                </Typography>
-                                <input
-                                    type="file"
-                                    name="icon"
-                                    accept="image/png, image/jpeg, image/jpg"
-                                    onChange={handleImageChange}
-                                />
-                                <Typography variant="caption" display="block" color="textSecondary">
-                                    Supported formats: PNG, JPG, JPEG
-                                </Typography>
-                                {Adddata.icon && (
-                                    <Box mt={1}>
-                                        <Avatar
-                                            src={Adddata.icon}
-                                            alt="Question image"
-                                            sx={{ width: 60, height: 60 }}
-                                        />
-                                    </Box>
-                                )}
-                            </Box>
-
-                            {/* Correct Answer Selection */}
-                            <Box width="50%">
-                                <FormControl fullWidth error={!!formErrors.answer}>
-                                    <InputLabel>Select Correct Answer</InputLabel>
-                                    <Select
-                                        name="answer"
-                                        value={Adddata.answer || ''}
-                                        onChange={handleInputChange}
-                                        label="Select Correct Answer"
-                                    >
-                                        {getAnswerOptions()}
-                                    </Select>
-                                    {formErrors.answer && (
-                                        <Typography variant="caption" color="error">
-                                            {formErrors.answer}
-                                        </Typography>
-                                    )}
-                                </FormControl>
-                            </Box>
-
+                        {/* Question Type Selection */}
+                        <Box mb={3}>
+                            <Typography variant="subtitle1" gutterBottom>
+                                Question Type
+                            </Typography>
+                            <FormControl component="fieldset">
+                                <RadioGroup
+                                    row
+                                    value={questionType}
+                                    onChange={handleQuestionTypeChange}
+                                >
+                                    <FormControlLabel
+                                        value="option"
+                                        control={<Radio />}
+                                        label="Multiple Choice (4 Options)"
+                                    />
+                                    <FormControlLabel
+                                        value="truefalse"
+                                        control={<Radio />}
+                                        label="True / False"
+                                    />
+                                </RadioGroup>
+                            </FormControl>
+                            <Typography variant="caption" color="textSecondary">
+                                {questionType === 'truefalse'
+                                    ? 'Only Option A and B will be available'
+                                    : 'All 4 options will be available'}
+                            </Typography>
                         </Box>
+
+                        {/* Options */}
+                        <Box display="flex" flexWrap="wrap" gap={2} mb={3}>
+                            {renderOptions()}
+                        </Box>
+
+                        {/* Image Upload */}
+                        <Box mb={3}>
+                            <Typography variant="subtitle1" gutterBottom>
+                                Question Image (Optional)
+                            </Typography>
+                            <input
+                                type="file"
+                                name="icon"
+                                accept="image/png, image/jpeg, image/jpg"
+                                onChange={handleImageChange}
+                            />
+                            <Typography variant="caption" display="block" color="textSecondary">
+                                Supported formats: PNG, JPG, JPEG
+                            </Typography>
+                            {Adddata.icon && (
+                                <Box mt={1}>
+                                    <Avatar
+                                        src={Adddata.icon}
+                                        alt="Question image"
+                                        sx={{ width: 60, height: 60 }}
+                                    />
+                                </Box>
+                            )}
+                        </Box>
+
+                        {/* Correct Answer Selection */}
+                        <Box width="50%">
+                            <FormControl fullWidth error={!!formErrors.answer}>
+                                <InputLabel>Select Correct Answer</InputLabel>
+                                <Select
+                                    name="answer"
+                                    value={Adddata.answer || ''}
+                                    onChange={handleInputChange}
+                                    label="Select Correct Answer"
+                                >
+                                    {getAnswerOptions()}
+                                </Select>
+                                {formErrors.answer && (
+                                    <Typography variant="caption" color="error">
+                                        {formErrors.answer}
+                                    </Typography>
+                                )}
+                            </FormControl>
+                        </Box>
+
+                    </Box>
 
                     {/* </Typography> */}
                 </DialogContent>

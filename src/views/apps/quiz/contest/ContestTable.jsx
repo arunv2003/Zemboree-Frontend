@@ -18,8 +18,8 @@ import Link from '@/components/Link'
 import OptionMenu from '@/@core/components/option-menu'
 import { useAuth } from '@/contexts/AuthContext'
 const statusSytles = {
-    ACTIVE: 'success',
-    INACTIVE: 'error',
+    DISTRIBUTED: 'success',
+    NOT_DISTRIBUTED: 'error',
 
 }
 
@@ -267,178 +267,178 @@ function ContestTable({ handleClickOpen, contestdata, getdata }) {
                     </DialogCloseButton>
                 </DialogTitle>
                 <DialogContent>
-  
-                        <div className='m-2'>
-                            <CustomTextField
-                                className='w-96'
-                                name='sortingNo'
-                                label='Sorting No.'
-                                onChange={handleChange}
-                                value={EditData?.sortingNo || ''}
-                                multiline
-                                rows={1}
-                                variant='outlined'
-                                error={!!formErrors.sortingNo}
-                                helperText={formErrors.sortingNo}
-                            />
-                        </div>
-                        <div className='m-2'>
-                            <CustomTextField
-                                className='w-96'
-                                name='name'
-                                label='Name'
-                                onChange={handleChange}
-                                value={EditData?.name || ''}
-                                multiline
-                                rows={1}
-                                variant='outlined'
-                                error={!!formErrors.name}
-                                helperText={formErrors.name}
-                            />
-                        </div>
-                        <div className='m-2'>
-                            <label htmlFor='icon' className='text-sm'>
-                                Image
-                            </label>
-                            <div>
-                                <Button
-                                    variant='outlined'
-                                    component='label'
-                                    className='w-96'
-                                >
-                                    Upload File
-                                    <input
-                                        type='file'
-                                        hidden
-                                        name='icon'
-                                        onChange={onchangeimage}
-                                        key={EditData?.icon ? 'file-selected' : 'file-empty'}
-                                    />
-                                </Button>
 
-                                {EditData.icon && (
-                                    <Typography variant='body2' className='mt-2 text-green-700 truncate w-96 align-bottom'>
-                                        Selected: {EditData?.icon}
-                                        <Avatar src={EditData?.icon} />
-                                    </Typography>
-                                )}
-                                {formErrors.icon && (
-                                    <Typography variant='body2' color="error">
-                                        {formErrors.icon}
-                                    </Typography>
-                                )}
-                            </div>
-                        </div>
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='sortingNo'
+                            label='Sorting No.'
+                            onChange={handleChange}
+                            value={EditData?.sortingNo || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.sortingNo}
+                            helperText={formErrors.sortingNo}
+                        />
+                    </div>
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='name'
+                            label='Name'
+                            onChange={handleChange}
+                            value={EditData?.name || ''}
+                            multiline
+                            rows={1}
+                            variant='outlined'
+                            error={!!formErrors.name}
+                            helperText={formErrors.name}
+                        />
+                    </div>
+                    <div className='m-2'>
+                        <label htmlFor='icon' className='text-sm'>
+                            Image
+                        </label>
                         <div>
-
-                            <Grid size={{ xs: 12, md: 4 }}>
-                                <AppReactDatepicker
-                                    selected={EditData?.startDate ? new Date(EditData?.startDate) : null}
-                                    id='basic-input'
-                                    className='w-96 mx-2'
-                                    minDate={today}
-                                    onChange={date => setEditData({ ...EditData, startDate: date })}
-                                    placeholderText='Click to select a date'
-                                    customInput={<CustomTextField label='Start Date' error={!!formErrors.startDate} helperText={formErrors.startDate} fullWidth />}
-                                />
-                            </Grid>
-
-                        </div>
-                        <div className='my-2'>
-
-                            <Grid size={{ xs: 12, md: 4 }}>
-                                <AppReactDatepicker
-                                    selected={EditData?.endDate ? new Date(EditData?.endDate) : null}
-                                    id='basic-input'
-                                    className='w-96 mx-2'
-                                    minDate={today}
-                                    onChange={date => setEditData({ ...EditData, endDate: date })}
-                                    placeholderText='Click to select a date'
-                                    customInput={<CustomTextField label='End Date' error={!!formErrors.endDate} helperText={formErrors.endDate} fullWidth />}
-                                />
-                            </Grid>
-                        </div>
-                        <div className='m-2'>
-                            <CustomTextField
-                                className='w-96'
-                                name='entryFee'
-                                label='Entry Fee Points'
-                                type='number'
-                                onWheel={e => e.target.blur()}
-                                onChange={handleChange}
-                                value={EditData?.entryFee || ''}
+                            <Button
                                 variant='outlined'
-                                error={!!formErrors.entryFee}
-                                helperText={formErrors.entryFee}
-                            />
+                                component='label'
+                                className='w-96'
+                            >
+                                Upload File
+                                <input
+                                    type='file'
+                                    hidden
+                                    name='icon'
+                                    onChange={onchangeimage}
+                                    key={EditData?.icon ? 'file-selected' : 'file-empty'}
+                                />
+                            </Button>
+
+                            {EditData.icon && (
+                                <Typography variant='body2' className='mt-2 text-green-700 truncate w-96 align-bottom'>
+                                    Selected: {EditData?.icon}
+                                    <Avatar src={EditData?.icon} />
+                                </Typography>
+                            )}
+                            {formErrors.icon && (
+                                <Typography variant='body2' color="error">
+                                    {formErrors.icon}
+                                </Typography>
+                            )}
                         </div>
-                        <div className='m-2'>
+                    </div>
+                    <div>
+
+                        <Grid size={{ xs: 12, md: 4 }}>
+                            <AppReactDatepicker
+                                selected={EditData?.startDate ? new Date(EditData?.startDate) : null}
+                                id='basic-input'
+                                className='w-96 mx-2'
+                                minDate={today}
+                                onChange={date => setEditData({ ...EditData, startDate: date })}
+                                placeholderText='Click to select a date'
+                                customInput={<CustomTextField label='Start Date' error={!!formErrors.startDate} helperText={formErrors.startDate} fullWidth />}
+                            />
+                        </Grid>
+
+                    </div>
+                    <div className='my-2'>
+
+                        <Grid size={{ xs: 12, md: 4 }}>
+                            <AppReactDatepicker
+                                selected={EditData?.endDate ? new Date(EditData?.endDate) : null}
+                                id='basic-input'
+                                className='w-96 mx-2'
+                                minDate={today}
+                                onChange={date => setEditData({ ...EditData, endDate: date })}
+                                placeholderText='Click to select a date'
+                                customInput={<CustomTextField label='End Date' error={!!formErrors.endDate} helperText={formErrors.endDate} fullWidth />}
+                            />
+                        </Grid>
+                    </div>
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='entryFee'
+                            label='Entry Fee Points'
+                            type='number'
+                            onWheel={e => e.target.blur()}
+                            onChange={handleChange}
+                            value={EditData?.entryFee || ''}
+                            variant='outlined'
+                            error={!!formErrors.entryFee}
+                            helperText={formErrors.entryFee}
+                        />
+                    </div>
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='numWinners'
+                            label='Distribute Prize To Top Users'
+                            type='number'
+                            value={EditData?.numWinners}
+                            onChange={e => {
+                                const value = parseInt(e.target.value, 10) || 0;
+                                setEditData(prev => ({
+                                    ...prev,
+                                    numWinners: value,
+                                    winnerPrizes: Array.from({ length: value }, (_, i) => prev.winnerPrizes[i] || '')
+                                }));
+                            }}
+                            onWheel={e => e.target.blur()}
+                            variant='outlined'
+                        />
+                    </div>
+                    {Array.from({ length: EditData?.numWinners }).map((_, idx) => (
+                        <div className='m-2' key={idx}>
                             <CustomTextField
                                 className='w-96'
-                                name='numWinners'
-                                label='Distribute Prize To Top Users'
-                                type='number'
-                                value={EditData?.numWinners}
+                                label={`${idx + 1}${getOrdinal(idx + 1)} Winner Prize`}
+                                value={EditData?.winnerPrizes[idx] || ''}
                                 onChange={e => {
-                                    const value = parseInt(e.target.value, 10) || 0;
+                                    const newPrizes = [...EditData.winnerPrizes];
+                                    newPrizes[idx] = e.target.value;
                                     setEditData(prev => ({
                                         ...prev,
-                                        numWinners: value,
-                                        winnerPrizes: Array.from({ length: value }, (_, i) => prev.winnerPrizes[i] || '')
+                                        winnerPrizes: newPrizes
                                     }));
                                 }}
-                                onWheel={e => e.target.blur()}
                                 variant='outlined'
                             />
                         </div>
-                        {Array.from({ length: EditData?.numWinners }).map((_, idx) => (
-                            <div className='m-2' key={idx}>
-                                <CustomTextField
-                                    className='w-96'
-                                    label={`${idx + 1}${getOrdinal(idx + 1)} Winner Prize`}
-                                    value={EditData?.winnerPrizes[idx] || ''}
-                                    onChange={e => {
-                                        const newPrizes = [...EditData.winnerPrizes];
-                                        newPrizes[idx] = e.target.value;
-                                        setEditData(prev => ({
-                                            ...prev,
-                                            winnerPrizes: newPrizes
-                                        }));
-                                    }}
-                                    variant='outlined'
-                                />
-                            </div>
-                        ))}
-                        <div className='m-2'>
-                            <CustomTextField
-                                select
-                                className='w-96'
-                                name='status'
-                                label='Status'
-                                value={EditData?.status}
-                                onChange={handleChange}
-                                error={!!formErrors.status}
-                                helperText={formErrors.status}
-                            >
-                                <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-                                <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
-                            </CustomTextField>
-                        </div>
-                        <div className='m-2'>
-                            <CustomTextField
-                                className='w-96'
-                                name='terms'
-                                label='Terms and Condition'
-                                onChange={handleChange}
-                                value={EditData?.terms || ''}
-                                multiline
-                                rows={4}
-                                variant='outlined'
-                                error={!!formErrors.terms}
-                                helperText={formErrors.terms}
-                            />
-                        </div>
-            
+                    ))}
+                    <div className='m-2'>
+                        <CustomTextField
+                            select
+                            className='w-96'
+                            name='status'
+                            label='Status'
+                            value={EditData?.status}
+                            onChange={handleChange}
+                            error={!!formErrors.status}
+                            helperText={formErrors.status}
+                        >
+                            <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
+                            <MenuItem value='INACTIVE'>INACTIVE</MenuItem>
+                        </CustomTextField>
+                    </div>
+                    <div className='m-2'>
+                        <CustomTextField
+                            className='w-96'
+                            name='terms'
+                            label='Terms and Condition'
+                            onChange={handleChange}
+                            value={EditData?.terms || ''}
+                            multiline
+                            rows={4}
+                            variant='outlined'
+                            error={!!formErrors.terms}
+                            helperText={formErrors.terms}
+                        />
+                    </div>
+
                 </DialogContent>
                 <DialogActions>
                     {hasPermission('quiz_contest:edit') &&
@@ -624,7 +624,9 @@ function ContestTable({ handleClickOpen, contestdata, getdata }) {
                                                     <TableCell className='p-2'>{row?.entryFee}</TableCell>
                                                     <TableCell className='p-2'>{row?.participants}</TableCell>
                                                     <TableCell className='p-2'>{row?.totalQuestions}</TableCell>
-                                                    <TableCell className='p-2'>{row?.prize_status}</TableCell>
+                                                    <TableCell className='p-2'>
+                                                        <Chip label={row?.prize_status} variant='tonal' size='small' color={`${statusSytles[row.prize_status]}`} />
+                                                    </TableCell>
                                                     <TableCell className='p-2 flex items-center'>
                                                         <OptionMenu
                                                             iconClassName='text-xl text-gray-500'
