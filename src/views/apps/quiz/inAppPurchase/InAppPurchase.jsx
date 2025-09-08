@@ -18,7 +18,7 @@ function InAppPurchase() {
 
     return (
         <div>
-            <PurchaseTable data={data} />
+            <PurchaseTable data={data} GetTransaction={GetTransaction} />
         </div>
     )
 }

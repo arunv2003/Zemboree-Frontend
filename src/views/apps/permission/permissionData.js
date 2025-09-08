@@ -141,7 +141,7 @@ export const MODULES = [
   // newsletter module  
   { name: 'newsletter', permissions: ['view', 'add', 'edit', 'delete'] },
 
-  { name: 'mail', permissions: ['view', 'add', 'edit', 'delete'] },
+  { name: 'mail', permissions: ['view'] },
 
   // quiz module
   {

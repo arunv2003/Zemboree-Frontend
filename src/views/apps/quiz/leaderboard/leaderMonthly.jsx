@@ -97,7 +97,7 @@ function LeaderMonthlyTable() {
             {!isloading &&
                 <TableContainer className='shadow p-6'>
                     <div className='flex justify-between items-center mb-4'>
-                        <h3 className='mb-4'>Leaderboard All</h3>
+                        <h3 className='mb-4'>Leaderboard Monthly</h3>
                         <div className='flex items-center gap-2'>
                             <CustomTextField
                                 placeholder='Search...'
@@ -138,7 +138,7 @@ function LeaderMonthlyTable() {
                         </TableHead>
                         <TableBody>
                             {paginatedData.map((row) => (
-                                <TableRow key={row?.user?._id} className='border-b'>
+                                <TableRow key={row?.id} className='border-b'>
                                     <TableCell className='p-2'>{row.id}</TableCell>
                                     <TableCell className='p-2'>{row?.user?.firstName}&nbsp;{row?.user?.lastName}</TableCell>
                                     <TableCell className='p-2'>{row?.user?.email}</TableCell>

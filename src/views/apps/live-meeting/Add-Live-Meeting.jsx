@@ -87,6 +87,7 @@ const AddLiveMeetingForm = ({ data }) => {
   }
 
   const onSubmit = async formData => {
+    console.log("assdasad")
     if (!formData.meetingDateTime) {
       toast.error('Meeting Date & Time is required')
       return
@@ -102,7 +103,7 @@ const AddLiveMeetingForm = ({ data }) => {
       description: formData.description || '',
       meetingDateTime: formData.meetingDateTime.toISOString(),
       duration: parseInt(formData.duration),
-      link: formData.link.trim(),
+      // link: formData.link.trim(),
       members: selectedMembers
     }
 
@@ -147,24 +148,23 @@ const AddLiveMeetingForm = ({ data }) => {
                     <Controller
                       name="meetingDateTime"
                       control={control}
-                      rules={{ required: 'Meeting Date & Time is required' }}
+                      rules={{ required: "Meeting Date & Time is required" }}
                       render={({ field, fieldState: { error } }) => (
-                        <DateTimePicker
+                        <CustomTextField
                           {...field}
-                          label='Meeting Date & Time'
-                          minDateTime={dayjs()}
-                          sx={{ width: '100%' }}
-                          slotProps={{
-                            textField: {
-                              error: !!error,
-                              helperText: error?.message,
-                              fullWidth: true
-                            }
-                          }}
+                          type="datetime-local"  // ✅ Native date-time input
+                          label="Meeting Date & Time"
+                          fullWidth
+                          InputLabelProps={{ shrink: true }}
+                          inputProps={{ min: dayjs().format("YYYY-MM-DDTHH:mm") }} // ✅ minDateTime
+                          error={!!error}
+                          helperText={error?.message}
                         />
                       )}
                     />
                   </Grid>
+
+
 
                   <Grid item xs={12} md={6}>
                     <CustomTextField
@@ -181,7 +181,7 @@ const AddLiveMeetingForm = ({ data }) => {
                     />
                   </Grid>
 
-                  <Grid item xs={12}>
+                  {/* <Grid item xs={12}>
                     <CustomTextField
                       label='Meeting Link'
                       fullWidth
@@ -193,10 +193,10 @@ const AddLiveMeetingForm = ({ data }) => {
                           message: 'Enter a valid URL'
                         }
                       })}
-                      error={!!errors.link}
-                      helperText={errors.link?.message}
+                      // error={!!errors.link}
+                      // helperText={errors.link?.message}
                     />
-                  </Grid>
+                  </Grid> */}
 
                   <Grid item xs={12}>
                     <CustomTextField
