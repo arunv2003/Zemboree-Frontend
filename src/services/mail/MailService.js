@@ -6,8 +6,8 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { toast } from 'react-toastify';
 const BASE_URL = process.env.NEXT_PUBLIC_URL;
 import { io } from 'socket.io-client';
-const SOCKET_URL = 'http://localhost:3001' || process.env.NEXT_PUBLIC_URL;
-
+const SOCKET_URL = "https://api.gamsgroup.in";
+// http://localhost:3001' || 
 
 const MailContext = createContext()
 
