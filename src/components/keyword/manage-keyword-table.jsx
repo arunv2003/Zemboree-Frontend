@@ -217,15 +217,7 @@ const Managekeyword = ({ datas, onSuccess }) => {
         cell: ({ row }) => <Typography color='text.primary'>{row.original?.keywordTotalHist}</Typography>
       }),
 
-      // columnHelper.accessor('category', {
-      //   header: 'Category',
-      //   cell: ({ row }) => <Typography>{row.original.category?.name}</Typography>
-      // }),
-
-      // columnHelper.accessor('subcategory', {
-      //   header: 'Sub Category',
-      //   cell: ({ row }) => <Typography>{row.original.subcategory?.name}</Typography>
-      // }),
+    
 
       columnHelper.accessor('actions', {
         header: 'Actions',
