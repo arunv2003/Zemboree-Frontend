@@ -43,6 +43,10 @@ export const MailProvider = ({ children }) => {
     const [draftMails, setDraftMails] = useState([]);
     const [trashMails, setTrashMails] = useState([]);
 
+    // pagination
+    const [page, setPage] = useState(1);
+    const [limit] = useState(10); // fixed rows per page
+    const [total, setTotal] = useState(0);
 
     // onchange Function
     const ChangeFun = (e) => {
@@ -104,6 +108,7 @@ export const MailProvider = ({ children }) => {
         };
     };
 
+
     // ✅ Handle new mail from socket
     const handleNewMail = useCallback(
         async (data) => {
@@ -137,14 +142,19 @@ export const MailProvider = ({ children }) => {
                     "Content-Type": "application/json",
                 };
 
-                // 👉 fetch only mails after provided lastUid
+                // 👉 fetch only mails after provided lastUid WITH pagination params
                 const response = await axios.get(`${BASE_URL}/mail/inbox`, {
                     headers,
-                    params: { lastUid: Number(data.lastUid) },
+                    params: {
+                        lastUid: Number(data.lastUid),
+                        pageNo: 1, // Always fetch first page for new emails
+                        limit: limit // Include limit parameter
+                    },
                     signal: fetchControllerRef.current.signal,
                 });
 
-                const fetched = response.data?.data || [];
+                // Extract the Paginatedmsg from the response data
+                const fetched = response.data?.data?.Paginatedmsg || [];
                 console.log("📩 API returned:", fetched);
 
                 // Deduplicate
@@ -165,22 +175,27 @@ export const MailProvider = ({ children }) => {
                         (a, b) => new Date(b.date) - new Date(a.date)
                     );
 
-                    // Update mails state
-                    setMails((prev) => {
-                        const prevUids = new Set(prev.map((mail) => mail.uid));
-                        const trulyNew = sortedNew.filter(
-                            (mail) => !prevUids.has(mail.uid)
-                        );
-                        return [...trulyNew, ...prev];
-                    });
+                    // Update mails state - only if we're on the first page
+                    if (page === 1) {
+                        setMails((prev) => {
+                            const prevUids = new Set(prev.map((mail) => mail.uid));
+                            const trulyNew = sortedNew.filter(
+                                (mail) => !prevUids.has(mail.uid)
+                            );
 
-                    setcopyAlldata((prev) => {
-                        const prevUids = new Set(prev.map((mail) => mail.uid));
-                        const trulyNew = sortedNew.filter(
-                            (mail) => !prevUids.has(mail.uid)
-                        );
-                        return [...trulyNew, ...prev];
-                    });
+                            // Add new emails to the top and maintain the limit
+                            const updated = [...trulyNew, ...prev];
+                            return updated.slice(0, limit);
+                        });
+
+                        setcopyAlldata((prev) => {
+                            const prevUids = new Set(prev.map((mail) => mail.uid));
+                            const trulyNew = sortedNew.filter(
+                                (mail) => !prevUids.has(mail.uid)
+                            );
+                            return [...trulyNew, ...prev];
+                        });
+                    }
                 }
             } catch (error) {
                 if (!axios.isCancel(error)) {
@@ -190,7 +205,7 @@ export const MailProvider = ({ children }) => {
                 isFetchingRef.current = false;
             }
         },
-        [currentUserEmail, InInbox, Mails]
+        [currentUserEmail, InInbox, Mails, page, limit] // Add limit to dependencies
     );
 
 
@@ -247,10 +262,8 @@ export const MailProvider = ({ children }) => {
         }
 
     }
-    // post function
-    // let limit = 10;
-    // let page = 1;
-    const [page, setpage] = useState(1);
+
+    const [pageloading, setLoading] = useState(false);
     const GetMail = async () => {
 
         const token = sessionStorage.getItem("user_token");
@@ -260,12 +273,15 @@ export const MailProvider = ({ children }) => {
         };
 
         try {
-            const response = await axios.get(`${BASE_URL}/mail/inbox`, { headers });
+            setLoading(true);
+            const response = await axios.get(`${BASE_URL}/mail/inbox?pageNo=${page}&limit=${limit}`, { headers });
             // const response = await axios.get(`${BASE_URL}/mail/inbox?page=${page}&limit=${limit}`, { headers });
             setfetchuserLoading(true);
             return response.data;
         } catch (error) {
             return error.response.data;
+        } finally {
+            setLoading(false);
         }
 
     }
@@ -287,8 +303,9 @@ export const MailProvider = ({ children }) => {
 
                 return
             }
-            setMails(response?.data.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
-            setcopyAlldata(response?.data.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
+            setMails(response?.data?.Paginatedmsg.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
+            setcopyAlldata(response?.data?.Paginatedmsg.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
+            setTotal(response?.data?.total);
 
             // setMails(response?.data.message.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
             // setcopyAlldata(response?.data.message.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
@@ -304,7 +321,7 @@ export const MailProvider = ({ children }) => {
 
     useEffect(() => {
         fetchData()
-    }, [])
+    }, [page])
 
     // fetch sent mails
 
@@ -657,7 +674,8 @@ export const MailProvider = ({ children }) => {
         getEmailid, InTrash, setInTrash, InInbox, setInbox, InDraft, setInDraft, InSend, setInSent, Starred, setStarred, inboxMails, setInboxMails,
         sentMails, setSentMails,
         draftMails, setDraftMails,
-        trashMails, setTrashMails
+        trashMails, setTrashMails,
+        setPage, limit, total, page, pageloading
 
     }
 
