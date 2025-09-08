@@ -65,20 +65,68 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
     setValue,
     clearErrors,
     handleSubmit,
+    reset,
     formState: { errors }
-  } = useForm({ defaultValues: { title: '', requesterType: '', requester: null } })
+  } = useForm({ 
+    defaultValues: { 
+      title: '', 
+      requesterType: '', 
+      requester: null 
+    } 
+  })
 
   const PickersComponent = forwardRef((props, ref) => (
     <CustomTextField inputRef={ref} fullWidth {...props} label={props.label || ''} error={props.error} />
   ))
 
   const { hasPermission } = useAuth()
+
+  const getOptionLabel = option => {
+    if (!option || typeof option !== 'object') return ''
+
+    const type = option.type || requesterType
+
+    if (type === 'Vendor') {
+      // Handle both original API response format and stored format
+      const name = option?.contactInfo?.name?.trim() || option?.name?.trim() || ''
+      const phone = option?.contactInfo?.phoneNo?.trim() || option?.mobile?.trim() || ''
+      const id = option?.vendorId || option?.id || option?._id || ''
+      return [name, phone, id].filter(Boolean).join(' - ')
+    }
+
+    if (type === 'Customer') {
+      // Handle both original API response format and stored format
+      const name = option?.name?.trim() || 
+                   `${option?.firstName || ''} ${option?.lastName || ''}`.trim()
+      const phone = option?.phone || option?.mobile || ''
+      const id = option?.userId || option?.id || option?._id || ''
+      return [name, phone, id].filter(Boolean).join(' - ')
+    }
+
+    if (type === 'Employee') {
+      // Handle both original API response format and stored format
+      const name = option?.name?.trim() || ''
+      const phone = option?.phone || option?.mobile || ''
+      const id = option?.employee_id || option?.id || option?._id || ''
+      return [name, phone, id].filter(Boolean).join(' - ')
+    }
+
+    return ''
+  }
+
   const resetToStoredValues = useCallback(() => {
     if (selectedEvent !== null) {
       const ext = selectedEvent.extendedProps || {}
       const requester = Array.isArray(ext.requester) ? ext.requester[0] : ext.requester || null
 
-      setValue('title', selectedEvent.title || '')
+      // Reset form values using react-hook-form
+      reset({
+        title: selectedEvent.title || '',
+        requesterType: requester?.type || '',
+        requester: requester
+      })
+
+      // Set local state values
       setValues({
         url: selectedEvent.url || '',
         title: selectedEvent.title || '',
@@ -94,19 +142,36 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
       if (requester?.type) {
         setRequesterType(requester.type)
         setSelectedUser(requester)
-        setInputValue(getOptionLabel(requester))
+        
+        // Add the requester to search data first
+        setSearchData(requester ? [requester] : [])
+        
+        // Use setTimeout to ensure requesterType is set before calling getOptionLabel
+        setTimeout(() => {
+          const displayLabel = getOptionLabel(requester)
+          setInputValue(displayLabel)
+        }, 0)
+      } else {
+        setRequesterType('')
+        setSelectedUser(null)
+        setInputValue('')
+        setSearchData([])
       }
     }
-  }, [setValue, selectedEvent])
+  }, [selectedEvent, reset])
 
   const resetToEmptyValues = useCallback(() => {
-    setValue('title', '')
+    reset({
+      title: '',
+      requesterType: '',
+      requester: null
+    })
     setValues(defaultState)
     setRequesterType('')
     setInputValue('')
     setSearchData([])
     setSelectedUser(null)
-  }, [setValue])
+  }, [reset])
 
   const handleSidebarClose = () => {
     resetToEmptyValues()
@@ -172,40 +237,11 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
       }
 
       const result = Array.isArray(response?.data) ? response.data : [response.data]
-      setSearchData(result)
+      setSearchData(result.filter(Boolean)) // Filter out null/undefined values
     } catch (error) {
       console.error('Search failed:', error)
       setSearchData([])
     }
-  }
-
-  const getOptionLabel = option => {
-    if (!option || typeof option !== 'object') return ''
-
-    const type = option.type || requesterType
-
-    if (type === 'Vendor') {
-      const name = option?.contactInfo?.name?.trim()
-      const phone = option?.contactInfo?.phoneNo?.trim()
-      const id = option?.vendorId || option?._id
-      return [name, phone, id].filter(Boolean).join(' - ')
-    }
-
-    if (type === 'Customer') {
-      const name = `${option?.firstName || ''} ${option?.lastName || ''}`.trim()
-      const phone = option?.phone
-      const id = option?.userId || option?._id
-      return [name, phone, id].filter(Boolean).join(' - ')
-    }
-
-    if (type === 'Employee') {
-      const name = option?.name
-      const phone = option?.phone
-      const id = option?.employee_id || option?._id
-      return [name, phone, id].filter(Boolean).join(' - ')
-    }
-
-    return ''
   }
 
   const handleSelect = (e, newValue) => {
@@ -345,9 +381,9 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
               </MenuItem>
               <MenuItem value='Family'>
                 <Box display='flex' alignItems='center' gap={1}>
-                  {' '}
-                  <FiberManualRecord fontSize='extrasmall' color='warning' /> Family
-                </Box>{' '}
+                  <FiberManualRecord fontSize='extrasmall' color='warning' /> 
+                  Family
+                </Box>
               </MenuItem>
               <MenuItem value='Holiday'>
                 <Box display='flex' alignItems='center' gap={1}>
@@ -416,6 +452,7 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
                       setInputValue('')
                       setSearchData([])
                       setSelectedUser(null)
+                      setValue('requester', null) // Clear the requester field
                       setValues(prev => ({ ...prev, requester: null }))
                     }}
                     error={!!errors.requesterType}
@@ -430,13 +467,6 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
                 )}
               />
 
-              {/* {requesterTypes.map(type => (
-                  <MenuItem key={type} value={type}>
-                    {type}
-                  </MenuItem>
-                ))}
-              </CustomTextField> */}
-
               <Controller
                 name='requester'
                 control={control}
@@ -450,17 +480,24 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
                     inputValue={inputValue}
                     value={value}
                     getOptionLabel={getOptionLabel}
+                    isOptionEqualToValue={(option, value) => {
+                      if (!option || !value) return option === value
+                      return option.id === value.id && option.type === value.type
+                    }}
                     onInputChange={(e, newInputValue) => {
                       setInputValue(newInputValue)
                       if (newInputValue.length >= 3) {
                         handleSearch(newInputValue)
                       } else {
-                        setSearchData([])
+                        // Keep existing data if we're editing and have a selected requester
+                        if (!selectedEvent || !value) {
+                          setSearchData([])
+                        }
                       }
                     }}
                     onChange={(e, newValue) => {
                       onChange(newValue) // update react-hook-form
-                      setSelectedUser(newValue) // local state (optional)
+                      handleSelect(e, newValue) // handle local state updates
                     }}
                     renderInput={params => (
                       <TextField
@@ -505,13 +542,6 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
                   {selectedEvent?.title?.length ? 'Update' : 'Add'}
                 </Button>
               )}
-              <Button
-                variant='outlined'
-                color='secondary'
-                onClick={selectedEvent?.title?.length ? resetToStoredValues : resetToEmptyValues}
-              >
-                Reset
-              </Button>
             </div>
           </form>
         </Box>
@@ -521,4 +551,3 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
 }
 
 export default AddEventSidebar
-

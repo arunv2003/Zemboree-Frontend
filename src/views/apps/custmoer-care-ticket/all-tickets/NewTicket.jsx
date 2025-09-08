@@ -9,12 +9,7 @@ import {
   MenuItem,
   Button,
   Box,
-  FormControl,
-  InputLabel,
-  Select,
-  Stack,
   FormHelperText,
-  TextField,
   IconButton,
   Autocomplete
 } from '@mui/material'
@@ -111,8 +106,8 @@ const NewTicket = () => {
     requesterType: '',
     cc: '',
     assignTo: '',
-    priority: 'HIGH', // ✅ Uppercase by default
-    status: 'PENDING', // ✅ Uppercase by default
+    priority: 'HIGH',
+    status: 'PENDING',
     customRequesterType: '',
     selectedUser: ''
   })
@@ -163,7 +158,6 @@ const NewTicket = () => {
     }
   }, [editor])
 
-  // Function to clear specific field errors
   const clearFieldErrors = fields => {
     setErrors(prev => {
       const newErrors = { ...prev }
@@ -174,7 +168,6 @@ const NewTicket = () => {
     })
   }
 
-  // Handle input changes
   const handleInputChange = field => e => {
     const value = e.target.value
     setFormData(prev => ({
@@ -182,13 +175,11 @@ const NewTicket = () => {
       [field]: value
     }))
 
-    // Clear error when field changes
     if (errors[field]) {
       setErrors(prev => ({ ...prev, [field]: undefined }))
     }
   }
 
-  // Search functionality
   const handleSearch = async searchValue => {
     if (!searchValue || searchValue.length < 3) {
       setSearchData([])
@@ -198,7 +189,6 @@ const NewTicket = () => {
     try {
       let response
 
-      // Search based on requester type
       if (formData.requesterType === 'Vendor') {
         response = await HomeBannerRoute.getsearch({ search: searchValue })
         setSearchData(Array.isArray(response.data) ? response.data : [response.data])
@@ -210,26 +200,22 @@ const NewTicket = () => {
         setSearchData(Array.isArray(response.data) ? response.data : [response.data])
       }
     } catch (error) {
-      console.error('Search failed:', error)
       setSearchData([])
     }
   }
 
-  // Fetch employees
   useEffect(() => {
     const fetchEmployees = async () => {
       try {
         const response = await allTicketService.getEmployeeList()
         const data = Array.isArray(response.data) ? response.data : [response.data]
         setEmployees(data)
-      } catch (error) {
-      }
+      } catch (error) {}
     }
 
     fetchEmployees()
   }, [])
 
-  // File upload handlers
   const handleFileUpload = async file => {
     const imageTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
 
@@ -240,7 +226,7 @@ const NewTicket = () => {
         formData.append('image', file)
         const res = await Image.uploadImage(formData)
         setFiles(res.data.url)
-        setAttachment(null) // clear attachment if any
+        setAttachment(null)
       } catch (error) {
         toast.error('Failed to upload image')
       } finally {
@@ -253,7 +239,7 @@ const NewTicket = () => {
         formData.append('image', file)
         const res = await Image.uploadImage(formData)
         setAttachment(res.data.url)
-        setFiles(null) // clear image if any
+        setFiles(null)
       } catch (error) {
         toast.error('Failed to upload attachment')
       } finally {
@@ -274,7 +260,6 @@ const NewTicket = () => {
     router.push(`/en/apps/custmore-tickets/tickets-card`)
   }
 
-  // Updated validation function
   const validateForm = () => {
     const newErrors = {}
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -283,14 +268,12 @@ const NewTicket = () => {
     if (!formData.subject) newErrors.subject = 'Subject is required'
     if (!formData.requesterType) newErrors.requesterType = 'Requestor type is required'
 
-    // Fixed mobile validation
     if (!formData.customerMobile) {
       newErrors.customerMobile = 'Mobile number is required'
     } else if (!mobileRegex.test(formData.customerMobile)) {
       newErrors.customerMobile = 'Enter a valid mobile number (10 digits)'
     }
 
-    // Fixed email validation
     if (!formData.customerEmail) {
       newErrors.customerEmail = 'Email is required'
     } else if (!emailRegex.test(formData.customerEmail)) {
@@ -301,7 +284,6 @@ const NewTicket = () => {
       newErrors.assignTo = 'Assign To is required'
     }
 
-    // Editor Content
     if (!editorContent || editorContent === '<p></p>' || editorContent.trim() === '') {
       newErrors.editor = 'Content is required'
     }
@@ -314,7 +296,6 @@ const NewTicket = () => {
     return Object.keys(newErrors).length === 0
   }
 
-  // Submit handler
   const onSubmit = async e => {
     e.preventDefault()
     setHasSubmitted(true)
@@ -340,16 +321,13 @@ const NewTicket = () => {
   const priorityOptions = ['HIGH', 'MEDIUM', 'LOW']
   const statusOptions = ['OPEN', 'CLOSE', 'PENDING']
 
-  // Function to handle changes in requester type and fetch user data
   const fetchReplies = async () => {
     try {
       const data = await predefinedService.getReplies()
       const normalized = Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : []
       setReplies(normalized)
       setResults(normalized)
-    } catch (error) {
-      console.error('Failed to fetch replies:', error.message)
-    }
+    } catch (error) {}
   }
 
   const handleSearchChange = async e => {
@@ -373,7 +351,6 @@ const NewTicket = () => {
 
       setResults(normalizedResults)
     } catch (error) {
-      console.error('Search failed:', error)
       setResults([])
     }
   }
@@ -393,11 +370,9 @@ const NewTicket = () => {
     }
   }
 
-  // Clear search data when requester type changes
   useEffect(() => {
     setSearchData([])
     setInputValue('')
-    // Clear form fields when requester type changes
     setFormData(prev => ({
       ...prev,
       customerMobile: '',
@@ -413,11 +388,10 @@ const NewTicket = () => {
       pincode: '',
       parentId: ''
     })
-    // Clear errors for these fields
+
     clearFieldErrors(['customerMobile', 'customerEmail', 'cc', 'customRequester'])
   }, [formData.requesterType])
 
-  // Clear errors when fields are populated programmatically
   useEffect(() => {
     if (hasSubmitted) {
       const fieldsToCheck = ['customerMobile', 'customerEmail', 'assignTo', 'customRequester']
@@ -432,7 +406,6 @@ const NewTicket = () => {
     fetchReplies()
   }, [])
 
-  // Helper function to generate unique keys for options
   const getOptionKey = (option, requesterType) => {
     if (!option || typeof option !== 'object') return Math.random().toString()
 
@@ -449,8 +422,10 @@ const NewTicket = () => {
   }
 
   return (
-    <Card >
-     <Typography className='ml-4 mt-6' variant='h4'>New Ticket</Typography>
+    <Card>
+      <Typography className='ml-4 mt-6' variant='h4'>
+        New Ticket
+      </Typography>
       <div className='flex flex-col md:flex-row gap-6 p-6'>
         <div className='w-full md:w-2/3 space-y-3'>
           {/* Subject */}
@@ -464,7 +439,7 @@ const NewTicket = () => {
           />
 
           {/* Requester Type */}
-          <CustomTextField 
+          <CustomTextField
             select
             label='Requestor type*'
             fullWidth
@@ -476,12 +451,12 @@ const NewTicket = () => {
             <MenuItem value='Vendor'>Vendor</MenuItem>
             <MenuItem value='Customer'>Customer</MenuItem>
             <MenuItem value='Employee'>Employee</MenuItem>
-          </CustomTextField >
+          </CustomTextField>
 
           {/* Custom Requester Type */}
           {formData.requesterType === 'Other' && (
             <Box mt={2}>
-              <CustomTextField 
+              <CustomTextField
                 label='Specify Requestor Type*'
                 fullWidth
                 value={formData.customRequesterType}
@@ -610,7 +585,7 @@ const NewTicket = () => {
               }}
               renderInput={params => (
                 //
-                <CustomTextField 
+                <CustomTextField
                   {...params}
                   label={` Search by name or mobile or Id ${formData.requesterType}`}
                   helperText={!formData.requesterType}
@@ -664,7 +639,7 @@ const NewTicket = () => {
           </div>
 
           {/* Mobile Number */}
-          <CustomTextField 
+          <CustomTextField
             label='Mobile Number *'
             fullWidth
             value={formData.customerMobile}
@@ -674,7 +649,7 @@ const NewTicket = () => {
           />
 
           {/* Customer Email */}
-          <CustomTextField 
+          <CustomTextField
             label='Customer Email *'
             fullWidth
             value={formData.customerEmail}
@@ -684,7 +659,7 @@ const NewTicket = () => {
           />
 
           {/* CC */}
-          <CustomTextField 
+          <CustomTextField
             label='Cc'
             fullWidth
             // value={formData.cc}
@@ -692,7 +667,7 @@ const NewTicket = () => {
           />
 
           {/* Assign To */}
-          <CustomTextField 
+          <CustomTextField
             select
             label='Assign to Employee*'
             fullWidth
@@ -715,88 +690,78 @@ const NewTicket = () => {
           </CustomTextField>
 
           {/* Priority and Status */}
-        
+          <div className='flex items-start gap-4 w-full'>
+            <CustomTextField
+              select
+              label='Priority'
+              className='w-1/2'
+              value={formData.priority}
+              onChange={handleInputChange('priority')}
+              error={hasSubmitted && !!errors.priority}
+              helperText={hasSubmitted ? errors.priority : ''}
+            >
+              {priorityOptions.map(option => (
+                <MenuItem key={option} value={option.toUpperCase()}>
+                  {option.charAt(0) + option.slice(1).toLowerCase()}
+                </MenuItem>
+              ))}
+            </CustomTextField>
 
-{/* Priority and Status */}
-<div className='flex items-start gap-4 w-full'>
-  {/* Priority Dropdown */}
-  <CustomTextField
-    select
-    label='Priority'
-    className='w-1/2'
-    value={formData.priority}
-    onChange={handleInputChange('priority')}
-    error={hasSubmitted && !!errors.priority}
-    helperText={hasSubmitted ? errors.priority : ''}
-  >
-    {priorityOptions.map(option => (
-      <MenuItem key={option} value={option.toUpperCase()}>
-        {option.charAt(0) + option.slice(1).toLowerCase()}
-      </MenuItem>
-    ))}
-  </CustomTextField>
+            <CustomTextField
+              select
+              label='Status'
+              className='w-1/2'
+              value={formData.status}
+              onChange={handleInputChange('status')}
+              error={hasSubmitted && !!errors.status}
+              helperText={hasSubmitted ? errors.status : ''}
+            >
+              {statusOptions.map(option => (
+                <MenuItem key={option} value={option.toUpperCase()}>
+                  {option.charAt(0) + option.slice(1).toLowerCase()}
+                </MenuItem>
+              ))}
+            </CustomTextField>
+          </div>
 
-  {/* Status Dropdown */}
-  <CustomTextField
-    select
-    label='Status'
-    className='w-1/2'
-    value={formData.status}
-    onChange={handleInputChange('status')}
-    error={hasSubmitted && !!errors.status}
-    helperText={hasSubmitted ? errors.status : ''}
-  >
-    {statusOptions.map(option => (
-      <MenuItem key={option} value={option.toUpperCase()}>
-        {option.charAt(0) + option.slice(1).toLowerCase()}
-      </MenuItem>
-    ))}
-  </CustomTextField>
-</div>
+          <CustomTextField
+            select
+            label='Select Predefined Reply'
+            fullWidth
+            value={formData.selectedPredefinedReply || ''}
+            onChange={e => {
+              const selectedReply = results.find(reply => reply._id === e.target.value)
+              if (selectedReply?.name && editor) {
+                const currentText = editor.getText()
+                const needsSpace = currentText && !currentText.endsWith(' ') ? ' ' : ''
+                editor.commands.focus()
+                editor.commands.insertContent(`${needsSpace}${selectedReply.name}, `)
 
-         {/* Predefined Reply Dropdown */}
-<CustomTextField
-  select
-  label='Select Predefined Reply'
-  fullWidth
-  value={formData.selectedPredefinedReply || ''}
-  onChange={(e) => {
-    const selectedReply = results.find(reply => reply._id === e.target.value);
-    if (selectedReply?.name && editor) {
-      const currentText = editor.getText();
-      const needsSpace = currentText && !currentText.endsWith(' ') ? ' ' : '';
-      editor.commands.focus();
-      editor.commands.insertContent(`${needsSpace}${selectedReply.name} `);
-      
-      // Clear the selection after inserting
-      setFormData(prev => ({ ...prev, selectedPredefinedReply: '' }));
-      clearFieldErrors(['editor']);
-    }
-  }}
-  SelectProps={{
-    displayEmpty: true,
-    renderValue: (selected) => {
-      if (!selected) {
-        return <em style={{ color: '#999' }}>Select a predefined reply</em>;
-      }
-      const reply = results.find(r => r._id === selected);
-      return reply?.name || '';
-    }
-  }}
->
-  <MenuItem value="" disabled>
-    <em>Select a predefined reply</em>
-  </MenuItem>
-  {results.map((reply) => (
-    <MenuItem key={reply._id || reply.name} value={reply._id}>
-      {reply.name}
-    </MenuItem>
-  ))}
-</CustomTextField>
+                setFormData(prev => ({ ...prev, selectedPredefinedReply: '' }))
+                clearFieldErrors(['editor'])
+              }
+            }}
+            SelectProps={{
+              displayEmpty: true,
+              renderValue: selected => {
+                if (!selected) {
+                  return <em style={{ color: '#999' }}>Select a predefined reply</em>
+                }
+                const reply = results.find(r => r._id === selected)
+                return reply?.name || ''
+              }
+            }}
+          >
+            <MenuItem value='' disabled>
+              <em>Select a predefined reply</em>
+            </MenuItem>
+            {results.map(reply => (
+              <MenuItem key={reply._id || reply.name} value={reply._id}>
+                {reply.name}
+              </MenuItem>
+            ))}
+          </CustomTextField>
 
-
-          {/* here is css problem call unother compnents */}
-          <div>
             <Typography>
               Content / Description <span className='text-red-600'>*</span>
             </Typography>
@@ -812,7 +777,7 @@ const NewTicket = () => {
                 <EditorContent editor={editor} className='min-h-[135px] overflow-y-auto flex px-6 py-4' />
               </CardContent>
             </Card>
-          </div>
+        
 
           {/* File Uploads */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
@@ -824,7 +789,7 @@ const NewTicket = () => {
               onChange={e => {
                 const file = e.target.files?.[0]
                 if (file) handleFileUpload(file)
-                e.target.value = '' // reset input so same file can be uploaded again if needed
+                e.target.value = ''
               }}
             />
             <label htmlFor='file-upload'>
@@ -833,7 +798,6 @@ const NewTicket = () => {
               </Button>
             </label>
 
-            {/* Image Preview with Remove Icon */}
             {files && (
               <Box sx={{ position: 'relative', display: 'inline-block' }}>
                 <img
@@ -867,7 +831,7 @@ const NewTicket = () => {
           {/* Save Button */}
           <Box display='flex' justifyContent='flex-end' mb={2}>
             <Button
-              onClick={onSubmit} // <-- trigger your submission function directly
+              onClick={onSubmit}
               disabled={imageUploaded || attachmentUploaded}
               variant='contained'
               sx={{ color: 'white' }}
@@ -886,7 +850,6 @@ const NewTicket = () => {
                 <strong>Name :</strong> {selected?.name || 'N/A'}
               </Typography>
 
-        
               {formData.requesterType === 'Vendor' && (
                 <Typography variant='body2' color='text.secondary' mb={2}>
                   <strong>Business name :</strong> {selected?.businessName || 'N/A'}

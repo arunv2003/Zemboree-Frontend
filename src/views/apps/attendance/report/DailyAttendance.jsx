@@ -37,6 +37,7 @@ import classnames from 'classnames'
 import styles from '@core/styles/table.module.css'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import punchService from '@/services/attendance/punchInOut.service'
+import workShiftService from '@/services/attendance/workShift.service'
 
 // Column Helper
 const columnHelper = createColumnHelper()
@@ -64,12 +65,32 @@ const DailyAttendance = () => {
   const [data, setData] = useState([])
   const [filteredData, setFilteredData] = useState([])
   const [selectedDate, setSelectedDate] = useState(null)
+  const [isLoading,setIsLoading] = useState()
 
   const [anchorEl, setAnchorEl] = useState(null)
   const open = Boolean(anchorEl)
 
   const handleMenuClick = event => setAnchorEl(event.currentTarget)
   const handleMenuClose = () => setAnchorEl(null)
+
+ // Fetch all shifts
+  const fetchShifts = async () => {
+    try {
+      setIsLoading(true)
+      const response = await workShiftService.getWorkShift()
+      console.log(response,"sdvfgh");
+      
+      setData(response.data)
+    } catch (error) {
+      setData([])
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchShifts()
+  }, [])
 
   // Export PDF
   const handleExportPDF = async () => {

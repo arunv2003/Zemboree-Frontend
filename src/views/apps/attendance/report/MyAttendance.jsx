@@ -83,29 +83,33 @@ const AttendanceReport = () => {
   const handleMenuClose = () => setAnchorEl(null)
 
   // ✅ fetch function
-  const fetchData = async (params = {}) => {
-    try {
-      const res = await punchService.getMyAttendance(params)
+ 
+const fetchData = async (params = {}) => {
+  try {
+    const res = await punchService.getMyAttendance(params)
 
-      const records = (res?.data?.records || []).map(r => ({
-        userName: res?.data?.userName || '',
-        date: r.date,
-        status: r.status,
-        clockIn: r.punchIn?.time ? new Date(r.punchIn.time).toLocaleTimeString() : null,
-        inLocation: r.punchIn?.address || null,
-        clockOut: r.punchOut?.time ? new Date(r.punchOut.time).toLocaleTimeString() : null,
-        outLocation: r.punchOut?.address || null,
-        late: r.isLate ? 'Yes' : 'No',
-        earlyLeave: r.earlyLeave ? 'Yes' : 'No',
-        workingTime: formatHours(r.hours)
-      }))
+    const records = (res?.data?.records || []).map(r => ({
+      userName: res?.data?.userName || '',
+      date: r.date,
+      status: r.status,
+      clockIn: r.punchIn?.time ? new Date(r.punchIn.time).toLocaleTimeString() : null,
+      inLocation: r.punchIn?.address || null,
+      clockOut: r.punchOut?.time ? new Date(r.punchOut.time).toLocaleTimeString() : null,
+      outLocation: r.punchOut?.address || null,
+      late: r.late, // ✅ Use the 'late' field directly from API (it's already "Yes" or "--")
+      earlyLeave: r.earlyLeave ? 'Yes' : 'No',
+      workingTime: formatHours(r.hours)
+    }))
 
-      setData(records)
-      setSummary(res?.data?.summary || {})
-    } catch (err) {
-      console.error('Error fetching attendance:', err)
-    }
+    console.log('Sample record from API:', res?.data?.records[0]) // Debug log
+    console.log('Mapped record:', records[0]) // Debug log
+
+    setData(records)
+    setSummary(res?.data?.summary || {})
+  } catch (err) {
+    console.error('Error fetching attendance:', err)
   }
+}
 
   // ✅ initial load
   useEffect(() => {
@@ -184,7 +188,7 @@ const AttendanceReport = () => {
       }),
       columnHelper.accessor('late', {
         header: 'Late',
-        cell: info => <span style={{ color: info.getValue() === 'Yes' ? 'red' : 'inherit' }}>{info.getValue()}</span>
+        // cell: info => <span style={{ color: info.getValue() === 'Yes' ? 'red' : 'inherit' }}>{info.getValue()}</span>
       }),
       columnHelper.accessor('earlyLeave', { header: 'Early Leaving' }),
       columnHelper.accessor('workingTime', { header: 'Working Hours' })

@@ -147,8 +147,7 @@ const goalService = {
 
       return response.data
     } catch (error) {
-      console.error('Error fetching fresh temple:', error)
-      throw error?.response?.data || { message: 'Something went wrong while fetching fresh temple' }
+      // throw error?.response?.data || { message: 'Something went wrong while fetching fresh temple' }
     }
   },
 
