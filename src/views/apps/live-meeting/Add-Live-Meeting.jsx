@@ -148,24 +148,23 @@ const AddLiveMeetingForm = ({ data }) => {
                     <Controller
                       name="meetingDateTime"
                       control={control}
-                      rules={{ required: 'Meeting Date & Time is required' }}
+                      rules={{ required: "Meeting Date & Time is required" }}
                       render={({ field, fieldState: { error } }) => (
-                        <DateTimePicker
+                        <CustomTextField
                           {...field}
-                          label='Meeting Date & Time'
-                          minDateTime={dayjs()}
-                          sx={{ width: '100%' }}
-                          slotProps={{
-                            textField: {
-                              error: !!error,
-                              helperText: error?.message,
-                              fullWidth: true
-                            }
-                          }}
+                          type="datetime-local"  // ✅ Native date-time input
+                          label="Meeting Date & Time"
+                          fullWidth
+                          InputLabelProps={{ shrink: true }}
+                          inputProps={{ min: dayjs().format("YYYY-MM-DDTHH:mm") }} // ✅ minDateTime
+                          error={!!error}
+                          helperText={error?.message}
                         />
                       )}
                     />
                   </Grid>
+
+
 
                   <Grid item xs={12} md={6}>
                     <CustomTextField
