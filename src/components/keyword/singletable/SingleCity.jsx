@@ -19,7 +19,6 @@ import {
 } from '@tanstack/react-table'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import CustomTextField from '@core/components/mui/TextField'
-import TablePaginationComponent from '@components/TablePaginationComponent'
 import tableStyles from '@core/styles/table.module.css'
 
 // Add this import for classnames
@@ -50,6 +49,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const SingleCityTable = ({ keywordDataState,onSuccess }) => {
+    console.log(keywordDataState,"keywordDataStatekeywordDataState");
     
     
   const [rowSelection, setRowSelection] = useState({})
@@ -63,10 +63,10 @@ const SingleCityTable = ({ keywordDataState,onSuccess }) => {
       columnHelper.accessor('city', {
         header: 'City',
         cell: ({ row }) => {
-          const keyword = row.original?.city || 'N/A'
+          const keyword = row.original?.cityName || 'N/A'
           return (
             <Typography className='font-medium cursor-pointer hover:underline hover:underline hover:text-[#7367F0] text-blue-400' color='text.primary'>
-              {row.original?.firstName} {keyword}
+             {keyword||""}
             </Typography>
           )
         },
@@ -145,7 +145,7 @@ const SingleCityTable = ({ keywordDataState,onSuccess }) => {
           <tbody>
             {table.getRowModel().rows.length > 0 ? (
               table.getRowModel().rows.map(row => (
-                <tr key={row.id} className={classnames({ selected: row.getIsSelected() })} onClick={onSuccess} >
+                <tr key={row.id} className={classnames({ selected: row.getIsSelected() })} onClick={()=>onSuccess(row.original)} >
                   {row.getVisibleCells().map(cell => (
                     <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                   ))}

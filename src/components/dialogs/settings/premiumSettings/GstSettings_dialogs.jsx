@@ -9,38 +9,46 @@ import {
 import { Grid } from "@mui/system";
 import Gstext from "@/services/premium-listing/gst.service";
 import { toast } from "react-toastify";
+import GSTS from "@/services/premium-listing/gst.service";
 
-export default function GSTOptions({setSettingsModalOpen}) {
+export default function GSTOptions({ setSettingsModalOpen }) {
   const [gst, setGst] = useState("");
+  const [data, setData] = useState([]);
 
   const handleChange = async (event, newValue) => {
     if (!newValue) return; // Prevent deselecting
-    const data = { GST: newValue };
-    const result = await Gstext.updateGST(data);
-    getGSt();
+    const payload = { GST: newValue };
+    const result = await Gstext.updateGST(payload);
+    await getGSt();
     toast.success(result.message);
-    setSettingsModalOpen(false)
+    setSettingsModalOpen(false);
   };
 
   const getGSt = async () => {
     const result = await Gstext.getGSTValue();
-    result.data.map((gstValus) => {
-      const SaveGST = gstValus?.GST?.toString(); // ensure string
-      setGst(SaveGST);
+    result.data.forEach((gstValus) => {
+      setGst(gstValus?.GST?.toString() || "");
     });
+  };
+
+  const gstTextService = async () => {
+    const res = await GSTS.getAllACTIVEGST();
+    setData(res.data || []);
   };
 
   useEffect(() => {
     getGSt();
+    gstTextService();
   }, []);
 
-  const gstOptions = [
-    { value: "0", label: "0%", desc: "GST Exempt" },
-    { value: "5", label: "5%", desc: "Use 5% GST" },
-    { value: "12", label: "12%", desc: "Use 12% GST" },
-    { value: "18", label: "18%", desc: "Use 18% GST" },
-    { value: "28", label: "28%", desc: "Use 28% GST" },
-  ];
+  // Map GST options properly
+  const gstOptions = Array.isArray(data)
+    ? data.map((pricePer) => ({
+        value: pricePer.gstPrice?.toString(), // string for ToggleButtonGroup
+        label: `${pricePer.gstPrice}%`,
+        desc: pricePer.message,
+      }))
+    : [];
 
   return (
     <div className="flex justify-center items-center">

@@ -128,7 +128,7 @@ const KeywordPricingForms = ({ selectedKeyword, setModalOpen }) => {
     setPage(0);
   };
 
-  const handleShow = () => {
+  const handleShow = async () => {
     const newErrors = {};
     if (!selectedState) newErrors.state = 'State is required';
     if (!selectedCountry) newErrors.country = 'Country is required';
@@ -136,6 +136,22 @@ const KeywordPricingForms = ({ selectedKeyword, setModalOpen }) => {
     setErrors(newErrors);
 
     if (Object.keys(newErrors).length === 0) {
+      // fetch areas for selected city
+      const areas = await fetchArea(city);
+
+      // if no existing pricing, generate default
+      if (pricingData.length === 0) {
+        const generatedPricingData = areas.map(area => ({
+          areaId: area._id,
+          area: area.name,
+          latitude: area.latitude,
+          longitude: area.longitude,
+          listingPrice: '00.00',
+          positionPrices: positionList.map(() => '00.00'),
+        }));
+        setPricingData(generatedPricingData);
+      }
+
       setAreaOpen(true);
     } else {
       toast.error('Validation failed');
