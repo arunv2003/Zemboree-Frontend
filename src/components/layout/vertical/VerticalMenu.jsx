@@ -1230,9 +1230,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           </SubMenu>
         </SubMenu>
 
-        <MenuItem href={`/${locale}/apps/premium-listing/test`} icon={<i className='tabler-currency-rupee' size={20} />}>
+        {/* <MenuItem href={`/${locale}/apps/premium-listing/test`} icon={<i className='tabler-currency-rupee' size={20} />}>
           Test Premium Listing
-        </MenuItem>
+        </MenuItem> */}
 
 
 

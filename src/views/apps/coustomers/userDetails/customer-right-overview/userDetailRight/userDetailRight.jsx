@@ -65,10 +65,6 @@ const CustomerDetails = ({ customerData, selectedUser }) => {
               },
               { label: 'Created At', value: selectedUser?.createdAt && new Date(selectedUser.createdAt).toLocaleDateString() },
               { label: 'Updated At', value: selectedUser?.updatedAt && new Date(selectedUser.updatedAt).toLocaleDateString() },
-              { label: 'Country', value: selectedUser?.country?.name },
-              { label: 'State', value: selectedUser?.state?.name },
-              { label: 'City', value: selectedUser?.city?.name },
-              { label: 'Area', value: selectedUser?.area?.name },
               { label: 'Gender', value: selectedUser?.gender?.name },
               { label: 'Date of Birth', value: selectedUser?.dateOfBirth && new Date(selectedUser.dateOfBirth).toLocaleDateString() },
 

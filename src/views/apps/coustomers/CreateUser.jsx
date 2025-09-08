@@ -15,36 +15,24 @@ import IconButton from '@mui/material/IconButton'
 import TextField from '@mui/material/TextField'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import { CircularProgress, DialogTitle } from '@mui/material'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import classnames from 'classnames'
 import styles from '@/libs/styles/inputOtp.module.css'
 import Dialog from '@mui/material/Dialog'
-import DialogActions from '@mui/material/DialogActions'
-import Country from '@/services/customers/countryService'
 import MaritalStatus from '@/services/customers/maritalstatus'
 import Interest from '@/services/customers/interestService'
 import Occupation from '@/services/customers/occupation'
 import CreateUser from '@/services/customers/createService.js'
 import Gender from '@/services/customers/gender'
-
 import Radio from '@mui/material/Radio'
 import RadioGroup from '@mui/material/RadioGroup'
 import FormControlLabel from '@mui/material/FormControlLabel'
-import Switch from '@mui/material/Switch'
 import EmailOtpService from '@/services/otp/EmailOtp'
-import { useRouter } from 'next/navigation'
-// Third-party Imports
 import { toast } from 'react-toastify'
-
-// Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 import MobileOtp from '@/components/coustomer/sendOtp/MobileOtp'
 import EmailOtp from '@/components/coustomer/sendOtp/EmailOtp'
 import Image from '@/services/imageService'
-
-import SMS from '@/services/otp/SendOtp'
-import { email } from 'valibot'
-
 
 const CreateUserForm = () => {
   const [formData, setFormData] = useState({
@@ -58,204 +46,126 @@ const CreateUserForm = () => {
     isConfirmPasswordShown: false,
     firstName: '',
     lastName: '',
-    country: '',
-    state: '',
-    city: '',
-    area: '',
     occupation: '',
     maritalStatus: '',
     interest: [],
     gender: '',
     dateOfBirth: '',
-    imgSrc: '/images/avatars/1.png',
-    image: '',
+    imgSrc: '',
+    image: '', // this will hold uploaded image if any
     referralCode: '',
     status: 'ACTIVE'
   })
+
   const router = useRouter()
-
-  const mobileVerified = (data) => {
-    setFormData(prev => ({ ...prev, phoneVerified: data }))
-  }
-
-  const emailVerified = (data) => {
-    setFormData(prev => ({ ...prev, emailVerified: data }))
-  }
-  console.log(formData,'formDataformData')
-
-  const [isEmailOtpModalOpen, setEmailOtpModalOpen] = useState(false)
-
-  const [MobileOtpModalOpen, setMobileOtpModalOpen] = useState(false)
-  const [otpType, setOtpType] = useState('')
-
   const { lang: locale } = useParams()
 
-
+  const [isEmailOtpModalOpen, setEmailOtpModalOpen] = useState(false)
+  const [MobileOtpModalOpen, setMobileOtpModalOpen] = useState(false)
+  const [otpType, setOtpType] = useState('')
   const [otp, setOtp] = useState(null)
 
-  const handleEmailOpenOtpModal = async () => {
-
-    const data = {
-      email: formData.email,
-      name: formData.firstName
-    }
-
-    const response = await CreateUser.checkEmail(data)
-    toast.success(response.message)
-    console.log(response)
-    if (response?.success ==  true) {
-      setEmailOtpModalOpen(true)
-    }
-  }
-
-  const handleEmailCloseOtpModal = () => {
-    setEmailOtpModalOpen(false)
-  }
-
-  const handleMobileOpenOtpModal = async () => {
-    const result = await CreateUser.checkPhone(formData?.phone)
-    toast.success(result.message)
-    if (result?.data.type == "success") {
-      setMobileOtpModalOpen(true)
-    }
-
-  }
-  const handleMobileCloseOtpModal = () => {
-    setMobileOtpModalOpen(false)
-  }
-  const [errors, setErrors] = useState({
-    email: '',
-    phone: '',
-    password: '',
-    confirmPassword: '',
-    firstName: '',
-    lastName: '',
-    maritalStatus: '',
-    interest: '',
-    occupation: '',
-    country: '',
-    state: '',
-    city: '',
-    area: '',
-    gender: '',
-    date: '',
-    status: ''
-  })
-
-  const [country, setCountry] = useState()
-  const [state, setState] = useState()
-  const [allCitys, setcityes] = useState()
-  const [allArea, setAllArea] = useState()
+  const [errors, setErrors] = useState({})
   const [maritalStatus, setMaritalStatus] = useState()
   const [interest, setInterest] = useState([])
   const [occupation, setoccupation] = useState()
   const [getGender, setgetGender] = useState()
   const [imageLoader, setimageLoader] = useState(false)
 
-  const countrys = async () => {
-    const result = await Country.getCountry()
-
-    setCountry(result.data)
-  }
-
-  useEffect(() => {
-    countrys()
-  }, [])
-
-
-
-  const states = async (CountryId) => {
-    const result = await Country.getState(CountryId)
-
-    setState(result.data)
-  }
-
-
-  const citys = async (stateId) => {
-    const result = await Country.getCity(stateId)
-    setcityes(result.data)
-  }
-
-
-  const area = async (cityId) => {
-    const result = await Country.getArea(cityId)
-
-    setAllArea(result.data)
-
-  }
-
+  // === Fetch dropdown data ===
   const getmaritalStatus = async () => {
     const result = await MaritalStatus.getMaritalStatus()
     setMaritalStatus(result.data)
   }
-
-  useEffect(() => {
-    getmaritalStatus()
-  }, [])
-
-
   const getInterest = async () => {
     const result = await Interest.getInterest()
     setInterest(result.data)
   }
-
-  useEffect(() => {
-    getInterest()
-  }, [])
-
   const getoccupation = async () => {
     const result = await Occupation.getOccupation()
     setoccupation(result.data)
   }
-  useEffect(() => {
-    getoccupation()
-  }, [])
-
-
   const gender = async () => {
     const result = await Gender.getGender()
     setgetGender(result.data)
+
+    // pre-set default gender + image
+    if (result?.data?.length) {
+      setFormData(prev => ({
+        ...prev,
+        gender: result.data[0]._id,
+        imgSrc: result.data[0].image
+      }))
+    }
   }
 
-
   useEffect(() => {
+    getmaritalStatus()
+    getInterest()
+    getoccupation()
     gender()
   }, [])
 
+  // === OTP Handlers ===
+  const mobileVerified = (data) => {
+    setFormData(prev => ({ ...prev, phoneVerified: data }))
+  }
+  const emailVerified = (data) => {
+    setFormData(prev => ({ ...prev, emailVerified: data }))
+  }
+  const handleEmailOpenOtpModal = async () => {
+    const data = { email: formData.email, name: formData.firstName }
+    const response = await CreateUser.checkEmail(data)
+    toast.success(response.message)
+    if (response?.success) setEmailOtpModalOpen(true)
+  }
+  const handleEmailCloseOtpModal = () => setEmailOtpModalOpen(false)
+  const handleMobileOpenOtpModal = async () => {
+    const result = await CreateUser.checkPhone(formData?.phone)
+    toast.success(result.message)
+    if (result?.data.type === 'success') setMobileOtpModalOpen(true)
+  }
+  const handleMobileCloseOtpModal = () => setMobileOtpModalOpen(false)
 
+  // === Password Toggle ===
   const handleClickShowPassword = () =>
     setFormData(prev => ({ ...prev, isPasswordShown: !prev.isPasswordShown }))
-
   const handleClickShowConfirmPassword = () =>
     setFormData(prev => ({ ...prev, isConfirmPasswordShown: !prev.isConfirmPasswordShown }))
 
+  // === Image Upload ===
   const handleFileChange = async (e) => {
-
-
     try {
       setimageLoader(true)
       const file = e.target.files?.[0]
-      const formData = new FormData()
-      formData.append('image', file);
-      const imageUrls = await Image.uploadImage(formData)
-      setFormData(prev => ({ ...prev, imgSrc: imageUrls?.data?.url, image: imageUrls?.data?.url }))
+      const formDataImg = new FormData()
+      formDataImg.append('image', file)
+      const imageUrls = await Image.uploadImage(formDataImg)
+      setFormData(prev => ({
+        ...prev,
+        imgSrc: imageUrls?.data?.url,
+        image: imageUrls?.data?.url // mark as user uploaded
+      }))
     } catch (error) {
       console.error('Error uploading image:', error)
       toast.error('Error uploading image')
     } finally {
       setimageLoader(false)
     }
-
   }
-
 
   const handleResetImage = () => {
-    setFormData(prev => ({ ...prev, imgSrc: '/images/avatars/1.png', imageFile: null }))
+    setFormData(prev => ({
+      ...prev,
+      imgSrc: '/images/avatars/1.png',
+      image: ''
+    }))
   }
 
+  // === Validation ===
   const validateForm = () => {
     const newErrors = {}
-    const { email, phone, password, status, confirmPassword, firstName, lastName, maritalStatus, interest, occupation, country, state, city, area, gender, dateOfBirth } = formData
+    const { email, phone, password, status, confirmPassword, firstName, lastName, maritalStatus, interest, occupation, gender, dateOfBirth } = formData
 
     if (!firstName) newErrors.firstName = 'First Name is required'
     if (!lastName) newErrors.lastName = 'Last Name is required'
@@ -267,10 +177,6 @@ const CreateUserForm = () => {
     if (!maritalStatus) newErrors.maritalStatus = 'Marital Status is required'
     if (!interest.length) newErrors.interest = 'Interest is required'
     if (!occupation) newErrors.occupation = 'Occupation is required'
-    if (!country) newErrors.country = 'Country is required'
-    if (!state) newErrors.state = 'State is required'
-    if (!city) newErrors.city = 'City is required'
-    if (!area) newErrors.area = 'Area is required'
     if (!gender) newErrors.gender = 'Gender is required'
     if (!dateOfBirth) newErrors.dateOfBirth = 'Date is required'
     if (!status) newErrors.status = "Status is Required"
@@ -280,19 +186,16 @@ const CreateUserForm = () => {
   }
 
   const handleSubmit = async () => {
+    console.log(formData, "saasasasa");
+
     if (validateForm()) {
       try {
         const result = await CreateUser.createUser(formData)
         toast.success(result.message)
         router.push(`/apps/coustomers/alluser`)
       } catch (error) {
-
-        const errorMessage =
-          error.response?.data?.message || // API-defined error message
-          error.message ||                // Axios fallback
-          "Something went wrong";         // Last fallback
-
-        toast.error(errorMessage);
+        const errorMessage = error.response?.data?.message || error.message || "Something went wrong"
+        toast.error(errorMessage)
       }
     } else {
       toast.error('Please fix the errors.')
@@ -348,7 +251,7 @@ const CreateUserForm = () => {
               Send OTP
             </Button>
             <Typography className={`${formData?.emailVerified ? "text-green-600" : "text-red-600"} mt-5`}>
-              {formData?.emailVerified ? '✅ Verified' : '❌ Unverified'}
+              {formData?.emailVerified ? '✅ Verified' : '❌ Not verified'}
             </Typography>
 
           </Grid>
@@ -384,7 +287,7 @@ const CreateUserForm = () => {
           <Grid size={{ xs: 12, md: 3 }} className='h-10  flex gap-10 item-center '>
             <Button className='bg-[#7367E9] text-white w-55 h-10 mt-4' disabled={formData.phoneVerified === true} onClick={() => handleMobileOpenOtpModal()}>Send OTP</Button>
             <Typography className={`${formData?.phoneVerified ? "text-green-600" : "text-red-600"} mt-5`}>
-              {formData?.phoneVerified ? '✅ Verified' : '❌ Unverified'}
+              {formData?.phoneVerified ? '✅ Verified' : '❌ Not verified'}
             </Typography>
 
           </Grid>
@@ -505,135 +408,8 @@ const CreateUserForm = () => {
               helperText={errors.dateOfBirth}
             />
           </Grid>
-          <Grid size={{ xs: 12, md: 3 }}>
-            <CustomTextField
-              select
-              fullWidth
-              label="Country"
-              value={formData.country}
-              onChange={e => {
-                const selectedCountryId = e.target.value;
-                setFormData({ ...formData, country: selectedCountryId });
-                states(selectedCountryId); // call your function with the selected country ID
-              }}
-              error={!!errors.country}
-              helperText={errors.country}
-              SelectProps={{
-                displayEmpty: true,
-                renderValue: (selected) => {
-                  if (!selected) {
-                    return <span >Select Country</span>;
-                  }
-                  const selectedItem = country.find((item) => item._id === selected);
-                  return selectedItem ? selectedItem.name : '';
-                },
-              }}
-
-            >
-              <MenuItem value='' disabled>Select Country</MenuItem>
-              {Array.isArray(country) &&
-                country.map((item) => (
-                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                ))}
-            </CustomTextField>
-
-          </Grid>
-          <Grid size={{ xs: 12, md: 3 }}>
-            <CustomTextField
-              select
-              fullWidth
-              label="State"
-              value={formData.state}
-              onChange={e => {
-                const selectedStateId = e.target.value;
-                setFormData({ ...formData, state: selectedStateId });
-                citys(selectedStateId); // call your function with the selected state ID
-              }}
-              error={!!errors.state}
-              helperText={errors.state}
-              SelectProps={{
-                displayEmpty: true,
-                renderValue: (selected) => {
-                  if (!selected) {
-                    return <span >Select State</span>;
-                  }
-                  const selectedItem = state.find((item) => item._id === selected);
-                  return selectedItem ? selectedItem.name : '';
-                },
-              }}
-            >
-              <MenuItem value='' disabled>Select State</MenuItem>
-              {Array.isArray(state) && state.map((item) => (
-                <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-              ))}
-            </CustomTextField>
-
-          </Grid>
-          <Grid size={{ xs: 12, md: 3 }}>
-            <CustomTextField
-              select
-              fullWidth
-              label="City"
-              value={formData.city}
-              onChange={e => {
-                const selectedCityId = e.target.value;
-                setFormData({ ...formData, city: selectedCityId });
-                area(selectedCityId); // optionally pass selected city if needed
-              }}
-              error={!!errors.city}
-              helperText={errors.city}
-              SelectProps={{
-                displayEmpty: true,
-                renderValue: (selected) => {
-                  if (!selected) {
-                    return <span >Select City</span>;
-                  }
-                  const selectedItem = allCitys.find((item) => item._id === selected);
-                  return selectedItem ? selectedItem.name : '';
-                },
-              }}
-
-            >
-              <MenuItem value='' disabled>Select City</MenuItem>
-              {Array.isArray(allCitys) &&
-                allCitys.map((city) => (
-                  <MenuItem key={city._id} value={city._id}>{city.name}</MenuItem>
-                ))}
-            </CustomTextField>
-
-          </Grid>
-          <Grid size={{ xs: 12, md: 3 }}>
-            <CustomTextField
-              select
-              fullWidth
-              label='Area'
-              value={formData.area}
-              onChange={e => setFormData({ ...formData, area: e.target.value })}
-              error={!!errors.area}
-              helperText={errors.area}
-              SelectProps={{
-                displayEmpty: true,
-                renderValue: (selected) => {
-                  if (!selected) {
-                    return <span >Select Area</span>;
-                  }
-                  const selectedItem = allArea.find((item) => item._id === selected);
-                  return selectedItem ? selectedItem.name : '';
-                },
-              }}
-            >
-              <MenuItem value='' disabled>Select Area</MenuItem>
-              {
-                Array.isArray(allArea) && allArea.map((area) => (
-                  <MenuItem key={area._id} value={area._id}>{area.name}</MenuItem>
-                ))
-              }
-            </CustomTextField>
-          </Grid>
-
           <Grid size={{ xs: 12, md: 6 }}>
             <div className='flex max-sm:flex-col items-center gap-6 relative'>
-
               <div className="relative h-[100px] w-[100px]">
                 {imageLoader && (
                   <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 z-10">
@@ -651,7 +427,6 @@ const CreateUserForm = () => {
                 />
               </div>
 
-
               <div className='flex flex-grow flex-col gap-4'>
                 <div className='flex flex-col sm:flex-row gap-4'>
                   <Button component='label' variant='contained' htmlFor='account-settings-upload-image'>
@@ -667,7 +442,6 @@ const CreateUserForm = () => {
                       sx={{ display: 'none' }}
                     />
                   </Button>
-
                   <Button variant='tonal' color='secondary' onClick={handleResetImage}>
                     Reset
                   </Button>
@@ -677,15 +451,31 @@ const CreateUserForm = () => {
             </div>
           </Grid>
 
+          {/* Gender */}
           <Grid size={{ xs: 12, md: 3 }}>
             <Typography color='text.primary'>Gender</Typography>
-            <RadioGroup row aria-label='controlled' name='controlled' value={formData._id} onChange={e => setFormData({ ...formData, gender: e.target.value })}>
-              {/* <MenuItem value='' disabled>Select Gender</MenuItem> */}
+            <RadioGroup
+              row
+              aria-label='controlled'
+              name='controlled'
+              value={formData.gender}
+              onChange={e => {
+                const selectedGenderId = e.target.value
+                const selectedGender = getGender?.find(g => g._id === selectedGenderId)
+                setFormData(prev => ({
+                  ...prev,
+                  gender: selectedGenderId,
+                  // Only set image if user hasn't uploaded a custom image
+                  imgSrc: prev.image ? prev.imgSrc : selectedGender?.image,
+                  image: prev.image ? prev.image : selectedGender?.image
+                }))
+              }}
+            >
 
-              {
-                Array.isArray(getGender) && getGender.map((gender) => (<FormControlLabel key={gender._id} value={gender._id} control={<Radio />} label={gender.name} />))
-              }
-
+              {Array.isArray(getGender) &&
+                getGender.map(gender => (
+                  <FormControlLabel key={gender._id} value={gender._id} control={<Radio />} label={gender.name} />
+                ))}
             </RadioGroup>
             {errors.gender && <Typography color='red'>{errors.gender}</Typography>}
           </Grid>

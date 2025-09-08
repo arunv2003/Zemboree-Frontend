@@ -16,6 +16,8 @@ const AddProductPage = ({ tabContentList }) => {
     const [activeTab, setActiveTab] = useState('addProduct')
 
     const handleChange = (event, value) => {
+        
+        
         setActiveTab(value)
     }
 
