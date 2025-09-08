@@ -3,7 +3,7 @@ import { toast } from 'react-toastify'
 
 const BASE_URL = `${process.env.NEXT_PUBLIC_URL}/spritual/christ`
 
-axios.defaults.headers.common['Authorization'] = headers.Authorization
+// axios.defaults.headers.common['Authorization'] = headers.Authorization
 
 const ChristFestivalService = {
     create: async (values) => {
