@@ -106,6 +106,20 @@ const quizRoute = {
             return error
         }
     },
+    DeleteCoinTransaction: async (id) => {
+        const token = sessionStorage.getItem("user_token");
+        const headers = {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        };
+
+        try {
+            const response = await axios.delete(`${BASE_URL}/quiz-type/delete/coin/${id}`, { headers });
+            return response.data;
+        } catch (error) {
+            return error
+        }
+    },
     contestScore: async (contestId) => {
         const token = sessionStorage.getItem("user_token");
         const headers = {
@@ -143,7 +157,7 @@ const quizRoute = {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
             };
-            const response = await axios.get(`${BASE_URL}/quiz-type/allleaderboard`,  { headers });
+            const response = await axios.get(`${BASE_URL}/quiz-type/allleaderboard`, { headers });
             return response.data;
         } catch (error) {
             return error.response.data;
@@ -157,7 +171,7 @@ const quizRoute = {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
             };
-            const response = await axios.get(`${BASE_URL}/quiz-type/dailyleaderboard`,  { headers });
+            const response = await axios.get(`${BASE_URL}/quiz-type/dailyleaderboard`, { headers });
             return response.data;
         } catch (error) {
             return error.response.data;
@@ -171,7 +185,7 @@ const quizRoute = {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
             };
-            const response = await axios.get(`${BASE_URL}/quiz-type/monthlyleaderboard`,  { headers });
+            const response = await axios.get(`${BASE_URL}/quiz-type/monthlyleaderboard`, { headers });
             return response.data;
         } catch (error) {
             return error.response.data;
