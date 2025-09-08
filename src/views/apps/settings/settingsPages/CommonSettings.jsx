@@ -90,6 +90,12 @@ const settingsItems = [
     description: "Manage sitemap configuration",
     icon: <Map className="text-gray-600" />,
   },
+  {
+    id: 10,
+    title: "GOOGLE API SETTINGS",
+    description: "Manage Google Api configuration",
+    icon: <Map className="text-gray-600" />,
+  },
 ];
 
 export default function CommonSettings() {

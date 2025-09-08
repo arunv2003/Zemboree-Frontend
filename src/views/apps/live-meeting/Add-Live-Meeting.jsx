@@ -87,6 +87,7 @@ const AddLiveMeetingForm = ({ data }) => {
   }
 
   const onSubmit = async formData => {
+    console.log("assdasad")
     if (!formData.meetingDateTime) {
       toast.error('Meeting Date & Time is required')
       return
@@ -102,7 +103,7 @@ const AddLiveMeetingForm = ({ data }) => {
       description: formData.description || '',
       meetingDateTime: formData.meetingDateTime.toISOString(),
       duration: parseInt(formData.duration),
-      link: formData.link.trim(),
+      // link: formData.link.trim(),
       members: selectedMembers
     }
 
@@ -181,7 +182,7 @@ const AddLiveMeetingForm = ({ data }) => {
                     />
                   </Grid>
 
-                  <Grid item xs={12}>
+                  {/* <Grid item xs={12}>
                     <CustomTextField
                       label='Meeting Link'
                       fullWidth
@@ -193,10 +194,10 @@ const AddLiveMeetingForm = ({ data }) => {
                           message: 'Enter a valid URL'
                         }
                       })}
-                      error={!!errors.link}
-                      helperText={errors.link?.message}
+                      // error={!!errors.link}
+                      // helperText={errors.link?.message}
                     />
-                  </Grid>
+                  </Grid> */}
 
                   <Grid item xs={12}>
                     <CustomTextField
