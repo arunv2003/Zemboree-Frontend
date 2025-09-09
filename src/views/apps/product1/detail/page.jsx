@@ -56,12 +56,14 @@ import productCategoryService from '@/services/product/productCategory'
 import attributeService from '@/services/attribute/attribute.service'
 import product1Service from '@/services/product/product1'
 import ImageService from '@/services/imageService'
+import { Router } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import ProductGroup from "@/services/product/productGroup"
 
 const EditorToolbar = ({ editor }) => {
     if (!editor) {
         return null
     }
-
     return (
         <div className='flex flex-wrap gap-x-3 gap-y-1 pbs-6 pbe-4 pli-6'>
             <CustomIconButton
@@ -147,6 +149,7 @@ const EditorToolbar = ({ editor }) => {
 }
 
 const AddEditProductForm = ({ productData, productId, businessId }) => {
+    const router = useRouter()
     const [categorySearchQuery, setCategorySearchQuery] = useState('')
     const [categorySearchResults, setCategorySearchResults] = useState([])
     const [selectedCategories, setSelectedCategories] = useState([])
@@ -157,7 +160,7 @@ const AddEditProductForm = ({ productData, productId, businessId }) => {
     const [thumbnailImage, setThumbnailImage] = useState('')
     const [productImages, setProductImages] = useState([])
     const [loading, setLoading] = useState(false)
-
+    const [productGroup,setProductGroup]=useState([])
     const [formData, setFormData] = useState({
         businessId,
         productName: '',
@@ -173,6 +176,7 @@ const AddEditProductForm = ({ productData, productId, businessId }) => {
         attributes: {},
         productVariations: [],
         variants: [],
+        group:"",
         hasVariants: false
     })
 
@@ -278,6 +282,17 @@ const AddEditProductForm = ({ productData, productId, businessId }) => {
             }
         }
     }, [productData, businessId]);
+
+    const getProductGroup = async () => {
+        if (businessId) {
+            const result = await ProductGroup.getGroupByVendorId(businessId)
+           setProductGroup(result.data)
+        }
+
+    }
+    useEffect(() => {
+        getProductGroup()
+    }, [businessId])
 
     useEffect(() => {
         if (categorySearchQuery.trim()) {
@@ -499,6 +514,9 @@ const AddEditProductForm = ({ productData, productId, businessId }) => {
         setEditVariantDialog({ open: true, variant: { ...variant }, index });
     };
 
+
+
+
     const handleSaveVariant = () => {
         const { variant, index } = editVariantDialog;
         setFormData(prev => ({
@@ -549,6 +567,7 @@ const AddEditProductForm = ({ productData, productId, businessId }) => {
             productName: formData.productName,
             exchangeReturn: formData.exchangeReturn,
             gst: formData.gst,
+            group: formData.group,
             hsnCode: formData.hsnCode,
             description: editor ? editor.getHTML() : '',
             price: Number(formData.price) || 0,
@@ -566,17 +585,22 @@ const AddEditProductForm = ({ productData, productId, businessId }) => {
         };
 
         setLoading(true);
+
+        
         try {
             let response;
             if (productData && productData._id) {
                 // Update existing product
                 response = await product1Service.updateProduct1(productData._id, submitData);
             } else {
+                console.log(submitData, "submitDatasubmitDatasubmitData");
+
                 // Create new product
                 response = await product1Service.addProduct1(submitData);
             }
 
-            if (response.data?.success) {
+
+            if (response?.success) {
                 toast.success(`Product ${productData ? 'updated' : 'created'} successfully`);
 
                 if (!productData) {
@@ -606,6 +630,9 @@ const AddEditProductForm = ({ productData, productId, businessId }) => {
                     if (editor) {
                         editor.commands.setContent('');
                     }
+                } else {
+
+                    router.back()
                 }
             } else {
                 toast.error(`Failed to ${productData ? 'update' : 'create'} product`);
@@ -639,6 +666,41 @@ const AddEditProductForm = ({ productData, productId, businessId }) => {
 
     return (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+            <Card>
+                <CardHeader title='Group Section' />
+                <CardContent>
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <CustomTextField
+                            select
+                            fullWidth
+                            label='Product Group'
+                            placeholder="Select Group"
+                            value={formData.group}
+                            onChange={e => setFormData({ ...formData, group: e.target.value })}
+                            slotProps={{
+                                select: {
+                                    displayEmpty: true,
+                                    renderValue: (selected )=> {
+                                        if (selected === '') {
+                                            return <p>Select Marital Status</p>
+                                        }
+                                        const selectedItem = productGroup.find(item => item._id === selected)
+                                        return selectedItem ? selectedItem.name : ''
+                                    }
+                                }
+                            }}
+                        >
+                            <MenuItem value='' disabled>Select Product Group</MenuItem>
+                            {
+                                Array.isArray(productGroup) && productGroup.map((group) => (
+                                    <MenuItem key={group._id} value={group._id}>{group.name}</MenuItem>
+                                ))
+                            }
+
+                        </CustomTextField>
+                    </Grid>
+                </CardContent>
+            </Card>
             <Card>
                 <CardHeader title='Category Section' />
                 <CardContent>
@@ -1171,7 +1233,7 @@ const AddEditProductForm = ({ productData, productId, businessId }) => {
                     onClick={handleSubmit}
                     startIcon={<i className="tabler-check" />}
                 >
-                    {productData ? 'Update Product' : 'Create Product'}
+                    {productId ? 'Update Product' : 'Create Product'}
                 </Button>
             </Box>
         </Box>

@@ -28,7 +28,6 @@ const CreateStory = ({ onsuccess, getData }) => {
 
   const [formData, setFormData] = useState({
     images: [],
-    description: '',
     chooseType: '',
     status: 'PENDING',
     chooseTypeModel: '',
@@ -148,10 +147,10 @@ const CreateStory = ({ onsuccess, getData }) => {
 
   // --- Validate Form ---
   const validateForm = () => {
-    const { chooseType, description, locution, status, locutionkm } = formData
+    const { chooseType, locution, status, locutionkm } = formData
     const newErrors = {}
     if (!chooseType) newErrors.chooseType = 'User Type is required'
-    if (!description) newErrors.description = 'Description is required'
+
     if (!locution) newErrors.locution = 'Location is required'
     if (!status) newErrors.status = 'Status is required'
     if (!locutionkm) newErrors.locutionkm = 'Visibility KM is required'
@@ -162,6 +161,8 @@ const CreateStory = ({ onsuccess, getData }) => {
   // --- Submit ---
   const handleSubmit = async () => {
     if (!validateForm()) return
+    console.log(formData,"sssssss");
+    
     try {
       const result = await CreateStorys.createStory(formData)
       toast.success(result.message)
@@ -230,20 +231,6 @@ const CreateStory = ({ onsuccess, getData }) => {
                 )
               })}
             </div>
-          </Grid>
-
-          {/* Description */}
-          <Grid size={{ xs: 12 }}>
-            <CustomTextField
-              fullWidth
-              label="Description"
-              multiline
-              rows={4}
-              value={formData.description}
-              onChange={e => setFormData({ ...formData, description: e.target.value })}
-              error={!!errors.description}
-              helperText={errors.description}
-            />
           </Grid>
 
           {/* Choose Type */}

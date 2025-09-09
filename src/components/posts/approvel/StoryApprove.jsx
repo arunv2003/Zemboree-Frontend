@@ -14,7 +14,8 @@ import CustomTextField from '@core/components/mui/TextField'
 import ReadGoogleMapLocation from '@/components/dialogs/posts/ReadOnlyLocution'
 
 const StoryApprove = ({ EditSelectedStory, setEditModalOpen, getData }) => {
-
+    console.log(EditSelectedStory,"EditSelectedStoryEditSelectedStory");
+    
 
     const [vendorData, setVendorData] = useState([])
     const [query, setQuery] = useState('')
@@ -23,7 +24,6 @@ const StoryApprove = ({ EditSelectedStory, setEditModalOpen, getData }) => {
     const [formData, setFormData] = useState({
         images: [],
         imgSrcList: [],
-        description: '',
         chooseType: '',
         status: 'PENDING',
         chooseTypeId: '',
@@ -35,7 +35,6 @@ const StoryApprove = ({ EditSelectedStory, setEditModalOpen, getData }) => {
     })
     const [errors, setErrors] = useState({
         chooseType: '',
-        description: '',
         status: '',
         chooseTypeId: '',
         locution: '',
@@ -62,7 +61,6 @@ const StoryApprove = ({ EditSelectedStory, setEditModalOpen, getData }) => {
             setFormData({
                 images: images,
                 imgSrcList: imgSrcList,
-                description: EditSelectedStory.description || '',
                 chooseType: EditSelectedStory.chooseType || '',
                 status: EditSelectedStory.status || 'PENDING',
                 chooseTypeId: EditSelectedStory.chooseTypeId || '',
@@ -124,10 +122,9 @@ const StoryApprove = ({ EditSelectedStory, setEditModalOpen, getData }) => {
     // Validate form
     const validateForm = () => {
         const newErrors = {}
-        const { chooseType, description, chooseTypeId, locution, locutionkm, status } = formData
+        const { chooseType, chooseTypeId, locution, locutionkm, status } = formData
 
         if (!chooseType) newErrors.chooseType = 'User Type is required'
-        if (!description) newErrors.description = 'Description is required'
         if (!locution) newErrors.locution = 'Location is required'
         if (!status) newErrors.status = 'Status is required'
         if (!locutionkm) newErrors.locutionkm = 'Visibility KM is required'
@@ -138,11 +135,9 @@ const StoryApprove = ({ EditSelectedStory, setEditModalOpen, getData }) => {
 
     // Handle form submission
     const handleSubmit = async () => {
-        const payload = {
-            status: formData.status
-        }
+      
         const id = EditSelectedStory._id
-        const StoryUpdate = await Story.approveStoryBy(id, payload)
+        const StoryUpdate = await Story.approveStoryBy(id, formData)
         console.log(StoryUpdate, 'StoryUpdate');
         toast.success(StoryUpdate.message)
         setEditModalOpen(false)
@@ -205,21 +200,8 @@ const StoryApprove = ({ EditSelectedStory, setEditModalOpen, getData }) => {
                         </div>
                     </Grid>
 
-                    {/* Description Field */}
-                    <Grid size={{ xs: 12 }}>
-                        <CustomTextField
-                            fullWidth
-                            label='Description'
-                            placeholder='Enter Description'
-                            value={formData.description}
-                            disabled
-                            multiline
-                            rows={4}
-                            onChange={e => setFormData({ ...formData, description: e.target.value })}
-                            error={!!errors.description}
-                            helperText={errors.description}
-                        />
-                    </Grid>
+
+                   
 
                     {/* User Type Selection */}
                     <Grid size={{ xs: 12, md: 6 }}>
