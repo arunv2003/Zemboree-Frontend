@@ -325,6 +325,10 @@ export const MailProvider = ({ children }) => {
 
     // fetch sent mails
 
+    const [pagesNo, setpagesNo] = useState(1);
+    const [limits, setlimits] = useState(10);
+    const [sentloading, setsentloading] = useState(false);
+
     const SentMails = async (type) => {
 
         const token = sessionStorage.getItem("user_token");
@@ -334,10 +338,13 @@ export const MailProvider = ({ children }) => {
         };
 
         try {
-            const response = await axios.get(`${BASE_URL}/mail/folders/${type}`, { headers });
+            setsentloading(true);
+            const response = await axios.get(`${BASE_URL}/mail/folders/${type}?pageNo=${pagesNo}&limit=${limits}`, { headers });
             return response.data;
         } catch (error) {
             return error;
+        } finally {
+            setsentloading(false);
         }
 
     }
@@ -675,7 +682,8 @@ export const MailProvider = ({ children }) => {
         sentMails, setSentMails,
         draftMails, setDraftMails,
         trashMails, setTrashMails,
-        setPage, limit, total, page, pageloading
+        setPage, limit, total, page, pageloading,
+        setpagesNo, limits, sentloading, pagesNo
 
     }
 
