@@ -26,6 +26,9 @@ const statusOptions = ['PENDING', 'APPROVED', 'REJECTED']
 
 const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
 
+
+    
+
     const params = useParams()
     const businessId = params?.id
 
@@ -115,7 +118,8 @@ const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
 
     const handleSubmit = async e => {
         e.preventDefault()
-
+     
+        
         if (!userData.groupId || !userData.businessId || !userData.name || !userData.stock || !userData.actualPrice || !userData.offerPrice) {
             toast.error('Please fill all required fields.')
             return
@@ -132,6 +136,8 @@ const AddProductInfo = ({ open, setOpen, data, onSuccess }) => {
             images: userData.images,
             status: userData.status,
         }
+
+ 
 
         try {
             let res

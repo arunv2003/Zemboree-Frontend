@@ -20,6 +20,7 @@ import { motion, AnimatePresence, hover } from 'framer-motion'
 import { toast } from 'react-toastify'
 import RestoreFromTrashIcon from '@mui/icons-material/RestoreFromTrash'
 import CustomTextField from '@/@core/components/mui/TextField'
+import PaginationRounded from '../announce/list/pagination'
 
 
 const Dot = ({ color }) => (
@@ -41,7 +42,7 @@ const Dot = ({ color }) => (
 function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId, GetallLabel, Mails, SaveMail, SentMails, setMails, fetchData, MoveTrash, RestoreMail, DeletePermanentMail, MarkSeen, getLabelbyMsgId, setisReply, setisForward, copyAlldata, InTrash, setInTrash, InInbox, setInbox, InDraft, setInDraft, InSend, setInSent, Starred, setStarred,
     sentMails, setSentMails,
     draftMails, setDraftMails,
-    trashMails, setTrashMails }) {
+    trashMails, setTrashMails, limit, total, page, setPage, pageloading }) {
     const [mobileOpen, setMobileOpen] = useState(false)
     const [selectedEmail, setSelectedEmail] = useState(null)
     const [isMounted, setIsMounted] = useState(false)
@@ -683,7 +684,7 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                 </div>
 
                 {isMounted && (
-                    loading ? (
+                    loading || pageloading ? (
                         <div className="flex-1 flex justify-center items-center">
                             {/* <p className="text-gray-500 text-lg">Loading...</p>
                              */}
@@ -1035,6 +1036,16 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                         </AnimatePresence>
                     )
 
+                )}
+                {InInbox && (
+
+                    <div className='flex justify-end m-2'>
+                        <PaginationRounded
+                            count={Math.ceil(total / limit)}
+                            page={page}
+                            onChange={(event, value) => setPage(value)}
+                        />
+                    </div>
                 )}
             </div>
         </div>)

@@ -77,16 +77,12 @@ const interest = {
   },
 
   updateInterest: async (data) => {
-
-    console.log(data)
     const id = data._id
     const token = sessionStorage.getItem("user_token");
     try {
       const headers = {
         Authorization: `Bearer ${token}`,
       }
-
-
       const response = await axios.put(`${BASE_URL}/interest/${id}`, data, { headers })
 
       return response.data
