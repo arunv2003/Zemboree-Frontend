@@ -14,7 +14,6 @@ import {
   Autocomplete
 } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
-
 import { useState, useEffect } from 'react'
 import classnames from 'classnames'
 import { useEditor, EditorContent } from '@tiptap/react'
@@ -109,7 +108,8 @@ const NewTicket = () => {
     priority: 'HIGH',
     status: 'PENDING',
     customRequesterType: '',
-    selectedUser: ''
+    selectedUser: '',
+    selectedPredefinedReply: ''
   })
 
   const [selected, setSelected] = useState({
@@ -131,6 +131,8 @@ const NewTicket = () => {
   const [imageUploaded, setImageUploaded] = useState(false)
   const [attachmentUploaded, setAttachmentUploaded] = useState(false)
   const [replies, setReplies] = useState([])
+  const [availableReplies, setAvailableReplies] = useState([])
+  const [usedReplies, setUsedReplies] = useState([])
   const [searchTerm, setSearchTerm] = useState('')
   const [results, setResults] = useState([])
   const [showReplyList, setShowReplyList] = useState(false)
@@ -222,9 +224,9 @@ const NewTicket = () => {
     if (imageTypes.includes(file.type)) {
       setImageUploaded(true)
       try {
-        const formData = new FormData()
-        formData.append('image', file)
-        const res = await Image.uploadImage(formData)
+        const fd = new FormData()
+        fd.append('image', file)
+        const res = await Image.uploadImage(fd)
         setFiles(res.data.url)
         setAttachment(null)
       } catch (error) {
@@ -235,9 +237,9 @@ const NewTicket = () => {
     } else {
       setAttachmentUploaded(true)
       try {
-        const formData = new FormData()
-        formData.append('image', file)
-        const res = await Image.uploadImage(formData)
+        const fd = new FormData()
+        fd.append('image', file)
+        const res = await Image.uploadImage(fd)
         setAttachment(res.data.url)
         setFiles(null)
       } catch (error) {
@@ -326,6 +328,7 @@ const NewTicket = () => {
       const data = await predefinedService.getReplies()
       const normalized = Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : []
       setReplies(normalized)
+      setAvailableReplies(normalized)
       setResults(normalized)
     } catch (error) {}
   }
@@ -335,7 +338,7 @@ const NewTicket = () => {
     setSearchTerm(value)
 
     if (!value.trim()) {
-      setResults(replies)
+      setResults(availableReplies)
       return
     }
 
@@ -349,7 +352,8 @@ const NewTicket = () => {
         normalizedResults = Array.isArray(response.data) ? response.data : [response.data]
       }
 
-      setResults(normalizedResults)
+      const filtered = normalizedResults.filter(r => !usedReplies.includes(r._id))
+      setResults(filtered)
     } catch (error) {
       setResults([])
     }
@@ -365,7 +369,7 @@ const NewTicket = () => {
       editor.commands.insertContent(`${needsSpace}${reply.name} `)
 
       setSearchTerm('')
-      setResults(replies)
+      setResults(replies.filter(r => !usedReplies.includes(r._id)))
       setShowReplyList(false)
     }
   }
@@ -428,7 +432,6 @@ const NewTicket = () => {
       </Typography>
       <div className='flex flex-col md:flex-row gap-6 p-6'>
         <div className='w-full md:w-2/3 space-y-3'>
-          {/* Subject */}
           <CustomTextField
             label='Subject*'
             fullWidth
@@ -438,7 +441,6 @@ const NewTicket = () => {
             helperText={hasSubmitted ? errors.subject : ''}
           />
 
-          {/* Requester Type */}
           <CustomTextField
             select
             label='Requestor type*'
@@ -453,7 +455,6 @@ const NewTicket = () => {
             <MenuItem value='Employee'>Employee</MenuItem>
           </CustomTextField>
 
-          {/* Custom Requester Type */}
           {formData.requesterType === 'Other' && (
             <Box mt={2}>
               <CustomTextField
@@ -467,7 +468,6 @@ const NewTicket = () => {
             </Box>
           )}
 
-          {/* Search Autocomplete */}
           <div className='flex flex-col gap-2 my-2'>
             <Autocomplete
               fullWidth
@@ -545,7 +545,7 @@ const NewTicket = () => {
                     cc: selectedData?.contactInfo?.email || '',
                     customRequester: selectedData?.contactInfo?.name || 'Admin'
                   }))
-                  // Clear errors for auto-populated fields
+
                   clearFieldErrors(['customerMobile', 'customerEmail', 'cc', 'customRequester'])
                 } else if (formData.requesterType === 'Customer') {
                   setSelected({
@@ -562,7 +562,7 @@ const NewTicket = () => {
                     cc: selectedData?.email || '',
                     customRequester: `${selectedData?.firstName || ''} ${selectedData?.lastName || ''}`.trim()
                   }))
-                  // Clear errors for auto-populated fields
+
                   clearFieldErrors(['customerMobile', 'customerEmail', 'cc', 'customRequester'])
                 } else if (formData.requesterType === 'Employee') {
                   setSelected({
@@ -737,6 +737,11 @@ const NewTicket = () => {
                 editor.commands.focus()
                 editor.commands.insertContent(`${needsSpace}${selectedReply.name}, `)
 
+                setAvailableReplies(prev => prev.filter(r => r._id !== selectedReply._id))
+                setResults(prev => prev.filter(r => r._id !== selectedReply._id))
+
+                setUsedReplies(prev => [...prev, selectedReply._id])
+
                 setFormData(prev => ({ ...prev, selectedPredefinedReply: '' }))
                 clearFieldErrors(['editor'])
               }
@@ -755,6 +760,7 @@ const NewTicket = () => {
             <MenuItem value='' disabled>
               <em>Select a predefined reply</em>
             </MenuItem>
+
             {results.map(reply => (
               <MenuItem key={reply._id || reply.name} value={reply._id}>
                 {reply.name}
@@ -762,22 +768,19 @@ const NewTicket = () => {
             ))}
           </CustomTextField>
 
-            <Typography>
-              Content / Description <span className='text-red-600'>*</span>
-            </Typography>
-            {hasSubmitted && errors.editor && (
-              <FormHelperText error className='mb-2'>
-                {errors.editor}
-              </FormHelperText>
-            )}
-            <Card className='p-0 border shadow-none'>
-              <CardContent className='p-0'>
-                <EditorToolbar editor={editor} />
-                <Divider />
-                <EditorContent editor={editor} className='min-h-[135px] overflow-y-auto flex px-6 py-4' />
-              </CardContent>
-            </Card>
-        
+          <Typography>Content / Description</Typography>
+          {hasSubmitted && errors.editor && (
+            <FormHelperText error className='mb-2'>
+              {errors.editor}
+            </FormHelperText>
+          )}
+          <Card className='p-0 border shadow-none'>
+            <CardContent className='p-0'>
+              <EditorToolbar editor={editor} />
+              <Divider />
+              <EditorContent editor={editor} className='min-h-[135px] overflow-y-auto flex px-6 py-4' />
+            </CardContent>
+          </Card>
 
           {/* File Uploads */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
@@ -855,7 +858,6 @@ const NewTicket = () => {
                   <strong>Business name :</strong> {selected?.businessName || 'N/A'}
                 </Typography>
               )}
-
               <Typography variant='body2' color='text.secondary' mb={2}>
                 <strong>City :</strong> {selected?.city?.name || 'N/A'}
               </Typography>
