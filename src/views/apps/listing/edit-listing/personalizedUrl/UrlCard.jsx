@@ -1,9 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import { Box, Button, Card, CardContent, FormHelperText, TextField, Typography, Alert } from '@mui/material'
+import { Box, Button, Card, CardContent, FormHelperText, TextField, Typography, Alert, Chip } from '@mui/material'
 import { useUpdateListingFormContext } from '@/hooks/updateListingForm'
 import manageBusinessService from '@/services/business/manageBusiness.service'
+import { toast } from 'react-toastify'
 
 const PersonalizedUrlForm = ({ nextHandle }) => {
 
@@ -26,14 +27,20 @@ const PersonalizedUrlForm = ({ nextHandle }) => {
   const [urlAvailable, setUrlAvailable] = useState(false)
   const [urlSaved, setUrlSaved] = useState(false)
   const [showWarning, setShowWarning] = useState(false)
+  const [isChecking, setIsChecking] = useState(false)
+  const [suggestions, setSuggestions] = useState([])
 
   const handleCheckAvailability = async () => {
     const urlToCheck = urlFormData.url?.trim()
-    if (urlToCheck) {
+    if (urlToCheck && !isChecking) {
       try {
+        setIsChecking(true)
+        // Clear previous suggestions when checking new URL
+        setSuggestions([])
         const response = await manageBusinessService.checkUrlAvailability(urlToCheck)
 
         if (response.available) {
+          setSuggestions(response.suggestions || [])
           setUrl(urlToCheck)
           setUrlAvailable(true)
           setUrlSaved(false)
@@ -42,21 +49,46 @@ const PersonalizedUrlForm = ({ nextHandle }) => {
           setUrlAvailable(false)
           setUrlSaved(false)
           setShowWarning(response?.message)
+          // Show suggestions if available
+          setSuggestions(response.suggestions || [])
           toast.error("URL Is Already Taken")
         }
       } catch (err) {
         console.error('Error checking URL availability:', err)
+        toast.error('Failed to check URL availability')
+      } finally {
+        setIsChecking(false)
       }
     }
   }
 
 
-  const handleNext = () => {
-    if (!urlSaved) {
-      setShowWarning(true)
-    } else {
-      console.log('Proceed to next step...')
+  const handleUrlInputChange = (e) => {
+    handleUrlChange('url')(e)
+    // Clear suggestions when user starts typing
+    if (suggestions.length > 0) {
+      setSuggestions([])
     }
+    // Clear previous availability states
+    setUrlAvailable(false)
+    setUrlSaved(false)
+    setShowWarning(false)
+  }
+
+  const handleSuggestionSelect = async (suggestion) => {
+    // Update the URL field with the selected suggestion
+    handleUrlChange('url')({ target: { value: suggestion } })
+
+    // Clear previous states
+    setUrlAvailable(false)
+    setUrlSaved(false)
+    setShowWarning(false)
+    setSuggestions([])
+
+    // Small delay to ensure state is updated before checking availability
+    setTimeout(() => {
+      handleCheckAvailability()
+    }, 100)
   }
 
   return (
@@ -77,13 +109,19 @@ const PersonalizedUrlForm = ({ nextHandle }) => {
             placeholder='xyzcompany'
             name={url}
             value={urlFormData.url}
-            onChange={handleUrlChange('url')}
+            onChange={handleUrlInputChange}
             error={!!urlErrors.url}
             helperText={urlErrors.url}
           // disabled
           />
-          <Button type='submit' variant='contained' color='primary' onClick={handleCheckAvailability}>
-            Check Availability
+          <Button
+            type='button'
+            variant='contained'
+            color='primary'
+            onClick={handleCheckAvailability}
+            disabled={!urlFormData.url?.trim() || isChecking}
+          >
+            {isChecking ? 'Checking...' : 'Check Availability'}
           </Button>
         </Box>
 
@@ -103,6 +141,41 @@ const PersonalizedUrlForm = ({ nextHandle }) => {
           <Alert severity='warning' sx={{ mb: 3 }}>
             ⚠️ This URL is Already Taken, Please Check With Another Url .
           </Alert>
+        )}
+
+        {suggestions.length > 0 && (
+          <Box sx={{ mb: 3 }}>
+            <Typography variant='body2' sx={{ mb: 1, fontWeight: 'bold' }}>
+              💡 Suggested alternatives:
+            </Typography>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+              {suggestions.map((suggestion, index) => (
+                <Chip
+                  key={index}
+                  label={suggestion}
+                  onClick={() => handleSuggestionSelect(suggestion)}
+                  variant="outlined"
+                  color="primary"
+                  sx={{
+                    cursor: 'pointer',
+                    '&:hover': {
+                      backgroundColor: 'primary.main',
+                      color: 'white'
+                    }
+                  }}
+                />
+              ))}
+            </Box>
+            <Typography variant='caption' sx={{ mt: 1, display: 'block', color: 'text.secondary' }}>
+              Click on any suggestion to select it and check availability
+            </Typography>
+          </Box>
+        )}
+
+        {!urlAvailable && !showWarning && urlFormData.url?.trim() && !isChecking && suggestions.length === 0 && (
+          <Typography variant='body2' sx={{ mb: 2, color: 'text.secondary' }}>
+            Enter a URL and click "Check Availability" to see suggestions if it's taken.
+          </Typography>
         )}
 
         {/* <Box display='flex' gap={2}>

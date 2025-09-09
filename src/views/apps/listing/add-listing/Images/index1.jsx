@@ -64,7 +64,7 @@ export default function GalleryManagement() {
 
                     <Grid item xs={12}>
                         <MultipleImagesUploader
-                            title="Business Image List"
+                            title="Image Gallery"
                             images={businessImageList}
                             setImages={setBusinessImageList}
                         />

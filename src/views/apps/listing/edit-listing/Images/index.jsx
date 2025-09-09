@@ -66,7 +66,7 @@ function BusinessEditGalary({ listingId }) {
 
                     <Grid item xs={12}>
                         <MultipleImagesUploader
-                            title="Business Images"
+                            title="Image Gallery"
                             images={businessImageList}
                             setImages={setBusinessImageList}
                             errorKey="businessImageList"
