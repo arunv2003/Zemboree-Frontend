@@ -46,30 +46,20 @@ const FakeCaret = () => {
     )
 }
 
-const EmailOtp = ({ email, onSuccess, emailOtp, handleEmailOpenOtpModal }) => {
-    // States
-    console.log('email', email)
+const EmailOtp = ({ email, onSuccess, getEmailOtp, handleEmailOpenOtpModal }) => {
     const [otp, setOtp] = useState()
-
     const HandleEmailOtp = async () => {
         const data = {
             email: email,
             otp: otp
         }
-        console.log('data', data)
-        try {
-            const response = await EmailOtpService.verifyOtp(data)
-            console.log('response', response)
-            onSuccess(false)
-            if (response.success === true) {
-                emailOtp(true)
-            }
-
-            toast.success(response?.message)
-        } catch (error) {
-            console.error('Error verifying OTP:', error)
-            toast.error('Failed to verify OTP')
+        const response = await EmailOtpService.verifyOtp(data)
+        onSuccess(false)
+        if (response.statusCode === 200) {
+            getEmailOtp(true)
         }
+        toast.success(response?.message)
+
     }
     const handleReasendEmailOtp = async (e) => {
         e.preventDefault()
@@ -85,17 +75,17 @@ const EmailOtp = ({ email, onSuccess, emailOtp, handleEmailOpenOtpModal }) => {
                     <Image src='/images/MyLogo/SmallLogoHappening.png' alt='Logo' width={80} height={100} priority />
                 </Link>
                 <div className='flex flex-col gap-1 mbe-6'>
-                    <Typography variant='h4'>Two Step Verification </Typography>
+                    <Typography variant='h4'>Enter Verification Code </Typography>
                     <Typography>
-                        We sent a verification code to your mobile. Enter the code from the mobile in the field below.
+                       6 Digit OTP has been send to 
                     </Typography>
                     <Typography className='font-medium' color='text.primary'>
-                       {email}
+                        {email}
                     </Typography>
                 </div>
                 <form noValidate autoComplete='off' onSubmit={e => e.preventDefault()} className='flex flex-col gap-6'>
                     <div className='flex flex-col gap-2'>
-                        <Typography>Type your 6 digit security code</Typography>
+                      
                         <OTPInput
                             onChange={setOtp}
                             value={otp ?? ''}
@@ -113,6 +103,7 @@ const EmailOtp = ({ email, onSuccess, emailOtp, handleEmailOpenOtpModal }) => {
                     <Button fullWidth variant='contained' type='submit' onClick={HandleEmailOtp}>
                         Verify
                     </Button>
+                    {/* timer */}
                     <div className='flex justify-center items-center flex-wrap gap-2'>
                         <Typography>Didn&#39;t get the code?</Typography>
                         <Typography color='primary.main' component={Link} href='/' onClick={e => handleReasendEmailOtp(e)}>
