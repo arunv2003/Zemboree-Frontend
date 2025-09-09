@@ -137,7 +137,7 @@ function renderTextWithLinks(text) {
         textBlock.split('\n').map((line, index) => {
             const parts = line.split(urlRegex);
             return (
-                <div key={index} className="mb-1 leading-relaxed break-words text-sm text-gray-800">
+                <div key={index} className="mb-1 leading-relaxed break-words text-sm text-BackgroundPaper">
                     {parts.map((part, i) =>
                         urlRegex.test(part) ? (
                             <a
@@ -858,7 +858,7 @@ function EmailDetail({
                                                     From: {msg.from} | {new Date(msg.date).toLocaleString()}
                                                 </p>
                                                 {/* <p className="font-medium mb-1">{msg.subject}</p> */}
-                                                <div className="whitespace-pre-line">{renderTextWithLinks(msg.body)}</div>
+                                                <div className="whitespace-pre-line">{renderTextWithLinks(msg?.body)}</div>
                                             </div>
                                             <div className="flex gap-2">
                                                 <Tooltip title="Reply">
