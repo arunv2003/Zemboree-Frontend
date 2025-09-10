@@ -96,6 +96,7 @@ const ViewApprovalDetail = ({ open, setOpen, data, onSuccess }) => {
             } else {
                 toast.error(response?.message || 'Failed to approve all images.');
             }
+            
         } catch (error) {
             console.error('Error approving all images:', error);
             toast.error(error.response?.data?.message || 'An error occurred while approving all images.');
@@ -261,13 +262,14 @@ const ViewApprovalDetail = ({ open, setOpen, data, onSuccess }) => {
             <Divider />
             <DialogContent dividers>
                 <Tabs value={activeTab} onChange={handleTabChange} variant='scrollable' scrollButtons='auto'>
-                    <Tab label='Product Info' />
                     <Tab label='Product Image Info' />
+                    <Tab label='Product Info' />
+
                 </Tabs>
 
                 <Box sx={{ mt: 3 }}>
                     {/* Product Info Tab */}
-                    {activeTab === 0 && data?.product && (
+                    {activeTab === 1 && data?.product && (
                         <Grid container spacing={4}>
                             {/* Product Information Section */}
                             <Grid xs={12}>
@@ -376,7 +378,7 @@ const ViewApprovalDetail = ({ open, setOpen, data, onSuccess }) => {
                     )}
 
                     {/* Product Image Info Tab */}
-                    {activeTab === 1 && data?.images && (
+                    {activeTab === 0 && data?.images && (
                         <Grid container spacing={4}>
                             <Grid size={{ xs: 12 }}>
                                 <Typography variant='h6' className='font-bold py-2' color='primary'>Product Images</Typography>
@@ -431,13 +433,11 @@ const ViewApprovalDetail = ({ open, setOpen, data, onSuccess }) => {
                             )}
                             <Grid size={{ xs: 12 }} sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, pt: 4 }}>
                                 {images && images.length > 0 && (
-                                    <Button onClick={handleApproveAllProductImages} variant='contained' color='success'>
+                                    <Button onClick={handleApproveAllProductImages}  variant='contained' color='success'>
                                         Approve All Pending Images
                                     </Button>
                                 )}
-                                <Button onClick={handleClose} variant='outlined' color='secondary'>
-                                    Close
-                                </Button>
+                               
                             </Grid>
                         </Grid>
                     )}

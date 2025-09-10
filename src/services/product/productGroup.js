@@ -39,23 +39,21 @@ const productGroupService = {
         }
     },
 
-    // getAllGroupByBusiness: async (businessId) => {
-    //     const token = sessionStorage.getItem('user_token')
-
-    //     try {
-    //         const headers = {
-    //             Authorization: `Bearer ${token}`
-    //             // 'Content-Type': 'application/json'
-    //         }
-
-    //         const response = await axios.get(`${BASE_URL}/admin/product-group/byBusinessId/${businessId}`, { headers })
-    //         console.log(response.data, 'response service')
-    //         return response.data
-    //     } catch (error) {
-    //         console.error('Error adding bank:', error)
-    //         throw error
-    //     }
-    // },
+    getApproveGroupByBusiness: async (businessId) => {
+        const token = sessionStorage.getItem('user_token')
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+                // 'Content-Type': 'application/json'
+            }
+            const response = await axios.get(`${BASE_URL}/admin/product-group/get-group-product-approve/${businessId}`, { headers })
+            console.log(response.data, 'response service')
+            return response.data
+        } catch (error) {
+            console.error('Error adding bank:', error)
+            throw error
+        }
+    },
 
     getProductGroupById: async (docid) => {
         const token = sessionStorage.getItem('user_token')
