@@ -662,7 +662,7 @@ const NewTicket = () => {
           <CustomTextField
             label='Cc'
             fullWidth
-            // value={formData.cc}
+            value={formData.cc}
             onChange={handleInputChange('cc')}
           />
 
