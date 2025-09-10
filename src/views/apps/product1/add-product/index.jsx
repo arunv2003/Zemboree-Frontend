@@ -16,8 +16,6 @@ const AddProductPage = ({ tabContentList }) => {
     const [activeTab, setActiveTab] = useState('addProduct')
 
     const handleChange = (event, value) => {
-        
-        
         setActiveTab(value)
     }
 
@@ -27,7 +25,7 @@ const AddProductPage = ({ tabContentList }) => {
                 <Grid size={{ xs: 12 }}>
                     <CustomTabList onChange={handleChange} variant='scrollable' pill='true'>
                         <Tab label='All Product' icon={<i className='tabler-settings' />} iconPosition='start' value='addProduct' />
-                        <Tab label='Pending Product' icon={<i className='tabler-category-plus' />} iconPosition='start' value='pendingProduct' />
+                        <Tab label='Product Group' icon={<i className='tabler-category-plus' />} iconPosition='start' value='pendingProduct' />
                         <Tab label='Rejected Product' icon={<i className="tabler-ban" />} iconPosition='start' value='rejectedProduct' />
                     </CustomTabList>
                 </Grid>

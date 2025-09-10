@@ -22,19 +22,27 @@ const AddEditProductPage = () => {
     const businessId = params?.id
     const productId = searchParams.get('id')
 
+
+
     const [productData, setProductData] = useState(null)
     const [loading, setLoading] = useState(!!productId)
     const [error, setError] = useState(null)
 
     useEffect(() => {
         const fetchProduct = async () => {
+
+
             if (productId) {
                 try {
                     setLoading(true);
                     const res = await product1Service.getProductById1(productId);
 
+
+
+
                     // Extract the actual product data from the response
                     const product = res.data;
+
 
                     if (product) {
                         const normalizedData = {
@@ -59,6 +67,8 @@ const AddEditProductPage = () => {
                             weight: product.weight || '',
                             styleCode: product.styleCode || ''
                         };
+                        console.log(normalizedData, "normalizedDatanormalizedData");
+
 
                         setProductData(normalizedData);
                     }
@@ -95,6 +105,9 @@ const AddEditProductPage = () => {
                 });
             }
         };
+
+
+
 
         fetchProduct()
     }, [productId, businessId])
@@ -134,9 +147,10 @@ const AddEditProductPage = () => {
     return (
         <Card>
             <CardContent>
-                <Typography variant='h4' className='mb-6 text-center'>
-                    {productId ? 'Update Product' : 'Add New Product'}
+                <Typography className="text-2xl font-semibold mb-6 text-center">
+                    {productId ? "Update Product" : "Add New Product"}
                 </Typography>
+
                 {productData && (
                     <AddEditProductForm
                         productData={productData}
