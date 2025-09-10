@@ -1,30 +1,22 @@
-'use client';
+'use client'
 
-import { useState, useEffect } from 'react';
-import {
-  Card,
-  CardHeader,
-  CardContent,
-  Grid,
-  Button,
-  Box,
-  Typography,
-  MenuItem,
-  Chip
-} from '@mui/material';
-import { useRouter } from 'next/navigation';
-import CustomTextField from '@/@core/components/mui/TextField';
-import createUtsavService from '@/services/utsav-packages/createOrder.Service';
-import { toast } from 'react-toastify';
+import { useState, useEffect } from 'react'
+import { Card, CardContent, Grid, Button, Box, MenuItem } from '@mui/material'
+import { useRouter } from 'next/navigation'
+import CustomTextField from '@/@core/components/mui/TextField'
+import createUtsavService from '@/services/utsav-packages/createOrder.Service'
+import { toast } from 'react-toastify'
+import { useAuth } from '@/contexts/AuthContext'
 
 const productStatusOptions = [
   { value: 'PENDING', label: 'PENDING' },
-  { value: 'ACTIVE', label: 'ACTIVE' },
- 
-];
+  { value: 'ACTIVE', label: 'ACTIVE' }
+]
 
 const OrdersEdit = ({ orderData, onClose, fetchOrders }) => {
-  const router = useRouter();
+  const router = useRouter()
+   const { hasPermission } = useAuth();
+
 
   const [formData, setFormData] = useState({
     orderId: '',
@@ -35,7 +27,7 @@ const OrdersEdit = ({ orderData, onClose, fetchOrders }) => {
     paymentDate: '',
     paymentStatus: 'PENDING',
     createdBy: ''
-  });
+  })
 
   useEffect(() => {
     if (orderData) {
@@ -48,33 +40,33 @@ const OrdersEdit = ({ orderData, onClose, fetchOrders }) => {
         paymentDate: orderData.paymentDate ? new Date(orderData.paymentDate).toISOString().substr(0, 10) : '',
         paymentStatus: orderData.paymentStatus || 'PENDING',
         createdBy: orderData.createdBy ? `${orderData.createdBy.firstName} ${orderData.createdBy.lastName}` : ''
-      });
+      })
     }
-  }, [orderData]);
+  }, [orderData])
 
   const handleInputChange = (field, value) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-  };
+    setFormData(prev => ({ ...prev, [field]: value }))
+  }
 
   const handleSubmit = async e => {
-    e.preventDefault();
+    e.preventDefault()
     try {
       const updatedOrder = {
         ...formData,
         paymentDate: formData.paymentDate ? new Date(formData.paymentDate) : null
-      };
-      const res = await createUtsavService.updateOrder(orderData._id, updatedOrder);
+      }
+      const res = await createUtsavService.updateOrder(orderData._id, updatedOrder)
       if (res?.success) {
-        toast.success('Order updated successfully');
-        fetchOrders();
-        onClose();
+        toast.success('Order updated successfully')
+        fetchOrders()
+        onClose()
       } else {
-        toast.error(res?.message || 'Update failed');
+        toast.error(res?.message || 'Update failed')
       }
     } catch (error) {
-      toast.error(error?.response?.data?.message || 'Failed to update order');
+      toast.error(error?.response?.data?.message || 'Failed to update order')
     }
-  };
+  }
 
   return (
     <Card>
@@ -151,7 +143,7 @@ const OrdersEdit = ({ orderData, onClose, fetchOrders }) => {
                 label='Payment Status'
                 value={formData.paymentStatus}
                 onChange={e => handleInputChange('paymentStatus', e.target.value)}
-                 disabled
+                 disabled={!hasPermission('utsav_package_approvel_list:edit')}
               >
                 {productStatusOptions.map(status => (
                   <MenuItem key={status.value} value={status.value}>
@@ -173,14 +165,16 @@ const OrdersEdit = ({ orderData, onClose, fetchOrders }) => {
 
             <Grid item xs={12}>
               <Box display='flex' justifyContent='flex-end' gap={2}>
-                <Button variant='contained' type='submit'>Update Order</Button>
+                <Button variant='contained' type='submit'>
+                  Update Order
+                </Button>
               </Box>
             </Grid>
           </Grid>
         </form>
       </CardContent>
     </Card>
-  );
-};
+  )
+}
 
-export default OrdersEdit;
+export default OrdersEdit

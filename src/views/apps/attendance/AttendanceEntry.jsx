@@ -1,12 +1,11 @@
 'use client'
 
 import { useState } from 'react'
-import { Card, CardHeader, CardContent, Typography, Button, Box } from '@mui/material'
+import { Card, CardHeader, CardContent, Typography, Button } from '@mui/material'
 import AttendanceFilters from './AttendanceFillter'
 import AddAttendanceDialog from './AddAttendanceDialog'
 import UpdateAttendance from './UpdatedAttendance'
 import AttendanceTable from './AttendanceTable'
-
 
 const AttendancePage = () => {
   const [data, setData] = useState([])
@@ -24,7 +23,18 @@ const AttendancePage = () => {
     <>
       {/* Filters Card */}
       <Card>
-        <CardHeader title={<Typography variant='h4'>Attendances</Typography>} />
+        <CardHeader
+          title={<Typography variant='h4'>Attendances</Typography>}
+          action={
+            <Button
+              variant="contained"
+              onClick={() => setAddOpen(true)}
+            >
+              + Add New Attendance
+            </Button>
+          }
+        />
+
         <CardContent>
           <AttendanceFilters />
         </CardContent>
@@ -33,9 +43,7 @@ const AttendancePage = () => {
       {/* Add & Update Attendance Card */}
       <Card sx={{ mt: 3 }}>
         <CardContent>
-        
           <UpdateAttendance setAddOpen={setAddOpen} />
-
         </CardContent>
       </Card>
 

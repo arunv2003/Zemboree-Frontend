@@ -13,12 +13,8 @@ const UpdateAttendance = ({ setAddOpen }) => {
 
   return (
     <Box>
-      <Box marginBottom={"1.5rem"} marginTop={"0.2rem"} display='flex' justifyContent='space-between'>
-        <Typography variant='h4'>Update Attendances</Typography>
-        <Button variant='contained' onClick={() => setAddOpen(true)}>
-          + Add New Attendance
-        </Button>
-      </Box>
+      <Typography variant='h4'>Update Attendances</Typography>
+
       <Grid container spacing={2}>
         <Grid item xs={12} md={3}>
           <TextField
