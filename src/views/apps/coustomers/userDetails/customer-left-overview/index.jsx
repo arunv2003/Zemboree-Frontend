@@ -15,7 +15,7 @@ const CustomerLeftOverview = ({ customerData  ,singleuser}) => {
         <UserDetails customerData={customerData} user={singleuser}  />
       </Grid>
       <Grid size={{ xs: 12 }}>
-        <UserPlan />
+        {/* <UserPlan /> */}
       </Grid>
     </Grid>
   )

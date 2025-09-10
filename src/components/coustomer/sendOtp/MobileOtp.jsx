@@ -76,9 +76,9 @@ const MobileOtp = ({ Number, onSuccess, MobileOtp, handleMobileOpenOtpModal }) =
           <Image src='/images/MyLogo/SmallLogoHappening.png' alt='Logo' width={80} height={100} priority />
         </Link>
         <div className='flex flex-col gap-1 mbe-6'>
-          <Typography variant='h4'>Two Step Verification </Typography>
+          <Typography variant='h4'>Enter Verification Code </Typography>
           <Typography>
-            We sent a verification code to your mobile. Enter the code from the mobile in the field below.
+             6 Digit OTP has been send to 
           </Typography>
           <Typography className='font-medium' color='text.primary'>
             {masked}
@@ -86,7 +86,7 @@ const MobileOtp = ({ Number, onSuccess, MobileOtp, handleMobileOpenOtpModal }) =
         </div>
         <form noValidate autoComplete='off' onSubmit={e => e.preventDefault()} className='flex flex-col gap-6'>
           <div className='flex flex-col gap-2'>
-            <Typography>Type your 6 digit security code</Typography>
+           
             <OTPInput
               onChange={setOtp}
               value={otp ?? ''}

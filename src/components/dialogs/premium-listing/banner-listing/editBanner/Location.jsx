@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react'; // Import useRef
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Card,
   CardContent,
@@ -8,12 +8,9 @@ import {
   Button,
   MenuItem,
   Checkbox,
-  // Select, // Not directly used for select dropdowns for country/state/city in the provided code
-  // IconButton, // Not directly used in the provided code
 } from '@mui/material';
 import CustomTextField from '@/@core/components/mui/TextField';
 import { Grid } from '@mui/system';
-// import ExpandMoreIcon from '@mui/icons-material/ExpandMore'; // Not directly used
 import { Autocomplete } from '@mui/material';
 import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank';
 import CheckBoxIcon from '@mui/icons-material/CheckBox';
@@ -23,10 +20,9 @@ import GetCountry from "@/services/location/country.services";
 import GetState from "@/services/location/state.services";
 import GetCity from "@/services/location/city.service";
 import GetArea from "@/services/location/area.services";
-// import Keyword from "@/services/premium-listing/fixedPackage.service"; // Not directly used in this component logic
 
 const LocationSelection = ({ handleNextClick, handlePreviousClick, data, GetLocution }) => {
-  // console.log(data, 'datadatadata');
+  console.log(data, 'datadatadata');
 
   const [country, setCountry] = useState([]);
   const [state, setState] = useState([]);
@@ -37,26 +33,24 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, GetLocu
     country: '',
     state: '',
     city: '',
-    areas: [], // This will store area _ids
+    areas: [], // always IDs
   });
 
-  // Use a ref to track if initial data has been processed
   const isDataProcessedRef = useRef(false);
 
+  // Load initial data from props
   useEffect(() => {
     if (data && !isDataProcessedRef.current) {
       setFormData({
-        country: data.country?._id || '', // Use _id for country
-        state: data.state?._id || '',     // Use _id for state
-        city: data.city?._id || '',       // Use _id for city
-        // Ensure data.area is an array before mapping
-        areas: Array.isArray(data.area) ? data.area.map(area => area.areaId) : []
+        country: data.country?._id || '',
+        state: data.state?._id || '',
+        city: data.city?._id || '',
+        areas: Array.isArray(data.area) ? data.area.map(area => area._id) : []
       });
-      isDataProcessedRef.current = true; // Mark as processed
+      isDataProcessedRef.current = true;
     }
   }, [data]);
 
-  // Cleanup ref on unmount (important if component remounts)
   useEffect(() => {
     return () => {
       isDataProcessedRef.current = false;
@@ -66,7 +60,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, GetLocu
   const icon = <CheckBoxOutlineBlankIcon fontSize="small" />;
   const checkedIcon = <CheckBoxIcon fontSize="small" />;
 
-  // Fetch Countries on component mount
+  // Fetch countries
   useEffect(() => {
     const fetchCountries = async () => {
       try {
@@ -83,9 +77,9 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, GetLocu
     handlePreviousClick();
   };
 
-  // Fetch States based on selected Country
+  // Fetch States
   const fetchStates = async (countryId, initialLoad = false) => {
-    if (!countryId) { // Added check for empty countryId
+    if (!countryId) {
       setState([]);
       setCities([]);
       setAllAreas([]);
@@ -104,13 +98,13 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, GetLocu
       }
     } catch (error) {
       console.error('Failed to fetch states:', error);
-      setState([]); // Clear states on error
+      setState([]);
     }
   };
 
-  // Fetch Cities based on selected State
+  // Fetch Cities
   const fetchCities = async (stateId, initialLoad = false) => {
-    if (!stateId) { // Added check for empty stateId
+    if (!stateId) {
       setCities([]);
       setAllAreas([]);
       if (!initialLoad) {
@@ -127,13 +121,13 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, GetLocu
       }
     } catch (error) {
       console.error('Failed to fetch cities:', error);
-      setCities([]); // Clear cities on error
+      setCities([]);
     }
   };
 
-  // Fetch Areas based on selected City
+  // Fetch Areas
   const fetchAreas = async (cityId) => {
-    if (!cityId) { // Added check for empty cityId
+    if (!cityId) {
       setAllAreas([]);
       return;
     }
@@ -142,11 +136,11 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, GetLocu
       setAllAreas(result.data || []);
     } catch (error) {
       console.error('Failed to fetch areas:', error);
-      setAllAreas([]); // Clear areas on error
+      setAllAreas([]);
     }
   };
 
-  // Handle user changes for Country, State, City
+  // Handle Dropdown Change
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
@@ -165,11 +159,11 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, GetLocu
     }
   };
 
-  // Effects to re-fetch options when formData changes (for initial data loading or sequential selection)
+  // Auto load States, Cities, Areas
   useEffect(() => {
     if (formData.country && country.length > 0) {
       fetchStates(formData.country, true);
-    } else if (formData.country === '') { // If country is cleared, clear dependents
+    } else if (formData.country === '') {
       setState([]);
       setCities([]);
       setAllAreas([]);
@@ -179,7 +173,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, GetLocu
   useEffect(() => {
     if (formData.state && state.length > 0) {
       fetchCities(formData.state, true);
-    } else if (formData.state === '') { // If state is cleared, clear dependents
+    } else if (formData.state === '') {
       setCities([]);
       setAllAreas([]);
     }
@@ -188,14 +182,13 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, GetLocu
   useEffect(() => {
     if (formData.city && allCities.length > 0) {
       fetchAreas(formData.city);
-    } else if (formData.city === '') { // If city is cleared, clear areas
+    } else if (formData.city === '') {
       setAllAreas([]);
     }
   }, [formData.city, allCities]);
 
-  // The renderSelectedValue function is key for placeholder display
   const renderSelectedValue = (selectedId, dataList, placeholder) => {
-    if (!selectedId) { // Check if selectedId is falsy (empty string or undefined)
+    if (!selectedId) {
       return <Typography component="span" sx={{ color: 'text.secondary' }}>{placeholder}</Typography>;
     }
     const selectedItem = dataList.find(item => item._id === selectedId);
@@ -207,9 +200,10 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, GetLocu
       country: formData.country,
       state: formData.state,
       city: formData.city,
-      area: formData.areas // formData.areas already contains _ids
+      areas: formData.areas, // array of IDs
     };
 
+    console.log(formData, "selectedLocationData");
     GetLocution(selectedLocationData);
     handleNextClick();
   };
@@ -226,7 +220,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, GetLocu
             { label: 'State', name: 'state', list: state, disabled: !formData.country },
             { label: 'City', name: 'city', list: allCities, disabled: !formData.state },
           ].map(({ label, name, list, disabled }) => (
-            <Grid size={{xs:12,md:6}} key={name}> {/* Corrected Grid prop from 'size' to 'item' */}
+            <Grid size={{ xs: 12, md: 6 }} key={name}>
               <CustomTextField
                 select
                 fullWidth
@@ -251,8 +245,8 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, GetLocu
             </Grid>
           ))}
 
-          {/* Multi-select Area field */}
-          <Grid size={{xs:12,md:6}}> {/* Corrected Grid prop from 'size' to 'item' */}
+          {/* Multi-select Area */}
+          <Grid size={{ xs: 12, md: 6 }}>
             <Autocomplete
               multiple
               options={allAreas}
@@ -262,9 +256,9 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, GetLocu
               size="small"
               value={allAreas.filter(area => formData.areas.includes(area._id))}
               onChange={(event, newValue) => {
-                setFormData(prev => ({
+                setFormData((prev) => ({
                   ...prev,
-                  areas: newValue.map(item => item._id) // Store only IDs in formData
+                  areas: newValue.map(area => area._id), // ✅ correct update
                 }));
               }}
               renderOption={(props, option, { selected }) => (
@@ -291,7 +285,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, GetLocu
                   label="Area"
                   variant="outlined"
                   size="small"
-                  placeholder={formData.areas.length === 0 && !formData.city ? 'Select Area' : ''} // Refined placeholder
+                  placeholder={formData.areas.length === 0 && !formData.city ? 'Select Area' : ''}
                 />
               )}
               isOptionEqualToValue={(option, value) => option._id === value._id}
@@ -305,7 +299,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, GetLocu
             />
           </Grid>
 
-          <Grid size={{xs:12,md:12}} className="flex justify-between mt-4"> {/* Corrected Grid prop from 'size' to 'item' */}
+          <Grid size={{ xs: 12, md: 12 }} className="flex justify-between mt-4">
             <Button variant="outlined" onClick={handlePriviouse}>
               Previous
             </Button>

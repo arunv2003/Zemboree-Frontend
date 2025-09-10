@@ -12,20 +12,43 @@ import {
     Button,
     FormControl,
     Select,
-    MenuItem
+    MenuItem,
+    CircularProgress
 } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import tableStyles from '@core/styles/table.module.css'
 import PaginationRounded from '../../announce/list/pagination'
+import quizRoute from '@/services/quiz/quiztypeServices'
+
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
 function LeaderDailyTable() {
-    const [quizType, setQuizType] = useState([
-        { _id: '1', id: '1', name: 'John Doe', email: 'john@example.com', score: 95, rank: 1, prize: 'Gold' },
-        { _id: '2', id: '2', name: 'Jane Smith', email: 'jane@example.com', score: 90, rank: 2, prize: 'Silver' },
-        { _id: '3', id: '3', name: 'Bob Brown', email: 'bob@example.com', score: 85, rank: 3, prize: 'Bronze' }
-    ])
+    const [data, setdata] = useState([]);
+    const [isloading, setloading] = useState(false);
+
+
+    const getLeaderboard = async () => {
+        try {
+            setloading(true);
+            const res = await quizRoute.Dailyleaderboard();
+            setdata(res.data || []);
+        } catch (error) {
+            console.error('Error fetching leaderboard:', error);
+        } finally {
+            setloading(false);
+        }
+    }
+
+    useEffect(() => {
+        getLeaderboard();
+    }, []);
+
+
+
+
+
+
     const [search, setSearch] = useState('')
     const [filteredData, setFilteredData] = useState([])
 
@@ -36,16 +59,16 @@ function LeaderDailyTable() {
 
     useEffect(() => {
         const searchTerm = search.toLowerCase()
-        const filtered = quizType.filter(item =>
-            item.id?.toString().includes(searchTerm) ||
-            item.name?.toLowerCase().includes(searchTerm) ||
-            item.email?.toLowerCase().includes(searchTerm) ||
-            item.score?.toString().includes(searchTerm) ||
-            item.rank?.toString().includes(searchTerm) ||
-            item.prize?.toLowerCase().includes(searchTerm)
+        const filtered = data.filter(item =>
+            item?.id?.toString().includes(searchTerm) ||
+            item?.user?.firstName?.toLowerCase().includes(searchTerm) ||
+            item?.user?.lastName?.toLowerCase().includes(searchTerm) ||
+            item?.user?.email?.toLowerCase().includes(searchTerm) ||
+            item?.totalScore?.toString().includes(searchTerm) ||
+            item?.rank?.toString().includes(searchTerm)
         )
         setFilteredData(filtered)
-    }, [search, quizType])
+    }, [search, data])
 
     const handleRequestSort = (property) => {
         const isAsc = orderBy === property && order === 'asc'
@@ -68,72 +91,76 @@ function LeaderDailyTable() {
 
     return (
         <div>
-            <TableContainer className='shadow p-6'>
-                <div className='flex justify-between items-center mb-4'>
-                    <h3 className='mb-4'>Leaderboard Daily</h3>
-                    <div className='flex items-center gap-2'>
-                        <CustomTextField
-                            placeholder='Search...'
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                        />
-                        <Typography variant='body2'>Rows per page:</Typography>
-                        <FormControl size='small' variant='standard'>
-                            <Select
-                                value={rowsPerPage}
-                                className='mx-2 w-16'
-                                onChange={handleChangeRowsPerPage}
-                            >
-                                {rowsPerPageOptions.map(option => (
-                                    <MenuItem key={option} value={option}>
-                                        {option}
-                                    </MenuItem>
-                                ))}
-                            </Select>
-                        </FormControl>
+            <div className='flex justify-center items-center'>
+                {isloading && <CircularProgress />}
+            </div>
+            {!isloading &&
+                <TableContainer className='shadow p-6'>
+                    <div className='flex justify-between items-center mb-4'>
+                        <h3 className='mb-4'>Leaderboard Daily</h3>
+                        <div className='flex items-center gap-2'>
+                            <CustomTextField
+                                placeholder='Search...'
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                            />
+                            <Typography variant='body2'>Rows per page:</Typography>
+                            <FormControl size='small' variant='standard'>
+                                <Select
+                                    value={rowsPerPage}
+                                    className='mx-2 w-16'
+                                    onChange={handleChangeRowsPerPage}
+                                >
+                                    {rowsPerPageOptions.map(option => (
+                                        <MenuItem key={option} value={option}>
+                                            {option}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </div>
                     </div>
-                </div>
-                <Table className={tableStyles.table}>
-                    <TableHead>
-                        <TableRow>
-                            {['id', 'name', 'email', 'score', 'rank', 'prize'].map(column => (
-                                <TableCell key={column} className='p-2'>
-                                    <TableSortLabel
-                                        active={orderBy === column}
-                                        direction={orderBy === column ? order : 'asc'}
-                                        onClick={() => handleRequestSort(column)}
-                                    >
-                                        {column.charAt(0).toUpperCase() + column.slice(1)}
-                                    </TableSortLabel>
-                                </TableCell>
-                            ))}
-                        </TableRow>
-                    </TableHead>
-                    <TableBody>
-                        {paginatedData.map((row) => (
-                            <TableRow key={row._id} className='border-b'>
-                                <TableCell className='p-2'>{row.id}</TableCell>
-                                <TableCell className='p-2'>{row.name}</TableCell>
-                                <TableCell className='p-2'>{row.email}</TableCell>
-                                <TableCell className='p-2'>{row.score}</TableCell>
-                                <TableCell className='p-2'>{row.rank}</TableCell>
-                                <TableCell className='p-2'>{row.prize}</TableCell>
+                    <Table className={tableStyles.table}>
+                        <TableHead>
+                            <TableRow>
+                                {['id', 'name', 'email', 'totalScore', 'rank'].map(column => (
+                                    <TableCell key={column} className='p-2'>
+                                        <TableSortLabel
+                                            active={orderBy === column}
+                                            direction={orderBy === column ? order : 'asc'}
+                                            onClick={() => handleRequestSort(column)}
+                                        >
+                                            {column.charAt(0).toUpperCase() + column.slice(1)}
+                                        </TableSortLabel>
+                                    </TableCell>
+                                ))}
                             </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
+                        </TableHead>
+                        <TableBody>
+                            {paginatedData.map((row) => (
+                                <TableRow key={row?.id} className='border-b'>
+                                    <TableCell className='p-2'>{row?.id}</TableCell>
+                                    <TableCell className='p-2'>{row?.user?.firstName}&nbsp;{row?.user?.lastName}</TableCell>
+                                    <TableCell className='p-2'>{row?.user?.email}</TableCell>
+                                    <TableCell className='p-2'>{row?.totalScore}</TableCell>
+                                    <TableCell className='p-2'>{row?.rank}</TableCell>
 
-                <div className='flex flex-col sm:flex-row justify-between items-center m-4 gap-4'>
-                    <Typography variant='body2' className='text-gray-600'>
-                        Showing {(currentPage - 1) * rowsPerPage + 1}–{Math.min(currentPage * rowsPerPage, filteredData.length)} of {filteredData.length} entries
-                    </Typography>
-                    <PaginationRounded
-                        count={Math.ceil(filteredData.length / rowsPerPage)}
-                        page={currentPage}
-                        onChange={(event, value) => setCurrentPage(value)}
-                    />
-                </div>
-            </TableContainer>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+
+                    <div className='flex flex-col sm:flex-row justify-between items-center m-4 gap-4'>
+                        <Typography variant='body2' className='text-gray-600'>
+                            Showing {(currentPage - 1) * rowsPerPage + 1}–{Math.min(currentPage * rowsPerPage, filteredData.length)} of {filteredData.length} entries
+                        </Typography>
+                        <PaginationRounded
+                            count={Math.ceil(filteredData.length / rowsPerPage)}
+                            page={currentPage}
+                            onChange={(event, value) => setCurrentPage(value)}
+                        />
+                    </div>
+                </TableContainer>}
         </div>
     )
 }

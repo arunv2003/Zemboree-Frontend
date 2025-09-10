@@ -83,26 +83,26 @@ function QuesTable({ handleClickOpen }) {
         fetchData()
     }, [])
 
-    
+
 
     // Modal handlers
-    const handleEditOpen = (question = null) => {
-        if (question) {
-            setEditData({
-                id: question._id,
-                question: question.question || '',
-                optionA: question.optionA || '',
-                optionB: question.optionB || '',
-                optionC: question.optionC || '',
-                optionD: question.optionD || '',
-                answer: question.answer || '',
-                icon: question.icon || null
-            })
-            // Set question type based on whether optionC and optionD exist
-            setQuestionType(question.optionC || question.optionD ? 'options' : 'truefalse')
-        }
-        setEditOpen(true)
-    }
+    const handleEditOpen = (row) => {
+        setEditData({
+            id: row._id,
+            quesid: row.quesid,
+            question: row.question,
+            optionA: row.optionA,
+            optionB: row.optionB,
+            optionC: row.optionC,
+            optionD: row.optionD,
+            answer: row.answer,
+            icon: row.icon,
+            questionType: row.questionType || (row.optionC || row.optionD ? "options" : "truefalse"),
+        });
+
+        setQuestionType(row.questionType || (row.optionC || row.optionD ? "options" : "truefalse"));
+        setEditOpen(true);
+    };
 
     const handleEditClose = () => {
         setEditOpen(false)
@@ -258,7 +258,7 @@ function QuesTable({ handleClickOpen }) {
             formData.append('optionC', editData.optionC)
             formData.append('optionD', editData.optionD)
         }
-
+        formData.append("questionType", questionType);
         formData.append('answer', editData.answer)
 
         if (editData.icon && typeof editData.icon === 'string') {
@@ -339,7 +339,7 @@ function QuesTable({ handleClickOpen }) {
                 fullWidth
             >
                 <DialogTitle id="customized-dialog-title">
-                    <Typography variant="h5" component="span">
+                    <Typography variant="h5" component="div">
                         {editData.id ? 'Edit Question' : 'Add Question'}
                     </Typography>
                     <DialogCloseButton onClick={handleEditClose} disableRipple>

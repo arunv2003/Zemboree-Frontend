@@ -37,7 +37,6 @@ import EmailOtp from '@/components/coustomer/sendOtp/EmailOtp'
 
 // import seervices
 import maritalStatus from '@/services/customers/maritalstatus'
-import countrys from '@/services/customers/countryService'
 import interest from '@/services/customers/interestService'
 import occupation from '@/services/customers/occupation'
 import updateUsers from '@/services/customers/createService'
@@ -49,10 +48,7 @@ import SMS from '@/services/otp/SendOtp'
 import EmailOtpService from '@/services/otp/EmailOtp'
 
 const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
-  console.log('EditSelectedUser', EditSelectedUser)
-   const userId=EditSelectedUser?._id
- 
-
+  const userId = EditSelectedUser?._id
   useEffect(() => {
     getMaritalStatus()
   }, [])
@@ -63,57 +59,16 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
   }
 
   const [maritalList, setMaritalList] = useState([])
-  const [state, setstate] = useState([])
-  const [country, setcountry] = useState([])
-  const [city, setcity] = useState()
-  const [area, setarea] = useState([])
   const [interests, setinterest] = useState([])
   const [occupations, setoccupation] = useState([])
   const [genders, setgenders] = useState([])
-
-
-
-  useEffect(() => {
-    getCountry()
-
-  }, [])
-
-  const getCountry = async () => {
-    const res = await countrys.getCountry()
-    setcountry(res.data)
-  }
-
-
-  const getState = async (id) => {
-    const res = await countrys.getState(id)
-    setstate(res.data)
-  }
-
-  useEffect(() => {
-    getState(EditSelectedUser.country?._id)
-  }, [])
-
-  const getCity = async (id) => {
-    const res = await countrys.getCity(id)
-    setcity(res.data)
-  }
-
-  useEffect(() => {
-    getCity(EditSelectedUser.state?._id)
-  }, [])
-
-  const getarea = async (id) => {
-    const res = await countrys.getArea(id)
-    setarea(res.data)
-  }
-  useEffect(() => {
-    getarea(EditSelectedUser.city?._id)
-  }, [])
 
   const getinterest = async () => {
     const res = await interest.getInterest()
     setinterest(res.data)
   }
+
+
 
   const getoccupation = async () => {
     const res = await occupation.getOccupation()
@@ -142,10 +97,6 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
     isConfirmPasswordShown: false,
     firstName: EditSelectedUser?.firstName,
     lastName: EditSelectedUser?.lastName,
-    country: EditSelectedUser?.country?._id||"",
-    state: EditSelectedUser?.state?._id||"",
-    city: EditSelectedUser?.city?._id||"",
-    area: EditSelectedUser?.area?._id||"",
     occupation: EditSelectedUser?.occupation?._id,
     MaritalStatus: EditSelectedUser.maritalStatus?._id,
     interest: EditSelectedUser.interest?.map(item => item?._id) || [],
@@ -167,16 +118,21 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
       email: formData.email,
       name: formData.firstName
     }
-
     const response = await EmailOtpService.sendOtp(data)
+
+
     toast.success(response.message)
     setEmailOtpModalOpen(true)
   }
   const handleEmailCloseOtpModal = () => {
     setEmailOtpModalOpen(false)
   }
-
+  const getEmailOtp = async (data) => {
+    setFormData(prev => ({ ...prev, emailVarified: data }))
+  }
   const handleMobileOpenOtpModal = async () => {
+    console.log(formData?.phone, "addadad");
+
     const result = await SMS.sendOtp(formData.phone)
     toast.success(result.message)
     setMobileOtpModalOpen(true)
@@ -195,7 +151,6 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
     MaritalStatus: '',
     interest: '',
     occupation: '',
-    country: '',
     state: '',
     city: '',
     area: '',
@@ -233,8 +188,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
 
   const validateForm = () => {
     const newErrors = {}
-    const { email, phone, password, confirmPassword, firstName, lastName, MaritalStatus, interest, occupation, country, state, city, area, gender, dateOfBirth } = formData
-
+    const { email, phone, password, confirmPassword, firstName, lastName, MaritalStatus, interest, occupation, gender, dateOfBirth } = formData
     if (!firstName) newErrors.firstName = 'First Name is required'
     if (!lastName) newErrors.lastName = 'Last Name is required'
     if (!email) newErrors.email = 'Email is required'
@@ -243,10 +197,6 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
     if (!MaritalStatus) newErrors.MaritalStatus = 'Marital Status is required'
     if (!interest.length) newErrors.interest = 'Interest is required'
     if (!occupation) newErrors.occupation = 'Occupation is required'
-    if (!country) newErrors.country = 'Country is required'
-    if (!state) newErrors.state = 'State is required'
-    if (!city) newErrors.city = 'City is required'
-    if (!area) newErrors.area = 'Area is required'
     if (!gender) newErrors.gender = 'Gender is required'
     if (!dateOfBirth) newErrors.dateOfBirth = 'Date is required'
 
@@ -255,12 +205,8 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
   }
 
   const handleSubmit = async () => {
-
-
     if (validateForm()) {
       const response = await updateUsers.updateUser(formData, userId)
-      console.log(response,"Sssssss");
-      
       onSuccess()
       setEditModalOpen(false)
       toast.success(response.message)
@@ -315,7 +261,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               Send OTP
             </Button>
             <Typography className={`${formData?.emailVarified ? "text-green-600" : "text-red-600"} mt-5`}>
-              {formData?.emailVarified ? '✅ Verified' : '❌ Unverified'}
+              {formData?.emailVarified ? '✅ Verified' : '❌ Not verified'}
             </Typography>
           </Grid>
           <Grid size={{ xs: 12, md: 3 }} className='flex  item-center justify-center gap-4'>
@@ -340,7 +286,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
           <Grid size={{ xs: 12, md: 3 }} className='h-10  flex gap-10 item-center ' >
             <Button className='bg-[#7367E9] text-white w-55 h-10 mt-4' onClick={() => handleMobileOpenOtpModal()}>Send OTP</Button>
             <Typography className={`${formData?.numberVarified ? "text-green-600" : "text-red-600"} mt-5`}>
-              {formData?.numberVarified ? '✅ Verified' : '❌ Unverified'}
+              {formData?.numberVarified ? '✅ Verified' : '❌ Not verified'}
             </Typography>
           </Grid>
 
@@ -425,102 +371,6 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
               error={!!errors.dateOfBirth}
               helperText={errors.dateOfBirth}
             />
-          </Grid>
-          <Grid size={{ xs: 12, md: 3 }}>
-            <CustomTextField
-              select
-              fullWidth
-              label='Country'
-              value={formData.country||""}
-              className='text-start'
-              onChange={e => {
-                const selectedCountry = e.target.value;
-                setFormData({ ...formData, country: selectedCountry });
-                getState(selectedCountry);
-              }}
-
-              error={!!errors.country}
-              helperText={errors.country}
-            >
-              <MenuItem value='' disabled>Select Country</MenuItem>
-              {
-                country?.map((item) => (
-                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                ))
-
-              }
-            </CustomTextField>
-          </Grid>
-          <Grid size={{ xs: 12, md: 3 }}>
-            <CustomTextField
-              select
-              fullWidth
-              label='State'
-              value={formData?.state||""}
-              className='text-start'
-              onChange={e => {
-                const selectedState = e.target.value;
-                setFormData({ ...formData, state: selectedState });
-                getCity(selectedState); // Call the function separately
-              }}
-
-              error={!!errors.state}
-              helperText={errors.state}
-            >
-              <MenuItem value='' disabled>Select State</MenuItem>
-              {
-                state?.map((item) => (
-                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                ))
-              }
-            </CustomTextField>
-          </Grid>
-          <Grid size={{ xs: 12, md: 3 }}>
-            <CustomTextField
-              select
-              fullWidth
-              label='City'
-              className='text-start'
-              value={formData.city||""}
-              // onChange={e => setFormData({ ...formData, city: e.target.value })}
-              onChange={e => {
-                const selectedCity = e.target.value;
-                setFormData({ ...formData, city: selectedCity });
-                getarea(selectedCity); // Call the function separately
-              }}
-              error={!!errors.city}
-              helperText={errors.city}
-            >
-              <MenuItem value='' disabled>Select City</MenuItem>
-
-              {
-                city?.map((item) => (
-                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                ))
-              }
-
-
-            </CustomTextField>
-          </Grid>
-          <Grid size={{ xs: 12, md: 3 }}>
-            <CustomTextField
-              select
-              fullWidth
-              label='Area'
-              className='text-start'
-              value={formData.area||""}
-              onChange={e => setFormData({ ...formData, area: e.target.value })}
-              error={!!errors.area}
-              helperText={errors.area}
-            >
-              <MenuItem value='' disabled>Select Area</MenuItem>
-
-              {
-                area?.map((item) => (
-                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                ))
-              }
-            </CustomTextField>
           </Grid>
 
           <Grid size={{ xs: 12, md: 6 }}>
@@ -660,7 +510,7 @@ const EditUser = ({ EditSelectedUser, onSuccess, setEditModalOpen }) => {
         </DialogCloseButton>
         <DialogTitle variant='h4' className='flex gap-2 flex-col text-center   sm:pli-16'>
 
-          <EmailOtp email={formData?.email} onSuccess={setEmailOtpModalOpen} handleEmailOpenOtpModal={handleEmailOpenOtpModal} />
+          <EmailOtp email={formData?.email} getEmailOtp={getEmailOtp} onSuccess={setEmailOtpModalOpen} handleEmailOpenOtpModal={handleEmailOpenOtpModal} />
 
         </DialogTitle>
 

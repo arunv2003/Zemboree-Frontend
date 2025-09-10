@@ -108,15 +108,14 @@ const Managekeyword = ({ datas, onSuccess }) => {
 
   const [globalFilter, setGlobalFilter] = useState('')
 
-  const { lang: locale } = useParams()
 
   const [modalOpen, setModalOpen] = useState(false)
   const [singleOpen, setSingleOpen] = useState(false)
   const [category, setCategory] = useState()
   const [subCategory, setSubCategory] = useState()
-  console.log(subCategory, 'subCategory')
   const [modalMode, setModalMode] = useState('view')
   const [selectedUser, setSelectedUser] = useState(null)
+  const [selectedKeyword,setSelectedKeyword]=useState()
 
   const [data, setData] = useState(datas || [])
   const [EditModalOpen, setEditModalOpen] = useState(false)
@@ -131,13 +130,12 @@ const Managekeyword = ({ datas, onSuccess }) => {
     subcategory: '',
     name: ''
   })
-  console.log(formData, 'formData')
+ 
 
   // Update formData when EditSelectedUser changes
   useEffect(() => {
     if (EditSelectedUser) {
-      console.log('EditSelectedUser:', EditSelectedUser);
-      console.log('Subcategory ID:', EditSelectedUser?.subcategory?._id);
+    
 
       setFormData({
         category: EditSelectedUser?.category?._id || '',
@@ -163,9 +161,9 @@ const Managekeyword = ({ datas, onSuccess }) => {
   }
 
   const getSubCategory = async (id) => {
-    console.log('id', id)
+
     const result = await SubCategory.getByCategoryId(id)
-    console.log(result, 'result')
+ 
     setSubCategory(result.data)
   }
 
@@ -216,18 +214,10 @@ const Managekeyword = ({ datas, onSuccess }) => {
 
       columnHelper.accessor('totalHits', {
         header: 'Total Hits',
-        cell: ({ row }) => <Typography color='text.primary'>{'3333'}</Typography>
+        cell: ({ row }) => <Typography color='text.primary'>{row.original?.keywordTotalHist}</Typography>
       }),
 
-      // columnHelper.accessor('category', {
-      //   header: 'Category',
-      //   cell: ({ row }) => <Typography>{row.original.category?.name}</Typography>
-      // }),
-
-      // columnHelper.accessor('subcategory', {
-      //   header: 'Sub Category',
-      //   cell: ({ row }) => <Typography>{row.original.subcategory?.name}</Typography>
-      // }),
+    
 
       columnHelper.accessor('actions', {
         header: 'Actions',
@@ -235,10 +225,7 @@ const Managekeyword = ({ datas, onSuccess }) => {
           <div className='flex items-center gap-2'>
             {hasPermission("keywords_manage:view") && <IconButton
               onClick={() => {
-                setModalMode('view')
                 handleSingleKeyword(row.original)
-                setSelectedUser(row)
-                setSingleOpen(true)
               }}
             >
               <Tooltip title='Show Hits' placement='top-end'>
@@ -249,7 +236,7 @@ const Managekeyword = ({ datas, onSuccess }) => {
             {hasPermission("keywords_manage:add") && <IconButton
               onClick={() => {
                 setModalMode('view')
-                setSelectedUser(row.original)
+                setSelectedKeyword(row.original)
                 setModalOpen(true)
               }}
             >
@@ -388,7 +375,7 @@ const Managekeyword = ({ datas, onSuccess }) => {
         </DialogCloseButton>
 
         <DialogTitle variant='h4' className='flex gap-2 flex-col text-center sm:pbs-16 sm:pbe-6 sm:pli-16'>
-          <AddMoney  selectedKeyword={selectedUser}/>
+          <AddMoney  selectedKeyword={selectedKeyword} setModalOpen={setModalOpen}/>
         </DialogTitle>
       </Dialog>
 

@@ -56,14 +56,6 @@ const InterestForm = () => {
     }
   })
 
-  const getInterestdata = async () => {
-    const result = await interest.getAllInterest()
-    setgetInterest(result.data)
-  }
-
-  useEffect(() => {
-    getInterestdata()
-  }, [])
 
   const uploadImage = async (file) => {
     setimageLoader(false)
@@ -84,17 +76,13 @@ const InterestForm = () => {
       if (data.image) {
         imageUrl = await uploadImage(data.image)
       }
-
-
-
       const formData = {
         name: data.name,
         status: data.status,
         image: imageUrl
       }
-
       const result = await interest.createInterest(formData)
-      console.log('result', result)
+      
       toast.success(result.message)
       getInterestdata()
       reset()
@@ -220,7 +208,7 @@ const InterestForm = () => {
         </form>
       </Dialog>
 
-      <ColumnVisibility getInterest={getInterest} onSuccess={getInterestdata} />
+      <ColumnVisibility getInterest={getInterest} />
     </Card>
   )
 }

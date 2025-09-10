@@ -106,6 +106,20 @@ const quizRoute = {
             return error
         }
     },
+    DeleteCoinTransaction: async (id) => {
+        const token = sessionStorage.getItem("user_token");
+        const headers = {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        };
+
+        try {
+            const response = await axios.delete(`${BASE_URL}/quiz-type/delete/coin/${id}`, { headers });
+            return response.data;
+        } catch (error) {
+            return error
+        }
+    },
     contestScore: async (contestId) => {
         const token = sessionStorage.getItem("user_token");
         const headers = {
@@ -130,6 +144,48 @@ const quizRoute = {
                 // 'Content-Type': 'application/json',
             };
             const response = await axios.put(`${BASE_URL}/quiz-type/contest/distribute`, { ids }, { headers });
+            return response.data;
+        } catch (error) {
+            return error.response.data;
+        }
+    },
+    allleaderboard: async () => {
+        const token = sessionStorage.getItem("user_token");
+        try {
+
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            };
+            const response = await axios.get(`${BASE_URL}/quiz-type/allleaderboard`, { headers });
+            return response.data;
+        } catch (error) {
+            return error.response.data;
+        }
+    },
+    Dailyleaderboard: async () => {
+        const token = sessionStorage.getItem("user_token");
+        try {
+
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            };
+            const response = await axios.get(`${BASE_URL}/quiz-type/dailyleaderboard`, { headers });
+            return response.data;
+        } catch (error) {
+            return error.response.data;
+        }
+    },
+    monthlyleaderboard: async () => {
+        const token = sessionStorage.getItem("user_token");
+        try {
+
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            };
+            const response = await axios.get(`${BASE_URL}/quiz-type/monthlyleaderboard`, { headers });
             return response.data;
         } catch (error) {
             return error.response.data;

@@ -6,7 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { toast } from 'react-toastify';
 const BASE_URL = process.env.NEXT_PUBLIC_URL;
 import { io } from 'socket.io-client';
-const SOCKET_URL = 'http://localhost:3001';
+const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL;
 
 
 const MailContext = createContext()
@@ -43,6 +43,10 @@ export const MailProvider = ({ children }) => {
     const [draftMails, setDraftMails] = useState([]);
     const [trashMails, setTrashMails] = useState([]);
 
+    // pagination
+    const [page, setPage] = useState(1);
+    const [limit] = useState(10); // fixed rows per page
+    const [total, setTotal] = useState(0);
 
     // onchange Function
     const ChangeFun = (e) => {
@@ -67,6 +71,7 @@ export const MailProvider = ({ children }) => {
     }
 
     const [currentUserEmail, setcurrentUserEmail] = useState('');
+    const [fetchuserLoading, setfetchuserLoading] = useState(false);
     useEffect(() => {
         const fetchid = async () => {
             const id = await UserID();
@@ -84,83 +89,127 @@ export const MailProvider = ({ children }) => {
 
 
 
+
     const latestUidsRef = useRef(new Set());
     const fetchControllerRef = useRef(new AbortController());
     const isFetchingRef = useRef(false);
-    const lastCallRef = useRef(0);
-    // const openedMailRef = useRef(null);
+    // Remove shared throttling state that could drop unrelated events
     const mailCacheRef = useRef(new Map());
 
-    // Throttle implementation
+    // Throttle helper
     const throttle = (func, limit) => {
+        let lastCall = 0;
         return function (...args) {
             const now = Date.now();
-            if (now - lastCallRef.current >= limit) {
-                lastCallRef.current = now;
+            if (now - lastCall >= limit) {
+                lastCall = now;
                 return func(...args);
             }
         };
     };
 
-    const handleNewMail = useCallback(async (data) => {
-        if (!InInbox || data.email !== currentUserEmail || isFetchingRef.current) return;
 
-        try {
-            isFetchingRef.current = true;
-            const token = sessionStorage.getItem("user_token");
-            const headers = {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json',
-            };
+    // ✅ Handle new mail from socket
+    const handleNewMail = useCallback(
+        async (data) => {
+            if (!InInbox) {
+                console.log("⚠️ Ignored new-mail: not in Inbox view");
+                return;
+            }
+            if (!data) {
+                console.log("⚠️ Ignored new-mail: empty payload");
+                return;
+            }
+            const eventEmail = String(data.email || '').toLowerCase();
+            const userEmail = String(currentUserEmail || '').toLowerCase();
+            if (!eventEmail || eventEmail !== userEmail) {
+                console.log("⚠️ Ignored new-mail: email mismatch", { eventEmail, userEmail });
+                return;
+            }
+            if (data.lastUid == null) {
+                console.log("⚠️ Ignored new-mail: missing lastUid");
+                return;
+            }
 
-            const currentUids = latestUidsRef.current;
-            const maxUid = currentUids.size > 0 ? Math.max(...Array.from(currentUids)) : 0;
+            console.log("📨 New mail socket event:", data);
 
-            const response = await axios.get(`${BASE_URL}/mail/inbox`, {
-                headers,
-                params: { lastUid: maxUid },
-                signal: fetchControllerRef.current.signal
-            });
+            try {
+                isFetchingRef.current = true;
+                const token = sessionStorage.getItem("user_token");
 
-            console.log(response, "inside HandleNew Mails")
+                const headers = {
+                    Authorization: `Bearer ${token}`,
+                    "Content-Type": "application/json",
+                };
 
-            const fetched = response.data?.data || [];
+                // 👉 fetch only mails after provided lastUid WITH pagination params
+                const response = await axios.get(`${BASE_URL}/mail/inbox`, {
+                    headers,
+                    params: {
+                        lastUid: Number(data.lastUid),
+                        pageNo: 1, // Always fetch first page for new emails
+                        limit: limit // Include limit parameter
+                    },
+                    signal: fetchControllerRef.current.signal,
+                });
 
-            // Enhanced deduplication
-            const newMails = fetched.filter(mail => {
-                const isNew = !currentUids.has(mail.uid) && !mailCacheRef.current.has(mail.uid);
-                if (isNew) {
-                    currentUids.add(mail.uid);
-                    mailCacheRef.current.set(mail.uid, mail);
+                // Extract the Paginatedmsg from the response data
+                const fetched = response.data?.data?.Paginatedmsg || [];
+                console.log("📩 API returned:", fetched);
+
+                // Deduplicate
+                const newMails = fetched.filter((mail) => {
+                    const isNew =
+                        !latestUidsRef.current.has(mail.uid) &&
+                        !mailCacheRef.current.has(mail.uid);
+
+                    if (isNew) {
+                        latestUidsRef.current.add(mail.uid);
+                        mailCacheRef.current.set(mail.uid, mail);
+                    }
+                    return isNew;
+                });
+
+                if (newMails.length > 0) {
+                    const sortedNew = newMails.sort(
+                        (a, b) => new Date(b.date) - new Date(a.date)
+                    );
+
+                    // Update mails state - only if we're on the first page
+                    if (page === 1) {
+                        setMails((prev) => {
+                            const prevUids = new Set(prev.map((mail) => mail.uid));
+                            const trulyNew = sortedNew.filter(
+                                (mail) => !prevUids.has(mail.uid)
+                            );
+
+                            // Add new emails to the top and maintain the limit
+                            const updated = [...trulyNew, ...prev];
+                            return updated.slice(0, limit);
+                        });
+
+                        setcopyAlldata((prev) => {
+                            const prevUids = new Set(prev.map((mail) => mail.uid));
+                            const trulyNew = sortedNew.filter(
+                                (mail) => !prevUids.has(mail.uid)
+                            );
+                            return [...trulyNew, ...prev];
+                        });
+                    }
                 }
-                return isNew;
-            });
-
-            if (newMails.length > 0) {
-                const sortedNew = newMails.sort((a, b) => new Date(b.date) - new Date(a.date));
-
-
-                setMails(prev => {
-                    const prevUids = new Set(prev.map(mail => mail.uid));
-                    const trulyNew = sortedNew.filter(mail => !prevUids.has(mail.uid));
-                    return [...trulyNew, ...prev];
-                });
-
-                setcopyAlldata(prev => {
-                    const prevUids = new Set(prev.map(mail => mail.uid));
-                    const trulyNew = sortedNew.filter(mail => !prevUids.has(mail.uid));
-                    return [...trulyNew, ...prev];
-                });
-
+            } catch (error) {
+                if (!axios.isCancel(error)) {
+                    console.error("❌ Error fetching new mail:", error);
+                }
+            } finally {
+                isFetchingRef.current = false;
             }
-        } catch (error) {
-            if (!isCancel(error)) {
-                console.error("Error fetching new mail:", error);
-            }
-        } finally {
-            isFetchingRef.current = false;
-        }
-    }, [currentUserEmail, InInbox]);
+        },
+        [currentUserEmail, InInbox, Mails, page, limit] // Add limit to dependencies
+    );
+
+
+    // Bind the new-mail listener (throttled) only once with user context
 
     // WebSocket setup
     useEffect(() => {
@@ -170,21 +219,25 @@ export const MailProvider = ({ children }) => {
         latestUidsRef.current = new Set(Mails.map(mail => mail.uid));
         Mails.forEach(mail => mailCacheRef.current.set(mail.uid, mail));
 
-
         const throttledHandler = throttle((data) => {
-            // Only process if we're in inbox view
-            if (InInbox) {
-                handleNewMail(data);
-            }
+            handleNewMail(data);
         }, 1000);
 
         socket.on('connect', () => {
-            console.log(' Connected to Socket Server');
+            console.log('Connected to Socket Server');
             latestUidsRef.current = new Set(Mails.map(mail => mail.uid));
         });
+        socket.on('connect_error', (err) => {
+            console.error('Socket connect_error', err?.message || err);
+        });
+        socket.on('error', (err) => {
+            console.error('Socket error', err);
+        });
 
+        // Ensure listener is bound (in case previous cleanup removed it)
+        socket.off('new-mail');
         socket.on('new-mail', throttledHandler);
-        socket.on('disconnect', () => console.log(' Socket disconnected'));
+        socket.on('disconnect', () => console.log('Socket disconnected'));
 
         return () => {
             fetchControllerRef.current.abort();
@@ -192,8 +245,6 @@ export const MailProvider = ({ children }) => {
             fetchControllerRef.current = new AbortController();
         };
     }, [currentUserEmail, handleNewMail, Mails, InInbox]);
-
-
     // post function
     const SendMail = async () => {
         console.log(Compose, "inside send")
@@ -211,10 +262,8 @@ export const MailProvider = ({ children }) => {
         }
 
     }
-    // post function
-    // let limit = 10;
-    // let page = 1;
-    const [page, setpage] = useState(1);
+
+    const [pageloading, setLoading] = useState(false);
     const GetMail = async () => {
 
         const token = sessionStorage.getItem("user_token");
@@ -224,16 +273,21 @@ export const MailProvider = ({ children }) => {
         };
 
         try {
-            const response = await axios.get(`${BASE_URL}/mail/inbox`, { headers });
+            setLoading(true);
+            const response = await axios.get(`${BASE_URL}/mail/inbox?pageNo=${page}&limit=${limit}`, { headers });
             // const response = await axios.get(`${BASE_URL}/mail/inbox?page=${page}&limit=${limit}`, { headers });
+            setfetchuserLoading(true);
             return response.data;
         } catch (error) {
             return error.response.data;
+        } finally {
+            setLoading(false);
         }
 
     }
 
 
+    // Removed duplicate 'new-mail' listener; unified above
 
 
     // fetch 
@@ -249,8 +303,9 @@ export const MailProvider = ({ children }) => {
 
                 return
             }
-            setMails(response?.data.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
-            setcopyAlldata(response?.data.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
+            setMails(response?.data?.Paginatedmsg.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
+            setcopyAlldata(response?.data?.Paginatedmsg.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
+            setTotal(response?.data?.total);
 
             // setMails(response?.data.message.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
             // setcopyAlldata(response?.data.message.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
@@ -266,9 +321,13 @@ export const MailProvider = ({ children }) => {
 
     useEffect(() => {
         fetchData()
-    }, [])
+    }, [page])
 
     // fetch sent mails
+
+    const [pagesNo, setpagesNo] = useState(1);
+    const [limits, setlimits] = useState(10);
+    const [sentloading, setsentloading] = useState(false);
 
     const SentMails = async (type) => {
 
@@ -279,10 +338,13 @@ export const MailProvider = ({ children }) => {
         };
 
         try {
-            const response = await axios.get(`${BASE_URL}/mail/folders/${type}`, { headers });
+            setsentloading(true);
+            const response = await axios.get(`${BASE_URL}/mail/folders/${type}?pageNo=${pagesNo}&limit=${limits}`, { headers });
             return response.data;
         } catch (error) {
             return error;
+        } finally {
+            setsentloading(false);
         }
 
     }
@@ -619,7 +681,9 @@ export const MailProvider = ({ children }) => {
         getEmailid, InTrash, setInTrash, InInbox, setInbox, InDraft, setInDraft, InSend, setInSent, Starred, setStarred, inboxMails, setInboxMails,
         sentMails, setSentMails,
         draftMails, setDraftMails,
-        trashMails, setTrashMails
+        trashMails, setTrashMails,
+        setPage, limit, total, page, pageloading,
+        setpagesNo, limits, sentloading, pagesNo
 
     }
 

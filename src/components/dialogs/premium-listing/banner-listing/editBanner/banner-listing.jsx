@@ -102,14 +102,16 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
   };
 
 
-  const GetLocution = async (LocutionData) => {
+    const GetLocution = async (LocationData) => { 
+      
+      console.log(LocationData,"LocationDataLocationDataLocationData");
+      
+      
     setFormData((prev) => ({
       ...prev,
-      location: LocutionData
+      location: LocationData
     }))
-
   }
-
 
   const getKeyKeyword = (keywords) => {
     setBusinessKeyword(keywords)
@@ -138,7 +140,7 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
   };
 
   const isLocationValid = () => {
-    const { displayLocation, selectedAreas, selectedCities, selectedCity } = formData.location || {};
+    const { displayLocation} = formData.location || {};
     return displayLocation;
   };
 
@@ -195,7 +197,9 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
       setTabIndex(tabIndex + 1);
     } else {
 
-      console.log(formData, 'formDataformData');
+      console.log(formData, "formDataformData");
+
+
 
       const result = await BannerSevice.updateBanner(banner?._id, formData);
       setModalOpen(false)
@@ -213,8 +217,10 @@ export default function EditMultiTabForm({ setModalOpen, getBanner, banner }) {
         city: banner.location.city || null,
         state: banner.location.state || null,
         area: banner.location.area.map((area) => ({
-          areaId: area._id || null,
+          _id: area._id || null,
           areaName: area.name || null,
+          latitude: area.latitude,
+          longitude: area.longitude,
         })),
       });
     }

@@ -11,9 +11,8 @@ import EditPaidLocationSelection from './EditPaidLocution';
 import EditPaidListingInvoice from './Amount';
 
 export default function EditMultiTabForm({ setModalOpen, getPaidListing, paidListing }) {
-    console.log(paidListing,"paidListingpaidListing");
-    const PaidListingId=paidListing._id
-    
+    const PaidListingId = paidListing._id
+
     const [tabIndex, setTabIndex] = useState(0);
     const [businessKeyword, setBusinessKeyword] = useState();
     // Form state for all tabs with proper initialization
@@ -25,7 +24,7 @@ export default function EditMultiTabForm({ setModalOpen, getPaidListing, paidLis
         status: "PENDING",
         keywords: { keywords: [] }, // Properly initialized
         location: { country: "", selectedCity: '', selectedState: '', area: [] },
-        amount: { TAX18: '', Subtotal: '', RoundOFF: '', EstimateTotal: '' },
+        amount: { TAX18: '', Subtotal: '', RoundOFF: '', EstimateTotal: '',TAXPER:"" },
     });
 
     const [location, setLocation] = useState({
@@ -48,7 +47,7 @@ export default function EditMultiTabForm({ setModalOpen, getPaidListing, paidLis
                 basicDetails: {
                     ...prev.basicDetails,
                     paidListingPackage: paidListing?.basicDetails?.paidListingPackage || '',
-                    companyName:paidListing?.basicDetails?.companyName,
+                    companyName: paidListing?.basicDetails?.companyName,
                     vendorId: paidListing?.basicDetails?.vendorId || '',
                     validity: paidListing?.basicDetails?.validity || '',
                     publishDate: paidListing?.basicDetails?.publishDate || '',
@@ -70,7 +69,8 @@ export default function EditMultiTabForm({ setModalOpen, getPaidListing, paidLis
                     TAX18: paidListing?.amount?.TAX18 || '',
                     Subtotal: paidListing?.amount?.Subtotal || '',
                     RoundOFF: paidListing?.amount?.RoundOFF || '',
-                    EstimateTotal: paidListing?.amount?.EstimateTotal || ''
+                    EstimateTotal: paidListing?.amount?.EstimateTotal || '',
+                    TAXPER: paidListing?.amount?.TAXPER
                 },
             }))
         }
@@ -188,7 +188,7 @@ export default function EditMultiTabForm({ setModalOpen, getPaidListing, paidLis
         if (tabIndex < 3) {
             setTabIndex(tabIndex + 1);
         } else {
-            console.log(formData, 'formData before submission');
+            console.log(formData,"Assssssssssss");
             
             const paidListingId = paidListing?._id
             const result = await PaidListingService.updatePaidListing(paidListingId, formData)

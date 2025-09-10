@@ -15,7 +15,7 @@ import OpenDialogOnElementClick from '@components/dialogs/OpenDialogOnElementCli
 
 const CustomerDetails = ({ customerData, user }) => {
 
-  // console.log('user', user)
+  console.log('user', user)
 
 
   // Vars
@@ -103,7 +103,7 @@ const CustomerDetails = ({ customerData, user }) => {
               <div className="flex items-center gap-2 text-sm">
                 {/* <Switch checked={Boolean(user?.emailVerified)} disabled color="success" /> */}
                 <Typography className={user?.phoneVerified ? "text-green-600" : "text-red-600"}>
-                  {user?.emailVerified ? "✅ Verified" : "❌ Inverified"}
+                  {user?.emailVerified ? "✅ Verified" : "❌ Not verified"}
                 </Typography>
               </div>
             </div>
@@ -144,6 +144,19 @@ const CustomerDetails = ({ customerData, user }) => {
                 {user?.status}
               </Typography>
             </div>
+            {/* <div className="flex justify-between items-center">
+              <Typography color="text.primary" className="font-medium">
+                Utsav Mamber
+              </Typography>
+              <Typography
+                className={`px-2 py-1 rounded text-center ${user?.status === 'ACTIVE'
+                  ? 'bg-[#d1fae5] text-[#10b981]'
+                  : 'bg-[#fee2e2] text-[#ef4444]'
+                  }`}
+              >
+                {user?.status}
+              </Typography>
+            </div> */}
           </div>
         </div>
         <OpenDialogOnElementClick element={Button} elementProps={buttonProps} dialog={EditUserInfo} />

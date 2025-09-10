@@ -4,8 +4,6 @@ const BASE_URL = process.env.NEXT_PUBLIC_URL
 
 const EmailOtpService = {
     sendOtp: async (data) => {
-        console.log('data', data);
-
         const payload = {
             email: data.email,
             name: data.name
@@ -26,14 +24,12 @@ const EmailOtpService = {
         }
     },
 
-
     verifyOtp: async (data) => {
         const token = sessionStorage.getItem("user_token");
         try {
             const headers = {
                 Authorization: `Bearer ${token}`,
             };
-
             const response = await axios.post(`${BASE_URL}/email/verify-otp`, data, { headers });
             return response.data;
         } catch (error) {

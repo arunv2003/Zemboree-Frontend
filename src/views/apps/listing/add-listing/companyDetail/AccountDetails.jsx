@@ -23,7 +23,7 @@ import serviceCategoryService from '@/services/business/service/serviceCategory.
 
 const FormLayoutsSeparator = ({ nextHandle }) => {
   const [subCategories, setSubCategories] = useState([])
-  const [isSubCategoriesLoading, setIsSubCategoriesLoading] = useState(false)
+  const [isAttributesLoading, setIsAttributesLoading] = useState(false)
   const [attributes, setAttributes] = useState([]);
   // const [category, setCategory] = useState()
 
@@ -103,6 +103,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
 
   const fetchServiceAttributes = async (categoryId) => {
     try {
+      setIsAttributesLoading(true);
       const res = await serviceAttributeService.getServiceAttributeByCatId(categoryId);
       setAttributes(res.data);
 
@@ -118,6 +119,8 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
     } catch (error) {
       console.error('Failed to fetch service attributes:', error);
       setAttributes([]);
+    }finally{
+      setIsAttributesLoading(false);
     }
   };
 
@@ -269,6 +272,40 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
               </CustomTextField>
             </Grid>
 
+           <Grid size={{ xs: 12 }}>
+              <Divider sx={{ my: 4 }} />
+              <Typography variant='body2' className='font-bold' sx={{ fontSize: '1rem', mb: 4 }}>
+                2. BUSINESS ATTRIBUTES
+              </Typography>
+
+              {isAttributesLoading ? (
+                <Typography>Loading attributes...</Typography>
+              ) : attributes.length > 0 ? (
+                <Grid container spacing={6}>
+{attributes.map((attribute) => (
+              <Grid key={attribute._id} size={{ xs: 12, sm: 6 }}>
+                <CustomTextField
+                  fullWidth
+                  select
+                  label={attribute.name}
+                  value={companyFormData.attributes?.[attribute._id] || ''}
+                  onChange={handleAttributeChange(attribute._id)}
+                >
+                  <MenuItem value="">Select {attribute.name}</MenuItem>
+                  {attribute.values?.map((value) => (
+                    <MenuItem key={value._id} value={value._id}>
+                      {value.text}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+              </Grid>
+            ))}
+                </Grid>
+              ) : (
+                <Typography>No attributes available for this category</Typography>
+              )}
+            </Grid>
+
             {/* <Grid size={{ xs: 12, sm: 6 }}>
               <CustomTextField
                 select
@@ -293,7 +330,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
               </CustomTextField>
             </Grid> */}
 
-            {attributes.map((attribute) => (
+            {/* {attributes.map((attribute) => (
               <Grid key={attribute._id} size={{ xs: 12, sm: 6 }}>
                 <CustomTextField
                   fullWidth
@@ -310,7 +347,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                   ))}
                 </CustomTextField>
               </Grid>
-            ))}
+            ))} */}
 
             <Grid size={{ xs: 12, sm: 6 }}>
               <CustomTextField
@@ -393,7 +430,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
             </Grid>
             <Grid size={{ xs: 12 }}>
               <Typography variant='body2' className='font-bold' sx={{ fontSize: '1rem' }}>
-                2. CONTACT INFORMATION
+                3. CONTACT INFORMATION
               </Typography>
             </Grid>
             <Grid size={{ xs: 12, sm: 4 }}>

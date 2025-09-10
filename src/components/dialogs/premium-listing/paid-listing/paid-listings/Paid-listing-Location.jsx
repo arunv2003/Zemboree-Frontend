@@ -225,20 +225,11 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
               disabled={!formData.city}
               getOptionLabel={(option) => option.name}
               size="small"
-              value={allAreas.filter((area) =>
-                formData.areas.some(
-                  (a) => a.latitude === area.latitude && a.longitude === area.longitude
-                )
-              )}
+              value={formData.areas} // full objects
               onChange={(event, newValue) => {
-                const filteredValues = newValue.map((area) => ({
-                  latitude: area.latitude,
-                  longitude: area.longitude,
-                  name: area.name,
-                }));
                 setFormData((prev) => ({
                   ...prev,
-                  areas: filteredValues, // only keep lat, long, name
+                  areas: newValue, // full objects
                 }));
               }}
               renderOption={(props, option, { selected }) => (
@@ -254,10 +245,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
               )}
               renderTags={(value, getTagProps) =>
                 value.map((option, index) => (
-                  <span
-                    key={`${option.latitude}-${option.longitude}`}
-                    {...getTagProps({ index })}
-                  >
+                  <span key={option._id} {...getTagProps({ index })}>
                     {option.name}
                   </span>
                 ))
@@ -271,9 +259,7 @@ const LocationSelection = ({ handleNextClick, handlePreviousClick, data, keyword
                   placeholder={formData.areas.length === 0 ? "Select Area" : ""}
                 />
               )}
-              isOptionEqualToValue={(option, value) =>
-                option.latitude === value.latitude && option.longitude === value.longitude
-              }
+              isOptionEqualToValue={(option, value) => option._id === value._id}
               PaperProps={{
                 style: {
                   maxHeight: "200px",

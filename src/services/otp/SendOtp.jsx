@@ -4,9 +4,11 @@ const BASE_URL = process.env.NEXT_PUBLIC_URL
 
 const PhoneOtpService = {
     sendOtp: async (data) => {
+        console.log(data,"ssssss");
+        
         const payload = {
-            phone: data.number,
-            to: data.to
+            phone: data,
+            to: data
         }
         console.log('payload', payload)
         const token = sessionStorage.getItem("user_token");
@@ -58,7 +60,6 @@ const PhoneOtpService = {
             const headers = {
                 Authorization: `Bearer ${token}`,
             };
-
             const response = await axios.post(`${BASE_URL}/admin-business/send-otp`, payload, { headers });
             return response.data;
         } catch (error) {
