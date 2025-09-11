@@ -1,7 +1,16 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Card, CardHeader, Button, Typography, Box, Dialog, TextField } from '@mui/material'
+import {
+  Card,
+  CardHeader,
+  Button,
+  Typography,
+  Box,
+  Dialog,
+  TextField
+} from '@mui/material'
+
 import {
   useReactTable,
   getCoreRowModel,
@@ -11,26 +20,27 @@ import {
   flexRender,
   createColumnHelper
 } from '@tanstack/react-table'
+
 import { rankItem } from '@tanstack/match-sorter-utils'
 import classnames from 'classnames'
-import workShiftService from '@/services/attendance/workShift.service'
 import CustomTextField from '@core/components/mui/TextField'
 import ChevronRight from '@menu/svg/ChevronRight'
 import styles from '@core/styles/table.module.css'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import DeleteConfirmationDialog from '../../deleteConfirmation'
-import { toast } from 'react-toastify'
+import holidayService from '@/services/attendance/holiday.service'
 
+// Column helper
 const columnHelper = createColumnHelper()
 
-// Fuzzy filter for search
+// Fuzzy filter
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
   addMeta({ itemRank })
   return itemRank.passed
 }
 
-// Debounced input for search
+// Debounced search input
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
   const [value, setValue] = useState(initialValue)
 
@@ -44,91 +54,128 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-const OfficeShift = () => {
+const Holiday = () => {
   const [globalFilter, setGlobalFilter] = useState('')
   const [data, setData] = useState([])
-  const [isLoading, setIsLoading] = useState(false)
   const [editOpen, setEditOpen] = useState(false)
   const [addOpen, setAddOpen] = useState(false)
-  const [selectedShift, setSelectedShift] = useState(null)
+  const [selectedHoliday, setSelectedHoliday] = useState(null)
 
-  const [newShift, setNewShift] = useState({
-    shiftName: '',
-    startTime: '',
-    endTime: ''
+  const [newHoliday, setNewHoliday] = useState({
+    holidayName: '',
+    startDate: '',
+    endDate: '',
+    status: 'Active'
   })
 
-  // Fetch all shifts
-  const fetchShifts = async () => {
+  // Fetch Holidays
+  const getHolidays = async () => {
     try {
-      setIsLoading(true)
-      const response = await workShiftService.getWorkShift()
-      setData(response.data)
+      const response = await holidayService.getHoliday()
+      if (response?.success && Array.isArray(response.message)) {
+        setData(response.message)
+      } else {
+        setData([])
+      }
     } catch (error) {
-      setData([])
-    } finally {
-      setIsLoading(false)
+      console.error('Error fetching holidays:', error)
     }
   }
 
   useEffect(() => {
-    fetchShifts()
+    getHolidays()
   }, [])
 
-  // Add new shift dialog
-  const handleAddOpen = () => {
-    setNewShift({ shiftName: '', startTime: '', endTime: '' })
-    setAddOpen(true)
-  }
-
-  const handleAddSave = async () => {
-    if (!newShift.shiftName || !newShift.startTime || !newShift.endTime) return
-
+  // Add Holiday
+  const addHoliday = async () => {
     try {
-      const res = await workShiftService.addWorkShift(newShift)
-      setData(prev => [...prev, res.data || res])
-      setAddOpen(false)
-      toast.success('Shift added successfully')
+      const res = await holidayService.addHoliday(newHoliday)
+      if (res?.success) {
+        setAddOpen(false)
+        getHolidays()
+      }
     } catch (err) {
-      toast.error(err?.message || 'Failed to add shift')
+      console.error('Error adding holiday:', err)
     }
   }
 
-  // Delete shift
-  const handleDelete = async _id => {
-    if (!_id) return toast.error('Invalid shift ID')
+  // Update Holiday
+  const handleUpdate = async (id, updatedHoliday) => {
     try {
-      const res = await workShiftService.deleteShift(_id)
-      setData(prev => prev.filter(item => item._id !== _id))
-      toast.success(res.message || 'Shift deleted successfully')
+      const res = await holidayService.updateHolidays(id, updatedHoliday)
+      if (res?.success) {
+        getHolidays()
+        setEditOpen(false)
+        setSelectedHoliday(null)
+      }
     } catch (error) {
-      toast.error(error?.message || 'Failed to delete shift')
+      console.error('Error updating holiday:', error)
     }
   }
 
-  // Open edit dialog
-  const handleEdit = shift => {
-    setSelectedShift(shift)
-    setEditOpen(true)
+  // Save Edit
+  const handleEditSave = () => {
+    if (selectedHoliday?._id) {
+      handleUpdate(selectedHoliday._id, selectedHoliday)
+    }
+  }
+
+  // Delete Holiday
+  const handleDelete = async id => {
+    try {
+      const deleteHoliday = await holidayService.deleteHoliday(id)
+      if (deleteHoliday?.success) {
+        getHolidays()
+      }
+    } catch (err) {
+      console.error('Error deleting holiday:', err)
+    }
   }
 
   // Table columns
   const columns = useMemo(
     () => [
-      columnHelper.accessor((row, i) => i + 1, { header: 'S/L', id: 'srNo' }),
-      columnHelper.accessor('shiftName', { header: 'Shift Name', cell: info => info.getValue() }),
-      columnHelper.accessor('startTime', { header: 'Start Time', cell: info => info.getValue() }),
-      columnHelper.accessor('endTime', { header: 'End Time', cell: info => info.getValue() }),
+      columnHelper.accessor('holidayName', { header: 'Holiday Name' }),
+      columnHelper.accessor('startDate', {
+        header: 'Start Date',
+        cell: info => {
+          const value = info.getValue()
+          return value ? new Date(value).toISOString().split('T')[0] : ''
+        }
+      }),
+      columnHelper.accessor('endDate', {
+        header: 'End Date',
+        cell: info => {
+          const value = info.getValue()
+          return value ? new Date(value).toISOString().split('T')[0] : ''
+        }
+      }),
+      columnHelper.accessor('status', { header: 'Status' }),
       columnHelper.display({
         id: 'actions',
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center gap-2'>
-            <Button size='small' onClick={() => handleEdit(row.original)}>
+            <Button
+              size='small'
+              onClick={() => {
+                const holiday = row.original
+                setSelectedHoliday({
+                  ...holiday,
+                  startDate: holiday.startDate
+                    ? new Date(holiday.startDate).toISOString().split('T')[0]
+                    : '',
+                  endDate: holiday.endDate
+                    ? new Date(holiday.endDate).toISOString().split('T')[0]
+                    : ''
+                })
+                setEditOpen(true)
+              }}
+            >
               <i className='tabler-edit' />
             </Button>
             <DeleteConfirmationDialog
-              itemName='Office Shift'
+              itemName='Holiday'
               onConfirm={() => handleDelete(row.original._id)}
               icon={<i className='tabler-trash text-2xl text-error' />}
             />
@@ -155,7 +202,7 @@ const OfficeShift = () => {
   return (
     <Card>
       <CardHeader
-        title={<Typography variant='h4'>Office Shift</Typography>}
+        title={<Typography variant='h4'>Holiday Management</Typography>}
         action={
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
             <DebouncedInput
@@ -164,13 +211,14 @@ const OfficeShift = () => {
               placeholder='Search all columns...'
               sx={{ minWidth: 200, maxWidth: 300 }}
             />
-            <Button variant='contained' onClick={handleAddOpen}>
-              Add Shift
+            <Button variant='contained' onClick={() => setAddOpen(true)}>
+              Add Holiday
             </Button>
           </Box>
         }
       />
 
+      {/* Table */}
       <div>
         <table className={styles.table}>
           <thead>
@@ -200,7 +248,7 @@ const OfficeShift = () => {
             {table.getFilteredRowModel().rows.length === 0 ? (
               <tr>
                 <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                  {isLoading ? 'Loading...' : 'No data available'}
+                  No holidays available
                 </td>
               </tr>
             ) : (
@@ -216,127 +264,116 @@ const OfficeShift = () => {
         </table>
       </div>
 
-      {/* Add New Shift Dialog */}
-      <Dialog
-        open={addOpen}
-        onClose={() => setAddOpen(false)}
+     {/* Add Holiday Dialog */}
+<Dialog
+  open={addOpen}
+  onClose={() => setAddOpen(false)}
+  fullWidth
+  maxWidth="sm"
+  scroll="body"
+  PaperProps={{
+    sx: { overflow: "hidden" } // 👈 disables scroll inside dialog
+  }}
+>
+  <DialogCloseButton onClick={() => setAddOpen(false)}>
+    <i className="tabler-x" />
+  </DialogCloseButton>
+  <Box p={4} display="flex" flexDirection="column" gap={3}>
+    <Typography variant="h4">Add New Holiday</Typography>
+    <TextField
+      label="Holiday Name"
+      value={newHoliday.holidayName}
+      onChange={e => setNewHoliday({ ...newHoliday, holidayName: e.target.value })}
+      fullWidth
+    />
+    <Box display="flex" gap={2}>
+      <TextField
+        label="Start Date"
+        type="date"
+        value={newHoliday.startDate}
+        onChange={e => setNewHoliday({ ...newHoliday, startDate: e.target.value })}
         fullWidth
-        maxWidth='sm'
-        PaperProps={{
-          sx: {
-            overflow: 'visible', // prevent scrollbars
-            maxHeight: 'none' // allow full height
-          }
-        }}
-      >
-        <DialogCloseButton onClick={() => setAddOpen(false)}>
-          <i className='tabler-x' />
-        </DialogCloseButton>
-
-        <Box
-          p={4}
-          display='flex'
-          flexDirection='column'
-          gap={3}
-          sx={{ overflow: 'visible' }} // prevent Box itself from scrolling
-        >
-          <Typography variant='h4' mb={2}>
-            Add New Shift
-          </Typography>
-
-          <TextField
-            label='Shift Name'
-            value={newShift.shiftName}
-            onChange={e => setNewShift({ ...newShift, shiftName: e.target.value })}
-            fullWidth
-          />
-
-          <Box display='flex' gap={2}>
-            <TextField
-              label='Start Time'
-              type='time'
-              value={newShift.startTime}
-              onChange={e => setNewShift({ ...newShift, startTime: e.target.value })}
-              fullWidth
-              InputLabelProps={{ shrink: true }}
-            />
-            <TextField
-              label='End Time'
-              type='time'
-              value={newShift.endTime}
-              onChange={e => setNewShift({ ...newShift, endTime: e.target.value })}
-              fullWidth
-              InputLabelProps={{ shrink: true }}
-            />
-          </Box>
-
-          <Box display='flex' justifyContent='flex-end'>
-            <Button variant='contained' onClick={handleAddSave}>
-              Save
-            </Button>
-          </Box>
-        </Box>
-      </Dialog>
-
-      {/* Edit Shift Dialog */}
-      <Dialog
-        open={editOpen}
-        onClose={() => setEditOpen(false)}
+        InputLabelProps={{ shrink: true }}
+      />
+      <TextField
+        label="End Date"
+        type="date"
+        value={newHoliday.endDate}
+        onChange={e => setNewHoliday({ ...newHoliday, endDate: e.target.value })}
         fullWidth
-        maxWidth='sm'
-        PaperProps={{ sx: { maxHeight: 'none', overflowY: 'visible' } }}
-      >
-        <DialogCloseButton onClick={() => setEditOpen(false)}>
-          <i className='tabler-x' />
-        </DialogCloseButton>
-        <Box p={4} display='flex' flexDirection='column' gap={3}>
-          <Typography variant='h4'>Edit Shift</Typography>
-          <TextField
-            label='Shift Name'
-            value={selectedShift?.shiftName || ''}
-            onChange={e => setSelectedShift({ ...selectedShift, shiftName: e.target.value })}
-            fullWidth
-          />
-          <Box display='flex' gap={2}>
-            <TextField
-              label='Start Time'
-              type='time'
-              value={selectedShift?.startTime || ''}
-              onChange={e => setSelectedShift({ ...selectedShift, startTime: e.target.value })}
-              fullWidth
-              InputLabelProps={{ shrink: true }}
-            />
-            <TextField
-              label='End Time'
-              type='time'
-              value={selectedShift?.endTime || ''}
-              onChange={e => setSelectedShift({ ...selectedShift, endTime: e.target.value })}
-              fullWidth
-              InputLabelProps={{ shrink: true }}
-            />
-          </Box>
-          <Box display='flex' justifyContent='flex-end'>
-            <Button
-              variant='contained'
-              onClick={async () => {
-                if (!selectedShift.shiftName || !selectedShift.startTime || !selectedShift.endTime) return
-                try {
-                  const res = await workShiftService.updateShift(selectedShift._id.toString(), selectedShift)
-                  setData(prev => prev.map(item => (item._id === selectedShift._id ? res.data || res : item)))
-                  setEditOpen(false)
-                  toast.success('Shift updated successfully')
-                } catch (err) {
-                  toast.error(err?.message || 'Failed to update shift')
-                }
-              }}
-            >
-              Save Changes
-            </Button>
-          </Box>
-        </Box>
-      </Dialog>
+        InputLabelProps={{ shrink: true }}
+      />
+    </Box>
+    <TextField
+      label="Status"
+      value={newHoliday.status}
+      onChange={e => setNewHoliday({ ...newHoliday, status: e.target.value })}
+      fullWidth
+    />
+    <Box display="flex" justifyContent="flex-end">
+      <Button variant="contained" onClick={addHoliday}>
+        Save
+      </Button>
+    </Box>
+  </Box>
+</Dialog>
+
+{/* Edit Holiday Dialog */}
+<Dialog
+  open={editOpen}
+  onClose={() => setEditOpen(false)}
+  fullWidth
+  maxWidth="sm"
+  scroll="body"
+  PaperProps={{
+    sx: { overflow: "hidden" } // 👈 disables scroll inside dialog
+  }}
+>
+  <DialogCloseButton onClick={() => setEditOpen(false)}>
+    <i className="tabler-x" />
+  </DialogCloseButton>
+  <Box p={4} display="flex" flexDirection="column" gap={3}>
+    <Typography variant="h4">Edit Holiday</Typography>
+    <TextField
+      label="Holiday Name"
+      value={selectedHoliday?.holidayName || ""}
+      onChange={e => setSelectedHoliday({ ...selectedHoliday, holidayName: e.target.value })}
+      fullWidth
+    />
+    <Box display="flex" gap={2}>
+      <TextField
+        label="Start Date"
+        type="date"
+        value={selectedHoliday?.startDate || ""}
+        onChange={e => setSelectedHoliday({ ...selectedHoliday, startDate: e.target.value })}
+        fullWidth
+        InputLabelProps={{ shrink: true }}
+      />
+      <TextField
+        label="End Date"
+        type="date"
+        value={selectedHoliday?.endDate || ""}
+        onChange={e => setSelectedHoliday({ ...selectedHoliday, endDate: e.target.value })}
+        fullWidth
+        InputLabelProps={{ shrink: true }}
+      />
+    </Box>
+    <TextField
+      label="Status"
+      value={selectedHoliday?.status || ""}
+      onChange={e => setSelectedHoliday({ ...selectedHoliday, status: e.target.value })}
+      fullWidth
+    />
+    <Box display="flex" justifyContent="flex-end">
+      <Button variant="contained" onClick={handleEditSave}>
+        Save Changes
+      </Button>
+    </Box>
+  </Box>
+</Dialog>
+
     </Card>
   )
 }
 
-export default OfficeShift
+export default Holiday
