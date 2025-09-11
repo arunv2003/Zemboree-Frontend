@@ -37,6 +37,8 @@ import punchService from '@/services/attendance/punchInOut.service'
 import * as XLSX from 'xlsx'
 import jsPDF from 'jspdf'
 import html2canvas from 'html2canvas'
+import workShiftService from '@/services/attendance/workShift.service'
+import { get } from 'react-hook-form'
 
 const columnHelper = createColumnHelper()
 
@@ -82,41 +84,38 @@ const AttendanceReport = () => {
   const handleMenuOpen = event => setAnchorEl(event.currentTarget)
   const handleMenuClose = () => setAnchorEl(null)
 
-  // ✅ fetch function
- 
-const fetchData = async (params = {}) => {
-  try {
-    const res = await punchService.getMyAttendance(params)
-
-    const records = (res?.data?.records || []).map(r => ({
-      userName: res?.data?.userName || '',
-      date: r.date,
-      status: r.status,
-      clockIn: r.punchIn?.time ? new Date(r.punchIn.time).toLocaleTimeString() : null,
-      inLocation: r.punchIn?.address || null,
-      clockOut: r.punchOut?.time ? new Date(r.punchOut.time).toLocaleTimeString() : null,
-      outLocation: r.punchOut?.address || null,
-      late: r.late, // ✅ Use the 'late' field directly from API (it's already "Yes" or "--")
-      earlyLeave: r.earlyLeave ? 'Yes' : 'No',
-      workingTime: formatHours(r.hours)
-    }))
-
-    console.log('Sample record from API:', res?.data?.records[0]) // Debug log
-    console.log('Mapped record:', records[0]) // Debug log
-
-    setData(records)
-    setSummary(res?.data?.summary || {})
-  } catch (err) {
-    console.error('Error fetching attendance:', err)
+  const getShift = async () => {
+    const response = await workShiftService.getWorkShift()
+    console.log(response, 'sdcfbg')
   }
-}
+  getShift()
 
-  // ✅ initial load
+  const fetchData = async (params = {}) => {
+    try {
+      const res = await punchService.getMyAttendance(params)
+
+      const records = (res?.data?.records || []).map(r => ({
+        userName: res?.data?.userName || '',
+        date: r.date,
+        status: r.status,
+        clockIn: r.punchIn?.time ? new Date(r.punchIn.time).toLocaleTimeString() : null,
+        inLocation: r.punchIn?.address || null,
+        clockOut: r.punchOut?.time ? new Date(r.punchOut.time).toLocaleTimeString() : null,
+        outLocation: r.punchOut?.address || null,
+        late: r.late,
+        earlyLeave: r.earlyLeave ? 'Yes' : 'No',
+        workingTime: formatHours(r.hours)
+      }))
+
+      setData(records)
+      setSummary(res?.data?.summary || {})
+    } catch (err) {}
+  }
+
   useEffect(() => {
     fetchData()
   }, [])
 
-  // ✅ filter button
   const handleFilter = () => {
     const params = {}
     if (fromDate) params.fromDate = fromDate
@@ -187,8 +186,7 @@ const fetchData = async (params = {}) => {
         }
       }),
       columnHelper.accessor('late', {
-        header: 'Late',
-        // cell: info => <span style={{ color: info.getValue() === 'Yes' ? 'red' : 'inherit' }}>{info.getValue()}</span>
+        header: 'Late'
       }),
       columnHelper.accessor('earlyLeave', { header: 'Early Leaving' }),
       columnHelper.accessor('workingTime', { header: 'Working Hours' })
@@ -391,9 +389,7 @@ const fetchData = async (params = {}) => {
           <Typography>Total Present: {summary.presentDays || 0} Days</Typography>
           <Typography>Total Absence: {summary.absentDays || 0} Days</Typography>
           <Typography>Total Late: {summary.lateDays || 0} Days</Typography>
-          <Typography fontWeight='bold'>
-            Total Hours: {formatHours(summary.totalHours || 0)}
-          </Typography>
+          <Typography fontWeight='bold'>Total Hours: {formatHours(summary.totalHours || 0)}</Typography>
         </Box>
       </Box>
     </Card>
