@@ -42,7 +42,7 @@ const Dot = ({ color }) => (
 function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId, GetallLabel, Mails, SaveMail, SentMails, setMails, fetchData, MoveTrash, RestoreMail, DeletePermanentMail, MarkSeen, getLabelbyMsgId, setisReply, setisForward, copyAlldata, InTrash, setInTrash, InInbox, setInbox, InDraft, setInDraft, InSend, setInSent, Starred, setStarred,
     sentMails, setSentMails,
     draftMails, setDraftMails,
-    trashMails, setTrashMails, limit, total, page, setPage, pageloading }) {
+    trashMails, setTrashMails, limit, total, page, setPage, pageloading, setpagesNo, limits, sentloading, pagesNo }) {
     const [mobileOpen, setMobileOpen] = useState(false)
     const [selectedEmail, setSelectedEmail] = useState(null)
     const [isMounted, setIsMounted] = useState(false)
@@ -58,18 +58,20 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
     })
 
 
+    const [totalPages, setTotalPages] = useState(0);
     const [SelcetedStarMails, setSelectedStarMails] = useState([]);
     const handleSent = async (type) => {
         // Check if this folder has already been fetched
 
-        if (type !== 'starred' && fetchedFolders[type]) {
-            return;
-        }
+        // if (type !== 'starred' && fetchedFolders[type]) {
+        //     return;
+        // }
 
         setLoading(true);
         try {
             const response = await SentMails(type);
-            const emails = response?.data || [];
+            const emails = response?.data?.Paginatedmsg || [];
+            setTotalPages(response?.data?.total);
 
             // Normalize flags and ensure seen is correctly set
             const enriched = emails.map(mail => {
@@ -290,7 +292,7 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
     const getActiveClass = (active) => {
         return active
             ? 'bg-blue-50 text-blue-700 font-semibold'
-            : 'hover:bg-gray-100 text-gray-700';
+            : 'hover:bg-gray-100 text-BackgroundPaper';
     };
 
     const handlePermanentDelete = async (items) => {
@@ -434,6 +436,26 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
     useEffect(() => TodayFun, [currentMails])
     console.log(TodayDate, "ddddddddddddddd")
 
+
+    // pagination 
+    useEffect(() => {
+        if (InSend) {
+            handleSent('sent');
+        } else if (InDraft) {
+            handleSent('draft');
+        } else if (InTrash) {
+            handleSent('trash');
+        }
+    }, [pagesNo, InSend, InDraft, InTrash]);
+
+
+    useEffect(() => {
+        if (InInbox || InSend || InDraft || InTrash || Starred) {
+            setpagesNo(1);
+        }
+
+    }, [InInbox, InSend, InDraft, InTrash, Starred]);
+
     return (
         <div className='flex flex-row relative h-screen overflow-hidden'>
             {/* Mobile Sidebar */}
@@ -484,7 +506,7 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                                 <span className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-0.5 bg-blue-600 rounded-r-full opacity-80 transition-all " />
                             )}
                             <Button
-                                className={`flex justify-start w-full text-sm mx-2 ${getActiveClass(InSend)}`}
+                                className={`flex justify-start w-full text-sm mx-2 text-BackgroundPaper ${getActiveClass(InSend)}`}
                                 onClick={() => { handleSent('sent'); SentFun(); handleBackToList() }}
                                 startIcon={<i className='tabler-send' size={20} />}
                             >
@@ -600,7 +622,7 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                             <span className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-0.5 bg-blue-600 rounded-r-full opacity-80 transition-all " />
                         )}
                         <Button
-                            className={`flex justify-start w-full text-sm mx-2 ${getActiveClass(InSend)}`}
+                            className={`flex justify-start w-full text-sm mx-2  ${getActiveClass(InSend)}`}
                             onClick={() => { handleSent('sent'); SentFun(); handleBackToList() }}
                             startIcon={<i className='tabler-send' size={20} />}
                         >
@@ -684,7 +706,7 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                 </div>
 
                 {isMounted && (
-                    loading || pageloading ? (
+                    loading || pageloading || sentloading ? (
                         <div className="flex-1 flex justify-center items-center">
                             {/* <p className="text-gray-500 text-lg">Loading...</p>
                              */}
@@ -1016,8 +1038,8 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                                                                 size={20}
                                                                 onClick={async (e) => {
                                                                     e.stopPropagation();
-                                                                    moveToTrash(item?.uid);
                                                                     setMails((prev) => prev.filter((mail) => mail.uid !== item.uid));
+                                                                    moveToTrash(item?.uid);
                                                                     setStoredFilterdata((prev) => prev.filter((mail) => mail.uid !== item.uid));
                                                                 }}
                                                                 className="text-red-500 hover:scale-110 transition-transform cursor-pointer"
@@ -1037,16 +1059,42 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                     )
 
                 )}
-                {InInbox && (
 
+                {InInbox && (
                     <div className='flex justify-end m-2'>
                         <PaginationRounded
                             count={Math.ceil(total / limit)}
+                            // count={Math.ceil(totalPages / limit)}
                             page={page}
                             onChange={(event, value) => setPage(value)}
                         />
                     </div>
+
                 )}
+
+                {
+                    (InSend || InDraft || InTrash) && (
+                        <div className='flex justify-end m-2'>
+                            <PaginationRounded
+                                // count={Math.ceil( InSend ? totalPages : total / limit)}
+                                count={Math.ceil(totalPages / limits)}
+                                page={pagesNo}
+                                onChange={(event, value) => setpagesNo(value)}
+
+                            />
+                        </div>
+
+                    )
+                }
+                {/* <div className='flex justify-end m-2'>
+                    <PaginationRounded
+                        // count={Math.ceil( InSend ? totalPages : total / limit)}
+                        count={Math.ceil(totalPages / limit)}
+                        page={page}
+                        onChange={(event, value) => setPage(value)}
+                    />
+                </div> */}
+
             </div>
         </div>)
 }

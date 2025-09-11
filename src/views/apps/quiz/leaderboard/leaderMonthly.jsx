@@ -31,7 +31,7 @@ function LeaderMonthlyTable() {
     const getLeaderboard = async () => {
         try {
             setloading(true);
-            const res = await quizRoute.monthlyleaderboard();
+            const res = await quizRoute.allleaderboard('monthly');
             setdata(res.data || []);
         } catch (error) {
             console.error('Error fetching leaderboard:', error);
@@ -139,10 +139,10 @@ function LeaderMonthlyTable() {
                         <TableBody>
                             {paginatedData.map((row) => (
                                 <TableRow key={row?.id} className='border-b'>
-                                    <TableCell className='p-2'>{row.id}</TableCell>
-                                    <TableCell className='p-2'>{row?.user?.firstName}&nbsp;{row?.user?.lastName}</TableCell>
-                                    <TableCell className='p-2'>{row?.user?.email}</TableCell>
-                                    <TableCell className='p-2'>{row?.totalScore}</TableCell>
+                                    <TableCell className='p-2'>{row?.id}</TableCell>
+                                    <TableCell className='p-2'>{row?.name}</TableCell>
+                                    <TableCell className='p-2'>{row?.email}</TableCell>
+                                    <TableCell className='p-2'>{row?.score}</TableCell>
                                     <TableCell className='p-2'>{row?.rank}</TableCell>
 
                                 </TableRow>

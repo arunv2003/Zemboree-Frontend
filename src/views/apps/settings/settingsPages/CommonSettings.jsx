@@ -27,6 +27,7 @@ import { Grid } from "@mui/system";
 import DialogCloseButton from "@/components/dialogs/DialogCloseButton";
 import SmsSettings from "@/components/dialogs/settings/commonSettings/SMS_Activation";
 import PaymentSettings from "@/components/dialogs/settings/commonSettings/PaymentGateway";
+import SystemSupport from "@/components/dialogs/settings/commonSettings/SystemSupport";
 
 
 const settingsItems = [
@@ -46,8 +47,8 @@ const settingsItems = [
 
   {
     id: 3,
-    title: "Languages",
-    description: "View and update your website languages",
+    title: "Customer System Support",
+    description: "Get dedicated support to manage customer inquiries and resolve system-related issues efficiently.",
     icon: <Language className="text-gray-600" />,
   },
   {
@@ -170,6 +171,12 @@ export default function CommonSettings() {
            <PaymentSettings/>
           )}
           {selectedSetting?.id === 3 && (
+            <SystemSupport/>
+          )}
+          {selectedSetting?.id === 4 && (
+            <Typography>Language Management Settings...</Typography>
+          )}
+          {selectedSetting?.id === 5 && (
             <Typography>Language Management Settings...</Typography>
           )}
         </CardContent>
