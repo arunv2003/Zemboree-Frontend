@@ -1,123 +1,99 @@
 // Next Imports
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-
-// Third-party Imports
+import { useAuth } from '@/contexts/AuthContext'
+import menuConfig from '@/configs/verticalMenu.json'
 import classnames from 'classnames'
-
-// Util Imports
 import { getLocalizedUrl } from '@/utils/i18n'
 
-const defaultSuggestions = [
-  {
-    sectionLabel: 'Popular Searches',
-    items: [
-      {
-        label: 'Analytics',
-        href: '/dashboards/analytics',
-        icon: 'tabler-trending-up'
-      },
-      {
-        label: 'CRM',
-        href: '/dashboards/crm',
-        icon: 'tabler-chart-pie-2'
-      },
-      {
-        label: 'eCommerce',
-        href: '/dashboards/ecommerce',
-        icon: 'tabler-shopping-cart'
-      },
-      {
-        label: 'User List',
-        href: '/apps/user/list',
-        icon: 'tabler-file-description'
-      }
-    ]
-  },
-  {
-    sectionLabel: 'Apps',
-    items: [
-      {
-        label: 'Calendar',
-        href: '/apps/calendar',
-        icon: 'tabler-calendar'
-      },
-      {
-        label: 'Invoice List',
-        href: '/apps/invoice/list',
-        icon: 'tabler-file-info'
-      },
-      {
-        label: 'User List',
-        href: '/apps/user/list',
-        icon: 'tabler-file-invoice'
-      },
-      {
-        label: 'Roles & Permissions',
-        href: '/apps/roles',
-        icon: 'tabler-lock'
-      }
-    ]
-  },
-  {
-    sectionLabel: 'Pages',
-    items: [
-      {
-        label: 'User Profile',
-        href: '/pages/user-profile',
-        icon: 'tabler-user'
-      },
-      {
-        label: 'Account Settings',
-        href: '/pages/account-settings',
-        icon: 'tabler-settings'
-      },
-      {
-        label: 'Pricing',
-        href: '/pages/pricing',
-        icon: 'tabler-currency-dollar'
-      },
-      {
-        label: 'FAQ',
-        href: '/pages/faq',
-        icon: 'tabler-help-circle'
-      }
-    ]
-  },
-  {
-    sectionLabel: 'Forms & Charts',
-    items: [
-      {
-        label: 'Form Layouts',
-        href: '/forms/form-layouts',
-        icon: 'tabler-layout'
-      },
-      {
-        label: 'Form Validation',
-        href: '/forms/form-validation',
-        icon: 'tabler-checkup-list'
-      },
-      {
-        label: 'Form Wizard',
-        href: '/forms/form-wizard',
-        icon: 'tabler-git-merge'
-      },
-      {
-        label: 'Apex Charts',
-        href: '/charts/apex-charts',
-        icon: 'tabler-chart-ppf'
-      }
-    ]
+// Icon imports for iconComponent support
+import EventIcon from '@mui/icons-material/Event'
+import TrackChangesIcon from '@mui/icons-material/TrackChanges'
+import { TbAd, TbCalendar, TbMail, TbSpeakerphone, TbTicket } from 'react-icons/tb'
+import {
+  BarChart2,
+  BookOpenCheck,
+  BrainCircuit,
+  CalendarDays,
+  CheckCircle,
+  FileCheck,
+  FileQuestion,
+  ListTree,
+  Mail as LucideMail,
+  Puzzle,
+  Settings,
+  Trophy
+} from 'lucide-react'
+
+// Helper to resolve icon from string or iconComponent
+const resolveIcon = icon => {
+  if (!icon) return null
+  const map = {
+    EventIcon: <EventIcon size={20} />,
+    TrackChangesIcon: <TrackChangesIcon />,
+    TbTicket: <TbTicket size={20} />,
+    TbAd: <TbAd size={20} />,
+    TbCalendar: <TbCalendar size={20} />,
+    TbMail: <TbMail size={20} />,
+    TbSpeakerphone: <TbSpeakerphone size={20} />,
+    FileQuestion: <FileQuestion size={20} />,
+    BookOpenCheck: <BookOpenCheck size={20} />,
+    Trophy: <Trophy size={20} />,
+    BrainCircuit: <BrainCircuit size={20} />,
+    Puzzle: <Puzzle size={20} />,
+    CheckCircle: <CheckCircle size={20} />,
+    BarChart2: <BarChart2 size={20} />,
+    SettingsIcon: <Settings size={20} />,
+    LucideMail: <LucideMail size={20} />
   }
-]
+  if (map[icon]) return map[icon]
+  // fallback for string class
+  return <i className={icon + ' flex text-xl'} />
+}
+
+const flattenMenuToSections = (menu, hasPermission, parentSection = null) => {
+  let sections = []
+  menu.forEach(item => {
+    if (item.type === 'item' && item.label && item.href) {
+      if (!item.permissions || item.permissions.length === 0 || item.permissions.some(p => hasPermission(p))) {
+        const sectionLabel = parentSection || 'Main Section'
+        let section = sections.find(s => s.sectionLabel === sectionLabel)
+        if (!section) {
+          section = { sectionLabel, items: [] }
+          sections.push(section)
+        }
+        section.items.push({
+          label: item.label,
+          href: item.href,
+          icon: item.icon || item.iconComponent
+        })
+      }
+    } else if (item.type === 'submenu' && item.children && item.children.length > 0) {
+      if (!item.permissions || item.permissions.length === 0 || item.permissions.some(p => hasPermission(p))) {
+        const sectionLabel = item.label || parentSection
+        const childSections = flattenMenuToSections(item.children, hasPermission, sectionLabel)
+        childSections.forEach(childSection => {
+          let section = sections.find(s => s.sectionLabel === childSection.sectionLabel)
+          if (!section) {
+            sections.push(childSection)
+          } else {
+            section.items.push(...childSection.items)
+          }
+        })
+      }
+    }
+  })
+  return sections
+}
 
 const DefaultSuggestions = ({ setOpen }) => {
-  // Hooks
   const { lang: locale } = useParams()
+  const { hasPermission } = useAuth()
+  const sections = flattenMenuToSections(menuConfig, hasPermission)
 
   return (
     <div className='flex grow flex-wrap gap-x-[48px] gap-y-8 plb-14 pli-16 overflow-y-auto overflow-x-hidden bs-full'>
-      {defaultSuggestions.map((section, index) => (
+      {sections.map((section, index) => (
         <div
           key={index}
           className='flex flex-col justify-center overflow-x-hidden gap-4 basis-full sm:basis-[calc((100%-3rem)/2)]'
@@ -133,7 +109,7 @@ const DefaultSuggestions = ({ setOpen }) => {
                   className='flex items-center overflow-x-hidden cursor-pointer gap-2 hover:text-primary focus-visible:text-primary focus-visible:outline-0'
                   onClick={() => setOpen(false)}
                 >
-                  {item.icon && <i className={classnames(item.icon, 'flex text-xl')} />}
+                  {item.icon && resolveIcon(item.icon)}
                   <p className='text-[15px] leading-[1.4667] truncate'>{item.label}</p>
                 </Link>
               </li>
