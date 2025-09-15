@@ -7,7 +7,7 @@ const configService = {
   // CREATE CONFIG
 
 addConfig: async requestBody => {
-    const token = sessionStorage.getItem('user_token')
+    // const token = sessionStorage.getItem('user_token')
     try {
       const headers = {
         'Content-Type': 'application/json'
@@ -30,13 +30,13 @@ addConfig: async requestBody => {
     } catch (error) {}
   },
 
-   updateConfig: async (id, formData) => {
-    const token = sessionStorage.getItem('user_token')
+   updateConfig: async (formData) => {
+    // const token = sessionStorage.getItem('user_token')
     try {
       const headers = {
        'Content-Type': 'application/json'
       }
-      const response = await axios.put(`${BASE_URL}/admin/attendance/updateConfig/${id}`, formData, { headers })
+      const response = await axios.put(`${BASE_URL}/admin/attendance/updateConfig`, formData, { headers })
       return response.data
     } catch (error) {
       throw error

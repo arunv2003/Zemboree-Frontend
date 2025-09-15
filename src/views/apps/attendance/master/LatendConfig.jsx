@@ -10,7 +10,8 @@ export default function WorkConfigurationForm() {
     lateStatus: 'Active',
     minWorkingHoursForHalfDay: '',
     halfDayStatus: 'Active',
-    sundayAbsent: 'Yes'
+    sundayAbsent: 'Yes',
+    latesForHalfDay: ''
   })
   const [configExists, setConfigExists] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -23,14 +24,16 @@ export default function WorkConfigurationForm() {
   useEffect(() => {
     const fetchConfig = async () => {
       try {
-        const existingConfig = await configService.getConfig()
+        const ress = await configService.getConfig()
+        const existingConfig = ress.data
         if (existingConfig) {
           setFormData({
             latesForHalfDay: existingConfig.latesForHalfDay || '',
             lateStatus: existingConfig.lateStatus || 'Active',
             minWorkingHoursForHalfDay: existingConfig.minWorkingHoursForHalfDay || '',
             halfDayStatus: existingConfig.halfDayStatus || 'Active',
-            sundayAbsent: existingConfig.sundayAbsent || 'Yes'
+            sundayAbsent: existingConfig.sundayAbsent || 'Yes',
+            latesForHalfDay: existingConfig.latesForHalfDay || ''
           })
           setConfigExists(true)
         }
@@ -118,6 +121,7 @@ export default function WorkConfigurationForm() {
             <TextField
               select
               fullWidth
+              type='number'
               label='Late Status'
               value={formData.lateStatus}
               onChange={e => handleChange('lateStatus', e.target.value)}

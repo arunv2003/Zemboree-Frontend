@@ -39,6 +39,7 @@ import DepartmentService from '@/services/employee/Master/DepartmentService'
 import DesignationService from '@/services/employee/Master/DesignationService'
 import EmployeeService from '@/services/employee/EmployeeService'
 import BranchService from '@/services/employee/Master/BranchService'
+import holidayService from '@/services/attendance/holiday.service'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
@@ -137,10 +138,29 @@ export default function MonthlyAttendanceInfo() {
     employee: ''
   })
   const [errors, setErrors] = useState({})
+  const [holidayList, setHolidayList] = useState([]) // keep holidays separate
 
-  const monthData = async () => {
+  // --- UPDATED: monthData now accepts filters and sends them to the service ---
+  const monthData = async (opts = {}) => {
+    // opts: { month: 'MM', year: 'YYYY', branch, department, designation }
     try {
-      const res = await punchService.monthAttendance()
+      const nowParts = month.split('-')
+      const qMonth = opts.month ?? nowParts[1]
+      const qYear = opts.year ?? nowParts[0]
+
+      const query = {
+        month: String(qMonth).padStart(2, '0'),
+        year: String(qYear),
+        branch: opts.branch ?? form.branch ?? '',
+        department: opts.department ?? form.department ?? '',
+        designation: opts.designation ?? form.designation ?? ''
+      }
+
+      // If your punchService expects a query object use it directly.
+      // If it expects query params in URL, update the service accordingly.
+      const res = await punchService.monthAttendance(query)
+
+      // handle different response shapes (array or {data: []})
       if (Array.isArray(res)) {
         setData(res)
       } else if (Array.isArray(res?.data)) {
@@ -155,7 +175,29 @@ export default function MonthlyAttendanceInfo() {
   }
 
   useEffect(() => {
-    monthData()
+    // load initial/current month without filters
+    monthData({ month: month.split('-')[1], year: month.split('-')[0], branch: '', department: '', designation: '' })
+  }, []) // run once on mount
+
+  // Fetch Holidays (no longer overwrites attendance data)
+  const getHolidays = async () => {
+    try {
+      const response = await holidayService.getHoliday()
+      if (response?.success && Array.isArray(response.message)) {
+        setHolidayList(response.message)
+      } else if (Array.isArray(response?.data)) {
+        setHolidayList(response.data)
+      } else {
+        setHolidayList([])
+      }
+    } catch (error) {
+      console.error('Error fetching holidays:', error)
+      setHolidayList([])
+    }
+  }
+
+  useEffect(() => {
+    getHolidays()
   }, [])
 
   useEffect(() => {
@@ -164,7 +206,7 @@ export default function MonthlyAttendanceInfo() {
     DesignationService.get().then(res => Array.isArray(res?.data) && setDesignationList(res.data))
   }, [])
 
-  // ✅ Fixed Attendance statistics
+  // Attendance statistics (unchanged)
   const attendanceStats = useMemo(() => {
     const [year, monthIndex] = month.split('-').map(Number)
     const daysInMonth = getDaysInMonth(year, monthIndex - 1)
@@ -198,7 +240,7 @@ export default function MonthlyAttendanceInfo() {
             totalHolidays++
             break
           case 'O':
-          case 'OFF':
+          case 'OFF':  // Sunday
             totalOffDays++
             break
           case 'HD':
@@ -211,8 +253,13 @@ export default function MonthlyAttendanceInfo() {
       }
     })
 
-    const totalWorkingDays = daysInMonth * data.length
-    const totalPayableDays = totalPresent + totalHalfDays * 0.5 + totalLeave
+    const totalWorkingDays = daysInMonth * (data.length || 0)
+    const totalPayableDays =
+      totalPresent +
+      totalHalfDays * 0.5 +
+      totalLeave +
+      totalHolidays +
+      totalOffDays
 
     return {
       totalWorkingDays,
@@ -307,7 +354,8 @@ export default function MonthlyAttendanceInfo() {
       setErrors(prev => ({ ...prev, [name]: '' }))
     }
 
-    if (updatedForm.branch && updatedForm.department && updatedForm.designation) {
+    // If you prefer to fetch employee list when ANY of branch/department/designation changes:
+    if (updatedForm.branch || updatedForm.department || updatedForm.designation) {
       try {
         const query = {
           branch: updatedForm.branch,
@@ -324,8 +372,17 @@ export default function MonthlyAttendanceInfo() {
     }
   }
 
-  const handleGetData = () => {
-    monthData()
+  // --- UPDATED: trigger filtered fetch with month + selected filters ---
+  const handleGetData = async () => {
+    // parse selected month into parts
+    const [y, m] = month.split('-')
+    await monthData({
+      month: m,
+      year: y,
+      branch: form.branch,
+      department: form.department,
+      designation: form.designation
+    })
   }
 
   return (
@@ -529,17 +586,14 @@ export default function MonthlyAttendanceInfo() {
       </Card>
 
       <Card sx={{ mt: 4 }}>
-        
         <CardContent>
           <Grid container >
             {Object.entries(attendanceStats).map(([key, value]) => (
               <Grid item xs={6} sm={3} md={2} key={key}>
-           
-                  <Typography variant='h6'>{value}</Typography>
-                  <Typography variant='body2' sx={{ textTransform: 'capitalize' }}>
-                    {key.replace(/([A-Z])/g, ' $1')}
-                  </Typography>
-               
+                <Typography variant='h6'>{value}</Typography>
+                <Typography variant='body2' sx={{ textTransform: 'capitalize' }}>
+                  {key.replace(/([A-Z])/g, ' $1')}
+                </Typography>
               </Grid>
             ))}
           </Grid>
