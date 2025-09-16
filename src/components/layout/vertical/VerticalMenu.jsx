@@ -869,6 +869,25 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         </SubMenu>
         {/* end Here to Attendance module*/}
 
+        {/* start Here to Leave Management module */}
+        <SubMenu label={'Leave Management'} icon={<i className='tabler-calendar-week'/>}>
+          <SubMenu label={'Setup'}>
+          <MenuItem href={`/${locale}/apps/leave-management/leavetype`}>Leave Type</MenuItem>
+            <MenuItem>Manage Holidays</MenuItem>
+            
+          </SubMenu>
+          <SubMenu label={'Leave Application'}>
+            <MenuItem href={`/${locale}/apps/leave-management/apply-for-leave`}>Apply for Leave</MenuItem>
+            <MenuItem>Requested Leave</MenuItem>
+          </SubMenu>
+          <SubMenu label={'Report'}>
+            <MenuItem href={`/${locale}/apps/leave-management/leave-opening-details`}>Leave Opening Details</MenuItem>
+            <MenuItem>My Leave Report</MenuItem>
+          </SubMenu>
+        </SubMenu>
+        {/* end Here to Leave Management module */}
+
+
         {/* Utsav Package Start */}
 
         {(hasPermission('utsav_package_voucher_type_list:view') ||
