@@ -1447,6 +1447,72 @@
     },
     {
         "type": "submenu",
+        "label": "Leave Management",
+        "icon": "tabler-calendar-week",
+       
+        "children": [
+            {
+                "type": "submenu",
+                "label": "Set Up",
+                "children": [
+                    {
+                        "type": "item",
+                        "label": "Leave Type",
+                        "href": "/apps/leave-management/leavetype"
+                        
+                    },
+                    {
+                        "type": "item",
+                        "label": "Manage Holidays",
+                        "href": ""
+                        
+                    }
+                ]
+            },
+            {
+                "type": "submenu",
+                "label": "Leave Application",
+                
+                "children": [
+                   
+                    {
+                        "type": "item",
+                        "label": "Apply For Leave",
+                        "href": "/apps/leave-management/apply-for-leave"
+                       
+                    },
+                    {
+                        "type": "item",
+                        "label": "Requested Leave",
+                        "href": ""
+                       
+                    }
+                ]
+            },
+            {
+                "type": "submenu",
+                "label": "Report",
+                
+                "children": [
+                   
+                    {
+                        "type": "item",
+                        "label": "Leave Opening Details",
+                        "href": "/apps/leave-management/leave-opening-details"
+                        
+                    },
+                    {
+                        "type": "item",
+                        "label": "My Leave Report",
+                        "href": ""
+                        
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "type": "submenu",
         "label": "Business Enquiry",
         "icon": "tabler-businessplan",
         "permissions": [
