@@ -60,15 +60,32 @@ const punchService = {
     } catch (error) {}
   },
 
-   monthAttendance: async () => {
-    try {
-      const headers = {
-        'Content-Type': 'application/json'
-      }
-      const response = await axios.get(`${BASE_URL}/admin/attendance/monthly`, { headers })
-      return response.data
-    } catch (error) {}
-  },
+  //  monthAttendance: async () => {
+  //   try {
+  //     const headers = {
+  //       'Content-Type': 'application/json'
+  //     }
+  //     const response = await axios.get(`${BASE_URL}/admin/attendance/monthly`, { headers })
+  //     return response.data
+  //   } catch (error) {}
+  // },
+
+  monthAttendance: async (query) => {
+  try {
+    const headers = {
+      'Content-Type': 'application/json'
+    }
+    const response = await axios.get(`${BASE_URL}/admin/attendance/monthly`, {
+      headers,
+      params: query  
+    })
+    return response.data
+  } catch (error) {
+    console.error("Error fetching monthly attendance:", error)
+    throw error
+  }
+},
+
 
   getSinglePunch: async id => {
     const token = sessionStorage.getItem('user_token')
@@ -111,7 +128,22 @@ const punchService = {
     } catch (error) {
       throw error
     }
-  }
+  },
+
+  EmployAttendance: async (id, data) => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`
+      }
+
+      const response = await axios.post(`${BASE_URL}/admin/attendance/myAttendance/${id}`,data, { headers })
+      return response.data
+    } catch (error) {
+      throw error
+    }
+  },
 }
 
 export default punchService

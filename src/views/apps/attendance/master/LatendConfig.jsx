@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Button, Typography, Box, TextField, Divider, Card, MenuItem, Grid } from '@mui/material'
+import { Button, Typography, Box, TextField, Card, MenuItem, Grid } from '@mui/material'
 import configService from '@/services/attendance/configration.service'
 
 export default function WorkConfigurationForm() {
@@ -10,8 +10,7 @@ export default function WorkConfigurationForm() {
     lateStatus: 'Active',
     minWorkingHoursForHalfDay: '',
     halfDayStatus: 'Active',
-    sundayAbsent: 'Yes',
-    latesForHalfDay: ''
+    sundayAbsent: 'Yes'
   })
   const [configExists, setConfigExists] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -32,8 +31,7 @@ export default function WorkConfigurationForm() {
             lateStatus: existingConfig.lateStatus || 'Active',
             minWorkingHoursForHalfDay: existingConfig.minWorkingHoursForHalfDay || '',
             halfDayStatus: existingConfig.halfDayStatus || 'Active',
-            sundayAbsent: existingConfig.sundayAbsent || 'Yes',
-            latesForHalfDay: existingConfig.latesForHalfDay || ''
+            sundayAbsent: existingConfig.sundayAbsent || 'Yes'
           })
           setConfigExists(true)
         }
@@ -46,15 +44,35 @@ export default function WorkConfigurationForm() {
     fetchConfig()
   }, [])
 
-  const handleLateUpdate = () => {
-    console.log('Late Config Updated:', {
-      slNo: 1,
-      latesForHalfDay: formData.latesForHalfDay,
-      halfDayRecord: '1 Day Record is Half Day',
-      lateStatus: formData.lateStatus
-    })
+  // Update only Late Config
+  const handleLateUpdate = async () => {
+    try {
+      const payload = {
+        slNo: 1,
+        latesForHalfDay: formData.latesForHalfDay,
+        lateStatus: formData.lateStatus
+      }
+
+      const ress = configExists
+        ? await configService.updateConfig(payload)
+        : await configService.addConfig(payload)
+
+      const updatedConfig = ress.data // ✅ fix
+
+      setFormData(prev => ({
+        ...prev,
+        latesForHalfDay: updatedConfig.latesForHalfDay || prev.latesForHalfDay,
+        lateStatus: updatedConfig.lateStatus || prev.lateStatus
+      }))
+
+      setConfigExists(true)
+      console.log('Late config updated successfully:', updatedConfig)
+    } catch (error) {
+      console.error('Error updating late config:', error)
+    }
   }
 
+  // Save all configs
   const handleSaveAll = async () => {
     try {
       const payload = {
@@ -63,18 +81,22 @@ export default function WorkConfigurationForm() {
         halfDayRecord: '1 Day Record is Half Day'
       }
 
-      const response = configExists ? await configService.updateConfig(payload) : await configService.addConfig(payload)
+      const ress = configExists
+        ? await configService.updateConfig(payload)
+        : await configService.addConfig(payload)
 
-      // Update UI immediately with response from API
+      const savedConfig = ress.data // ✅ fix
+
       setFormData({
-        latesForHalfDay: response.latesForHalfDay || '',
-        lateStatus: response.lateStatus || 'Active',
-        minWorkingHoursForHalfDay: response.minWorkingHoursForHalfDay || '',
-        halfDayStatus: response.halfDayStatus || 'Active',
-        sundayAbsent: response.sundayAbsent || 'Yes'
+        latesForHalfDay: savedConfig.latesForHalfDay || '',
+        lateStatus: savedConfig.lateStatus || 'Active',
+        minWorkingHoursForHalfDay: savedConfig.minWorkingHoursForHalfDay || '',
+        halfDayStatus: savedConfig.halfDayStatus || 'Active',
+        sundayAbsent: savedConfig.sundayAbsent || 'Yes'
       })
+
       setConfigExists(true)
-      console.log('Config saved successfully:', response)
+      console.log('Config saved successfully:', savedConfig)
     } catch (error) {
       console.error('Error saving config:', error)
     }
@@ -121,7 +143,6 @@ export default function WorkConfigurationForm() {
             <TextField
               select
               fullWidth
-              type='number'
               label='Late Status'
               value={formData.lateStatus}
               onChange={e => handleChange('lateStatus', e.target.value)}
@@ -156,9 +177,9 @@ export default function WorkConfigurationForm() {
             <TextField
               select
               fullWidth
-              label='Late Status'
-              value={formData.lateStatus}
-              onChange={e => handleChange('lateStatus', e.target.value)}
+              label='Half Day Status'
+              value={formData.halfDayStatus}
+              onChange={e => handleChange('halfDayStatus', e.target.value)}
             >
               <MenuItem value='Active'>Active</MenuItem>
               <MenuItem value='Inactive'>Inactive</MenuItem>
@@ -184,7 +205,7 @@ export default function WorkConfigurationForm() {
 
         {/* Save All Button */}
         <Box display='flex' justifyContent='flex-end'>
-          <Button variant='contained' onClick={handleSaveAll} sx={{ borderRadius: 2 }}>
+          <Button variant='contained' onClick={handleSaveAll}>
             Save All
           </Button>
         </Box>
@@ -192,4 +213,3 @@ export default function WorkConfigurationForm() {
     </Box>
   )
 }
- 

@@ -38,7 +38,7 @@ import * as XLSX from 'xlsx'
 import jsPDF from 'jspdf'
 import html2canvas from 'html2canvas'
 import workShiftService from '@/services/attendance/workShift.service'
-import { get } from 'react-hook-form'
+import EmployeeService from '@/services/employee/EmployeeService'
 
 const columnHelper = createColumnHelper()
 
@@ -78,6 +78,7 @@ const AttendanceReport = () => {
   const [globalFilter, setGlobalFilter] = useState('')
   const [data, setData] = useState([])
   const [summary, setSummary] = useState({})
+  const [empList, setEmpList] = useState([])
 
   const [anchorEl, setAnchorEl] = useState(null)
   const openMenu = Boolean(anchorEl)
@@ -86,9 +87,19 @@ const AttendanceReport = () => {
 
   const getShift = async () => {
     const response = await workShiftService.getWorkShift()
-    console.log(response, 'sdcfbg')
+
   }
   getShift()
+
+  const fetchEmpList = async () => {
+    const response = await EmployeeService.getList()
+
+    setEmpList(response)
+
+  }
+  useEffect(() => {
+    fetchEmpList()
+  }, [])
 
   const fetchData = async (params = {}) => {
     try {
@@ -109,19 +120,24 @@ const AttendanceReport = () => {
 
       setData(records)
       setSummary(res?.data?.summary || {})
-    } catch (err) {}
+    } catch (err) { }
   }
 
   useEffect(() => {
     fetchData()
   }, [])
 
-  const handleFilter = () => {
-    const params = {}
-    if (fromDate) params.fromDate = fromDate
-    if (toDate) params.toDate = toDate
-    if (employee) params.employee = employee
-    fetchData(params)
+  const handleFilter = async () => {
+    console.log(employee, "employee");
+    console.log(toDate, "toDate");
+    console.log(fromDate, "fromDate");
+    const data = {
+      fromDate: fromDate,
+      toDate: toDate
+    }
+    const result = await punchService.EmployAttendance(employee, data)
+    console.log(result, "result");
+    
   }
 
   const handleReset = () => {
@@ -261,7 +277,7 @@ const AttendanceReport = () => {
   }
 
   return (
-    <Card id='attendance-report'>
+    <Card >
       <CardHeader
         title={<Typography variant='h4'>My Attendance Report</Typography>}
         action={
@@ -278,12 +294,6 @@ const AttendanceReport = () => {
             <Menu anchorEl={anchorEl} open={openMenu} onClose={handleMenuClose}>
               <MenuItem onClick={handleDownloadPDF}>Download PDF</MenuItem>
               <MenuItem onClick={handleDownloadExcel}>Download Excel</MenuItem>
-              <MenuItem>
-                <label style={{ cursor: 'pointer' }}>
-                  Import Excel
-                  <input type='file' accept='.xlsx, .xls' hidden onChange={handleImportExcel} />
-                </label>
-              </MenuItem>
               <MenuItem onClick={handlePrint}>Print PDF</MenuItem>
             </Menu>
           </Box>
@@ -294,14 +304,15 @@ const AttendanceReport = () => {
       <Box p={2}>
         <Grid container spacing={2}>
           <Grid item xs={12} sm={3}>
-            <TextField select fullWidth label='Employee' value={employee} onChange={e => setEmployee(e.target.value)}>
-              <MenuItem value=''>All</MenuItem>
-              <MenuItem value='Admin'>Admin</MenuItem>
-              <MenuItem value='Employee1'>Employee1</MenuItem>
-            </TextField>
+            <CustomTextField select fullWidth label='Employee' value={employee} onChange={e => setEmployee(e.target.value)}>
+
+              {empList?.data?.map(emp => (
+                <MenuItem key={emp._id} value={emp._id}>{emp.name}</MenuItem>
+              ))}
+            </CustomTextField>
           </Grid>
           <Grid item xs={12} sm={3}>
-            <TextField
+            <CustomTextField
               type='date'
               label='From Date'
               InputLabelProps={{ shrink: true }}
@@ -311,7 +322,7 @@ const AttendanceReport = () => {
             />
           </Grid>
           <Grid item xs={12} sm={3}>
-            <TextField
+            <CustomTextField
               type='date'
               label='To Date'
               InputLabelProps={{ shrink: true }}
@@ -320,16 +331,12 @@ const AttendanceReport = () => {
               fullWidth
             />
           </Grid>
-          <Grid item xs={6} sm={1.5}>
+          <Grid item xs={6} sm={1.5} mt={5}>
             <Button variant='contained' color='primary' fullWidth onClick={handleFilter}>
               Filter
             </Button>
           </Grid>
-          <Grid item xs={6} sm={1.5}>
-            <Button variant='outlined' color='secondary' fullWidth onClick={handleReset}>
-              Reset
-            </Button>
-          </Grid>
+         
         </Grid>
       </Box>
 
