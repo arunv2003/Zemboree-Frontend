@@ -471,7 +471,7 @@ export const JainismFormProvider = ({ children, onSuccess }) => {
             darshan: data.timings.darshan,
             aarti: data.timings.aarti
         })
-        setBannerImages(data.gallery_images.gallery)
+        setBannerImages(data.gallery_images.banner)
         setGalleryImages(data.gallery_images.gallery)
         setDonationList(data.donation)
     }
