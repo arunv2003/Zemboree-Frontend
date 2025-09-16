@@ -79,23 +79,25 @@ function NotificationService({ children }) {
 
     useEffect(() => {
         // First fetch
-        getNotifications()
+        getNotifications();
 
         // ✅ Real-time socket listener
-        socket.on('new-mail', (data) => {
+        socket.on("new-mail", (data) => {
             console.log(data, "mails");
             getNotifications();
-            // setNotifications((prev) => {
-            //     // Duplicate check
-            //     if (prev.some((item) => item._Uid === data.lastUid)) return prev
-            //     return [...prev, { message: `New Mail for ${data.email}, Uid:${data.lastUid}` }]
-            // })
-        })
+        });
+
+        // ✅ Polling fallback (runs every 30s)
+        const intervalId = setInterval(() => {
+            // console.log("⏳ Polling fallback: fetching notifications...");
+            getNotifications();
+        }, 10000); // adjust interval as needed (e.g., 15s, 60s)
 
         return () => {
-            socket.off('new-mail')
-        }
-    }, [])
+            socket.off("new-mail");
+            clearInterval(intervalId); // cleanup on unmount
+        };
+    }, []);
 
 
     // ✅ Remove single notification
