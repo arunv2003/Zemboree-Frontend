@@ -460,6 +460,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         {(hasPermission('event_masters:view') ||
           hasPermission('event_dashboard:view') ||
           hasPermission('event_event_booking:view') ||
+          hasPermission('event_banner:view') ||
           hasPermission('event_manageEvents:view')) && (
             <SubMenu label='Event' icon={<EventIcon size={20} />}>
               {/* {hasPermission("event_dashboard:view") && <MenuItem href={`/${locale}/apps/event/dashboard`}>Dashboard</MenuItem>} */}
