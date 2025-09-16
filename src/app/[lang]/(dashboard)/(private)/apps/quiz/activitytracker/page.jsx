@@ -4,9 +4,9 @@ import ActivityTracker from '@/views/apps/quiz/activityTracker/ActivityTracker'
 function page() {
   return (
     <div>
-        <ProtectedRoute permissions={"quiz_activity_tracker:view"}>
-            <ActivityTracker />
-        </ProtectedRoute>
+      <ProtectedRoute permission={"quiz_activity_tracker:view"}>
+        <ActivityTracker />
+      </ProtectedRoute>
     </div>
   )
 }
