@@ -50,17 +50,48 @@ function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
     });
   }, [coupondata, searchTerm]);
 
-  // Sort filtered data
-  const sortedData = React.useMemo(() => {
-    return [...filteredData].sort((a, b) => {
-      if (a[orderBy] < b[orderBy]) {
+  // Improved sorting function that handles different data types
+  const sortData = (array, orderBy, order) => {
+    return array.sort((a, b) => {
+      // Handle null/undefined values
+      if (!a[orderBy] && !b[orderBy]) return 0;
+      if (!a[orderBy]) return order === 'asc' ? -1 : 1;
+      if (!b[orderBy]) return order === 'asc' ? 1 : -1;
+
+      let valueA = a[orderBy];
+      let valueB = b[orderBy];
+
+      // Special handling for nested objects
+      if (orderBy === 'vouchertype') {
+        valueA = a.vouchertype?.vouchertype || '';
+        valueB = b.vouchertype?.vouchertype || '';
+      }
+
+      // Handle date fields
+      if (orderBy === 'createdAt' || orderBy === 'expiryDate') {
+        valueA = new Date(valueA).getTime();
+        valueB = new Date(valueB).getTime();
+      }
+
+      // Handle string comparison (case insensitive)
+      if (typeof valueA === 'string' && typeof valueB === 'string') {
+        valueA = valueA.toLowerCase();
+        valueB = valueB.toLowerCase();
+      }
+
+      if (valueA < valueB) {
         return order === 'asc' ? -1 : 1;
       }
-      if (a[orderBy] > b[orderBy]) {
+      if (valueA > valueB) {
         return order === 'asc' ? 1 : -1;
       }
       return 0;
     });
+  };
+
+  // Sort filtered data
+  const sortedData = React.useMemo(() => {
+    return sortData([...filteredData], orderBy, order);
   }, [filteredData, order, orderBy]);
 
   const handleSearch = (e) => {
@@ -92,14 +123,12 @@ function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
   const itemsPerPage = 10;
 
   const paginatedData = sortedData
-    .reverse()
     .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   // Calculate total pages based on filtered data
   const totalPages = Math.ceil(sortedData.length / itemsPerPage);
 
   const { lang } = useParams();
-  console.log(lang, "djdjd")
 
   return (
     <>
@@ -187,9 +216,9 @@ function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
 
                 <TableCell className='p-2'>
                   <TableSortLabel
-                    active={orderBy === 'category'}
-                    direction={orderBy === 'category' ? order : 'asc'}
-                    onClick={() => handleRequestSort('category')}
+                    active={orderBy === 'vouchertype'}
+                    direction={orderBy === 'vouchertype' ? order : 'asc'}
+                    onClick={() => handleRequestSort('vouchertype')}
                   >
                     Category
                   </TableSortLabel>
@@ -330,11 +359,11 @@ function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
             )}
           </div>
           {totalPages > 1 && (
-            <PaginationRounded
-              count={totalPages}
-              page={currentPage}
-              onChange={(event, value) => setCurrentPage(value)}
-            />
+          <PaginationRounded
+            count={totalPages}
+            page={currentPage}
+            onChange={(event, value) => setCurrentPage(value)}
+          />
           )}
         </div>
       </div>
