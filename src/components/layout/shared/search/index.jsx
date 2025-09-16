@@ -29,32 +29,32 @@ import { getLocalizedUrl } from '@/utils/i18n'
 import './styles.css'
 
 // Data Imports
-import data from '@/data/searchData'
+import menuConfig from '@/configs/verticalMenu.json'
+import { useAuth } from '@/contexts/AuthContext'
 
-// Transform the data to group items by their sections
-const transformedData = data.reduce((acc, item) => {
-  const existingSection = acc.find(section => section.title === item.section)
-
-  const newItem = {
-    id: item.id,
-    name: item.name,
-    url: item.url,
-    excludeLang: item.excludeLang,
-    icon: item.icon,
-    shortcut: item.shortcut
-  }
-
-  if (existingSection) {
-    existingSection.items.push(newItem)
-  } else {
-    acc.push({ title: item.section, items: [newItem] })
-  }
-
-  return acc
-}, [])
+// Recursively flatten menuConfig into searchable items with section info
+const flattenMenu = (menu, parentSection = null) => {
+  let items = []
+  menu.forEach(item => {
+    if (item.type === 'item' && item.label && item.href) {
+      items.push({
+        name: item.label,
+        url: item.href,
+        icon: item.icon || item.iconComponent,
+        permissions: item.permissions,
+        section: parentSection || 'Other'
+      })
+    } else if (item.type === 'submenu' && item.children && item.children.length > 0) {
+      // Add submenu as a section if it has a label
+      const section = item.label || parentSection
+      items = items.concat(flattenMenu(item.children, section))
+    }
+  })
+  return items
+}
 
 // SearchItem Component for introduce the shortcut keys
-const SearchItem = ({ children, shortcut, value, currentPath, url, onSelect = () => {} }) => {
+const SearchItem = ({ children, shortcut, value, currentPath, url, onSelect = () => { } }) => {
   return (
     <CommandItem
       onSelect={onSelect}
@@ -123,6 +123,7 @@ const NavSearch = () => {
   const { settings } = useSettings()
   const { lang: locale } = useParams()
   const { isBreakpointReached } = useVerticalNav()
+  const { hasPermission } = useAuth()
 
   // When an item is selected from the search results
   const onSearchItemSelect = item => {
@@ -132,20 +133,37 @@ const NavSearch = () => {
     setOpen(false)
   }
 
+
+  // Flatten menuConfig and filter by permissions
+  const menuItems = flattenMenu(menuConfig)
+  // Group by section, filter by permissions
+  const groupBySection = (items, hasPermission) => {
+    return items.reduce((acc, item) => {
+      if (item.permissions && Array.isArray(item.permissions) && item.permissions.length > 0) {
+        if (!item.permissions.some(p => hasPermission(p))) return acc
+      }
+      const existingSection = acc.find(section => section.title === item.section)
+      if (existingSection) {
+        existingSection.items.push(item)
+      } else {
+        acc.push({ title: item.section, items: [item] })
+      }
+      return acc
+    }, [])
+  }
+  const transformedData = groupBySection(menuItems, hasPermission)
+
   // Filter the data based on the search query
   const filteredData = (sections, query) => {
     const searchQuery = query.trim().toLowerCase()
-
     return sections
       .filter(section => {
         const sectionMatches = section.title.toLowerCase().includes(searchQuery)
-
         const itemsMatch = section.items.some(
           item =>
             item.name.toLowerCase().includes(searchQuery) ||
             (item.shortcut && item.shortcut.toLowerCase().includes(searchQuery))
         )
-
         return sectionMatches || itemsMatch
       })
       .map(section => ({
@@ -190,11 +208,11 @@ const NavSearch = () => {
           <i className='tabler-search text-2xl' />
         </IconButton>
       ) : (
-        <div className='flex items-center gap-2 cursor-pointer' onClick={() => setOpen(true)}>
+        <div className='flex items-center gap-2 w-auto cursor-pointer' onClick={() => setOpen(true)}>
           <IconButton className='text-textPrimary' onClick={() => setOpen(true)}>
             <i className='tabler-search text-2xl' />
           </IconButton>
-          <div className='whitespace-nowrap select-none text-textDisabled'>Search ⌘K</div>
+          <div className='whitespace-nowrap select-none text-textDisabled'>Search ⌘+K</div>
         </div>
       )}
       <CommandDialog open={open} onOpenChange={setOpen}>
