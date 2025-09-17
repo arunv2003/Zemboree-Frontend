@@ -36,7 +36,7 @@ export default function WorkConfigurationForm() {
           setConfigExists(true)
         }
       } catch (error) {
-        console.error('Error fetching config:', error)
+        
       } finally {
         setLoading(false)
       }
@@ -66,9 +66,9 @@ export default function WorkConfigurationForm() {
       }))
 
       setConfigExists(true)
-      console.log('Late config updated successfully:', updatedConfig)
+   
     } catch (error) {
-      console.error('Error updating late config:', error)
+      
     }
   }
 
@@ -96,9 +96,9 @@ export default function WorkConfigurationForm() {
       })
 
       setConfigExists(true)
-      console.log('Config saved successfully:', savedConfig)
+    
     } catch (error) {
-      console.error('Error saving config:', error)
+      
     }
   }
 

@@ -78,7 +78,7 @@ const DailyAttendance = () => {
     try {
       setIsLoading(true)
       const response = await workShiftService.getWorkShift()
-      console.log(response,"sdvfgh");
+      
       
       setData(response.data)
     } catch (error) {
@@ -109,7 +109,7 @@ const DailyAttendance = () => {
       pdf.addImage(imgData, 'PNG', 10, 30, pdfWidth - 20, pdfHeight)
       pdf.save('attendance-report.pdf')
     } catch (error) {
-      console.error('Failed to generate PDF', error)
+    
     }
   }
 
@@ -117,11 +117,11 @@ const DailyAttendance = () => {
     const fetchDailyAttendance = async () => {
       try {
         const res = await punchService.dailyAttendance()
-        console.log(res, 'Daily Attendance Response')
+     
         setData(res.data)
         setFilteredData(res.data)
       } catch (error) {
-        console.error('Error fetching daily attendance:', error)
+       
       }
     }
 

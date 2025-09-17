@@ -78,7 +78,7 @@ const Holiday = () => {
         setData([])
       }
     } catch (error) {
-      console.error('Error fetching holidays:', error)
+      
     }
   }
 
@@ -95,7 +95,7 @@ const Holiday = () => {
         getHolidays()
       }
     } catch (err) {
-      console.error('Error adding holiday:', err)
+      
     }
   }
 
@@ -109,7 +109,7 @@ const Holiday = () => {
         setSelectedHoliday(null)
       }
     } catch (error) {
-      console.error('Error updating holiday:', error)
+  
     }
   }
 
@@ -128,7 +128,7 @@ const Holiday = () => {
         getHolidays()
       }
     } catch (err) {
-      console.error('Error deleting holiday:', err)
+     
     }
   }
 

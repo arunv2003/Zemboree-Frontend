@@ -46,7 +46,7 @@ const AttendanceFilters = () => {
         const res = await EmployeeService.getSearchEmployee(query)
         setEmployeeList(res?.data || [])
       } catch (err) {
-        console.error('Failed to fetch employees', err)
+       
       }
     } else {
       setEmployeeList([])
