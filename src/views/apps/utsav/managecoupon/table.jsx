@@ -359,11 +359,11 @@ function CouponTable({ statusStyles, coupondata, setcoupondata, getcoupon }) {
             )}
           </div>
           {totalPages > 1 && (
-          <PaginationRounded
-            count={totalPages}
-            page={currentPage}
-            onChange={(event, value) => setCurrentPage(value)}
-          />
+            <PaginationRounded
+              count={totalPages}
+              page={currentPage}
+              onChange={(event, value) => setCurrentPage(value)}
+            />
           )}
         </div>
       </div>
