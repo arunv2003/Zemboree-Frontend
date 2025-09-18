@@ -26,7 +26,7 @@ import stateService from '@/services/location/state.services'
 import Image from '@/services/imageService'
 import GoogleMapLocation from "../add-country/googleLocation"
 
-const initialData = { name: '', country: '', status: 'INACTIVE', image: '', latitude: '', longitude: '' }
+const initialData = { name: '', country: '', status: 'ACTIVE', image: '', latitude: '', longitude: '' }
 
 const statusOptions = ['ACTIVE', 'INACTIVE']
 

@@ -37,7 +37,7 @@ const ImageUploadSection = ({ title, images, setImages, type, error_message }) =
     try {
        setLoading(true)
 
-      const uploaded = await ImageService.uploadMultipleImage(files,{isWatermarked: type === 'galleryImages'})
+      const uploaded = await ImageService.uploadMultipleImage(files,{isWatermarked: type === 'galleryImages', folder: "Spiritual/Buddhism/Temple"})
 
       const imageUrls = uploaded.data.map(item => item.url)
       const imageIds = uploaded.data.map(item => item.public_id)
@@ -61,11 +61,11 @@ const ImageUploadSection = ({ title, images, setImages, type, error_message }) =
     }
   }
 
-  const handleRemoveImage = async (index) => {
+  const handleRemoveImage = async (index, url) => {
     setLoading(true)
-    const imageId = tempImageIds[index]
+    // const imageId = tempImageIds[index]
     setTempImageIds(prev => prev.filter((_, i) => i !== index))
-    await ImageService.deleteImage(imageId)
+    await ImageService.deleteImage(url)
     const updated = [...images]
     updated.splice(index, 1)
     setImages(updated)
@@ -133,7 +133,7 @@ const ImageUploadSection = ({ title, images, setImages, type, error_message }) =
                   <Tooltip title="Remove">
                     <IconButton
                       size="small"
-                      onClick={() => handleRemoveImage(index)}
+                      onClick={() => handleRemoveImage(index,img)}
                       sx={{ color: 'white' }}
                     >
                       <DeleteIcon fontSize="small" />

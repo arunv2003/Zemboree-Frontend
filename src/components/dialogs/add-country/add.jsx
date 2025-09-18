@@ -27,7 +27,7 @@ import CustomTextField from '@core/components/mui/TextField'
 const initialData = {
   countryCode: '',
   name: '',
-  status: 'INACTIVE',
+  status: 'ACTIVE',
   image: '',
   latitude: '',
   longitude: ''
@@ -77,7 +77,7 @@ const AddCountryInfo = ({ open, setOpen, data, onSuccess }) => {
       const formData = new FormData()
       formData.append('image', selectedFile)
 
-      const imageUrls = await Image.uploadImage(formData)
+      const imageUrls = await Image.uploadImage(formData , {folder:"Listing/Master"})
 
       if (imageUrls?.data?.url) {
         setFileName(selectedFile.name)

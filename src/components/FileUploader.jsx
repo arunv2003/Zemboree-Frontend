@@ -26,6 +26,7 @@ const FileUploader = ({
   label,
   name,
   isWatermark = false,
+  folderName= "Other",
   cropSize = { width: 800, height: 600 }
 }) => {
   const [file, setFile] = useState(null)
@@ -69,7 +70,7 @@ const FileUploader = ({
       const formData = new FormData()
       formData.append('image', croppedFile)
 
-      const uploaded = await ImageService.uploadImage(formData , { isWatermark })
+      const uploaded = await ImageService.uploadImage(formData , { isWatermark, folder: folderName })
 
       setFile(uploaded.data.url)
 

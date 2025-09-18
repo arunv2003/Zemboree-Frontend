@@ -81,7 +81,6 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
   // Permission helper
   const canAccess = perms => !perms || !perms.length || perms.some(p => {
-    console.log("permussu", p);
     return hasPermission(p)
   })
 
