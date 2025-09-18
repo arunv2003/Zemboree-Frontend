@@ -266,20 +266,18 @@ const ListingApprovalTable = () => {
       }),
       columnHelper.accessor('lastActive', {
         header: 'Last Active',
-        sortingFn: (rowA, rowB) => {
-          const dateA = new Date(rowA.original.date)
-          const dateB = new Date(rowB.original.date)
-
-          return dateA.getTime() - dateB.getTime()
-        },
         cell: ({ row }) => {
-          const date = new Date(row.original.date || "N/A").toLocaleDateString('en-US', {
+          const date = new Date(row.original.LastActiveAt).toLocaleDateString('en-US', {
             month: 'short',
             day: '2-digit',
-            year: 'numeric'
+            year: 'numeric',
+            // add time aslo
+            hour12: true,
+            hour: '2-digit',
+            minute: '2-digit'
           })
 
-          return <Typography>{date}</Typography>
+          return <Typography>{row.original.LastActiveAt ? date : "N/A"}</Typography>
         }
       }),
       columnHelper.accessor('status', {

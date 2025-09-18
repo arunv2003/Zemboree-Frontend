@@ -391,6 +391,7 @@ const JainFestival = ({ handleAddEmployee }) => {
           handleUpdate={handleUpdate}
           handleAdd={handleAdd}
           handleClose={() => setOpen(false)}
+          folderName='Spiritual/Jainism/Festival'
           title='Festival Name'
         />
       </Grid>

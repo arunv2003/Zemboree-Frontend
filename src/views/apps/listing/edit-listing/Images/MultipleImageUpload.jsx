@@ -18,7 +18,7 @@ import DeleteIcon from '@mui/icons-material/Close'
 import ImageService from '@/services/imageService'
 import { useUpdateListingFormContext } from '@/hooks/updateListingForm'
 
-export default function MultipleImagesUploader({ title, images, setImages, errorKey }) {
+export default function MultipleImagesUploader({ title, images, setImages, errorKey , folderPath }) {
     const [loading, setLoading] = useState(false)
     const { galleryErrors, setRemovedBusinessImageIds } = useUpdateListingFormContext()
 
@@ -28,7 +28,7 @@ export default function MultipleImagesUploader({ title, images, setImages, error
 
         setLoading(true)
         try {
-            const uploaded = await ImageService.uploadMultipleImage(files)
+            const uploaded = await ImageService.uploadMultipleImage(files, { folder: folderPath })
             const newImages = uploaded?.data?.map(item => ({
                 url: item.url,
                 status: 'PENDING'
@@ -43,11 +43,12 @@ export default function MultipleImagesUploader({ title, images, setImages, error
         }
     }
 
-    const handleRemove = (index) => {
+    const handleRemove = async (index, url) => {
         const removed = images[index]
         if (removed?._id) {
             setRemovedBusinessImageIds(prev => [...prev, removed._id])
         }
+        await ImageService.deleteImage(url);
         const updated = [...images]
         updated.splice(index, 1)
         setImages(updated)
@@ -114,7 +115,7 @@ export default function MultipleImagesUploader({ title, images, setImages, error
                                     <Tooltip title="Remove">
                                         <IconButton
                                             size="small"
-                                            onClick={() => handleRemove(index)}
+                                            onClick={() => handleRemove(index , img.url)}
                                             sx={{ color: 'white' }}
                                         >
                                             <DeleteIcon fontSize="small" />
