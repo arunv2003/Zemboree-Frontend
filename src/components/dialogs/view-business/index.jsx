@@ -550,19 +550,15 @@ const ViewBusinessDetail = ({ open, setOpen, data, onSuccess }) => {
                     )}
 
                     {activeTab === 4 && data?.keywords && (
-                        <Grid container spacing={2} direction="column">
+                        <Grid container spacing={2} direction="row">
                             {/* Display Keywords */}
                             {data.keywords.map((keyword, index) => (
-                                <Grid item xs={12} md={6} key={index}> {/* Changed 'ize' to 'item', added 'index' for key */}
-                                    <div className='flex gap-2 items-center'>
-                                        <Typography className='font-bold' variant='body1' color='text.secondary'>
-                                            Keyword {index + 1}: {/* Labeling each keyword */}
-                                        </Typography>
-                                        <Typography variant='body2' color='text.primary'> {/* Changed color to text.primary for content */}
-                                            {keyword} {/* Directly display the keyword string */}
-                                        </Typography>
-                                    </div>
-                                </Grid>
+                                // <Grid item xs={12} md={6} key={index}> {/* Changed 'ize' to 'item', added 'index' for key */}
+                                    // <div className='flex-row gap-2 items-center'>
+    
+                                        <Chip key={index} label={keyword} color="primary" variant="filled" />
+                                    // </div>
+                                // </Grid>
                             ))}
                         </Grid>
                     )}

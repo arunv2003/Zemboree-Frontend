@@ -83,7 +83,7 @@ const Setting = () => {
             // Upload the cropped image
             const formData = new FormData()
             formData.append('image', file)
-            const uploaded = await ImageService.uploadImage(formData)
+            const uploaded = await ImageService.uploadImage(formData, { folder: `Spiritual/Buddhism/Setting` })
             
             // Update the appropriate state based on context
             if (section === 'chants') {
@@ -373,7 +373,7 @@ const Setting = () => {
                                 if (!file) return
                                 const formData = new FormData()
                                 formData.append('image', file)
-                                const uploaded = await ImageService.uploadImage(formData)
+                                const uploaded = await ImageService.uploadImage(formData, {folder:"Spiritual/Buddhism/Setting"})
                                 handleChantChange(tab, 'audioURL', uploaded.data.url)
                             }}
                         />

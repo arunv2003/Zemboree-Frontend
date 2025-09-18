@@ -1038,8 +1038,8 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
                                                                 size={20}
                                                                 onClick={async (e) => {
                                                                     e.stopPropagation();
-                                                                    moveToTrash(item?.uid);
                                                                     setMails((prev) => prev.filter((mail) => mail.uid !== item.uid));
+                                                                    moveToTrash(item?.uid);
                                                                     setStoredFilterdata((prev) => prev.filter((mail) => mail.uid !== item.uid));
                                                                 }}
                                                                 className="text-red-500 hover:scale-110 transition-transform cursor-pointer"

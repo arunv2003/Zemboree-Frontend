@@ -17,7 +17,7 @@ import DeleteIcon from '@mui/icons-material/Close'
 import ImageService from '@/services/imageService'
 import { useAddListingFormContext } from '@/hooks/useAddListingForm'
 
-export default function MultipleImagesUploader({ title, images, setImages }) {
+export default function MultipleImagesUploader({ title, images, setImages , folderPath  }) {
     const [loading, setLoading] = useState(false)
 
     const { galleryErrors } = useAddListingFormContext();
@@ -29,7 +29,7 @@ export default function MultipleImagesUploader({ title, images, setImages }) {
 
         setLoading(true)
         try {
-            const uploaded = await ImageService.uploadMultipleImage(files)
+            const uploaded = await ImageService.uploadMultipleImage(files , { folder: folderPath })
             const urls = uploaded?.data?.map(item => item.url) || []
             setImages(prev => [...prev, ...urls])
         } catch (err) {
@@ -39,7 +39,8 @@ export default function MultipleImagesUploader({ title, images, setImages }) {
         }
     }
 
-    const handleRemove = (index) => {
+    const handleRemove = async (index , url) => {
+        await ImageService.deleteImage(url);
         const updated = [...images]
         updated.splice(index, 1)
         setImages(updated)
@@ -99,7 +100,7 @@ export default function MultipleImagesUploader({ title, images, setImages }) {
                                     <Tooltip title="Remove">
                                         <IconButton
                                             size="small"
-                                            onClick={() => handleRemove(index)}
+                                            onClick={() => handleRemove(index, img)}
                                             sx={{ color: 'white' }}
                                         >
                                             <DeleteIcon fontSize="small" />

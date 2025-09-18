@@ -4,9 +4,9 @@ import { ProtectedRoute } from '@/utils/ProtectedRoute'
 function page() {
   return (
     <div>
-        <ProtectedRoute permissions={"quiz_user_details:view"}>
-            <UserDetails />
-        </ProtectedRoute>
+      <ProtectedRoute permission={'quiz_user_details:view'}>
+        <UserDetails />
+      </ProtectedRoute>
     </div>
   )
 }

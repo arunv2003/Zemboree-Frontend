@@ -157,7 +157,8 @@ export const MODULES = [
       { name: "coin_plan", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "notification", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'user_details', permissions: ['view', 'add', 'edit'] },
-      { name: 'activity_tracker', permissions: ['view', 'add'] }
+      { name: 'activity_tracker', permissions: ['view', 'add'] },
+      {name:'in_app_purchase', permissions: ['view', 'add', 'edit', 'delete']},
     ]
   },
 
@@ -170,7 +171,8 @@ export const MODULES = [
       { name: "manageEvents", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "withdraw_requests", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "event_approval", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "event_report", permissions: ['view', 'add', 'edit', 'delete'] }
+      { name: "event_report", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "banner", permissions: ['view', 'add', 'edit', 'delete'] }
 
     ]
   },

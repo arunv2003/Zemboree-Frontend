@@ -405,7 +405,6 @@ function UserTable({ handleClickOpen, getdata, quizType }) {
                                         <Button variant='tonal' size='small'>
                                             Activity Tracker
                                         </Button>
-
                                     </Link>
 
                                     <Link

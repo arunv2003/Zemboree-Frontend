@@ -395,6 +395,7 @@ const HinduismFestival = () => {
           data={editValue}
           handleUpdate={handleUpdate}
           handleAdd={handleAdd}
+          folderName='Spiritual/Hinduism/Festival'
           handleClose={() => setOpen(false)}
           title='Festival Name'
         />

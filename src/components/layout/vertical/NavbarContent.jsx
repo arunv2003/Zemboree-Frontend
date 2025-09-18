@@ -17,6 +17,8 @@ import { verticalLayoutClasses } from '@layouts/utils/layoutClasses'
 import Todo from '../shared/search/Todo'
 import { useAuth } from '@/contexts/AuthContext'
 import PunchInOut from './PunchInOut'
+import NotificationBell from '@/views/apps/notification-bell/NotificationBell'
+import NotificationService from '@/services/notification-bell/notificationService'
 
 // Vars
 const shortcuts = [
@@ -107,21 +109,31 @@ const notifications = [
 ]
 
 const NavbarContent = () => {
-  const {hasPermission} = useAuth()
+  const { hasPermission } = useAuth()
   return (
     <div className={classnames(verticalLayoutClasses.navbarContent, 'flex items-center justify-between gap-4 is-full')}>
       <div className='flex items-center gap-4'>
         <NavToggle />
-        {/* <NavSearch /> */}
+        <NavSearch />
       </div>
       <div className='flex items-center'>
         {/* <LanguageDropdown /> */}
         <PunchInOut />
         <ModeDropdown />
+
+        {/* 
+        < NotificationService>
+          < NotificationBell />
+        </NotificationService> */}
+
         {hasPermission('todos_all_todo:view') && <Todo />}
         {/* <ShortcutsDropdown shortcuts={shortcuts} /> */}
-        {/* <NotificationsDropdown notifications={notifications} /> */}
+        < NotificationService>
+          <NotificationsDropdown notifications={notifications} />
+        </NotificationService>
         <UserDropdown />
+
+
 
       </div>
     </div>

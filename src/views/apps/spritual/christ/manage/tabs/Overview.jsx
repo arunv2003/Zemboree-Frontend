@@ -107,9 +107,9 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
                                     const url = URL.createObjectURL(file)
                                     const formData = new FormData()
                                     formData.append('image', file)
-                                    const uploadedFile = await ImageService.uploadImage(formData)
+                                    const uploadedFile = await ImageService.uploadImage(formData, { folder: "Spiritual/Christianity/Temple" })
                                     const imageUrl = uploadedFile.data.url
-                                    setImageId(uploadedFile.data.public_id)
+                                    setImageId(uploadedFile.data.url)
                                     handleChange('main_image')({ target: { value: imageUrl } })
                                     setImageUploading(false)
                                 }

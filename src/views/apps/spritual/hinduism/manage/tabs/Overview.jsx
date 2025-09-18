@@ -108,6 +108,7 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
                         initialFile={formData.main_image}
                         label="Upload Temple Main Image"
                         name={"main_image"}
+                        folderName='Spiritual/Hinduism/Temple'
                         onFileSelect={handleChange("main_image")}
                         cropSize={{ width: 800, height: 600 }}
                         isWatermark={false}

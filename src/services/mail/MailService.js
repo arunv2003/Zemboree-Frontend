@@ -1,5 +1,6 @@
 'use client'
-import axios, { isCancel } from 'axios';
+import axios, { isCancel } from "axios";
+
 
 // import axios from 'axios';
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
@@ -263,9 +264,88 @@ export const MailProvider = ({ children }) => {
 
     }
 
-    const [pageloading, setLoading] = useState(false);
-    const GetMail = async () => {
+    // const [pageloading, setLoading] = useState(false);
+    // const [pagelastUid, setPagelastUid] = useState('');
+    // const GetMail = async () => {
 
+    //     console.log(pagelastUid, "dddnjd")
+    //     const token = sessionStorage.getItem("user_token");
+    //     const headers = {
+    //         Authorization: `Bearer ${token}`,
+    //         'Content-Type': 'application/json',
+    //     };
+
+    //     try {
+    //         setLoading(true);
+    //         const response = await axios.get(`${BASE_URL}/mail/inbox?pageNo=${page}&limit=${limit}&pagelastUid=${pagelastUid}`, { headers });
+    //         // const response = await axios.get(`${BASE_URL}/mail/inbox?page=${page}&limit=${limit}`, { headers });
+    //         setfetchuserLoading(true);
+    //         return response.data;
+    //     } catch (error) {
+    //         return error.response.data;
+    //     } finally {
+    //         setLoading(false);
+    //     }
+
+    // }
+
+
+    // // Removed duplicate 'new-mail' listener; unified above
+
+
+    // // fetch 
+
+    // const [copyAlldata, setcopyAlldata] = useState([]);
+    // const fetchData = async () => {
+    //     try {
+    //         setMails([]);
+    //         const response = await GetMail()
+    //         // console.log(response, "fetchdata")
+    //         // setMails(response?.data || [])
+    //         if (response.success == false) {
+    //             toast.error(response?.message)
+
+    //             return
+    //         }
+    //         setMails(response?.data?.Paginatedmsg.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
+    //         setcopyAlldata(response?.data?.Paginatedmsg.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
+    //         setTotal(response?.data?.total);
+    //         if (page == 1) {
+    //             const lastuidforpage = Mails.length > 0 ? Mails[Mails.length - 1].uid : ''
+    //             setPagelastUid('');
+    //             console.log(lastuidforpage, "ddd")
+    //             setPagelastUid(lastuidforpage);
+    //             // only update pagelastUid for next page fetch
+    //         } else {
+    //             setPagelastUid(response.data.data?.nextCursorUid || '');
+    //         }
+
+
+    //         // setMails(response?.data.message.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
+    //         // setcopyAlldata(response?.data.message.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
+
+
+    //         // console.log(response.data, "inside")
+
+    //     } catch (error) {
+    //         console.error('Error fetching mails:', error)
+    //     }
+    // }
+
+
+    // useEffect(() => {
+    //     fetchData()
+    // }, [page])
+
+
+
+    // --------------------->INBOX
+
+    const [pageloading, setLoading] = useState(false);
+    const [pageCache, setPageCache] = useState({}); // Cache both data and UIDs for each page
+
+    const GetMail = async (currentPage, currentPagelastUid) => {
+        console.log(`Fetching page ${currentPage} with UID: ${currentPagelastUid}`);
         const token = sessionStorage.getItem("user_token");
         const headers = {
             Authorization: `Bearer ${token}`,
@@ -274,8 +354,12 @@ export const MailProvider = ({ children }) => {
 
         try {
             setLoading(true);
-            const response = await axios.get(`${BASE_URL}/mail/inbox?pageNo=${page}&limit=${limit}`, { headers });
-            // const response = await axios.get(`${BASE_URL}/mail/inbox?page=${page}&limit=${limit}`, { headers });
+            // Only pass pagelastUid if it's not page 1
+            const uidParam = currentPage === 1 ? '' : currentPagelastUid;
+            const response = await axios.get(
+                `${BASE_URL}/mail/inbox?pageNo=${currentPage}&limit=${limit}&pagelastUid=${uidParam}`,
+                { headers }
+            );
             setfetchuserLoading(true);
             return response.data;
         } catch (error) {
@@ -283,45 +367,210 @@ export const MailProvider = ({ children }) => {
         } finally {
             setLoading(false);
         }
-
     }
 
-
-    // Removed duplicate 'new-mail' listener; unified above
-
-
-    // fetch 
     const [copyAlldata, setcopyAlldata] = useState([]);
+
     const fetchData = async () => {
         try {
-            setMails([]);
-            const response = await GetMail()
-            // console.log(response, "fetchdata")
-            // setMails(response?.data || [])
-            if (response.success == false) {
-                toast.error(response?.message)
-
-                return
+            // Check if we have cached data for this page
+            if (pageCache[page] && pageCache[page].emails) {
+                console.log(`Using cached data for page ${page}`);
+                setMails(pageCache[page].emails);
+                setcopyAlldata(pageCache[page].emails);
+                return;
             }
-            setMails(response?.data?.Paginatedmsg.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
-            setcopyAlldata(response?.data?.Paginatedmsg.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
+
+            setMails([]);
+
+            // Determine the correct pagelastUid for current page
+            let currentPagelastUid = '';
+
+            if (page === 1) {
+                // For page 1, always start fresh (no pagelastUid)
+                currentPagelastUid = '';
+            } else {
+                // For pages > 1, we need to build the UID chain sequentially
+                await buildUidChain(page);
+                currentPagelastUid = pageCache[page]?.startUid || '';
+            }
+
+            const response = await GetMail(page, currentPagelastUid);
+
+            if (response.success == false) {
+                toast.error(response?.message);
+                return;
+            }
+
+            const emailData = response?.data?.Paginatedmsg || [];
+            const sortedEmails = emailData.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            setMails(sortedEmails);
+            setcopyAlldata(sortedEmails);
             setTotal(response?.data?.total);
 
-            // setMails(response?.data.message.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
-            // setcopyAlldata(response?.data.message.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
+            // Cache the page data with proper UIDs
+            const nextCursorUid = response?.data?.nextCursorUid;
+            setPageCache(prev => ({
+                ...prev,
+                [page]: {
+                    emails: sortedEmails,
+                    startUid: currentPagelastUid, // UID used to fetch this page
+                    nextUid: nextCursorUid, // UID for next page
+                    timestamp: Date.now() // For cache invalidation if needed
+                }
+            }));
 
+            // Store the startUid for next page
+            if (nextCursorUid) {
+                setPageCache(prev => ({
+                    ...prev,
+                    [page + 1]: {
+                        ...prev[page + 1],
+                        startUid: nextCursorUid
+                    }
+                }));
+            }
 
-            console.log(response.data, "inside")
+            console.log(`Page ${page} loaded and cached with startUid: ${currentPagelastUid}, nextUid: ${nextCursorUid}`);
+            console.log('Page Cache:', pageCache);
 
         } catch (error) {
-            console.error('Error fetching mails:', error)
+            console.error('Error fetching mails:', error);
         }
     }
 
+    // Build UID chain sequentially for proper pagination
+    const buildUidChain = async (targetPage) => {
+        for (let p = 1; p < targetPage; p++) {
+            if (!pageCache[p] || !pageCache[p].nextUid) {
+                console.log(`Building chain: fetching page ${p} to get UID for page ${p + 1}`);
+
+                // Get the startUid for current page in chain
+                const startUid = p === 1 ? '' : pageCache[p]?.startUid || '';
+                const response = await GetMail(p, startUid);
+
+                if (response.success && response.data) {
+                    const emailData = response?.data?.Paginatedmsg || [];
+                    const sortedEmails = emailData.sort((a, b) => new Date(b.date) - new Date(a.date));
+                    const nextCursorUid = response?.data?.nextCursorUid;
+
+                    // Cache this page
+                    setPageCache(prev => ({
+                        ...prev,
+                        [p]: {
+                            emails: sortedEmails,
+                            startUid: startUid,
+                            nextUid: nextCursorUid,
+                            timestamp: Date.now()
+                        }
+                    }));
+
+                    // Set startUid for next page
+                    if (nextCursorUid) {
+                        setPageCache(prev => ({
+                            ...prev,
+                            [p + 1]: {
+                                ...prev[p + 1],
+                                startUid: nextCursorUid
+                            }
+                        }));
+                    }
+                }
+            }
+        }
+    }
+
+    // Clear cache when new emails arrive or refresh
+    const resetPagination = () => {
+        setPageCache({});
+        setPage(1);
+        console.log('Pagination reset - all cache cleared');
+    }
+
+    // Clear cache from a specific page onwards (useful when new emails arrive)
+    const clearCacheFromPage = (fromPage) => {
+        setPageCache(prev => {
+            const newCache = { ...prev };
+            Object.keys(newCache).forEach(pageKey => {
+                if (parseInt(pageKey) >= fromPage) {
+                    delete newCache[pageKey];
+                }
+            });
+            return newCache;
+        });
+        console.log(`Cache cleared from page ${fromPage} onwards`);
+    }
+
+    // Handle page changes with proper navigation
+    const handlePageChange = (newPage) => {
+        console.log(`Navigating from page ${page} to page ${newPage}`);
+        setPage(newPage);
+    }
+
+    // Optional: Prefetch next page for better UX
+    const prefetchNextPage = async (currentPage) => {
+        const nextPage = currentPage + 1;
+        if (!pageCache[nextPage] || !pageCache[nextPage].emails) {
+            console.log(`Prefetching page ${nextPage}`);
+            const nextPageUid = pageCache[nextPage]?.startUid || pageCache[currentPage]?.nextUid;
+            if (nextPageUid) {
+                try {
+                    const response = await GetMail(nextPage, nextPageUid);
+                    if (response.success && response.data) {
+                        const emailData = response?.data?.Paginatedmsg || [];
+                        const sortedEmails = emailData.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                        setPageCache(prev => ({
+                            ...prev,
+                            [nextPage]: {
+                                emails: sortedEmails,
+                                startUid: nextPageUid,
+                                nextUid: response?.data?.nextCursorUid,
+                                timestamp: Date.now()
+                            }
+                        }));
+                    }
+                } catch (error) {
+                    console.log(`Prefetch failed for page ${nextPage}:`, error);
+                }
+            }
+        }
+    }
 
     useEffect(() => {
-        fetchData()
-    }, [page])
+        fetchData();
+
+        // Optional: Prefetch next page after current page loads
+        const timer = setTimeout(() => {
+            if (pageCache[page] && pageCache[page].emails) {
+                prefetchNextPage(page);
+            }
+        }, 500);
+
+        return () => clearTimeout(timer);
+    }, [page]);
+
+    // Listen for new emails and clear cache
+    useEffect(() => {
+        // When new emails arrive, clear cache to force refresh
+        const handleNewEmail = () => {
+            clearCacheFromPage(1);
+        };
+
+        // Add your new email listener here
+        // socket.on('new-email', handleNewEmail);
+
+        return () => {
+            // socket.off('new-email', handleNewEmail);
+        };
+    }, []);
+
+
+
+
+    //---------------->INBOX END
+
 
     // fetch sent mails
 
