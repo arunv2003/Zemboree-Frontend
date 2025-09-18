@@ -12,7 +12,6 @@ import { useCallback, useEffect, useState } from 'react'
 import { Autocomplete, MenuItem } from '@mui/material'
 import HinduService from '@/services/spritual/hinduService'
 import FileUploader from '@/components/FileUploader'
-import ImageService from '@/services/imageService'
 import spritualServices from '@/services/posts/spritual.service'
 
 
@@ -180,7 +179,7 @@ const AddContent = ({ handleClose, handleAdd, title }) => {
   )
 }
 
-const EditContent = ({ handleClose, data, handleUpdate, title }) => {
+const EditContent = ({ handleClose, data, handleUpdate, title , folderName}) => {
   const [editData, setEditData] = useState({ embeddedLink: data.embeddedLink, temple: data.temple._id, title: data.title, status: data.status, web_image: data.web_image, mobile_image: data.mobile_image })
   const [errors, setErrors] = useState({ embeddedLink: '', temple: '', title: '', web_image: '', mobile_image: '' })
   const [templeData, setTempleData] = useState()
@@ -298,6 +297,7 @@ const EditContent = ({ handleClose, data, handleUpdate, title }) => {
             label={imageType === 'web_image' ? 'Web Image' : 'Mobile Image'}
             initialFile={data[imageType]}
             error_text={errors[imageType]}
+            folderName={folderName}
             name={imageType}
             cropSize={{ width: 800, height: 600 }}
             onFileSelect={(e) => handleChange(e.target.name, e.target.value)}
@@ -340,7 +340,7 @@ const EditContent = ({ handleClose, data, handleUpdate, title }) => {
   )
 }
 
-const HinduLiveDarshanModal = ({ open, data, handleUpdate, handleAdd, handleClose, title }) => {
+const HinduLiveDarshanModal = ({ open, data, handleUpdate, handleAdd, handleClose, title, folderName="Other" }) => {
 
 
   return (
@@ -358,9 +358,9 @@ const HinduLiveDarshanModal = ({ open, data, handleUpdate, handleAdd, handleClos
         {data ? `Edit ${title}` : `Add ${title}`}
       </DialogTitle>
       {data ? (
-        <EditContent handleClose={handleClose} handleUpdate={handleUpdate} data={data} title={title} />
+        <EditContent handleClose={handleClose} handleUpdate={handleUpdate} data={data} title={title} folderName={folderName} />
       ) : (
-        <AddContent handleClose={handleClose} handleAdd={handleAdd} title={title} />
+        <AddContent handleClose={handleClose} handleAdd={handleAdd} title={title} folderName={folderName} />
       )}
     </Dialog>
   )

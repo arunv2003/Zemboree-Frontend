@@ -48,6 +48,7 @@ export default function GalleryManagement() {
                         <SingleImageUploader
                             title="Logo Image"
                             image={logoImage}
+                            folderPath="Listing/Logo"
                             setImage={setLogoImage}
                             errorKey="logoImage"
                         />
@@ -57,6 +58,7 @@ export default function GalleryManagement() {
                         <SingleImageUploader
                             title="Cover Image"
                             image={coverImage}
+                            folderPath="Listing/Cover"
                             setImage={setCoverImage}
                             errorKey="coverImage"
                         />
@@ -66,6 +68,7 @@ export default function GalleryManagement() {
                         <MultipleImagesUploader
                             title="Image Gallery"
                             images={businessImageList}
+                            folderPath="Listing/Gallery"
                             setImages={setBusinessImageList}
                         />
                     </Grid>

@@ -6,7 +6,7 @@ import { Avatar, Typography, Button, IconButton, List, ListItem, Backdrop, Circu
 import { toast } from 'react-toastify'
 import ImageService from '@/services/imageService'
 
-const FileUploader = ({ onFileSelect, initialFile, error_text, imageUploading, imageId, setImageUploading }) => {
+const FileUploader = ({ onFileSelect, initialFile, error_text, imageUploading, imageId, setImageUploading , folderPath }) => {
     const [file, setFile] = useState(null)
 
     useEffect(() => {

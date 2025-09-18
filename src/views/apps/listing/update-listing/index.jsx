@@ -640,7 +640,7 @@ const UpdateListingTable = ({ reviewsData }) => {
             <Grid item xs={12} md={4}>
               <CustomTextField
                 fullWidth
-                label='Search business by location OR phone number'
+                label='Search business by name, location OR phone number'
                 value={textSearch}
                 variant='outlined'
                 onChange={handleTextSearchChange}

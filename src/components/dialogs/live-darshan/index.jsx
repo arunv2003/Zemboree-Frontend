@@ -27,7 +27,7 @@ const debounce = (func, delay) => {
   };
 };
 
-const AddContent = ({ handleClose, handleAdd, title, serviceName }) => {
+const AddContent = ({ handleClose, handleAdd, title, serviceName, folderName }) => {
   const [data, setData] = useState({ embeddedLink: '', temple: '', title: '', status: 'ACTIVE', web_image: '', mobile_image: '' })
   const [errors, setErrors] = useState({ embeddedLink: '', temple: '', title: '', web_image: '', mobile_image: '' })
   const [templeData, setTempleData] = useState()
@@ -131,6 +131,7 @@ const AddContent = ({ handleClose, handleAdd, title, serviceName }) => {
             initialFile={data[imageType]}
             error_text={errors[imageType]}
             name={imageType}
+            folderName={folderName}
             cropSize={{ width: 800, height: 600 }}
             onFileSelect={(e) => handleChange(e.target.name, e.target.value)}
           />
@@ -183,7 +184,7 @@ const AddContent = ({ handleClose, handleAdd, title, serviceName }) => {
   )
 }
 
-const EditContent = ({ handleClose, data, handleUpdate, title, serviceName }) => {
+const EditContent = ({ handleClose, data, handleUpdate, title, serviceName, folderName }) => {
   const [editData, setEditData] = useState({ embeddedLink: data.embeddedLink, temple: serviceName === 'Sikhism' ? data.gurudwara._id : data.temple.temple_id, title: data.title, status: data.status, web_image: data.web_image, mobile_image: data.mobile_image })
   const [errors, setErrors] = useState({ embeddedLink: '', temple: '', title: '', web_image: '', mobile_image: '' })
   const [templeData, setTempleData] = useState()
@@ -290,6 +291,7 @@ const EditContent = ({ handleClose, data, handleUpdate, title, serviceName }) =>
             initialFile={data[imageType]}
             error_text={errors[imageType]}
             name={imageType}
+            folderName={folderName}
             cropSize={{ width: 800, height: 600 }}
             onFileSelect={(e) => handleChange(e.target.name, e.target.value)}
           />
@@ -342,7 +344,7 @@ const EditContent = ({ handleClose, data, handleUpdate, title, serviceName }) =>
   )
 }
 
-const LiveDarshanModal = ({ open, data, handleUpdate, handleAdd, handleClose, title, serviceName }) => {
+const LiveDarshanModal = ({ open, data, handleUpdate, handleAdd, handleClose, title, serviceName, folderName="Other" }) => {
 
 
   return (
@@ -360,9 +362,9 @@ const LiveDarshanModal = ({ open, data, handleUpdate, handleAdd, handleClose, ti
         {data ? `Edit ${title}` : `Add ${title}`}
       </DialogTitle>
       {data ? (
-        <EditContent scrollable handleClose={handleClose} handleUpdate={handleUpdate} data={data} title={title} serviceName={serviceName} />
+        <EditContent scrollable handleClose={handleClose} handleUpdate={handleUpdate} data={data} title={title} serviceName={serviceName} folderName={folderName} />
       ) : (
-        <AddContent scrollable handleClose={handleClose} handleAdd={handleAdd} title={title} serviceName={serviceName} />
+        <AddContent scrollable handleClose={handleClose} handleAdd={handleAdd} title={title} serviceName={serviceName} folderName={folderName} />
       )}
     </Dialog>
   )

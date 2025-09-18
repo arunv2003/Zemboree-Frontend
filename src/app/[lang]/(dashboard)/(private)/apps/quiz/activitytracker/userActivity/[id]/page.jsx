@@ -4,11 +4,12 @@ import React from 'react'
 
 function page() {
     return (
-        <ProtectedRoute permission={"quiz_activitytracker:view"}>
-            <div>
-                <UserActivity />
-            </div>
-        </ProtectedRoute>
+        // <ProtectedRoute permission={"quiz_activity_tracker:view"}>
+            
+
+            <UserActivity />
+
+        // </ProtectedRoute>
     )
 }
 

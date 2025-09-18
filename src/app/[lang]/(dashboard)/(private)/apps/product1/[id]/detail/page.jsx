@@ -13,103 +13,29 @@ import CircularProgress from '@mui/material/CircularProgress'
 import productService from "@/services/product/product"
 import product1Service from '@/services/product/product1'
 import AddEditProductForm from '@views/apps/product1/detail/page'
+import { ProductFormProvider, useproductContext } from '@/contexts/productContext'
+
+
+const PageWrapper = () => {
+    return (
+        <ProductFormProvider >
+            <AddEditProductPage />
+        </ProductFormProvider>
+    )
+}
+
 
 const AddEditProductPage = () => {
     const params = useParams()
     const router = useRouter()
     const searchParams = useSearchParams()
-
+    const { fetchProduct, productData, setProductData, loading, error } = useproductContext()
     const businessId = params?.id
     const productId = searchParams.get('id')
 
 
-
-    const [productData, setProductData] = useState(null)
-    const [loading, setLoading] = useState(!!productId)
-    const [error, setError] = useState(null)
-
     useEffect(() => {
-        const fetchProduct = async () => {
-
-
-            if (productId) {
-                try {
-                    setLoading(true);
-                    const res = await product1Service.getProductById1(productId);
-
-
-
-
-                    // Extract the actual product data from the response
-                    const product = res.data;
-
-
-                    if (product) {
-                        const normalizedData = {
-                            _id: product._id,
-                            productName: product.productName || '',
-                            exchangeReturn: product.exchangeReturn || '',
-                            gst: product.gst || '',
-                            hsnCode: product.hsnCode || '',
-                            description: product.description || '',
-                            price: product.price || 0,
-                            happeningPrice: product.happeningPrice || 0,
-                            categoryId: product.categoryId?._id || product.categoryId || '',
-                            businessId: product.businessId?._id || product.businessId || businessId || '',
-                            attributes: product.attributes || {},
-                            hasVariants: product.hasVariants || false,
-                            productVariations: product.productVariations || [],
-                            variants: product.variants || [],
-                            images: product.images || [],
-                            status: product.status || 'PENDING',
-                            sku: product.sku || '',
-                            quantity: product.quantity || product.stockQuantity || 0,
-                            weight: product.weight || '',
-                            styleCode: product.styleCode || ''
-                        };
-                        console.log(normalizedData, "normalizedDatanormalizedData");
-
-
-                        setProductData(normalizedData);
-                    }
-                } catch (error) {
-                    console.error("Error fetching product:", error);
-                    setError("Failed to load product data");
-                    toast.error("Failed to load product data");
-                } finally {
-                    setLoading(false);
-                }
-            } else {
-                // If no productId, we're creating a new product
-                setLoading(false);
-                setProductData({
-                    productName: '',
-                    exchangeReturn: 'NOT RETURN/EXCHANGE',
-                    gst: '',
-                    hsnCode: '',
-                    description: '',
-                    price: 0,
-                    happeningPrice: 0,
-                    categoryId: '',
-                    businessId: businessId || '',
-                    attributes: {},
-                    hasVariants: false,
-                    productVariations: [],
-                    variants: [],
-                    images: [],
-                    status: 'DRAFT',
-                    sku: '',
-                    quantity: 0,
-                    weight: '',
-                    styleCode: ''
-                });
-            }
-        };
-
-
-
-
-        fetchProduct()
+        fetchProduct(productId)
     }, [productId, businessId])
 
     if (loading) {
@@ -164,4 +90,4 @@ const AddEditProductPage = () => {
     )
 }
 
-export default AddEditProductPage
+export default PageWrapper

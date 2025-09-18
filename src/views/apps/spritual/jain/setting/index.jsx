@@ -83,7 +83,7 @@ const JainSetting = () => {
             // Upload the cropped image
             const formData = new FormData()
             formData.append('image', file)
-            const uploaded = await ImageService.uploadImage(formData)
+            const uploaded = await ImageService.uploadImage(formData, { folder: "Spiritual/Jainism/Temple" })
             
             // Update the appropriate state based on context
             if (section === 'chants') {
@@ -373,7 +373,7 @@ const JainSetting = () => {
                                 if (!file) return
                                 const formData = new FormData()
                                 formData.append('image', file)
-                                const uploaded = await ImageService.uploadImage(formData)
+                                const uploaded = await ImageService.uploadImage(formData , { folder: "Spiritual/Jainism/Temple" })
                                 handleChantChange(tab, 'audioURL', uploaded.data.url)
                             }}
                         />

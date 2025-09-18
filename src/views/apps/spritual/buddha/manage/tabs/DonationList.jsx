@@ -245,7 +245,7 @@ const DonationList = ({ nextHandle, handleCancel }) => {
                     const url = URL.createObjectURL(file)
                     const formData = new FormData()
                     formData.append('image', file)
-                    const uploadedFile = await ImageService.uploadImage(formData)
+                    const uploadedFile = await ImageService.uploadImage(formData, { folder: "Spiritual/Buddhism/Temple" })
                     const imageUrl = uploadedFile.data.url
                     const imageId = uploadedFile.data.public_id
                     handleDonationDataChange('image', imageUrl)

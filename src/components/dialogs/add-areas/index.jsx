@@ -32,7 +32,7 @@ const initialData = {
   state: '',
   city: '',
   name: '',
-  status: 'INACTIVE',
+  status: 'ACTIVE',
   // image: '',
   latitude: '',
   longitude: ''

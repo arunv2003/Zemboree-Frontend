@@ -397,6 +397,7 @@ const LiveDarshan = ({ handleAddEmployee }) => {
           data={editValue}
           handleUpdate={handleUpdate}
           handleAdd={handleAdd}
+          folderName='Spiritual/Sikhism/LiveDarshan'
           handleClose={() => setOpen(false)}
           title='Live Darshan'
           serviceName="Sikhism"

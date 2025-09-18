@@ -100,7 +100,7 @@ export const JainismFormProvider = ({ children, onSuccess }) => {
         donation: false,
         security: true,
     });
-        
+
 
 
 
@@ -246,7 +246,7 @@ export const JainismFormProvider = ({ children, onSuccess }) => {
         if (!phoneRegex.test(formData.contact_number)) {
             newErrors.contact_number = 'Contact number must be 10 digits.'
         }
-    
+
 
 
 
@@ -471,7 +471,7 @@ export const JainismFormProvider = ({ children, onSuccess }) => {
             darshan: data.timings.darshan,
             aarti: data.timings.aarti
         })
-        setBannerImages(data.gallery_images.gallery)
+        setBannerImages(data.gallery_images.banner)
         setGalleryImages(data.gallery_images.gallery)
         setDonationList(data.donation)
     }
