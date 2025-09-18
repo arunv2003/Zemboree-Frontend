@@ -106,8 +106,6 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
       setIsAttributesLoading(true);
       const res = await serviceAttributeService.getServiceAttributeByCatId(categoryId);
       setAttributes(res.data);
-
-      // Initialize empty values for new attributes
       const initialAttributes = { ...companyFormData.attributes };
       res.data.forEach(attr => {
         if (!initialAttributes[attr._id]) {
@@ -119,7 +117,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
     } catch (error) {
       console.error('Failed to fetch service attributes:', error);
       setAttributes([]);
-    }finally{
+    } finally {
       setIsAttributesLoading(false);
     }
   };
@@ -133,7 +131,6 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
   };
 
   const handleCategoryChange = e => {
-    // setCategory(e.target)
     handleCompanyChange('businessCategory')(e)
     handleCompanyChange('businessSubCategory')({ target: { value: '' } })
   }
@@ -146,7 +143,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
           <Grid container spacing={6}>
             <Grid size={{ xs: 12 }}>
               <Typography variant='body2' className='font-bold' sx={{ fontSize: '1rem' }}>
-                1. COMPANY INFORMATION
+                1. COMPANY PROFILE
               </Typography>
             </Grid>
 
@@ -271,84 +268,6 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 {renderCategoryOptions(categoryTree)}
               </CustomTextField>
             </Grid>
-
-           <Grid size={{ xs: 12 }}>
-              <Divider sx={{ my: 4 }} />
-              <Typography variant='body2' className='font-bold' sx={{ fontSize: '1rem', mb: 4 }}>
-                2. BUSINESS ATTRIBUTES
-              </Typography>
-
-              {isAttributesLoading ? (
-                <Typography>Loading attributes...</Typography>
-              ) : attributes.length > 0 ? (
-                <Grid container spacing={6}>
-{attributes.map((attribute) => (
-              <Grid key={attribute._id} size={{ xs: 12, sm: 6 }}>
-                <CustomTextField
-                  fullWidth
-                  select
-                  label={attribute.name}
-                  value={companyFormData.attributes?.[attribute._id] || ''}
-                  onChange={handleAttributeChange(attribute._id)}
-                >
-                  <MenuItem value="">Select {attribute.name}</MenuItem>
-                  {attribute.values?.map((value) => (
-                    <MenuItem key={value._id} value={value._id}>
-                      {value.text}
-                    </MenuItem>
-                  ))}
-                </CustomTextField>
-              </Grid>
-            ))}
-                </Grid>
-              ) : (
-                <Typography>No attributes available for this category</Typography>
-              )}
-            </Grid>
-
-            {/* <Grid size={{ xs: 12, sm: 6 }}>
-              <CustomTextField
-                select
-                fullWidth
-                label={<>Business Sub Category <span style={{ color: 'red' }}>*</span> </>}
-                value={companyFormData.businessSubCategory}
-                onChange={handleCompanyChange('businessSubCategory')}
-                disabled={!companyFormData.businessCategory || isSubCategoriesLoading}
-                error={!!companyErrors.businessSubCategory}
-                helperText={companyErrors.businessSubCategory}
-              >
-                <MenuItem value='' disabled>
-                  {isSubCategoriesLoading
-                    ? 'Loading...'
-                    : subCategories.length === 0
-                      ? 'No subcategories available'
-                      : 'Select Sub Category'}
-                </MenuItem>
-                {subCategories.length > 0 && subCategories.map((item) => (
-                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                ))}
-              </CustomTextField>
-            </Grid> */}
-
-            {/* {attributes.map((attribute) => (
-              <Grid key={attribute._id} size={{ xs: 12, sm: 6 }}>
-                <CustomTextField
-                  fullWidth
-                  select
-                  label={attribute.name}
-                  value={companyFormData.attributes?.[attribute._id] || ''}
-                  onChange={handleAttributeChange(attribute._id)}
-                >
-                  <MenuItem value="">Select {attribute.name}</MenuItem>
-                  {attribute.values?.map((value) => (
-                    <MenuItem key={value._id} value={value._id}>
-                      {value.text}
-                    </MenuItem>
-                  ))}
-                </CustomTextField>
-              </Grid>
-            ))} */}
-
             <Grid size={{ xs: 12, sm: 6 }}>
               <CustomTextField
                 select
@@ -425,6 +344,8 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 helperText={companyErrors.aboutUs}
               />
             </Grid>
+
+
             <Grid size={{ xs: 12 }}>
               <Divider />
             </Grid>
@@ -527,14 +448,57 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 disabled={contactFormData.isAlternateVerify}
               />
             </Grid>
+            <Grid size={{ xs: 12 }}>
+              <Divider sx={{ my: 4 }} />
+              <Typography variant='body2' className='font-bold' sx={{ fontSize: '1rem', mb: 4 }}>
+                2. BUSINESS ATTRIBUTES
+              </Typography>
+
+              {isAttributesLoading ? (
+                <Typography>Loading attributes...</Typography>
+              ) : attributes.length > 0 ? (
+                <Grid container spacing={6}>
+                  {attributes.map((attribute) => {
+                    const value = companyFormData.attributes?.[attribute._id] || "";
+
+                    return (
+                      <Grid key={attribute._id} size={{ xs: 12, sm: 6 }}>
+                        <CustomTextField
+                          fullWidth
+                          select
+                          required={attribute.mandatory} 
+                          label={
+                            <>
+                              {attribute.name}
+                              {attribute.mandatory && <span style={{ color: "red" }}>*</span>}
+                            </>
+                          }
+                          value={value}
+                          onChange={handleAttributeChange(attribute._id)}
+                          error={attribute.mandatory && !value} // agar empty h to error show karega
+                          helperText={
+                            attribute.mandatory && !value ? `select mandatory Attribute ${attribute.name}` : ""
+                          }
+                        >
+                          <MenuItem value="">Select {attribute.name}</MenuItem>
+                          {attribute.values?.map((value) => (
+                            <MenuItem key={value._id} value={value._id}>
+                              {value.text}
+                            </MenuItem>
+                          ))}
+                        </CustomTextField>
+                      </Grid>
+                    );
+                  })}
+                </Grid>
+
+              ) : (
+                <Typography>No attributes available for this category</Typography>
+              )}
+            </Grid>
           </Grid>
         </CardContent>
         <Divider />
-        {/* <CardActions>
-          <Button type='submit' variant='contained' className='mie-2'>
-            Next
-          </Button>
-        </CardActions> */}
       </form>
     </Card>
   )

@@ -216,7 +216,13 @@
                         "type": "item",
                         "label": "Home Banners",
                         "href": "/apps/product1/home-banner"
+                    },
+                    {
+                        "type": "item",
+                        "label": "Product Brand",
+                        "href": "/apps/product1/product-brand"
                     }
+                  
                 ]
             },
             {

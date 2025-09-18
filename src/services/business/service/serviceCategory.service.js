@@ -44,7 +44,6 @@ const serviceCategoryService = {
             const headers = {
                 Authorization: `Bearer ${token}`
             }
-
             const response = await axios.put(`${BASE_URL}/admin/service-category/${docid}`, requestBody, { headers })
             console.log(response.data, 'response service')
             return response.data
@@ -125,6 +124,37 @@ const serviceCategoryService = {
                 }
             });
 
+            console.log(response.data, 'response service searchAttribute');
+            return response.data;
+        } catch (error) {
+            console.error('Error searching attributes:', error);
+            throw error;
+        }
+    },
+    getkeywordSearch: async (search) => {
+        const token = sessionStorage.getItem('user_token');
+        try {
+
+            const headers = {
+                Authorization: `Bearer ${token}`
+            };
+
+            const response = await axios.get(`${BASE_URL}/keyword/get-search-keyword/${search}`, { headers, });
+            console.log(response.data, 'response service searchAttribute');
+            return response.data;
+        } catch (error) {
+            console.error('Error searching attributes:', error);
+            throw error;
+        }
+    },
+    realatedCategoty: async (search) => {
+        const token = sessionStorage.getItem('user_token');
+        try {
+
+            const headers = {
+                Authorization: `Bearer ${token}`
+            };
+            const response = await axios.get(`${BASE_URL}/admin/service-category/related-cat/${search}`, { headers, });
             console.log(response.data, 'response service searchAttribute');
             return response.data;
         } catch (error) {
