@@ -219,6 +219,11 @@
                     },
                     {
                         "type": "item",
+                        "label": "HSN Code",
+                        "href": "/apps/product1/hsn-code"
+                    },
+                    {
+                        "type": "item",
                         "label": "Product Brand",
                         "href": "/apps/product1/product-brand"
                     }
