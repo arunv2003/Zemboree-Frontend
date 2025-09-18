@@ -826,7 +826,8 @@
             "event_masters:view",
             "event_dashboard:view",
             "event_event_booking:view",
-            "event_manageEvents:view"
+            "event_manageEvents:view",
+            "event_invoices:view"
         ],
         "children": [
             {
@@ -2035,6 +2036,11 @@
                 "type": "item",
                 "label": "System Settings",
                 "href": "/apps/setting"
+            },
+            {
+                "type": "item",
+                "label": "Invoice Setting",
+                "href": "/apps/invoice/setting"
             },
             {
                 "type": "submenu",
