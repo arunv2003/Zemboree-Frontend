@@ -4,7 +4,7 @@ import React from 'react'
 
 function page() {
     return (
-        <ProtectedRoute permission={'event_invoices:show'}>
+        <ProtectedRoute permission={'event_invoices:view'}>
             <ShowInvoice />
         </ProtectedRoute>
     )

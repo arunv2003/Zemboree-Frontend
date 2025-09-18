@@ -112,17 +112,28 @@ export const MODULES = [
     ]
   },
   // event module
-  {
-    name: 'event', submodules: [
-      // { name: 'dashboard', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: 'masters', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "manageEvents", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "withdraw_requests", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "event_approval", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "event_report", permissions: ['view', 'add', 'edit', 'delete'] }
+  // {
+  //   name: 'event', submodules: [
+  //     // { name: 'dashboard', permissions: ['view', 'add', 'edit', 'delete'] },
+  //     { name: 'masters', permissions: ['view', 'add', 'edit', 'delete'] },
+  //     { name: "manageEvents", permissions: ['view', 'add', 'edit', 'delete'] },
+  //     { name: "withdraw_requests", permissions: ['view', 'add', 'edit', 'delete'] },
+  //     { name: "event_approval", permissions: ['view', 'add', 'edit', 'delete'] },
+  //     { name: "event_report", permissions: ['view', 'add', 'edit', 'delete'] }
+  // // event module
+  // {
+  //   name: 'event', submodules: [
+  //     // { name: 'dashboard', permissions: ['view', 'add', 'edit', 'delete'] },
+  //     { name: 'masters', permissions: ['view', 'add', 'edit', 'delete'] },
+  //     { name: "manageEvents", permissions: ['view', 'add', 'edit', 'delete'] },
+  //     { name: "withdraw_requests", permissions: ['view', 'add', 'edit', 'delete'] },
+  //     { name: "event_approval", permissions: ['view', 'add', 'edit', 'delete'] },
+  //     { name: "event_report", permissions: ['view', 'add', 'edit', 'delete'] }
 
-    ]
-  },
+  //   ]
+  // },
+  //   ]
+  // },
   // utsav module
   {
     name: 'utsav', submodules: [
@@ -158,7 +169,7 @@ export const MODULES = [
       { name: "notification", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'user_details', permissions: ['view', 'add', 'edit'] },
       { name: 'activity_tracker', permissions: ['view', 'add'] },
-      {name:'in_app_purchase', permissions: ['view', 'add', 'edit', 'delete']},
+      { name: 'in_app_purchase', permissions: ['view', 'add', 'edit', 'delete'] },
     ]
   },
 
@@ -172,8 +183,19 @@ export const MODULES = [
       { name: "withdraw_requests", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "event_approval", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "event_report", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "banner", permissions: ['view', 'add', 'edit', 'delete'] }
+      { name: "banner", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'invoices', permissions: ['view', 'add', 'edit', 'delete'] },
 
+    ]
+  },
+
+  // Leave Management
+  {
+    name: 'leave management', submodules: [
+      
+      { name: 'setup', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "leaveApplication", permissions: ['view', 'add', 'edit', 'delete',"global_view"] },
+      { name: "report", permissions: ['view'] },
     ]
   },
 
@@ -285,6 +307,7 @@ export const MODULES = [
     permissions: ['view', 'add', 'edit', 'global_view']
   },
 
+ 
 
 
 

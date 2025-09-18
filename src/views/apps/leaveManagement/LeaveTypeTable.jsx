@@ -152,7 +152,7 @@ const LeaveTypeTable = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center gap-2'>
-            <IconButton
+            {hasPermission("leave management_setup:edit")&&<IconButton
               onClick={() => {
                 setEditModalMode('edit')
                 setEditSelectedLeaveType(row.original)
@@ -162,8 +162,8 @@ const LeaveTypeTable = () => {
               <Tooltip title="Edit" placement="top-end">
                 <i className='tabler-edit text-blue-600 text-2xl cursor-pointer' />
               </Tooltip>
-            </IconButton>
-            <IconButton
+            </IconButton>}
+            {hasPermission("leave management_setup:delete")&&<IconButton
               onClick={() => {
                 setDeleteId(row.original._id)
                 setConfirmDeleteOpen(true)
@@ -172,7 +172,7 @@ const LeaveTypeTable = () => {
               <Tooltip title="Delete" placement="top-end">
                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
               </Tooltip>
-            </IconButton>
+            </IconButton>}
           </div>
         ),
       })
@@ -220,13 +220,13 @@ const LeaveTypeTable = () => {
             <MenuItem value='25'>25</MenuItem>
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
-          <Button
+          {hasPermission("leave management_setup:add")&&<Button
             variant='contained'
             className='max-sm:is-full is-auto text-white'
             onClick={handleAdd}
           >
             Add Leave Type
-          </Button>
+          </Button>}
         </div>
       </div>
 

@@ -16,8 +16,8 @@ import {
   Typography
 } from '@mui/material'
 
-import { DatePicker } from '@mui/x-date-pickers/DatePicker'
-import { DesktopDatePicker, LocalizationProvider } from '@mui/x-date-pickers'
+
+import { LocalizationProvider } from '@mui/x-date-pickers'
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
 import dayjs from 'dayjs'
 import LeaveType from '@/services/leave-management/leaveType'
@@ -35,6 +35,7 @@ import CustomTextField from '@core/components/mui/TextField'
 // Toast
 import { toast } from 'react-toastify'
 import { useAuth } from '@/contexts/AuthContext'
+import leaveManegmentService from '@/services/leave-management/ApplyForLeave'
 
 
 const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) => {
@@ -44,6 +45,12 @@ const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) =>
   const [employees, setEmployees] = useState([])
   const [inputValue, setInputValue] = useState('')
   const [showDropdown, setShowDropdown] = useState(false)
+
+
+
+
+  const [usedLeave, setUsedLeave] = useState();
+
 
   const {
     control,
@@ -67,6 +74,9 @@ const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) =>
   const startDate = useWatch({ control, name: 'startDate' })
   const endDate = useWatch({ control, name: 'endDate' })
   const totalLeave = watch('totalLeave')
+
+  const selectedEmployee = useWatch({ control, name: 'employee' });
+  const selectedLeaveType = useWatch({ control, name: 'leaveType' });
 
   useEffect(() => {
     if (EditSelectedLeaveType) {
@@ -96,6 +106,7 @@ const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) =>
     }
   }
 
+
   const handleEmployeeSearch = async (value) => {
     setInputValue(value)
     if (value.length > 2) {
@@ -114,10 +125,34 @@ const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) =>
     }
   }
 
+  const getLeftLeave = async (employeeId, leaveTypeId) => {
+    if (!employeeId || !leaveTypeId) return;
+
+    try {
+      const res = await leaveManegmentService.getLeftLeave(employeeId, leaveTypeId);
+      setUsedLeave(res.data);
+    } catch (err) {
+      console.error('Failed to fetch leave info:', err);
+      setUsedLeave(null);
+    }
+  }
+
+
+
+  useEffect(() => {
+    if (selectedEmployee && selectedLeaveType) {
+      getLeftLeave(selectedEmployee, selectedLeaveType);
+    }
+  }, [selectedEmployee, selectedLeaveType]);
+
+
+
+
   const handleSelectEmployee = (employee) => {
     setValue('employee', employee._id)
     setInputValue(employee.name)
     setShowDropdown(false)
+    getLeftLeave(employee._id)
   }
 
   useEffect(() => {
@@ -162,6 +197,13 @@ const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) =>
       toast.error('Something went wrong.')
     }
   }
+
+  
+  const leftleave = usedLeave?.leaveType?.allowLeave
+    ? usedLeave.leaveType.allowLeave - usedLeave.totalLeave
+    : 0;
+
+
 
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
@@ -224,6 +266,7 @@ const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) =>
                         onMouseDown={() => handleSelectEmployee(employee)}
                       >
                         <span className='text-sm cursor-pointer'>{employee.name}</span>
+                        <span className='text-sm cursor-pointer'>{employee.employee_id}</span>
                       </ListItem>
                     ))}
                   </List>
@@ -264,7 +307,15 @@ const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) =>
             </Grid>
 
             <Grid item xs={12}>
-              <Typography className='text-left'>{`${"5"} Available Leave`}</Typography>
+              {usedLeave && usedLeave.leaveType ? (
+                <Typography className='text-left' sx={{ whiteSpace: 'pre' }}>
+                  {`${usedLeave.leaveType.allowLeave} (Total Leaves)  -  ${usedLeave.totalLeave} (Used Leave)  =  ${leftleave} (Left Leaves)`}
+                </Typography>
+
+
+              ) : null}
+
+
             </Grid>
 
             {/* Start Date */}

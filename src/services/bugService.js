@@ -47,6 +47,17 @@ const BugService = {
             throw error
         }
     },
+    bulkDelete: async (ids) => {
+        try {
+            const response = await axios.delete(`${BASE_URL}/bulk-delete`, { data: { ids } })
+             toast.success(response.data.message)
+            return response.data
+        } catch (error) {
+            console.error('Error fetching data:', error)
+            toast.error(error.response?.data?.message || 'Error deleting bugs')
+            throw error
+        }
+    },
     getAllBugCategories: async () => {
         try {
             const response = await axios.get(`${BASE_URL}/categories`)

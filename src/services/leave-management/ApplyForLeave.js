@@ -84,7 +84,28 @@ const leaveManegmentService = {
         }
     },
 
-    
+    getLeftLeave: async (employeeId, leaveTypeId) => {
+        const token = sessionStorage.getItem('user_token')
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+            }
+
+            const response = await axios.get(
+                `${BASE_URL}/admin/leaveManagement/getLeftLeave/${employeeId}/${leaveTypeId}`,
+                { headers }
+            )
+
+            return response.data
+        } catch (error) {
+            console.error('Error fetching leave balance:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch leave balance')
+            throw error
+        }
+    },
+
+
+
 
 }
 
