@@ -210,6 +210,9 @@ const ServiceCategoryTable = () => {
     const [globalFilter, setGlobalFilter] = useState('')
     const [parentCategoryForAdd, setParentCategoryForAdd] = useState(null)
 
+   
+    
+
     const fetchCategories = useCallback(async () => {
         setLoading(true)
         try {

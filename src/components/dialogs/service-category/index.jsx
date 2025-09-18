@@ -32,6 +32,7 @@ const initialData = {
     keywords: [],
     metaTitle: '',
     metaDescription: '',
+    relatedCategory: ""
 }
 
 const statusOptions = ['ACTIVE', 'INACTIVE']
@@ -39,6 +40,7 @@ const statusOptions = ['ACTIVE', 'INACTIVE']
 const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess }) => {
     const [userData, setUserData] = useState(data || initialData)
     const [fileName, setFileName] = useState('')
+    const [relatedCoategory, setRelatedCategoty] = useState([])
     const [file, setFile] = useState(null)
     const fileInputRef = useRef(null)
     const [imageLoader, setImageLoader] = useState(false)
@@ -77,6 +79,11 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
         fetchCategories()
     }, [])
 
+    const searchCategoey = async (search) => {
+        const relatedCoategory = await serviceCategoryService.realatedCategoty(search)
+        setRelatedCategoty(relatedCoategory.data)
+    }
+
     const renderCategoryOptions = (nodes, level = 0) => {
         return nodes.flatMap(node => {
             const indentation = '\u00A0\u00A0'.repeat(level)
@@ -98,6 +105,9 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
 
     useEffect(() => {
         if (data) {
+            console.log(data, "Dadadada");
+
+
             setUserData({
                 name: data.name || '',
                 parent: data.parent?._id || data.parent || '',
@@ -106,11 +116,13 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
                 bannerImage: data.bannerImage || '',
                 content: data.content || '',
                 status: data.status || 'INACTIVE',
-                visibility: data.visibility || '',
+                visibility: data.visibility || false,
                 keywords: data.keywords || [],
                 metaTitle: data.metaTitle || '',
                 metaDescription: data.metaDescription || '',
+                relatedCategory: data.relatedCategory || []
             })
+
             setFileName('')
         } else {
             setUserData({
@@ -203,13 +215,16 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
         }
         const payload = {
             ...userData,
-            parent: userData.parent === '' ? null : userData.parent
+            parent: userData.parent === '' ? null : userData.parent,
+            relatedCategory: (userData.relatedCategory || []).map(cat => cat._id)
         }
         try {
             let res
             if (data?._id) {
                 res = await serviceCategoryService.updateServiceCategory(data._id, payload)
             } else {
+
+
                 res = await serviceCategoryService.addServiceCategory(payload)
 
             }
@@ -402,25 +417,36 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
                                             value={userData.keywords || []}
                                             onChange={(event, newValue) => {
                                                 if (!newValue) return;
-                                                const last = newValue[newValue.length - 1];
-                                                if (typeof last === 'string' && last.includes(',')) {
-                                                    const split = last.split(',').map((i) => i.trim()).filter(Boolean);
-                                                    setUserData(prev => ({
-                                                        ...prev,
-                                                        keywords: [...new Set([...newValue.slice(0, -1), ...split])]
-                                                    }));
-                                                } else {
-                                                    setUserData(prev => ({
-                                                        ...prev,
-                                                        keywords: newValue
-                                                    }));
-                                                }
+
+                                                let updatedKeywords = [];
+
+                                                newValue.forEach(item => {
+                                                    if (typeof item === "string") {
+                                                        // split by comma
+                                                        const splitItems = item
+                                                            .split(",")
+                                                            .map(i => i.trim())
+                                                            .filter(Boolean);
+
+                                                        updatedKeywords.push(...splitItems);
+                                                    } else {
+                                                        updatedKeywords.push(item);
+                                                    }
+                                                });
+
+                                                // remove duplicates
+                                                updatedKeywords = [...new Set(updatedKeywords)];
+
+                                                setUserData(prev => ({
+                                                    ...prev,
+                                                    keywords: updatedKeywords
+                                                }));
                                             }}
                                             renderTags={(value, getTagProps) =>
                                                 value.map((option, index) => (
                                                     <Chip
                                                         key={option + index}
-                                                        variant='outlined'
+                                                        variant="outlined"
                                                         label={option}
                                                         {...getTagProps({ index })}
                                                         onDelete={() => {
@@ -432,14 +458,14 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
                                                     />
                                                 ))
                                             }
-                                            renderInput={(params) => (
+                                            renderInput={params => (
                                                 <CustomTextField
                                                     {...params}
                                                     fullWidth
-                                                    label='Keywords'
+                                                    label="Keywords"
                                                     multiline
                                                     rows={2}
-                                                    placeholder='Add keywords (press Enter after each)'
+
                                                 />
                                             )}
                                         />
@@ -447,6 +473,47 @@ const AddServiceCategoryInfo = ({ open, setOpen, data, parentCategory, onSuccess
                                             Press Enter after each keyword, then click Save.
                                         </label>
                                     </Grid>
+
+
+                                    <Grid size={{ xs: 12 }}>
+                                        <Autocomplete
+                                            multiple
+                                            options={relatedCoategory}
+                                            getOptionLabel={(option) => option.name || ''}
+                                            filterOptions={(x) => x}
+                                            onInputChange={(event, value) => {
+                                                if (value) searchCategoey(value)
+                                            }}
+                                            value={userData.relatedCategory || []}   // keep array of objects
+                                            isOptionEqualToValue={(option, value) => option._id === value._id} // important!
+                                            onChange={(event, newValue) => {
+                                                setUserData(prev => ({
+                                                    ...prev,
+                                                    relatedCategory: newValue   // ✅ whole array, not ._id
+                                                }))
+                                            }}
+                                            renderTags={(value, getTagProps) =>
+                                                value.map((option, index) => (
+                                                    <Chip
+                                                        key={option._id}
+                                                        label={option.name}
+                                                        {...getTagProps({ index })}
+                                                    />
+                                                ))
+                                            }
+                                            renderInput={(params) => (
+                                                <CustomTextField
+                                                    {...params}
+                                                    fullWidth
+                                                    label="Related Category"
+                                                    placeholder="Search Category"
+                                                />
+                                            )}
+                                        />
+
+
+                                    </Grid>
+
                                     <Grid size={{ xs: 12 }}>
                                         <CustomTextField
                                             fullWidth

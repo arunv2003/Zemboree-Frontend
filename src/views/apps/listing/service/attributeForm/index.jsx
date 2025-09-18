@@ -235,7 +235,7 @@ const AttributeForm = ({ mode, id = null }) => {
                         label="Use this attribute for filtering"
                     />
 
-                    {/* <FormControlLabel
+                    <FormControlLabel
                         control={
                             <Checkbox
                                 checked={mandatory}
@@ -243,7 +243,7 @@ const AttributeForm = ({ mode, id = null }) => {
                             />
                         }
                         label="Is it mandatory?"
-                    /> */}
+                    />
 
                     <Button className='flex' variant="contained" onClick={() => setTab(1)}>Next</Button>
                 </div>
