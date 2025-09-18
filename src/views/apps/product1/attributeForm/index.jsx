@@ -230,6 +230,7 @@ const AttributeForm = ({ mode, id = null }) => {
                         }
                         label="Use this attribute for filtering products"
                     />
+                   
 
                     <FormControlLabel
                         control={
