@@ -1460,7 +1460,11 @@
         "type": "submenu",
         "label": "Leave Management",
         "icon": "tabler-calendar-week",
-       
+        "permissions": [
+            "leave management_report:view",
+            "leave management_leaveApplication:view",
+            "leave management_setup:view"
+        ],
         "children": [
             {
                 "type": "submenu",
@@ -1469,55 +1473,40 @@
                     {
                         "type": "item",
                         "label": "Leave Type",
-                        "href": "/apps/leave-management/leavetype"
-                        
-                    },
-                    {
-                        "type": "item",
-                        "label": "Manage Holidays",
-                        "href": ""
-                        
+                        "href": "/apps/leave-management/leavetype",
+                        "permissions": [
+                            "leave management_setup:view"
+                        ]
                     }
                 ]
             },
             {
                 "type": "submenu",
                 "label": "Leave Application",
-                
                 "children": [
-                   
                     {
                         "type": "item",
-                        "label": "Apply For Leave",
-                        "href": "/apps/leave-management/apply-for-leave"
-                       
-                    },
-                    {
-                        "type": "item",
-                        "label": "Requested Leave",
-                        "href": ""
-                       
+                        "label": "Apply Leave",
+                        "href": "/apps/leave-management/apply-for-leave",
+                        "permissions": [
+                            "leave management_leaveApplication:view"
+                        ]
                     }
                 ]
             },
             {
                 "type": "submenu",
                 "label": "Report",
-                
                 "children": [
-                   
                     {
                         "type": "item",
                         "label": "Leave Opening Details",
-                        "href": "/apps/leave-management/leave-opening-details"
-                        
-                    },
-                    {
-                        "type": "item",
-                        "label": "My Leave Report",
-                        "href": ""
-                        
+                        "href": "/apps/leave-management/leave-opening-details",
+                        "permissions": [
+                            "leave management_report:view"
+                        ]
                     }
+                    
                 ]
             }
         ]

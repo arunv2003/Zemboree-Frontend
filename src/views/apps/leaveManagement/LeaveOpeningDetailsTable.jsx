@@ -115,16 +115,16 @@ const LeaveOpeningDetailsTable = () => {
                 header: 'Used Leave',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original?.usedLeave ?? 0}
+                        {row.original?.totalLeave}
                     </Typography>
                 )
             }),
 
             columnHelper.accessor('calculateleave', {
-                header: 'Calculate Leave',
+                header: 'Balenced Leave',
                 cell: ({ row }) => {
                     const allowLeave = Number(row.original?.leaveType?.allowLeave) || 0
-                    const usedLeave = Number(row.original?.usedLeave) || 0
+                    const usedLeave = Number(row.original?.totalLeave) || 0
                     const calculateLeave = allowLeave - usedLeave
 
                     return (
