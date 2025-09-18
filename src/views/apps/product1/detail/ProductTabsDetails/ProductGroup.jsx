@@ -14,9 +14,6 @@ import { useproductContext } from '@/contexts/productContext'
 const ProductGroupSelection = () => {
 
   const { handleFormChange, formData } = useproductContext()
-
-  
-
   const [group, setGroup] = useState([])
 
   const router = useParams()
@@ -35,6 +32,23 @@ const ProductGroupSelection = () => {
     fetchProductGroups()
   }, [])
 
+  const generateSeoSlug = (name) => {
+    return name
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, '-')   // spaces → underscores
+      .replace(/[^\w-]/g, '') // remove non-word chars except underscore
+  }
+
+  useEffect(() => {
+    if (formData.productName) {
+      const seoSlug = generateSeoSlug(formData.productName)
+      handleFormChange('slug', seoSlug)
+    }
+  }, [formData.productName])
+
+
+
   return (
     <Card>
       <CardContent>
@@ -48,7 +62,7 @@ const ProductGroupSelection = () => {
             fullWidth
             label="Product Group"
             value={formData.group}
-            onChange={e => handleFormChange('group',e.target.value)}
+            onChange={e => handleFormChange('group', e.target.value)}
             slotProps={{
               select: {
                 displayEmpty: true,
