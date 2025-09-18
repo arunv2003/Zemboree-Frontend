@@ -109,6 +109,8 @@ const ApplyForLeaveTable = () => {
 
 
 
+
+
   const confirmDelete = async () => {
     if (deleteId) {
       const result = await ApplyForLeave.deleteLeaveApply(deleteId)
@@ -193,7 +195,7 @@ const ApplyForLeaveTable = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-2'>
 
-           <IconButton
+           {hasPermission("leave management_leaveApplication:edit")&&<IconButton
               onClick={() => {
                 setempData(row.original)
                 setShowApprove(true)
@@ -202,18 +204,18 @@ const ApplyForLeaveTable = () => {
               <Tooltip placement="top-end" title="Status">
                 <i className='tabler-copy-check text-blue-500 text-2xl cursor-pointer' />
               </Tooltip>
-            </IconButton>
+            </IconButton>}
 
-            <IconButton onClick={() => {
+            {hasPermission("leave management_leaveApplication:view")&&<IconButton onClick={() => {
               setShowData(true)
               setempData(row.original)
             }}>
             <Tooltip placement="top-end" title="View">
               <i className='tabler-eye text-green-500' />
             </Tooltip>
-            </IconButton>
+            </IconButton>}
 
-            <IconButton
+            {hasPermission("leave management_leaveApplication:edit")&&<IconButton
               onClick={() => {
                 setEditModalMode('edit')
                 setEditSelectedLeaveType(row.original)
@@ -223,9 +225,9 @@ const ApplyForLeaveTable = () => {
               <Tooltip placement="top-end" title="Edit">
                 <i className='tabler-edit text-blue-600 text-2xl cursor-pointer' />
               </Tooltip>
-            </IconButton>
+            </IconButton>}
 
-            <IconButton
+           {hasPermission("leave management_leaveApplication:delete")&& <IconButton
               onClick={() => {
                 setDeleteId(row.original._id)
                 setConfirmDeleteOpen(true)
@@ -234,7 +236,7 @@ const ApplyForLeaveTable = () => {
               <Tooltip placement="top-end" title="Delete">
                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
               </Tooltip>
-            </IconButton>
+            </IconButton>}
           </div>
         ),
       })
@@ -282,13 +284,13 @@ const ApplyForLeaveTable = () => {
             <MenuItem value='25'>25</MenuItem>
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
-          <Button
+          {hasPermission("leave management_leaveApplication:add")&&<Button
             variant='contained'
             className='max-sm:is-full is-auto text-white'
             onClick={handleAdd}
           >
             Apply Leave Application
-          </Button>
+          </Button>}
         </div>
       </div>
 
@@ -375,7 +377,7 @@ const ApplyForLeaveTable = () => {
       <Dialog open={confirmDeleteOpen} onClose={() => setConfirmDeleteOpen(false)} maxWidth="xs" fullWidth>
         <DialogTitle>Confirm Delete</DialogTitle>
         <div className="px-6 pb-4">
-          <Typography>Are you sure you want to delete this leave type?</Typography>
+          <Typography>Are you sure you want to delete</Typography>
           <div className="flex justify-end gap-2 mt-4">
             <Button variant="outlined" onClick={() => setConfirmDeleteOpen(false)}>
               Cancel
