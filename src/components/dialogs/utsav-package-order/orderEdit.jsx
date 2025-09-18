@@ -10,7 +10,7 @@ import { useAuth } from '@/contexts/AuthContext'
 
 const productStatusOptions = [
   { value: 'PENDING', label: 'PENDING' },
-  { value: 'ACTIVE', label: 'ACTIVE' }
+  { value: 'COMPLETED', label: 'COMPLETED' }
 ]
 
 const OrdersEdit = ({ orderData, onClose, fetchOrders }) => {

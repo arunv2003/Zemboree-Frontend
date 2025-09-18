@@ -1663,8 +1663,8 @@
             },
             {
                 "type": "item",
-                "label": "Attendance Entry",
-                "href": "/apps/attendance/attendance-entry"
+                "label": "Attendance",
+                "href": "/apps/attendance/attendanceEntry"
             }
         ]
     },

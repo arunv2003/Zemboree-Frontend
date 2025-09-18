@@ -86,7 +86,6 @@ const punchService = {
   }
 },
 
-
   getSinglePunch: async id => {
     const token = sessionStorage.getItem('user_token')
     try {
@@ -144,6 +143,71 @@ const punchService = {
       throw error
     }
   },
+
+  // Entry Attendance for hr
+
+  addEntry: async requestBody => {
+    const token = sessionStorage.getItem('user_token')
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`
+      }
+
+      const response = await axios.post(`${BASE_URL}/admin/attendance/createAttendanceEnteries`, requestBody, { headers })
+      return response.data
+    } catch (error) {
+      throw error
+    }
+  },
+
+
+  getEntry: async (params = {}) => {
+    const token = sessionStorage.getItem('user_token')
+
+    if (!token) {
+      throw new Error('No authentication token found')
+    }
+
+    try {
+      const response = await axios.get(`${BASE_URL}/admin/attendance/getAttendanceEntry`, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        },
+        params: {
+          ...params,
+          global_view: true
+        }
+      })
+
+      return response.data
+    } catch (error) {
+      throw new Error(error.response?.data?.message || 'Failed to fetch work shifts')
+    }
+  },
+
+  updateEntry: async (id, formData) => {
+    const token = sessionStorage.getItem('user_token')
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`
+      }
+      const response = await axios.put(`${BASE_URL}/admin/attendance/updateEntry/${id}`, formData, { headers })
+      return response.data
+    } catch (error) {
+      throw error
+    }
+  },
+  deleteEntry: async id => {
+  const token = sessionStorage.getItem('user_token')
+  try {
+    // const headers = { Authorization: `Bearer ${token}` }
+    const response = await axios.delete(`${BASE_URL}/admin/attendance/deleteEntry/${id}`)
+    return response.data
+  } catch (error) {
+    // Throw a clean error message so frontend can show proper toast
+    throw error.response?.data || error
+  }
+}
 }
 
 export default punchService
