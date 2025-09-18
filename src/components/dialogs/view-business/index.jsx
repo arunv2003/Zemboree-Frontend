@@ -556,7 +556,7 @@ const ViewBusinessDetail = ({ open, setOpen, data, onSuccess }) => {
                                 // <Grid item xs={12} md={6} key={index}> {/* Changed 'ize' to 'item', added 'index' for key */}
                                     // <div className='flex-row gap-2 items-center'>
     
-                                        <Chip label={keyword} color="primary" variant="filled" />
+                                        <Chip key={index} label={keyword} color="primary" variant="filled" />
                                     // </div>
                                 // </Grid>
                             ))}
