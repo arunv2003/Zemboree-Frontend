@@ -27,19 +27,32 @@ export const ProductFormProvider = ({ children }) => {
         sku: '',
         quantity: '',
         categoryId: '',
-        brand:"",
+        brand: "",
         description: '',
-        exchangeReturn: '',
+        attributes: {},
         gst: '',
         hsnCode: '',
-        attributes: {},
+        packageDimensions: '',
+        packageWeight: '',
+        countryOfOrigin: '',
+        manufacturerDetails: '',
+        packerDetails: '',
+        exchangeReturn: '',
         productVariations: [],
+        returnType: '',
+        replacement: '',
+        styleCode: '',
+        weight: '',
         variants: [],
         group: "",
-        hasVariants: false
+        hasVariants: false,
+        metadescription: '',
+        metaTitle: '',
+        slug: '',
+        returnPolicy: '',
     })
 
- 
+
 
     const handleFormChange = (field, value) => {
         console.log(field, value, "field value in context");
