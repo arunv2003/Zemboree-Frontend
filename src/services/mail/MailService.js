@@ -13,18 +13,51 @@ const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL;
 const MailContext = createContext()
 
 // Change your socket connection to include CORS config
-const socket = io(SOCKET_URL, {
-    withCredentials: true,
-    extraHeaders: {
-        "my-custom-header": "abcd"
-    }
-});
+// const socket = io("http://localhost:3001", {
+//     withCredentials: true,
+//     auth: {
+//         token: "abcd"
+//     },
+//     extraHeaders: {
+//         "my-custom-header": "bdgdg"
+//     },
+//     transports: ['websocket', 'polling'],
+//     forceNew: true, // Force a new connection
+//     timeout: 20000
+// });
 
 
 
 
 export const MailProvider = ({ children }) => {
+    const socket = io(SOCKET_URL, {
+        withCredentials: true,
+        // Use query instead of auth for better compatibility
+        query: {
+            token: "abcd"
+        },
+        auth: {
+            token: "abcdc"
+        },
+        // Keep your custom header
+        extraHeaders: {
+            "my-custom-header": "bdgdg",
+            "authorization": "Bearer abcd" // Fallback option
+        },
+        transports: ['websocket', 'polling'],
+        autoConnect: true
+    });
 
+    // Handle connection events
+    socket.on('connect', () => {
+        console.log('✅ Connected to socket server');
+        console.log('🆔 Socket ID:', socket.id);
+    });
+
+    socket.on('connect_error', (error) => {
+        console.error('❌ Connection failed:', error.message);
+        console.error('❌ Full error:', error);
+    });
     // states
     const [Compose, setCompose] = useState({
 
