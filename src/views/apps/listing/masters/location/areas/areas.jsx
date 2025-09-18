@@ -62,6 +62,13 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
   return itemRank.passed
 }
 
+// Global filter that only searches the 'name' field using a case-insensitive substring
+const globalFilterByName = (row, columnId, value) => {
+  if (!value) return true
+  const nameValue = String(row.original?.name ?? '')
+  return nameValue.toLowerCase().includes(String(value).toLowerCase().trim())
+}
+
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
   const [value, setValue] = useState(initialValue)
 
@@ -179,7 +186,8 @@ const AreasListTable = () => {
     },
     enableRowSelection: true, //enable row selection for all rows
     // enableRowSelection: row => row.original.age > 18, // or enable row selection conditionally per row
-    globalFilterFn: fuzzyFilter,
+    // Use a global filter that matches only against the name field
+    globalFilterFn: globalFilterByName,
     onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
     onGlobalFilterChange: setGlobalFilter,

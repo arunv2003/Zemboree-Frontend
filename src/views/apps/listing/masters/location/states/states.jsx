@@ -180,6 +180,12 @@ const StateListTable = ({ productData }) => {
     [data, filteredData]
   )
 
+  const globalFilterByName = (row, columnId, value) => {
+  if (!value) return true
+  const nameValue = String(row.original?.name ?? '')
+  return nameValue.toLowerCase().includes(String(value).toLowerCase().trim())
+}
+
   const table = useReactTable({
     data: filteredData,
     columns,
@@ -198,13 +204,7 @@ const StateListTable = ({ productData }) => {
     enableRowSelection: true, //enable row selection for all rows
     // enableRowSelection: row => row.original.age > 18, // or enable row selection conditionally per row
     // Limit global filtering to the 'name' column only
-    globalFilterFn: (row, columnId, value) => {
-      // Only run fuzzyFilter against the 'name' value
-      const nameValue = row.getValue('name')
-      // rankItem expects the original signature, so reuse fuzzyFilter semantics
-      const itemRank = rankItem(nameValue, value)
-      return itemRank.passed
-    },
+    globalFilterFn: globalFilterByName,
     onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
     onGlobalFilterChange: setGlobalFilter,
