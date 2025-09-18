@@ -234,7 +234,7 @@ const ContentEdit = () => {
                                         setimageLoading(prev => ({ ...prev, web_image: true }));
                                         const formData = new FormData();
                                         formData.append('image', file);
-                                        const uploaded = await ImageService.uploadImage(formData);
+                                        const uploaded = await ImageService.uploadImage(formData, { folder: "Spiritual/Buddhism/Content" });
                                         handleChange({
                                             target: {
                                                 name: 'web_image',
@@ -260,7 +260,7 @@ const ContentEdit = () => {
                                         setimageLoading((prev) => ({ ...prev, mobile_image: true }));
                                         const formData = new FormData();
                                         formData.append('image', file);
-                                        const uploaded = await ImageService.uploadImage(formData);
+                                        const uploaded = await ImageService.uploadImage(formData, { folder: "Spiritual/Buddhism/Content" });
                                         handleChange({
                                             target: {
                                                 name: 'mobile_image',

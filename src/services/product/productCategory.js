@@ -110,6 +110,21 @@ const productCategoryService = {
             console.error('Error adding bank:', error)
             throw error
         }
+    },
+    searchCategorys: async (search) => {
+        const token = sessionStorage.getItem('user_token')
+
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+            }
+            const response = await axios.get(`${BASE_URL}/admin/category/search-cat/${search}`, { headers })
+            console.log(response.data, 'response service')
+            return response.data
+        } catch (error) {
+            console.error('Error adding bank:', error)
+            throw error
+        }
     }
 }
 

@@ -14,7 +14,7 @@ import FileUploader from './FileUploader'
 import ImageService from '@/services/imageService'
 import { set } from 'date-fns'
 
-const AddContent = ({ handleClose, handleAdd, title }) => {
+const AddContent = ({ handleClose, handleAdd, title, folderName }) => {
   const [data, setData] = useState({ name: '', date: '', image: '', status: 'ACTIVE' })
   const [errors, setErrors] = useState({ name: '', date: '', image: '' })
   //image upload state
@@ -80,7 +80,7 @@ const AddContent = ({ handleClose, handleAdd, title }) => {
               const url = URL.createObjectURL(file)
               const formData = new FormData()
               formData.append('image', file)
-              const uploadedFile = await ImageService.uploadImage(formData)
+              const uploadedFile = await ImageService.uploadImage(formData, {folder: folderName} )
               const imageUrl = uploadedFile.data.url
               setImageId(uploadedFile.data.public_id)
               handleChange('image', imageUrl)
@@ -119,7 +119,7 @@ const AddContent = ({ handleClose, handleAdd, title }) => {
   )
 }
 
-const EditContent = ({ handleClose, data, handleUpdate, title }) => {
+const EditContent = ({ handleClose, data, handleUpdate, title , folderName }) => {
   const [editData, setEditData] = useState(data)
   const [errors, setErrors] = useState({ name: '', date: '', image: '' })
   const [imageId, setImageId] = useState('')
@@ -184,7 +184,7 @@ const EditContent = ({ handleClose, data, handleUpdate, title }) => {
               const url = URL.createObjectURL(file)
               const formData = new FormData()
               formData.append('image', file)
-              const uploadedFile = await ImageService.uploadImage(formData)
+              const uploadedFile = await ImageService.uploadImage(formData , { folder: folderName })
               const imageUrl = uploadedFile.data.url
               setImageId(uploadedFile.data.public_id)
               handleChange('image', imageUrl)
@@ -223,7 +223,7 @@ const EditContent = ({ handleClose, data, handleUpdate, title }) => {
   )
 }
 
-const HinduFestivalModal = ({ open, data, handleUpdate, handleAdd, handleClose, title }) => {
+const HinduFestivalModal = ({ open, data, handleUpdate, handleAdd, handleClose, title, folderName ="Other" }) => {
   // console.log('HinduFestivalModal data:', data, 'title:', title);
   if (data) {
     console.log('HinduFestivalModal data: ', data);
@@ -243,9 +243,9 @@ const HinduFestivalModal = ({ open, data, handleUpdate, handleAdd, handleClose, 
         {data ? `Edit ${title}` : `Add ${title}`}
       </DialogTitle>
       {data ? (
-        <EditContent handleClose={handleClose} handleUpdate={handleUpdate} data={data} title={title} />
+        <EditContent handleClose={handleClose} handleUpdate={handleUpdate} data={data} title={title} folderName={folderName} />
       ) : (
-        <AddContent handleClose={handleClose} handleAdd={handleAdd} title={title} />
+        <AddContent handleClose={handleClose} handleAdd={handleAdd} title={title} folderName={folderName} />
       )}
     </Dialog>
   )

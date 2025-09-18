@@ -197,7 +197,14 @@ const StateListTable = ({ productData }) => {
     },
     enableRowSelection: true, //enable row selection for all rows
     // enableRowSelection: row => row.original.age > 18, // or enable row selection conditionally per row
-    globalFilterFn: fuzzyFilter,
+    // Limit global filtering to the 'name' column only
+    globalFilterFn: (row, columnId, value) => {
+      // Only run fuzzyFilter against the 'name' value
+      const nameValue = row.getValue('name')
+      // rankItem expects the original signature, so reuse fuzzyFilter semantics
+      const itemRank = rankItem(nameValue, value)
+      return itemRank.passed
+    },
     onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
     onGlobalFilterChange: setGlobalFilter,
