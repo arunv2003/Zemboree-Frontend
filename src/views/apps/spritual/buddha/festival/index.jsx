@@ -392,6 +392,7 @@ const Festival = ({ handleAddEmployee }) => {
           handleUpdate={handleUpdate}
           handleAdd={handleAdd}
           handleClose={() => setOpen(false)}
+          folderName="Spiritual/Buddhism/Festival"
           title='Festival Name'
         />
       </Grid>

@@ -111,6 +111,15 @@ export const MODULES = [
 
     ]
   },
+  // event module
+  // {
+  //   name: 'event', submodules: [
+  //     // { name: 'dashboard', permissions: ['view', 'add', 'edit', 'delete'] },
+  //     { name: 'masters', permissions: ['view', 'add', 'edit', 'delete'] },
+  //     { name: "manageEvents", permissions: ['view', 'add', 'edit', 'delete'] },
+  //     { name: "withdraw_requests", permissions: ['view', 'add', 'edit', 'delete'] },
+  //     { name: "event_approval", permissions: ['view', 'add', 'edit', 'delete'] },
+  //     { name: "event_report", permissions: ['view', 'add', 'edit', 'delete'] }
   // // event module
   // {
   //   name: 'event', submodules: [
@@ -121,6 +130,8 @@ export const MODULES = [
   //     { name: "event_approval", permissions: ['view', 'add', 'edit', 'delete'] },
   //     { name: "event_report", permissions: ['view', 'add', 'edit', 'delete'] }
 
+  //   ]
+  // },
   //   ]
   // },
   // utsav module
@@ -175,6 +186,16 @@ export const MODULES = [
       { name: "banner", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'invoices', permissions: ['view', 'add', 'edit', 'delete'] },
 
+    ]
+  },
+
+  // Leave Management
+  {
+    name: 'leave management', submodules: [
+      
+      { name: 'setup', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "leaveApplication", permissions: ['view', 'add', 'edit', 'delete',"global_view"] },
+      { name: "report", permissions: ['view'] },
     ]
   },
 

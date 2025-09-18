@@ -19,6 +19,7 @@ import {
 import { format } from 'date-fns';
 import { Grid } from '@mui/system';
 
+import LeaveManagementService from '@/services/leave-management/ApplyForLeave';
 
 // Helper function to safely format dates
 function formatDate(dateInput) {
@@ -26,32 +27,33 @@ function formatDate(dateInput) {
 
     const date = new Date(dateInput);
     if (isNaN(date)) return 'Invalid date';
-
     return format(date, 'dd MMM yyyy');
 }
 
-function LabelValueLine({ label, value }) {
-    return (
-        <Grid container spacing={1} sx={{ mb: 1 }}>
-            <Grid item xs={4} md={3}>
-                <Typography className="font-semibold">{label}:</Typography>
-            </Grid>
-            <Grid item xs={8} md={9}>
-                <Typography>{value}</Typography>
-            </Grid>
-        </Grid>
-    );
-}
-
 export default function ApplyLeaveDetail({ empData }) {
+    const [leaveInfo, setLeaveInfo] = useState(null);
 
+    useEffect(() => {
+        const fetchLeaveInfo = async () => {
+            if (empData?.employee?._id && empData?.leaveType?._id) {
+                try {
+                    const res = await LeaveManagementService.getLeftLeave(empData.employee._id, empData.leaveType._id);
+                    setLeaveInfo(res.data);
+                } catch (error) {
+                    console.error('Failed to fetch leave info:', error);
+                }
+            }
+        };
 
+        fetchLeaveInfo();
+    }, [empData]);
 
-
+    const totalLeaves = leaveInfo?.leaveType?.allowLeave || 0;
+    const usedLeaves = leaveInfo?.totalLeave || 0;
+    const leftLeaves = totalLeaves - usedLeaves;
 
     return (
         <Container maxWidth="md">
-
             <Typography variant="h4" className="mb-4" gutterBottom>
                 Details
             </Typography>
@@ -62,8 +64,8 @@ export default function ApplyLeaveDetail({ empData }) {
                     { label: 'Name', value: empData?.employee?.name || '—' },
                     { label: 'Employee Id', value: empData?.employee?.employee_id || '—' },
                     { label: 'Leave Type', value: empData?.leaveType?.name || '—' },
-                    { label: 'Used Leaves', value: empData.usedLeaves },
-                    { label: 'Remaining Leaves', value: empData.leftLeaves },
+                    { label: 'Used Leaves', value: usedLeaves },
+                    { label: 'Left Leaves', value: leftLeaves },
                     { label: 'Leave Start', value: formatDate(empData?.startDate) },
                     { label: 'Leave End', value: formatDate(empData?.endDate) },
                     { label: 'Total Days', value: empData.totalLeave },
@@ -75,20 +77,29 @@ export default function ApplyLeaveDetail({ empData }) {
                     <>
                         {/* Divider BEFORE "Status" field */}
                         {item.label === 'Status' && (
-                            <Grid size={{xs:12,md:12}}>
+                            <Grid size={{ xs: 12, md: 12 }}>
                                 <Divider className="my-2" />
                             </Grid>
                         )}
 
-                        <Grid size={{xs:12,md:6}}>
+                        <Grid size={{ xs: 12, md: 6 }}>
                             <Typography variant="h6" className="text-start">
                                 {item.label}
                             </Typography>
                         </Grid>
-                        <Grid size={{xs:12,md:6}}>
-                            <Typography variant="body2" className="font-medium">
-                                {item.value}
-                            </Typography>
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            <Box
+                                sx={{
+                                    whiteSpace: 'pre-wrap',
+                                    wordBreak: 'break-word',
+                                    maxHeight: '200px',
+                                    overflowY: 'auto',
+                                }}
+                            >
+                                <Typography variant="body2" className="font-medium">
+                                    {item.value}
+                                </Typography>
+                            </Box>
                         </Grid>
                     </>
                 ))}

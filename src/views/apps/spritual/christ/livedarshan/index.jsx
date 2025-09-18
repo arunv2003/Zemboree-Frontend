@@ -387,6 +387,7 @@ const LiveDarshan = ({ handleAddEmployee }) => {
           handleClose={() => setOpen(false)}
           title='Live Darshan'
           serviceName="Christian"
+          folderName='Spiritual/Christianity/LiveDarshan'
         />
       </Grid>
     </Grid>

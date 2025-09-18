@@ -6,7 +6,7 @@ const BASE_URL = `${process.env.NEXT_PUBLIC_URL}/upload`
 const ImageService = {
 
     uploadImage: async (formData, params = {}) => {
-        console.log(formData, 'ssssssss')
+        console.log(params, 'ssssssss')
         try {
             const response = await axios.post(`${BASE_URL}/buffer`, formData, {
                 headers: {
@@ -22,11 +22,15 @@ const ImageService = {
             throw error
         }
     },
-    uploadMultipleImage: async (formData) => {
+    uploadMultipleImage: async (formData, params = {}) => {
+        console.log(params, 'ssssssss')
         try {
             const response = await axios.post(`${BASE_URL}/buffer-multiple`, formData, {
                 headers: {
                     'Content-Type': 'multipart/form-data'
+                },
+                params: {
+                    ...params
                 }
             })
             return response.data
@@ -38,7 +42,7 @@ const ImageService = {
     deleteImage: async (imageId) => {
         console.log(imageId)
         try {
-            const response = await axios.delete(`${BASE_URL}/delete/${imageId}`)
+            const response = await axios.delete(`${BASE_URL}/delete`, { params: { url: imageId } })
             return response.data
         } catch (error) {
             console.error('Error deleting image:', error)
@@ -57,6 +61,8 @@ const ImageService = {
     },
     uploadMultipleImage: async (files , params = {}) => {
         const formData = new FormData();
+
+         console.log(params, 'ssssssss')
          
         // Append each file to the FormData object
         files.forEach((file, index) => {
@@ -65,12 +71,10 @@ const ImageService = {
 
         try {
             const response = await axios.post(`${BASE_URL}/buffer-multiple`, formData, {
-                headers: {
-                    'Content-Type': 'multipart/form-data', // If using JWT
-                },
-                params: {
-                    ...params // Include any additional parameters like isWatermarked
-                }
+                // headers: {
+                //     'Content-Type': 'multipart/form-data', // If using JWT
+                // },
+                params: params // Additional params if needed
             });
             return response.data;
         } catch (error) {

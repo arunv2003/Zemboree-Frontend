@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import {
   Box,
   Button,
@@ -11,7 +11,6 @@ import {
   ListItem,
   TextField,
   Typography,
-  IconButton,
   CircularProgress,
   Chip,
   Alert
@@ -33,9 +32,15 @@ const KeywordManager = ({ nextHandle }) => {
   const [filteredKeywords, setFilteredKeywords] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [categoryInfo, setCategoryInfo] = useState(null);
 
-  // Single API call to search keywords by category and search term
+  // ---- helpers to normalize keyword ----
+  const getKeywordId = (keyword) =>
+    typeof keyword === 'string' ? keyword : keyword._id;
+
+  const getKeywordLabel = (keyword) =>
+    typeof keyword === 'string' ? keyword : keyword.name;
+
+  // ---- API call ----
   const searchKeywords = async () => {
     if (!companyFormData?.businessCategory) {
       setError('Business category not selected');
@@ -46,15 +51,12 @@ const KeywordManager = ({ nextHandle }) => {
     setError(null);
 
     try {
-      // Call your service with category ID and search term
-      const response = await serviceCategoryService.getAttributeBySearch(
-        companyFormData.businessCategory,
+      const response = await serviceCategoryService.getkeywordSearch(
         searchTerm.trim()
       );
 
       if (response.data) {
         setFilteredKeywords(response.data || []);
-        setCategoryInfo(response.data || null);
       } else {
         setError('No results found');
         setFilteredKeywords([]);
@@ -79,11 +81,17 @@ const KeywordManager = ({ nextHandle }) => {
     }
   };
 
+  // ---- keyword toggle/remove ----
   const handleToggleKeyword = (keyword) => {
     const currentKeywords = keywordsFormData.keywords || [];
-    const newKeywords = currentKeywords.includes(keyword)
-      ? currentKeywords.filter(k => k !== keyword)
+    const exists = currentKeywords.some(
+      (k) => getKeywordId(k) === getKeywordId(keyword)
+    );
+
+    const newKeywords = exists
+      ? currentKeywords.filter((k) => getKeywordId(k) !== getKeywordId(keyword))
       : [...currentKeywords, keyword];
+
     handleKeywordsChange('keywords', newKeywords);
   };
 
@@ -91,7 +99,9 @@ const KeywordManager = ({ nextHandle }) => {
     e.stopPropagation();
     handleKeywordsChange(
       'keywords',
-      (keywordsFormData.keywords || []).filter(k => k !== keyword)
+      (keywordsFormData.keywords || []).filter(
+        (k) => getKeywordId(k) !== getKeywordId(keyword)
+      )
     );
   };
 
@@ -108,20 +118,6 @@ const KeywordManager = ({ nextHandle }) => {
         <Typography variant="h5" gutterBottom>
           Keyword Management
         </Typography>
-
-        {/* Category Info */}
-        {categoryInfo && (
-          <Box sx={{ mb: 2, p: 2, bgcolor: 'background.paper', borderRadius: 1 }}>
-            <Typography variant="subtitle2">
-              Current Category: {categoryInfo.name}
-            </Typography>
-            {categoryInfo.parent && (
-              <Typography variant="body2" color="text.secondary">
-                Parent: {categoryInfo.parent.name}
-              </Typography>
-            )}
-          </Box>
-        )}
 
         {/* Search Section */}
         <Box sx={{ display: 'flex', gap: 2, mb: 3 }}>
@@ -159,18 +155,20 @@ const KeywordManager = ({ nextHandle }) => {
 
         <Grid container spacing={3}>
           {/* Available Keywords Column */}
-          <Grid item xs={12} md={6}>
+          <Grid size={{xs:12, md:12}}>
             <Typography variant="subtitle1" fontWeight="medium" mb={1}>
               Available Keywords ({filteredKeywords.length})
             </Typography>
-            <Box sx={{
-              border: 1,
-              borderColor: 'divider',
-              borderRadius: 1,
-              maxHeight: 300,
-              overflow: 'auto',
-              p: 1
-            }}>
+            <Box
+              sx={{
+                border: 1,
+                borderColor: 'divider',
+                borderRadius: 1,
+                maxHeight: 300,
+                overflow: 'auto',
+                p: 1
+              }}
+            >
               {isLoading ? (
                 <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
                   <CircularProgress />
@@ -179,7 +177,7 @@ const KeywordManager = ({ nextHandle }) => {
                 <List dense>
                   {filteredKeywords.map((keyword) => (
                     <ListItem
-                      key={keyword}
+                      key={getKeywordId(keyword)}
                       disablePadding
                       onClick={() => handleToggleKeyword(keyword)}
                       sx={{
@@ -190,7 +188,9 @@ const KeywordManager = ({ nextHandle }) => {
                       <FormControlLabel
                         control={
                           <Checkbox
-                            checked={(keywordsFormData.keywords || []).includes(keyword)}
+                            checked={(keywordsFormData.keywords || []).some(
+                              (k) => getKeywordId(k) === getKeywordId(keyword)
+                            )}
                             onChange={(e) => {
                               e.stopPropagation();
                               handleToggleKeyword(keyword);
@@ -198,7 +198,7 @@ const KeywordManager = ({ nextHandle }) => {
                             color="primary"
                           />
                         }
-                        label={keyword}
+                        label={getKeywordLabel(keyword)}
                         sx={{ width: '100%', px: 1 }}
                       />
                     </ListItem>
@@ -219,29 +219,33 @@ const KeywordManager = ({ nextHandle }) => {
           </Grid>
 
           {/* Selected Keywords Column */}
-          <Grid item xs={12} md={6}>
+          <Grid size={{xs:12, md:12}}>
             <Typography variant="subtitle1" fontWeight="medium" mb={1}>
               Selected Keywords ({keywordsFormData.keywords?.length || 0})
             </Typography>
-            <Box sx={{
-              border: 1,
-              borderColor: 'divider',
-              borderRadius: 1,
-              minHeight: 300,
-              p: 2
-            }}>
+            <Box
+              sx={{
+                border: 1,
+                borderColor: 'divider',
+                borderRadius: 1,
+                minHeight: 300,
+                p: 2
+              }}
+            >
               {keywordsFormData.keywords?.length > 0 ? (
-                <Box sx={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  gap: 1,
-                  maxHeight: 280,
-                  overflow: 'auto'
-                }}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: 1,
+                    maxHeight: 280,
+                    overflow: 'auto'
+                  }}
+                >
                   {keywordsFormData.keywords.map((keyword) => (
                     <Chip
-                      key={keyword}
-                      label={keyword}
+                      key={getKeywordId(keyword)}
+                      label={getKeywordLabel(keyword)}
                       onDelete={(e) => handleRemoveKeyword(keyword, e)}
                       color="primary"
                       sx={{
@@ -270,19 +274,6 @@ const KeywordManager = ({ nextHandle }) => {
             </Box>
           </Grid>
         </Grid>
-
-        {/* Action Buttons */}
-        {/* <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, mt: 4 }}>
-          <Button
-            type="submit"
-            variant="contained"
-            color="primary"
-            disabled={isLoading}
-            sx={{ minWidth: 120 }}
-          >
-            {isLoading ? <CircularProgress size={24} /> : 'Next'}
-          </Button>
-        </Box> */}
       </CardContent>
     </Card>
   );

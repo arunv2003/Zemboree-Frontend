@@ -195,6 +195,12 @@ const CountryListTable = () => {
     [data, filteredData]
   )
 
+  const globalFilterByName = (row, columnId, value) => {
+    if (!value) return true
+    const nameValue = String(row.original?.name ?? '')
+    return nameValue.toLowerCase().includes(String(value).toLowerCase().trim())
+  }
+
   const table = useReactTable({
     data: filteredData,
     columns,
@@ -212,7 +218,7 @@ const CountryListTable = () => {
     },
     enableRowSelection: true, //enable row selection for all rows
     // enableRowSelection: row => row.original.age > 18, // or enable row selection conditionally per row
-    globalFilterFn: fuzzyFilter,
+    globalFilterFn: globalFilterByName,
     onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
     onGlobalFilterChange: setGlobalFilter,
