@@ -13,14 +13,51 @@ const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL;
 const MailContext = createContext()
 
 // Change your socket connection to include CORS config
-const socket = io(SOCKET_URL, {
-    withCredentials: true,
-    extraHeaders: {
-        "my-custom-header": "abcd"
-    }
-});
-export const MailProvider = ({ children }) => {
+// const socket = io("http://localhost:3001", {
+//     withCredentials: true,
+//     auth: {
+//         token: "abcd"
+//     },
+//     extraHeaders: {
+//         "my-custom-header": "bdgdg"
+//     },
+//     transports: ['websocket', 'polling'],
+//     forceNew: true, // Force a new connection
+//     timeout: 20000
+// });
 
+
+
+
+export const MailProvider = ({ children }) => {
+    const socket = io(SOCKET_URL, {
+        withCredentials: true,
+        // Use query instead of auth for better compatibility
+        query: {
+            token: "abcd"
+        },
+        auth: {
+            token: "abcdc"
+        },
+        // Keep your custom header
+        extraHeaders: {
+            "my-custom-header": "bdgdg",
+            "authorization": "Bearer abcd" // Fallback option
+        },
+        transports: ['websocket', 'polling'],
+        autoConnect: true
+    });
+
+    // Handle connection events
+    socket.on('connect', () => {
+        console.log('✅ Connected to socket server');
+        console.log('🆔 Socket ID:', socket.id);
+    });
+
+    socket.on('connect_error', (error) => {
+        console.error('❌ Connection failed:', error.message);
+        console.error('❌ Full error:', error);
+    });
     // states
     const [Compose, setCompose] = useState({
 
@@ -155,7 +192,7 @@ export const MailProvider = ({ children }) => {
                 });
 
                 // Extract the Paginatedmsg from the response data
-                const fetched = response.data?.data?.Paginatedmsg || [];
+                const fetched = response.data?.data?.messages || [];
                 console.log("📩 API returned:", fetched);
 
                 // Deduplicate
@@ -236,13 +273,13 @@ export const MailProvider = ({ children }) => {
         });
 
         // Ensure listener is bound (in case previous cleanup removed it)
-        socket.off('new-mail');
-        socket.on('new-mail', throttledHandler);
+        socket.off(currentUserEmail);
+        socket.on(currentUserEmail, throttledHandler);
         socket.on('disconnect', () => console.log('Socket disconnected'));
 
         return () => {
             fetchControllerRef.current.abort();
-            socket.off('new-mail', throttledHandler);
+            socket.off(currentUserEmail, throttledHandler);
             fetchControllerRef.current = new AbortController();
         };
     }, [currentUserEmail, handleNewMail, Mails, InInbox]);
@@ -264,6 +301,7 @@ export const MailProvider = ({ children }) => {
 
     }
 
+    console.log(currentUserEmail, "emailllllllllllllllllllllllllll")
     // const [pageloading, setLoading] = useState(false);
     // const [pagelastUid, setPagelastUid] = useState('');
     // const GetMail = async () => {
@@ -277,7 +315,7 @@ export const MailProvider = ({ children }) => {
 
     //     try {
     //         setLoading(true);
-    //         const response = await axios.get(`${BASE_URL}/mail/inbox?pageNo=${page}&limit=${limit}&pagelastUid=${pagelastUid}`, { headers });
+    //         const response = await axios.get(`${BASE_URL}/mail/inbox?page=${page}&limit=${limit}&pagelastUid=${pagelastUid}`, { headers });
     //         // const response = await axios.get(`${BASE_URL}/mail/inbox?page=${page}&limit=${limit}`, { headers });
     //         setfetchuserLoading(true);
     //         return response.data;
@@ -307,9 +345,9 @@ export const MailProvider = ({ children }) => {
 
     //             return
     //         }
-    //         setMails(response?.data?.Paginatedmsg.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
-    //         setcopyAlldata(response?.data?.Paginatedmsg.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
-    //         setTotal(response?.data?.total);
+    //         setMails(response?.data?.messages.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
+    //         setcopyAlldata(response?.data?.messages.sort((a, b) => new Date(b.date) - new Date(a.date)) || []);
+    //         setTotal(response?.data?.pagination?.totalMessages);
     //         if (page == 1) {
     //             const lastuidforpage = Mails.length > 0 ? Mails[Mails.length - 1].uid : ''
     //             setPagelastUid('');
@@ -357,7 +395,7 @@ export const MailProvider = ({ children }) => {
             // Only pass pagelastUid if it's not page 1
             const uidParam = currentPage === 1 ? '' : currentPagelastUid;
             const response = await axios.get(
-                `${BASE_URL}/mail/inbox?pageNo=${currentPage}&limit=${limit}&pagelastUid=${uidParam}`,
+                `${BASE_URL}/mail/inbox?page=${currentPage}&limit=${limit}&pagelastUid=${uidParam}`,
                 { headers }
             );
             setfetchuserLoading(true);
@@ -391,7 +429,7 @@ export const MailProvider = ({ children }) => {
                 currentPagelastUid = '';
             } else {
                 // For pages > 1, we need to build the UID chain sequentially
-                await buildUidChain(page);
+                // await buildUidChain(page);
                 currentPagelastUid = pageCache[page]?.startUid || '';
             }
 
@@ -402,12 +440,12 @@ export const MailProvider = ({ children }) => {
                 return;
             }
 
-            const emailData = response?.data?.Paginatedmsg || [];
+            const emailData = response?.data?.messages || [];
             const sortedEmails = emailData.sort((a, b) => new Date(b.date) - new Date(a.date));
 
             setMails(sortedEmails);
             setcopyAlldata(sortedEmails);
-            setTotal(response?.data?.total);
+            setTotal(response?.data?.pagination?.totalMessages);
 
             // Cache the page data with proper UIDs
             const nextCursorUid = response?.data?.nextCursorUid;
@@ -441,45 +479,45 @@ export const MailProvider = ({ children }) => {
     }
 
     // Build UID chain sequentially for proper pagination
-    const buildUidChain = async (targetPage) => {
-        for (let p = 1; p < targetPage; p++) {
-            if (!pageCache[p] || !pageCache[p].nextUid) {
-                console.log(`Building chain: fetching page ${p} to get UID for page ${p + 1}`);
+    // const buildUidChain = async (targetPage) => {
+    //     for (let p = 1; p < targetPage; p++) {
+    //         if (!pageCache[p] || !pageCache[p].nextUid) {
+    //             console.log(`Building chain: fetching page ${p} to get UID for page ${p + 1}`);
 
-                // Get the startUid for current page in chain
-                const startUid = p === 1 ? '' : pageCache[p]?.startUid || '';
-                const response = await GetMail(p, startUid);
+    //             // Get the startUid for current page in chain
+    //             const startUid = p === 1 ? '' : pageCache[p]?.startUid || '';
+    //             const response = await GetMail(p, startUid);
 
-                if (response.success && response.data) {
-                    const emailData = response?.data?.Paginatedmsg || [];
-                    const sortedEmails = emailData.sort((a, b) => new Date(b.date) - new Date(a.date));
-                    const nextCursorUid = response?.data?.nextCursorUid;
+    //             if (response.success && response.data) {
+    //                 const emailData = response?.data?.messages || [];
+    //                 const sortedEmails = emailData.sort((a, b) => new Date(b.date) - new Date(a.date));
+    //                 const nextCursorUid = response?.data?.nextCursorUid;
 
-                    // Cache this page
-                    setPageCache(prev => ({
-                        ...prev,
-                        [p]: {
-                            emails: sortedEmails,
-                            startUid: startUid,
-                            nextUid: nextCursorUid,
-                            timestamp: Date.now()
-                        }
-                    }));
+    //                 // Cache this page
+    //                 setPageCache(prev => ({
+    //                     ...prev,
+    //                     [p]: {
+    //                         emails: sortedEmails,
+    //                         startUid: startUid,
+    //                         nextUid: nextCursorUid,
+    //                         timestamp: Date.now()
+    //                     }
+    //                 }));
 
-                    // Set startUid for next page
-                    if (nextCursorUid) {
-                        setPageCache(prev => ({
-                            ...prev,
-                            [p + 1]: {
-                                ...prev[p + 1],
-                                startUid: nextCursorUid
-                            }
-                        }));
-                    }
-                }
-            }
-        }
-    }
+    //                 // Set startUid for next page
+    //                 if (nextCursorUid) {
+    //                     setPageCache(prev => ({
+    //                         ...prev,
+    //                         [p + 1]: {
+    //                             ...prev[p + 1],
+    //                             startUid: nextCursorUid
+    //                         }
+    //                     }));
+    //                 }
+    //             }
+    //         }
+    //     }
+    // }
 
     // Clear cache when new emails arrive or refresh
     const resetPagination = () => {
@@ -500,12 +538,6 @@ export const MailProvider = ({ children }) => {
             return newCache;
         });
         console.log(`Cache cleared from page ${fromPage} onwards`);
-    }
-
-    // Handle page changes with proper navigation
-    const handlePageChange = (newPage) => {
-        console.log(`Navigating from page ${page} to page ${newPage}`);
-        setPage(newPage);
     }
 
     // Optional: Prefetch next page for better UX
@@ -541,7 +573,7 @@ export const MailProvider = ({ children }) => {
     useEffect(() => {
         fetchData();
 
-        // Optional: Prefetch next page after current page loads
+        // // Optional: Prefetch next page after current page loads
         const timer = setTimeout(() => {
             if (pageCache[page] && pageCache[page].emails) {
                 prefetchNextPage(page);

@@ -7,103 +7,112 @@ import Card from '@mui/material/Card'
 import CardHeader from '@mui/material/CardHeader'
 import CardContent from '@mui/material/CardContent'
 import Grid from '@mui/material/Grid2'
-import FormControl from '@mui/material/FormControl'
-import InputLabel from '@mui/material/InputLabel'
-import Select from '@mui/material/Select'
-import MenuItem from '@mui/material/MenuItem'
 import CustomTextField from '@/@core/components/mui/TextField'
+import { useproductContext } from '@/contexts/productContext'
+import { MenuItem } from '@mui/material'
 
-
-const ShippingTab = ({ hasVariants = false, attributeList = [] }) => {
-  const [formData, setFormData] = useState({
-    price: '',
-    returnPolicy: ''
-  })
-
-  const [selectedAttributes, setSelectedAttributes] = useState({})
-
-  // For normal form fields
-  const handleChange = (field, value) => {
-    setFormData(prev => ({ ...prev, [field]: value }))
-  }
-
-  // For dynamic attributes
-  const handleAttributeChange = (id, value) => {
-    setSelectedAttributes(prev => ({ ...prev, [id]: value }))
-    // optional: sync with formData if needed
-    setFormData(prev => ({
-      ...prev,
-      attributes: { ...(prev.attributes || {}), [id]: value }
-    }))
-  }
+const ShippingTab = ({ hasVariants = false }) => {
+  const { handleFormChange, formData } = useproductContext()
+  console.log(formData, "formDataformData");
+  
 
   return (
-    <>
-      {/* Shipping Configuration */}
-      {!hasVariants && (
-        <Card>
-          <CardHeader title='Shipping Configuration' />
-          <CardContent>
-            <Grid container spacing={6} className='mbe-6'>
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <CustomTextField
-                  fullWidth
-                  label='Original MRP*'
-                  placeholder='Enter Price'
-                  value={formData.price}
-                  onChange={e => handleChange('price', e.target.value)}
-                />
-              </Grid>
+    <Card>
+      <CardHeader title="Shipping Configuration" />
+      <CardContent>
+        <Grid container spacing={6} className="mbe-6">
+          {/* Price */}
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <CustomTextField
+              fullWidth
+              label="Original MRP*"
+              placeholder="Enter Price"
+              value={formData.price}
+              onChange={(e) => handleFormChange('price', e.target.value)}
+            />
+          </Grid>
 
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <CustomTextField
-                  fullWidth
-                  label='Return Policy*'
-                  placeholder='Enter return/exchange info'
-                  value={formData.returnPolicy}
-                  onChange={e => handleChange('returnPolicy', e.target.value)}
-                />
-              </Grid>
-            </Grid>
-          </CardContent>
-        </Card>
-      )}
+          {/* Return Policy */}
+          <Grid size={{ xs: 12, md: 6 }}>
+            <CustomTextField
+              select
+              fullWidth
+              label="Return Policy"
+              placeholder="Select Policy"
+              value={formData?.returnPolicy ?? ''}
+              onChange={(e) => {
+                handleFormChange('returnPolicy', e.target.value)
+                handleFormChange('returnType', '')
+              }}
+              slotProps={{
+                select: {
+                  displayEmpty: true,
+                  renderValue: (selected) =>
+                    selected ? selected : <em>Select Policy</em>,
+                },
+              }}
+            >
+              <MenuItem value="7 Days Return Policy">7 Days Return Policy</MenuItem>
+              <MenuItem value="Not Returnable">Not Returnable</MenuItem>
+            </CustomTextField>
+          </Grid>
 
-      {/* Related Attributes */}
-      {attributeList.length > 0 && (
-        <Card className='mt-6'>
-          <CardHeader title='Related Attributes' />
-          <CardContent>
-            <Grid container spacing={3}>
-              {attributeList.map(attribute => (
-                <Grid size={{ xs: 12, sm: 6 }} key={attribute._id}>
-                  <FormControl fullWidth>
-                    <InputLabel>
-                      {attribute.name}
-                      {attribute.mandatory && ' *'}
-                    </InputLabel>
-                    <Select
-                      value={selectedAttributes[attribute._id] || ''}
-                      label={`${attribute.name}${attribute.mandatory ? ' *' : ''}`}
-                      onChange={e => handleAttributeChange(attribute._id, e.target.value)}
-                    >
-                      {attribute.values.map(value => (
-                        <MenuItem
-                          key={value._id || value.text}
-                          value={value.text}
-                        >
-                          {value.text}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                </Grid>
-              ))}
+          {/* Conditional Dropdown - Return Reason */}
+          {formData?.returnPolicy === '7 Days Return Policy' && (
+            <Grid size={{ xs: 12, md: 6 }}>
+              <CustomTextField
+                select
+                fullWidth
+                label="Return Reason"
+                placeholder="Select Return Reason"
+                value={formData?.returnType ?? ''}
+                onChange={(e) => {
+                  handleFormChange('returnType', e.target.value)
+                }}
+                slotProps={{
+                  select: {
+                    displayEmpty: true,
+                    renderValue: (selected) =>
+                      selected ? selected : <em>Select Return Reason</em>,
+                  },
+                }}
+              >
+                <MenuItem value="All Reason Return">All Reason Return</MenuItem>
+                <MenuItem value="Physically Defective OR Wrong Item OR Product Missing">
+                  Physically Defective OR Wrong Item OR Product Missing
+                </MenuItem>
+              </CustomTextField>
             </Grid>
-          </CardContent>
-        </Card>
-      )}
-    </>
+          )}
+
+          {/* Conditional Dropdown - Return Sub Reason */}
+          {(formData?.returnType === 'All Reason Return' ||
+            formData?.returnType === 'Physically Defective OR Wrong Item OR Product Missing') && (
+            <Grid size={{ xs: 12, md: 6 }}>
+              <CustomTextField
+                select
+                fullWidth
+                label="Return OR Replacement "
+                placeholder="Select Sub Reason"
+                value={formData?.replacement ?? ''}
+                onChange={(e) => handleFormChange('replacement', e.target.value)}
+                slotProps={{
+                  select: {
+                    displayEmpty: true,
+                    renderValue: (selected) =>
+                      selected ? selected : <em>Select Sub Reason</em>,
+                  },
+                }}
+              >
+                {/* Example sub reasons — you can replace with your real options */}
+                <MenuItem value="Full Refund">Full Refund</MenuItem>
+                <MenuItem value="Product Replacement">Product Replacement</MenuItem>
+              </CustomTextField>
+            </Grid>
+          )}
+        </Grid>
+      </CardContent>
+    </Card>
   )
 }
 

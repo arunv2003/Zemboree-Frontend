@@ -41,6 +41,7 @@ import { getLocalizedUrl } from '@/utils/i18n'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import { Eye, Trash2 } from 'lucide-react'
+import { useAuth } from '@/contexts/AuthContext'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -74,7 +75,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-const InvoiceListTable = ({ invoiceData,deleteInvoice }) => {
+const InvoiceListTable = ({ invoiceData, deleteInvoice }) => {
   // States
   const [status, setStatus] = useState('')
   const [data, setData] = useState([...invoiceData])
@@ -83,7 +84,7 @@ const InvoiceListTable = ({ invoiceData,deleteInvoice }) => {
 
   // Hooks
   const { lang: locale } = useParams()
-
+  const { hasPermission } = useAuth();
   const columns = useMemo(
     () => [
       {
@@ -155,11 +156,15 @@ const InvoiceListTable = ({ invoiceData,deleteInvoice }) => {
         header: 'Action',
         cell: ({ row }) => (
           <>
-            <Link href={`/en/apps/invoice/preview/${row.original._id}`}>
-              <Eye className='cursor-pointer text-blue-400' />
-            </Link>
+            {hasPermission('event_invoices:view') && (
+              <Link href={`/en/apps/invoice/preview/${row.original._id}`}>
+                <Eye className='cursor-pointer text-blue-400' />
+              </Link>
+            )}
 
-            <Trash2 onClick={() => deleteInvoice(row.original._id)} className='cursor-pointer text-red-400 ml-2' />
+            {hasPermission('event_invoices:delete') && (
+              <Trash2 onClick={() => deleteInvoice(row.original._id)} className='cursor-pointer text-red-400 ml-2' />
+            )}
 
           </>
         )
@@ -219,15 +224,18 @@ const InvoiceListTable = ({ invoiceData,deleteInvoice }) => {
               <MenuItem value='50'>50</MenuItem>
             </CustomTextField>
           </div>
-          <Button
-            variant='contained'
-            component={Link}
-            startIcon={<i className='tabler-plus' />}
-            href={getLocalizedUrl('apps/invoice/add', locale)}
-            className='max-sm:is-full'
-          >
-            Create Invoice
-          </Button>
+
+          {hasPermission('event_invoices:add') && (
+            <Button
+              variant='contained'
+              component={Link}
+              startIcon={<i className='tabler-plus' />}
+              href={getLocalizedUrl('apps/invoice/add', locale)}
+              className='max-sm:is-full'
+            >
+              Create Invoice
+            </Button>
+          )}
         </div>
         <div className='flex max-sm:flex-col max-sm:is-full sm:items-center gap-4'>
           <DebouncedInput

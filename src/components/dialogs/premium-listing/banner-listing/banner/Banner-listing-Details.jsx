@@ -10,7 +10,7 @@ import dayjs from 'dayjs'
 import { toast } from "react-toastify";
 
 const BannerListingDetail = ({ banner, closeModel, getBanner }) => {
-    // console.log(banner, 'banner in BannerListingDetail')
+    
     const [bannerData, setBannerData] = useState()
     useEffect(() => {
         setBannerData(banner)
@@ -18,19 +18,19 @@ const BannerListingDetail = ({ banner, closeModel, getBanner }) => {
 
     const getSingleBanner = async (id) => {
         const result = await BannerListing.getSingleBanner(id)
-        setBannerData(result.data || [])
+        setBannerData(result?.data || [])
     }
     const getPaidListing = async (id) => {
         const result = await PaidListing.getSinglePaidListing(id)
-        setBannerData(result.data || [])
+        setBannerData(result?.data || [])
     }
     const getFixedListing = async (id) => {
         const result = await FixedListing.getSingleFixedListing(id)
-        setBannerData(result.data || [])
+        setBannerData(result?.data || [])
     }
 
 
-    useEffect(() => {
+    useEffect(() => { 
         const Id = banner?._id
         if (banner?.basicDetails?.order) {
             getPaidListing(Id);
@@ -40,7 +40,7 @@ const BannerListingDetail = ({ banner, closeModel, getBanner }) => {
             getFixedListing(Id)
         }
         else {
-            getSingleBanner(Id);
+            getSingleBanner(banner);
         }
     }, [banner])
 
@@ -179,7 +179,7 @@ const BannerListingDetail = ({ banner, closeModel, getBanner }) => {
             </Grid>
 
             <Divider />
-           { bannerData?.keywords&&(<Typography variant="h5" className="mb-6 text-center  font-bold">
+            {bannerData?.keywords && (<Typography variant="h5" className="mb-6 text-center  font-bold">
                 Keywords
             </Typography>)}
             <Grid container spacing={4}>
@@ -196,7 +196,7 @@ const BannerListingDetail = ({ banner, closeModel, getBanner }) => {
                                 ))
                             }
                         </Box>)}
-                    
+
                     </Card>
                 </Grid>
 
@@ -304,7 +304,7 @@ const BannerListingDetail = ({ banner, closeModel, getBanner }) => {
                                                         <Typography variant="body2" className="text-gray-800">
                                                             {area?.position || "-"}
                                                         </Typography>
-                                                      
+
                                                     </Box>
                                                 ))}
                                             </Box>
