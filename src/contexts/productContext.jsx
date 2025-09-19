@@ -56,8 +56,6 @@ export const ProductFormProvider = ({ children }) => {
 
 
     const handleFormChange = (field, value) => {
-        console.log(field, value, "field value in context");
-
         setFormData(prev => ({ ...prev, [field]: value }))
     }
 
