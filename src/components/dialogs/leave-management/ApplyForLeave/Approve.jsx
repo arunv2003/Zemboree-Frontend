@@ -6,6 +6,7 @@ import { useForm, Controller } from 'react-hook-form'
 import CustomTextField from '@core/components/mui/TextField'
 import { toast } from 'react-toastify'
 import leaveManegmentService from '@/services/leave-management/ApplyForLeave'
+import StyledHorizontalMenuItem from '@/@menu/styles/horizontal/StyledHorizontalMenuItem'
 
 const ApproveForm = ({ empData, setShowApprove, getLeave }) => {
 
@@ -85,7 +86,7 @@ const ApproveForm = ({ empData, setShowApprove, getLeave }) => {
                       sx: { textAlign: 'left' },
                     }}
                   >
-                    <MenuIteM value="" disabled>Select Status</MenuIteM>
+                    <MenuItem value="" disabled>Select Status</MenuItem>
                     <MenuItem value="PENDING" >Pending</MenuItem>
                     <MenuItem value="APPROVED">Approved</MenuItem>
                     <MenuItem value="REJECTED">Rejected</MenuItem>
