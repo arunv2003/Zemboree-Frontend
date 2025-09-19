@@ -11,6 +11,8 @@ import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import MenuItem from '@mui/material/MenuItem'
+import IconButton from '@mui/material/IconButton'
+import InputAdornment from '@mui/material/InputAdornment'
 import Script from 'next/script'
 
 // Component Imports
@@ -48,6 +50,8 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
   const [fileName, setFileName] = useState('')
   const [file, setFile] = useState(null)
   const [isEditMode, setIsEditMode] = useState(false)
+  const [isNameDisabled, setIsNameDisabled] = useState(true)
+  const [isMapLoaded, setIsMapLoaded] = useState(false)
   // const [originalImage, setOriginalImage] = useState('')
   // const [imageLoader, setimageLoader] = useState(false)
 
@@ -56,6 +60,7 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
   useEffect(() => {
     if (data && data._id) {
       setIsEditMode(true)
+      setIsNameDisabled(true)
       setUserData({
         country: data.country?._id || data.country || '',
         state: data.state?._id || data.state || '',
@@ -78,6 +83,7 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
       }
     } else {
       setIsEditMode(false)
+      setIsNameDisabled(true)
       setUserData(initialData)
       setFileName('')
       setFile(null)
@@ -299,11 +305,28 @@ const AddAreaInfo = ({ open, setOpen, data, onSuccess }) => {
               <Grid size={{ xs: 12, sm: 6 }}>
                 <CustomTextField
                   fullWidth
-                  disabled
                   label='Area Name'
+                  disabled={isNameDisabled}
                   placeholder='Enter Area Name'
                   value={userData.name}
                   onChange={e => setUserData({ ...userData, name: e.target.value })}
+                  slotProps={{
+                    input: {
+                      readOnly: isNameDisabled,
+                      endAdornment: (
+                        <InputAdornment position='end'>
+                          <IconButton
+                            size='small'
+                            edge='end'
+                            onClick={() => setIsNameDisabled(prev => !prev)}
+                            aria-label={isNameDisabled ? 'Enable editing' : 'Disable editing'}
+                          >
+                            <i className={isNameDisabled ? 'tabler-edit' : 'tabler-lock'} />
+                          </IconButton>
+                        </InputAdornment>
+                      )
+                    }
+                  }}
                 />
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
