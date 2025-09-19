@@ -2,6 +2,7 @@
 import React, { createContext, useContext, useState } from 'react'
 import { toast } from 'react-toastify'
 import product1Service from '@/services/product/product1'
+import { useParams } from 'next/navigation'
 
 // --- Initial State Definitions ---
 
@@ -11,6 +12,9 @@ import product1Service from '@/services/product/product1'
 const ProductFormContext = createContext()
 
 export const ProductFormProvider = ({ children }) => {
+    const params = useParams()
+    const businessId = params?.id
+
     const [state, setstate] = useState()
     const [productData, setProductData] = useState(null)
     const [loading, setLoading] = useState(false)
@@ -18,7 +22,7 @@ export const ProductFormProvider = ({ children }) => {
     const [categoryName, setCategoryName] = useState('')
 
     const [formData, setFormData] = useState({
-        businessId: "",
+        businessId:businessId,
         productName: '',
         thumbnail: '',
         images: [],
@@ -27,23 +31,31 @@ export const ProductFormProvider = ({ children }) => {
         sku: '',
         quantity: '',
         categoryId: '',
-        brand:"",
+        brand: "",
         description: '',
-        exchangeReturn: '',
+        attributes: {},
         gst: '',
         hsnCode: '',
-        attributes: {},
+        packageDimensions: '',
+        packageWeight: '',
+        countryOfOrigin: '',
+        manufacturerDetails: '',
+        packerDetails: '',
+        exchangeReturn: '',
         productVariations: [],
+        returnType: '',
+        replacement: '',
         variants: [],
         group: "",
-        hasVariants: false
+        hasVariants: false,
+        metadescription: '',
+        metaTitle: '',
+        slug: '',
+        returnPolicy: '',
     })
 
- 
 
     const handleFormChange = (field, value) => {
-        console.log(field, value, "field value in context");
-
         setFormData(prev => ({ ...prev, [field]: value }))
     }
 
@@ -75,8 +87,7 @@ export const ProductFormProvider = ({ children }) => {
                         status: product.status || 'PENDING',
                         sku: product.sku || '',
                         quantity: product.quantity || product.stockQuantity || 0,
-                        weight: product.weight || '',
-                        styleCode: product.styleCode || ''
+                    
                     }
 
                     setProductData(normalizedData)
@@ -109,8 +120,6 @@ export const ProductFormProvider = ({ children }) => {
                 status: 'DRAFT',
                 sku: '',
                 quantity: 0,
-                weight: '',
-                styleCode: ''
             })
         }
     }

@@ -25,28 +25,24 @@ import ProductDetailsTab from './ProductTabsDetails/ProductDetails'
 import ShippingTab from './ProductTabsDetails/Shipping'
 import ManufacturingDetails from './ProductTabsDetails/ManufacturingDetails'
 import SEODetails from './ProductTabsDetails/SEODetails'
-
+import ProductAddAndUpdate from "@/services/product/product1"
+import { toast } from 'react-toastify'
 
 
 const AddEditProductForm = ({ productId }) => {
     const router = useRouter()
-    const [hasVariants, setHasVariants] = useState(false)
     const [activeTab, setActiveTab] = useState('basic')
-    const { setFormData } = useproductContext()
+
+    const { formData } = useproductContext()
 
     // ✅ Update non-variant details
-    const nonVariantDetails = (data) => {
-        setFormData((prev) => ({
-            ...prev,
-            price: Number(data?.price) || 0,
-            happeningPrice: Number(data?.happeningPrice) || 0,
-            sku: data?.sku || "",
-            quantity: Number(data?.quantity) || 0,
-        }));
-    };
 
 
-    const handleSubmit = () => {
+    const handleSubmit = async () => {
+        console.log(formData, 'form data in submit');
+        const result = await ProductAddAndUpdate.addProduct1(formData)
+        toast.success(result.data.businessId?._id ? 'Product created successfully' : 'Failed to create product')
+        router.push(`/apps/product1/add-product/${result.data.businessId?._id}`);
 
     }
 
@@ -55,7 +51,7 @@ const AddEditProductForm = ({ productId }) => {
     };
 
     // Define tab order for navigation
-     const tabOrder = ['basic', 'groupCategory', 'details', 'shipping', 'Manufacturing', 'seo']
+    const tabOrder = ['basic', 'groupCategory', 'details', 'shipping', 'Manufacturing', 'seo']
     const currentTabIndex = tabOrder.indexOf(activeTab);
     const isFirstTab = currentTabIndex === 0;
     const isLastTab = currentTabIndex === tabOrder.length - 1;
@@ -92,9 +88,9 @@ const AddEditProductForm = ({ productId }) => {
                 <TabPanel value="basic" sx={{ p: 0, mt: 3 }} className='flex gap-7 flex-col'>
                     <ProductGroupSelection />
                     <BasicInfoTab />
-                    <VariationsTab setHasVariants={setHasVariants} />
-                    <OverviewTab hasVariants={hasVariants} nonVariantDetails={nonVariantDetails} />
-                    <ImagesTab hasVariants={hasVariants} />
+                    <VariationsTab />
+                    <OverviewTab />
+                    <ImagesTab />
                 </TabPanel>
                 <TabPanel value="groupCategory" sx={{ p: 0, mt: 3 }} className='flex gap-7 flex-col'>
                     <GroupCategoryTab />

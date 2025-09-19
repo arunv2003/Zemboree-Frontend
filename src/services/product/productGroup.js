@@ -13,7 +13,6 @@ const productGroupService = {
             }
 
             const response = await axios.post(`${BASE_URL}/admin/product-group/`, requestBody, { headers })
-            console.log(response.data, 'response service')
             return response.data
         } catch (error) {
             console.error('Error adding bank:', error)
@@ -31,7 +30,6 @@ const productGroupService = {
             }
 
             const response = await axios.get(`${BASE_URL}/admin/product-group/`, { headers })
-            console.log(response.data, 'response service')
             return response.data
         } catch (error) {
             console.error('Error adding bank:', error)
@@ -47,7 +45,7 @@ const productGroupService = {
                 // 'Content-Type': 'application/json'
             }
             const response = await axios.get(`${BASE_URL}/admin/product-group/get-group-product-approve/${businessId}`, { headers })
-            console.log(response.data, 'response service')
+         
             return response.data
         } catch (error) {
             console.error('Error adding bank:', error)
@@ -65,7 +63,6 @@ const productGroupService = {
             }
 
             const response = await axios.get(`${BASE_URL}/admin/product-group/${docid}`, { headers })
-            console.log(response.data, 'response service')
             return response.data
         } catch (error) {
             console.error('Error adding bank:', error)
@@ -83,7 +80,6 @@ const productGroupService = {
             }
 
             const response = await axios.get(`${BASE_URL}/admin/product-group/get-group/${businessId}`, { headers })
-            console.log(response.data, 'response service')
             return response.data
         } catch (error) {
             console.error('Error adding bank:', error)

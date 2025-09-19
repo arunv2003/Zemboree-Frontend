@@ -6,6 +6,7 @@ import { useForm, Controller } from 'react-hook-form'
 import CustomTextField from '@core/components/mui/TextField'
 import { toast } from 'react-toastify'
 import leaveManegmentService from '@/services/leave-management/ApplyForLeave'
+import StyledHorizontalMenuItem from '@/@menu/styles/horizontal/StyledHorizontalMenuItem'
 
 const ApproveForm = ({ empData, setShowApprove, getLeave }) => {
 
@@ -28,7 +29,6 @@ const ApproveForm = ({ empData, setShowApprove, getLeave }) => {
 
   //  Auto-fill the form when empData changes
   useEffect(() => {
-    console.log(empData, "abcdefgh")
     if (empData) {
       reset({
         status: empData.status || 'PENDING',
