@@ -28,7 +28,6 @@ const ApproveForm = ({ empData, setShowApprove, getLeave }) => {
 
   //  Auto-fill the form when empData changes
   useEffect(() => {
-    console.log(empData, "abcdefgh")
     if (empData) {
       reset({
         status: empData.status || 'PENDING',
@@ -86,7 +85,7 @@ const ApproveForm = ({ empData, setShowApprove, getLeave }) => {
                       sx: { textAlign: 'left' },
                     }}
                   >
-                    <MenuItem value="" disabled>Select Status</MenuItem>
+                    <MenuIteM value="" disabled>Select Status</MenuIteM>
                     <MenuItem value="PENDING" >Pending</MenuItem>
                     <MenuItem value="APPROVED">Approved</MenuItem>
                     <MenuItem value="REJECTED">Rejected</MenuItem>
