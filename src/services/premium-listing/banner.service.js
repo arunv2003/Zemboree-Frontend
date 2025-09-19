@@ -42,7 +42,6 @@ const bannerService = {
         }
     },
     getSingleBanner: async (bannerId) => {
-
         try {
             const headers = {
                 Authorization: `Bearer ${token}`,
