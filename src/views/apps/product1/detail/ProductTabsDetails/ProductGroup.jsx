@@ -20,12 +20,10 @@ const ProductGroupSelection = () => {
 
   const fetchProductGroups = async () => {
     const Id = router.id
-    try {
+
       const groups = await productGroupService.getApproveGroupByBusiness(Id)
       setGroup(groups.data || [])
-    } catch (error) {
-      console.error('Error fetching product groups:', error)
-    }
+   
   }
 
   useEffect(() => {

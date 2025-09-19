@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // MUI
 import Card from '@mui/material/Card'
@@ -9,12 +9,37 @@ import CardContent from '@mui/material/CardContent'
 import Grid from '@mui/material/Grid2'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { useproductContext } from '@/contexts/productContext'
-
+import GST from "@/services/premium-listing/gst.service"
+import HSNCODE from "@/services/product/product-hsn-service"
+import { MenuItem } from '@mui/material'
 // Custom
 
 
 const ProductDetailsTab = () => {
   const { handleFormChange, formData } = useproductContext()
+  console.log(formData, 'formData in details');
+
+
+  const [gst, setGst] = useState([])
+  const [hsn, setHSN] = useState([])
+
+
+  const getGSTDetails = async () => {
+    const getGST = await GST.getAllACTIVEGST()
+    console.log(getGST.data, "getGST.datagetGST.data");
+    setGst(getGST.data);
+  }
+  const getHSNCodeDetails = async () => {
+    const HSNGet = await HSNCODE.getHSNCode()
+    console.log(HSNGet.data, "getGST.datagetGST.data");
+    setHSN(HSNGet.data);
+  }
+
+  useEffect(() => {
+    getGSTDetails()
+    getHSNCodeDetails()
+  }, [])
+
 
   return (
     <>
@@ -23,24 +48,70 @@ const ProductDetailsTab = () => {
         <CardHeader title='Product Details' />
         <CardContent>
           <Grid container spacing={6} className='mbe-6'>
-            
-            <Grid size={{ xs: 12, sm: 6 }}>
+            <Grid size={{ xs: 12, md: 6 }}>
               <CustomTextField
+                select
                 fullWidth
-                label='HSN Code*'
-                placeholder='Search / Enter HSN Code'
-                value={formData.hsnCode}
+                label="HSN Code"
+                value={formData.hsnCode} // should contain _id
                 onChange={e => handleFormChange('hsnCode', e.target.value)}
-              />
+                slotProps={{
+                  select: {
+                    displayEmpty: true,
+                    renderValue: selected => {
+                      if (!selected) {
+                        return <span style={{ color: '#888' }}>GST not selected</span>
+                      }
+                      const selectedItem = hsn.find(item => item._id === selected)
+                      return selectedItem ? selectedItem.hsnCode : ''
+                    }
+                  }
+                }}
+              >
+                <MenuItem value="" disabled>
+                  Select HSN Code
+                </MenuItem>
+                {Array.isArray(hsn) &&
+                  hsn.map(item => (
+                    <MenuItem key={item._id} value={item._id}>
+                      {item.hsnCode}
+                    </MenuItem>
+                  ))}
+              </CustomTextField>
+
+
             </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
+            <Grid size={{ xs: 12, md: 6 }}>
               <CustomTextField
+                select
                 fullWidth
-                label='GST*'
-                placeholder='Enter GST %'
+                label="GST"
                 value={formData.gst}
                 onChange={e => handleFormChange('gst', e.target.value)}
-              />
+                slotProps={{
+                  select: {
+                    displayEmpty: true,
+                    renderValue: selected => {
+                      if (!selected) {
+                        return <span style={{ color: '#888' }}>GST not selected</span>
+                      }
+                      const selectedItem = gst.find(item => item._id === selected)
+                      return selectedItem ? `${selectedItem.message}` : ''
+                    }
+                  }
+                }}
+              >
+                <MenuItem value="" disabled>
+                  Select GST
+                </MenuItem>
+                {Array.isArray(gst) &&
+                  gst.map(item => (
+                    <MenuItem key={item._id} value={item._id}>
+                      {item.message}
+                    </MenuItem>
+                  ))}
+              </CustomTextField>
+
             </Grid>
           </Grid>
         </CardContent>

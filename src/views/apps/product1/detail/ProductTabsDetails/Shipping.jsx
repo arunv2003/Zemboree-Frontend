@@ -43,7 +43,6 @@ const ShippingTab = ({ hasVariants = false }) => {
               onChange={(e) => {
                 handleFormChange('returnPolicy', e.target.value)
                 handleFormChange('returnType', '')
-                handleFormChange('returnSubReason', '')
               }}
               slotProps={{
                 select: {
@@ -69,7 +68,6 @@ const ShippingTab = ({ hasVariants = false }) => {
                 value={formData?.returnType ?? ''}
                 onChange={(e) => {
                   handleFormChange('returnType', e.target.value)
-                  handleFormChange('returnSubReason', '')
                 }}
                 slotProps={{
                   select: {
