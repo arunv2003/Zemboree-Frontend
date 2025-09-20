@@ -32,7 +32,7 @@ import FileUploaderMultiple from "../fileUploaderMultiple"
 import { Grid } from "@mui/system"
 import { useproductContext } from "@/contexts/productContext"
 
-const VariationsTab = ({ setHasVariants }) => {
+const VariationsTab = () => {
   const { handleFormChange, formData } = useproductContext()
 
   const [editVariantDialog, setEditVariantDialog] = useState({
@@ -180,7 +180,7 @@ const VariationsTab = ({ setHasVariants }) => {
               checked={formData.hasVariants}
               onChange={e => {
                 const checked = e.target.checked
-                setHasVariants?.(checked)
+               
                 handleFormChange("hasVariants", checked)
                 if (!checked) {
                   handleFormChange("productVariations", [])

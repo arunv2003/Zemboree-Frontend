@@ -8,6 +8,7 @@ import Typography from '@mui/material/Typography'
 import Chip from '@mui/material/Chip'
 import TablePagination from '@mui/material/TablePagination'
 import MenuItem from '@mui/material/MenuItem'
+import Checkbox from '@mui/material/Checkbox'
 import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import {
@@ -83,6 +84,10 @@ const ListTable = () => {
   const [loading, setLoading] = useState(false)
   const { hasPermission } = useAuth()
   const [statusFilter, setStatusFilter] = useState('ALL')
+  const [rowSelection, setRowSelection] = useState({})
+
+  // Derived list of selected _id values from the rowSelection state
+  const selectedIds = useMemo(() => Object.keys(rowSelection), [rowSelection])
 
 
   const fetchData = async () => {
@@ -108,6 +113,56 @@ const ListTable = () => {
 
   const columns = useMemo(
     () => [
+      // Selection column
+      columnHelper.display({
+        id: 'select',
+        header: ({ table }) => {
+          // Select/Deselect only the CURRENT PAGE rows (what's visible)
+          const pageRowIds = table.getRowModel().rows.map(r => r.id)
+          const selection = table.getState().rowSelection
+          const selectedCount = pageRowIds.filter(id => selection[id])?.length ?? 0
+          const allSelected = pageRowIds.length > 0 && selectedCount === pageRowIds.length
+          const partiallySelected = selectedCount > 0 && selectedCount < pageRowIds.length
+
+          const toggleAllVisible = checked => {
+            if (checked) {
+              const next = { ...selection }
+              pageRowIds.forEach(id => {
+                next[id] = true
+              })
+              table.setRowSelection(next)
+            } else {
+              // Deselect only the current page rows, keep other selections (if any)
+              const next = { ...selection }
+              pageRowIds.forEach(id => {
+                delete next[id]
+              })
+              table.setRowSelection(next)
+            }
+          }
+
+          return (
+            <Checkbox
+              checked={allSelected}
+              indeterminate={partiallySelected}
+              onChange={e => toggleAllVisible(e.target.checked)}
+              onClick={e => e.stopPropagation()}
+              inputProps={{ 'aria-label': 'Select all visible rows' }}
+            />
+          )
+        },
+        cell: ({ row }) => (
+          <Checkbox
+            checked={row.getIsSelected()}
+            disabled={!row.getCanSelect?.()}
+            onChange={row.getToggleSelectedHandler()}
+            onClick={e => e.stopPropagation()}
+            inputProps={{ 'aria-label': `Select row ${row.id}` }}
+          />
+        ),
+        enableSorting: false,
+        enableHiding: false
+      }),
       columnHelper.accessor('title', {
         header: 'Title',
         cell: ({ row }) => <Typography>{row.original.title}</Typography>
@@ -217,10 +272,13 @@ const ListTable = () => {
     }, [data, statusFilter]),
     columns,
     filterFns: { fuzzy: fuzzyFilter },
-    state: { globalFilter },
+    state: { globalFilter, rowSelection },
     initialState: { pagination: { pageSize: 9 } },
     globalFilterFn: fuzzyFilter,
     onGlobalFilterChange: setGlobalFilter,
+    onRowSelectionChange: setRowSelection,
+    getRowId: row => row._id,
+    enableRowSelection: true,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
@@ -279,6 +337,23 @@ const ListTable = () => {
     }
   }
 
+  const handleBulkDelete = async () => {
+    if (!selectedIds.length) return
+    try {
+      setLoading(true)
+      await BugService.bulkDelete(selectedIds)
+      // await Promise.all(selectedIds.map(id => BugService.deleteBug(id)))
+      console.log(selectedIds);
+
+      setRowSelection({})
+      await fetchData()
+    } catch (error) {
+      console.error('Error bulk deleting bugs:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
 
   return (
     <>
@@ -318,6 +393,16 @@ const ListTable = () => {
               placeholder='Search Category...'
               className='max-sm:is-full'
             />
+            {hasPermission("bug_all_bugs:delete") && (
+              <Button
+                variant='outlined'
+                color='error'
+                disabled={!selectedIds.length || loading}
+                onClick={handleBulkDelete}
+              >
+                Bulk Delete{selectedIds.length ? ` (${selectedIds.length})` : ''}
+              </Button>
+            )}
             {hasPermission("bug_all_bugs:add") && <Button variant='contained' onClick={() => { setOpen(true); setEditValue(null) }}>
               Add Bug
             </Button>}

@@ -6,6 +6,7 @@ import InvoiceList from '@views/apps/invoice/list'
 
 // Data Imports
 import { getInvoiceData } from '@/app/server/actions'
+import { ProtectedRoute } from '@/utils/ProtectedRoute'
 
 /**
  * ! If you need data using an API call, uncomment the below API code, update the `process.env.API_URL` variable in the
@@ -44,7 +45,9 @@ const InvoiceApp = async () => {
   return (
     <Grid container>
       <Grid size={{ xs: 12 }}>
-        <InvoiceList invoiceData={data} />
+        <ProtectedRoute permission={'event_invoices:view'}>
+          <InvoiceList invoiceData={data} />
+        </ProtectedRoute>
       </Grid>
     </Grid>
   )

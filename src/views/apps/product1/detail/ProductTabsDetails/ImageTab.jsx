@@ -17,11 +17,13 @@ import {
 
 import ImageOptionUploader from '../fileUploadSingle'
 import FileUploaderMultiple from '../fileUploaderMultiple'
+import { useproductContext } from '@/contexts/productContext'
 
 
-const ImagesTab = ({hasVariants,thumbnailImage,productImages = [],handleThumbnailUpload,handleProductImagesUpload, }) => {
+const ImagesTab = ({thumbnailImage,productImages = [],handleThumbnailUpload,handleProductImagesUpload, }) => {
+    const { formData } = useproductContext()
   
-    
+    const hasVariants=Boolean(formData?.hasVariants)
     
     return (
         <>

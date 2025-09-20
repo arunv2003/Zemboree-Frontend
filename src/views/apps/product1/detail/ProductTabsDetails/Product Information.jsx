@@ -13,9 +13,11 @@ import CustomTextField from '@core/components/mui/TextField'
 import { useproductContext } from '@/contexts/productContext'
 
 
-const OverviewTab = ({ hasVariants, nonVariantDetails }) => {
-  const isVariant = Boolean(hasVariants)
+const OverviewTab = () => {
+  
+ 
   const { handleFormChange, formData } = useproductContext()
+   const isVariant = Boolean(formData.hasVariants)
   const [attributeList] = useState([
     {
       _id: 'color',
@@ -37,9 +39,9 @@ const OverviewTab = ({ hasVariants, nonVariantDetails }) => {
     setSelectedAttributes(prev => ({ ...prev, [attributeId]: value }))
   }
 
-  useEffect(() => {
-    nonVariantDetails(formData)
-  }, [formData.price, formData.happeningPrice, formData.sku, formData.quantity])
+  // useEffect(() => {
+  //   nonVariantDetails(formData)
+  // }, [formData.price, formData.happeningPrice, formData.sku, formData.quantity])
 
 
 
