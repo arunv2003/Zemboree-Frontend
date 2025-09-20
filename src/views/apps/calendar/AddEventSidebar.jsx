@@ -37,6 +37,14 @@ import { useAuth } from '@/contexts/AuthContext'
 const capitalize = str => str && str[0].toUpperCase() + str.slice(1)
 const requesterTypes = ['Vendor', 'Customer', 'Employee']
 
+const calendarsColor = {
+  Personal: 'error',
+  Business: 'primary',
+  Family: 'warning',
+  Holiday: 'success',
+  ETC: 'info'
+}
+
 const defaultState = {
   url: '',
   title: '',
@@ -85,32 +93,35 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
   const { hasPermission } = useAuth()
 
   const getOptionLabel = option => {
-    if (!option || typeof option !== 'object') return ''
+    if (!option) return ''
+    if (typeof option === 'string') return option
 
+    // option may be returned from different APIs - normalize
     const type = option.type || requesterType
 
     if (type === 'Vendor') {
-      const name = option?.name?.trim() || ''
-      const phone = option?.mobile?.trim() || ''
-      const id = option?.id || ''
+      const name = option?.contactInfo?.name?.trim() || option?.name?.trim() || ''
+      const phone = option?.contactInfo?.phoneNo?.trim() || option?.mobile?.trim() || ''
+      const id = option?.vendorId || option?.id || ''
       return [name, phone, id].filter(Boolean).join(' - ')
     }
 
     if (type === 'Customer') {
-      const name = option?.name?.trim() || ''
-      const phone = option?.mobile || ''
-      const id = option?.id || ''
+      const name = (option?.firstName || option?.lastName) ? `${option?.firstName || ''} ${option?.lastName || ''}`.trim() : option?.name?.trim() || ''
+      const phone = option?.phone || option?.mobile || ''
+      const id = option?.userId || option?.id || ''
       return [name, phone, id].filter(Boolean).join(' - ')
     }
 
     if (type === 'Employee') {
       const name = option?.name?.trim() || ''
-      const phone = option?.phone || ''
-      const id = option?.id || ''
+      const phone = option?.phone || option?.mobile || ''
+      const id = option?.employee_id || option?.id || ''
       return [name, phone, id].filter(Boolean).join(' - ')
     }
 
-    return ''
+    // Fallback
+    return option?.label || option?.name || ''
   }
 
   // Clear requester-related states
@@ -134,8 +145,8 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
           id: ext.requesterId,
           type: ext.requesterModel,
           name: ext.requester || '',
-          mobile: '', // Will be populated if needed
-          email: ''   // Will be populated if needed
+          mobile: ext.requesterMobile || '',
+          email: ext.requesterEmail || ''
         }
       : null
 
@@ -150,7 +161,7 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
     setValues({
       url: selectedEvent.url || '',
       title: selectedEvent.title || '',
-      allDay: selectedEvent.allDay,
+      allDay: !!selectedEvent.allDay,
       guests: ext.guests || [],
       description: ext.description || '',
       calendar: ext.calendar || 'Business',
@@ -163,6 +174,8 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
       setRequesterType(requester.type)
       setSelectedUser(requester)
       setSearchData([requester])
+      // Ensure controller value is set too
+      setValue('requester', requester)
       // Use setTimeout to ensure DOM is updated
       setTimeout(() => {
         setInputValue(getOptionLabel(requester))
@@ -171,7 +184,7 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
       setRequesterType('')
       clearRequesterStates()
     }
-  }, [selectedEvent, reset, clearRequesterStates])
+  }, [selectedEvent, reset, clearRequesterStates, setValue])
 
   const resetToEmptyValues = useCallback(() => {
     reset({ title: '', requesterType: '', requester: null })
@@ -189,7 +202,8 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
   const fetchEvents = async () => {
     try {
       const res = await calendarService.getAllEvents()
-      setEvents(res?.data || [])
+      const events = res?.data?.data || res?.data || []
+      setEvents(events)
     } catch (err) {
       console.error(err)
     }
@@ -208,35 +222,58 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
   }
 
   const handleUpdateEvent = async eventData => {
-    const id = selectedEvent?._id // top-level _id
-    if (!id) return
+    const id = selectedEvent?._id || selectedEvent?.id
+    if (!id) {
+      console.error('No event ID found for update')
+      return
+    }
+    
     try {
       setIsLoading(true)
+      console.log('Updating event with ID:', id, 'Data:', eventData)
+      
       const res = await calendarService.updateEvent(id, eventData)
-      const updated = res?.data
-      if (updated) {
-        setEvents(prev => prev.map(e => (e._id === updated._id ? { ...e, ...updated } : e)))
+      console.log('Update response:', res)
+      
+      if (res?.data) {
+        // Refresh events from server to get latest data
+        await fetchEvents()
       }
     } catch (err) {
       console.error('Error updating event:', err)
+      // Show user-friendly error message
+      alert('Failed to update event. Please try again.')
     } finally {
       setIsLoading(false)
     }
   }
-
+  
   const handleDelete = async () => {
-    const id = selectedEvent?._id
-    if (!id) return
-    try {
-      setIsLoading(true)
-      await calendarService.deleteEvent(id)
-      await fetchEvents()
-      handleSidebarClose()
-    } catch (err) {
-      console.error('Error deleting event:', err)
-    } finally {
-      setIsLoading(false)
-    }
+    console.log(handleDelete,"deeeeeeeeeeeeeeeeeee");
+    
+    // const id = selectedEvent?._id || selectedEvent?.id
+    // if (!id) {
+    //   console.error('No event ID found for deletion')
+    //   return
+    // }
+    
+    // try {
+    //   setIsLoading(true)
+    //   console.log('Deleting event with ID:', id)
+      
+    //   const res = await calendarService.deleteEvent(id)
+    //   console.log('Delete response:', res)
+      
+    //   // Refresh events and close sidebar
+    //   await fetchEvents()
+    //   handleSidebarClose()
+    // } catch (error) {
+    //   console.error('Error deleting event:', error)
+    //   // Show user-friendly error message
+    //   alert('Failed to delete event. Please try again.')
+    // } finally {
+    //   setIsLoading(false)
+    // }
   }
 
   const handleSearch = async searchValue => {
@@ -250,20 +287,26 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
       else if (requesterType === 'Customer') response = await CustomerService.getSerchUser(searchValue)
       else if (requesterType === 'Employee') response = await EmployeeService.getEmployeeDetailsByMobile(searchValue)
 
-      const result = Array.isArray(response?.data) ? response.data : [response.data]
+      const raw = response?.data || response
+      const result = Array.isArray(raw) ? raw : raw ? [raw] : []
       const filteredResults = result.filter(Boolean)
-      
+
+      // Normalize items to include a consistent id/type when possible
+      const normalized = filteredResults.map(item => ({
+        ...item,
+        type: item.type || requesterType,
+        id: item.vendorId || item.userId || item.employee_id || item.id
+      }))
+
       // Include selected user if it exists and matches current type
       if (selectedUser && selectedUser.type === requesterType) {
-        const isSelectedUserInResults = filteredResults.some(item => 
-          (item.id || item.vendorId || item.userId || item.employee_id) === selectedUser.id
-        )
+        const isSelectedUserInResults = normalized.some(item => (item.id || item.vendorId || item.userId || item.employee_id) === selectedUser.id)
         if (!isSelectedUserInResults) {
-          filteredResults.unshift(selectedUser)
+          normalized.unshift(selectedUser)
         }
       }
-      
-      setSearchData(filteredResults)
+
+      setSearchData(normalized)
     } catch (err) {
       console.error('Search failed:', err)
       setSearchData(selectedUser ? [selectedUser] : [])
@@ -274,16 +317,17 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
     setSelectedUser(newValue)
     if (!newValue) {
       setValues(prev => ({ ...prev, requester: null }))
+      setValue('requester', null)
       return
     }
 
     let selected = { name: '', mobile: '', email: '', id: '', type: requesterType }
     if (requesterType === 'Vendor') {
       selected = {
-        name: newValue?.contactInfo?.name || newValue?.name || '',
-        mobile: newValue?.contactInfo?.phoneNo || newValue?.mobile || '',
+        name: newValue?.contactInfo?.name || newValue?.name || newValue?.label || '',
+        mobile: newValue?.contactInfo?.phoneNo || newValue?.mobile || newValue?.phone || '',
         email: newValue?.contactInfo?.email || newValue?.email || '',
-        id: newValue?.vendorId || newValue?.id || '',
+        id: newValue?.vendorId || newValue?.id || newValue?.userId || '',
         type: 'Vendor'
       }
     } else if (requesterType === 'Customer') {
@@ -303,10 +347,14 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
         type: 'Employee'
       }
     }
+
+    // keep form controller in sync
     setValues(prev => ({ ...prev, requester: selected }))
+    setValue('requester', selected)
   }
 
   const onSubmit = async data => {
+    // Ensure values are up-to-date with form data
     const eventPayload = {
       display: 'block',
       title: data.title,
@@ -319,13 +367,20 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
         requester: values.requester?.name || '',
         requesterId: values.requester?.id || '',
         requesterModel: values.requester?.type || ''
-      },
+      }
     }
 
-    if (selectedEvent && selectedEvent.title?.length) await handleUpdateEvent(eventPayload)
-    else await handleCreateEvent(eventPayload)
+    console.log('Submitting event payload:', eventPayload)
 
-    handleSidebarClose()
+    if (selectedEvent && selectedEvent.title?.length) {
+      await handleUpdateEvent(eventPayload)
+    } else {
+      await handleCreateEvent(eventPayload)
+    }
+
+    if (!isLoading) {
+      handleSidebarClose()
+    }
   }
 
   const ScrollWrapper = isBelowSmScreen ? 'div' : PerfectScrollbar
@@ -334,11 +389,13 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
   useEffect(() => {
     if (watchedRequesterType !== requesterType) {
       setRequesterType(watchedRequesterType)
+      // When type changes, clear requester-specific states
       if (watchedRequesterType) {
         clearRequesterStates()
       }
     }
-  }, [watchedRequesterType, requesterType, clearRequesterStates])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [watchedRequesterType])
 
   // Handle sidebar open/close and selected event changes
   useEffect(() => {
@@ -353,19 +410,16 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
 
   // Sync watched requester with component state
   useEffect(() => {
-    if (watchedRequester !== selectedUser) {
-      if (watchedRequester && typeof watchedRequester === 'object') {
-        setSelectedUser(watchedRequester)
-        setValues(prev => ({ ...prev, requester: watchedRequester }))
-        
-        // Update input value for display
-        const displayValue = getOptionLabel(watchedRequester)
-        if (displayValue !== inputValue) {
-          setInputValue(displayValue)
-        }
-      }
+    if (watchedRequester && JSON.stringify(watchedRequester) !== JSON.stringify(selectedUser)) {
+      setSelectedUser(watchedRequester)
+      setValues(prev => ({ ...prev, requester: watchedRequester }))
+
+      // Update input value for display
+      const displayValue = getOptionLabel(watchedRequester)
+      if (displayValue !== inputValue) setInputValue(displayValue)
     }
-  }, [watchedRequester, selectedUser, inputValue])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [watchedRequester])
 
   return (
     <Drawer
@@ -380,12 +434,13 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
         <Box className='flex items-center gap-2'>
           {selectedEvent?.title?.length > 0 && hasPermission('event_calendar_calendar:delete') && (
             <DeleteConfirmationDialog
-              itemName='calender'
+              itemName='calendar event'
               onConfirm={handleDelete}
               icon={<i className='tabler-trash text-2xl text-error' />}
+              disabled={isLoading}
             />
           )}
-          <IconButton size='small' onClick={handleSidebarClose}>
+          <IconButton size='small' onClick={handleSidebarClose} disabled={isLoading}>
             <i className='tabler-x text-2xl text-textPrimary' />
           </IconButton>
         </Box>
@@ -404,6 +459,7 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
                   label='Title'
                   value={value}
                   onChange={onChange}
+                  disabled={isLoading}
                   {...(errors.title && { error: true, helperText: 'This field is required' })}
                 />
               )}
@@ -416,11 +472,12 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
               label='Calendar'
               value={values.calendar}
               onChange={e => setValues({ ...values, calendar: e.target.value })}
+              disabled={isLoading}
             >
               {['Personal','Business','Family','Holiday','ETC'].map(cal => (
                 <MenuItem key={cal} value={cal}>
                   <Box display='flex' alignItems='center' gap={1}>
-                    <FiberManualRecord fontSize='extrasmall' color='primary' />
+                    <FiberManualRecord fontSize='small' color={calendarsColor[cal] || 'primary'} />
                     {cal}
                   </Box>
                 </MenuItem>
@@ -437,6 +494,7 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
               dateFormat={!values.allDay ? 'yyyy-MM-dd hh:mm' : 'yyyy-MM-dd'}
               customInput={<PickersComponent label='Start Date' />}
               onChange={date => date && setValues({ ...values, startDate: new Date(date) })}
+              disabled={isLoading}
             />
             <AppReactDatepicker
               selectsEnd
@@ -448,6 +506,7 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
               dateFormat={!values.allDay ? 'yyyy-MM-dd hh:mm' : 'yyyy-MM-dd'}
               customInput={<PickersComponent label='End Date' />}
               onChange={date => date && setValues({ ...values, endDate: new Date(date) })}
+              disabled={isLoading}
             />
 
             {/* All Day Switch */}
@@ -455,7 +514,11 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
               <FormControlLabel
                 label='All Day'
                 control={
-                  <Switch checked={values.allDay} onChange={e => setValues({ ...values, allDay: e.target.checked })} />
+                  <Switch 
+                    checked={values.allDay} 
+                    onChange={e => setValues({ ...values, allDay: e.target.checked })} 
+                    disabled={isLoading}
+                  />
                 }
               />
             </FormControl>
@@ -481,6 +544,7 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
                     }}
                     error={!!errors.requesterType}
                     helperText={errors.requesterType ? 'This field is required' : ''}
+                    disabled={isLoading}
                   >
                     {requesterTypes.map(type => <MenuItem key={type} value={type}>{type}</MenuItem>)}
                   </CustomTextField>
@@ -494,17 +558,17 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
                 render={({ field: { onChange, value }, fieldState: { error } }) => (
                   <Autocomplete
                     fullWidth
-                    disabled={!requesterType}
+                    disabled={!requesterType || isLoading}
                     freeSolo
                     options={searchData}
                     inputValue={inputValue}
-                    value={value}
+                    value={value || null}
                     getOptionLabel={getOptionLabel}
                     isOptionEqualToValue={(option, value) => {
                       if (!option || !value) return false
                       const optionId = option.id || option.vendorId || option.userId || option.employee_id
                       const valueId = value.id
-                      return optionId === valueId && option.type === value.type
+                      return (optionId && valueId) ? optionId === valueId && (option.type || requesterType) === (value.type || requesterType) : false
                     }}
                     onInputChange={(e, newInputValue, reason) => {
                       setInputValue(newInputValue)
@@ -517,6 +581,7 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
                       }
                     }}
                     onChange={(e, newValue) => {
+                      // inform react-hook-form
                       onChange(newValue)
                       handleSelect(e, newValue)
                     }}
@@ -548,6 +613,7 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
               label='Description'
               value={values.description}
               onChange={e => setValues({ ...values, description: e.target.value })}
+              disabled={isLoading}
             />
 
             <div className='flex gap-4'>
