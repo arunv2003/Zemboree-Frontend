@@ -39,8 +39,6 @@ import leaveManegmentService from '@/services/leave-management/ApplyForLeave'
 
 
 const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) => {
-  const { hasPermission } = useAuth()
-
   const [leaveType, setLeaveType] = useState([])
   const [employees, setEmployees] = useState([])
   const [inputValue, setInputValue] = useState('')
@@ -78,14 +76,20 @@ const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) =>
   const selectedEmployee = useWatch({ control, name: 'employee' });
   const selectedLeaveType = useWatch({ control, name: 'leaveType' });
 
+
+  // Autofill details 
   useEffect(() => {
     if (EditSelectedLeaveType) {
       reset({
         employee: EditSelectedLeaveType.employee?._id,
         leaveType: EditSelectedLeaveType.leaveType?._id || '',
         leaves: EditSelectedLeaveType.leaves || '',
-        startDate: EditSelectedLeaveType.startDate ? dayjs(EditSelectedLeaveType.startDate) : null,
-        endDate: EditSelectedLeaveType.endDate ? dayjs(EditSelectedLeaveType.endDate) : null,
+        startDate: EditSelectedLeaveType.startDate
+          ? dayjs(EditSelectedLeaveType.startDate).format("YYYY-MM-DD")
+          : '',
+        endDate: EditSelectedLeaveType.endDate
+          ? dayjs(EditSelectedLeaveType.endDate).format("YYYY-MM-DD")
+          : '',
         totalLeave: EditSelectedLeaveType.totalLeave || 0,
         reason: EditSelectedLeaveType.reason || '',
       })
@@ -95,6 +99,7 @@ const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) =>
       }
     }
   }, [EditSelectedLeaveType, reset])
+
 
   const getLeaveTypes = async () => {
     try {
@@ -174,8 +179,8 @@ const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) =>
       employee: data.employee,
       leaveType: data.leaveType,
       leaves: data.leaves,
-      startDate: data.startDate,
-      endDate: data.endDate,
+      startDate: data.startDate ? dayjs(data.startDate).format("YYYY-MM-DD") : '',
+      endDate: data.endDate ? dayjs(data.endDate).format("YYYY-MM-DD") : '',
       totalLeave: data.totalLeave,
       reason: data.reason,
     }
@@ -187,6 +192,7 @@ const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) =>
         toast.success(result.message)
       } else {
         const result = await LeaveMagmentService.createLeaveApply(formData)
+        console.log(result.data, "applyfor levae")
         toast.success(result.message)
       }
 
@@ -198,7 +204,8 @@ const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) =>
     }
   }
 
-  
+
+
   const leftleave = usedLeave?.leaveType?.allowLeave
     ? usedLeave.leaveType.allowLeave - usedLeave.totalLeave
     : 0;
@@ -339,6 +346,7 @@ const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) =>
             </Grid>
 
 
+
             {/* End Date */}
             <Grid item xs={12} sm={6}>
               <Controller
@@ -358,6 +366,7 @@ const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) =>
                 )}
               />
             </Grid>
+
 
 
             {/* Total Leave Days */}

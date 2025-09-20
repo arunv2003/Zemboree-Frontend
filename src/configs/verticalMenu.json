@@ -1478,6 +1478,11 @@
                         "permissions": [
                             "leave management_setup:view"
                         ]
+                    },
+                    {
+                        "type": "item",
+                        "label": "Manage Holiday",
+                        "href": "/apps/leave-management/manage-holiday"
                     }
                 ]
             },

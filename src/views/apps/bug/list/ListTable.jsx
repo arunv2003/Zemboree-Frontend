@@ -117,24 +117,24 @@ const ListTable = () => {
       columnHelper.display({
         id: 'select',
         header: ({ table }) => {
-          // Select/Deselect all FILTERED rows across all pages
-          const filteredRowIds = table.getFilteredRowModel().rows.map(r => r.id)
+          // Select/Deselect only the CURRENT PAGE rows (what's visible)
+          const pageRowIds = table.getRowModel().rows.map(r => r.id)
           const selection = table.getState().rowSelection
-          const selectedCount = filteredRowIds.filter(id => selection[id])?.length ?? 0
-          const allSelected = filteredRowIds.length > 0 && selectedCount === filteredRowIds.length
-          const partiallySelected = selectedCount > 0 && selectedCount < filteredRowIds.length
+          const selectedCount = pageRowIds.filter(id => selection[id])?.length ?? 0
+          const allSelected = pageRowIds.length > 0 && selectedCount === pageRowIds.length
+          const partiallySelected = selectedCount > 0 && selectedCount < pageRowIds.length
 
-          const toggleAllFiltered = checked => {
+          const toggleAllVisible = checked => {
             if (checked) {
               const next = { ...selection }
-              filteredRowIds.forEach(id => {
+              pageRowIds.forEach(id => {
                 next[id] = true
               })
               table.setRowSelection(next)
             } else {
-              // Deselect only the filtered set, keep other selections (if any)
+              // Deselect only the current page rows, keep other selections (if any)
               const next = { ...selection }
-              filteredRowIds.forEach(id => {
+              pageRowIds.forEach(id => {
                 delete next[id]
               })
               table.setRowSelection(next)
@@ -145,9 +145,9 @@ const ListTable = () => {
             <Checkbox
               checked={allSelected}
               indeterminate={partiallySelected}
-              onChange={e => toggleAllFiltered(e.target.checked)}
+              onChange={e => toggleAllVisible(e.target.checked)}
               onClick={e => e.stopPropagation()}
-              inputProps={{ 'aria-label': 'Select all filtered rows' }}
+              inputProps={{ 'aria-label': 'Select all visible rows' }}
             />
           )
         },
@@ -344,7 +344,7 @@ const ListTable = () => {
       await BugService.bulkDelete(selectedIds)
       // await Promise.all(selectedIds.map(id => BugService.deleteBug(id)))
       console.log(selectedIds);
-      
+
       setRowSelection({})
       await fetchData()
     } catch (error) {

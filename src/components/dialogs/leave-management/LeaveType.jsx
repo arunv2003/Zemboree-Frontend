@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useEffect} from 'react'
+import { useEffect } from 'react'
 
 
 // MUI Imports
@@ -96,9 +96,9 @@ const LeaveTypeForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) => {
 
         <form onSubmit={handleSubmit(onSubmit)}>
 
-        <Typography variant="h4" className="mb-4" gutterBottom>
-                  {EditSelectedLeaveType?._id ? "Edit Leave Type" : "Add Leave Type"}
-                </Typography>
+            <Typography variant="h4" className="mb-4" gutterBottom>
+                {EditSelectedLeaveType?._id ? "Edit Leave Type" : "Add Leave Type"}
+            </Typography>
 
             <DialogContent>
                 <Grid container spacing={6}>
@@ -149,8 +149,11 @@ const LeaveTypeForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) => {
                                     value={field.value || ''}
                                     onChange={(e) => {
                                         const rawVal = e.target.value;
-                                        const digitsOnly = rawVal.replace(/\D/g, '');
-                                        field.onChange(digitsOnly);
+                                        // Allow only digits and a single dot
+                                        const validVal = rawVal
+                                            .replace(/[^0-9.]/g, '') // keep digits and "."
+                                            .replace(/(\..*)\./g, '$1'); // prevent multiple dots
+                                        field.onChange(validVal);
                                     }}
                                     fullWidth
                                     label="Deduct Leave Value"
@@ -160,13 +163,16 @@ const LeaveTypeForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) => {
                                     InputProps={{
                                         endAdornment: (
                                             <InputAdornment position="end">
-                                                <Tooltip title={
-                                                    <span>
-                                                        0 means no deduction<br />
-                                                        0.5 means half Day<br />
-                                                        1 means full Day
-                                                    </span>
-                                                } arrow>
+                                                <Tooltip
+                                                    title={
+                                                        <span>
+                                                            0 means no deduction<br />
+                                                            0.5 means half Day<br />
+                                                            1 means full Day
+                                                        </span>
+                                                    }
+                                                    arrow
+                                                >
                                                     <IconButton size="small">
                                                         <InfoOutlinedIcon fontSize="small" />
                                                     </IconButton>
@@ -178,6 +184,7 @@ const LeaveTypeForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) => {
                             )}
                         />
                     </Grid>
+
 
 
 
