@@ -14,10 +14,10 @@ import { useproductContext } from '@/contexts/productContext'
 
 
 const OverviewTab = () => {
-  
- 
+
+
   const { handleFormChange, formData } = useproductContext()
-   const isVariant = Boolean(formData.hasVariants)
+  const isVariant = Boolean(formData.hasVariants)
   const [attributeList] = useState([
     {
       _id: 'color',
@@ -58,10 +58,12 @@ const OverviewTab = () => {
                   label="Original MRP*"
                   placeholder="Enter Price"
                   value={formData.price}
-                  onChange={e =>
-                    handleFormChange("price", e.target.value)
-                  }
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/\D/g, ''); // only digits
+                    handleFormChange("price", value); // use sanitized value
+                  }}
                 />
+
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
                 <CustomTextField
@@ -69,12 +71,12 @@ const OverviewTab = () => {
                   label="Zamboree Price"
                   placeholder="Enter Discounted Price"
                   value={formData.happeningPrice}
-                  onChange={e =>
-                    handleFormChange(
-                      "happeningPrice", e.target.value
-                    )
-                  }
+                  onChange={e => {
+                    const value = e.target.value.replace(/\D/g, '');
+                    handleFormChange("happeningPrice", value);
+                  }}
                 />
+
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
                 <CustomTextField
@@ -93,11 +95,11 @@ const OverviewTab = () => {
                   label="Available Stock*"
                   placeholder="Enter Stock"
                   value={formData.quantity}
-                  onChange={e =>
-                    handleFormChange(
-                      "quantity", e.target.value
-                    )
-                  }
+                 
+                  onChange={e => {
+                    const value = e.target.value.replace(/\D/g, '');
+                    handleFormChange("quantity", value);
+                  }}
                 />
               </Grid>
 
