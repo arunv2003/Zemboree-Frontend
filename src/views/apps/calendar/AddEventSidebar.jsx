@@ -59,8 +59,6 @@ const defaultState = {
 }
 
 const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handleAddEventSidebarToggle }) => {
-  console.log("Selected event", selectedEvent);
-  
   const [values, setValues] = useState(defaultState)
   const isBelowSmScreen = useMediaQuery(theme => theme.breakpoints.down('sm'))
   const [requesterType, setRequesterType] = useState('')
@@ -68,7 +66,7 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
   const [searchData, setSearchData] = useState([])
   const [selectedUser, setSelectedUser] = useState(null)
   const [isLoading, setIsLoading] = useState(false)
-  const [holiday,setHoliday] = useState([])
+  const [holiday, setHoliday] = useState([])
 
   const {
     control,
@@ -136,67 +134,66 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
     setValues(prev => ({ ...prev, requester: null }))
   }, [setValue])
 
-const resetToStoredValues = useCallback(() => {
-  if (!selectedEvent) return
+  const resetToStoredValues = useCallback(() => {
+    if (!selectedEvent) return
 
-  const ext = selectedEvent.extendedProps || {}
+    const ext = selectedEvent.extendedProps || {}
 
-  const type = ext.requesterModel || ''
+    const type = ext.requesterModel || ''
 
-  let requester = null
-  if (ext.requesterId && ext.requesterModel) {
-    requester = {
-      id: ext.requesterId,
-      type,
-      name: ext.requester || '',
-      mobile: ext.requesterMobile || '',
-      email: ext.requesterEmail || ''
+    let requester = null
+    if (ext.requesterId && ext.requesterModel) {
+      requester = {
+        id: ext.requesterId,
+        type,
+        name: ext.requester || '',
+        mobile: ext.requesterMobile || '',
+        email: ext.requesterEmail || ''
+      }
+    } else if (ext.requester) {
+      requester = {
+        id: '',
+        type,
+        name: ext.requester,
+        mobile: '',
+        email: ''
+      }
     }
-  } else if (ext.requester) {
-    requester = {
-      id: '',
-      type,
-      name: ext.requester,
-      mobile: '',
-      email: ''
+
+    reset({
+      title: selectedEvent.title || '',
+      requesterType: type,
+      requester: requester
+    })
+
+    setValues({
+      url: selectedEvent.url || '',
+      title: selectedEvent.title || '',
+      allDay: !!selectedEvent.allDay,
+      guests: ext.guests || [],
+      description: ext.description || '',
+      calendar: ext.calendar || 'Business',
+      endDate: selectedEvent.end ? new Date(selectedEvent.end) : new Date(selectedEvent.start),
+      startDate: selectedEvent.start ? new Date(selectedEvent.start) : new Date(),
+      requester
+    })
+
+    if (requester) {
+      setRequesterType(type)
+      setSelectedUser(requester)
+      setSearchData([requester])
+      setValue('requesterType', type)
+      setValue('requester', requester)
+
+      setTimeout(() => {
+        setInputValue(getOptionLabel(requester))
+      }, 100)
+    } else {
+      setRequesterType('')
+      setValue('requesterType', '')
+      clearRequesterStates()
     }
-  }
-
-  reset({
-    title: selectedEvent.title || '',
-    requesterType: type,
-    requester: requester
-  })
-
-  setValues({
-    url: selectedEvent.url || '',
-    title: selectedEvent.title || '',
-    allDay: !!selectedEvent.allDay,
-    guests: ext.guests || [],
-    description: ext.description || '',
-    calendar: ext.calendar || 'Business',
-    endDate: selectedEvent.end ? new Date(selectedEvent.end) : new Date(selectedEvent.start),
-    startDate: selectedEvent.start ? new Date(selectedEvent.start) : new Date(),
-    requester
-  })
-
-  if (requester) {
-    setRequesterType(type)
-    setSelectedUser(requester)
-    setSearchData([requester])
-    setValue('requesterType', type)
-    setValue('requester', requester)
-
-    setTimeout(() => {
-      setInputValue(getOptionLabel(requester))
-    }, 100)
-  } else {
-    setRequesterType('')
-    setValue('requesterType', '')
-    clearRequesterStates()
-  }
-}, [selectedEvent, reset, clearRequesterStates, setValue])
-
+  }, [selectedEvent, reset, clearRequesterStates, setValue])
 
   const resetToEmptyValues = useCallback(() => {
     reset({ title: '', requesterType: '', requester: null })
@@ -216,25 +213,20 @@ const resetToStoredValues = useCallback(() => {
       const res = await calendarService.getAllEvents()
       const events = res?.data?.data || res?.data || []
       setEvents(events)
-    } catch (err) {
-      console.error(err)
-    }
+    } catch (err) {}
   }
 
-   const fetchHolidays = async () => {
+  const fetchHolidays = async () => {
     try {
       const response = await manageHolidaysServices.getAllHolidays()
       const holidayData = response?.data?.data || response?.data || []
       setHoliday(holidayData)
-    } catch (err) {
-      console.error('Failed to fetch holidays:', err)
-    }
+    } catch (err) {}
   }
 
   useEffect(() => {
-    fetchHolidays() 
+    fetchHolidays()
   }, [])
-
 
   const handleCreateEvent = async eventData => {
     try {
@@ -242,7 +234,6 @@ const resetToStoredValues = useCallback(() => {
       const res = await calendarService.createEvent(eventData)
       if (res?.data) await fetchEvents()
     } catch (err) {
-      console.error('Error creating event:', err)
     } finally {
       setIsLoading(false)
     }
@@ -302,7 +293,6 @@ const resetToStoredValues = useCallback(() => {
 
       setSearchData(normalized)
     } catch (err) {
-      console.error('Search failed:', err)
       setSearchData(selectedUser ? [selectedUser] : [])
     }
   }

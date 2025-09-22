@@ -126,7 +126,7 @@ const Calendar = ({
         })
         fetchEvents()
       } catch (err) {
-        console.error('Event resize update failed', err)
+        
       }
     }
   }
