@@ -40,7 +40,7 @@ import GeminiService from '@/services/mail/GeminiService'
 import '@/libs/styles/tiptapEditor.css'
 import CustomTextField from '@/@core/components/mui/TextField'
 
-// Editor Toolbar
+// -------------------- Toolbar --------------------
 const EditorToolbar = ({ editor }) => {
   if (!editor) return null
 
@@ -58,7 +58,13 @@ const EditorToolbar = ({ editor }) => {
   return (
     <div className='flex flex-wrap gap-x-3 gap-y-1 pbs-6 pbe-4 pli-6'>
       {buttons.map((btn, idx) => (
-        <CustomIconButton key={idx} {...(btn.active && { color: 'primary' })} variant='tonal' size='small' onClick={btn.action}>
+        <CustomIconButton
+          key={idx}
+          {...(btn.active && { color: 'primary' })}
+          variant='tonal'
+          size='small'
+          onClick={btn.action}
+        >
           <i className={btn.icon} />
         </CustomIconButton>
       ))}
@@ -66,7 +72,7 @@ const EditorToolbar = ({ editor }) => {
   )
 }
 
-// Main Component
+// -------------------- Main Component --------------------
 const UpdateBlog = () => {
   const { id } = useParams()
   const router = useRouter()
@@ -125,6 +131,7 @@ const UpdateBlog = () => {
     }
   }, [editor])
 
+  // -------------------- Fetch Blog --------------------
   useEffect(() => {
     if (!editor) return
 
@@ -138,33 +145,35 @@ const UpdateBlog = () => {
         ])
 
         const blog = blogRes.data
-
         setBlogTagList(tagRes.data || [])
         setBlogCategoryList(catRes.data || [])
+
+        // Map tags
+        const mappedTags = (blog.tags || [])
+          .map(tagId => tagRes.data.find(t => t._id === tagId))
+          .filter(Boolean)
+
+        // Map category
+        const mappedCategory = catRes.data.find(c => c._id === blog.category) || ''
 
         // Set form values
         setValue('title', blog.blogTitle || '')
         setValue('author', blog.authorName || '')
         setValue('metaTitle', blog.metaTitle || '')
         setValue('metaDescription', blog.metaDescription || '')
-        setValue('category', blog.category || '')
-        setValue('tags', blog.tags || [])
+        setValue('category', mappedCategory._id || '')
+        setValue('tags', mappedTags)
         setValue('status', blog.status || 'PENDING')
 
-        // Set image
         setOriginalImage(blog.image || '')
         setFormData(prev => ({ ...prev, image: blog.image || '' }))
 
-        // Set keywords
         setProductKeywords(blog.blogKeywords || [])
         setSeoKeywords(blog.seoKeywords || [])
-        
-        // Set editor content
+
         editor.commands.setContent(blog.description || '')
         setEditorContent(blog.description || '')
-
       } catch (error) {
-        console.error(error)
         toast.error('Failed to load blog details')
       } finally {
         setBlogLoading(false)
@@ -174,6 +183,7 @@ const UpdateBlog = () => {
     fetchData()
   }, [editor, id, setValue])
 
+  // -------------------- File Upload --------------------
   const handleFileUpload = async e => {
     try {
       setImageLoader(true)
@@ -197,6 +207,7 @@ const UpdateBlog = () => {
     }
   }
 
+  // -------------------- AI --------------------
   const handleClickAi = () => setOpenAi(true)
   const handleCloseAi = () => {
     setOpenAi(false)
@@ -221,6 +232,7 @@ const UpdateBlog = () => {
     }
   }
 
+  // -------------------- Submit --------------------
   const onSubmit = async (data) => {
     if (!formData.image) return toast.error('Image is required')
     if (!editorContent.trim()) return toast.error('Content is required')
@@ -232,7 +244,8 @@ const UpdateBlog = () => {
     submitData.append('metaDescription', data.metaDescription)
     submitData.append('description', editorContent)
     submitData.append('category', data.category)
-    submitData.append('tags', JSON.stringify(data.tags))
+    // Convert tags back to IDs
+    submitData.append('tags', JSON.stringify((data.tags || []).map(t => t._id)))
     submitData.append('blogKeywords', JSON.stringify(productKeywords))
     submitData.append('seoKeywords', JSON.stringify(seoKeywords))
     submitData.append('status', data.status)
@@ -247,7 +260,7 @@ const UpdateBlog = () => {
     }
   }
 
-  // Show loading state while fetching blog data
+  // -------------------- Loading State --------------------
   if (blogLoading) {
     return (
       <Box sx={{ p: 3, display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 400 }}>
@@ -257,6 +270,7 @@ const UpdateBlog = () => {
     )
   }
 
+  // -------------------- JSX --------------------
   return (
     <Box sx={{ p: 3 }}>
       <Card sx={{ p: 4, mx: 'auto' }}>
@@ -270,7 +284,7 @@ const UpdateBlog = () => {
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <Grid container spacing={3}>
-            {/* Row 1: Title & Author */}
+            {/* Title & Author */}
             <Grid item xs={12} md={6}>
               <Controller
                 name='title'
@@ -292,7 +306,7 @@ const UpdateBlog = () => {
               />
             </Grid>
 
-            {/* Row 2: Product Keywords & Tags */}
+            {/* Keywords & Tags */}
             <Grid item xs={12} md={6}>
               <Autocomplete
                 multiple
@@ -325,10 +339,10 @@ const UpdateBlog = () => {
                     value={field.value}
                     onChange={(_, val) => field.onChange(val)}
                     renderInput={params => (
-                      <TextField 
-                        {...params} 
-                        label='Tags *' 
-                        fullWidth 
+                      <TextField
+                        {...params}
+                        label='Tags *'
+                        fullWidth
                         error={!!errors.tags}
                         helperText={errors.tags?.message}
                       />
@@ -338,7 +352,7 @@ const UpdateBlog = () => {
               />
             </Grid>
 
-            {/* Row 3: Category & Image */}
+            {/* Category & Image */}
             <Grid item xs={12} md={6}>
               <Controller
                 name='category'
@@ -387,7 +401,7 @@ const UpdateBlog = () => {
               {imageLoader && <CircularProgress size={20} sx={{ mt: 1 }} />}
             </Grid>
 
-            {/* Blog Content Editor Full Width */}
+            {/* Blog Content */}
             <Grid item xs={12}>
               <Typography variant='subtitle1' mb={1}>
                 Blog Content *
@@ -406,21 +420,20 @@ const UpdateBlog = () => {
               </Card>
             </Grid>
 
-            {/* SEO Section Title */}
+            {/* SEO Section */}
             <Grid item xs={12}>
               <Typography variant='h5' mt={2} mb={1}>
                 SEO Section
               </Typography>
             </Grid>
 
-            {/* SEO Keywords */}
             <Grid item xs={12} md={6}>
-              <Autocomplete 
-                multiple 
-                freeSolo 
-                disableCloseOnSelect 
-                options={[]} 
-                value={seoKeywords} 
+              <Autocomplete
+                multiple
+                freeSolo
+                disableCloseOnSelect
+                options={[]}
+                value={seoKeywords}
                 onChange={(e, newValue) => {
                   const last = newValue.at(-1)
                   if (typeof last === 'string' && last.includes(',')) {
@@ -429,36 +442,33 @@ const UpdateBlog = () => {
                   } else {
                     setSeoKeywords(newValue)
                   }
-                }} 
-                renderInput={params => <TextField {...params} fullWidth label='SEO Keywords' />} 
+                }}
+                renderInput={params => <TextField {...params} fullWidth label='SEO Keywords' />}
               />
             </Grid>
 
-            {/* Meta Title */}
             <Grid item xs={12} md={6}>
-              <Controller 
-                name='metaTitle' 
-                control={control} 
-                rules={{ required: 'Meta title required' }} 
+              <Controller
+                name='metaTitle'
+                control={control}
+                rules={{ required: 'Meta title required' }}
                 render={({ field }) => (
                   <TextField {...field} label='Meta Title *' fullWidth error={!!errors.metaTitle} helperText={errors.metaTitle?.message} />
-                )} 
+                )}
               />
             </Grid>
 
-            {/* Meta Description */}
             <Grid item xs={12} md={6}>
-              <Controller 
-                name='metaDescription' 
-                control={control} 
-                rules={{ required: 'Meta description required' }} 
+              <Controller
+                name='metaDescription'
+                control={control}
+                rules={{ required: 'Meta description required' }}
                 render={({ field }) => (
                   <CustomTextField {...field} label='Meta Description *' fullWidth multiline rows={4} error={!!errors.metaDescription} helperText={errors.metaDescription?.message} />
-                )} 
+                )}
               />
             </Grid>
 
-            {/* Status */}
             <Grid item xs={12} md={6}>
               <Controller
                 name='status'
@@ -477,7 +487,7 @@ const UpdateBlog = () => {
               />
             </Grid>
 
-            {/* Submit Buttons */}
+            {/* Buttons */}
             <Grid item xs={12} textAlign='right'>
               <Box display='flex' gap={2} justifyContent='flex-end'>
                 <Button variant='outlined' onClick={() => router.push('/en/apps/blogs/blog-list')}>
@@ -510,7 +520,7 @@ const UpdateBlog = () => {
         <DialogActions>
           <Button onClick={handleCloseAi}>Cancel</Button>
           <Button onClick={generateAIContent} disabled={loading} variant='contained'>
-            {loading ? 'Generating...' : 'Generate'}
+            {loading ? <CircularProgress size={20} /> : 'Generate'}
           </Button>
         </DialogActions>
       </Dialog>

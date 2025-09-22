@@ -25,10 +25,10 @@ const ShippingTab = ({ hasVariants = false }) => {
           <Grid size={{ xs: 12, sm: 6 }}>
             <CustomTextField
               fullWidth
-              label="Original MRP*"
+              label="Shipping Price*"
               placeholder="Enter Price"
-              value={formData.price}
-              onChange={(e) => handleFormChange('price', e.target.value)}
+              value={formData.shipingPrice}
+              onChange={(e) => handleFormChange('shipingPrice', e.target.value)}
             />
           </Grid>
 

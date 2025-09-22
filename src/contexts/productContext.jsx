@@ -36,6 +36,7 @@ export const ProductFormProvider = ({ children }) => {
         attributes: {},
         gst: '',
         hsnCode: '',
+        shipingPrice:"",
         packageDimensions: '',
         packageWeight: '',
         countryOfOrigin: '',

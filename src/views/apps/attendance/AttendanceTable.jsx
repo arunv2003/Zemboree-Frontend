@@ -1,6 +1,7 @@
 'use client'
 
-import { Box, TablePagination } from '@mui/material'
+import { useEffect, useState } from 'react'
+import { Box, Button, TablePagination } from '@mui/material'
 import {
   useReactTable,
   getCoreRowModel,
@@ -15,6 +16,8 @@ import classnames from 'classnames'
 import ChevronRight from '@menu/svg/ChevronRight'
 import styles from '@core/styles/table.module.css'
 import TablePaginationComponent from '@components/TablePaginationComponent'
+import DeleteConfirmationDialog from '../deleteConfirmation'
+import punchService from '@/services/attendance/punchInOut.service'
 
 // Column Helper
 const columnHelper = createColumnHelper()
@@ -26,17 +29,52 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
   return itemRank.passed
 }
 
-const AttendanceTable = ({ data }) => {
+const AttendanceTable = () => {
+  const [data, setData] = useState([])
+
+  // 🔹 Fetch attendance data
+  const getAttendance = async () => {
+    const res = await punchService.getEntry()
+    console.log(res)
+  }
+
+  useEffect(() => {
+    getAttendance()
+  }, [])
+
+  const handleEdit = async rowData => {
+    console.log('Edit:', rowData)
+   
+  }
+
+  const handleDelete = async id => {
+    console.log('Delete:', id)
+    
+    await getAttendance()
+  }
+
   const columns = [
-    columnHelper.accessor('employee', { header: 'Employee Name' }),
     columnHelper.accessor('date', { header: 'Date' }),
     columnHelper.accessor('clockIn', { header: 'Clock In' }),
     columnHelper.accessor('inLocation', { header: 'In Location' }),
-    columnHelper.accessor('late', { header: 'Late' }),
     columnHelper.accessor('clockOut', { header: 'Clock Out' }),
     columnHelper.accessor('outLocation', { header: 'Out Location' }),
-    columnHelper.accessor('earlyLeave', { header: 'Early Leave' }),
-    columnHelper.accessor('workingHours', { header: 'Working Hours' })
+    columnHelper.display({
+      id: 'actions',
+      header: 'Actions',
+      cell: ({ row }) => (
+        <div className='flex items-center gap-2'>
+          <Button size='small' onClick={() => handleEdit(row.original)}>
+            <i className='tabler-edit' />
+          </Button>
+          <DeleteConfirmationDialog
+            itemName='Attendance Record'
+            onConfirm={() => handleDelete(row.original._id)}
+            icon={<i className='tabler-trash text-2xl text-error' />}
+          />
+        </div>
+      )
+    })
   ]
 
   const table = useReactTable({
@@ -82,7 +120,7 @@ const AttendanceTable = ({ data }) => {
           <tbody>
             {table.getFilteredRowModel().rows.length === 0 ? (
               <tr>
-                <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                <td colSpan={columns.length} className='text-center py-4'>
                   No attendance records
                 </td>
               </tr>

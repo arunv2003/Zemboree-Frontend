@@ -469,10 +469,10 @@ const statusOptions = ['OPEN', 'CLOSE', 'PENDING']
   }, [])
 
   return (
-    <form onSubmit={onSubmit} className='w-full flex flex-col gap-4 mt-0'>
+    <form onSubmit={onSubmit} >
       <Card className='w-full h-full flex flex-col shadow-none'>
         <CardHeader
-          title={selectedTicket ? 'Edit Ticket' : 'New Ticket'}
+          title={ 'Edit Ticket'}
           sx={{
             '& .MuiCardHeader-content': {
               display: 'block',
@@ -491,6 +491,7 @@ const statusOptions = ['OPEN', 'CLOSE', 'PENDING']
               onChange={handleInputChange('subject')}
               error={!!errors.subject}
               helperText={errors.subject}
+              disabled
             />
 
             <TextField
@@ -502,6 +503,7 @@ const statusOptions = ['OPEN', 'CLOSE', 'PENDING']
               error={!!errors.requesterType}
               helperText={errors.requesterType}
               sx={{ textAlign: 'left' }}
+              disabled
             >
               <MenuItem value='Vendor'>Vendor</MenuItem>
               <MenuItem value='Customer'>Customer</MenuItem>

@@ -115,7 +115,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 const productStatusObj = {
   PENDING: { title: 'PENDING', color: 'warning' },
   COMPLETED: { title: 'COMPLETED', color: 'primary' },
-  ACTIVE: { title: 'ACTIVE', color: 'success' },
+  // ACTIVE: { title: 'ACTIVE', color: 'success' },
   FAILED: { title: 'FAILED', color: 'error' }
 };
 
@@ -299,7 +299,7 @@ const AllOrders = () => {
         }} 
         onClick={handleAdd}
       >
-        Add New
+        Create Order
       </Button>
     )}
   </Box>

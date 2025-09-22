@@ -33,14 +33,15 @@ import DesignationService from '@/services/employee/Master/DesignationService'
 import EmployeeService from '@/services/employee/EmployeeService'
 import { toast } from 'react-toastify'
 
+// ✅ Define goal types with label + value mapping
 const goalTypes = [
-  'ENROLL_FRESH_BUSINESS',
-  'UPDATE_EXISTING_BUSINESS',
-  'CONVERT_FREE_BUSINESS_TO_PAID',
-  'PAID_BANNER_LISTING',
-  'ENROLL_FRESH_TEMPLE',
-  'ENROLL_FRESH_MOSQUE',
-  'ENROLL_FRESH_GURUDWARA'
+  { value: 'ENROLL_FRESH_BUSINESS', label: 'Enroll Fresh Business' },
+  { value: 'UPDATE_EXISTING_BUSINESS', label: 'Update Existing Business' },
+  { value: 'CONVERT_FREE_BUSINESS_TO_PAID', label: 'Convert Free Business To Paid' },
+  { value: 'PAID_BANNER_LISTING', label: 'Paid Banner Listing' },
+  { value: 'ENROLL_FRESH_TEMPLE', label: 'Enroll Fresh Temple' },
+  { value: 'ENROLL_FRESH_MOSQUE', label: 'Enroll Fresh Mosque' },
+  { value: 'ENROLL_FRESH_GURUDWARA', label: 'Enroll Fresh Gurudwara' }
 ]
 
 const goalModels = ['Paid', 'Unpaid']
@@ -70,13 +71,17 @@ const EditGoalDialog = ({ open, onClose, goalData, onSave }) => {
         class: 'focus:outline-none',
       },
     },
-    immediatelyRender: false // ✅ SSR fix
+    immediatelyRender: false
   })
 
+  // ✅ Prefill form when editing
   useEffect(() => {
     if (goalData) {
       setForm({
         ...goalData,
+        goalType: goalData?.goalType
+          ? goalData.goalType.toUpperCase().replaceAll(' ', '_')
+          : '',
         branch: goalData?.branch?._id || '',
         department: goalData?.department?._id || '',
         designation: goalData?.designation?._id || '',
@@ -88,12 +93,14 @@ const EditGoalDialog = ({ open, onClose, goalData, onSave }) => {
     }
   }, [goalData])
 
+  // Load master lists
   useEffect(() => {
     BranchService.get().then(res => setBranchList(res?.data || []))
     DepartmentService.get().then(res => setDepartmentList(res?.data || []))
     DesignationService.get().then(res => setDesignationList(res?.data || []))
   }, [])
 
+  // Load employees dynamically
   useEffect(() => {
     if (form.branch && form.department && form.designation) {
       EmployeeService.getSearchEmployee({
@@ -144,6 +151,8 @@ const EditGoalDialog = ({ open, onClose, goalData, onSave }) => {
 
     const payload = {
       ...form,
+      // ✅ Convert back to backend format if needed
+      goalType: form.goalType,
       assignedEmployees: selectedEmployees,
       description,
       startDate: new Date(form.startDate).toISOString(),
@@ -170,11 +179,23 @@ const EditGoalDialog = ({ open, onClose, goalData, onSave }) => {
         <Grid container spacing={3}>
           {/* Left Side */}
           <Grid item xs={12} md={6}>
-            <TextField fullWidth label='Subject' name='subject' value={form.subject || ''} onChange={handleChange} sx={{ mt: 2 }} />
+            <TextField
+              fullWidth
+              label='Subject'
+              name='subject'
+              value={form.subject || ''}
+              onChange={handleChange}
+              sx={{ mt: 2 }}
+            />
 
             <FormControl fullWidth sx={{ mt: 3 }}>
               <InputLabel>Goal Model</InputLabel>
-              <Select name='goalModel' value={form.goalModel || ''} label='Goal Model' onChange={handleChange}>
+              <Select
+                name='goalModel'
+                value={form.goalModel || ''}
+                label='Goal Model'
+                onChange={handleChange}
+              >
                 {goalModels.map(model => (
                   <MenuItem key={model} value={model}>{model}</MenuItem>
                 ))}
@@ -194,9 +215,16 @@ const EditGoalDialog = ({ open, onClose, goalData, onSave }) => {
 
             <FormControl fullWidth sx={{ mt: 3 }}>
               <InputLabel>Goal Type</InputLabel>
-              <Select name='goalType' value={form.goalType || ''} onChange={handleChange} label='Goal Type'>
+              <Select
+                name='goalType'
+                value={form.goalType || ''}
+                onChange={handleChange}
+                label='Goal Type'
+              >
                 {goalTypes.map(type => (
-                  <MenuItem key={type} value={type}>{type.replaceAll('_', ' ')}</MenuItem>
+                  <MenuItem key={type.value} value={type.value}>
+                    {type.label}
+                  </MenuItem>
                 ))}
               </Select>
             </FormControl>
@@ -238,7 +266,12 @@ const EditGoalDialog = ({ open, onClose, goalData, onSave }) => {
           <Grid item xs={12} md={6}>
             <FormControl fullWidth sx={{ mt: 2 }}>
               <InputLabel>Branch</InputLabel>
-              <Select name='branch' value={form.branch || ''} onChange={handleChange} label='Branch'>
+              <Select
+                name='branch'
+                value={form.branch || ''}
+                onChange={handleChange}
+                label='Branch'
+              >
                 {branchList.map(branch => (
                   <MenuItem key={branch._id} value={branch._id}>{branch.name}</MenuItem>
                 ))}
@@ -247,7 +280,12 @@ const EditGoalDialog = ({ open, onClose, goalData, onSave }) => {
 
             <FormControl fullWidth sx={{ mt: 3 }}>
               <InputLabel>Department</InputLabel>
-              <Select name='department' value={form.department || ''} onChange={handleChange} label='Department'>
+              <Select
+                name='department'
+                value={form.department || ''}
+                onChange={handleChange}
+                label='Department'
+              >
                 {departmentList.map(dep => (
                   <MenuItem key={dep._id} value={dep._id}>{dep.name}</MenuItem>
                 ))}
@@ -256,7 +294,12 @@ const EditGoalDialog = ({ open, onClose, goalData, onSave }) => {
 
             <FormControl fullWidth sx={{ mt: 3 }}>
               <InputLabel>Designation</InputLabel>
-              <Select name='designation' value={form.designation || ''} onChange={handleChange} label='Designation'>
+              <Select
+                name='designation'
+                value={form.designation || ''}
+                onChange={handleChange}
+                label='Designation'
+              >
                 {designationList.map(des => (
                   <MenuItem key={des._id} value={des._id}>{des.name}</MenuItem>
                 ))}

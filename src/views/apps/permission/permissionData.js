@@ -228,9 +228,11 @@ export const MODULES = [
       { name: 'utsav_packages', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'discount_List', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'All_orders', permissions: ['view', 'edit', 'delete', 'global_view'] },
-      { name: 'members_list', permissions: ['view', 'add', 'edit', 'delete'] }
+      { name: 'members_list', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'approvel_list', permissions: ['view', 'edit', 'delete', 'global_view'] }
     ]
   },
+  
   //Support System
   {
     name: 'customer_care_ticket',

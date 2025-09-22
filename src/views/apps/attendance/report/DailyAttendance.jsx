@@ -9,7 +9,8 @@ import {
   TablePagination,
   Menu,
   MenuItem,
-  IconButton
+  IconButton,
+  Tooltip
 } from '@mui/material'
 import { DatePicker } from '@mui/x-date-pickers/DatePicker'
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
@@ -27,14 +28,16 @@ import {
 import { rankItem } from '@tanstack/match-sorter-utils'
 import * as XLSX from 'xlsx'
 import jsPDF from 'jspdf'
+import html2canvas from 'html2canvas'
 
 import TuneIcon from '@mui/icons-material/Tune'
-
 import CustomTextField from '@core/components/mui/TextField'
 import ChevronRight from '@menu/svg/ChevronRight'
 import classnames from 'classnames'
 import styles from '@core/styles/table.module.css'
 import TablePaginationComponent from '@components/TablePaginationComponent'
+import punchService from '@/services/attendance/punchInOut.service'
+import workShiftService from '@/services/attendance/workShift.service'
 
 // Column Helper
 const columnHelper = createColumnHelper()
@@ -62,21 +65,132 @@ const DailyAttendance = () => {
   const [data, setData] = useState([])
   const [filteredData, setFilteredData] = useState([])
   const [selectedDate, setSelectedDate] = useState(null)
+  const [isLoading,setIsLoading] = useState()
 
   const [anchorEl, setAnchorEl] = useState(null)
   const open = Boolean(anchorEl)
+
   const handleMenuClick = event => setAnchorEl(event.currentTarget)
   const handleMenuClose = () => setAnchorEl(null)
 
+ // Fetch all shifts
+  const fetchShifts = async () => {
+    try {
+      setIsLoading(true)
+      const response = await workShiftService.getWorkShift()
+      
+      
+      setData(response.data)
+    } catch (error) {
+      setData([])
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchShifts()
+  }, [])
+
+  // Export PDF
+  const handleExportPDF = async () => {
+    const input = document.getElementById('report-table-only')
+    if (!input) return
+    try {
+      const canvas = await html2canvas(input, { scale: 2, useCORS: true, allowTaint: true })
+      const imgData = canvas.toDataURL('image/png')
+      const pdf = new jsPDF('p', 'mm', 'a4')
+      const pdfWidth = pdf.internal.pageSize.getWidth()
+      const pdfHeight = (canvas.height * pdfWidth) / canvas.width
+
+      const reportTitle = 'Daily Attendance Report'
+      pdf.setFontSize(16)
+      pdf.text(reportTitle, 20, 20)
+      pdf.addImage(imgData, 'PNG', 10, 30, pdfWidth - 20, pdfHeight)
+      pdf.save('attendance-report.pdf')
+    } catch (error) {
+    
+    }
+  }
+
+  useEffect(() => {
+    const fetchDailyAttendance = async () => {
+      try {
+        const res = await punchService.dailyAttendance()
+     
+        setData(res.data)
+        setFilteredData(res.data)
+      } catch (error) {
+       
+      }
+    }
+
+    fetchDailyAttendance()
+  }, [])
+
+  // Handle date filtering
+  useEffect(() => {
+    if (selectedDate && data.length > 0) {
+      const formattedDate = dayjs(selectedDate).format('YYYY-MM-DD')
+      setFilteredData(data.filter(row => row.date === formattedDate))
+    } else {
+      setFilteredData(data)
+    }
+  }, [selectedDate, data])
+
   const columns = useMemo(
     () => [
-      columnHelper.accessor('employee', { header: 'Employee Name' }),
+      columnHelper.accessor('employeeName', { header: 'Employee Name' }),
       columnHelper.accessor('date', { header: 'Date' }),
       columnHelper.accessor('clockIn', { header: 'Clock In' }),
-      columnHelper.accessor('inLocation', { header: 'In Location' }),
+      columnHelper.accessor('inLocation', {
+        header: 'In Location',
+        cell: info => {
+          const value = info.getValue()
+          return (
+            <Tooltip title={value || ''}>
+              <span
+                style={{
+                  display: 'inline-block',
+                  maxWidth: '150px',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  verticalAlign: 'bottom',
+                  cursor: 'pointer'
+                }}
+              >
+                {value}
+              </span>
+            </Tooltip>
+          )
+        }
+      }),
       columnHelper.accessor('late', { header: 'Late' }),
       columnHelper.accessor('clockOut', { header: 'Clock Out' }),
-      columnHelper.accessor('outLocation', { header: 'Out Location' }),
+      columnHelper.accessor('outLocation', {
+        header: 'Out Location',
+        cell: info => {
+          const value = info.getValue()
+          return (
+            <Tooltip title={value || ''}>
+              <span
+                style={{
+                  display: 'inline-block',
+                  maxWidth: '150px',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  verticalAlign: 'bottom',
+                  cursor: 'pointer'
+                }}
+              >
+                {value}
+              </span>
+            </Tooltip>
+          )
+        }
+      }),
       columnHelper.accessor('earlyLeave', { header: 'Early Leave' }),
       columnHelper.accessor('workingHours', { header: 'Working Hours' })
     ],
@@ -97,8 +211,6 @@ const DailyAttendance = () => {
     initialState: { pagination: { pageSize: 10 } }
   })
 
- 
-
   // Export Excel
   const handleExportExcel = () => {
     const ws = XLSX.utils.json_to_sheet(filteredData)
@@ -107,29 +219,8 @@ const DailyAttendance = () => {
     XLSX.writeFile(wb, 'attendance.xlsx')
   }
 
-  // Export PDF
-  const handleExportPDF = () => {
-    const doc = new jsPDF()
-    doc.text('Daily Attendance Report', 14, 10)
-    autoTable(doc, {
-      head: [columns.map(col => col.header)],
-      body: filteredData.map(row => columns.map(col => row[col.id]))
-    })
-    doc.save('attendance.pdf')
-  }
-
   // Print
   const handlePrint = () => window.print()
-
-  // Search by Date
-  const handleSearchByDate = () => {
-    if (selectedDate) {
-      const formattedDate = dayjs(selectedDate).format('YYYY-MM-DD')
-      setFilteredData(data.filter(row => row.date === formattedDate))
-    } else {
-      setFilteredData(data)
-    }
-  }
 
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
@@ -215,7 +306,7 @@ const DailyAttendance = () => {
         />
 
         {/* Table */}
-        <div className='overflow-x-auto'>
+        <div id='report-table-only' className='overflow-x-auto'>
           <table className={styles.table}>
             <thead>
               {table.getHeaderGroups().map(headerGroup => (
