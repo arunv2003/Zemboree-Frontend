@@ -58,7 +58,7 @@ const AppCalendar = () => {
       const fetchedEvents = Array.isArray(res) ? res : res?.data || []
       setEvents(fetchedEvents)
     } catch (error) {
-      console.error('Failed to fetch events:', error)
+     
     }
   }
 

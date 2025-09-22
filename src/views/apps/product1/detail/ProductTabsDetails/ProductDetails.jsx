@@ -125,20 +125,54 @@ const ProductDetailsTab = () => {
             <Grid size={{ xs: 12, sm: 6 }}>
               <CustomTextField
                 fullWidth
-                label='Package Weight*'
-                placeholder='e.g. 500g'
+                label="Package Weight*"
+                placeholder="e.g. 500g"
                 value={formData.packageWeight}
-                onChange={e => handleFormChange('packageWeight', e.target.value)}
+                onChange={e => {
+                  const value = e.target.value.replace(/\D/g, '');
+                  handleFormChange('packageWeight', value);
+                }}
               />
+
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <CustomTextField
                 fullWidth
-                label='Package Dimensions*'
-                placeholder='e.g. 10x5x2 cm'
-                value={formData.packageDimensions}
-                onChange={e => handleFormChange('packageDimensions', e.target.value)}
+                label="Package Length cm*"
+                placeholder="e.g. 10x5x2 cm"
+                value={formData.length}
+                onChange={e => {
+                  const value = e.target.value.replace(/\D/g, '');
+                  handleFormChange('length', value);
+                }}
               />
+
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <CustomTextField
+                fullWidth
+                label="Package height cm*"
+                placeholder="e.g. 10x5x2 cm"
+                value={formData.height}
+                onChange={e => {
+                  const value = e.target.value.replace(/\D/g, '');
+                  handleFormChange('height', value);
+                }}
+              />
+            </Grid>
+
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <CustomTextField
+                fullWidth
+                label="Package width cm*"
+                placeholder="e.g. 10x5x2 cm"
+                value={formData.width}
+                onChange={e => {
+                  const value = e.target.value.replace(/\D/g, '');
+                  handleFormChange('width', value);
+                }}
+              />
+
             </Grid>
           </Grid>
         </CardContent>
