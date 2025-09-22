@@ -39,39 +39,29 @@ const CreateOrder = () => {
       totalAmount: '',
       discountCode: '',
       payableAmount: '',
-      paymentStatus: 'PENDING'
+      paymentStatus: 'PENDING',
+      orderCreatedBy: ''
     }
   })
 
   const selectedPackage = watch('selectedPackage')
-  const currentDate = watch('currentDate')
 
-  // Helper function to format date for input field
-  const formatDateForInput = (dateStr) => {
+  const formatDateForInput = dateStr => {
     if (!dateStr) return ''
     const date = new Date(dateStr)
     return date.toISOString().split('T')[0]
   }
 
   useEffect(() => {
-    const user = JSON.parse(localStorage.getItem('user') || '{}')
-    if (user?.email || user?.mobile) {
-      setValue('orderCreatedBy', user.email || user.mobile)
-    }
-  }, [setValue])
-
-  useEffect(() => {
     const fetchPackages = async () => {
       const res = await createUtsavPackage.getPackage()
-      const packages = Array.isArray(res?.data) ? res.data : []
-      setPackageList(packages)
+      setPackageList(Array.isArray(res?.data) ? res.data : [])
     }
 
     const fetchDiscounts = async () => {
       try {
         const res = await discountCode.getDiscount()
-        const discounts = Array.isArray(res?.data) ? res.data : []
-        setDiscountList(discounts)
+        setDiscountList(Array.isArray(res?.data) ? res.data : [])
       } catch {
         toast.error('Failed to fetch discount codes')
       }
@@ -81,51 +71,42 @@ const CreateOrder = () => {
     fetchDiscounts()
   }, [])
 
-  // Updated useEffect to set expiry date based on selected package's validation date
   useEffect(() => {
-  const pkg = packageList.find(p => p._id === selectedPackage)
+    const pkg = packageList.find(p => p._id === selectedPackage)
 
-  if (pkg) {
-    const baseAmount = pkg?.price || ''
-    setValue('totalAmount', baseAmount)
-    setValue('payableAmount', baseAmount)
+    if (pkg) {
+      const baseAmount = pkg?.price || ''
+      setValue('totalAmount', baseAmount)
+      setValue('payableAmount', baseAmount)
 
-    // Set expiry date based on current date + packageValiditydays
-    if (pkg.packageValiditydays) {
-      const today = new Date()
-      const validityInDays = parseInt(pkg.packageValiditydays, 10)
-      const expiryDate = new Date(today.setDate(today.getDate() + validityInDays))
-      setValue('packageValiditydays', formatDateForInput(expiryDate)) // visible in UI
-      setValue('expireDate', formatDateForInput(expiryDate)) // goes in backend payload
+      if (pkg.packageValiditydays) {
+        const today = new Date()
+        const validityInDays = parseInt(pkg.packageValiditydays, 10)
+        const expiryDate = new Date(today.setDate(today.getDate() + validityInDays))
+        setValue('packageValiditydays', formatDateForInput(expiryDate))
+        setValue('expireDate', formatDateForInput(expiryDate))
+      }
+
+      setValue('discountCode', '')
+    } else {
+      setValue('totalAmount', '')
+      setValue('payableAmount', '')
+      setValue('expireDate', '')
+      setValue('packageValiditydays', '')
     }
-
-    // Reset discount when package changes
-    setValue('discountCode', '')
-  } else {
-    setValue('totalAmount', '')
-    setValue('payableAmount', '')
-    setValue('expireDate', '')
-    setValue('packageValiditydays', '')
-  }
-}, [selectedPackage, packageList, setValue])
-
+  }, [selectedPackage, packageList, setValue])
 
   const handleApplyDiscount = () => {
     const discountId = getValues('discountCode')
     const selectedPkgId = getValues('selectedPackage')
 
-    if (!selectedPkgId) {
-      return toast.error('Please select a package first')
-    }
+    if (!selectedPkgId) return toast.error('Please select a package first')
 
     const pkg = packageList.find(p => p._id === selectedPkgId)
-    if (!pkg) {
-      return toast.error('Invalid package selected')
-    }
+    if (!pkg) return toast.error('Invalid package selected')
 
     const baseAmount = parseFloat(pkg.price || 0)
 
-    // If no discount selected, reset to original amount
     if (!discountId) {
       setValue('totalAmount', baseAmount.toFixed(2))
       setValue('payableAmount', baseAmount.toFixed(2))
@@ -134,21 +115,17 @@ const CreateOrder = () => {
     }
 
     const discount = discountList.find(d => d._id === discountId)
-    if (!discount) {
-      return toast.error('Invalid discount code')
-    }
+    if (!discount) return toast.error('Invalid discount code')
 
     const discountValue = parseFloat(discount.discount || 0)
     const voucherType = discount.voucherType?.toUpperCase()
-
     let finalAmount = baseAmount
 
     if (voucherType === 'AMOUNT') {
       finalAmount = Math.max(0, baseAmount - discountValue)
       toast.success(`₹${discountValue} discount applied`)
     } else if (voucherType === 'PERCENTAGE') {
-      const discountAmount = (baseAmount * discountValue) / 100
-      finalAmount = Math.max(0, baseAmount - discountAmount)
+      finalAmount = Math.max(0, baseAmount - (baseAmount * discountValue) / 100)
       toast.success(`${discountValue}% discount applied`)
     } else {
       return toast.error('Invalid voucher type')
@@ -156,6 +133,16 @@ const CreateOrder = () => {
 
     setValue('totalAmount', baseAmount.toFixed(2))
     setValue('payableAmount', finalAmount.toFixed(2))
+  }
+
+  const handleSearch = async value => {
+    setQuery(value)
+    if (value.length > 3) {
+      const result = await userRegister.getSerchUser(value)
+      setSelectedUser(result.data || [])
+    } else {
+      setSelectedUser([])
+    }
   }
 
   const onSubmit = async formData => {
@@ -171,7 +158,6 @@ const CreateOrder = () => {
       }
 
       const response = await createUtsavService.createOrder(payload)
-
       toast.success(response.message)
       reset()
       router.push('/en/apps/utsav-package/all-order')
@@ -186,22 +172,13 @@ const CreateOrder = () => {
       selectedUser: '',
       selectedPackage: '',
       currentDate: today,
-      expireDate: 'packageValiditydays',
+      expireDate: '',
       totalAmount: '',
       discountCode: '',
       payableAmount: '',
       paymentStatus: 'PENDING',
+      orderCreatedBy: ''
     })
-  }
-
-  const handleSearch = async value => {
-    setQuery(value)
-    if (value.length > 3) {
-      const result = await userRegister.getSerchUser(value)
-      setSelectedUser(result.data || [])
-    } else {
-      setSelectedUser([])
-    }
   }
 
   return (
@@ -210,6 +187,7 @@ const CreateOrder = () => {
         <CardHeader title={<Typography variant='h4'>Create Order</Typography>} />
         <CardContent>
           <Grid container spacing={4}>
+            {/* User selection */}
             <Grid item xs={12}>
               <Controller
                 name='selectedUser'
@@ -232,23 +210,21 @@ const CreateOrder = () => {
                     />
                     {selectedUser.length > 0 && (
                       <Box sx={{ border: '1px solid #ccc', borderRadius: 1, mt: 1, maxHeight: 250, overflowY: 'auto' }}>
-                        {selectedUser.map(item => {
-                          const displayText = `${(item.firstName || '') + ' ' + (item.lastName || '') || 'No Name'} - ${item.userId || 'No ID'} - ${item.phone || 'No Phone'}`
-                          return (
-                            <MenuItem
-                              key={item._id}
-                              onClick={() => {
-                                const displayValue =
-                                  `${item.firstName || ''} ${item.lastName || ''} ${item.phone || ''} ${item.userId || ''}`.trim()
-                                setQuery(displayValue)
-                                field.onChange(item._id)
-                                setSelectedUser([])
-                              }}
-                            >
-                              {displayText}
-                            </MenuItem>
-                          )
-                        })}
+                        {selectedUser.map(item => (
+                          <MenuItem
+                            key={item._id}
+                            onClick={() => {
+                              const displayValue =
+                                `${item.firstName || ''} ${item.lastName || ''} ${item.phone || ''} ${item.userId || ''}`.trim()
+                              setQuery(displayValue)
+                              field.onChange(item._id)
+                              setSelectedUser([])
+                            }}
+                          >
+                            {(item.firstName || 'No Name') + ' ' + (item.lastName || '')} - {item.userId || 'No ID'} -{' '}
+                            {item.phone || 'No Phone'}
+                          </MenuItem>
+                        ))}
                       </Box>
                     )}
                   </>
@@ -256,6 +232,7 @@ const CreateOrder = () => {
               />
             </Grid>
 
+            {/* Package selection */}
             <Grid item xs={12}>
               <Controller
                 name='selectedPackage'
@@ -283,6 +260,7 @@ const CreateOrder = () => {
               />
             </Grid>
 
+            {/* Dates */}
             <Grid item xs={12} sm={6}>
               <Controller
                 name='currentDate'
@@ -294,11 +272,6 @@ const CreateOrder = () => {
                     label='Current Date'
                     type='date'
                     InputLabelProps={{ shrink: true }}
-                    sx={{
-                      '& .MuiInputBase-input': {
-                        minWidth: 'auto'
-                      }
-                    }}
                   />
                 )}
               />
@@ -312,7 +285,7 @@ const CreateOrder = () => {
                   <CustomTextField
                     {...field}
                     fullWidth
-                    label='Valid Until (From Package)'
+                    label='Valid Until'
                     type='date'
                     disabled
                     InputLabelProps={{ shrink: true }}
@@ -321,6 +294,7 @@ const CreateOrder = () => {
               />
             </Grid>
 
+            {/* Amounts */}
             <Grid item xs={12}>
               <Controller
                 name='totalAmount'
@@ -338,6 +312,7 @@ const CreateOrder = () => {
               />
             </Grid>
 
+            {/* Discount */}
             <Grid item xs={12}>
               <Grid container spacing={2}>
                 <Grid item xs={9}>
@@ -362,11 +337,7 @@ const CreateOrder = () => {
                     variant='contained'
                     size='small'
                     fullWidth
-                    sx={{
-                      marginTop: '12px',
-                      minHeight: '38px',
-                      textTransform: 'uppercase'
-                    }}
+                    sx={{ mt: '12px', minHeight: '38px', textTransform: 'uppercase' }}
                     onClick={handleApplyDiscount}
                   >
                     APPLY
@@ -392,6 +363,7 @@ const CreateOrder = () => {
               />
             </Grid>
 
+            {/* Payment Status */}
             <Grid item xs={12}>
               <Controller
                 name='paymentStatus'
@@ -404,22 +376,27 @@ const CreateOrder = () => {
               />
             </Grid>
 
+            {/* Order Created By */}
             <Grid item xs={12}>
               <Controller
                 name='orderCreatedBy'
                 control={control}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    fullWidth
-                    value={user.userType === 'ADMIN' ? 'ADMIN' : user.userId.employee_id}
-                    label='Order Created By'
-                    disabled
-                  />
-                )}
+                render={({ field }) => {
+                  const orderCreatedByValue = user?.userType === 'ADMIN' ? 'ADMIN' : user?.userId?.employee_id || ''
+                  return (
+                    <CustomTextField
+                      {...field}
+                      fullWidth
+                      value={orderCreatedByValue}
+                      label='Order Created By'
+                      disabled
+                    />
+                  )
+                }}
               />
             </Grid>
 
+            {/* Submit */}
             <Grid item xs={12}>
               <Box display='flex' justifyContent='flex-end' gap={2}>
                 <Button type='submit' variant='contained'>

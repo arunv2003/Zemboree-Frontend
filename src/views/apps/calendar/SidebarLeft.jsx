@@ -20,7 +20,7 @@ const SidebarLeft = props => {
     handleAddEventSidebarToggle,
     setSelectedEvent,
     selectedCalendars,
-    setSelectedCalendars // ✅ Get from parent
+    setSelectedCalendars 
   } = props
 
   const colorsArr = calendarsColor ? Object.entries(calendarsColor) : []

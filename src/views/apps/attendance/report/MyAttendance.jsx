@@ -1,18 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import {
-  Card,
-  CardHeader,
-  Button,
-  Typography,
-  Box,
-  Grid,
-  TextField,
-  MenuItem,
-  IconButton,
-  Menu
-} from '@mui/material'
+import { Card, Button, Typography, Box, Grid, MenuItem, IconButton, Menu, Tooltip, CardContent } from '@mui/material'
 
 import TuneIcon from '@mui/icons-material/Tune'
 
@@ -32,10 +21,13 @@ import ChevronRight from '@menu/svg/ChevronRight'
 import classnames from 'classnames'
 import styles from '@core/styles/table.module.css'
 import punchService from '@/services/attendance/punchInOut.service'
-
 import * as XLSX from 'xlsx'
 import jsPDF from 'jspdf'
 import html2canvas from 'html2canvas'
+import workShiftService from '@/services/attendance/workShift.service'
+import EmployeeService from '@/services/employee/EmployeeService'
+import { useAuth } from '@/contexts/AuthContext'
+import dayjs from 'dayjs'
 
 const columnHelper = createColumnHelper()
 
@@ -59,64 +51,219 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
+// Convert decimal hours -> HH:MM
+const formatHours = hours => {
+  if (!hours || isNaN(hours)) return '00:00'
+  const totalMinutes = Math.round(hours * 60)
+  const h = Math.floor(totalMinutes / 60)
+  const m = totalMinutes % 60
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
+}
+
 const AttendanceReport = () => {
   const [employee, setEmployee] = useState('')
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
   const [globalFilter, setGlobalFilter] = useState('')
   const [data, setData] = useState([])
-  const [summary, setSummary] = useState({}) 
+  const [summary, setSummary] = useState({})
+  const [empList, setEmpList] = useState([])
+  const { user } = useAuth()
+
+  
 
   const [anchorEl, setAnchorEl] = useState(null)
   const openMenu = Boolean(anchorEl)
   const handleMenuOpen = event => setAnchorEl(event.currentTarget)
   const handleMenuClose = () => setAnchorEl(null)
 
-  // Fetch attendance from backend
+  const getShift = async () => {
+    const response = await workShiftService.getWorkShift()
+  }
+  getShift()
+
+  const fetchEmpList = async () => {
+    const response = await EmployeeService.getList()
+
+    setEmpList(response)
+  }
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await punchService.getMyAttendance()
-        const records = response.data.records.map(r => ({
-          empName: r.empName || '',
-          date: r.date,
-          status: r.status,
-          clockIn: r.punchIn?.time ? new Date(r.punchIn.time).toLocaleTimeString() : null,
-          inLocation: r.punchIn?.address || null,
-          clockOut: r.punchOut?.time ? new Date(r.punchOut.time).toLocaleTimeString() : null,
-          outLocation: r.punchOut?.address || null,
-          late: r.isLate ? '' : '',
-          earlyLeave: r.earlyLeave ? '' : '',
-          workingTime: r.hours
-        }))
-        setData(records)
-        setSummary(response.data.summary || {})
-      } catch (err) {
-        console.error(err)
-      }
-    }
-    fetchData()
+    fetchEmpList()
   }, [])
 
+  // helper function to format date
+  const formatDate = dateString => {
+    if (!dateString) return ''
+    const d = new Date(dateString)
+    const day = String(d.getDate()).padStart(2, '0')
+    const month = String(d.getMonth() + 1).padStart(2, '0')
+    const year = d.getFullYear()
+    return `${day}-${month}-${year}`
+  }
+
+  // const fetchData = async (params = {}) => {
+  //   try {
+  //     const res = await punchService.getMyAttendance(params)
+
+  //     const records = (res?.data?.records || []).map(r => ({
+  //       userName: res?.data?.userName || '',
+  //       date: formatDate(r.date),
+  //       status: r.status,
+  //       clockIn: r.punchIn?.time ? new Date(r.punchIn.time).toLocaleTimeString() : null,
+  //       inLocation: r.punchIn?.address || null,
+  //       clockOut: r.punchOut?.time ? new Date(r.punchOut.time).toLocaleTimeString() : null,
+  //       outLocation: r.punchOut?.address || null,
+  //       late: r.late,
+  //       earlyLeave: r.earlyLeave ? 'Yes' : 'No',
+  //       workingTime: formatHours(r.hours)
+  //     }))
+
+  //     setData(records)
+  //     setSummary(res?.data?.summary || {})
+  //   } catch (err) { }
+  // }
+
+  // useEffect(() => {
+  //   fetchData()
+  // }, [])
+
+  const handleFilter = async () => {
+    const id = employee || user?.userId?._id
+    
+    const data = {
+      fromDate: fromDate,
+      toDate: toDate
+    }
+    const result = await punchService.EmployAttendance(id, data)
+    
+    setData(result?.data || [])
+    setSummary(result?.data?.summary || {})
+  }
+
+  const handleReset = () => {
+    setFromDate('')
+    setToDate('')
+    setEmployee('')
+    fetchData()
+  }
+
   // Columns
-  const columns = useMemo(
-    () => [
-      columnHelper.accessor('empName', { header: 'Employee Name' }),
-      columnHelper.accessor('date', { header: 'Date' }),
-      columnHelper.accessor('status', { header: 'Status' }),
-      columnHelper.accessor('clockIn', { header: 'Clock In' }),
-      columnHelper.accessor('inLocation', { header: 'In Location' }),
-      columnHelper.accessor('clockOut', { header: 'Clock Out' }),
-      columnHelper.accessor('outLocation', { header: 'Out Location' }),
-      columnHelper.accessor('late', {
-        header: 'Late',
-        cell: info => <span style={{ color: info.getValue() === 'Yes' ? 'red' : 'inherit' }}>{info.getValue()}</span>
-      }),
-      columnHelper.accessor('earlyLeave', { header: 'Early Leaving' }),
-      columnHelper.accessor('workingTime', { header: 'Working Hours' })
-    ],
-    []
-  )
+ const columns = useMemo(() => {
+  const columnHelper = createColumnHelper();
+
+  return [
+    columnHelper.accessor('employee_id', {
+      header: 'Employee Name',
+      cell: ({ row }) => (
+        <Typography  >
+          {row.original?.employee_id?.name || `${user?.firstName || ''} ${user?.lastName || ''}`.trim()}
+        </Typography>
+      ),
+    }),
+
+    columnHelper.accessor('date', {
+      header: 'Date',
+      cell: ({ row }) => (
+        <Typography >
+          {dayjs(row.original.date).format('DD MMM YYYY')}
+        </Typography>
+      ),
+    }),
+
+    columnHelper.accessor('status', {
+      header: 'Status',
+      cell: ({ row }) => <Typography >{row.original.status}</Typography>,
+    }),
+
+    columnHelper.accessor('punchIn', {
+      header: 'Clock In',
+      cell: ({ row }) => (
+        <Typography>
+          {dayjs(row.original.punchIn?.time).format('hh:mm A')}
+        </Typography>
+      ),
+    }),
+
+    columnHelper.accessor('punchIn', {
+  header: 'In Location',
+  cell: ({ row }) => {
+    const value = row.original.punchIn?.address || '';
+    return (
+      <Tooltip title={value}>
+        <span
+          style={{
+            display: 'inline-block',
+            maxWidth: '150px', 
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            verticalAlign: 'bottom',
+            cursor: 'pointer',
+          }}
+        >
+          {value}
+        </span>
+      </Tooltip>
+    );
+  },
+}),
+
+    columnHelper.accessor('punchOut', {
+      header: 'Clock Out',
+      cell: ({ row }) => (
+        <Typography>
+          {dayjs(row.original.punchOut?.time).format('hh:mm A')}
+        </Typography>
+      ),
+    }),
+
+columnHelper.accessor('punchOut', {
+  header: 'Out Location',
+  cell: ({ row }) => {
+    const value = row.original.punchOut?.address || '';
+    return (
+      <Tooltip title={value}>
+        <span
+          style={{
+            display: 'inline-block',
+            maxWidth: '150px', 
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            verticalAlign: 'bottom',
+            cursor: 'pointer',
+          }}
+        >
+          {value}
+        </span>
+      </Tooltip>
+    );
+  },
+}),
+
+
+    columnHelper.accessor('isLate', {
+      header: 'Late',
+      cell: ({ row }) => <Typography>{row.original.isLate ? 'Yes' : 'No'}</Typography>,
+    }),
+
+    columnHelper.accessor('notes', {
+      header: 'Early Leaving',
+      cell: ({ row }) => <Typography>{row.original.notes ? 'Yes' : 'No'}</Typography>,
+    }),
+
+    columnHelper.accessor('totalMinutes', {
+      header: 'Working Time',
+      cell: ({ row }) => {
+        const hours = Math.floor(row.original.totalMinutes / 60);
+        const minutes = row.original.totalMinutes % 60;
+        return <Typography>{`${hours}h ${minutes}m`}</Typography>;
+      },
+    }),
+
+  ];
+}, []);
+
 
   const table = useReactTable({
     data,
@@ -185,46 +332,47 @@ const AttendanceReport = () => {
   }
 
   return (
-    <Card id='attendance-report'>
-      <CardHeader
-        title={<Typography variant='h4'>My Attendance Report</Typography>}
-        action={
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            <DebouncedInput
-              value={globalFilter ?? ''}
-              onChange={value => setGlobalFilter(String(value))}
-              placeholder='Search...'
-              sx={{ minWidth: 200, maxWidth: 300 }}
-            />
-            <IconButton onClick={handleMenuOpen}>
-              <TuneIcon />
-            </IconButton>
-            <Menu anchorEl={anchorEl} open={openMenu} onClose={handleMenuClose}>
-              <MenuItem onClick={handleDownloadPDF}>Download PDF</MenuItem>
-              <MenuItem onClick={handleDownloadExcel}>Download Excel</MenuItem>
-              <MenuItem>
-                <label style={{ cursor: 'pointer' }}>
-                  Import Excel
-                  <input type='file' accept='.xlsx, .xls' hidden onChange={handleImportExcel} />
-                </label>
-              </MenuItem>
-              <MenuItem onClick={handlePrint}>Print PDF</MenuItem>
-            </Menu>
-          </Box>
-        }
-      />
+    <Card>
+      <CardContent>
+        <Typography variant='h4'>My Attendance Report</Typography>
+      </CardContent>
 
-      {/* Filters */}
       <Box p={2}>
-        <Grid container spacing={2}>
-          <Grid item xs={12} sm={3}>
-            <TextField select fullWidth label='Employee' value={employee} onChange={e => setEmployee(e.target.value)}>
-              <MenuItem value='Admin'>Admin</MenuItem>
-              <MenuItem value='Employee1'>Employee1</MenuItem>
-            </TextField>
+        <Grid container spacing={2} alignItems='center'>
+          {/* Employee */}
+          <Grid item xs={12} sm={2}>
+            {user?.userType === "ADMIN" ? (
+              <CustomTextField
+                select
+                fullWidth
+                label='Employee'
+                value={employee}
+                onChange={e => setEmployee(e.target.value)}
+              >
+                {empList?.data?.map(emp => (
+                  <MenuItem key={emp._id} value={emp._id}>
+                    {emp.name}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+            ) : (
+              <CustomTextField
+
+                fullWidth
+                label='Employee'
+                value={employee || `${user?.firstName} ${user?.lastName}`}
+                disabled
+                onChange={e => setEmployee(user?._id)}
+              >
+
+              </CustomTextField>
+            )}
+
           </Grid>
+
+          {/* From Date */}
           <Grid item xs={12} sm={3}>
-            <TextField
+            <CustomTextField
               type='date'
               label='From Date'
               InputLabelProps={{ shrink: true }}
@@ -233,22 +381,51 @@ const AttendanceReport = () => {
               fullWidth
             />
           </Grid>
+
+          {/* To Date */}
           <Grid item xs={12} sm={3}>
-            <TextField
+            <CustomTextField
               type='date'
               label='To Date'
               InputLabelProps={{ shrink: true }}
               value={toDate}
               onChange={e => setToDate(e.target.value)}
+              inputProps={{
+                max: new Date().toISOString().split('T')[0]
+              }}
               fullWidth
             />
           </Grid>
-          <Grid item xs={12} sm={3}>
-            <Button variant='contained' color='primary' fullWidth>
-              Filter
-            </Button>
+
+          {/* Search */}
+          <Grid item xs={12} sm={2} mt={5}>
+            <DebouncedInput
+              value={globalFilter ?? ''}
+              onChange={value => setGlobalFilter(String(value))}
+              placeholder='Search...'
+              style={{ width: '100%' }}
+            />
+          </Grid>
+
+          {/* Filter + Tune Icon (same line) */}
+          <Grid item xs={12} sm={2} mt={5}>
+            <Box display='flex' alignItems='center' gap={1}>
+              <Button variant='contained' fullWidth onClick={handleFilter}>
+                Filter
+              </Button>
+              <IconButton onClick={handleMenuOpen}>
+                <TuneIcon />
+              </IconButton>
+            </Box>
           </Grid>
         </Grid>
+
+        {/* Export Menu */}
+        <Menu anchorEl={anchorEl} open={openMenu} onClose={handleMenuClose}>
+          <MenuItem onClick={handleDownloadPDF}>Download PDF</MenuItem>
+          <MenuItem onClick={handleDownloadExcel}>Download Excel</MenuItem>
+          <MenuItem onClick={handlePrint}>Print PDF</MenuItem>
+        </Menu>
       </Box>
 
       {/* Table */}
@@ -302,13 +479,12 @@ const AttendanceReport = () => {
 
       {/* Summary */}
       <Box display='flex' justifyContent='flex-end' p={2}>
-        <Box sx={{ border: '1px solid #ddd', p: 2, width: 200 }}>
-          <Typography>Total Working days: {summary.workingDays || 0} Days</Typography>
-          <Typography>Total Present: {summary.present || 0} Days</Typography>
-          <Typography>Total Absence: {summary.absence || 0} Days</Typography>
-          <Typography>Total Leave: {summary.leave || 0} Days</Typography>
-          <Typography>Total Late: {summary.late || 0} Days</Typography>
-          <Typography fontWeight='bold'>Total Payable Days</Typography>
+        <Box sx={{ border: '1px solid #ddd', p: 2, width: 250 }}>
+          <Typography>Total Working days: {summary.totalDays || 0} Days</Typography>
+          <Typography>Total Present: {summary.presentDays || 0} Days</Typography>
+          <Typography>Total Absence: {summary.absentDays || 0} Days</Typography>
+          <Typography>Total Late: {summary.lateDays || 0} Days</Typography>
+          <Typography fontWeight='bold'>Total Hours: {formatHours(summary.totalHours || 0)}</Typography>
         </Box>
       </Box>
     </Card>

@@ -204,24 +204,36 @@ const AddBlog = ({ data }) => {
   }
 
   const generateAIContent = async () => {
-    if (!query.trim()) return toast.error('Please enter a prompt.')
+  if (!query.trim()) return toast.error('Please enter a prompt.')
 
-    try {
-      setLoading(true)
-      const response = await GeminiService.GetGemini(query)
-      const formatted = `<p>${response
-        .trim()
-        .replace(/\n\s*\n/g, '</p><p>')
-        .replace(/\n/g, '<br />')}</p>`
-      editor?.commands.setContent(formatted)
-      toast.success('AI content generated')
-      handleCloseAi()
-    } catch {
-      toast.error('Failed to generate content')
-    } finally {
-      setLoading(false)
+  try {
+    setLoading(true)
+    const response = await GeminiService.GetGemini(query)
+
+    // safely extract text
+    const text = response?.candidates?.[0]?.content?.parts?.[0]?.text || ''
+
+    if (!text) {
+      toast.error('AI returned empty response')
+      return
     }
+
+    const formatted = `<p>${text
+      .trim()
+      .replace(/\n\s*\n/g, '</p><p>')
+      .replace(/\n/g, '<br />')}</p>`
+
+    editor?.commands.setContent(formatted)
+    toast.success('AI content generated')
+    handleCloseAi()
+  } catch (err) {
+    console.error(err)
+    toast.error('Failed to generate content')
+  } finally {
+    setLoading(false)
   }
+}
+
 
   const onSubmit = async data => {
     if (!formData.image) return toast.error('Image is required')

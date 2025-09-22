@@ -55,7 +55,6 @@ const EditUtsavPackageForm = ({ utsavPackageEdit, setselectedUtsavPackage, getPa
         setIsLoading(true)
         const res = await voucherRoute.getVoucher()
        
-
         let vouchers = []
         if (Array.isArray(res)) {
           vouchers = res
@@ -68,8 +67,12 @@ const EditUtsavPackageForm = ({ utsavPackageEdit, setselectedUtsavPackage, getPa
           vouchers = []
         }
 
-        const sortedVouchers = vouchers.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-        setVoucherTypes(sortedVouchers)
+        // ✅ सिर्फ ACTIVE vouchers रखो
+        const activeVouchers = vouchers
+          .filter(v => v.status === 'ACTIVE')
+          .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+
+        setVoucherTypes(activeVouchers)
       } catch (error) {
         console.error('Failed to fetch vouchers:', error)
         toast.error('Failed to load voucher types')
@@ -83,8 +86,6 @@ const EditUtsavPackageForm = ({ utsavPackageEdit, setselectedUtsavPackage, getPa
 
   useEffect(() => {
     if (utsavPackageEdit && voucherTypes.length > 0) {
- 
-
       setFormData({
         title: utsavPackageEdit.title || '',
         packageId: utsavPackageEdit.packageId || '',
@@ -95,7 +96,6 @@ const EditUtsavPackageForm = ({ utsavPackageEdit, setselectedUtsavPackage, getPa
       })
       setFileName(utsavPackageEdit.image ? 'Current image' : '')
 
-    
       if (Array.isArray(utsavPackageEdit.chooseVoucherType) && utsavPackageEdit.chooseVoucherType.length > 0) {
         const voucherRows = utsavPackageEdit.chooseVoucherType.map((voucherId, index) => ({
           id: Date.now() + index,
@@ -104,7 +104,6 @@ const EditUtsavPackageForm = ({ utsavPackageEdit, setselectedUtsavPackage, getPa
         setVoucherRows(voucherRows)
       }
 
-   
       if (Array.isArray(utsavPackageEdit.noOfRedeemLimit) && utsavPackageEdit.noOfRedeemLimit.length > 0) {
         const redeemRows = utsavPackageEdit.noOfRedeemLimit.map((limit, index) => ({
           id: Date.now() + index,
@@ -223,10 +222,8 @@ const EditUtsavPackageForm = ({ utsavPackageEdit, setselectedUtsavPackage, getPa
 
             <Grid item xs={12} container spacing={2}>
               <Grid item xs={12} md={6}>
-               
                 {voucherRows.map((row, index) => {
                   const availableVouchers = getAvailableVouchersForRow(row.id)
-                  
                   return (
                     <Box key={row.id} display='flex' mb={1} alignItems='center'>
                       <CustomTextField
@@ -252,7 +249,7 @@ const EditUtsavPackageForm = ({ utsavPackageEdit, setselectedUtsavPackage, getPa
                             </MenuItem>
                           ))
                         )}
-                        
+
                         {row.value && !availableVouchers.find(v => v._id === row.value) && (
                           <MenuItem key={row.value} value={row.value}>
                             {voucherTypes.find(v => v._id === row.value)?.vouchertype || 'Selected Voucher'}
@@ -265,7 +262,6 @@ const EditUtsavPackageForm = ({ utsavPackageEdit, setselectedUtsavPackage, getPa
               </Grid>
 
               <Grid item xs={12} md={6}>
-              
                 {redeemRows.map((row, index) => (
                   <Box key={row.id} display='flex' mb={1} alignItems='center' gap={1}>
                     <CustomTextField

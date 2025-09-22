@@ -1,7 +1,8 @@
+
 'use client'
 
 // React Imports
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -12,6 +13,7 @@ import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
 import CardContent from '@mui/material/CardContent'
 import CardActions from '@mui/material/CardActions'
+import Autocomplete from '@mui/material/Autocomplete'
 import subCategoryService from '@/services/category/subCategory.service'
 import serviceAttributeService from '@/services/business/service/serviceAttribute.service'
 import FiberManualRecordOutlinedIcon from '@mui/icons-material/FiberManualRecordOutlined'
@@ -78,22 +80,9 @@ const FormLayoutsSeparator = () => {
     setIsAttributesLoading(true);
     try {
       const res = await serviceAttributeService.getServiceAttributeByCatId(categoryId);
-      console.log('Attributes data:', res.data); // Debug log
-
       // Ensure we have an array of attributes
       const attributesData = Array.isArray(res.data) ? res.data : [];
       setAvailableAttributes(attributesData);
-
-      // If editing, preserve existing selections
-      if (initialData?.attributes) {
-        const updatedAttributes = { ...attributes };
-        attributesData.forEach(attr => {
-          if (initialData.attributes[attr._id] && !updatedAttributes[attr._id]) {
-            updatedAttributes[attr._id] = initialData.attributes[attr._id];
-          }
-        });
-        setAttributes(updatedAttributes);
-      }
     } catch (error) {
       console.error('Error fetching attributes:', error);
     } finally {
@@ -114,6 +103,27 @@ const FormLayoutsSeparator = () => {
     fetchSubCategories()
     fetchAttributes(companyFormData.businessCategory)
   }, [companyFormData.businessCategory])
+
+  // Build flat, searchable options from hierarchical category tree
+  const buildCategoryOptions = (nodes = [], level = 0, path = []) => {
+    const options = []
+    nodes.forEach(node => {
+      const currentPath = [...path, node.name]
+      options.push({
+        value: node._id,
+        name: node.name,
+        level,
+        path: currentPath.join(' > '),
+        searchableText: currentPath.join(' ').toLowerCase()
+      })
+      if (node.children && node.children.length) {
+        options.push(...buildCategoryOptions(node.children, level + 1, currentPath))
+      }
+    })
+    return options
+  }
+
+  const categoryOptions = useMemo(() => buildCategoryOptions(categoryTree || []), [categoryTree])
 
 
   const renderCategoryOptions = (nodes, level = 0) => {
@@ -207,43 +217,49 @@ const FormLayoutsSeparator = () => {
               </CustomTextField>
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
-              {/* <CustomTextField
-                select
-                fullWidth
-                label='Business Category'
-                value={companyFormData.businessCategory}
-                onChange={handleCategoryChange}
-                error={!!companyErrors.businessCategory}
-                helperText={companyErrors.businessCategory}
-              >
-                <MenuItem value='' disabled>Select Business Category</MenuItem>
-                {category && category.map((item) => (
-                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                ))}
-              </CustomTextField> */}
-              <CustomTextField
-                select
+              <Autocomplete
                 fullWidth
                 size='small'
-                label={
-                  <>
-                    Business Category <span style={{ color: 'red' }}>*</span>{' '}
-                  </>
+                options={categoryOptions}
+                value={
+                  categoryOptions.find(o => o.value === companyFormData.businessCategory) || null
                 }
-                value={companyFormData.businessCategory}
-                onChange={handleCategoryChange}
-                // SelectProps={{ multiple: true }}
-                error={!!companyErrors.businessCategory}
-                helperText={companyErrors.businessCategory}
-                MenuProps={{
-                  PaperProps: {
-                    style: { maxHeight: 250, overflowY: 'auto' }
-                  }
+                onChange={(_, newValue) => {
+                  handleCategoryChange({ target: { value: newValue?.value || '' } })
                 }}
-              >
-                <MenuItem value=''>None</MenuItem>
-                {renderCategoryOptions(categoryTree)}
-              </CustomTextField>
+                isOptionEqualToValue={(option, value) => option.value === value.value}
+                getOptionLabel={option => option?.name || ''}
+                filterOptions={(options, { inputValue }) => {
+                  const q = inputValue.trim().toLowerCase()
+                  if (!q) return options
+                  return options.filter(opt => opt.searchableText.includes(q))
+                }}
+                ListboxProps={{
+                  style: { maxHeight: 250, overflowY: 'auto' }
+                }}
+                renderOption={(props, option) => (
+                  <li {...props} key={option.value}>
+                    <div style={{ display: 'flex', alignItems: 'center', paddingLeft: option.level * 12 }}>
+                      <FiberManualRecordOutlinedIcon style={{ fontSize: '0.6rem', marginRight: 4 }} />
+                      {option.name}
+                    </div>
+                  </li>
+                )}
+                renderInput={params => (
+                  <CustomTextField
+                    {...params}
+                    label={
+                      <>
+                        Business Category <span style={{ color: 'red' }}>*</span>{' '}
+                      </>
+                    }
+                    placeholder='Search & select category'
+                    error={!!companyErrors.businessCategory}
+                    helperText={companyErrors.businessCategory}
+                  />
+                )}
+                clearOnEscape
+              />
             </Grid>
             {/* <Grid size={{ xs: 12, sm: 6 }}>
               <CustomTextField

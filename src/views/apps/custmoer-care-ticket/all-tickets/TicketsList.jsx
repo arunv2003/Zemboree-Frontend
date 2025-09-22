@@ -322,8 +322,8 @@ const TicketList = ({ onTicketChange }) => {
       </Card>
 
       <Dialog
-        fullWidth
-        maxWidth='lg'
+     
+        maxWidth='md'
         scroll='body'
         open={newTicketEdit}
         onClose={() => setNewTicketEdit(false)}
@@ -332,8 +332,8 @@ const TicketList = ({ onTicketChange }) => {
         <DialogCloseButton onClick={() => setNewTicketEdit(false)} disableRipple>
           <i className='tabler-x' />
         </DialogCloseButton>
-        <DialogTitle className='text-center'>Edit Ticket</DialogTitle>
-        <DialogContent sx={{ px: 4 }}>
+      
+        <DialogContent sx={{ px: 2 }}>
           {selectedTicket && (
             <NewTicketEdit
               selectedTicket={selectedTicket}
