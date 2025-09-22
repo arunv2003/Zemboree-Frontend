@@ -2,7 +2,8 @@
 import {
   Card, CardContent, CardHeader, FormControlLabel, Checkbox, Button,
   MenuItem, Typography, Radio, RadioGroup, FormControl, FormLabel,
-  TextField, Switch, Box
+  TextField, Switch, Box,
+  Autocomplete
 } from '@mui/material'
 import Grid from '@mui/material/Grid2'
 import { useAddListingFormContext } from '@/hooks/useAddListingForm'
@@ -207,20 +208,24 @@ const TimingPayment = ({ nextHandle }) => {
 
           {/* Banker Name */}
           <Grid size={{ xs: 12 }}>
-            <TextField
-              label="Banker Name"
-              fullWidth
-              select
-              value={timingFormData.bankerName || ''}
-              onChange={e => handleChange('bankerName', e.target.value)}
-              error={!!timingErrors.bankerName}
-              helperText={timingErrors.bankerName}
-            >
-              <MenuItem value="" disabled>Select Bank Name</MenuItem>
-              {bankerName && bankerName.map((item) => (
-                <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-              ))}
-            </TextField>
+            <Autocomplete
+              options={bankerName || []}
+              getOptionLabel={option => option?.name ?? ''}
+              isOptionEqualToValue={(option, value) => option?._id === value?._id}
+              value={(bankerName || []).find(b => b._id === timingFormData.bankerName) || null}
+              onChange={(e, newValue) => handleChange('bankerName', newValue?._id || '')}
+              clearOnEscape
+              autoHighlight
+              renderInput={params => (
+                <TextField
+                  {...params}
+                  label="Banker Name"
+                  fullWidth
+                  error={!!timingErrors.bankerName}
+                  helperText={timingErrors.bankerName}
+                />
+              )}
+            />
           </Grid>
 
           {/* Action Buttons */}
