@@ -16,7 +16,6 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import TextField from '@mui/material/TextField'
 import Autocomplete from '@mui/material/Autocomplete'
 import { FiberManualRecord } from '@mui/icons-material'
-import manageHolidaysServices from '@/services/leave-management/manageHolidays'
 
 // Form + Scroll
 import { useForm, Controller } from 'react-hook-form'
@@ -42,7 +41,6 @@ const calendarsColor = {
   Personal: 'error',
   Business: 'primary',
   Family: 'warning',
-  Holiday: 'success',
   ETC: 'info'
 }
 
@@ -66,7 +64,7 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
   const [searchData, setSearchData] = useState([])
   const [selectedUser, setSelectedUser] = useState(null)
   const [isLoading, setIsLoading] = useState(false)
-  const [holiday, setHoliday] = useState([])
+  
 
   const {
     control,
@@ -216,17 +214,7 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
     } catch (err) {}
   }
 
-  const fetchHolidays = async () => {
-    try {
-      const response = await manageHolidaysServices.getAllHolidays()
-      const holidayData = response?.data?.data || response?.data || []
-      setHoliday(holidayData)
-    } catch (err) {}
-  }
 
-  useEffect(() => {
-    fetchHolidays()
-  }, [])
 
   const handleCreateEvent = async eventData => {
     try {
@@ -448,7 +436,7 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
               onChange={e => setValues({ ...values, calendar: e.target.value })}
               disabled={isLoading}
             >
-              {['Personal', 'Business', 'Family', 'Holiday', 'ETC'].map(cal => (
+              {['Personal', 'Business', 'Family', 'ETC'].map(cal => (
                 <MenuItem key={cal} value={cal}>
                   <Box display='flex' alignItems='center' gap={1}>
                     <FiberManualRecord fontSize='small' color={calendarsColor[cal] || 'primary'} />
