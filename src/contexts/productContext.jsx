@@ -1,9 +1,9 @@
 'use client'
-import React, { createContext, useContext, useState } from 'react'
+import React, { createContext, useContext, useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
 import product1Service from '@/services/product/product1'
 import { useParams } from 'next/navigation'
-
+import SlugCheck from '@/services/product/product1'
 // --- Initial State Definitions ---
 
 
@@ -22,7 +22,7 @@ export const ProductFormProvider = ({ children }) => {
     const [categoryName, setCategoryName] = useState('')
 
     const [formData, setFormData] = useState({
-        businessId:businessId,
+        businessId: businessId,
         productName: '',
         thumbnail: '',
         images: [],
@@ -36,8 +36,10 @@ export const ProductFormProvider = ({ children }) => {
         attributes: {},
         gst: '',
         hsnCode: '',
-        shipingPrice:"",
-        packageDimensions: '',
+        shipingPrice: "",
+        length: '',
+        height: '',
+        width: '',
         packageWeight: '',
         countryOfOrigin: '',
         manufacturerDetails: '',
@@ -55,7 +57,7 @@ export const ProductFormProvider = ({ children }) => {
         returnPolicy: '',
     })
 
-
+   
     const handleFormChange = (field, value) => {
         setFormData(prev => ({ ...prev, [field]: value }))
     }
@@ -88,7 +90,7 @@ export const ProductFormProvider = ({ children }) => {
                         status: product.status || 'PENDING',
                         sku: product.sku || '',
                         quantity: product.quantity || product.stockQuantity || 0,
-                    
+
                     }
 
                     setProductData(normalizedData)
