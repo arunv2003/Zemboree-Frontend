@@ -230,13 +230,9 @@ export const MODULES = [
       { name: 'utsav_packages', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'discount_List', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'All_orders', permissions: ['view', 'edit', 'delete', 'global_view'] },
-<<<<<<< HEAD
       { name: 'order_status', permissions: ['edit'] },
-      { name: 'members_list', permissions: ['view', 'add', 'edit', 'delete'] }
-=======
       { name: 'members_list', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'approvel_list', permissions: ['view', 'edit', 'delete', 'global_view'] }
->>>>>>> 380c93f43c0d9e23dc7455849b8489a50a69f28f
     ]
   },
   
