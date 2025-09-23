@@ -95,6 +95,8 @@ const AllEnquiryTable = () => {
 
     const handleGetAllEnq = async () => {
         const res = await businessEnquiry.getAllEnquiry()
+        console.log(res, "resresresres");
+        
         setData(res?.data)
     }
 
