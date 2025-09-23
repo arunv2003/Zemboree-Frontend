@@ -41,50 +41,50 @@ const OrdersDialog = ({ open, onClose, order }) => {
       <DialogTitle>Order Details</DialogTitle>
       <DialogContent dividers>
         <Grid container spacing={2}>
-  <Grid item xs={6}>
-    <Typography sx={{ fontWeight: 'bold' }}>Order ID</Typography>
-    <Typography>{order.orderId || ''}</Typography>
-  </Grid>
-  
-  <Grid item xs={6}>
-    <Typography  sx={{ fontWeight: 'bold' }}>User ID</Typography>
-    <Typography>{order.userId?.userId || ''}</Typography>
-  </Grid>
-  
-  <Grid item xs={6}>
-    <Typography  sx={{ fontWeight: 'bold' }}>Package</Typography>
-    <Typography>{order.choosePackage?.title || ''}</Typography>
-  </Grid>
-  
-  <Grid item xs={6}>
-    <Typography  sx={{ fontWeight: 'bold' }}>Transaction ID</Typography>
-    <Typography>{order.transactionId || ''}</Typography>
-  </Grid>
-  
-  <Grid item xs={6}>
-    <Typography  sx={{ fontWeight: 'bold' }}>Payment Gateway</Typography>
-    <Typography>{order.paymentGateway || ''}</Typography>
-  </Grid>
-  
-  <Grid item xs={6}>
-    <Typography  sx={{ fontWeight: 'bold' }}>Payment Date</Typography>
-    <Typography>{order.paymentDate ? new Date(order.paymentDate).toLocaleDateString() : ''}</Typography>
-  </Grid>
-  
-  <Grid item xs={6}>
-    <Typography  sx={{ fontWeight: 'bold' }}>Created By</Typography>
-    <Typography>{order.createdBy?.firstName ? `${order.createdBy.firstName} ${order.createdBy.lastName}` : ''}</Typography>
-  </Grid>
-  
-  <Grid item xs={6}>
-    <Typography  sx={{ fontWeight: 'bold' }}>Payment Status</Typography>
-    <Chip 
-      label={order.paymentStatus?.toUpperCase() || ''} 
-      color={statusColors[order.paymentStatus?.toUpperCase()] || 'default'} 
-      size="small" 
-    />
-  </Grid>
-</Grid>
+          <Grid item xs={6}>
+            <Typography sx={{ fontWeight: 'bold' }}>Order ID</Typography>
+            <Typography>{order.orderId || ''}</Typography>
+          </Grid>
+
+          <Grid item xs={6}>
+            <Typography sx={{ fontWeight: 'bold' }}>User ID</Typography>
+            <Typography>{order.userId?.userId || ''}</Typography>
+          </Grid>
+
+          <Grid item xs={6}>
+            <Typography sx={{ fontWeight: 'bold' }}>Package</Typography>
+            <Typography>{order.choosePackage?.title || ''}</Typography>
+          </Grid>
+
+          <Grid item xs={6}>
+            <Typography sx={{ fontWeight: 'bold' }}>Transaction ID</Typography>
+            <Typography>{order.transactionId || ''}</Typography>
+          </Grid>
+
+          <Grid item xs={6}>
+            <Typography sx={{ fontWeight: 'bold' }}>Payment Gateway</Typography>
+            <Typography>{order.paymentGateway || ''}</Typography>
+          </Grid>
+
+          <Grid item xs={6}>
+            <Typography sx={{ fontWeight: 'bold' }}>Payment Date</Typography>
+            <Typography>{order.paymentDate ? new Date(order.paymentDate).toLocaleDateString() : ''}</Typography>
+          </Grid>
+
+          <Grid item xs={6}>
+            <Typography sx={{ fontWeight: 'bold' }}>Created By</Typography>
+            <Typography>{order.createdBy?.firstName ? `${order.createdBy.firstName} ${order.createdBy.lastName}` : ''}</Typography>
+          </Grid>
+
+          <Grid item xs={6}>
+            <Typography sx={{ fontWeight: 'bold' }}>Payment Status</Typography>
+            <Chip
+              label={order.paymentStatus?.toUpperCase() || ''}
+              color={statusColors[order.paymentStatus?.toUpperCase()] || 'default'}
+              size="small"
+            />
+          </Grid>
+        </Grid>
 
         <Box mt={3} textAlign="right">
           <Button variant="contained" onClick={onClose}>Close</Button>
@@ -175,10 +175,10 @@ const AllOrders = () => {
   const columns = useMemo(() => [
     columnHelper.accessor('orderId', { header: 'ORDER ID', cell: info => info.getValue() || 'N/A' }),
     columnHelper.accessor('userId', { header: 'USER ID', cell: info => info.getValue()?.userId || 'N/A' }),
-    columnHelper.accessor('choosePackage', { header: 'PACKAGE NAME', cell: info => info.getValue()?.title  }),
+    columnHelper.accessor('choosePackage', { header: 'PACKAGE NAME', cell: info => info.getValue()?.title }),
     columnHelper.accessor('paymentGateway', { header: 'PAYMENT GATEWAY', cell: info => info.getValue() }),
     columnHelper.accessor('transactionId', { header: 'TRANSACTION ID', cell: info => info.getValue() }),
-    columnHelper.accessor('paymentDate', { header: 'PAYMENT DATE', cell: info => info.getValue() ? new Date(info.getValue()).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' }) : '' }),
+    columnHelper.accessor('updatedAt', { header: 'PAYMENT DATE', cell: info => info.getValue() ? new Date(info.getValue()).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' }) : '' }),
     columnHelper.accessor('createdBy', { header: 'CREATED BY', cell: info => info.getValue()?.firstName ? `${info.getValue().firstName} ${info.getValue().lastName}` : 'N/A' }),
     columnHelper.accessor('paymentStatus', {
       header: 'PAYMENT STATUS',
@@ -195,32 +195,32 @@ const AllOrders = () => {
         const { paymentGateway, _id } = row.original;
         return (
           <Box display='flex' gap={1}>
-  {hasPermission("utsav_package_all_order:view") && (
-    <Button size='small' onClick={() => { setViewData(row.original); setViewOpen(true); }}>
-      <i className='tabler-eye' />
-    </Button>
-  )}
+            {hasPermission("utsav_package_all_order:view") && (
+              <Button size='small' onClick={() => { setViewData(row.original); setViewOpen(true); }}>
+                <i className='tabler-eye' />
+              </Button>
+            )}
 
-  {paymentGateway?.toLowerCase() === 'manual' && hasPermission("utsav_package_All_orders:edit") && (
-    <Button size='small' onClick={() => handleEdit(row.original)}>
-      <i className='tabler-edit' />
-    </Button>
-  )}
+            {paymentGateway?.toLowerCase() === 'manual' && hasPermission("utsav_package_All_orders:edit") && (
+              <Button size='small' onClick={() => handleEdit(row.original)}>
+                <i className='tabler-edit' />
+              </Button>
+            )}
 
-  {/* {hasPermission("utsav_package_All_orders:delete") && (
+            {/* {hasPermission("utsav_package_All_orders:delete") && (
     <Button size='small' color='error' onClick={() => handleDelete(_id)}>
       <i className='tabler-trash' />
     </Button> */}
 
 
-{hasPermission("utsav_package_All_orders:delete")&& (
-             <DeleteConfirmationDialog
-               itemName='Order list'
-               onConfirm={() =>  handleDelete(_id)}
-               icon={<i className='tabler-trash text-2xl text-error' />}
-             />
-           )} 
-</Box>
+            {hasPermission("utsav_package_All_orders:delete") && (
+              <DeleteConfirmationDialog
+                itemName='Order list'
+                onConfirm={() => handleDelete(_id)}
+                icon={<i className='tabler-trash text-2xl text-error' />}
+              />
+            )}
+          </Box>
 
         );
       }
@@ -242,68 +242,68 @@ const AllOrders = () => {
 
   return (
     <Card>
-     <Box 
-  sx={{ 
-    display: 'flex', 
-    justifyContent: 'space-between', 
-    alignItems: 'center',
-    px: 4, 
-    pt: 4, 
-    pb: 2,
-    flexWrap: 'wrap', 
-    gap: 2,
-    '@media (max-width: 768px)': {
-      flexDirection: 'column',
-      alignItems: 'stretch',
-      gap: 3
-    }
-  }}
->
-  <Typography variant='h4' >
-    Orders List
-  </Typography>
-  
-  <Box 
-    sx={{ 
-      display: 'flex', 
-      gap: 2, 
-      alignItems: 'center',
-      '@media (max-width: 768px)': {
-        flexDirection: 'column',
-        width: '100%'
-      }
-    }}
-  >
-    <DebouncedInput 
-      value={globalFilter ?? ''} 
-      onChange={value => setGlobalFilter(String(value))} 
-      placeholder='Search all columns...' 
-      sx={{ 
-        minWidth: 250,
-        '@media (max-width: 768px)': {
-          minWidth: 'auto',
-          width: '100%'
-        }
-      }} 
-    />
-    {hasPermission("utsav_package_All_orders:add") && (
-      <Button 
-        variant='contained' 
-        sx={{ 
-          color: 'white',
-          minWidth: 120,
-          height: 'fit-content',
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          px: 4,
+          pt: 4,
+          pb: 2,
+          flexWrap: 'wrap',
+          gap: 2,
           '@media (max-width: 768px)': {
-            width: '100%'
+            flexDirection: 'column',
+            alignItems: 'stretch',
+            gap: 3
           }
-        }} 
-        onClick={handleAdd}
+        }}
       >
-        Add New
-      </Button>
-    )}
-  </Box>
-</Box>
+        <Typography variant='h4' >
+          Orders List
+        </Typography>
+
+        <Box
+          sx={{
+            display: 'flex',
+            gap: 2,
+            alignItems: 'center',
+            '@media (max-width: 768px)': {
+              flexDirection: 'column',
+              width: '100%'
+            }
+          }}
+        >
+          <DebouncedInput
+            value={globalFilter ?? ''}
+            onChange={value => setGlobalFilter(String(value))}
+            placeholder='Search all columns...'
+            sx={{
+              minWidth: 250,
+              '@media (max-width: 768px)': {
+                minWidth: 'auto',
+                width: '100%'
+              }
+            }}
+          />
+          {hasPermission("utsav_package_All_orders:add") && (
+            <Button
+              variant='contained'
+              sx={{
+                color: 'white',
+                minWidth: 120,
+                height: 'fit-content',
+                '@media (max-width: 768px)': {
+                  width: '100%'
+                }
+              }}
+              onClick={handleAdd}
+            >
+              Add New
+            </Button>
+          )}
+        </Box>
+      </Box>
 
       <div className='overflow-x-auto mt-4'>
         <table className={styles.table}>
