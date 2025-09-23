@@ -1,23 +1,32 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { Card, CardContent, Grid, Button, Box, MenuItem } from '@mui/material'
-import { useRouter } from 'next/navigation'
-import CustomTextField from '@/@core/components/mui/TextField'
-import createUtsavService from '@/services/utsav-packages/createOrder.Service'
-import { toast } from 'react-toastify'
-import { useAuth } from '@/contexts/AuthContext'
+import { useState, useEffect } from 'react';
+import {
+  Card,
+  CardHeader,
+  CardContent,
+  Grid,
+  Button,
+  Box,
+  Typography,
+  MenuItem,
+  Chip
+} from '@mui/material';
+import { useRouter } from 'next/navigation';
+import CustomTextField from '@/@core/components/mui/TextField';
+import createUtsavService from '@/services/utsav-packages/createOrder.Service';
+import { toast } from 'react-toastify';
+import { useAuth } from '@/contexts/AuthContext';
 
 const productStatusOptions = [
   { value: 'PENDING', label: 'PENDING' },
-  { value: 'COMPLETED', label: 'COMPLETED' }
-]
+  { value: 'COMPLETED', label: 'COMPLETED' },
+
+];
 
 const OrdersEdit = ({ orderData, onClose, fetchOrders }) => {
-  const router = useRouter()
-   const { hasPermission } = useAuth();
-
-
+  const router = useRouter();
+  const { hasPermission } = useAuth();
   const [formData, setFormData] = useState({
     orderId: '',
     userId: '',
@@ -135,7 +144,6 @@ const OrdersEdit = ({ orderData, onClose, fetchOrders }) => {
                 onChange={e => handleInputChange('paymentDate', e.target.value)}
               />
             </Grid>
-
             <Grid item xs={12} md={6}>
               <CustomTextField
                 select
@@ -143,7 +151,7 @@ const OrdersEdit = ({ orderData, onClose, fetchOrders }) => {
                 label='Payment Status'
                 value={formData.paymentStatus}
                 onChange={e => handleInputChange('paymentStatus', e.target.value)}
-                 disabled={!hasPermission('utsav_package_approvel_list:edit')}
+                disabled={hasPermission('utsav_package_All_orders:edit') && !hasPermission('utsav_package_order_status:edit')}
               >
                 {productStatusOptions.map(status => (
                   <MenuItem key={status.value} value={status.value}>
@@ -152,6 +160,7 @@ const OrdersEdit = ({ orderData, onClose, fetchOrders }) => {
                 ))}
               </CustomTextField>
             </Grid>
+
 
             <Grid item xs={12} md={6}>
               <CustomTextField

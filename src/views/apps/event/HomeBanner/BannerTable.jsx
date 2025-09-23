@@ -7,7 +7,8 @@ import {
     Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions,
     Autocomplete,
     Avatar,
-    Chip
+    Chip,
+    CircularProgress
 } from '@mui/material'
 import tableStyles from '@core/styles/table.module.css'
 import PaginationRounded from '../../announce/list/pagination'
@@ -54,7 +55,8 @@ function BannerTable(props) {
         data,
         // Edit Api
         EditBanner,
-        DeleteBanner
+        DeleteBanner,
+        imageLoading
     } = props
 
 
@@ -286,6 +288,9 @@ function BannerTable(props) {
                                     </Typography>
                                 )}
                             </div>
+                            {imageLoading.webBanner && (
+                                <CircularProgress size={20} className='mt-2' />
+                            )}
                         </div>
 
 
@@ -325,6 +330,9 @@ function BannerTable(props) {
                                     </Typography>
                                 )}
                             </div>
+                            {imageLoading.mobBanner && (
+                                <CircularProgress size={20} className='mt-2' />
+                            )}
                         </div>
 
                         <div>
@@ -400,7 +408,7 @@ function BannerTable(props) {
                     <Button onClick={handleEditClose} variant='tonal' color='secondary'>
                         Close
                     </Button>
-                    {hasPermission('event_banner:edit') && (
+                    {hasPermission('event_masters:edit') && (
                         <Button onClick={handleSubmit} variant='contained'>
                             Edit Banner
                         </Button>
@@ -428,7 +436,7 @@ function BannerTable(props) {
                             </Select>
                         </FormControl>
 
-                        {hasPermission('event_banner:add') && (
+                        {hasPermission('event_masters:add') && (
                             <Button
                                 variant='contained'
                                 onClick={() => {
@@ -481,7 +489,7 @@ function BannerTable(props) {
 
                                 <TableCell className='p-2'>
 
-                                    {hasPermission('event_banner:edit') && (
+                                    {hasPermission('event_masters:edit') && (
                                         <Pencil
                                             onClick={() => handleEditOpen(row)}
                                             className='text-blue-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'
@@ -489,7 +497,7 @@ function BannerTable(props) {
 
                                     )}
 
-                                    {hasPermission('event_banner:delete') && (
+                                    {hasPermission('event_masters:delete') && (
                                         <Trash2
                                             onClick={() => DeleteFun(row?._id)}
                                             className='text-red-500 mx-2 size-5 cursor-pointer hover:scale-110 transition'

@@ -12,7 +12,7 @@ import DialogActions from '@mui/material/DialogActions'
 
 import DialogCloseButton from '@components/dialogs/DialogCloseButton'
 import CustomTextField from '@/@core/components/mui/TextField'
-import { Autocomplete, Avatar, MenuItem } from '@mui/material'
+import { Autocomplete, Avatar, CircularProgress, MenuItem } from '@mui/material'
 
 import { toast } from 'react-toastify'
 import GoogleMapLocation from '../ManageEvent/GoogleMapLocation'
@@ -46,7 +46,8 @@ const AddModal = (props) => {
         FetchBanner,
         // add state
         Adddata,
-        setAdddata
+        setAdddata,
+        imageLoading
     } = props
 
     // console.log(imageName, "dd")
@@ -200,6 +201,9 @@ const AddModal = (props) => {
                                     </Typography>
                                 )}
                             </div>
+                            {imageLoading.webBanner && (
+                                <CircularProgress size={20} className='mt-2' />
+                            )}
                         </div>
 
                     </div>
@@ -227,6 +231,7 @@ const AddModal = (props) => {
                                         key={Adddata.mobBanner ? 'file-selected' : 'file-empty'} // Add key to force re-render
                                     />
                                 </Button>
+
                                 {Adddata.mobBanner && (
                                     <Typography variant='body2' component={'div'} className='mt-2 text-green-700 truncate w-96 align-bottom'>
                                         Selected: {imageName?.mobBanner}
@@ -239,6 +244,9 @@ const AddModal = (props) => {
                                     </Typography>
                                 )}
                             </div>
+                            {imageLoading.mobBanner && (
+                                <CircularProgress size={20} className='mt-2' />
+                            )}
                         </div>
 
                         <div>
