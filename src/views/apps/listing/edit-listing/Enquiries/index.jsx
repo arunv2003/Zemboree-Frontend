@@ -27,8 +27,8 @@ const FollowUpsTab = () => {
           <TabList onChange={handleChange} aria-label="Follow Ups Sub Tabs" variant="scrollable">
             <Tab label='Get Business Enquiry' icon={<i className='tabler-building-skyscraper' />} iconPosition='start' value="getBusiness" />
             <Tab label="Get Product Enquiry" icon={<i className='tabler-package' />} iconPosition='start' value="getProduct" />
-            <Tab label="Send Business Enquiry" icon={<i className='tabler-briefcase' />} iconPosition='start' value="sendBusiness" />
-            <Tab label="Send Product Enquiry" icon={<i className='tabler-box' />} iconPosition='start' value="sendProduct" />
+            {/* <Tab label="Send Business Enquiry" icon={<i className='tabler-briefcase' />} iconPosition='start' value="sendBusiness" />
+            <Tab label="Send Product Enquiry" icon={<i className='tabler-box' />} iconPosition='start' value="sendProduct" /> */}
           </TabList>
         </Grid>
         <Grid size={{ xs: 12 }}>
@@ -38,12 +38,12 @@ const FollowUpsTab = () => {
           <TabPanel value="getProduct">
             <GetProduct />
           </TabPanel>
-          <TabPanel value="sendBusiness">
+          {/* <TabPanel value="sendBusiness">
             <SendBusiness />
           </TabPanel>
           <TabPanel value="sendProduct">
             <SendProduct />
-          </TabPanel>
+          </TabPanel> */}
         </Grid>
       </Grid>
     </TabContext>
