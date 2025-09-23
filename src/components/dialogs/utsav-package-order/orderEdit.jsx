@@ -1,6 +1,5 @@
 'use client'
 
-<<<<<<< HEAD
 import { useState, useEffect } from 'react';
 import {
   Card,
@@ -28,26 +27,6 @@ const productStatusOptions = [
 const OrdersEdit = ({ orderData, onClose, fetchOrders }) => {
   const router = useRouter();
   const { hasPermission } = useAuth();
-=======
-import { useState, useEffect } from 'react'
-import { Card, CardContent, Grid, Button, Box, MenuItem } from '@mui/material'
-import { useRouter } from 'next/navigation'
-import CustomTextField from '@/@core/components/mui/TextField'
-import createUtsavService from '@/services/utsav-packages/createOrder.Service'
-import { toast } from 'react-toastify'
-import { useAuth } from '@/contexts/AuthContext'
-
-const productStatusOptions = [
-  { value: 'PENDING', label: 'PENDING' },
-  { value: 'COMPLETED', label: 'COMPLETED' }
-]
-
-const OrdersEdit = ({ orderData, onClose, fetchOrders }) => {
-  const router = useRouter()
-   const { hasPermission } = useAuth();
-
-
->>>>>>> 380c93f43c0d9e23dc7455849b8489a50a69f28f
   const [formData, setFormData] = useState({
     orderId: '',
     userId: '',
@@ -172,11 +151,7 @@ const OrdersEdit = ({ orderData, onClose, fetchOrders }) => {
                 label='Payment Status'
                 value={formData.paymentStatus}
                 onChange={e => handleInputChange('paymentStatus', e.target.value)}
-<<<<<<< HEAD
                 disabled={hasPermission('utsav_package_All_orders:edit') && !hasPermission('utsav_package_order_status:edit')}
-=======
-                 disabled={!hasPermission('utsav_package_approvel_list:edit')}
->>>>>>> 380c93f43c0d9e23dc7455849b8489a50a69f28f
               >
                 {productStatusOptions.map(status => (
                   <MenuItem key={status.value} value={status.value}>
