@@ -412,65 +412,183 @@ const GoalReport = ({ id }) => {
     }
   }
 
+  // const handleSelectedReport = async () => {
+  //   try {
+  //     if (!selectedEmpIds.length) return
+
+  //     let response
+
+  //     if (form.goalType === 'Enroll Fresh Business') {
+  //       response = await goalService.getFreshBusiness({
+  //         start: form.startDate,
+  //         end: form.endDate,
+  //         employee: selectedEmpIds[0]
+  //       })
+  //     } else if (form.goalType === 'Paid Banner Listing') {
+  //       response = await goalService.getPaidBannerListing({
+  //         start: form.startDate,
+  //         end: form.endDate,
+  //         employee: selectedEmpIds[0]
+  //       })
+  //     } else if (form.goalType === 'Update Existing Business') {
+  //       response = await goalService.getUpdateBusiness({
+  //         start: form.startDate,
+  //         end: form.endDate,
+  //         employee: selectedEmpIds[0]
+  //       })
+  //     } else if (form.goalType === 'Enroll Fresh Temple') {
+  //       response = await goalService.getFreshTemple({
+  //         start: form.startDate,
+  //         end: form.endDate,
+  //         employee: selectedEmpIds[0]
+  //       })
+  //     } else if (form.goalType === 'Enroll Fresh Gurudwara') {
+  //       response = await goalService.getGuruDwara({
+  //         start: form.startDate,
+  //         end: form.endDate,
+  //         employee: selectedEmpIds[0]
+  //       })
+  //     } else if (form.goalType === 'Convert Free Business To Paid') {
+  //       response = await goalService.ConvertFreeBusinessToPaid({
+  //         start: form.startDate,
+  //         end: form.endDate,
+  //         employee: selectedEmpIds[0]
+  //       })
+  //     } else if (form.goalType === 'Enroll Fresh Mosque') {
+  //       response = await goalService.getMosque({
+  //         start: form.startDate,
+  //         end: form.endDate,
+  //         employee: selectedEmpIds[0]
+  //       })
+  //     } else {
+  //       toast.error('Unknown goal type. Please check the goal configuration.')
+  //       return
+  //     }
+
+  //     setBusinessDetails(response?.data || [])
+  //   } catch (error) {
+  //     toast.error(error?.message || 'Failed to fetch report data.')
+  //     setBusinessDetails([])
+  //   }
+  // }
+
   const handleSelectedReport = async () => {
-    try {
-      if (!selectedEmpIds.length) return
+  try {
+    if (!selectedEmpIds.length) return
 
-      let response
+    let response
 
-      if (form.goalType === 'Enroll Fresh Business') {
-        response = await goalService.getFreshBusiness({
-          start: form.startDate,
-          end: form.endDate,
-          employee: selectedEmpIds[0]
-        })
-      } else if (form.goalType === 'Paid Banner Listing') {
-        response = await goalService.getPaidBannerListing({
-          start: form.startDate,
-          end: form.endDate,
-          employee: selectedEmpIds[0]
-        })
-      } else if (form.goalType === 'Update Existing Business') {
-        response = await goalService.getUpdateBusiness({
-          start: form.startDate,
-          end: form.endDate,
-          employee: selectedEmpIds[0]
-        })
-      } else if (form.goalType === 'Enroll Fresh Temple') {
-        response = await goalService.getFreshTemple({
-          start: form.startDate,
-          end: form.endDate,
-          employee: selectedEmpIds[0]
-        })
-      } else if (form.goalType === 'Enroll Fresh Gurudwara') {
-        response = await goalService.getGuruDwara({
-          start: form.startDate,
-          end: form.endDate,
-          employee: selectedEmpIds[0]
-        })
-      } else if (form.goalType === 'Convert Free Business To Paid') {
-        response = await goalService.ConvertFreeBusinessToPaid({
-          start: form.startDate,
-          end: form.endDate,
-          employee: selectedEmpIds[0]
-        })
-      } else if (form.goalType === 'Enroll Fresh Mosque') {
-        response = await goalService.getMosque({
-          start: form.startDate,
-          end: form.endDate,
-          employee: selectedEmpIds[0]
-        })
-      } else {
-        toast.error('Unknown goal type. Please check the goal configuration.')
+    if (form.goalType === 'Enroll Fresh Business') {
+      response = await goalService.getFreshBusiness({
+        start: form.startDate,
+        end: form.endDate,
+        employee: selectedEmpIds[0]
+      })
+
+      if (!response?.data || response.data.length === 0) {
+        toast.error('No businesses found')
         return
       }
+      toast.success('Fresh business report loaded successfully')
+    } 
+    
+    else if (form.goalType === 'Paid Banner Listing') {
+      response = await goalService.getPaidBannerListing({
+        start: form.startDate,
+        end: form.endDate,
+        employee: selectedEmpIds[0]
+      })
 
-      setBusinessDetails(response?.data || [])
-    } catch (error) {
-      toast.error(error?.message || 'Failed to fetch report data.')
-      setBusinessDetails([])
+      if (!response?.data || response.data.length === 0) {
+        toast.error('No paid banner listings found')
+        return
+      }
+      toast.success('Paid banner listing report loaded successfully')
+    } 
+    
+    else if (form.goalType === 'Update Existing Business') {
+      response = await goalService.getUpdateBusiness({
+        start: form.startDate,
+        end: form.endDate,
+        employee: selectedEmpIds[0]
+      })
+
+      if (!response?.data || response.data.length === 0) {
+        toast.error('No updated businesses found')
+        return
+      }
+      toast.success('Updated business report loaded successfully')
+    } 
+    
+    else if (form.goalType === 'Enroll Fresh Temple') {
+      response = await goalService.getFreshTemple({
+        start: form.startDate,
+        end: form.endDate,
+        employee: selectedEmpIds[0]
+      })
+
+      if (!response?.data || response.data.length === 0) {
+        toast.error('Temple not found')
+        return
+      }
+      toast.success('Temple report loaded successfully')
+    } 
+    
+    else if (form.goalType === 'Enroll Fresh Gurudwara') {
+      response = await goalService.getGuruDwara({
+        start: form.startDate,
+        end: form.endDate,
+        employee: selectedEmpIds[0]
+      })
+
+      if (!response?.data || response.data.length === 0) {
+        toast.error('Gurudwara not found')
+        return
+      }
+      toast.success('Gurudwara report loaded successfully')
+    } 
+    
+    else if (form.goalType === 'Convert Free Business To Paid') {
+      response = await goalService.ConvertFreeBusinessToPaid({
+        start: form.startDate,
+        end: form.endDate,
+        employee: selectedEmpIds[0]
+      })
+
+      if (!response?.data || response.data.length === 0) {
+        toast.error('No converted businesses found')
+        return
+      }
+      toast.success('Converted business report loaded successfully')
+    } 
+    
+    else if (form.goalType === 'Enroll Fresh Mosque') {
+      response = await goalService.getMosque({
+        start: form.startDate,
+        end: form.endDate,
+        employee: selectedEmpIds[0]
+      })
+
+      if (!response?.data || response.data.length === 0) {
+        toast.error('Mosque not found')
+        return
+      }
+      toast.success('Mosque report loaded successfully')
+    } 
+    
+    else {
+      toast.error('Unknown goal type. Please check the goal configuration.')
+      return
     }
+
+    // ✅ Finally set the data
+    setBusinessDetails(response?.data || [])
+  } catch (error) {
+    toast.error(error?.message || 'Failed to fetch report data.')
+    setBusinessDetails([])
   }
+}
+
 
   const handlePrint = () => {
     const printContents = document.getElementById('report-table-only')

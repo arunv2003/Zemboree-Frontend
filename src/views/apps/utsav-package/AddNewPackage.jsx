@@ -47,10 +47,9 @@ const AddNewPackageForm = ({ data }) => {
     ; (async () => {
       try {
         const v = await voucherRoute.getVoucher()
-        console.log(v,"sfrg");
-        
+        const activeVouchers = (v?.data || []).filter(v => v.status === "ACTIVE") // ✅ सिर्फ ACTIVE
         const p = await createPackageService.getPackage()
-        setVoucherTypes(v?.data || [])
+        setVoucherTypes(activeVouchers)
         setExistingPackages(p?.data || [])
       } catch {
         toast.error('Failed to load data')
@@ -148,7 +147,7 @@ const AddNewPackageForm = ({ data }) => {
     submitData.append('status', formValues.status.toUpperCase())
     submitData.append('image', formData.image)
 
-    // ✅ Fixed: Send with correct field names that match backend expectations
+   
     submitData.append('chooseVoucherType', JSON.stringify(voucherValues))
     submitData.append('noOfRedeemLimit', JSON.stringify(redeemValues))
 
@@ -222,17 +221,11 @@ const AddNewPackageForm = ({ data }) => {
                             r => r.value === v._id && r.id !== row.id
                           )
                         )
-                        .map(v => {
-                          if (v.status === "ACTIVE") {
-                            return (
-                              <MenuItem key={v._id} value={v._id}>
-                                {v.vouchertype}
-                              </MenuItem>
-                            )
-                          }
-                        })
-                      }
-
+                        .map(v => (
+                          <MenuItem key={v._id} value={v._id}>
+                            {v.vouchertype}
+                          </MenuItem>
+                        ))}
                     </CustomTextField>
                   </Box>
                 ))}

@@ -207,8 +207,8 @@ const ApplyForLeaveTable = () => {
             </IconButton>}
 
             {hasPermission("leave management_leaveApplication:view")&&<IconButton onClick={() => {
-              setShowData(true)
               setempData(row.original)
+              setShowData(true)
             }}>
             <Tooltip placement="top-end" title="View">
               <i className='tabler-eye text-green-500' />

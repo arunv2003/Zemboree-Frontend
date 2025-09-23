@@ -32,7 +32,7 @@ import FileUploaderMultiple from "../fileUploaderMultiple"
 import { Grid } from "@mui/system"
 import { useproductContext } from "@/contexts/productContext"
 
-const VariationsTab = ({ setHasVariants }) => {
+const VariationsTab = () => {
   const { handleFormChange, formData } = useproductContext()
 
   const [editVariantDialog, setEditVariantDialog] = useState({
@@ -77,9 +77,9 @@ const VariationsTab = ({ setHasVariants }) => {
       formData.productVariations.map(v =>
         v.id === variationId
           ? {
-              ...v,
-              options: [...v.options, { id: Date.now(), label: "", value: "" }]
-            }
+            ...v,
+            options: [...v.options, { id: Date.now(), label: "", value: "" }]
+          }
           : v
       )
     )
@@ -102,11 +102,11 @@ const VariationsTab = ({ setHasVariants }) => {
       formData.productVariations.map(v =>
         v.id === variationId
           ? {
-              ...v,
-              options: v.options.map(o =>
-                o.id === optionId ? { ...o, [field]: value } : o
-              )
-            }
+            ...v,
+            options: v.options.map(o =>
+              o.id === optionId ? { ...o, [field]: value } : o
+            )
+          }
           : v
       )
     )
@@ -180,7 +180,7 @@ const VariationsTab = ({ setHasVariants }) => {
               checked={formData.hasVariants}
               onChange={e => {
                 const checked = e.target.checked
-                setHasVariants?.(checked)
+
                 handleFormChange("hasVariants", checked)
                 if (!checked) {
                   handleFormChange("productVariations", [])
@@ -209,7 +209,7 @@ const VariationsTab = ({ setHasVariants }) => {
               </IconButton>
 
               <Grid container spacing={3}>
-                <Grid size={{xs:12,md:6}}>
+                <Grid size={{ xs: 12, md: 6 }}>
                   <CustomTextField
                     fullWidth
                     label="Name*"
@@ -219,7 +219,7 @@ const VariationsTab = ({ setHasVariants }) => {
                     }
                   />
                 </Grid>
-                <Grid size={{xs:12,md:6}}>
+                <Grid size={{ xs: 12, md: 6 }}>
                   <CustomTextField
                     select
                     fullWidth
@@ -242,7 +242,7 @@ const VariationsTab = ({ setHasVariants }) => {
 
               {(variation.options || []).map((option, optIndex) => (
                 <Grid container spacing={2} key={`opt_${option.id}`} sx={{ mb: 1 }}>
-                  <Grid size={{xs:12,md:4}}>
+                  <Grid size={{ xs: 12, md: 4 }}>
                     <CustomTextField
                       fullWidth
                       label="Label*"
@@ -259,7 +259,7 @@ const VariationsTab = ({ setHasVariants }) => {
                   </Grid>
 
                   {variation.type === "color" && (
-                    <Grid size={{xs:12,md:4}}>
+                    <Grid size={{ xs: 12, md: 4 }}>
                       <ColorOptionPicker
                         initialColor={option.value}
                         onChange={color =>
@@ -282,7 +282,7 @@ const VariationsTab = ({ setHasVariants }) => {
                     </Grid>
                   )}
 
-                  <Grid size={{xs:12,md:4}}>
+                  <Grid size={{ xs: 12, md: 4 }}>
                     <Button
                       variant="outlined"
                       color="error"
@@ -365,39 +365,43 @@ const VariationsTab = ({ setHasVariants }) => {
             <DialogContent>
               {editVariantDialog.variant && (
                 <Grid container spacing={3} sx={{ mt: 1 }}>
-                  <Grid size={{xs:12,md:12}}>
+                  <Grid size={{ xs: 12, md: 12 }}>
                     <Typography variant="h6">{editVariantDialog.variant.name}</Typography>
                   </Grid>
 
-                  <Grid size={{xs:12,md:6}}>
+                  <Grid size={{ xs: 12, md: 6 }}>
                     <CustomTextField
                       fullWidth
                       label="Price"
                       value={editVariantDialog.variant.price}
-                      onChange={e =>
+                      onChange={e => {
+                        const value = e.target.value.replace(/\D/g, '');
                         setEditVariantDialog(prev => ({
                           ...prev,
-                          variant: { ...prev.variant, price: e.target.value }
-                        }))
-                      }
+                          variant: { ...prev.variant, price: value }
+                        }));
+                      }}
                     />
+
                   </Grid>
 
-                  <Grid size={{xs:12,md:6}}>
+                  <Grid size={{ xs: 12, md: 6 }}>
                     <CustomTextField
                       fullWidth
                       label="Happening Price"
                       value={editVariantDialog.variant.happeningPrice}
-                      onChange={e =>
+                      onChange={e => {
+                        const value = e.target.value.replace(/\D/g, '');
                         setEditVariantDialog(prev => ({
                           ...prev,
-                          variant: { ...prev.variant, happeningPrice: e.target.value }
-                        }))
-                      }
+                          variant: { ...prev.variant, happeningPrice: value }
+                        }));
+                      }}
                     />
+
                   </Grid>
 
-                  <Grid size={{xs:12,md:6}}>
+                  <Grid size={{ xs: 12, md: 6 }}>
                     <CustomTextField
                       fullWidth
                       label="SKU"
@@ -411,21 +415,23 @@ const VariationsTab = ({ setHasVariants }) => {
                     />
                   </Grid>
 
-                  <Grid size={{xs:12,md:6}}>
+                  <Grid size={{ xs: 12, md: 6 }}>
                     <CustomTextField
                       fullWidth
                       label="Quantity"
                       value={editVariantDialog.variant.quantity}
-                      onChange={e =>
+                      onChange={e => {
+                        const value = e.target.value.replace(/\D/g, '');
                         setEditVariantDialog(prev => ({
                           ...prev,
-                          variant: { ...prev.variant, quantity: e.target.value }
-                        }))
-                      }
+                          variant: { ...prev.variant, quantity: value }
+                        }));
+                      }}
                     />
+
                   </Grid>
 
-                  <Grid size={{xs:12,md:12}}>
+                  <Grid size={{ xs: 12, md: 12 }}>
                     <ImageOptionUploader
                       initialImageUrl={editVariantDialog.variant.image}
                       onChange={url =>
@@ -438,7 +444,7 @@ const VariationsTab = ({ setHasVariants }) => {
                     />
                   </Grid>
 
-                  <Grid size={{xs:12,md:12}}>
+                  <Grid size={{ xs: 12, md: 12 }}>
                     <Box sx={{ border: "1px dashed #ccc", p: 2, borderRadius: 2 }}>
                       <FileUploaderMultiple
                         maxFiles={5}

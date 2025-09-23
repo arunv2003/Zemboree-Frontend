@@ -1478,6 +1478,11 @@
                         "permissions": [
                             "leave management_setup:view"
                         ]
+                    },
+                    {
+                        "type": "item",
+                        "label": "Manage Holiday",
+                        "href": "/apps/leave-management/manage-holiday"
                     }
                 ]
             },
@@ -1698,6 +1703,11 @@
                         "type": "item",
                         "label": "Late Configuration",
                         "href": "/apps/attendance/late-config"
+                    },
+                     {
+                        "type": "item",
+                        "label": "Holiday",
+                        "href": "/apps/attendance/holiday"
                     }
                 ]
             },
@@ -1724,8 +1734,8 @@
             },
             {
                 "type": "item",
-                "label": "Attendance Entry",
-                "href": "/apps/attendance/attendance-entry"
+                "label": "Attendance",
+                "href": "/apps/attendance/attendanceEntry"
             }
         ]
     },

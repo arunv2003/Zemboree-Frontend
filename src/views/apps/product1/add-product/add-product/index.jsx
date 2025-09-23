@@ -98,6 +98,8 @@ const AddProductTable = () => {
 
     const handleGetProduct1 = async () => {
         const res = await product1Service.getAllProductByBusiness1(businessId)
+        console.log(res);
+
         setData(res?.data)
     }
 
@@ -169,13 +171,14 @@ const AddProductTable = () => {
                     </div>
                 )
             }),
-            columnHelper.accessor('hsnCode', {
-                header: 'Hsn Code',
-                cell: ({ row }) => (
+            columnHelper.accessor('brand', {
+                header: 'Brand Name',
+                cell: ({ row }) =>
+                (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col items-start'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row?.original?.hsnCode}
+                                {row?.original?.brand?.name || ''}
                             </Typography>
                         </div>
                     </div>
@@ -195,25 +198,38 @@ const AddProductTable = () => {
                     </div>
                 )
             }),
-            // columnHelper.accessor('image', {
-            //     header: 'Cover Image',
-            //     cell: ({ row }) => (
-            //         <div className='flex items-center gap-3'>
-            //             <img src={row?.original?.images[0]?.url || ''} width={38} height={38} className='rounded bg-actionHover' />
-            //         </div>
-            //     )
-            // }),
-            // columnHelper.accessor('status', {
-            //     header: 'Status',
-            //     cell: ({ row }) => (
-            //         <Chip
-            //             label={productStatusObj[row.original.status].title}
-            //             variant='tonal'
-            //             color={productStatusObj[row.original.status].color}
-            //             size='small'
-            //         />
-            //     )
-            // }),
+            columnHelper.accessor('createDate', {
+                header: 'Created Date',
+                sortingFn: (rowA, rowB) => {
+                    const dateA = new Date(rowA.original.date)
+                    const dateB = new Date(rowB.original.date)
+
+                    return dateA.getTime() - dateB.getTime()
+                },
+                cell: ({ row }) => {
+                    const date = new Date(row.original.createdAt || "N/A").toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: '2-digit',
+                        year: 'numeric'
+                    })
+
+                    return <Typography>{date}</Typography>
+                }
+            }),
+            columnHelper.accessor('status', {
+                id: 'product_status', // ✅ ensures uniqueness
+                header: 'Status',
+                cell: ({ row }) => (
+                    <Chip
+                        label={productStatusObj[row.original.status].title}
+                        variant="tonal"
+                        color={productStatusObj[row.original.status].color}
+                        size="small"
+                    />
+                ),
+            }),
+
+
             columnHelper.accessor('actions', {
                 header: 'Actions',
                 cell: ({ row }) => (

@@ -12,14 +12,14 @@ import InputLabel from '@mui/material/InputLabel'
 import Select from '@mui/material/Select'
 import MenuItem from '@mui/material/MenuItem'
 import CustomTextField from '@/@core/components/mui/TextField'
+import { useproductContext } from '@/contexts/productContext'
 
 
-const SEODetails = ({ hasVariants = false, attributeList = [] }) => {
-  const [formData, setFormData] = useState({
-    metaTitle: '',
-    description: '',
-    slug: ''
-  })
+const SEODetails = () => {
+  const { handleFormChange, formData } = useproductContext()
+  console.log(formData, "formData in seo");
+
+
 
   const [selectedAttributes, setSelectedAttributes] = useState({})
 
@@ -29,81 +29,50 @@ const SEODetails = ({ hasVariants = false, attributeList = [] }) => {
 
   return (
     <>
-      {!hasVariants && (
-        <Card>
-          <CardHeader title='SEO Details' />
-          <CardContent>
-            <Grid container spacing={6} className='mbe-6'>
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <CustomTextField
-                  fullWidth
-                  label='Meta Title *'
-                  placeholder='Enter Meta Title'
-                  value={formData.metaTitle}
-                  onChange={e =>
-                    setFormData(prev => ({ ...prev, metaTitle: e.target.value }))
-                  }
-                />
-              </Grid>
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <CustomTextField
-                  fullWidth
-                  label='Description *'
-                  placeholder='Enter Description'
-                  value={formData.description}
-                  onChange={e =>
-                    setFormData(prev => ({ ...prev, description: e.target.value }))
-                  }
-                />
-              </Grid>
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <CustomTextField
-                  fullWidth
-                  label='Slug *'
-                  placeholder='Enter Slug'
-                  value={formData.slug}
-                  onChange={e =>
-                    setFormData(prev => ({ ...prev, slug: e.target.value }))
-                  }
-                />
-              </Grid>
-            </Grid>
-          </CardContent>
-        </Card>
-      )}
 
-      {attributeList.length > 0 && (
-        <Card>
-          <CardHeader title='Related Attributes' />
-          <CardContent>
-            <Grid container spacing={3}>
-              {attributeList.map(attribute => (
-                <Grid size={{ xs: 12, sm: 6 }} key={attribute._id}>
-                  <FormControl fullWidth>
-                    <InputLabel>
-                      {attribute.name}
-                      {attribute.mandatory && ' *'}
-                    </InputLabel>
-                    <Select
-                      value={selectedAttributes[attribute._id] || ''}
-                      label={`${attribute.name}${attribute.mandatory ? ' *' : ''}`}
-                      onChange={e =>
-                        handleAttributeChange(attribute._id, e.target.value)
-                      }
-                    >
-                      {attribute.values.map(value => (
-                        <MenuItem key={value._id || value.text} value={value.text}>
-                          {value.text}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                </Grid>
-              ))}
+      <Card>
+        <CardHeader title='SEO Details' />
+        <CardContent>
+          <Grid container spacing={6} className='mbe-6'>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <CustomTextField
+                fullWidth
+                label='Meta Title *'
+                placeholder='Enter Meta Title'
+                value={formData.metaTitle}
+                onChange={e =>
+                  handleFormChange('metaTitle', e.target.value)
+                }
+              />
             </Grid>
-          </CardContent>
-        </Card>
-      )}
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <CustomTextField
+                fullWidth
+                label='Meta Description *'
+                placeholder='Enter Description'
+                value={formData.metadescription}
+                onChange={e =>
+                  handleFormChange('metadescription', e.target.value)
+                }
+              />
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <CustomTextField
+                fullWidth
+                label='Slug *'
+                placeholder='Enter Slug'
+                value={formData.slug}
+                onChange={e =>
+                  handleFormChange('slug', e.target.value)
+                }
+              />
+            </Grid>
+          </Grid>
+        </CardContent>
+      </Card>
+
+
+
     </>
   )
 }

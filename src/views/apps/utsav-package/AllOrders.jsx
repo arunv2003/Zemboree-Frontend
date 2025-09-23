@@ -115,7 +115,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 const productStatusObj = {
   PENDING: { title: 'PENDING', color: 'warning' },
   COMPLETED: { title: 'COMPLETED', color: 'primary' },
-  ACTIVE: { title: 'ACTIVE', color: 'success' },
+  // ACTIVE: { title: 'ACTIVE', color: 'success' },
   FAILED: { title: 'FAILED', color: 'error' }
 };
 
@@ -242,68 +242,68 @@ const AllOrders = () => {
 
   return (
     <Card>
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          px: 4,
-          pt: 4,
-          pb: 2,
-          flexWrap: 'wrap',
-          gap: 2,
+     <Box 
+  sx={{ 
+    display: 'flex', 
+    justifyContent: 'space-between', 
+    alignItems: 'center',
+    px: 4, 
+    pt: 4, 
+    pb: 2,
+    flexWrap: 'wrap', 
+    gap: 2,
+    '@media (max-width: 768px)': {
+      flexDirection: 'column',
+      alignItems: 'stretch',
+      gap: 3
+    }
+  }}
+>
+  <Typography variant='h4' >
+    Orders List
+  </Typography>
+  
+  <Box 
+    sx={{ 
+      display: 'flex', 
+      gap: 2, 
+      alignItems: 'center',
+      '@media (max-width: 768px)': {
+        flexDirection: 'column',
+        width: '100%'
+      }
+    }}
+  >
+    <DebouncedInput 
+      value={globalFilter ?? ''} 
+      onChange={value => setGlobalFilter(String(value))} 
+      placeholder='Search all columns...' 
+      sx={{ 
+        minWidth: 250,
+        '@media (max-width: 768px)': {
+          minWidth: 'auto',
+          width: '100%'
+        }
+      }} 
+    />
+    {hasPermission("utsav_package_All_orders:add") && (
+      <Button 
+        variant='contained' 
+        sx={{ 
+          color: 'white',
+          minWidth: 120,
+          height: 'fit-content',
           '@media (max-width: 768px)': {
-            flexDirection: 'column',
-            alignItems: 'stretch',
-            gap: 3
+            width: '100%'
           }
-        }}
+        }} 
+        onClick={handleAdd}
       >
-        <Typography variant='h4' >
-          Orders List
-        </Typography>
-
-        <Box
-          sx={{
-            display: 'flex',
-            gap: 2,
-            alignItems: 'center',
-            '@media (max-width: 768px)': {
-              flexDirection: 'column',
-              width: '100%'
-            }
-          }}
-        >
-          <DebouncedInput
-            value={globalFilter ?? ''}
-            onChange={value => setGlobalFilter(String(value))}
-            placeholder='Search all columns...'
-            sx={{
-              minWidth: 250,
-              '@media (max-width: 768px)': {
-                minWidth: 'auto',
-                width: '100%'
-              }
-            }}
-          />
-          {hasPermission("utsav_package_All_orders:add") && (
-            <Button
-              variant='contained'
-              sx={{
-                color: 'white',
-                minWidth: 120,
-                height: 'fit-content',
-                '@media (max-width: 768px)': {
-                  width: '100%'
-                }
-              }}
-              onClick={handleAdd}
-            >
-              Add New
-            </Button>
-          )}
-        </Box>
-      </Box>
+        Create Order
+      </Button>
+    )}
+  </Box>
+</Box>
 
       <div className='overflow-x-auto mt-4'>
         <table className={styles.table}>

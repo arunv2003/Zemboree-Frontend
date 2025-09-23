@@ -31,15 +31,14 @@ const PersonalizedUrlForm = ({ nextHandle }) => {
   const [isChecking, setIsChecking] = useState(false)
   const [suggestions, setSuggestions] = useState([])
 
-  const handleCheckAvailability = async () => {
-    const urlToCheck = urlFormData.url?.trim()
+    const handleCheckAvailability = async (suggestionCheck = false ,  suggestionURL="") => {
+    const urlToCheck = suggestionCheck ? suggestionURL?.trim() : urlFormData.url?.trim()
     if (urlToCheck && !isChecking) {
       try {
         setIsChecking(true)
         // Clear previous suggestions when checking new URL
         setSuggestions([])
         const response = await manageBusinessService.checkUrlAvailability(urlToCheck)
-        console.log(response, "response response");
 
         if (response.available) {
           setSuggestions(response.suggestions || [])
@@ -78,19 +77,22 @@ const PersonalizedUrlForm = ({ nextHandle }) => {
   }
 
   const handleSuggestionSelect = async (suggestion) => {
+    console.log('selected suggestion:', suggestion);
+    setUrl(suggestion)
+    
     // Update the URL field with the selected suggestion
     handleUrlChange('url')({ target: { value: suggestion } })
-    
+
     // Clear previous states
     setUrlAvailable(false)
     setUrlSaved(false)
     setShowWarning(false)
     setSuggestions([])
-    
+
     // Small delay to ensure state is updated before checking availability
-    setTimeout(() => {
-      handleCheckAvailability()
-    }, 100)
+    // setTimeout(() => {
+      handleCheckAvailability(true, suggestion)
+    // }, 100)
   }
 
   useEffect(() => {
@@ -131,7 +133,7 @@ const PersonalizedUrlForm = ({ nextHandle }) => {
             type='button'
             variant='contained'
             color='primary'
-            onClick={handleCheckAvailability}
+            onClick={() => handleCheckAvailability(false , urlFormData.url)}
             disabled={!urlFormData.url?.trim() || isChecking}
           >
             {isChecking ? 'Checking...' : 'Check Availability'}
@@ -152,7 +154,7 @@ const PersonalizedUrlForm = ({ nextHandle }) => {
 
         {showWarning && (
           <Alert severity='warning' sx={{ mb: 3 }}>
-            ⚠️ This URL is Already Taken, Please Check With Another Url .
+            This URL is Already Taken, Please Check With Another Url .
           </Alert>
         )}
 

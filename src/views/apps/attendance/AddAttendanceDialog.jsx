@@ -13,68 +13,102 @@ import {
   IconButton
 } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
+import { toast } from 'react-toastify'
+import punchService from '@/services/attendance/punchInOut.service'
 
-const AddAttendanceDialog = ({ open, onClose, onSave }) => {
-  const [form, setForm] = useState({
-    date: '',
-    inTime: '',
-    outTime: '',
-    punchInLongitude: '',
-    punchInLatitude: '',
-    punchOutLongitude: '',
-    punchOutLatitude: ''
-  })
+const initialForm = {
+  date: '',
+  inTime: '',
+  outTime: '',
+  punchInLongitude: '',
+  punchInLatitude: '',
+  punchOutLongitude: '',
+  punchOutLatitude: ''
+}
 
-  const handleGetLocation = type => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(position => {
-        const { latitude, longitude } = position.coords
-        if (type === 'in') {
-          setForm(prev => ({
-            ...prev,
-            punchInLongitude: longitude,
-            punchInLatitude: latitude
-          }))
-        } else {
-          setForm(prev => ({
-            ...prev,
-            punchOutLongitude: longitude,
-            punchOutLatitude: latitude
-          }))
-        }
-      })
+const AddAttendanceDialog = ({ open, onClose, onSave, employeeId }) => {
+  const [form, setForm] = useState(initialForm)
+
+  const handleClose = () => {
+    setForm(initialForm)
+    if (onClose) onClose()
+  }
+
+  
+  const buildPayload = () => {
+    return {
+      employee_id: employeeId, 
+      date: form.date ? new Date(form.date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+      punchIn: form.inTime
+        ? {
+            time: new Date(`${form.date}T${form.inTime}`),
+            lat: parseFloat(form.punchInLatitude),
+            lng: parseFloat(form.punchInLongitude)
+          }
+        : null,
+      punchOut: form.outTime
+        ? {
+            time: new Date(`${form.date}T${form.outTime}`),
+            lat: parseFloat(form.punchOutLatitude),
+            lng: parseFloat(form.punchOutLongitude)
+          }
+        : null,
+      status: 'Present',
+      notes: ''
     }
   }
 
-  const handleSave = () => {
-    if (onSave) onSave(form)
-    setForm({
-      date: '',
-      inTime: '',
-      outTime: '',
-      punchInLongitude: '',
-      punchInLatitude: '',
-      punchOutLongitude: '',
-      punchOutLatitude: ''
-    })
-    onClose()
+  const handleSave = async () => {
+    try {
+      const payload = buildPayload()
+      const res = await punchService.addEntry(payload)
+      toast.success('Attendance added successfully!')
+      if (onSave) onSave(res.data)
+      handleClose()
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Failed to add attendance')
+    }
   }
 
-  // Disable Add button if any lat/lng is missing
-  const isDisabled =
-    !form.punchInLatitude ||
-    !form.punchInLongitude ||
-    !form.punchOutLatitude ||
-    !form.punchOutLongitude
+  const handleGetLocation = type => {
+    if (!navigator.geolocation) {
+      toast.error('Geolocation not supported')
+      return
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        const lat = pos.coords.latitude?.toFixed(6)
+        const lng = pos.coords.longitude?.toFixed(6)
+
+        if (!lat || !lng) {
+          toast.error('Unable to fetch location')
+          return
+        }
+
+        if (type === 'in') {
+          setForm(prev => ({ ...prev, punchInLatitude: lat, punchInLongitude: lng }))
+          toast.success('Punch In location fetched!')
+        } else {
+          setForm(prev => ({ ...prev, punchOutLatitude: lat, punchOutLongitude: lng }))
+          toast.success('Punch Out location fetched!')
+        }
+      },
+      () => toast.error('Please allow location access')
+    )
+  }
+
+  const isDisabled = !form.date || !form.inTime || !form.outTime
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth='md'>
+    <Dialog open={open} onClose={handleClose} fullWidth maxWidth='md'>
       <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         Add Attendance
-        <IconButton onClick={onClose}>
+        <IconButton onClick={handleClose}>
           <CloseIcon />
         </IconButton>
       </DialogTitle>
+
       <DialogContent>
         <Grid container spacing={2} sx={{ mt: 1 }}>
           {/* Date */}
@@ -172,6 +206,7 @@ const AddAttendanceDialog = ({ open, onClose, onSave }) => {
           </Grid>
         </Grid>
       </DialogContent>
+
       <DialogActions>
         <Button variant='contained' onClick={handleSave} disabled={isDisabled}>
           Add

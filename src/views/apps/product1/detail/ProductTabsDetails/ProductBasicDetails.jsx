@@ -25,6 +25,7 @@ import ProductCategory from '@/services/product/productCategory'
 // Custom Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 import { useproductContext } from '@/contexts/productContext'
+import SlugCheck from '@/services/product/product1'
 
 const BasicInfoTab = () => {
   const { setCategoryName, categoryName, handleFormChange, formData } = useproductContext()
@@ -120,6 +121,27 @@ const BasicInfoTab = () => {
     setSelectedCategories([])
     setCategorySearchQuery('')
   }
+
+
+  const checkSlug = async (productName) => {
+    const businessId = formData.businessId
+    const data = {
+      productName: productName
+    }
+    const result = await SlugCheck.checkSlug(businessId, data)
+    handleFormChange('slug', result.data)
+  }
+  useEffect(() => {
+    if (formData.productName) {
+      const delayDebounceFn = setTimeout(() => {
+        checkSlug(formData.productName)
+      }, 2000)
+      return () => clearTimeout(delayDebounceFn)
+    }
+  }, [formData.productName])
+
+
+
 
   // Sync selected category from context
   useEffect(() => {

@@ -1,15 +1,13 @@
 'use client'
 
-import { useContext, useEffect, useState } from 'react'
+import { useState } from 'react'
 // MUI Imports
-
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Tab from '@mui/material/Tab'
 import TabContext from '@mui/lab/TabContext'
 import TabList from '@mui/lab/TabList'
 import TabPanel from '@mui/lab/TabPanel'
-
 
 // Style Imports
 import '@/libs/styles/tiptapEditor.css'
@@ -25,59 +23,135 @@ import ProductDetailsTab from './ProductTabsDetails/ProductDetails'
 import ShippingTab from './ProductTabsDetails/Shipping'
 import ManufacturingDetails from './ProductTabsDetails/ManufacturingDetails'
 import SEODetails from './ProductTabsDetails/SEODetails'
-
-
+import ProductAddAndUpdate from "@/services/product/product1"
+import { toast } from 'react-toastify'
 
 const AddEditProductForm = ({ productId }) => {
     const router = useRouter()
-    const [hasVariants, setHasVariants] = useState(false)
     const [activeTab, setActiveTab] = useState('basic')
-    const { setFormData } = useproductContext()
+    const { formData } = useproductContext()
 
-    // ✅ Update non-variant details
-    const nonVariantDetails = (data) => {
-        setFormData((prev) => ({
-            ...prev,
-            price: Number(data?.price) || 0,
-            happeningPrice: Number(data?.happeningPrice) || 0,
-            sku: data?.sku || "",
-            quantity: Number(data?.quantity) || 0,
-        }));
-    };
+    const tabOrder = ['basic', 'groupCategory', 'details', 'shipping', 'Manufacturing', 'seo']
+    const currentTabIndex = tabOrder.indexOf(activeTab)
+    const isFirstTab = currentTabIndex === 0
+    const isLastTab = currentTabIndex === tabOrder.length - 1
 
+    // Centralized validation function
+    const validateTab = (tab) => {
+        switch (tab) {
+            case 'basic':
+                if (!formData.hasVariants) {
+                    const requiredFields = ['businessId', 'productName', 'thumbnail', 'images', 'price', 'happeningPrice', 'sku', 'quantity', 'categoryId'];
+                    const isAnyEmpty = requiredFields.some(field => {
+                        const value = formData[field];
+                        return value === '' || value === undefined || (Array.isArray(value) && value.length === 0);
+                    });
+                    if (isAnyEmpty) {
+                        toast.error('Please fill all required fields for basic product');
+                        return false;
+                    }
+                } else {
+                    const variantFieldsFilled = formData.variants?.length > 0 && formData.productVariations?.length > 0;
+                    const basicFieldsFilled = ['businessId', 'categoryId', 'productName', 'thumbnail', 'images'].every(field => {
+                        const value = formData[field];
+                        return value !== '' && value !== undefined && (!Array.isArray(value) || value.length > 0);
+                    });
+                    if (!variantFieldsFilled || !basicFieldsFilled) {
+                        toast.error('Please fill all required fields and add at least one variant and product variation');
+                        return false;
+                    }
+                }
+                break;
 
-    const handleSubmit = () => {
+            case 'groupCategory':
+                const requiredFieldsGroup = ['brand', 'description'];
+                if (requiredFieldsGroup.some(field => !formData[field] || formData[field] === '')) {
+                    toast.error('Please fill all required fields in Brand & Description');
+                    return false;
+                }
+                break;
 
+            case 'details':
+                const requiredFieldsDetails = ['gst', 'hsnCode', 'height', 'length', 'width', 'packageWeight'];
+                if (requiredFieldsDetails.some(field => !formData[field] || formData[field] === '')) {
+                    toast.error('Please fill all required fields in Product Details');
+                    return false;
+                }
+                break;
+
+            case 'shipping':
+                const requiredFieldsShipping = ['shipingPrice', 'returnPolicy'];
+                if (requiredFieldsShipping.some(field => !formData[field] || formData[field] === '')) {
+                    toast.error('Please fill all required fields in Shipping Details');
+                    return false;
+                }
+                break;
+
+            case 'Manufacturing':
+                const requiredFieldsManufacturing = ['countryOfOrigin', 'manufacturerDetails', 'packerDetails'];
+                if (requiredFieldsManufacturing.some(field => !formData[field] || formData[field] === '')) {
+                    toast.error('Please fill all required fields in Manufacturing Details');
+                    return false;
+                }
+                break;
+
+            case 'seo':
+                const seoFields = ['metaDescription', 'metaTitle', 'slug'];
+                if (seoFields.some(field => !formData[field] || formData[field] === '')) {
+                    toast.error('Please fill all required SEO fields');
+                    return false;
+                }
+                break;
+
+            default:
+                return true;
+        }
+        return true;
     }
 
+    // Tab click handler
     const handleTabChange = (event, newValue) => {
-        setActiveTab(newValue);
-    };
+        const tabOrder = ['basic', 'groupCategory', 'details', 'shipping', 'Manufacturing', 'seo'];
+        const currentTabIndex = tabOrder.indexOf(activeTab);
+        const newTabIndex = tabOrder.indexOf(newValue);
 
-    // Define tab order for navigation
-     const tabOrder = ['basic', 'groupCategory', 'details', 'shipping', 'Manufacturing', 'seo']
-    const currentTabIndex = tabOrder.indexOf(activeTab);
-    const isFirstTab = currentTabIndex === 0;
-    const isLastTab = currentTabIndex === tabOrder.length - 1;
+        // Allow going back without validation
+        if (newTabIndex < currentTabIndex) {
+            setActiveTab(newValue);
+            return;
+        }
 
-    // Navigation functions
-    const goToNextTab = () => {
-
-        if (!isLastTab) {
-            setActiveTab(tabOrder[currentTabIndex + 1]);
+        // Only validate if going forward
+        if (validateTab(activeTab)) {
+            setActiveTab(newValue);
         }
     };
+
+    const goToNextTab = () => {
+        if (validateTab(activeTab) && !isLastTab) {
+            setActiveTab(tabOrder[currentTabIndex + 1])
+        }
+    }
 
     const goToPrevTab = () => {
         if (!isFirstTab) {
-            setActiveTab(tabOrder[currentTabIndex - 1]);
+            setActiveTab(tabOrder[currentTabIndex - 1])
         }
-    };
+    }
 
+    const handleSubmit = async () => {
+        console.log(formData, 'form data in submit');
+        const result = await ProductAddAndUpdate.addProduct1(formData)
+        toast.success(result.data.businessId?._id ? 'Product created successfully' : 'Failed to create product')
+        router.push(`/apps/product1/add-product/${result.data.businessId?._id}`);
+    }
+
+    const isSubmitDisabled =
+        activeTab === 'seo' &&
+        (!formData.metadescription || !formData.metaTitle || !formData.slug);
 
     return (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-            {/* Tab Navigation */}
             <TabContext value={activeTab}>
                 <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
                     <TabList onChange={handleTabChange} aria-label="product form tabs">
@@ -89,16 +163,19 @@ const AddEditProductForm = ({ productId }) => {
                         <Tab label="Product SEO" value="seo" />
                     </TabList>
                 </Box>
+
                 <TabPanel value="basic" sx={{ p: 0, mt: 3 }} className='flex gap-7 flex-col'>
                     <ProductGroupSelection />
                     <BasicInfoTab />
-                    <VariationsTab setHasVariants={setHasVariants} />
-                    <OverviewTab hasVariants={hasVariants} nonVariantDetails={nonVariantDetails} />
-                    <ImagesTab hasVariants={hasVariants} />
+                    <VariationsTab />
+                    <OverviewTab />
+                    <ImagesTab />
                 </TabPanel>
+
                 <TabPanel value="groupCategory" sx={{ p: 0, mt: 3 }} className='flex gap-7 flex-col'>
                     <GroupCategoryTab />
                 </TabPanel>
+
                 <TabPanel value="details" sx={{ p: 0, mt: 3 }}>
                     <ProductDetailsTab />
                 </TabPanel>
@@ -106,6 +183,7 @@ const AddEditProductForm = ({ productId }) => {
                 <TabPanel value="shipping" sx={{ p: 0, mt: 3 }}>
                     <ShippingTab />
                 </TabPanel>
+
                 <TabPanel value="Manufacturing" sx={{ p: 0, mt: 3 }}>
                     <ManufacturingDetails />
                 </TabPanel>
@@ -115,8 +193,6 @@ const AddEditProductForm = ({ productId }) => {
                 </TabPanel>
             </TabContext>
 
-
-            {/* Navigation Buttons */}
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 4 }}>
                 {!isFirstTab && (
                     <Button
@@ -142,6 +218,7 @@ const AddEditProductForm = ({ productId }) => {
                             variant="contained"
                             onClick={handleSubmit}
                             startIcon={<i className="tabler-check" />}
+                            disabled={isSubmitDisabled}
                         >
                             {productId ? 'Update Product' : 'Create Product'}
                         </Button>
