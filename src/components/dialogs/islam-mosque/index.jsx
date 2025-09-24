@@ -13,9 +13,10 @@ import DialogCloseButton from '../DialogCloseButton'
 import { useEffect, useState } from 'react'
 import GoogleMapLocation from '@/views/apps/spritual/islam/mosque/components/GoogleMapLocation'
 import countryService from '@/services/location/country.services'
-import { MenuItem } from '@mui/material'
+import { Autocomplete, MenuItem } from '@mui/material'
 import stateService from '@/services/location/state.services'
 import CityService from '@/services/location/city.service'
+import areaService from '@/services/location/area.services'
 
 
 const AddContent = ({ open, handleClose, handleAdd, title, loading }) => {
@@ -24,6 +25,7 @@ const AddContent = ({ open, handleClose, handleAdd, title, loading }) => {
     const [countryList, setCountryList] = useState([])
     const [stateList, setStateList] = useState([])
     const [cityList, setCityList] = useState([])
+    const [areaList, setAreaList] = useState([])
 
     const getCountry = async () => {
         const result = await countryService.getCountries()
@@ -37,6 +39,11 @@ const AddContent = ({ open, handleClose, handleAdd, title, loading }) => {
     const getCityByStateId = async (stateId) => {
         const result = await CityService.getCityById(stateId)
         setCityList(result.data)
+    }
+
+    const getAreaByCityId = async (cityId) => {
+        const result = await areaService.getAreaById(cityId)
+        setAreaList(result.data)
     }
 
     useEffect(() => {
@@ -62,6 +69,7 @@ const AddContent = ({ open, handleClose, handleAdd, title, loading }) => {
         if (!data.area) newErrors.area = 'Area is required'
         if (!data.city) newErrors.city = 'City is required'
         if (!data.state) newErrors.state = 'State is required'
+        if (!data.area) newErrors.area = 'Area is required'
         if (!data.country) newErrors.country = 'Country is required'
         if (!data.coordinates.latitude) newErrors.latitude = 'Latitude is required'
         if (!data.coordinates.longitude) newErrors.longitude = 'Longitude is required'
@@ -95,101 +103,102 @@ const AddContent = ({ open, handleClose, handleAdd, title, loading }) => {
                     error={!!errors.name}
                     helperText={errors.name}
                 />
-                <CustomTextField
-                    fullWidth
-                    label={'Area'}
-                    variant='outlined'
-                    value={data.area}
-                    onChange={e => handleChange('area', e.target.value)}
-                    placeholder={`Enter Area`}
+
+                <Autocomplete
                     className='mb-4'
-                    error={!!errors.area}
-                    helperText={errors.area}
+                    fullWidth
+                    options={Array.isArray(countryList) ? countryList : []}
+                    getOptionLabel={option => option?.name ?? ''}
+                    isOptionEqualToValue={(option, value) => option?._id === value?._id}
+                    value={(Array.isArray(countryList) ? countryList : []).find(item => item._id === data.country) || null}
+                    onChange={(e, newValue) => {
+                        const id = newValue?._id || ''
+                        handleChange('country', id)
+                        getStatesbyId(id)
+                    }}
+                    renderInput={(params) => (
+                        <CustomTextField
+                            {...params}
+                            fullWidth
+                            label="Country"
+                            placeholder="Select Country"
+                            required
+                            error={!!errors.country}
+                            helperText={errors.country}
+                        />
+                    )}
                 />
-                <CustomTextField
-                    select
-                    fullWidth
-                    label="Country"
-                    required
-                    value={data.country}
-                    onChange={e => { handleChange('country', e.target.value); getStatesbyId(e.target.value); }}
-                    error={!!errors.country}
-                    helperText={errors.country}
+                <Autocomplete
                     className='mb-4'
-                    slotProps={{
-                        select: {
-                            displayEmpty: true,
-                            renderValue: selected => {
-                                if (selected === '') {
-                                    return <p>Select Country</p>
-                                }
-                                const selectedItem = countryList.find(item => item._id === selected)
-                                return selectedItem ? selectedItem.name : ''
-                            }
-                        }
-                    }}
-                >
-                    {Array.isArray(countryList) &&
-                        countryList.map((item) => (
-                            <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                        ))}
-                </CustomTextField>
-                <CustomTextField
-                    select
                     fullWidth
-                    label="State"
-                    value={data.state}
-                    required
-                    onChange={e => { handleChange('state', e.target.value); getCityByStateId(e.target.value); }}
-                    error={!!errors.state}
-                    className='mb-4'
-                    helperText={errors.state}
-                    slotProps={{
-                        select: {
-                            displayEmpty: true,
-                            renderValue: selected => {
-                                if (selected === '') {
-                                    return <p>Select State</p>
-                                }
-                                const selectedItem = stateList.find(item => item._id === selected)
-                                return selectedItem ? selectedItem.name : ''
-                            }
-                        }
+                    options={Array.isArray(stateList) ? stateList : []}
+                    getOptionLabel={option => option?.name ?? ''}
+                    isOptionEqualToValue={(option, value) => option?._id === value?._id}
+                    value={(Array.isArray(stateList) ? stateList : []).find(item => item._id === data.state) || null}
+                    onChange={(e, newValue) => {
+                        const id = newValue?._id || ''
+                        handleChange('state', id)
+                        getCityByStateId(id)
                     }}
-                >
-                    {Array.isArray(stateList) &&
-                        stateList.map((item) => (
-                            <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                        ))}
-                </CustomTextField>
-                <CustomTextField
-                    select
+                    renderInput={(params) => (
+                        <CustomTextField
+                            {...params}
+                            fullWidth
+                            label="State"
+                            placeholder="Select State"
+                            required
+                            error={!!errors.state}
+                            helperText={errors.state}
+                        />
+                    )}
+                />
+                <Autocomplete
+                    className='mb-4'
                     fullWidth
-                    label="City"
-                    required
-                    value={data.city}
-                    onChange={e => handleChange('city', e.target.value)}
-                    error={!!errors.city}
-                    className='mb-4'
-                    helperText={errors.city}
-                    slotProps={{
-                        select: {
-                            displayEmpty: true,
-                            renderValue: selected => {
-                                if (selected === '') {
-                                    return <p>Select City</p>
-                                }
-                                const selectedItem = cityList.find(item => item._id === selected)
-                                return selectedItem ? selectedItem.name : ''
-                            }
-                        }
+                    options={Array.isArray(cityList) ? cityList : []}
+                    getOptionLabel={option => option?.name ?? ''}
+                    isOptionEqualToValue={(option, value) => option?._id === value?._id}
+                    value={(Array.isArray(cityList) ? cityList : []).find(item => item._id === data.city) || null}
+                    onChange={(e, newValue) => {
+                        const id = newValue?._id || ''
+                        handleChange('city', id)
+                        getAreaByCityId(id)
                     }}
-                >
-                    {Array.isArray(cityList) &&
-                        cityList.map((item) => (
-                            <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                        ))}
-                </CustomTextField>
+                    renderInput={(params) => (
+                        <CustomTextField
+                            {...params}
+                            fullWidth
+                            label="City"
+                            placeholder="Select City"
+                            required
+                            error={!!errors.city}
+                            helperText={errors.city}
+                        />
+                    )}
+                />
+                <Autocomplete
+                    className='mb-4'
+                    fullWidth
+                    options={Array.isArray(areaList) ? areaList : []}
+                    getOptionLabel={option => option?.name ?? ''}
+                    isOptionEqualToValue={(option, value) => option?._id === value?._id}
+                    value={(Array.isArray(areaList) ? areaList : []).find(item => item._id === data.area) || null}
+                    onChange={(e, newValue) => {
+                        const id = newValue?._id || ''
+                        handleChange('area', id)
+                    }}
+                    renderInput={(params) => (
+                        <CustomTextField
+                            {...params}
+                            label="Area"
+                            fullWidth
+                            placeholder="Select Area"
+                            required
+                            error={!!errors.area}
+                            helperText={errors.area}
+                        />
+                    )}
+                />
                 <GoogleMapLocation errors={errors} address={data.address} coordinates={data.coordinates} handleChange={handleChange} />
 
             </DialogContent >
@@ -212,6 +221,7 @@ const EditContent = ({ handleClose, editData, handleUpdate, title, open }) => {
     const [countryList, setCountryList] = useState([])
     const [stateList, setStateList] = useState([])
     const [cityList, setCityList] = useState([])
+    const [areaList, setAreaList] = useState([])
 
     const getCountry = async () => {
         const result = await countryService.getCountries()
@@ -227,10 +237,16 @@ const EditContent = ({ handleClose, editData, handleUpdate, title, open }) => {
         setCityList(result.data)
     }
 
+    const getAreaByCityId = async (cityId) => {
+        const result = await areaService.getAreaById(cityId)
+        setAreaList(result.data)
+    }
+
     useEffect(() => {
         getCountry()
         getStatesbyId(editData.country._id)
         getCityByStateId(editData.state._id)
+        getAreaByCityId(editData.city._id)
     }, [])
 
 
@@ -252,6 +268,7 @@ const EditContent = ({ handleClose, editData, handleUpdate, title, open }) => {
         if (!data.area) newErrors.area = 'Area is required'
         if (!data.city) newErrors.city = 'City is required'
         if (!data.state) newErrors.state = 'State is required'
+        if (!data.area) newErrors.area = 'Area is required'
         if (!data.country) newErrors.country = 'Country is required'
         if (!data.coordinates.latitude) newErrors.latitude = 'Latitude is required'
         if (!data.coordinates.longitude) newErrors.longitude = 'Longitude is required'
@@ -283,101 +300,97 @@ const EditContent = ({ handleClose, editData, handleUpdate, title, open }) => {
                     error={!!errors.name}
                     helperText={errors.name}
                 />
-                <CustomTextField
-                    fullWidth
-                    label={'Area'}
-                    variant='outlined'
-                    value={data.area}
-                    onChange={e => handleChange('area', e.target.value)}
-                    placeholder={`Enter Area`}
+                <Autocomplete
                     className='mb-4'
-                    error={!!errors.area}
-                    helperText={errors.area}
+                    fullWidth
+                    options={Array.isArray(countryList) ? countryList : []}
+                    getOptionLabel={option => option?.name ?? ''}
+                    isOptionEqualToValue={(option, value) => option?._id === value?._id}
+                    value={(Array.isArray(countryList) ? countryList : []).find(item => item._id === data.country) || null}
+                    onChange={(e, newValue) => {
+                        const id = newValue?._id || ''
+                        handleChange('country', id)
+                        getStatesbyId(id)
+                    }}
+                    renderInput={(params) => (
+                        <CustomTextField
+                            {...params}
+                            label="Country"
+                            placeholder="Select Country"
+                            required
+                            error={!!errors.country}
+                            helperText={errors.country}
+                        />
+                    )}
                 />
-                <CustomTextField
-                    select
-                    fullWidth
-                    label="Country"
-                    required
-                    value={data.country}
-                    onChange={e => { handleChange('country', e.target.value); getStatesbyId(e.target.value); }}
-                    error={!!errors.country}
-                    helperText={errors.country}
+                <Autocomplete
                     className='mb-4'
-                    slotProps={{
-                        select: {
-                            displayEmpty: true,
-                            renderValue: selected => {
-                                if (selected === '') {
-                                    return <p>Select Country</p>
-                                }
-                                const selectedItem = countryList.find(item => item._id === selected)
-                                return selectedItem ? selectedItem.name : ''
-                            }
-                        }
-                    }}
-                >
-                    {Array.isArray(countryList) &&
-                        countryList.map((item) => (
-                            <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                        ))}
-                </CustomTextField>
-                <CustomTextField
-                    select
                     fullWidth
-                    label="State"
-                    value={data.state}
-                    required
-                    onChange={e => { handleChange('state', e.target.value); getCityByStateId(e.target.value); }}
-                    error={!!errors.state}
-                    className='mb-4'
-                    helperText={errors.state}
-                    slotProps={{
-                        select: {
-                            displayEmpty: true,
-                            renderValue: selected => {
-                                if (selected === '') {
-                                    return <p>Select State</p>
-                                }
-                                const selectedItem = stateList.find(item => item._id === selected)
-                                return selectedItem ? selectedItem.name : ''
-                            }
-                        }
+                    options={Array.isArray(stateList) ? stateList : []}
+                    getOptionLabel={option => option?.name ?? ''}
+                    isOptionEqualToValue={(option, value) => option?._id === value?._id}
+                    value={(Array.isArray(stateList) ? stateList : []).find(item => item._id === data.state) || null}
+                    onChange={(e, newValue) => {
+                        const id = newValue?._id || ''
+                        handleChange('state', id)
+                        getCityByStateId(id)
                     }}
-                >
-                    {Array.isArray(stateList) &&
-                        stateList.map((item) => (
-                            <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                        ))}
-                </CustomTextField>
-                <CustomTextField
-                    select
+                    renderInput={(params) => (
+                        <CustomTextField
+                            {...params}
+                            label="State"
+                            placeholder="Select State"
+                            required
+                            error={!!errors.state}
+                            helperText={errors.state}
+                        />
+                    )}
+                />
+                <Autocomplete
+                    className='mb-4'
                     fullWidth
-                    label="City"
-                    required
-                    value={data.city}
-                    onChange={e => handleChange('city', e.target.value)}
-                    error={!!errors.city}
-                    className='mb-4'
-                    helperText={errors.city}
-                    slotProps={{
-                        select: {
-                            displayEmpty: true,
-                            renderValue: selected => {
-                                if (selected === '') {
-                                    return <p>Select City</p>
-                                }
-                                const selectedItem = cityList.find(item => item._id === selected)
-                                return selectedItem ? selectedItem.name : ''
-                            }
-                        }
+                    options={Array.isArray(cityList) ? cityList : []}
+                    getOptionLabel={option => option?.name ?? ''}
+                    isOptionEqualToValue={(option, value) => option?._id === value?._id}
+                    value={(Array.isArray(cityList) ? cityList : []).find(item => item._id === data.city) || null}
+                    onChange={(e, newValue) => {
+                        const id = newValue?._id || ''
+                        handleChange('city', id)
+                        getAreaByCityId(id)
                     }}
-                >
-                    {Array.isArray(cityList) &&
-                        cityList.map((item) => (
-                            <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                        ))}
-                </CustomTextField>
+                    renderInput={(params) => (
+                        <CustomTextField
+                            {...params}
+                            label="City"
+                            placeholder="Select City"
+                            required
+                            error={!!errors.city}
+                            helperText={errors.city}
+                        />
+                    )}
+                />
+                <Autocomplete
+                    className='mb-4'
+                    fullWidth
+                    options={Array.isArray(areaList) ? areaList : []}
+                    getOptionLabel={option => option?.name ?? ''}
+                    isOptionEqualToValue={(option, value) => option?._id === value?._id}
+                    value={(Array.isArray(areaList) ? areaList : []).find(item => item._id === data.area) || null}
+                    onChange={(e, newValue) => {
+                        const id = newValue?._id || ''
+                        handleChange('area', id)
+                    }}
+                    renderInput={(params) => (
+                        <CustomTextField
+                            {...params}
+                            label="Area"
+                            placeholder="Select Area"
+                            required
+                            error={!!errors.area}
+                            helperText={errors.area}
+                        />
+                    )}
+                />
                 <CustomTextField select onChange={e => handleChange('status', e.target.value)} fullWidth label='Mosque Status' defaultValue={data.status}>
                     <MenuItem value='ACTIVE'>
                         Active
@@ -412,6 +425,7 @@ const IslamMosqueModal = ({ open, data, handleUpdate, handleAdd, handleClose, ti
             onClose={handleClose}
             closeAfterTransition={false}
             maxWidth='md'
+            fullWidth
             sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
         >
             <DialogCloseButton onClick={handleClose} disableRipple>
