@@ -171,14 +171,15 @@ const AddProductTable = () => {
                     </div>
                 )
             }),
-            columnHelper.accessor('brand', {
-                header: 'Brand Name',
-                cell: ({ row }) =>
+            columnHelper.accessor('group', {
+                header: 'Group Name',
+                cell: ({ row }) => 
+                
                 (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col items-start'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row?.original?.brand?.name || ''}
+                                {row?.original?.group?.name || ''}
                             </Typography>
                         </div>
                     </div>

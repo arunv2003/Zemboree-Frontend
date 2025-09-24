@@ -143,12 +143,12 @@ const AddEditProductForm = ({ productId }) => {
         console.log(formData, 'form data in submit');
         const result = await ProductAddAndUpdate.addProduct1(formData)
         toast.success(result.data.businessId?._id ? 'Product created successfully' : 'Failed to create product')
-        router.push(`/apps/product1/add-product/${result.data.businessId?._id}`);
+        router.push(`/en/apps/product1/add-product/${result.data.businessId?._id}`);
     }
 
     const isSubmitDisabled =
         activeTab === 'seo' &&
-        (!formData.metadescription || !formData.metaTitle || !formData.slug);
+        (!formData.slug);
 
     return (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
@@ -164,7 +164,7 @@ const AddEditProductForm = ({ productId }) => {
                     </TabList>
                 </Box>
 
-                <TabPanel value="basic" sx={{ p: 0, mt: 3 }} className='flex gap-7 flex-col'>
+                <TabPanel value="basic" sx={{ p: 0}} className='flex gap-7 flex-col'>
                     <ProductGroupSelection />
                     <BasicInfoTab />
                     <VariationsTab />
@@ -172,7 +172,7 @@ const AddEditProductForm = ({ productId }) => {
                     <ImagesTab />
                 </TabPanel>
 
-                <TabPanel value="groupCategory" sx={{ p: 0, mt: 3 }} className='flex gap-7 flex-col'>
+                <TabPanel value="groupCategory" sx={{ p: 0}} className='flex gap-7 flex-col'>
                     <GroupCategoryTab />
                 </TabPanel>
 

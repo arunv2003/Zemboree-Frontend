@@ -96,7 +96,7 @@ const GroupCategoryTab = () => {
   return (
     <>
       {/* Product Brand */}
-      <Card>
+      <Card className=''>
         <CardHeader title="Product Brand" />
         <CardContent>
           <Grid size={{ xs: 12, md: 6 }}>
@@ -118,7 +118,7 @@ const GroupCategoryTab = () => {
                 }
               }}
             >
-              <MenuItem value="" disabled>Select Brand</MenuItem>
+              <MenuItem value="Gemboric">Gemboric</MenuItem>
               {Array.isArray(brandList) &&
                 brandList.map(item => (
                   <MenuItem key={item._id} value={item._id}>

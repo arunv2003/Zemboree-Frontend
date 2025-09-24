@@ -361,7 +361,7 @@ const VariationsTab = () => {
             maxWidth="md"
             fullWidth
           >
-            <DialogTitle>Edit Variant</DialogTitle>
+            <DialogTitle>Variant Detailst</DialogTitle>
             <DialogContent>
               {editVariantDialog.variant && (
                 <Grid container spacing={3} sx={{ mt: 1 }}>
@@ -372,7 +372,7 @@ const VariationsTab = () => {
                   <Grid size={{ xs: 12, md: 6 }}>
                     <CustomTextField
                       fullWidth
-                      label="Price"
+                      label="Original MRP"
                       value={editVariantDialog.variant.price}
                       onChange={e => {
                         const value = e.target.value.replace(/\D/g, '');
@@ -382,24 +382,32 @@ const VariationsTab = () => {
                         }));
                       }}
                     />
-
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 6 }}>
                     <CustomTextField
                       fullWidth
-                      label="Happening Price"
+                      label="Zamboree Price"
                       value={editVariantDialog.variant.happeningPrice}
                       onChange={e => {
-                        const value = e.target.value.replace(/\D/g, '');
+                        let value = e.target.value.replace(/\D/g, '');
+                        const originalPrice = Number(editVariantDialog.variant.price || 0);
+
+                        // Ensure Zamboree Price does not exceed Original MRP
+                        if (Number(value) > originalPrice) {
+                          value = originalPrice.toString();
+                        }
+
                         setEditVariantDialog(prev => ({
                           ...prev,
                           variant: { ...prev.variant, happeningPrice: value }
                         }));
                       }}
                     />
-
                   </Grid>
+
+
+
 
                   <Grid size={{ xs: 12, md: 6 }}>
                     <CustomTextField
@@ -418,7 +426,7 @@ const VariationsTab = () => {
                   <Grid size={{ xs: 12, md: 6 }}>
                     <CustomTextField
                       fullWidth
-                      label="Quantity"
+                      label="Available Stock"
                       value={editVariantDialog.variant.quantity}
                       onChange={e => {
                         const value = e.target.value.replace(/\D/g, '');

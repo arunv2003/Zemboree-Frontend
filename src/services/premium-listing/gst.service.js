@@ -14,7 +14,7 @@ const gstTextService = {
             const response = await axios.put(`${BASE_URL}/admin/gst-text/gst-text`, gstData, { headers })
             return (response.data)
         } catch (error) {
-            toast.error(error?.response?.data?.message || 'Failed to add post');
+            // toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
     },
@@ -26,7 +26,7 @@ const gstTextService = {
             const response = await axios.get(`${BASE_URL}/admin/gst-text/get-gst-value`, { headers })
             return (response.data)
         } catch (error) {
-            toast.error(error?.response?.data?.message || 'Failed to add post');
+            // toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
     },
@@ -39,7 +39,7 @@ const gstTextService = {
             const response = await axios.post(`${BASE_URL}/admin/add-new-gst/add-gst-percentage`,data, { headers })
             return (response.data)
         } catch (error) {
-            toast.error(error?.response?.data?.message || 'Failed to add post');
+            // toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
     },
@@ -51,7 +51,7 @@ const gstTextService = {
             const response = await axios.get(`${BASE_URL}/admin/add-new-gst/get-all-gst-perce`, { headers })
             return (response.data)
         } catch (error) {
-            toast.error(error?.response?.data?.message || 'Failed to add post');
+            // toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
     },
@@ -63,7 +63,7 @@ const gstTextService = {
             const response = await axios.put(`${BASE_URL}/admin/add-new-gst/update-gst/${_id}`,data, { headers })
             return (response.data)
         } catch (error) {
-            toast.error(error?.response?.data?.message || 'Failed to add post');
+            // toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
     }
