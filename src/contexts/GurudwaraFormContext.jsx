@@ -6,6 +6,7 @@ import CityService from '@/services/location/city.service';
 import HinduService from '@/services/spritual/hinduService';
 import { useRouter } from 'next/navigation';
 import SikhService from '@/services/spritual/sikhService';
+import areaService from '@/services/location/area.services';
 
 
 // --- Initial State Definitions ---
@@ -125,6 +126,7 @@ export const GurudwaraFormProvider = ({ children, onSuccess }) => {
     const [countryList, setCountryList] = useState([])
     const [stateList, setStateList] = useState([])
     const [cityList, setCityList] = useState([])
+    const [areaList, setAreaList] = useState([])
 
     const [securityFormData, setSecurityFormData] = useState(initSecurityData)
     const [securityErrors, setSecurityErrors] = useState(getInitialErrors(initSecurityData))
@@ -158,6 +160,11 @@ export const GurudwaraFormProvider = ({ children, onSuccess }) => {
     const getCityByStateId = async (stateId) => {
         const result = await CityService.getCityById(stateId)
         setCityList(result.data)
+    }
+
+    const getAreaByCityId = async (cityId) => {
+        const result = await areaService.getAreaById(cityId)
+        setAreaList(result.data)
     }
 
     const handleChange = (field) => (e) => {
@@ -462,6 +469,7 @@ export const GurudwaraFormProvider = ({ children, onSuccess }) => {
         }
         if (data.location) {
             await getCityByStateId(data.location?.state?._id); // await to ensure city list is populated
+            await getAreaByCityId(data.location?.city._id); // await to ensure area list is populated
         }
     }
 
@@ -533,9 +541,11 @@ export const GurudwaraFormProvider = ({ children, onSuccess }) => {
         countryList,
         stateList,
         cityList,
+        areaList,
 
         getStatesbyId, // Expose if needed directly by components
         getCityByStateId, // Expose if needed directly by components
+        getAreaByCityId, // Expose if needed directly by components
         validate, // Expose validation functions
 
         handleSubmit, // Expose the main submit handler

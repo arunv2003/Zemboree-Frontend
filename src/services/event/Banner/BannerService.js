@@ -51,6 +51,7 @@ export function BannerProvider({ children }) {
         mobBanner: ''
     });
 
+    const [imageLoading, setImageLoading] = useState({ webBanner: false, mobBanner: false });
     const onchangeimage = async (e) => {
         const { name, files } = e.target;
         const file = files?.[0];
@@ -61,15 +62,15 @@ export function BannerProvider({ children }) {
             ...prev,
             [name]: file.name   // update either webBanner or mobBanner
         }));
+        setImageLoading(prev => ({ ...prev, [name]: true }));
 
         const result = await Image.uploadImage({ image: file });
-
         if (result.data?.url) {
             setAdddata(prev => ({
                 ...prev,
                 [name]: result.data.url
             }));
-
+            setImageLoading(prev => ({ ...prev, [name]: false }));
             if (formErrors[name]) {
                 setFormErrors(prev => ({ ...prev, [name]: '' }));
             }
@@ -199,7 +200,8 @@ export function BannerProvider({ children }) {
         data,
         // Edit Fun Api
         EditBanner,
-        DeleteBanner
+        DeleteBanner,
+        imageLoading
 
     }
 

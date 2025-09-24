@@ -227,7 +227,6 @@
                         "label": "Product Brand",
                         "href": "/apps/product1/product-brand"
                     }
-                  
                 ]
             },
             {
@@ -827,7 +826,8 @@
             "event_dashboard:view",
             "event_event_booking:view",
             "event_manageEvents:view",
-            "event_invoices:view"
+            "event_invoices:view",
+            "event_commission:view"
         ],
         "children": [
             {
@@ -868,6 +868,14 @@
                         "permissions": [
                             "event_masters:view"
                         ]
+                    },
+                    {
+                        "type": "item",
+                        "label": "Home Banner",
+                        "href": "/apps/event/banner",
+                        "permissions": [
+                            "event_masters:view"
+                        ]
                     }
                 ]
             },
@@ -899,7 +907,7 @@
                         "label": "Commission",
                         "href": "/apps/event/commission",
                         "permissions": [
-                            "event_manageEvents:view"
+                            "event_commission:view"
                         ]
                     }
                 ]
@@ -910,14 +918,6 @@
                 "href": "/apps/event/withdraw_requests",
                 "permissions": [
                     "event_withdraw_requests:view"
-                ]
-            },
-            {
-                "type": "item",
-                "label": "Home Banner",
-                "href": "/apps/event/banner",
-                "permissions": [
-                    "event_banner:view"
                 ]
             },
             {
@@ -1512,7 +1512,6 @@
                             "leave management_report:view"
                         ]
                     }
-                    
                 ]
             }
         ]

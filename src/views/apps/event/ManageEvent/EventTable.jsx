@@ -543,51 +543,56 @@ function EventTable({ quizType, setQuizType, getEventData }) {
                                     </Link>
 
                                     <Button onClick={(() => { handleClickOpen(row._id) })}>Attendees Check In</Button> */}
-                                    <IconButton
-                                        aria-label="more"
-                                        aria-controls={`menu-${row._id}`}
-                                        aria-haspopup="true"
-                                        onClick={(event) => handleMenuOpen(event, row._id)}
-                                    >
-                                        <MoreVerticalIcon />
-                                    </IconButton>
+                                    {hasPermission('event_dots:view') && (
+                                        <>
+                                            <IconButton
+                                                aria-label="more"
+                                                aria-controls={`menu-${row._id}`}
+                                                aria-haspopup="true"
+                                                onClick={(event) => handleMenuOpen(event, row._id)}
+                                            >
+                                                <MoreVerticalIcon />
+                                            </IconButton>
 
-                                    <Menu
-                                        id={`menu-${row._id}`}
-                                        anchorEl={anchorEl}
-                                        open={menuOpenId === row._id}
-                                        onClose={handleMenuClose}
-                                    >
+                                            <Menu
+                                                id={`menu-${row._id}`}
+                                                anchorEl={anchorEl}
+                                                open={menuOpenId === row._id}
+                                                onClose={handleMenuClose}
+                                            >
+                                                {hasPermission('event_manageEvents:view') && (
+                                                    <MenuItem component={Link} href={`/${lang}/apps/event/allTickets/${row._id}`}>
+                                                        All Booked Tickets
+                                                    </MenuItem>
+                                                )}
 
-                                        {hasPermission('event_manageEvents:view') &&
-                                            <MenuItem component={Link} href={`/${lang}/apps/event/allTickets/${row._id}`}>
-                                                All Booked Tickets
-                                            </MenuItem>
-                                        }
-                                        {hasPermission('event_manageEvents:view') &&
-                                            <MenuItem component={Link} href={`/${lang}/apps/event/ticketSetting/${row._id}`}>
-                                                Ticket Setting
-                                            </MenuItem>
-                                        }
+                                                {hasPermission('event_manageEvents:view') && (
+                                                    <MenuItem component={Link} href={`/${lang}/apps/event/ticketSetting/${row._id}`}>
+                                                        Ticket Setting
+                                                    </MenuItem>
+                                                )}
 
-                                        {hasPermission('event_manageEvents:view') &&
-                                            <MenuItem component={Link} href={`/${lang}/apps/event/ticketPrice/${row._id}`}>
-                                                Ticket Price
-                                            </MenuItem>
-                                        }
+                                                {hasPermission('event_manageEvents:view') && (
+                                                    <MenuItem component={Link} href={`/${lang}/apps/event/ticketPrice/${row._id}`}>
+                                                        Ticket Price
+                                                    </MenuItem>
+                                                )}
 
-                                        {hasPermission('event_manageEvents:view') &&
-                                            <MenuItem component={Link} href={`/${lang}/apps/event/transaction/${row._id}`}>
-                                                Transaction
-                                            </MenuItem>
-                                        }
+                                                {hasPermission('event_manageEvents:view') && (
+                                                    <MenuItem component={Link} href={`/${lang}/apps/event/transaction/${row._id}`}>
+                                                        Transaction
+                                                    </MenuItem>
+                                                )}
 
-                                        {hasPermission('event_manageEvents:view') &&
-                                            <MenuItem onClick={() => { handleClickOpen(row._id); handleMenuClose() }}>
-                                                Attendees Check In
-                                            </MenuItem>
-                                        }
-                                    </Menu>
+                                                {hasPermission('event_manageEvents:view') && (
+                                                    <MenuItem onClick={() => { handleClickOpen(row._id); handleMenuClose(); }}>
+                                                        Attendees Check In
+                                                    </MenuItem>
+                                                )}
+                                            </Menu>
+                                        </>
+                                    )}
+
                                 </TableCell>
                             </TableRow>
                         ))}
