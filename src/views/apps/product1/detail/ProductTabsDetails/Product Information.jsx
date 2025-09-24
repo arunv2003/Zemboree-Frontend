@@ -60,24 +60,36 @@ const OverviewTab = () => {
                   value={formData.price}
                   onChange={(e) => {
                     const value = e.target.value.replace(/\D/g, ''); // only digits
-                    handleFormChange("price", value); // use sanitized value
+                    handleFormChange("price", value);
+
+                    // Adjust happeningPrice if it exceeds the new price
+                    if (formData.happeningPrice && parseInt(formData.happeningPrice) > parseInt(value)) {
+                      handleFormChange("happeningPrice", value); // cap it to original price
+                    }
                   }}
                 />
-
               </Grid>
+
               <Grid size={{ xs: 12, sm: 6 }}>
                 <CustomTextField
                   fullWidth
                   label="Zamboree Price"
                   placeholder="Enter Discounted Price"
                   value={formData.happeningPrice}
-                  onChange={e => {
+                  onChange={(e) => {
                     const value = e.target.value.replace(/\D/g, '');
+
+                    // Allow happeningPrice to be <= price
+                    if (formData.price && parseInt(value) > parseInt(formData.price)) {
+                      // optionally show alert or just block
+                      return;
+                    }
                     handleFormChange("happeningPrice", value);
                   }}
                 />
-
               </Grid>
+
+
               <Grid size={{ xs: 12, sm: 6 }}>
                 <CustomTextField
                   fullWidth
@@ -95,7 +107,7 @@ const OverviewTab = () => {
                   label="Available Stock*"
                   placeholder="Enter Stock"
                   value={formData.quantity}
-                 
+
                   onChange={e => {
                     const value = e.target.value.replace(/\D/g, '');
                     handleFormChange("quantity", value);

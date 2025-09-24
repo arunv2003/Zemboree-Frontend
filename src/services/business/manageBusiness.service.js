@@ -151,6 +151,22 @@ const manageBusinessService = {
             throw error
         }
     },
+    checkPresonalizedURL: async (url) => {
+        const token = sessionStorage.getItem('user_token')
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+                // 'Content-Type': 'application/json'
+            }
+
+            const response = await axios.post(`${BASE_URL}/admin-business/check-pursanalized-url`, { url }, { headers })
+            return response.data
+        } catch (error) {
+            console.error('Error checking url:', error)
+            throw error
+        }
+
+    },
 
     deleteBusinss: async id => {
         const token = sessionStorage.getItem('user_token')

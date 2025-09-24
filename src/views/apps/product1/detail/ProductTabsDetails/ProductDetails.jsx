@@ -46,7 +46,7 @@ const ProductDetailsTab = () => {
       {/* Product Details */}
       <Card>
         <CardHeader title='Product Details' />
-        <CardContent>
+        
           <Grid container spacing={6} className='mbe-6'>
             <Grid size={{ xs: 12, md: 6 }}>
               <CustomTextField
@@ -114,7 +114,7 @@ const ProductDetailsTab = () => {
 
             </Grid>
           </Grid>
-        </CardContent>
+        
       </Card>
 
       {/* Packaging Details */}
@@ -125,8 +125,8 @@ const ProductDetailsTab = () => {
             <Grid size={{ xs: 12, sm: 6 }}>
               <CustomTextField
                 fullWidth
-                label="Package Weight*"
-                placeholder="e.g. 500g"
+                label="Package Weight g*"
+                placeholder="e.g. 500 g"
                 value={formData.packageWeight}
                 onChange={e => {
                   const value = e.target.value.replace(/\D/g, '');
@@ -139,7 +139,7 @@ const ProductDetailsTab = () => {
               <CustomTextField
                 fullWidth
                 label="Package Length cm*"
-                placeholder="e.g. 10x5x2 cm"
+                placeholder="e.g. 10 cm"
                 value={formData.length}
                 onChange={e => {
                   const value = e.target.value.replace(/\D/g, '');
@@ -152,7 +152,7 @@ const ProductDetailsTab = () => {
               <CustomTextField
                 fullWidth
                 label="Package height cm*"
-                placeholder="e.g. 10x5x2 cm"
+                placeholder="e.g. 10 cm"
                 value={formData.height}
                 onChange={e => {
                   const value = e.target.value.replace(/\D/g, '');
@@ -165,7 +165,7 @@ const ProductDetailsTab = () => {
               <CustomTextField
                 fullWidth
                 label="Package width cm*"
-                placeholder="e.g. 10x5x2 cm"
+                placeholder="e.g. 10 cm"
                 value={formData.width}
                 onChange={e => {
                   const value = e.target.value.replace(/\D/g, '');
