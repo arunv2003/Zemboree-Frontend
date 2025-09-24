@@ -1799,12 +1799,8 @@
                         "type": "item",
                         "label": "Late Configuration",
                         "href": "/apps/attendance/late-config"
-                    },
-                    {
-                        "type": "item",
-                        "label": "Holiday",
-                        "href": "/apps/attendance/holiday"
                     }
+                     
                 ]
             },
             {
