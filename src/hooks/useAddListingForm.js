@@ -240,6 +240,11 @@ export const AddListingProvider = ({ onSuccess, children }) => {
   const [bankerName, setBankerName] = useState([])
   const [categoryTree, setCategoryTree] = useState([])
 
+
+  console.log(keywordsFormData,"keywordsFormDatakeywordsFormDatakeywordsFormData");
+  
+
+
   const allData = {
     companyFormData,
     contactFormData,
@@ -258,6 +263,9 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     passwordData,
     attributes: companyFormData.attributes
   }
+
+  console.log(allData,"allDataallDataallData");
+  
 
   useEffect(() => {
     getBusinessNature()

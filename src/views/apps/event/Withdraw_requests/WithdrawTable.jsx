@@ -21,7 +21,7 @@ const statusStyle = {
     PENDING: 'error'
 }
 
-function WithdrawTable({ handleClickOpen, getdata, data, getbank, getBank }) {
+function WithdrawTable({ handleClickOpen, getdata, data, getbank, getBankFun, Editopen, setEditOpen, }) {
     const { hasPermission } = useAuth();
 
     // show modal
@@ -54,8 +54,9 @@ function WithdrawTable({ handleClickOpen, getdata, data, getbank, getBank }) {
     const [rowsPerPage, setRowsPerPage] = useState(10)
 
     // Edit modal State
-    const [Editopen, setEditOpen] = useState(false)
+
     const handleEditOpen = (row) => {
+        getBankFun();
         setEditData({
             id: row._id,
             // total_amount: row.total_amount || '',
@@ -69,7 +70,6 @@ function WithdrawTable({ handleClickOpen, getdata, data, getbank, getBank }) {
             withdrawid: row.withdrawid || ''
 
         })
-        getBank()
         setEditOpen(true)
     }
 
@@ -343,6 +343,9 @@ function WithdrawTable({ handleClickOpen, getdata, data, getbank, getBank }) {
 
                     </div>
 
+
+
+
                     <div className='m-2'>
                         <CustomTextField
                             className='w-96'
@@ -548,7 +551,7 @@ function WithdrawTable({ handleClickOpen, getdata, data, getbank, getBank }) {
                     </TableHead>
                     <TableBody>
                         {paginatedData.map((row) => (
-                            <TableRow key={row._id} className='border-b'>
+                            <TableRow key={row?._id} className='border-b'>
                                 <TableCell className='p-2 max-w-xs overflow-clip text-ellipsis whitespace-nowrap'>
                                     <div className='font-medium'>{row?.withdrawid}</div>
                                 </TableCell>
