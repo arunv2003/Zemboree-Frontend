@@ -295,7 +295,7 @@ const ChristManage = ({ handleAddEmployee }) => {
                   placeholder='Search Temple...'
                   className='max-sm:is-full'
                 />
-                {hasPermission('christ_manage_church:add') && <Button variant='contained' onClick={handleAddEmployee}>
+                {hasPermission('christ_manage_church:add') && <Button variant='contained' onClick={() => router.push(`/en/apps/spritual/christ/manage/create`)}>
                   Add Church
                 </Button>}
               </div>

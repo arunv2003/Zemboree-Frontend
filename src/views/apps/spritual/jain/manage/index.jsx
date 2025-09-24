@@ -291,7 +291,7 @@ const JainismManage = ({ handleAddEmployee }) => {
                   placeholder='Search Temple...'
                   className='max-sm:is-full'
                 />
-                {hasPermission('spiritual_jain_manage_temple:add') && <Button variant='contained' onClick={handleAddEmployee}>
+                {hasPermission('spiritual_jain_manage_temple:add') && <Button variant='contained' onClick={() => router.push(`/en/apps/spritual/jain/manage/create`)}>
                   Add Jainism Temple
                 </Button>}
               </div>

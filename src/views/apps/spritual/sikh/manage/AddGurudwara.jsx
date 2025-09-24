@@ -28,10 +28,13 @@ import VolunteerActivismIcon from '@mui/icons-material/VolunteerActivism'
 import SecurityIcon from '@mui/icons-material/Security'
 import { useTempleContext } from '@/contexts/TempleFormContext'
 import { useGurudwara } from '@/contexts/GurudwaraFormContext'
+import { useRouter } from 'next/navigation'
 
 const AddGurudwara = ({ handleAddView }) => {
     // States
     const [value, setValue] = useState('1')
+    const router = useRouter()
+    const handleCancel = () => router.push(`/en/apps/spritual/gurudwara/manage`)
 
     const handleChange = (event, newValue) => {
         setValue(newValue)
@@ -54,6 +57,7 @@ const AddGurudwara = ({ handleAddView }) => {
     // ** Hooks
     const theme = useTheme()
     const isBelowLg = useMediaQuery(theme.breakpoints.down('lg'))
+    
 
     return (
         <TabContext value={value}>
@@ -71,22 +75,22 @@ const AddGurudwara = ({ handleAddView }) => {
                 <Tab icon={<SecurityIcon />} label='Security' value='6' sx={tabSx} iconPosition='start' disabled={!gurudwaraTabManager.security} />
             </TabList>
             <TabPanel value='1' sx={{ width: '100%' }}>
-                <Overview handleCancel={handleAddView} nextHandle={() => setValue('2')} />
+                <Overview handleCancel={handleCancel} nextHandle={() => setValue('2')} />
             </TabPanel>
             <TabPanel value='2' sx={{ width: '100%' }}>
-                <Timing handleCancel={handleAddView} nextHandle={() => setValue('3')} />
+                <Timing handleCancel={handleCancel} nextHandle={() => setValue('3')} />
             </TabPanel>
             <TabPanel value='3' sx={{ width: '100%' }}>
-                <SocialMedia handleCancel={handleAddView} nextHandle={() => setValue('4')} />
+                <SocialMedia handleCancel={handleCancel} nextHandle={() => setValue('4')} />
             </TabPanel>
             <TabPanel value='4' sx={{ width: '100%' }}>
-                <Gallery handleCancel={handleAddView} nextHandle={() => setValue('5')} />
+                <Gallery handleCancel={handleCancel} nextHandle={() => setValue('5')} />
             </TabPanel>
             <TabPanel value='5' sx={{ width: '100%' }}>
-                <DonationList handleCancel={handleAddView} nextHandle={() => setValue('6')} />
+                <DonationList handleCancel={handleCancel} nextHandle={() => setValue('6')} />
             </TabPanel>
             <TabPanel value='6' sx={{ width: '100%' }}>
-                <Security handleCancel={handleAddView} nextHandle={() => setValue('7')} />
+                <Security handleCancel={handleCancel} nextHandle={() => setValue('7')} />
             </TabPanel>
         </TabContext>
 

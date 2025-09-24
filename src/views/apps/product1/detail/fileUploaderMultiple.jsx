@@ -5,7 +5,6 @@ import {
   Box,
   Typography,
   IconButton,
-  Avatar,
   Menu,
   MenuItem,
   CircularProgress,
@@ -17,8 +16,9 @@ import ImageService from '@/services/imageService'
 import { useproductContext } from '@/contexts/productContext'
 
 const FileUploaderMultiple = ({
-  onFileSelect, // optional callback
-  maxFiles = 5,
+  onFileSelect, // optional callback for product images array (excludes thumbnail)
+  onThumbnailSelect, // optional callback for thumbnail url
+  maxFiles = 6, // includes Cover (0) + Thumbnail (1) + the rest
   acceptedFormats = ['image/jpeg', 'image/png', 'image/webp'],
 }) => {
   const { handleFormChange, formData } = useproductContext()
@@ -26,39 +26,65 @@ const FileUploaderMultiple = ({
   const [coverImageIndex, setCoverImageIndex] = useState(0)
   const [menuAnchor, setMenuAnchor] = useState(null)
   const [currentMenuIndex, setCurrentMenuIndex] = useState(null)
+  const [pendingSlotIndex, setPendingSlotIndex] = useState(null)
+
+  // Reserved positions
+  const COVER_INDEX = 0
+  const THUMBNAIL_INDEX = 1
 
   // 🔹 helper: update parent + context
   const updateImages = (urls) => {
+    const current = Array.isArray(formData?.images) ? formData.images : []
+    const isSame = current.length === urls.length && current.every((u, i) => u === urls[i])
+    if (isSame) return
     if (typeof onFileSelect === 'function') {
       onFileSelect(urls)
     }
     handleFormChange('images', urls)
   }
 
-  // 🔹 Initialize with formData.images or initialImages
-  useEffect(() => {
-    const imageList = formData?.images?.length ? formData.images :''
-
-    if (imageList && imageList.length > 0) {
-      const updatedFiles = Array(maxFiles).fill(null)
-      imageList.forEach((imageUrl, index) => {
-        if (index < maxFiles) {
-          updatedFiles[index] = {
-            url: imageUrl,
-            isUploaded: true,
-            isUploading: false,
-            error: false
-          }
-        }
-      })
-      setFiles(updatedFiles)
-
-      const urls = updatedFiles.filter(f => f?.isUploaded).map(f => f.url)
-      updateImages(urls)
-    } else {
-      setFiles(Array(maxFiles).fill(null))
+  const updateThumbnail = (url) => {
+    if (formData?.thumbnail === url) return
+    if (typeof onThumbnailSelect === 'function') {
+      onThumbnailSelect(url)
     }
-  }, [formData?.images, maxFiles])
+    handleFormChange('thumbnail', url)
+  }
+
+  // 🔹 Initialize with formData.images and formData.thumbnail
+  useEffect(() => {
+    const imageList = Array.isArray(formData?.images) ? formData.images : []
+    const thumb = formData?.thumbnail || ''
+
+    const updatedFiles = Array(maxFiles).fill(null)
+
+    // Place Cover and other product images skipping thumbnail slot
+    imageList.forEach((imageUrl, index) => {
+      if (index >= maxFiles) return
+      const targetIndex = index === 0 ? COVER_INDEX : index + 1 // shift by 1 to skip thumbnail slot
+      if (targetIndex < maxFiles) {
+        updatedFiles[targetIndex] = {
+          url: imageUrl,
+          isUploaded: true,
+          isUploading: false,
+          error: false
+        }
+      }
+    })
+
+    // Place Thumbnail at fixed slot if present
+    if (thumb) {
+      updatedFiles[THUMBNAIL_INDEX] = {
+        url: thumb,
+        isUploaded: true,
+        isUploading: false,
+        error: false
+      }
+    }
+
+    setFiles(updatedFiles)
+    setCoverImageIndex(COVER_INDEX)
+  }, [formData?.images, formData?.thumbnail, maxFiles])
 
   const uploadImageToServer = async (file) => {
     try {
@@ -76,7 +102,9 @@ const FileUploaderMultiple = ({
     }
   }
 
-  const { getRootProps, getInputProps } = useDropzone({
+  const { getInputProps, open } = useDropzone({
+    noClick: true,
+    noKeyboard: true,
     multiple: true,
     maxFiles,
     maxSize: 2 * 1024 * 1024, // 2MB
@@ -89,27 +117,191 @@ const FileUploaderMultiple = ({
 
       const updatedFiles = [...files]
 
-      // Insert placeholders
-      let insertIndex = 0
-      for (let i = 0; i < updatedFiles.length && insertIndex < acceptedFiles.length; i++) {
-        if (updatedFiles[i] === null) {
-          const file = acceptedFiles[insertIndex]
-          updatedFiles[i] = {
+      // If a specific slot was clicked
+      if (pendingSlotIndex !== null) {
+        // Special case: exactly two files -> set as Cover and Thumbnail directly
+        if (acceptedFiles.length === 2) {
+          const [fileCover, fileThumb] = acceptedFiles
+
+          // Place placeholders in Cover and Thumbnail
+          updatedFiles[COVER_INDEX] = {
+            url: null,
+            file: fileCover,
+            isUploaded: false,
+            isUploading: true,
+            error: false
+          }
+          updatedFiles[THUMBNAIL_INDEX] = {
+            url: null,
+            file: fileThumb,
+            isUploaded: false,
+            isUploading: true,
+            error: false
+          }
+
+          setFiles([...updatedFiles])
+
+          // Upload both
+          await Promise.all([
+            (async () => {
+              try {
+                const imageUrl = await uploadImageToServer(fileCover)
+                updatedFiles[COVER_INDEX] = {
+                  url: imageUrl,
+                  file: fileCover,
+                  isUploaded: true,
+                  isUploading: false,
+                  error: false
+                }
+              } catch {
+                updatedFiles[COVER_INDEX] = { ...updatedFiles[COVER_INDEX], isUploading: false, error: true }
+                toast.error('Error uploading cover image')
+              }
+            })(),
+            (async () => {
+              try {
+                const imageUrl = await uploadImageToServer(fileThumb)
+                updatedFiles[THUMBNAIL_INDEX] = {
+                  url: imageUrl,
+                  file: fileThumb,
+                  isUploaded: true,
+                  isUploading: false,
+                  error: false
+                }
+                updateThumbnail(imageUrl)
+              } catch {
+                updatedFiles[THUMBNAIL_INDEX] = { ...updatedFiles[THUMBNAIL_INDEX], isUploading: false, error: true }
+                toast.error('Error uploading thumbnail image')
+              }
+            })()
+          ])
+
+          setFiles([...updatedFiles])
+
+          // Update images excluding thumbnail slot
+          const allUrls = updatedFiles
+            .map((f, i) => ({ f, i }))
+            .filter(({ f, i }) => f?.isUploaded && i !== THUMBNAIL_INDEX)
+            .map(({ f }) => f.url)
+          updateImages(allUrls)
+
+          setPendingSlotIndex(null)
+          return
+        }
+
+        // Determine target indices order
+        const indices = []
+        const start = pendingSlotIndex
+
+        const addIndex = (i) => {
+          if (!indices.includes(i)) indices.push(i)
+        }
+
+        // Always include the clicked slot first
+        addIndex(start)
+
+        // If thumbnail is empty and wasn't clicked, include it next so multi-select sets thumbnail automatically
+        if (updatedFiles[THUMBNAIL_INDEX] === null && start !== THUMBNAIL_INDEX) {
+          addIndex(THUMBNAIL_INDEX)
+        }
+
+        // Then fill remaining empty slots forward, wrapping around
+        for (let i = start + 1; i < updatedFiles.length; i++) {
+          if (updatedFiles[i] === null) addIndex(i)
+        }
+        for (let i = 0; i < start; i++) {
+          if (updatedFiles[i] === null) addIndex(i)
+        }
+
+        // Cap by available files and maxFiles
+        const filesToUse = acceptedFiles.slice(0, indices.length)
+        if (filesToUse.length === 0) {
+          setPendingSlotIndex(null)
+          return
+        }
+
+        // Place placeholders
+        filesToUse.forEach((file, idx) => {
+          const targetIndex = indices[idx]
+          updatedFiles[targetIndex] = {
             url: null,
             file,
             isUploaded: false,
             isUploading: true,
             error: false
           }
-          insertIndex++
+        })
+
+        setFiles([...updatedFiles])
+
+        // Upload all
+        await Promise.all(
+          filesToUse.map(async (file, idx) => {
+            const targetIndex = indices[idx]
+            try {
+              const imageUrl = await uploadImageToServer(file)
+              updatedFiles[targetIndex] = {
+                url: imageUrl,
+                file,
+                isUploaded: true,
+                isUploading: false,
+                error: false
+              }
+              if (targetIndex === THUMBNAIL_INDEX) {
+                updateThumbnail(imageUrl)
+              }
+            } catch {
+              updatedFiles[targetIndex] = { ...updatedFiles[targetIndex], isUploading: false, error: true }
+              toast.error('Error uploading image')
+            }
+          })
+        )
+
+        setFiles([...updatedFiles])
+
+        // Update images excluding thumbnail slot
+        const allUrls = updatedFiles
+          .map((f, i) => ({ f, i }))
+          .filter(({ f, i }) => f?.isUploaded && i !== THUMBNAIL_INDEX)
+          .map(({ f }) => f.url)
+        updateImages(allUrls)
+
+        setPendingSlotIndex(null)
+        return
+      }
+
+      // Bulk insert into available slots
+      // Priority: Cover (0) if empty, Thumbnail (1) if empty, then the rest of empty slots excluding duplicates
+      const availableIndices = []
+      if (updatedFiles[COVER_INDEX] === null) availableIndices.push(COVER_INDEX)
+      if (updatedFiles[THUMBNAIL_INDEX] === null) availableIndices.push(THUMBNAIL_INDEX)
+      for (let i = 0; i < updatedFiles.length; i++) {
+        if (updatedFiles[i] === null && i !== THUMBNAIL_INDEX && i !== COVER_INDEX) {
+          availableIndices.push(i)
         }
       }
+
+      const filesToInsert = acceptedFiles.slice(0, availableIndices.length)
+      if (filesToInsert.length === 0) return
+
+      // Placeholders
+      filesToInsert.forEach((file, idx) => {
+        const i = availableIndices[idx]
+        updatedFiles[i] = {
+          url: null,
+          file,
+          isUploaded: false,
+          isUploading: true,
+          error: false
+        }
+      })
 
       setFiles([...updatedFiles]) // show spinners immediately
 
       // Upload in parallel
       await Promise.all(
-        updatedFiles.map(async (f, i) => {
+        availableIndices.map(async (i) => {
+          const f = updatedFiles[i]
           if (f && f.isUploading && f.file) {
             try {
               const imageUrl = await uploadImageToServer(f.file)
@@ -120,6 +312,9 @@ const FileUploaderMultiple = ({
                 isUploading: false,
                 error: false
               }
+              if (i === THUMBNAIL_INDEX) {
+                updateThumbnail(imageUrl)
+              }
             } catch {
               updatedFiles[i] = { ...f, isUploading: false, error: true }
               toast.error('Error uploading image')
@@ -129,7 +324,10 @@ const FileUploaderMultiple = ({
       )
 
       setFiles([...updatedFiles])
-      const allUrls = updatedFiles.filter(f => f?.isUploaded).map(f => f.url)
+      const allUrls = updatedFiles
+        .map((f, i) => ({ f, i }))
+        .filter(({ f, i }) => f?.isUploaded && i !== THUMBNAIL_INDEX)
+        .map(({ f }) => f.url)
       updateImages(allUrls)
     },
     onDropRejected: () => {
@@ -139,26 +337,72 @@ const FileUploaderMultiple = ({
 
   const handleRemove = (index) => {
     const updatedFiles = [...files]
-    updatedFiles[index] = null
 
-    if (index === coverImageIndex) {
-      const newCoverIndex = updatedFiles.findIndex((file, i) => i !== index && file !== null)
-      setCoverImageIndex(newCoverIndex !== -1 ? newCoverIndex : 0)
+    if (index === COVER_INDEX) {
+      // If removing the cover, move the next available image (excluding thumbnail slot) into slot 0
+      const nextIdx = updatedFiles.findIndex((f, i) => i > COVER_INDEX && i !== THUMBNAIL_INDEX && f !== null)
+      if (nextIdx !== -1) {
+        updatedFiles[COVER_INDEX] = updatedFiles[nextIdx]
+        updatedFiles[nextIdx] = null
+      } else {
+        updatedFiles[COVER_INDEX] = null
+      }
+    } else if (index === THUMBNAIL_INDEX) {
+      updatedFiles[index] = null
+      updateThumbnail('')
+    } else {
+      updatedFiles[index] = null
     }
+
     setFiles(updatedFiles)
 
-    const remainingUrls = updatedFiles.filter(f => f?.isUploaded).map(f => f.url)
-    updateImages(remainingUrls)
+    // Cover is always index 0
+    setCoverImageIndex(COVER_INDEX)
 
-    if (remainingUrls.length === 0) {
-      setCoverImageIndex(0)
-    }
+    const remainingUrls = updatedFiles
+      .map((f, i) => ({ f, i }))
+      .filter(({ f, i }) => f?.isUploaded && i !== THUMBNAIL_INDEX)
+      .map(({ f }) => f.url)
+    updateImages(remainingUrls)
   }
 
   const handleSetAsCover = (index) => {
-    setCoverImageIndex(index)
-    setMenuAnchor(null)
-    setCurrentMenuIndex(null)
+    if (index == null) return
+    if (index === COVER_INDEX) {
+      handleMenuClose()
+      return
+    }
+    const updated = [...files]
+    const temp = updated[COVER_INDEX]
+    updated[COVER_INDEX] = updated[index]
+    updated[index] = temp
+    setFiles(updated)
+    setCoverImageIndex(COVER_INDEX)
+    const urls = updated
+      .map((f, i) => ({ f, i }))
+      .filter(({ f, i }) => f?.isUploaded && i !== THUMBNAIL_INDEX)
+      .map(({ f }) => f.url)
+    updateImages(urls)
+    handleMenuClose()
+  }
+
+  const handleSetAsThumbnail = (index) => {
+    if (index == null || index === THUMBNAIL_INDEX) return
+    const updated = [...files]
+    const temp = updated[THUMBNAIL_INDEX]
+    updated[THUMBNAIL_INDEX] = updated[index]
+    updated[index] = temp
+    setFiles(updated)
+    // Update thumbnail field
+    const thumbUrl = updated[THUMBNAIL_INDEX]?.url || ''
+    updateThumbnail(thumbUrl)
+    // Update images excluding thumbnail slot
+    const urls = updated
+      .map((f, i) => ({ f, i }))
+      .filter(({ f, i }) => f?.isUploaded && i !== THUMBNAIL_INDEX)
+      .map(({ f }) => f.url)
+    updateImages(urls)
+    handleMenuClose()
   }
 
   const handleMenuOpen = (event, index) => {
@@ -204,55 +448,43 @@ const FileUploaderMultiple = ({
   const onDragEnd = (result) => {
     if (!result.destination) return
 
+    const sourceIndex = result.source.index
+    const destIndex = result.destination.index
+    if (sourceIndex === destIndex) return
+
+    // Keep source fixed if dragging FROM Cover or Thumbnail
+    if (sourceIndex === COVER_INDEX || sourceIndex === THUMBNAIL_INDEX) return
+
+    // Swap items instead of reordering to keep positions stable
     const items = Array.from(files)
-    const [reorderedItem] = items.splice(result.source.index, 1)
-    items.splice(result.destination.index, 0, reorderedItem)
+    const temp = items[sourceIndex]
+    items[sourceIndex] = items[destIndex]
+    items[destIndex] = temp
 
     setFiles(items)
 
-    if (result.source.index === coverImageIndex) {
-      setCoverImageIndex(result.destination.index)
-    } else if (
-      result.source.index < coverImageIndex &&
-      result.destination.index >= coverImageIndex
-    ) {
-      setCoverImageIndex(coverImageIndex - 1)
-    } else if (
-      result.source.index > coverImageIndex &&
-      result.destination.index <= coverImageIndex
-    ) {
-      setCoverImageIndex(coverImageIndex + 1)
+    // Cover is always fixed at index 0
+    setCoverImageIndex(COVER_INDEX)
+
+    // Update images in context in current order (index 0 is cover, index 1 is thumbnail)
+    const orderedUrls = items
+      .map((f, i) => ({ f, i }))
+      .filter(({ f, i }) => f?.isUploaded && i !== THUMBNAIL_INDEX)
+      .map(({ f }) => f.url)
+    updateImages(orderedUrls)
+
+    // If we dropped into thumbnail slot, update thumbnail
+    if (destIndex === THUMBNAIL_INDEX) {
+      const thumbUrl = items[THUMBNAIL_INDEX]?.url || ''
+      updateThumbnail(thumbUrl)
     }
   }
 
   return (
     <Box>
-      {/* Upload area */}
-      <Box {...getRootProps()} sx={{ cursor: 'pointer', mb: 3 }}>
-        <input {...getInputProps()} />
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            p: 3,
-            border: '1px dashed',
-            borderColor: 'divider',
-            borderRadius: 1,
-            backgroundColor: 'action.hover'
-          }}
-        >
-          <Avatar variant='rounded' sx={{ width: 48, height: 48, mb: 1, backgroundColor: 'primary.main' }}>
-            <i className='tabler-upload' />
-          </Avatar>
-          <Typography variant='body2' textAlign='center'>
-            Drop images here or click to upload
-          </Typography>
-          <Typography variant='caption' color='text.secondary' textAlign='center'>
-            You can upload up to {maxFiles} images (Max 2MB each)
-          </Typography>
-        </Box>
-      </Box>
+      {/* Hidden input for manual selection */}
+      <input {...getInputProps()} style={{ display: 'none' }} />
+      {/* Upload area removed: show only grid */}
 
       {/* Preview area with drag & drop */}
       <DragDropContext onDragEnd={onDragEnd}>
@@ -261,7 +493,13 @@ const FileUploaderMultiple = ({
             <Box
               ref={provided.innerRef}
               {...provided.droppableProps}
-              sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(112px, 112px))',
+                gap: 2.5,
+                justifyContent: 'start',
+                p: 1,
+              }}
             >
               {files.map((file, index) =>
                 file ? (
@@ -269,7 +507,9 @@ const FileUploaderMultiple = ({
                     key={index}
                     draggableId={`image-${index}`}
                     index={index}
-                    isDragDisabled={file.isUploading}
+                    isDragDisabled={
+                      file.isUploading || index === COVER_INDEX || index === THUMBNAIL_INDEX
+                    } // Keep cover and thumbnail fixed
                   >
                     {(provided, snapshot) => (
                       <Box
@@ -278,21 +518,22 @@ const FileUploaderMultiple = ({
                         {...provided.dragHandleProps}
                         sx={{
                           position: 'relative',
-                          width: 100,
-                          height: 100,
-                          border: '2px solid ',
-                          borderColor: index === coverImageIndex ? 'primary.light' : 'transparent',
-                          borderRadius: 1,
+                          width: 112,
+                          height: 112,
+                          border: '1px solid',
+                          borderColor: index === coverImageIndex ? 'primary.main' : 'divider',
+                          borderRadius: 2,
                           overflow: 'hidden',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          backgroundColor: 'transparent',
-                          opacity: snapshot.isDragging ? 0.7 : 1,
-                          transform: snapshot.isDragging ? 'scale(1.05)' : 'scale(1)',
+                          backgroundColor: 'background.paper',
+                          boxShadow: snapshot.isDragging ? 3 : 1,
+                          opacity: snapshot.isDragging ? 0.9 : 1,
+                          transform: snapshot.isDragging ? 'scale(1.02)' : 'scale(1)',
                           transition: 'all 0.2s ease',
-                          cursor: !file.isUploading ? 'grab' : 'default',
-                          '&:active': { cursor: !file.isUploading ? 'grabbing' : 'default' }
+                          cursor: !file.isUploading && index !== COVER_INDEX && index !== THUMBNAIL_INDEX ? 'grab' : 'default',
+                          '&:active': { cursor: !file.isUploading && index !== COVER_INDEX && index !== THUMBNAIL_INDEX ? 'grabbing' : 'default' }
                         }}
                       >
                         {file.isUploading ? (
@@ -333,10 +574,10 @@ const FileUploaderMultiple = ({
                             size="small"
                             sx={{
                               position: 'absolute',
-                              top: 2,
-                              left: 2,
+                              top: 6,
+                              left: 6,
                               backgroundColor: 'background.paper',
-                              boxShadow: 1,
+                              boxShadow: 2,
                               '&:hover': { backgroundColor: 'background.paper' }
                             }}
                           >
@@ -344,22 +585,22 @@ const FileUploaderMultiple = ({
                           </IconButton>
                         )}
 
-                        {index === coverImageIndex && !file.isUploading && !file.error && (
+                        {(index === COVER_INDEX || index === THUMBNAIL_INDEX) && !file.isUploading && !file.error && (
                           <Box
                             sx={{
                               position: 'absolute',
-                              bottom: 4,
-                              left: 4,
-                              backgroundColor: 'primary.main',
+                              bottom: 6,
+                              left: 6,
+                              backgroundColor: index === COVER_INDEX ? 'primary.main' : 'secondary.main',
                               color: 'white',
                               px: 1,
-                              py: 0.5,
+                              py: 0.25,
                               borderRadius: 1,
                               fontSize: '0.7rem',
-                              fontWeight: 'bold'
+                              fontWeight: 600
                             }}
                           >
-                            Cover
+                            {index === COVER_INDEX ? 'Cover' : 'Thumbnail'}
                           </Box>
                         )}
                       </Box>
@@ -369,20 +610,30 @@ const FileUploaderMultiple = ({
                   <Box
                     key={index}
                     sx={{
-                      width: 100,
-                      height: 100,
-                      border: '2px dashed',
+                      width: 112,
+                      height: 112,
+                      border: '1px dashed',
                       borderColor: 'divider',
-                      borderRadius: 1,
+                      borderRadius: 2,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      backgroundColor: 'action.hover'
+                      backgroundColor: 'action.hover',
+                      color: 'text.secondary',
+                      cursor: 'pointer',
+                      position: 'relative'
+                    }}
+                    onClick={() => {
+                      setPendingSlotIndex(index)
+                      open()
                     }}
                   >
-                    <Typography variant='caption' color='text.secondary'>
-                      {index === 0 ? 'Cover' : `Image ${index + 1}`}
-                    </Typography>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5 }}>
+                      <i className='tabler-plus' />
+                      <Typography variant='caption'>
+                        {index === COVER_INDEX ? 'Add Cover' : index === THUMBNAIL_INDEX ? 'Add Thumbnail' : 'Add Image'}
+                      </Typography>
+                    </Box>
                   </Box>
                 )
               )}
@@ -392,6 +643,10 @@ const FileUploaderMultiple = ({
         </Droppable>
       </DragDropContext>
 
+      <Typography variant="caption" color="text.secondary" sx={{ mt: 2, display: 'block' }}>
+        Tip: Drag images to reorder. Drop onto Cover or Thumbnail to set them.
+      </Typography>
+
       {/* Action Menu */}
       <Menu
         anchorEl={menuAnchor}
@@ -399,15 +654,32 @@ const FileUploaderMultiple = ({
         onClose={handleMenuClose}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+        MenuListProps={{ dense: true }}
+        PaperProps={{
+          sx: {
+            minWidth: 100,
+            py: 0.25,
+            '& .MuiMenuItem-root': {
+              minHeight: 30,
+              fontSize: '0.8rem',
+              py: 0.5,
+              px: 1.25
+            }
+          }
+        }}
       >
-        <MenuItem onClick={() => handleSetAsCover(currentMenuIndex)}>
-          <i className='tabler-star mr-2' /> Set as Cover Image
-        </MenuItem>
+        {currentMenuIndex !== null && currentMenuIndex !== COVER_INDEX && (
+          <MenuItem onClick={() => handleSetAsCover(currentMenuIndex)}>
+            <i className='tabler-star mr-2' /> Set as Cover
+          </MenuItem>
+        )}
+        {currentMenuIndex !== null && currentMenuIndex !== THUMBNAIL_INDEX && (
+          <MenuItem onClick={() => handleSetAsThumbnail(currentMenuIndex)}>
+            <i className='tabler-photo mr-2' /> Set as Thumbnail
+          </MenuItem>
+        )}
       </Menu>
 
-      <Typography variant='caption' color='text.secondary' sx={{ mt: 2, display: 'block' }}>
-        💡 Drag images to reorder or use the menu to set any image as cover
-      </Typography>
     </Box>
   )
 }

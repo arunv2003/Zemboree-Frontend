@@ -9,7 +9,7 @@ import TabPanel from '@mui/lab/TabPanel'
 import TabContext from '@mui/lab/TabContext'
 
 // Component Imports
-import {  useMediaQuery, useTheme } from '@mui/material'
+import { useMediaQuery, useTheme } from '@mui/material'
 import { TabList } from '@mui/lab'
 import Timing from './tabs/Timing'
 import SocialMedia from './tabs/SocialMedia'
@@ -28,6 +28,7 @@ import VolunteerActivismIcon from '@mui/icons-material/VolunteerActivism'
 import SecurityIcon from '@mui/icons-material/Security'
 import { useJainism } from '@/contexts/JainFormContext'
 import { useBuddhism } from '@/contexts/BuddhaFormContext'
+import { useRouter } from 'next/navigation'
 
 const AddBuddhaTemple = ({ handleAddView }) => {
     // States
@@ -36,10 +37,10 @@ const AddBuddhaTemple = ({ handleAddView }) => {
     const handleChange = (event, newValue) => {
         setValue(newValue)
     }
-    const {templeTabManager, setTempleTabManager} = useBuddhism()
+    const { templeTabManager, setTempleTabManager } = useBuddhism()
     console.log('templeTabManager:', templeTabManager);
-    
-    
+
+
 
     // Common styles for tabs
     const tabSx = {
@@ -54,6 +55,9 @@ const AddBuddhaTemple = ({ handleAddView }) => {
     // ** Hooks
     const theme = useTheme()
     const isBelowLg = useMediaQuery(theme.breakpoints.down('lg'))
+
+    const router = useRouter()
+    const handleCancel = () => router.push(`/en/apps/spritual/buddha/manage`)
 
     return (
         <TabContext value={value}>
@@ -71,22 +75,22 @@ const AddBuddhaTemple = ({ handleAddView }) => {
                 <Tab icon={<SecurityIcon />} label='Security' value='6' sx={tabSx} iconPosition='start' disabled={!templeTabManager.security} />
             </TabList>
             <TabPanel value='1' sx={{ width: '100%' }}>
-                <Overview handleCancel={handleAddView} nextHandle={() => setValue('2')} />
+                <Overview handleCancel={handleCancel} nextHandle={() => setValue('2')} />
             </TabPanel>
             <TabPanel value='2' sx={{ width: '100%' }}>
-                <Timing handleCancel={handleAddView} nextHandle={() => setValue('3')} />
+                <Timing handleCancel={handleCancel} nextHandle={() => setValue('3')} />
             </TabPanel>
             <TabPanel value='3' sx={{ width: '100%' }}>
-                <SocialMedia handleCancel={handleAddView} nextHandle={() => setValue('4')} />
+                <SocialMedia handleCancel={handleCancel} nextHandle={() => setValue('4')} />
             </TabPanel>
             <TabPanel value='4' sx={{ width: '100%' }}>
-                <Gallery handleCancel={handleAddView} nextHandle={() => setValue('5')} />
+                <Gallery handleCancel={handleCancel} nextHandle={() => setValue('5')} />
             </TabPanel>
             <TabPanel value='5' sx={{ width: '100%' }}>
-                <DonationList handleCancel={handleAddView} nextHandle={() => setValue('6')} />
+                <DonationList handleCancel={handleCancel} nextHandle={() => setValue('6')} />
             </TabPanel>
             <TabPanel value='6' sx={{ width: '100%' }}>
-                <Security handleCancel={handleAddView} nextHandle={() => setValue('7')} />
+                <Security handleCancel={handleCancel} nextHandle={() => setValue('7')} />
             </TabPanel>
         </TabContext>
 
