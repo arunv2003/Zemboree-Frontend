@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Box, Button, TablePagination } from '@mui/material'
+import { Box, Button, TablePagination, Tooltip } from '@mui/material'
 import {
   useReactTable,
   getCoreRowModel,
@@ -19,46 +19,79 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import DeleteConfirmationDialog from '../deleteConfirmation'
 import punchService from '@/services/attendance/punchInOut.service'
 
-// Column Helper
 const columnHelper = createColumnHelper()
 
-// Fuzzy filter
+// Fuzzy search filter
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
   addMeta({ itemRank })
   return itemRank.passed
 }
 
+// Reusable Address cell with tooltip & ellipsis
+const AddressCell = ({ value }) => (
+  <Tooltip title={value || ''}>
+    <span
+      style={{
+        display: 'inline-block',
+        maxWidth: '150px',
+        whiteSpace: 'nowrap',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        verticalAlign: 'bottom',
+        cursor: 'pointer'
+      }}
+    >
+      {value}
+    </span>
+  </Tooltip>
+)
+
 const AttendanceTable = () => {
   const [data, setData] = useState([])
 
-  // 🔹 Fetch attendance data
-  const getAttendance = async () => {
-    const res = await punchService.getEntry()
-    console.log(res)
-  }
-
+  // Fetch attendance data
   useEffect(() => {
+    const getAttendance = async () => {
+      const res = await punchService.getEntry()
+      setData(res.data)
+    }
     getAttendance()
   }, [])
 
-  const handleEdit = async rowData => {
-    console.log('Edit:', rowData)
-   
+  const handleEdit = rowData => {
+    // Edit logic here
   }
 
-  const handleDelete = async id => {
-    console.log('Delete:', id)
-    
-    await getAttendance()
+   const handleDelete = async _id => {
+    if (!_id) return toast.error('Invalid shift ID')
+    try {
+      const res = await punchService.deleteEntry(_id)
+      setData(prev => prev.filter(item => item._id !== _id))
+      toast.success(res.message || 'Shift deleted successfully')
+    } catch (error) {
+      toast.error(error?.message || 'Failed to delete shift')
+    }
   }
 
   const columns = [
-    columnHelper.accessor('date', { header: 'Date' }),
-    columnHelper.accessor('clockIn', { header: 'Clock In' }),
-    columnHelper.accessor('inLocation', { header: 'In Location' }),
-    columnHelper.accessor('clockOut', { header: 'Clock Out' }),
-    columnHelper.accessor('outLocation', { header: 'Out Location' }),
+    columnHelper.accessor(row => new Date(row.date).toLocaleDateString(), { header: 'Date' }),
+    columnHelper.accessor(
+      row => (row.punchIn?.time ? new Date(row.punchIn.time).toLocaleTimeString() : '-'),
+      { header: 'Clock In' }
+    ),
+    columnHelper.accessor(row => row.punchIn?.address || '-', {
+      header: 'In Location',
+      cell: info => <AddressCell value={info.getValue()} />
+    }),
+    columnHelper.accessor(
+      row => (row.punchOut?.time ? new Date(row.punchOut.time).toLocaleTimeString() : '-'),
+      { header: 'Clock Out' }
+    ),
+    columnHelper.accessor(row => row.punchOut?.address || '-', {
+      header: 'Out Location',
+      cell: info => <AddressCell value={info.getValue()} />
+    }),
     columnHelper.display({
       id: 'actions',
       header: 'Actions',
@@ -91,7 +124,6 @@ const AttendanceTable = () => {
 
   return (
     <Box>
-      {/* Table */}
       <div className='overflow-x-auto'>
         <table className={styles.table}>
           <thead>
@@ -137,7 +169,6 @@ const AttendanceTable = () => {
         </table>
       </div>
 
-      {/* Pagination */}
       <TablePagination
         component={() => <TablePaginationComponent table={table} />}
         count={table.getFilteredRowModel().rows.length}
