@@ -23,12 +23,12 @@ const ImagesTab = ({ thumbnailImage, productImages = [], handleThumbnailUpload, 
     const { formData, handleFormChange } = useproductContext()
 
     // Sync initial props into context so uploader can render them
-    useEffect(() => {
-        if (Array.isArray(productImages)) {
-            handleFormChange('images', productImages)
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [JSON.stringify(productImages)])
+    // useEffect(() => {
+    //     if (Array.isArray(productImages)) {
+    //         handleFormChange('images', productImages)
+    //     }
+    //     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // }, [JSON.stringify(productImages)])
 
     useEffect(() => {
         if (thumbnailImage) {
