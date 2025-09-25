@@ -18,7 +18,7 @@ const HSNCodeService = {
             return response.data
         } catch (error) {
             console.error('Error adding bank:', error)
-            toast.success(error.response?.data?.message )
+            toast.success(error.response?.data?.message)
             throw error
         }
     },
@@ -36,11 +36,11 @@ const HSNCodeService = {
             return response.data
         } catch (error) {
             console.error('Error adding bank:', error)
-            toast.success(error.response?.data?.message )
+            toast.success(error.response?.data?.message)
             throw error
         }
     },
-    updateHSNCode: async (_id,data) => {
+    updateHSNCode: async (_id, data) => {
         const token = sessionStorage.getItem('user_token')
 
         try {
@@ -49,12 +49,12 @@ const HSNCodeService = {
                 // 'Content-Type': 'application/json'
             }
 
-            const response = await axios.put(`${BASE_URL}/admin/hsn-code/update-hsn/${_id}`, data,{ headers })
+            const response = await axios.put(`${BASE_URL}/admin/hsn-code/update-hsn/${_id}`, data, { headers })
             console.log(response.data, 'response service')
             return response.data
         } catch (error) {
             console.error('Error adding bank:', error)
-            toast.success(error.response?.data?.message )
+            toast.success(error.response?.data?.message)
             throw error
         }
     },
@@ -66,15 +66,37 @@ const HSNCodeService = {
                 Authorization: `Bearer ${token}`
                 // 'Content-Type': 'application/json'
             }
-            const response = await axios.delete(`${BASE_URL}/admin/hsn-code/delete-hsn/${_id}`,{ headers })
+            const response = await axios.delete(`${BASE_URL}/admin/hsn-code/delete-hsn/${_id}`, { headers })
             console.log(response.data, 'response service')
             return response.data
         } catch (error) {
             console.error('Error adding bank:', error)
-            toast.success(error.response?.data?.message )
+            toast.success(error.response?.data?.message)
             throw error
         }
     },
+    searchHSNCode: async (searchTerm) => {
+        const token = sessionStorage.getItem('user_token');
+
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+            };
+
+            const response = await axios.get(`${BASE_URL}/admin/hsn-code/search`, {
+                headers,
+                params: { search: searchTerm }  // <-- dynamically sending query
+            });
+
+            console.log(response.data, 'response service');
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching HSN code:', error);
+            toast.error(error.response?.data?.message); // use error instead of success
+            throw error;
+        }
+    }
+
 }
 
 

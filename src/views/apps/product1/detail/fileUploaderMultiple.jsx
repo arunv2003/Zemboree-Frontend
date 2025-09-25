@@ -18,7 +18,7 @@ import { useproductContext } from '@/contexts/productContext'
 const FileUploaderMultiple = ({
   onFileSelect, // optional callback for product images array (excludes thumbnail)
   onThumbnailSelect, // optional callback for thumbnail url
-  maxFiles = 6, // includes Cover (0) + Thumbnail (1) + the rest
+  maxFiles = 6,
   acceptedFormats = ['image/jpeg', 'image/png', 'image/webp'],
 }) => {
   const { handleFormChange, formData } = useproductContext()
@@ -27,6 +27,11 @@ const FileUploaderMultiple = ({
   const [menuAnchor, setMenuAnchor] = useState(null)
   const [currentMenuIndex, setCurrentMenuIndex] = useState(null)
   const [pendingSlotIndex, setPendingSlotIndex] = useState(null)
+
+
+  console.log(formData, "formDataformData");
+
+
 
   // Reserved positions
   const COVER_INDEX = 0
