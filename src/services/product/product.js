@@ -91,7 +91,7 @@ const productService = {
         }
     },
 
-    deleteProduct: async (docid) => {
+    deleteProduct: async (businessId, docid) => {
         const token = sessionStorage.getItem('user_token')
 
         try {
@@ -100,13 +100,20 @@ const productService = {
                 'Content-Type': 'application/json'
             }
 
-            const response = await axios.delete(`${BASE_URL}/admin/product/${docid}`, { headers })
+            const response = await axios.delete(
+                `${BASE_URL}/admin/product1/${docid}`, // docid in URL path
+                {
+                    headers,
+                    params: { businessId } // businessId as query param
+                }
+            )
             return response.data
         } catch (error) {
-            console.error('Error dalete country:', error)
+            console.error('Error delete product:', error)
             throw error
         }
     },
+
 
     // GET ALL REJECTED PRODUCTS
     getRejectedProduct: async (businessId) => {
