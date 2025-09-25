@@ -113,8 +113,8 @@ const AddProductTable = () => {
         router.push(`/en/apps/product1/${businessId}/detail`);
     }
 
-    const handleDelete = async id => {
-        const data = await productService.deleteProduct(id)
+    const handleDelete = async( id) => {
+        const data = await productService.deleteProduct(businessId,id)
         toast.success('Product Deleted Successfully')
         handleGetProduct1()
     }
