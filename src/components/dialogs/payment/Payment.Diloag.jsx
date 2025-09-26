@@ -29,8 +29,8 @@ const PaymentAdd = ({ data, open, setOpen, getAllBusiness }) => {
 
     useEffect(() => {
         setFormData({
-            name: data.name,
-            status: data.status
+            name: data?.name,
+            status: data?.status
         })
     }, [data])
 
