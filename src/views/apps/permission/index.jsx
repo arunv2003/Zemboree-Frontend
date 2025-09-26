@@ -159,7 +159,7 @@ const PermissionView = ({ setviewAddRole }) => {
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex gap-2'>
-                        {hasPermission('roles:edit') && <button
+                        {hasPermission('role:edit') && <button
                             onClick={() => {
                                 route.push(`/en/apps/role/${row.original._id}`)
                             }}
@@ -242,7 +242,7 @@ const PermissionView = ({ setviewAddRole }) => {
                                     placeholder='Search Role...'
                                     className='max-sm:is-full'
                                 />
-                                {hasPermission('roles:add') && <Button variant='contained' onClick={() => setviewAddRole(true)}>
+                                {hasPermission('role:add') && <Button variant='contained' onClick={() => setviewAddRole(true)}>
                                     Add Role
                                 </Button>}
                             </div>

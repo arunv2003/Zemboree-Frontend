@@ -256,32 +256,33 @@ const JainSetting = () => {
 
 
     const renderImageFields = (section, dataKey) =>
-        ['web_image', 'mobile_image'].map(type => {
-            const fieldKey = dataKey ? `${section}_${dataKey}_${type}` : `${section}_${type}`;
-            return (
-                <Grid item xs={12} sm={6} key={fieldKey}>
-                    <FileUploader
-                        key={fieldKey}
-                        label={type === 'web_image' ? 'Web Image' : 'Mobile Image'}
-                        initialFile={settings[section][type] || settings[section][dataKey]?.[type]}
-                        imageUploading={isUploaderLoading(fieldKey)}
-                        setImageUploading={(val) => setUploaderLoading(fieldKey, val)}
-                        onFileSelect={async (file) => {
-                            if (file) {
-                                const cropContext = {
-                                    section,
-                                    key: dataKey,
-                                    type,
-                                    dataKey,
-                                    fieldKey
-                                }
-                                onImageSelect(file, cropContext)
+    ['web_image', 'mobile_image'].map(type => {
+        const fieldKey = dataKey ? `${section}_${dataKey}_${type}` : `${section}_${type}`;
+        return (
+            <Grid item xs={12} sm={6} key={fieldKey}>
+                <FileUploader
+                    key={fieldKey}
+                    label={type === 'web_image' ? 'Web Image' : 'Mobile Image'}
+                    initialFile={settings[section]?.[dataKey]?.[type] || settings[section]?.[type] || ''}
+                    imageUploading={isUploaderLoading(fieldKey)}
+                    setImageUploading={(val) => setUploaderLoading(fieldKey, val)}
+                    onFileSelect={async (file) => {
+                        if (file) {
+                            const cropContext = {
+                                section,
+                                key: dataKey,
+                                type,
+                                dataKey,
+                                fieldKey
                             }
-                        }}
-                    />
-                </Grid>
-            );
-        });
+                            onImageSelect(file, cropContext)
+                        }
+                    }}
+                />
+            </Grid>
+        );
+    });
+
 
     const handleSubmit = async () => {
         setLoading(true)
@@ -530,7 +531,7 @@ const JainSetting = () => {
             </Grid>
 
             {/* Additional Pages */}
-            {['mandir_page', 'aarti_chalisa', 'dharmik_gyaan', 'festival'].map((section) => (
+            {["mandir_page", "festival", "paath", "pooja" , "chalisa" , "aarti",  , "bhajan", "parv_katha" , "jain_kahaniya", "stotra"].map((section) => (
                 <Grid item xs={12} key={section}>
                     <Card className="p-4">
                         <Typography variant="h6">{section.replaceAll('_', ' ').toUpperCase()}</Typography>
