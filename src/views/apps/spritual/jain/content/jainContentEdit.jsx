@@ -146,9 +146,17 @@ const JainContentEdit = () => {
     }
 
     const categoryList = [
-        { value: "aarti_chalisa", label: "Aarti & Chalisa" },
-        { value: "dharmik_gyaan", label: "Dharmik & Gyaan" },
-        { value: "articles", label: "Articles" }
+        // { value: "aarti_chalisa", label: "Aarti & Chalisa" },
+        // { value: "dharmik_gyaan", label: "Dharmik & Gyaan" },
+        // { value: "articles", label: "Articles" }
+        {value:"pooja" , label:"Pooja"},
+        {value:"chalisa" , label:"Chalisa"},
+        {value:"aarti" , label:"Aarti"},
+        {value:"paath" , label:"Paath"},
+        {value:"bhajan" , label:"Bhajan"},
+        {value:"parv_katha" , label:"Parv Katha"},
+        {value:"jain_kahaniya" , label:"Jain Kahaniya"},
+        {value:"stotra" , label:"Stotra"},
     ]
 
 
