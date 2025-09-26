@@ -181,6 +181,11 @@
                         "type": "item",
                         "label": "Business GST Turnover",
                         "href": "/apps/listing/masters/gst-turnover"
+                    },
+                    {
+                        "type": "item",
+                        "label": "Payment Option",
+                        "href": "/apps/payment"
                     }
                 ]
             }
