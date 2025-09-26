@@ -18,13 +18,11 @@ import {
   REDO_COMMAND,
   SELECTION_CHANGE_COMMAND,
   UNDO_COMMAND,
-  $getNodeByKey,
 } from 'lexical';
 import {
   $createHeadingNode,
   $createQuoteNode,
   $isHeadingNode,
-  HeadingTagType,
 } from '@lexical/rich-text';
 import {
   $setBlocksType,
