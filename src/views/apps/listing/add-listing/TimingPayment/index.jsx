@@ -14,20 +14,6 @@ const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Satur
 
 
 
-const paymentOptionLabels = {
-  cash: 'Cash',
-  masterCard: 'Master Card',
-  visaCard: 'Visa Card',
-  debitCard: 'Debit Card',
-  moneyOrders: 'Money Orders',
-  cheques: 'Cheques',
-  creditCard: 'Credit Card',
-  travellersCheque: 'Travellers Cheque',
-  financing: 'Financing',
-  americanExpress: 'American Express',
-  dinersClub: 'Diners Club',
-  upi: 'UPI'
-};
 
 
 const TimingPayment = ({ nextHandle }) => {
@@ -40,6 +26,9 @@ const TimingPayment = ({ nextHandle }) => {
     bankerName
   } = useAddListingFormContext()
 
+
+
+  
 
   const [paymentOptions, setPaymentOptions] = useState([])
 
@@ -83,22 +72,6 @@ const TimingPayment = ({ nextHandle }) => {
       <CardHeader title='Timing & Payment' />
       <CardContent>
         <Grid container spacing={6}>
-          {/* Display hours */}
-          {/* <Grid size={{ xs: 12 }}>
-            <FormControl component="fieldset">
-              <FormLabel component="legend">Display Business Hours</FormLabel>
-              <RadioGroup
-                row
-                value={timingFormData.displayHours ? 'display' : 'nodisplay'}
-                onChange={e => handleChange('displayHours', e.target.value === 'display')}
-              >
-                <FormControlLabel value="display" control={<Radio />} label="Display hours" />
-                <FormControlLabel value="nodisplay" control={<Radio />} label="Do not display hours" />
-              </RadioGroup>
-            </FormControl>
-          </Grid> */}
-          {/* Business Hours Section - Only shown if displayHours is true */}
-
           <Grid size={{ xs: 12 }}>
             <Box border={1} borderRadius={2} borderColor='grey.300' p={3}>
               <Typography variant='h6' gutterBottom>
