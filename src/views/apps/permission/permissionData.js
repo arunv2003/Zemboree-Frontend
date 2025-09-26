@@ -312,6 +312,12 @@ export const MODULES = [
     permissions: ['view', 'add', 'edit', 'global_view']
   },
 
+  {
+    name: 'settings', submodules: [
+      { name: 'application_settings', permissions: ['view', 'edit'] },
+    ]
+  },
+
 
 
 
