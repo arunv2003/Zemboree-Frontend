@@ -57,7 +57,26 @@ export const ProductFormProvider = ({ children }) => {
         returnPolicy: '',
     })
 
-   
+    useEffect(() => {
+        if (formData.hasVariants) {
+            // If variants enabled, clear price-related fields
+            setFormData(prev => ({
+                ...prev,
+                price: '',
+                happeningPrice: '',
+                sku: '',
+                quantity: ''
+            }));
+        } else {
+            // If variants disabled, clear variant arrays
+            setFormData(prev => ({
+                ...prev,
+                variants: [],
+                productVariations: []
+            }));
+        }
+    }, [formData.hasVariants]);
+
     const handleFormChange = (field, value) => {
         setFormData(prev => ({ ...prev, [field]: value }))
     }
