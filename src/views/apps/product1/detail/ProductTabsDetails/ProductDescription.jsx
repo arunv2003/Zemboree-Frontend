@@ -11,6 +11,8 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Divider from '@mui/material/Divider'
 
+import Placeholder from '@tiptap/extension-placeholder'
+
 // Custom
 import CustomIconButton from '@core/components/mui/IconButton'
 import classnames from 'classnames'
@@ -107,17 +109,20 @@ const EditorToolbar = ({ editor }) => {
 // ---------------- Main Editor ----------------
 const RichTextEditor = ({ value, onChange }) => {
   const editor = useEditor({
-    extensions: [
-      StarterKit.configure({
-        heading: { levels: [1, 2, 3] },
-      }),
-      Underline,
-      TextAlign.configure({
-        types: ['heading', 'paragraph'],
-      }),
-    ],
-    content: value || '<p>Start writing here...</p>',
-  })
+  extensions: [
+    StarterKit.configure({
+      heading: { levels: [1, 2, 3] },
+    }),
+    Underline,
+    TextAlign.configure({
+      types: ['heading', 'paragraph'],
+    }),
+    Placeholder.configure({
+      placeholder: 'Write something amazing here...', // your new placeholder
+    }),
+  ],
+  content: value || '', // keep it empty for placeholder to show
+})
 
   // 🔹 Sync editor content to parent form
   useEffect(() => {

@@ -228,7 +228,9 @@ const BasicInfoTab = () => {
                 className="mb-2"
                 sx={{ boxShadow: 'none' }}
               />
-
+              <span className="text-red-500 italic">
+                Product Category is not editable after add
+              </span>
               {categorySearchQuery?.trim() === '' && categoryTree.length > 0 && (
                 <Paper
                   elevation={0}
