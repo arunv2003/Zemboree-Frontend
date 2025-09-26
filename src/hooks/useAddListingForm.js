@@ -20,7 +20,7 @@ const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Satur
 const initTimingFormData = {
   bankerName: '',
   // displayHours: true,
-  payments: ['cash', 'cheques'],
+  payments: [],
   timings: Object.fromEntries(
     weekDays.map(day => [
       day,

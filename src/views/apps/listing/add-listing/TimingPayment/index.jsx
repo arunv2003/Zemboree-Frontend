@@ -7,23 +7,12 @@ import {
 } from '@mui/material'
 import Grid from '@mui/material/Grid2'
 import { useAddListingFormContext } from '@/hooks/useAddListingForm'
+import PaymentOption from "@/services/business/service/paymentBusiness.service"
+import { useEffect, useState } from 'react'
 
 const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
-const paymentOptions = [
-  'cash',
-  'masterCard',
-  'visaCard',
-  'debitCard',
-  'moneyOrders',
-  'cheques',
-  'creditCard',
-  'travellersCheque',
-  'financing',
-  'americanExpress',
-  'dinersClub',
-  'upi'
-]
+
 
 const paymentOptionLabels = {
   cash: 'Cash',
@@ -51,6 +40,9 @@ const TimingPayment = ({ nextHandle }) => {
     bankerName
   } = useAddListingFormContext()
 
+
+  const [paymentOptions, setPaymentOptions] = useState([])
+
   const handleTimeChange = (day, field, value) => {
     if (day === 'open' || day === 'close') {
       if (value && !value.match(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/)) {
@@ -59,6 +51,19 @@ const TimingPayment = ({ nextHandle }) => {
     }
     handleTimingChange(day, field, value);
   };
+
+
+
+  const getKeymentShow = async () => {
+    const result = await PaymentOption.getACTIVEPayment()
+    setPaymentOptions(result.data)
+  }
+
+
+  useEffect(() => {
+    getKeymentShow()
+  }, [])
+
 
   const handleChange = (field, value) => {
     handleTimingChange(field, null, value)
@@ -189,20 +194,21 @@ const TimingPayment = ({ nextHandle }) => {
               )}
               <Grid container spacing={1}>
                 {paymentOptions.map(option => (
-                  <Grid size={{ xs: 6, sm: 4 }} key={option}>
+                  <Grid item xs={6} sm={4} key={option._id}>
                     <FormControlLabel
                       control={
                         <Checkbox
-                          checked={timingFormData.payments?.includes(option) || false}
-                          onChange={() => handlePaymentToggle(option)}
+                          checked={timingFormData.payments?.includes(option._id) || false}
+                          onChange={() => handlePaymentToggle(option._id)}
                           color="primary"
                         />
                       }
-                      label={paymentOptionLabels[option] || option}
+                      label={option?.name}
                     />
                   </Grid>
                 ))}
               </Grid>
+
             </Box>
           </Grid>
 
@@ -228,15 +234,7 @@ const TimingPayment = ({ nextHandle }) => {
             />
           </Grid>
 
-          {/* Action Buttons */}
-          {/* <Grid size={{ xs: 12 }} sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
-            <Button variant="outlined" color="secondary">
-              Cancel
-            </Button>
-            <Button type="submit" variant="contained" color="primary">
-              Save
-            </Button>
-          </Grid> */}
+
         </Grid>
       </CardContent>
     </Card>
