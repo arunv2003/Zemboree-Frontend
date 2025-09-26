@@ -154,6 +154,11 @@
                     },
                     {
                         "type": "item",
+                        "label": "Home Banners",
+                        "href": "/apps/product1/home-banner"
+                    },
+                    {
+                        "type": "item",
                         "label": "Business Legal Status",
                         "href": "/apps/listing/masters/business-legal"
                     },
@@ -176,6 +181,11 @@
                         "type": "item",
                         "label": "Business GST Turnover",
                         "href": "/apps/listing/masters/gst-turnover"
+                    },
+                    {
+                        "type": "item",
+                        "label": "Payment Option",
+                        "href": "/apps/payment"
                     }
                 ]
             }
@@ -211,11 +221,6 @@
                         "type": "item",
                         "label": "Attributes",
                         "href": "/apps/product1/attribute"
-                    },
-                    {
-                        "type": "item",
-                        "label": "Home Banners",
-                        "href": "/apps/product1/home-banner"
                     },
                     {
                         "type": "item",
@@ -1704,7 +1709,7 @@
                         "label": "Late Configuration",
                         "href": "/apps/attendance/late-config"
                     },
-                     {
+                    {
                         "type": "item",
                         "label": "Holiday",
                         "href": "/apps/attendance/holiday"
