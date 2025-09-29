@@ -196,6 +196,21 @@ export const MODULES = [
       { name: 'setup', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "leaveApplication", permissions: ['view', 'add', 'edit', 'delete',"global_view"] },
       { name: "report", permissions: ['view'] },
+      { name: 'manageHoliday', permissions: ['view', 'add', 'edit', 'delete'] },
+
+    ]
+  },
+
+
+  // Core HR
+  {
+    name: 'core HR', submodules: [
+      
+      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "award", permissions: ['view', 'add', 'edit', 'delete',"global_view"] },
+      { name: "complaints", permissions: ['view', 'add', 'edit', 'delete',"global_view"] },
+      { name: "warning", permissions: ['view', 'add', 'edit', 'delete',"global_view"] },
+
     ]
   },
 

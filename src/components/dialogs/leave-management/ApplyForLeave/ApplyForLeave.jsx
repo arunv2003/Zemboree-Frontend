@@ -16,7 +16,6 @@ import {
   Typography
 } from '@mui/material'
 
-
 import { LocalizationProvider } from '@mui/x-date-pickers'
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
 import dayjs from 'dayjs'
@@ -34,9 +33,7 @@ import CustomTextField from '@core/components/mui/TextField'
 
 // Toast
 import { toast } from 'react-toastify'
-import { useAuth } from '@/contexts/AuthContext'
 import leaveManegmentService from '@/services/leave-management/ApplyForLeave'
-
 
 const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) => {
   const [leaveType, setLeaveType] = useState([])
@@ -44,11 +41,8 @@ const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) =>
   const [inputValue, setInputValue] = useState('')
   const [showDropdown, setShowDropdown] = useState(false)
 
-
-
-
-  const [usedLeave, setUsedLeave] = useState();
-
+  const [disableSave, setDisableSave] = useState(false)
+  const [usedLeave, setUsedLeave] = useState()
 
   const {
     control,
@@ -73,11 +67,10 @@ const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) =>
   const endDate = useWatch({ control, name: 'endDate' })
   const totalLeave = watch('totalLeave')
 
-  const selectedEmployee = useWatch({ control, name: 'employee' });
-  const selectedLeaveType = useWatch({ control, name: 'leaveType' });
+  const selectedEmployee = useWatch({ control, name: 'employee' })
+  const selectedLeaveType = useWatch({ control, name: 'leaveType' })
 
-
-  // Autofill details 
+  // Autofill details when editing
   useEffect(() => {
     if (EditSelectedLeaveType) {
       reset({
@@ -95,11 +88,23 @@ const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) =>
       })
 
       if (EditSelectedLeaveType.employee) {
-        setInputValue(EditSelectedLeaveType.employee.name);
+        setInputValue(EditSelectedLeaveType.employee.name)
       }
     }
   }, [EditSelectedLeaveType, reset])
 
+  const leftleave = usedLeave?.leaveType?.allowLeave
+    ? usedLeave.leaveType.allowLeave - usedLeave.totalLeave
+    : 0
+
+  // Disable save button if exceeded or no leave left
+  useEffect(() => {
+    if (totalLeave > leftleave || leftleave <= 0) {
+      setDisableSave(true)
+    } else {
+      setDisableSave(false)
+    }
+  }, [totalLeave, leftleave])
 
   const getLeaveTypes = async () => {
     try {
@@ -110,7 +115,6 @@ const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) =>
       toast.error('Failed to load leave types.')
     }
   }
-
 
   const handleEmployeeSearch = async (value) => {
     setInputValue(value)
@@ -131,27 +135,22 @@ const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) =>
   }
 
   const getLeftLeave = async (employeeId, leaveTypeId) => {
-    if (!employeeId || !leaveTypeId) return;
+    if (!employeeId || !leaveTypeId) return
 
     try {
-      const res = await leaveManegmentService.getLeftLeave(employeeId, leaveTypeId);
-      setUsedLeave(res.data);
+      const res = await leaveManegmentService.getLeftLeave(employeeId, leaveTypeId)
+      setUsedLeave(res.data)
     } catch (err) {
-      console.error('Failed to fetch leave info:', err);
-      setUsedLeave(null);
+      console.error('Failed to fetch leave info:', err)
+      setUsedLeave(null)
     }
   }
 
-
-
   useEffect(() => {
     if (selectedEmployee && selectedLeaveType) {
-      getLeftLeave(selectedEmployee, selectedLeaveType);
+      getLeftLeave(selectedEmployee, selectedLeaveType)
     }
-  }, [selectedEmployee, selectedLeaveType]);
-
-
-
+  }, [selectedEmployee, selectedLeaveType])
 
   const handleSelectEmployee = (employee) => {
     setValue('employee', employee._id)
@@ -192,7 +191,7 @@ const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) =>
         toast.success(result.message)
       } else {
         const result = await LeaveMagmentService.createLeaveApply(formData)
-        console.log(result.data, "applyfor levae")
+        console.log(result.data, "applyfor leave")
         toast.success(result.message)
       }
 
@@ -204,19 +203,11 @@ const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) =>
     }
   }
 
-
-
-  const leftleave = usedLeave?.leaveType?.allowLeave
-    ? usedLeave.leaveType.allowLeave - usedLeave.totalLeave
-    : 0;
-
-
-
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <form onSubmit={handleSubmit(onSubmit)}>
         <Typography variant="h4" className="mb-4" gutterBottom>
-          {EditSelectedLeaveType.employee?._id ? "Edit Leave" : "Apply Leave"}
+          {EditSelectedLeaveType?.employee?._id ? "Edit Leave" : "Apply Leave"}
         </Typography>
         <DialogContent>
           <Grid container spacing={5}>
@@ -236,7 +227,7 @@ const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) =>
                     helperText={errors.employee && 'This field is required.'}
                     value={inputValue}
                     onChange={(e) => handleEmployeeSearch(e.target.value)}
-                    onBlur={() => setShowDropdown(false)} // removed timeout
+                    onBlur={() => setShowDropdown(false)}
                     onFocus={() => {
                       if (employees.length > 0) setShowDropdown(true)
                     }}
@@ -318,11 +309,7 @@ const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) =>
                 <Typography className='text-left' sx={{ whiteSpace: 'pre' }}>
                   {`${usedLeave.leaveType.allowLeave} (Total Leaves)  -  ${usedLeave.totalLeave} (Used Leave)  =  ${leftleave} (Left Leaves)`}
                 </Typography>
-
-
               ) : null}
-
-
             </Grid>
 
             {/* Start Date */}
@@ -345,8 +332,6 @@ const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) =>
               />
             </Grid>
 
-
-
             {/* End Date */}
             <Grid item xs={12} sm={6}>
               <Controller
@@ -367,15 +352,12 @@ const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) =>
               />
             </Grid>
 
-
-
             {/* Total Leave Days */}
             <Grid item xs={12}>
               <Typography className='text-left'>
                 Total Leave Days: {watch('totalLeave')}
               </Typography>
             </Grid>
-
 
             {/* Reason */}
             <Grid item xs={12}>
@@ -401,9 +383,11 @@ const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) =>
         </DialogContent>
 
         <DialogActions>
-          <Button type='submit' variant='contained'>
-            Save
-          </Button>
+          {!disableSave && (
+            <Button type='submit' variant='contained'>
+              Save
+            </Button>
+          )}
           <Button onClick={() => setModalOpen(false)} variant='outlined'>
             Cancel
           </Button>
