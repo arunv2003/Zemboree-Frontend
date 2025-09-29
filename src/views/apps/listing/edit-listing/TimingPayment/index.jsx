@@ -3,7 +3,9 @@ import { useUpdateListingFormContext } from '@/hooks/updateListingForm'
 import {
   Card, CardContent, CardHeader, FormControlLabel, Checkbox, Button,
   Typography, Radio, RadioGroup, FormControl, FormLabel,
-  TextField, Switch, Box, Autocomplete
+  TextField, Switch, Box, Autocomplete,
+  FormGroup,
+  FormHelperText
 } from '@mui/material'
 import Grid from '@mui/material/Grid2'
 import { useEffect, useState } from 'react'
@@ -36,7 +38,7 @@ const TimingPayment = ({ nextHandle }) => {
   } = useUpdateListingFormContext()
 
 
-  const [paymentOptions,setPaymentOptions]=useState([])
+  const [paymentOptions, setPaymentOptions] = useState([])
 
   const getKeymentShow = async () => {
     const result = await PaymentOption.getACTIVEPayment()
@@ -85,7 +87,7 @@ const TimingPayment = ({ nextHandle }) => {
 
     console.log("Transformed Timing & Payment Data:", transformedData);
 
-   
+
   };
 
 
@@ -198,33 +200,48 @@ const TimingPayment = ({ nextHandle }) => {
 
           {/* Payment Options Section */}
           <Grid size={{ md: 6 }}>
-            <Box border={1} borderRadius={2} borderColor={timingErrors.payments ? 'error.main' : 'grey.300'} p={3}>
+            <Box
+              border={1}
+              borderRadius={2}
+              borderColor={timingErrors.payments ? "error.main" : "grey.300"}
+              p={3}
+            >
               <Typography variant="h6" gutterBottom>
                 Payment Options
               </Typography>
-              {timingErrors.payments && (
-                <Typography color="error" variant="body2" sx={{ mb: 2 }}>
-                  {timingErrors.payments}
-                </Typography>
-              )}
-              <Grid container spacing={1}>
-                {paymentOptions.map(option => (
-                  <Grid item xs={6} sm={4} key={option.value}>
-                    <FormControlLabel
-                      control={
-                        <Checkbox
-                          checked={timingFormData.payments?.includes(option._id) || false}
-                          onChange={() => handlePaymentToggle(option.value)}
-                          color="primary"
-                        />
-                      }
-                      label={option.name}
-                    />
-                  </Grid>
-                ))}
-              </Grid>
+
+              <FormControl
+                error={!!timingErrors.payments}
+                component="fieldset"
+                fullWidth
+                variant="standard"
+              >
+                <Grid container spacing={1}>
+                  {paymentOptions.map((option) => (
+                    <Grid item xs={6} sm={4} key={option._id}>
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            checked={
+                              timingFormData.payments?.includes(option._id) || false
+                            }
+                            onChange={() => handlePaymentToggle(option._id)}
+                            color="primary"
+                          />
+                        }
+                        label={option.name}
+                      />
+                    </Grid>
+                  ))}
+                </Grid>
+
+                {timingErrors.payments && (
+                  <FormHelperText>{timingErrors.payments}</FormHelperText>
+                )}
+              </FormControl>
             </Box>
           </Grid>
+
 
           {/* Banker Name (Searchable) */}
           <Grid size={{ xs: 12 }}>
@@ -248,12 +265,7 @@ const TimingPayment = ({ nextHandle }) => {
             />
           </Grid>
 
-          {/* Action Buttons */}
-          {/* <Grid size={{ xs: 12 }} sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
-            <Button type="submit" variant="contained" color="primary">
-              Save
-            </Button>
-          </Grid> */}
+
         </Grid>
       </CardContent>
     </Card>
