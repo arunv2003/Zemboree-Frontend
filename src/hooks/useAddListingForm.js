@@ -866,11 +866,7 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     const googleMapValid = validateGoogleMap()
 
     if (!companyValid || !urlValid || !locationValid || !timingValid || !keywordValid || !googleMapValid) return
-    console.log('Company Data:', companyFormData)
-    console.log('url Data:', urlFormData)
-    console.log('location Data:', locationValid)
-    console.log('timing Data:', timingFormData)
-    console.log(' keyword:', keywordsFormData)
+  
 
     // console.log('image data:', imageData)
     console.log('google data:', googleMapData)
