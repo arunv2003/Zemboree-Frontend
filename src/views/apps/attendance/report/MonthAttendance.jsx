@@ -394,24 +394,24 @@ const MonthlyAttendanceInfo = () => {
         <CardContent>
           <Grid container spacing={2} sx={{ mb: 2 }}>
             <Grid item xs={12} md={3}>
-              <TextField select fullWidth label='Department' name='department' value={form.department} onChange={handleChange}>
+              <CustomTextField select fullWidth label='Department' name='department' value={form.department} onChange={handleChange}>
                 <MenuItem value=''>Select Department</MenuItem>
                 {departmentList.map(dep => <MenuItem key={dep._id} value={dep._id}>{dep.name}</MenuItem>)}
-              </TextField>
+              </CustomTextField>
             </Grid>
             <Grid item xs={12} md={3}>
-              <TextField select fullWidth label='Branch' name='branch' value={form.branch} onChange={handleChange}>
+              <CustomTextField select fullWidth label='Branch' name='branch' value={form.branch} onChange={handleChange}>
                 <MenuItem value=''>Select Branch</MenuItem>
                 {branchList.map(branch => <MenuItem key={branch._id} value={branch._id}>{branch.name}</MenuItem>)}
-              </TextField>
+              </CustomTextField>
             </Grid>
             <Grid item xs={12} md={3}>
-              <TextField select fullWidth label='Designation' name='designation' value={form.designation} onChange={handleChange}>
+              <CustomTextField select fullWidth label='Designation' name='designation' value={form.designation} onChange={handleChange}>
                 <MenuItem value=''>Select Designation</MenuItem>
                 {designationList.map(des => <MenuItem key={des._id} value={des._id}>{des.name}</MenuItem>)}
-              </TextField>
+              </CustomTextField>
             </Grid>
-            <Grid item xs={12} sm={6} md={3} sx={{ display: 'flex', alignItems: 'center' }}>
+            <Grid item xs={12} mt={5} sm={6} md={3} sx={{ display: 'flex', alignItems: 'center' }}>
               <Button variant='contained' onClick={handleGetData}>Get Data</Button>
             </Grid>
           </Grid>

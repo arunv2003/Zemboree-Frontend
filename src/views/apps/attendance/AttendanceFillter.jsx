@@ -9,7 +9,6 @@ import EmployeeService from '@/services/employee/EmployeeService'
 import AddAttendanceDialog from './AddAttendanceDialog'
 import AttendanceTable from './AttendanceTable'
 import punchService from '@/services/attendance/punchInOut.service'
-
 import CustomTextField from '@core/components/mui/TextField'
 
 
@@ -49,7 +48,7 @@ const AttendanceFilters = () => {
         }
         const res = await EmployeeService.getSearchEmployee(query)
         setEmployeeList(res?.data || [])
-      } catch (err) {}
+      } catch (err) { }
     } else {
       setEmployeeList([])
     }
@@ -58,18 +57,18 @@ const AttendanceFilters = () => {
   return (
     <>
       <Card>
-          <CardHeader
-    title={<Typography variant='h4'>Attendances</Typography>}
-    action={
-      <Button
-        variant='contained'
-        onClick={() => setAddOpen(true)}
-        disabled={!(form.branch && form.department && form.designation && form.employee)}
-      >
-        + Add New Attendance
-      </Button>
-    }
-  />
+        <CardHeader
+          title={<Typography variant='h4'>Attendances</Typography>}
+          action={
+            <Button
+              variant='contained'
+              onClick={() => setAddOpen(true)}
+              disabled={!(form.branch && form.department && form.designation && form.employee)}
+            >
+              + Add New Attendance
+            </Button>
+          }
+        />
 
         <CardContent>
           <Grid container spacing={2}>
@@ -148,11 +147,11 @@ const AttendanceFilters = () => {
       </Card>
 
       <AddAttendanceDialog
-  open={addOpen}
-  onClose={() => setAddOpen(false)}
-  onSave={() => setAddOpen(false)}
-  employeeId={form.employee}
-/>
+        open={addOpen}
+        onClose={() => setAddOpen(false)}
+        onSave={() => setAddOpen(false)}
+        employeeId={form.employee}
+      />
     </>
   )
 }

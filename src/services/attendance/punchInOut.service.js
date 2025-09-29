@@ -200,12 +200,11 @@ const punchService = {
   deleteEntry: async id => {
   const token = sessionStorage.getItem('user_token')
   try {
-    // const headers = { Authorization: `Bearer ${token}` }
+   
     const response = await axios.delete(`${BASE_URL}/admin/attendance/deleteEntry/${id}`)
     return response.data
   } catch (error) {
-    // Throw a clean error message so frontend can show proper toast
-    throw error.response?.data || error
+  
   }
 }
 }
