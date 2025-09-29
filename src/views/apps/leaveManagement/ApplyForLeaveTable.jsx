@@ -397,8 +397,6 @@ const ApplyForLeaveTable = () => {
         <DialogTitle variant='h4' className='flex gap-2 flex-col text-center sm:pbs-16 sm:pbe-6 sm:pli-16'>
           <ApplyLeaveDetail
             empData={empData}
-            getLeave={getLeave}
-            setShowData={setShowData}
           />
         </DialogTitle>
       </Dialog>

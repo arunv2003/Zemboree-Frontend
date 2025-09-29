@@ -82,12 +82,12 @@ export default function ApplyLeaveDetail({ empData }) {
                             </Grid>
                         )}
 
-                        <Grid size={{ xs: 12, md: 6 }}>
+                        <Grid size={{ xs: 6, md: 6 }}>
                             <Typography variant="h6" className="text-start">
                                 {item.label}
                             </Typography>
                         </Grid>
-                        <Grid size={{ xs: 12, md: 6 }}>
+                        <Grid size={{ xs: 6, md: 6 }}>
                             <Box
                                 sx={{
                                     whiteSpace: 'pre-wrap',
