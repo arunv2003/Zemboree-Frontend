@@ -28,22 +28,21 @@ const initialForm = {
 
 const AddAttendanceDialog = ({ open, onClose, onSave, employeeId }) => {
   const [form, setForm] = useState(initialForm)
-  const [currentStep, setCurrentStep] = useState('punchIn') // 'punchIn' | 'punchOut'
+  const [currentStep, setCurrentStep] = useState('punchIn')
   const [attendanceId, setAttendanceId] = useState(null)
 
   const todayDate = new Date().toISOString().split('T')[0]
   const currentTime = new Date().toTimeString().split(':').slice(0, 2).join(':')
 
- 
   useEffect(() => {
     if (open && employeeId) {
-      (async () => {
+      ;(async () => {
         try {
           const res = await punchService.getEntry({
             employee_id: employeeId,
             date: todayDate
           })
-          const entry = res?.data?.[0] // assuming array return
+          const entry = res?.data?.[0]
           if (entry) {
             setAttendanceId(entry._id)
             if (entry.punchIn && !entry.punchOut) {
@@ -57,7 +56,6 @@ const AddAttendanceDialog = ({ open, onClose, onSave, employeeId }) => {
           }
           setForm(prev => ({ ...prev, date: todayDate }))
         } catch (err) {
-          console.error(err)
           toast.error('Failed to check today attendance')
         }
       })()

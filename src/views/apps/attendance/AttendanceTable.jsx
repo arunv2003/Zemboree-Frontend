@@ -19,6 +19,9 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import DeleteConfirmationDialog from '../deleteConfirmation'
 import punchService from '@/services/attendance/punchInOut.service'
 
+import { toast } from 'react-toastify'
+import EditAttendanceDialog from '@/components/dialogs/attendance/attendance-update'
+
 const columnHelper = createColumnHelper()
 
 // Fuzzy search filter
@@ -28,7 +31,7 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
   return itemRank.passed
 }
 
-// Reusable Address cell with tooltip & ellipsis
+// Tooltip Cell for addresses
 const AddressCell = ({ value }) => (
   <Tooltip title={value || ''}>
     <span
@@ -49,6 +52,8 @@ const AddressCell = ({ value }) => (
 
 const AttendanceTable = () => {
   const [data, setData] = useState([])
+  const [editOpen, setEditOpen] = useState(false) // 👈 controls dialog
+  const [selectedAttendance, setSelectedAttendance] = useState(null)
 
   // Fetch attendance data
   useEffect(() => {
@@ -60,18 +65,26 @@ const AttendanceTable = () => {
   }, [])
 
   const handleEdit = rowData => {
-    // Edit logic here
+    setSelectedAttendance(rowData) // set clicked row
+    setEditOpen(true) // open dialog
   }
 
-   const handleDelete = async _id => {
-    if (!_id) return toast.error('Invalid shift ID')
+  const handleDelete = async _id => {
+    if (!_id) return toast.error('Invalid attendance ID')
     try {
       const res = await punchService.deleteEntry(_id)
       setData(prev => prev.filter(item => item._id !== _id))
-      toast.success(res.message || 'Shift deleted successfully')
+      toast.success(res.message || 'Record deleted successfully')
     } catch (error) {
-      toast.error(error?.message || 'Failed to delete shift')
+      toast.error(error?.message || 'Failed to delete record')
     }
+  }
+
+  const handleEditSave = updatedRecord => {
+    // Replace updated record in table data
+    setData(prev =>
+      prev.map(item => (item._id === updatedRecord._id ? updatedRecord : item))
+    )
   }
 
   const columns = [
@@ -176,6 +189,15 @@ const AttendanceTable = () => {
         page={table.getState().pagination.pageIndex}
         onPageChange={(_, page) => table.setPageIndex(page)}
       />
+
+      {selectedAttendance && (
+        <EditAttendanceDialog
+          open={editOpen}
+          onClose={() => setEditOpen(false)}
+          onSave={handleEditSave}
+          attendance={selectedAttendance}
+        />
+      )}
     </Box>
   )
 }
