@@ -44,8 +44,6 @@ import manageHolidaysServices from '@/services/leave-management/manageHolidays'
 import HolidayDetail from '@/components/dialogs/leave-management/manageHoliday/HolidayDetails'
 
 
-
-
 const fuzzyFilter = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value)
     addMeta({ itemRank })
@@ -153,16 +151,16 @@ const ManageHolidayTable = () => {
                 cell: ({ row }) => (
                     <div className='flex items-center gap-2'>
 
-                        <IconButton onClick={() => {
+                        {hasPermission("leave management_manageHoliday:view") && <IconButton onClick={() => {
                             setHolidayData(row.original)
                             setShowData(true)
                         }}>
                             <Tooltip placement="top-end" title="View">
                                 <i className='tabler-eye text-green-500' />
                             </Tooltip>
-                        </IconButton>
+                        </IconButton>}
 
-                        <IconButton
+                        {hasPermission("leave management_manageHoliday:edit") && <IconButton
                             onClick={() => {
                                 setHolidayData(row.original)
                                 setModalOpen(true)
@@ -171,9 +169,9 @@ const ManageHolidayTable = () => {
                             <Tooltip placement="top-end" title="Edit">
                                 <i className='tabler-edit text-blue-600 text-2xl cursor-pointer' />
                             </Tooltip>
-                        </IconButton>
+                        </IconButton>}
 
-                        <IconButton
+                        {hasPermission("leave management_manageHoliday:delete") && <IconButton
                             onClick={() => {
                                 setDeleteId(row.original._id)
                                 setConfirmDeleteOpen(true)
@@ -182,7 +180,7 @@ const ManageHolidayTable = () => {
                             <Tooltip placement="top-end" title="Delete">
                                 <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
                             </Tooltip>
-                        </IconButton>
+                        </IconButton>}
                     </div>
                 ),
             })
@@ -193,13 +191,13 @@ const ManageHolidayTable = () => {
         data,
         columns,
         filterFns: { fuzzy: fuzzyFilter },
+        globalFilterFn: fuzzyFilter,
         state: { rowSelection, globalFilter },
+        onRowSelectionChange: setRowSelection,
+        onGlobalFilterChange: setGlobalFilter,
         initialState: { pagination: { pageSize: 10 } },
         enableRowSelection: true,
-        globalFilterFn: fuzzyFilter,
-        onRowSelectionChange: setRowSelection,
         getCoreRowModel: getCoreRowModel(),
-        onGlobalFilterChange: setGlobalFilter,
         getFilteredRowModel: getFilteredRowModel(),
         getSortedRowModel: getSortedRowModel(),
         getPaginationRowModel: getPaginationRowModel(),
@@ -230,13 +228,13 @@ const ManageHolidayTable = () => {
                         <MenuItem value='25'>25</MenuItem>
                         <MenuItem value='50'>50</MenuItem>
                     </CustomTextField>
-                    <Button
+                    {hasPermission("leave management_manageHoliday:add") && <Button
                         variant='contained'
                         className='max-sm:is-full is-auto text-white'
                         onClick={handleAdd}
                     >
                         Add Holiday
-                    </Button>
+                    </Button>}
                 </div>
             </div>
 

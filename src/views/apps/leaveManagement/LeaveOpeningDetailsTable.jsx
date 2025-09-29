@@ -66,6 +66,7 @@ const LeaveOpeningDetailsTable = () => {
 
     const getLeave = async () => {
         const res = await leaveManegmentService.getLeaveOpeningDetails()
+        console.log(res.data, "leaveopeningdetails")
         setData(res.data)
     }
 
