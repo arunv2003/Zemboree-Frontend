@@ -101,7 +101,7 @@ const AddLiveMeetingForm = ({ data }) => {
     const payload = {
       title: formData.title.trim(),
       description: formData.description || '',
-      meetingDateTime: formData.meetingDateTime.toISOString(),
+      meetingDateTime: formData.meetingDateTime,
       duration: parseInt(formData.duration),
       // link: formData.link.trim(),
       members: selectedMembers

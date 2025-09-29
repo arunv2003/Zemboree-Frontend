@@ -10,7 +10,7 @@ function Withdraw() {
     const handleClickOpen = () => setOpen(true)
     const handleClose = () => setOpen(false)
     const [data, setdata] = useState([]);
-
+    const [Editopen, setEditOpen] = useState(false)
     const getdata = async () => {
         const response = await WithdrawService.Get();
         setdata(response.data || []);
@@ -23,20 +23,20 @@ function Withdraw() {
     // bank
 
     const [getbank, setGetbank] = useState([])
-    const getBank = async () => {
-        if (open) {
+    const getBankFun = async () => {
+        if (open || Editopen) {
             const response = await bankService.getAllBanks();
-        
+
             setGetbank(response.data || []);
         }
     }
 
-    useEffect(() => { getBank() }, [open])
+    useEffect(() => { getBankFun() }, [open, Editopen]);
     return (
         <div>
 
             <AddModal open={open} getbank={getbank} handleClose={handleClose} getdata={getdata} handleClickOpen={handleClickOpen} />
-            <WithdrawTable data={data} getbank={getbank} getBank={getBank} getdata={getdata} handleClickOpen={handleClickOpen} />
+            <WithdrawTable setEditOpen={setEditOpen} Editopen={Editopen} data={data} getbank={getbank} getBankFun={getBankFun} getdata={getdata} handleClickOpen={handleClickOpen} />
         </div>
     )
 }

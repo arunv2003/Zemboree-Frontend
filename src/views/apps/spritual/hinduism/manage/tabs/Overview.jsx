@@ -7,8 +7,8 @@ import {
     Card,
     Divider,
     Grid,
-    MenuItem,
     Typography,
+    Autocomplete,
 } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { useTempleContext } from '@/contexts/TempleFormContext'
@@ -27,6 +27,8 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
         getStatesbyId,
         getCityByStateId,
         validate,
+        areaList,
+        getAreaByCityId,
         imageId, setImageId, resetForm, setTempleTabManager
     } = useTempleContext()
     const router = useRouter();
@@ -197,103 +199,98 @@ const TempleOverview = ({ nextHandle, handleCancel }) => {
                 </Grid>
 
                 <Grid item xs={12} sm={4}>
-                    <CustomTextField
-                        select
+                    <Autocomplete
                         fullWidth
-                        label="Country"
-                        required
-                        value={formData.country}
-                        onChange={e => { handleChange('country')(e); getStatesbyId(e.target.value); }}
-                        error={!!errors.country}
-                        helperText={errors.country}
-                        slotProps={{
-                            select: {
-                                displayEmpty: true,
-                                renderValue: selected => {
-                                    if (selected === '') {
-                                        return <p>Select Country</p>
-                                    }
-                                    const selectedItem = countryList.find(item => item._id === selected)
-                                    return selectedItem ? selectedItem.name : ''
-                                }
-                            }
+                        options={Array.isArray(countryList) ? countryList : []}
+                        getOptionLabel={option => option?.name ?? ''}
+                        isOptionEqualToValue={(option, value) => option?._id === value?._id}
+                        value={(Array.isArray(countryList) ? countryList : []).find(item => item._id === formData.country) || null}
+                        onChange={(e, newValue) => {
+                            const id = newValue?._id || ''
+                            handleChange('country')({ target: { value: id } })
+                            getStatesbyId(id)
                         }}
-                    >
-                        {Array.isArray(countryList) &&
-                            countryList.map((item) => (
-                                <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                            ))}
-                    </CustomTextField>
+                        renderInput={(params) => (
+                            <CustomTextField
+                                {...params}
+                                label="Country"
+                                placeholder="Select Country"
+                                required
+                                error={!!errors.country}
+                                helperText={errors.country}
+                            />
+                        )}
+                    />
                 </Grid>
                 <Grid item xs={12} sm={4}>
-                    <CustomTextField
-                        select
+                    <Autocomplete
                         fullWidth
-                        label="State"
-                        value={formData.state}
-                        required
-                        onChange={e => { handleChange('state')(e); getCityByStateId(e.target.value); }}
-                        error={!!errors.state}
-                        helperText={errors.state}
-                        slotProps={{
-                            select: {
-                                displayEmpty: true,
-                                renderValue: selected => {
-                                    if (selected === '') {
-                                        return <p>Select State</p>
-                                    }
-                                    const selectedItem = stateList.find(item => item._id === selected)
-                                    return selectedItem ? selectedItem.name : ''
-                                }
-                            }
+                        options={Array.isArray(stateList) ? stateList : []}
+                        getOptionLabel={option => option?.name ?? ''}
+                        isOptionEqualToValue={(option, value) => option?._id === value?._id}
+                        value={(Array.isArray(stateList) ? stateList : []).find(item => item._id === formData.state) || null}
+                        onChange={(e, newValue) => {
+                            const id = newValue?._id || ''
+                            handleChange('state')({ target: { value: id } })
+                            getCityByStateId(id)
                         }}
-                    >
-                        {Array.isArray(stateList) &&
-                            stateList.map((item) => (
-                                <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                            ))}
-                    </CustomTextField>
+                        renderInput={(params) => (
+                            <CustomTextField
+                                {...params}
+                                label="State"
+                                placeholder="Select State"
+                                required
+                                error={!!errors.state}
+                                helperText={errors.state}
+                            />
+                        )}
+                    />
                 </Grid>
                 <Grid item xs={12} sm={4}>
-                    <CustomTextField
-                        select
+                    <Autocomplete
                         fullWidth
-                        label="City"
-                        required
-                        value={formData.city}
-                        onChange={e => handleChange('city')(e)}
-                        error={!!errors.city}
-                        helperText={errors.city}
-                        slotProps={{
-                            select: {
-                                displayEmpty: true,
-                                renderValue: selected => {
-                                    if (selected === '') {
-                                        return <p>Select City</p>
-                                    }
-                                    const selectedItem = cityList.find(item => item._id === selected)
-                                    return selectedItem ? selectedItem.name : ''
-                                }
-                            }
+                        options={Array.isArray(cityList) ? cityList : []}
+                        getOptionLabel={option => option?.name ?? ''}
+                        isOptionEqualToValue={(option, value) => option?._id === value?._id}
+                        value={(Array.isArray(cityList) ? cityList : []).find(item => item._id === formData.city) || null}
+                        onChange={(e, newValue) => {
+                            const id = newValue?._id || ''
+                            handleChange('city')({ target: { value: id } })
+                            getAreaByCityId(id)
                         }}
-                    >
-                        {Array.isArray(cityList) &&
-                            cityList.map((item) => (
-                                <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                            ))}
-                    </CustomTextField>
+                        renderInput={(params) => (
+                            <CustomTextField
+                                {...params}
+                                label="City"
+                                placeholder="Select City"
+                                required
+                                error={!!errors.city}
+                                helperText={errors.city}
+                            />
+                        )}
+                    />
                 </Grid>
                 <Grid item xs={12} sm={4}>
-                    <CustomTextField
+                    <Autocomplete
                         fullWidth
-                        label="Area"
-                        required
-                        name="area"
-                        placeholder="Enter Address"
-                        value={formData.area}
-                        onChange={handleChange('area')}
-                        error={!!errors.area}
-                        helperText={errors.area}
+                        options={Array.isArray(areaList) ? areaList : []}
+                        getOptionLabel={option => option?.name ?? ''}
+                        isOptionEqualToValue={(option, value) => option?._id === value?._id}
+                        value={(Array.isArray(areaList) ? areaList : []).find(item => item._id === formData.area) || null}
+                        onChange={(e, newValue) => {
+                            const id = newValue?._id || ''
+                            handleChange('area')({ target: { value: id } })
+                        }}
+                        renderInput={(params) => (
+                            <CustomTextField
+                                {...params}
+                                label="Area"
+                                placeholder="Select Area"
+                                required
+                                error={!!errors.area}
+                                helperText={errors.area}
+                            />
+                        )}
                     />
                 </Grid>
 

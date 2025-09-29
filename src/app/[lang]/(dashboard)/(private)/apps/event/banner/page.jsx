@@ -6,7 +6,7 @@ import React from 'react'
 function page() {
     return (
         <div>
-            <ProtectedRoute permission={'event_banner:view'}>
+            <ProtectedRoute permission={'event_masters:view'}>
                 <BannerProvider>
 
                     < BannerMain />

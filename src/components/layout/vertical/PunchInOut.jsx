@@ -82,15 +82,16 @@ const PunchInOut = () => {
         try {
           const payload = { type, time, latitude: Number(lat), longitude: Number(lng) }
           await punchService.punchIn(payload)
-         
 
-          const formatted = formatTime(time)
+          console.log('Punch successful:', time)
 
+          // ✅ store raw ISO string, not formatted
           if (type === 'in') {
-            setPunchInTime(formatted)
+            setPunchInTime(time)
           } else {
-            setPunchOutTime(formatted)
+            setPunchOutTime(time)
           }
+
           setError('')
           setToast({
             open: true,

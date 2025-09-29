@@ -14,10 +14,10 @@ import { useproductContext } from '@/contexts/productContext'
 
 
 const OverviewTab = () => {
-  
- 
+
+
   const { handleFormChange, formData } = useproductContext()
-   const isVariant = Boolean(formData.hasVariants)
+  const isVariant = Boolean(formData.hasVariants)
   const [attributeList] = useState([
     {
       _id: 'color',
@@ -58,24 +58,38 @@ const OverviewTab = () => {
                   label="Original MRP*"
                   placeholder="Enter Price"
                   value={formData.price}
-                  onChange={e =>
-                    handleFormChange("price", e.target.value)
-                  }
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/\D/g, ''); // only digits
+                    handleFormChange("price", value);
+
+                    // Adjust happeningPrice if it exceeds the new price
+                    if (formData.happeningPrice && parseInt(formData.happeningPrice) > parseInt(value)) {
+                      handleFormChange("happeningPrice", value); // cap it to original price
+                    }
+                  }}
                 />
               </Grid>
+
               <Grid size={{ xs: 12, sm: 6 }}>
                 <CustomTextField
                   fullWidth
                   label="Zamboree Price"
                   placeholder="Enter Discounted Price"
                   value={formData.happeningPrice}
-                  onChange={e =>
-                    handleFormChange(
-                      "happeningPrice", e.target.value
-                    )
-                  }
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/\D/g, '');
+
+                    // Allow happeningPrice to be <= price
+                    if (formData.price && parseInt(value) > parseInt(formData.price)) {
+                      // optionally show alert or just block
+                      return;
+                    }
+                    handleFormChange("happeningPrice", value);
+                  }}
                 />
               </Grid>
+
+
               <Grid size={{ xs: 12, sm: 6 }}>
                 <CustomTextField
                   fullWidth
@@ -93,11 +107,11 @@ const OverviewTab = () => {
                   label="Available Stock*"
                   placeholder="Enter Stock"
                   value={formData.quantity}
-                  onChange={e =>
-                    handleFormChange(
-                      "quantity", e.target.value
-                    )
-                  }
+
+                  onChange={e => {
+                    const value = e.target.value.replace(/\D/g, '');
+                    handleFormChange("quantity", value);
+                  }}
                 />
               </Grid>
 

@@ -15,7 +15,7 @@ import FormControl from '@mui/material/FormControl'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import TextField from '@mui/material/TextField'
 import Autocomplete from '@mui/material/Autocomplete'
-import Checkbox from '@mui/material/Checkbox'
+import { FiberManualRecord } from '@mui/icons-material'
 
 // Form + Scroll
 import { useForm, Controller } from 'react-hook-form'
@@ -32,13 +32,17 @@ import HomeBannerRoute from '@/services/utsav/banner/HomeBannerServices.js'
 import calendarService from '@/services/calendar/calendar.service'
 import DeleteConfirmationDialog from '../deleteConfirmation'
 
-import { rowGap } from '@mui/system'
 import { useAuth } from '@/contexts/AuthContext'
-import { CheckCircle, FiberManualRecord } from '@mui/icons-material'
 
 const capitalize = str => str && str[0].toUpperCase() + str.slice(1)
-
 const requesterTypes = ['Vendor', 'Customer', 'Employee']
+
+const calendarsColor = {
+  Personal: 'error',
+  Business: 'primary',
+  Family: 'warning',
+  ETC: 'info'
+}
 
 const defaultState = {
   url: '',
@@ -59,54 +63,142 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
   const [inputValue, setInputValue] = useState('')
   const [searchData, setSearchData] = useState([])
   const [selectedUser, setSelectedUser] = useState(null)
+  const [isLoading, setIsLoading] = useState(false)
+  
 
   const {
     control,
     setValue,
     clearErrors,
     handleSubmit,
+    reset,
+    watch,
     formState: { errors }
-  } = useForm({ defaultValues: { title: '', requesterType: '', requester: null } })
+  } = useForm({
+    defaultValues: {
+      title: '',
+      requesterType: '',
+      requester: null
+    }
+  })
+
+  const watchedRequesterType = watch('requesterType')
+  const watchedRequester = watch('requester')
 
   const PickersComponent = forwardRef((props, ref) => (
     <CustomTextField inputRef={ref} fullWidth {...props} label={props.label || ''} error={props.error} />
   ))
 
   const { hasPermission } = useAuth()
-  const resetToStoredValues = useCallback(() => {
-    if (selectedEvent !== null) {
-      const ext = selectedEvent.extendedProps || {}
-      const requester = Array.isArray(ext.requester) ? ext.requester[0] : ext.requester || null
 
-      setValue('title', selectedEvent.title || '')
-      setValues({
-        url: selectedEvent.url || '',
-        title: selectedEvent.title || '',
-        allDay: selectedEvent.allDay,
-        guests: ext.guests || [],
-        description: ext.description || '',
-        calendar: ext.calendar || 'Business',
-        endDate: selectedEvent.end ? new Date(selectedEvent.end) : new Date(selectedEvent.start),
-        startDate: selectedEvent.start ? new Date(selectedEvent.start) : new Date(),
-        requester: requester
-      })
+  const getOptionLabel = option => {
+    if (!option) return ''
+    if (typeof option === 'string') return option
 
-      if (requester?.type) {
-        setRequesterType(requester.type)
-        setSelectedUser(requester)
-        setInputValue(getOptionLabel(requester))
-      }
+    const type = option.type || requesterType
+
+    if (type === 'Vendor') {
+      const name = option?.contactInfo?.name?.trim() || option?.name?.trim() || ''
+      const phone = option?.contactInfo?.phoneNo?.trim() || option?.mobile?.trim() || ''
+      const id = option?.vendorId || option?.id || ''
+      return [name, phone, id].filter(Boolean).join(' - ')
     }
-  }, [setValue, selectedEvent])
 
-  const resetToEmptyValues = useCallback(() => {
-    setValue('title', '')
-    setValues(defaultState)
-    setRequesterType('')
+    if (type === 'Customer') {
+      const name =
+        option?.firstName || option?.lastName
+          ? `${option?.firstName || ''} ${option?.lastName || ''}`.trim()
+          : option?.name?.trim() || ''
+      const phone = option?.phone || option?.mobile || ''
+      const id = option?.userId || option?.id || ''
+      return [name, phone, id].filter(Boolean).join(' - ')
+    }
+
+    if (type === 'Employee') {
+      const name = option?.name?.trim() || ''
+      const phone = option?.phone || option?.mobile || ''
+      const id = option?.employee_id || option?.id || ''
+      return [name, phone, id].filter(Boolean).join(' - ')
+    }
+
+    return option?.label || option?.name || ''
+  }
+
+  const clearRequesterStates = useCallback(() => {
     setInputValue('')
     setSearchData([])
     setSelectedUser(null)
+    setValue('requester', null)
+    setValues(prev => ({ ...prev, requester: null }))
   }, [setValue])
+
+  const resetToStoredValues = useCallback(() => {
+    if (!selectedEvent) return
+
+    const ext = selectedEvent.extendedProps || {}
+
+    const type = ext.requesterModel || ''
+
+    let requester = null
+    if (ext.requesterId && ext.requesterModel) {
+      requester = {
+        id: ext.requesterId,
+        type,
+        name: ext.requester || '',
+        mobile: ext.requesterMobile || '',
+        email: ext.requesterEmail || ''
+      }
+    } else if (ext.requester) {
+      requester = {
+        id: '',
+        type,
+        name: ext.requester,
+        mobile: '',
+        email: ''
+      }
+    }
+
+    reset({
+      title: selectedEvent.title || '',
+      requesterType: type,
+      requester: requester
+    })
+
+    setValues({
+      url: selectedEvent.url || '',
+      title: selectedEvent.title || '',
+      allDay: !!selectedEvent.allDay,
+      guests: ext.guests || [],
+      description: ext.description || '',
+      calendar: ext.calendar || 'Business',
+      endDate: selectedEvent.end ? new Date(selectedEvent.end) : new Date(selectedEvent.start),
+      startDate: selectedEvent.start ? new Date(selectedEvent.start) : new Date(),
+      requester
+    })
+
+    if (requester) {
+      setRequesterType(type)
+      setSelectedUser(requester)
+      setSearchData([requester])
+      setValue('requesterType', type)
+      setValue('requester', requester)
+
+      setTimeout(() => {
+        setInputValue(getOptionLabel(requester))
+      }, 100)
+    } else {
+      setRequesterType('')
+      setValue('requesterType', '')
+      clearRequesterStates()
+    }
+  }, [selectedEvent, reset, clearRequesterStates, setValue])
+
+  const resetToEmptyValues = useCallback(() => {
+    reset({ title: '', requesterType: '', requester: null })
+    setValues(defaultState)
+    setRequesterType('')
+    clearRequesterStates()
+  }, [reset, clearRequesterStates])
 
   const handleSidebarClose = () => {
     resetToEmptyValues()
@@ -117,19 +209,21 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
   const fetchEvents = async () => {
     try {
       const res = await calendarService.getAllEvents()
-      setEvents(res?.data || [])
-    } catch {}
+      const events = res?.data?.data || res?.data || []
+      setEvents(events)
+    } catch (err) {}
   }
+
+
 
   const handleCreateEvent = async eventData => {
     try {
+      setIsLoading(true)
       const res = await calendarService.createEvent(eventData)
-      const created = res?.data
-      if (created) {
-        await fetchEvents()
-      }
+      if (res?.data) await fetchEvents()
     } catch (err) {
-      console.error('Error creating event:', err)
+    } finally {
+      setIsLoading(false)
     }
   }
 
@@ -157,89 +251,77 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
 
   const handleSearch = async searchValue => {
     if (!searchValue || searchValue.length < 3) {
-      setSearchData([])
+      setSearchData(selectedUser ? [selectedUser] : [])
       return
     }
-
     try {
       let response
-      if (requesterType === 'Vendor') {
-        response = await HomeBannerRoute.getsearch({ search: searchValue })
-      } else if (requesterType === 'Customer') {
-        response = await CustomerService.getSerchUser(searchValue)
-      } else if (requesterType === 'Employee') {
-        response = await EmployeeService.getEmployeeDetailsByMobile(searchValue)
+      if (requesterType === 'Vendor') response = await HomeBannerRoute.getsearch({ search: searchValue })
+      else if (requesterType === 'Customer') response = await CustomerService.getSerchUser(searchValue)
+      else if (requesterType === 'Employee') response = await EmployeeService.getEmployeeDetailsByMobile(searchValue)
+
+      const raw = response?.data || response
+      const result = Array.isArray(raw) ? raw : raw ? [raw] : []
+      const filteredResults = result.filter(Boolean)
+
+      const normalized = filteredResults.map(item => ({
+        ...item,
+        type: item.type || requesterType,
+        id: item.vendorId || item.userId || item.employee_id || item.id
+      }))
+
+      if (selectedUser && selectedUser.type === requesterType) {
+        const isSelectedUserInResults = normalized.some(
+          item => (item.id || item.vendorId || item.userId || item.employee_id) === selectedUser.id
+        )
+        if (!isSelectedUserInResults) {
+          normalized.unshift(selectedUser)
+        }
       }
 
-      const result = Array.isArray(response?.data) ? response.data : [response.data]
-      setSearchData(result)
-    } catch (error) {
-      console.error('Search failed:', error)
-      setSearchData([])
+      setSearchData(normalized)
+    } catch (err) {
+      setSearchData(selectedUser ? [selectedUser] : [])
     }
-  }
-
-  const getOptionLabel = option => {
-    if (!option || typeof option !== 'object') return ''
-
-    const type = option.type || requesterType
-
-    if (type === 'Vendor') {
-      const name = option?.contactInfo?.name?.trim()
-      const phone = option?.contactInfo?.phoneNo?.trim()
-      const id = option?.vendorId || option?._id
-      return [name, phone, id].filter(Boolean).join(' - ')
-    }
-
-    if (type === 'Customer') {
-      const name = `${option?.firstName || ''} ${option?.lastName || ''}`.trim()
-      const phone = option?.phone
-      const id = option?.userId || option?._id
-      return [name, phone, id].filter(Boolean).join(' - ')
-    }
-
-    if (type === 'Employee') {
-      const name = option?.name
-      const phone = option?.phone
-      const id = option?.employee_id || option?._id
-      return [name, phone, id].filter(Boolean).join(' - ')
-    }
-
-    return ''
   }
 
   const handleSelect = (e, newValue) => {
     setSelectedUser(newValue)
-    if (!newValue) return setValues(prev => ({ ...prev, requester: null }))
+    if (!newValue) {
+      setValues(prev => ({ ...prev, requester: null }))
+      setValue('requester', null)
+      return
+    }
 
     let selected = { name: '', mobile: '', email: '', id: '', type: requesterType }
     if (requesterType === 'Vendor') {
       selected = {
-        name: newValue?.contactInfo?.name || '',
-        mobile: newValue?.contactInfo?.phoneNo || '',
-        email: newValue?.contactInfo?.email || '',
-        id: newValue?.vendorId || '',
+        name: newValue?.contactInfo?.name || newValue?.name || newValue?.label || '',
+        mobile: newValue?.contactInfo?.phoneNo || newValue?.mobile || newValue?.phone || '',
+        email: newValue?.contactInfo?.email || newValue?.email || '',
+        id: newValue?.vendorId || newValue?.id || newValue?.userId || '',
         type: 'Vendor'
       }
     } else if (requesterType === 'Customer') {
       selected = {
-        name: `${newValue?.firstName || ''} ${newValue?.lastName || ''}`.trim(),
-        mobile: newValue?.phone || '',
+        name: `${newValue?.firstName || ''} ${newValue?.lastName || ''}`.trim() || newValue?.name || '',
+        mobile: newValue?.phone || newValue?.mobile || '',
         email: newValue?.email || '',
-        id: newValue?.userId || '',
+        id: newValue?.userId || newValue?.id || '',
         type: 'Customer'
       }
     } else if (requesterType === 'Employee') {
       selected = {
         name: newValue?.name || '',
-        mobile: newValue?.phone || '',
+        mobile: newValue?.phone || newValue?.mobile || '',
         email: newValue?.email || '',
-        id: newValue?.employee_id || '',
+        id: newValue?.employee_id || newValue?.id || '',
         type: 'Employee'
       }
     }
 
     setValues(prev => ({ ...prev, requester: selected }))
+    setValue('requester', selected)
   }
 
   const onSubmit = async data => {
@@ -252,7 +334,11 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
       extendedProps: {
         calendar: capitalize(values.calendar),
         description: values.description,
-        requester: values.requester || null
+        requester: values.requester?.name || '',
+        requesterId: values.requester?.id || '',
+        requesterModel: values.requester?.type || '',
+        requesterMobile: values.requester?.mobile || '',
+        requesterEmail: values.requester?.email || ''
       }
     }
 
@@ -265,21 +351,37 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
     handleSidebarClose()
   }
 
-  const handleStartDate = date => {
-    if (date && date > values.endDate) {
-      setValues({ ...values, startDate: new Date(date), endDate: new Date(date) })
-    }
-  }
-
   const ScrollWrapper = isBelowSmScreen ? 'div' : PerfectScrollbar
 
   useEffect(() => {
-    if (selectedEvent) {
-      resetToStoredValues()
-    } else {
-      resetToEmptyValues()
+    if (watchedRequesterType !== requesterType) {
+      setRequesterType(watchedRequesterType)
+
+      if (watchedRequesterType) {
+        clearRequesterStates()
+      }
+    }
+  }, [watchedRequesterType])
+
+  useEffect(() => {
+    if (addEventSidebarOpen) {
+      if (selectedEvent) {
+        resetToStoredValues()
+      } else {
+        resetToEmptyValues()
+      }
     }
   }, [addEventSidebarOpen, selectedEvent, resetToStoredValues, resetToEmptyValues])
+
+  useEffect(() => {
+    if (watchedRequester && JSON.stringify(watchedRequester) !== JSON.stringify(selectedUser)) {
+      setSelectedUser(watchedRequester)
+      setValues(prev => ({ ...prev, requester: watchedRequester }))
+
+      const displayValue = getOptionLabel(watchedRequester)
+      if (displayValue !== inputValue) setInputValue(displayValue)
+    }
+  }, [watchedRequester])
 
   return (
     <Drawer
@@ -294,13 +396,13 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
         <Box className='flex items-center gap-2'>
           {selectedEvent?.title?.length > 0 && hasPermission('event_calendar_calendar:delete') && (
             <DeleteConfirmationDialog
-              itemName='calender'
-              onConfirm={() => handleDelete(selectedEvent?._def?.extendedProps?._id)}
+              itemName='calendar event'
+              onConfirm={handleDelete}
               icon={<i className='tabler-trash text-2xl text-error' />}
+              disabled={isLoading}
             />
           )}
-
-          <IconButton size='small' onClick={handleSidebarClose}>
+          <IconButton size='small' onClick={handleSidebarClose} disabled={isLoading}>
             <i className='tabler-x text-2xl text-textPrimary' />
           </IconButton>
         </Box>
@@ -319,50 +421,32 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
                   label='Title'
                   value={value}
                   onChange={onChange}
+                  disabled={isLoading}
                   {...(errors.title && { error: true, helperText: 'This field is required' })}
                 />
               )}
             />
 
+            {/* Calendar Select */}
             <CustomTextField
               select
               fullWidth
               label='Calendar'
               value={values.calendar}
               onChange={e => setValues({ ...values, calendar: e.target.value })}
+              disabled={isLoading}
             >
-              <MenuItem value='Personal'>
-                <Box display='flex' alignItems='center' gap={1}>
-                  <FiberManualRecord fontSize='extrasmall' color='error' />
-                  Personal
-                </Box>
-              </MenuItem>
-              <MenuItem value='Business'>
-                <Box display='flex' alignItems='center' gap={1}>
-                  <FiberManualRecord fontSize='extrasmall' color='primary' />
-                  Business
-                </Box>
-              </MenuItem>
-              <MenuItem value='Family'>
-                <Box display='flex' alignItems='center' gap={1}>
-                  {' '}
-                  <FiberManualRecord fontSize='extrasmall' color='warning' /> Family
-                </Box>{' '}
-              </MenuItem>
-              <MenuItem value='Holiday'>
-                <Box display='flex' alignItems='center' gap={1}>
-                  <FiberManualRecord fontSize='extrasmall' color='success' />
-                  Holiday
-                </Box>
-              </MenuItem>
-              <MenuItem value='ETC'>
-                <Box display='flex' alignItems='center' gap={1}>
-                  <FiberManualRecord fontSize='extrasmall' color='info' />
-                  ETC
-                </Box>
-              </MenuItem>
+              {['Personal', 'Business', 'Family', 'ETC'].map(cal => (
+                <MenuItem key={cal} value={cal}>
+                  <Box display='flex' alignItems='center' gap={1}>
+                    <FiberManualRecord fontSize='small' color={calendarsColor[cal] || 'primary'} />
+                    {cal}
+                  </Box>
+                </MenuItem>
+              ))}
             </CustomTextField>
 
+            {/* Start & End Date */}
             <AppReactDatepicker
               selectsStart
               id='event-start-date'
@@ -372,8 +456,17 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
               showTimeSelect={!values.allDay}
               dateFormat={!values.allDay ? 'yyyy-MM-dd hh:mm' : 'yyyy-MM-dd'}
               customInput={<PickersComponent label='Start Date' />}
-              onChange={date => date && setValues({ ...values, startDate: new Date(date) })}
-              onSelect={handleStartDate}
+              onChange={date => {
+                if (!date) return
+                const newStart = new Date(date)
+
+                setValues(prev => ({
+                  ...prev,
+                  startDate: newStart,
+
+                  endDate: !prev.endDate || prev.endDate < newStart ? newStart : prev.endDate
+                }))
+              }}
             />
 
             <AppReactDatepicker
@@ -393,11 +486,14 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
               <FormControlLabel
                 label='All Day'
                 control={
-                  <Switch checked={values.allDay} onChange={e => setValues({ ...values, allDay: e.target.checked })} />
+                  <Switch
+                    checked={values.allDay}
+                    onChange={e => setValues({ ...values, allDay: e.target.checked })}
+                    disabled={isLoading}
+                  />
                 }
               />
             </FormControl>
-
             <Box display='flex' flexDirection='column' gap={2}>
               <Controller
                 name='requesterType'
@@ -411,15 +507,13 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
                     value={value}
                     onChange={e => {
                       const newType = e.target.value
-                      onChange(newType) // update react-hook-form
-                      setRequesterType(newType) // local state for logic
-                      setInputValue('')
-                      setSearchData([])
-                      setSelectedUser(null)
-                      setValues(prev => ({ ...prev, requester: null }))
+                      onChange(newType)
+                      setValue('requester')
+                      clearRequesterStates()
                     }}
                     error={!!errors.requesterType}
                     helperText={errors.requesterType ? 'This field is required' : ''}
+                    disabled={isLoading}
                   >
                     {requesterTypes.map(type => (
                       <MenuItem key={type} value={type}>
@@ -430,13 +524,6 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
                 )}
               />
 
-              {/* {requesterTypes.map(type => (
-                  <MenuItem key={type} value={type}>
-                    {type}
-                  </MenuItem>
-                ))}
-              </CustomTextField> */}
-
               <Controller
                 name='requester'
                 control={control}
@@ -444,38 +531,42 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
                 render={({ field: { onChange, value }, fieldState: { error } }) => (
                   <Autocomplete
                     fullWidth
-                    disabled={!requesterType}
+                    disabled={!requesterType || isLoading}
                     freeSolo
                     options={searchData}
                     inputValue={inputValue}
-                    value={value}
+                    value={value || null}
                     getOptionLabel={getOptionLabel}
-                    onInputChange={(e, newInputValue) => {
+                    isOptionEqualToValue={(option, value) => {
+                      if (!option || !value) return false
+                      const optionId = option.id || option.vendorId || option.userId || option.employee_id
+                      const valueId = value.id
+                      return optionId && valueId
+                        ? optionId === valueId && (option.type || requesterType) === (value.type || requesterType)
+                        : false
+                    }}
+                    onInputChange={(e, newInputValue, reason) => {
                       setInputValue(newInputValue)
-                      if (newInputValue.length >= 3) {
-                        handleSearch(newInputValue)
-                      } else {
-                        setSearchData([])
+                      if (reason === 'input') {
+                        if (newInputValue.length >= 3) {
+                          handleSearch(newInputValue)
+                        } else if (newInputValue.length === 0) {
+                          setSearchData(selectedUser && selectedUser.type === requesterType ? [selectedUser] : [])
+                        }
                       }
                     }}
                     onChange={(e, newValue) => {
-                      onChange(newValue) // update react-hook-form
-                      setSelectedUser(newValue) // local state (optional)
+                      // inform react-hook-form
+                      onChange(newValue)
+                      handleSelect(e, newValue)
                     }}
                     renderInput={params => (
                       <TextField
                         {...params}
                         label={`Search ${requesterType || ''} (Name / ID / Mobile)`}
+                        placeholder={!requesterType ? 'Please select requester type first' : ''}
                         error={!!error}
-                        helperText={
-                          error
-                            ? 'This field is required'
-                            : !requesterType
-                              ? 'Please select requester type first'
-                              : inputValue.length > 0 && inputValue.length < 3
-                                ? 'Type at least 3 characters to search'
-                                : ''
-                        }
+                        helperText={error ? 'This field is required' : ''}
                       />
                     )}
                     noOptionsText={
@@ -483,7 +574,7 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
                         ? 'Please select requester type first'
                         : inputValue.length < 3
                           ? 'Type at least 3 characters to search'
-                          : `No ${requesterType.toLowerCase()}s found`
+                          : 'No options found'
                     }
                   />
                 )}
@@ -497,21 +588,15 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
               label='Description'
               value={values.description}
               onChange={e => setValues({ ...values, description: e.target.value })}
+              disabled={isLoading}
             />
 
             <div className='flex gap-4'>
               {hasPermission('event_calendar_calendar:edit') && (
-                <Button type='submit' variant='contained'>
-                  {selectedEvent?.title?.length ? 'Update' : 'Add'}
+                <Button type='submit' variant='contained' disabled={isLoading}>
+                  {isLoading ? 'Processing...' : selectedEvent?.title?.length ? 'Update' : 'Add'}
                 </Button>
               )}
-              <Button
-                variant='outlined'
-                color='secondary'
-                onClick={selectedEvent?.title?.length ? resetToStoredValues : resetToEmptyValues}
-              >
-                Reset
-              </Button>
             </div>
           </form>
         </Box>
@@ -521,4 +606,3 @@ const AddEventSidebar = ({ selectedEvent, setEvents, addEventSidebarOpen, handle
 }
 
 export default AddEventSidebar
-

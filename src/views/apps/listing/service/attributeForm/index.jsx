@@ -172,21 +172,7 @@ const AttributeForm = ({ mode, id = null }) => {
 
             {tab === 0 && (
                 <div className="space-y-4">
-                    {/* <TextField
-                        select
-                        label="Attribute Set"
-                        size="small"
-                        value={attributeSet}
-                        onChange={e => setAttributeSet(e.target.value)}
-                        fullWidth
-                    >
-                        <MenuItem value="">Select</MenuItem>
-                        {attriSetList && attriSetList.map((item, index) => (
-                            <MenuItem key={index} value={item._id}>
-                                {item.name}
-                            </MenuItem>
-                        ))}
-                    </TextField> */}
+                
 
                     <TextField
                         label="Name"

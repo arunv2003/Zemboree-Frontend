@@ -14,7 +14,7 @@ import { MenuItem } from '@mui/material'
 const ShippingTab = ({ hasVariants = false }) => {
   const { handleFormChange, formData } = useproductContext()
   console.log(formData, "formDataformData");
-  
+
 
   return (
     <Card>
@@ -25,11 +25,15 @@ const ShippingTab = ({ hasVariants = false }) => {
           <Grid size={{ xs: 12, sm: 6 }}>
             <CustomTextField
               fullWidth
-              label="Original MRP*"
+              label="Shipping Price*"
               placeholder="Enter Price"
-              value={formData.price}
-              onChange={(e) => handleFormChange('price', e.target.value)}
+              value={formData.shipingPrice}
+              onChange={(e) => {
+                const value = e.target.value.replace(/\D/g, '');
+                handleFormChange('shipingPrice', value);
+              }}
             />
+
           </Grid>
 
           {/* Return Policy */}
@@ -88,28 +92,28 @@ const ShippingTab = ({ hasVariants = false }) => {
           {/* Conditional Dropdown - Return Sub Reason */}
           {(formData?.returnType === 'All Reason Return' ||
             formData?.returnType === 'Physically Defective OR Wrong Item OR Product Missing') && (
-            <Grid size={{ xs: 12, md: 6 }}>
-              <CustomTextField
-                select
-                fullWidth
-                label="Return OR Replacement "
-                placeholder="Select Sub Reason"
-                value={formData?.replacement ?? ''}
-                onChange={(e) => handleFormChange('replacement', e.target.value)}
-                slotProps={{
-                  select: {
-                    displayEmpty: true,
-                    renderValue: (selected) =>
-                      selected ? selected : <em>Select Sub Reason</em>,
-                  },
-                }}
-              >
-                {/* Example sub reasons — you can replace with your real options */}
-                <MenuItem value="Full Refund">Full Refund</MenuItem>
-                <MenuItem value="Product Replacement">Product Replacement</MenuItem>
-              </CustomTextField>
-            </Grid>
-          )}
+              <Grid size={{ xs: 12, md: 6 }}>
+                <CustomTextField
+                  select
+                  fullWidth
+                  label="Return OR Replacement "
+                  placeholder="Select Sub Reason"
+                  value={formData?.replacement ?? ''}
+                  onChange={(e) => handleFormChange('replacement', e.target.value)}
+                  slotProps={{
+                    select: {
+                      displayEmpty: true,
+                      renderValue: (selected) =>
+                        selected ? selected : <em>Select Sub Reason</em>,
+                    },
+                  }}
+                >
+                  {/* Example sub reasons — you can replace with your real options */}
+                  <MenuItem value="Full Refund">Full Refund</MenuItem>
+                  <MenuItem value="Product Replacement">Product Replacement</MenuItem>
+                </CustomTextField>
+              </Grid>
+            )}
         </Grid>
       </CardContent>
     </Card>

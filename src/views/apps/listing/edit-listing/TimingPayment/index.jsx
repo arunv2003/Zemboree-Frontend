@@ -2,27 +2,28 @@
 import { useUpdateListingFormContext } from '@/hooks/updateListingForm'
 import {
   Card, CardContent, CardHeader, FormControlLabel, Checkbox, Button,
-  MenuItem, Typography, Radio, RadioGroup, FormControl, FormLabel,
-  TextField, Switch, Box
+  Typography, Radio, RadioGroup, FormControl, FormLabel,
+  TextField, Switch, Box, Autocomplete
 } from '@mui/material'
 import Grid from '@mui/material/Grid2'
-
+import { useEffect, useState } from 'react'
+import PaymentOption from "@/services/business/service/paymentBusiness.service"
 const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
-const paymentOptions = [
-  { value: 'cash', label: 'Cash' },
-  { value: 'masterCard', label: 'Master Card' },
-  { value: 'visaCard', label: 'Visa Card' },
-  { value: 'debitCard', label: 'Debit Card' },
-  { value: 'moneyOrders', label: 'Money Orders' },
-  { value: 'cheques', label: 'Cheques' },
-  { value: 'creditCard', label: 'Credit Card' },
-  { value: 'travellersCheque', label: 'Travellers Cheque' },
-  { value: 'financing', label: 'Financing' },
-  { value: 'americanExpress', label: 'American Express' },
-  { value: 'dinersClub', label: 'Diners Club' },
-  { value: 'upi', label: 'UPI' },
-]
+// const paymentOptions = [
+//   { value: 'cash', label: 'Cash' },
+//   { value: 'masterCard', label: 'Master Card' },
+//   { value: 'visaCard', label: 'Visa Card' },
+//   { value: 'debitCard', label: 'Debit Card' },
+//   { value: 'moneyOrders', label: 'Money Orders' },
+//   { value: 'cheques', label: 'Cheques' },
+//   { value: 'creditCard', label: 'Credit Card' },
+//   { value: 'travellersCheque', label: 'Travellers Cheque' },
+//   { value: 'financing', label: 'Financing' },
+//   { value: 'americanExpress', label: 'American Express' },
+//   { value: 'dinersClub', label: 'Diners Club' },
+//   { value: 'upi', label: 'UPI' },
+// ]
 
 const TimingPayment = ({ nextHandle }) => {
   const {
@@ -33,6 +34,19 @@ const TimingPayment = ({ nextHandle }) => {
     validateTiming,
     bankerName,
   } = useUpdateListingFormContext()
+
+
+  const [paymentOptions,setPaymentOptions]=useState([])
+
+  const getKeymentShow = async () => {
+    const result = await PaymentOption.getACTIVEPayment()
+    setPaymentOptions(result.data)
+  }
+
+
+  useEffect(() => {
+    getKeymentShow()
+  }, [])
 
   const handleTimeChange = (day, field, value) => {
     if (day === 'open' || day === 'close') {
@@ -71,7 +85,7 @@ const TimingPayment = ({ nextHandle }) => {
 
     console.log("Transformed Timing & Payment Data:", transformedData);
 
-    // nextHandle(transformedData); // pass transformed data to parent
+   
   };
 
 
@@ -199,12 +213,12 @@ const TimingPayment = ({ nextHandle }) => {
                     <FormControlLabel
                       control={
                         <Checkbox
-                          checked={timingFormData.payments?.includes(option.value) || false}
+                          checked={timingFormData.payments?.includes(option._id) || false}
                           onChange={() => handlePaymentToggle(option.value)}
                           color="primary"
                         />
                       }
-                      label={option.label}
+                      label={option.name}
                     />
                   </Grid>
                 ))}
@@ -212,22 +226,26 @@ const TimingPayment = ({ nextHandle }) => {
             </Box>
           </Grid>
 
-          {/* Banker Name */}
+          {/* Banker Name (Searchable) */}
           <Grid size={{ xs: 12 }}>
-            <TextField
-              label="Banker Name"
-              fullWidth
-              select
-              value={timingFormData.bankerName || ''}
-              onChange={e => handleChange('bankerName', e.target.value)}
-              error={!!timingErrors.bankerName}
-              helperText={timingErrors.bankerName}
-            >
-              <MenuItem value="" disabled>Select Bank Name</MenuItem>
-              {bankerName?.map((item) => (
-                <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-              ))}
-            </TextField>
+            <Autocomplete
+              options={bankerName || []}
+              getOptionLabel={option => option?.name ?? ''}
+              isOptionEqualToValue={(option, value) => option?._id === value?._id}
+              value={(bankerName || []).find(b => b._id === timingFormData.bankerName) || null}
+              onChange={(e, newValue) => handleChange('bankerName', newValue?._id || '')}
+              clearOnEscape
+              autoHighlight
+              renderInput={params => (
+                <TextField
+                  {...params}
+                  label="Banker Name"
+                  fullWidth
+                  error={!!timingErrors.bankerName}
+                  helperText={timingErrors.bankerName}
+                />
+              )}
+            />
           </Grid>
 
           {/* Action Buttons */}

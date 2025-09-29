@@ -2,42 +2,18 @@
 import {
   Card, CardContent, CardHeader, FormControlLabel, Checkbox, Button,
   MenuItem, Typography, Radio, RadioGroup, FormControl, FormLabel,
-  TextField, Switch, Box
+  TextField, Switch, Box,
+  Autocomplete
 } from '@mui/material'
 import Grid from '@mui/material/Grid2'
 import { useAddListingFormContext } from '@/hooks/useAddListingForm'
+import PaymentOption from "@/services/business/service/paymentBusiness.service"
+import { useEffect, useState } from 'react'
 
 const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
-const paymentOptions = [
-  'cash',
-  'masterCard',
-  'visaCard',
-  'debitCard',
-  'moneyOrders',
-  'cheques',
-  'creditCard',
-  'travellersCheque',
-  'financing',
-  'americanExpress',
-  'dinersClub',
-  'upi'
-]
 
-const paymentOptionLabels = {
-  cash: 'Cash',
-  masterCard: 'Master Card',
-  visaCard: 'Visa Card',
-  debitCard: 'Debit Card',
-  moneyOrders: 'Money Orders',
-  cheques: 'Cheques',
-  creditCard: 'Credit Card',
-  travellersCheque: 'Travellers Cheque',
-  financing: 'Financing',
-  americanExpress: 'American Express',
-  dinersClub: 'Diners Club',
-  upi: 'UPI'
-};
+
 
 
 const TimingPayment = ({ nextHandle }) => {
@@ -50,6 +26,12 @@ const TimingPayment = ({ nextHandle }) => {
     bankerName
   } = useAddListingFormContext()
 
+
+
+  
+
+  const [paymentOptions, setPaymentOptions] = useState([])
+
   const handleTimeChange = (day, field, value) => {
     if (day === 'open' || day === 'close') {
       if (value && !value.match(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/)) {
@@ -58,6 +40,19 @@ const TimingPayment = ({ nextHandle }) => {
     }
     handleTimingChange(day, field, value);
   };
+
+
+
+  const getKeymentShow = async () => {
+    const result = await PaymentOption.getACTIVEPayment()
+    setPaymentOptions(result.data)
+  }
+
+
+  useEffect(() => {
+    getKeymentShow()
+  }, [])
+
 
   const handleChange = (field, value) => {
     handleTimingChange(field, null, value)
@@ -77,22 +72,6 @@ const TimingPayment = ({ nextHandle }) => {
       <CardHeader title='Timing & Payment' />
       <CardContent>
         <Grid container spacing={6}>
-          {/* Display hours */}
-          {/* <Grid size={{ xs: 12 }}>
-            <FormControl component="fieldset">
-              <FormLabel component="legend">Display Business Hours</FormLabel>
-              <RadioGroup
-                row
-                value={timingFormData.displayHours ? 'display' : 'nodisplay'}
-                onChange={e => handleChange('displayHours', e.target.value === 'display')}
-              >
-                <FormControlLabel value="display" control={<Radio />} label="Display hours" />
-                <FormControlLabel value="nodisplay" control={<Radio />} label="Do not display hours" />
-              </RadioGroup>
-            </FormControl>
-          </Grid> */}
-          {/* Business Hours Section - Only shown if displayHours is true */}
-
           <Grid size={{ xs: 12 }}>
             <Box border={1} borderRadius={2} borderColor='grey.300' p={3}>
               <Typography variant='h6' gutterBottom>
@@ -188,50 +167,47 @@ const TimingPayment = ({ nextHandle }) => {
               )}
               <Grid container spacing={1}>
                 {paymentOptions.map(option => (
-                  <Grid size={{ xs: 6, sm: 4 }} key={option}>
+                  <Grid item xs={6} sm={4} key={option._id}>
                     <FormControlLabel
                       control={
                         <Checkbox
-                          checked={timingFormData.payments?.includes(option) || false}
-                          onChange={() => handlePaymentToggle(option)}
+                          checked={timingFormData.payments?.includes(option._id) || false}
+                          onChange={() => handlePaymentToggle(option._id)}
                           color="primary"
                         />
                       }
-                      label={paymentOptionLabels[option] || option}
+                      label={option?.name}
                     />
                   </Grid>
                 ))}
               </Grid>
+
             </Box>
           </Grid>
 
           {/* Banker Name */}
           <Grid size={{ xs: 12 }}>
-            <TextField
-              label="Banker Name"
-              fullWidth
-              select
-              value={timingFormData.bankerName || ''}
-              onChange={e => handleChange('bankerName', e.target.value)}
-              error={!!timingErrors.bankerName}
-              helperText={timingErrors.bankerName}
-            >
-              <MenuItem value="" disabled>Select Bank Name</MenuItem>
-              {bankerName && bankerName.map((item) => (
-                <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-              ))}
-            </TextField>
+            <Autocomplete
+              options={bankerName || []}
+              getOptionLabel={option => option?.name ?? ''}
+              isOptionEqualToValue={(option, value) => option?._id === value?._id}
+              value={(bankerName || []).find(b => b._id === timingFormData.bankerName) || null}
+              onChange={(e, newValue) => handleChange('bankerName', newValue?._id || '')}
+              clearOnEscape
+              autoHighlight
+              renderInput={params => (
+                <TextField
+                  {...params}
+                  label="Banker Name"
+                  fullWidth
+                  error={!!timingErrors.bankerName}
+                  helperText={timingErrors.bankerName}
+                />
+              )}
+            />
           </Grid>
 
-          {/* Action Buttons */}
-          {/* <Grid size={{ xs: 12 }} sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
-            <Button variant="outlined" color="secondary">
-              Cancel
-            </Button>
-            <Button type="submit" variant="contained" color="primary">
-              Save
-            </Button>
-          </Grid> */}
+
         </Grid>
       </CardContent>
     </Card>

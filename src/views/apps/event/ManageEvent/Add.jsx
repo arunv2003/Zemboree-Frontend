@@ -15,6 +15,7 @@ import {
     Paper,
     IconButton,
     Avatar,
+    CircularProgress,
 } from '@mui/material'
 import CustomTextField from '@core/components/mui/TextField'
 import dynamic from 'next/dynamic'
@@ -131,6 +132,7 @@ function Add() {
         if (!data.contact_email) errors.contact_email = 'Contact Email is required'
         if (!data.tax_percentage) errors.tax_percentage = 'Tax Percentage is required'
         if (!data.is_feature) errors.is_feature = 'Is Feature is required'
+        if (!data.upcoming_event) errors.upcoming_event = 'Show In Upcoming Event is required'
 
         return errors
     }
@@ -162,24 +164,29 @@ function Add() {
         }
     }
 
+    const [ImageUploading, setImageUploading] = useState({ thumbnail: false, gallery_image: false });
     const handleImageChange = async e => {
         const files = e.target.files
         if (!files || files.length === 0) return
 
         try {
             if (e.target.name === 'thumbnail') {
+                setImageUploading(prev => ({ ...prev, thumbnail: true }))
+
                 const file = files[0]
                 setImageName(file.name)
                 const res = await Image.uploadImage({ image: file })
                 if (res.data.url) {
                     setFormData(prev => ({ ...prev, thumbnail: res.data.url }))
+                    setImageUploading(prev => ({ ...prev, thumbnail: false }))
                     setThumbnail_public_id(res.data.public_id)
                     setFormErrors(prev => ({ ...prev, thumbnail: '' }))
+
                 }
             }
             else if (e.target.name === 'gallery_image') {
                 const newImages = []
-
+                setImageUploading(prev => ({ ...prev, gallery_image: true }))
                 for (let i = 0; i < files.length; i++) {
                     const file = files[i]
                     const res = await Image.uploadImage({ image: file })
@@ -189,6 +196,7 @@ function Add() {
                             name: file.name
                         })
                         setGallery_image_public_id(res.data.public_id)
+                        setImageUploading(prev => ({ ...prev, gallery_image: false }))
                     }
                 }
 
@@ -426,6 +434,11 @@ function Add() {
                             </Box>
                         )}
 
+                        {ImageUploading.thumbnail && (
+                            <Box className='mt-2 flex items-center gap-2 shadow rounded-md w-fit p-2'>
+                                <CircularProgress size={20} />
+                            </Box>)}
+
                         {formErrors.thumbnail && (
                             <Typography variant='body2' className='text-red-500'>
                                 {formErrors.thumbnail}
@@ -478,6 +491,11 @@ function Add() {
                             ))}
                         </div>
 
+                        {ImageUploading.gallery_image && (
+                            <Box className='mt-2 flex items-center gap-2 shadow rounded-md w-fit p-2'>
+                                <CircularProgress size={20} />
+                            </Box>)}
+
                         {formErrors.gallery_image && (
                             <Typography variant='body2' className='text-red-500'>
                                 {formErrors.gallery_image}
@@ -512,26 +530,6 @@ function Add() {
                     <Grid container spacing={2} mt={2}>
                         {formData.dateType === 'single' && (
                             <div className='flex flex-col gap-2 border-2 border-gray-300 p-4  rounded-md '>
-                                <FormControl fullWidth>
-                                    <FormLabel>Countdown Status</FormLabel>
-                                    <RadioGroup
-                                        row
-                                        value={formData.countdownStatus || ''}
-                                        name="countdownStatus"
-                                        onChange={handleInputChange}
-                                    >
-                                        <FormControlLabel
-                                            value="ACTIVE"
-                                            control={<Radio />}
-                                            label="ACTIVE"
-                                        />
-                                        <FormControlLabel
-                                            value="INACTIVE"
-                                            control={<Radio />}
-                                            label="INACTIVE"
-                                        />
-                                    </RadioGroup>
-                                </FormControl>
 
                                 <div className='flex justify-between gap-2'>
                                     <Grid item xs={12} lg={6}>
@@ -663,6 +661,20 @@ function Add() {
                         <MenuItem value='No'>No</MenuItem>
                     </CustomTextField>
 
+                    <CustomTextField
+                        select
+                        className='w-96'
+                        name='upcoming_event'
+                        label='Show In Upcoming Event'
+                        value={formData.upcoming_event || ''}
+                        onChange={handleInputChange}
+                        error={!!formErrors.upcoming_event}
+                        helperText={formErrors.upcoming_event}
+                    >
+                        <MenuItem value='Yes'>Yes</MenuItem>
+                        <MenuItem value='No'>No</MenuItem>
+                    </CustomTextField>
+
                     <Autocomplete
                         className="w-96"
                         freeSolo
@@ -723,26 +735,59 @@ function Add() {
                     />
                 </div>
 
-                <FormControl className='w-96 mx-2'>
-                    <FormLabel>Attendees</FormLabel>
-                    <RadioGroup
-                        row
-                        value={formData.attendees}
-                        name="attendees"
-                        onChange={handleInputChange}
-                    >
-                        <FormControlLabel
-                            value="hide"
-                            control={<Radio />}
-                            label="Hide"
-                        />
-                        <FormControlLabel
-                            value="show"
-                            control={<Radio />}
-                            label="Show"
-                        />
-                    </RadioGroup>
-                </FormControl>
+                <div className='flex flex-row gap-2 flex-wrap '>
+
+                    <div className='border border-2-BackgroundPaper rounded p-2 w-96 mx-2'>
+
+                        <FormControl className='w-96 mx-2 border-2'>
+                            <FormLabel>Attendees</FormLabel>
+                            <RadioGroup
+                                row
+                                value={formData.attendees}
+                                name="attendees"
+                                onChange={handleInputChange}
+                            >
+                                <FormControlLabel
+                                    value="hide"
+                                    control={<Radio />}
+                                    label="Hide"
+                                />
+                                <FormControlLabel
+                                    value="show"
+                                    control={<Radio />}
+                                    label="Show"
+                                />
+                            </RadioGroup>
+                        </FormControl>
+                    </div>
+
+                    {formData.dateType === 'single' && (
+
+                        <div className=' p-2 border border-2-BackgroundPaper rounded w-96'>
+                            <FormControl fullWidth>
+                                <FormLabel>Countdown Status</FormLabel>
+                                <RadioGroup
+                                    row
+                                    value={formData.countdownStatus || ''}
+                                    name="countdownStatus"
+                                    onChange={handleInputChange}
+                                >
+                                    <FormControlLabel
+                                        value="ACTIVE"
+                                        control={<Radio />}
+                                        label="Active"
+                                    />
+                                    <FormControlLabel
+                                        value="INACTIVE"
+                                        control={<Radio />}
+                                        label="InActive"
+                                    />
+                                </RadioGroup>
+                            </FormControl>
+                        </div>
+                    )}
+                </div>
+
 
                 <Typography variant="h5" className='ml-2' mb={3} fontWeight="bold">
                     Event Details

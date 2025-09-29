@@ -12,7 +12,7 @@ import areaService from '@/services/location/area.services'
 import bankService from '@/services/business/bank.service'
 import serviceCategoryService from '@/services/business/service/serviceCategory.service'
 import Image from '@/services/imageService'
-
+import gstTurnoverService from '@/services/business/gstTurnover.service'
 // Add these constants at the top of your useAddListingForm.js file
 const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
@@ -20,7 +20,7 @@ const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Satur
 const initTimingFormData = {
   bankerName: '',
   // displayHours: true,
-  payments: ['cash', 'cheques'],
+  payments: [],
   timings: Object.fromEntries(
     weekDays.map(day => [
       day,
@@ -195,7 +195,7 @@ export const AddListingProvider = ({ onSuccess, children }) => {
 
   const [companyFormData, setCompanyFormData] = useState(initCompanyFormData)
   const [companyErrors, setCompanyErrors] = useState(getInitialErrors(initCompanyFormData))
-
+  const [turnover, setTurnover] = useState([])
   const [contactFormData, setContactFormData] = useState(initContactFormData)
   const [contactErrors, setContactErrors] = useState(getInitialErrors(initContactFormData));
 
@@ -240,6 +240,8 @@ export const AddListingProvider = ({ onSuccess, children }) => {
   const [bankerName, setBankerName] = useState([])
   const [categoryTree, setCategoryTree] = useState([])
 
+
+  console.log(urlFormData, "keywordsFormDatakeywordsFormDatakeywordsFormData");
   const allData = {
     companyFormData,
     contactFormData,
@@ -259,11 +261,15 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     attributes: companyFormData.attributes
   }
 
+  console.log(allData, "allDataallDataallData");
+
+
   useEffect(() => {
     getBusinessNature()
     getLegalStatus()
     getEmployeeNumber()
     getBusinessCategory()
+    getTurnover()
     getCountries()
     getStates()
     getCities()
@@ -384,6 +390,7 @@ export const AddListingProvider = ({ onSuccess, children }) => {
 
 
   const setContactVerified = (field, value) => {
+    
     setContactFormData(prev => ({
       ...prev,
       [field]: value
@@ -712,6 +719,10 @@ export const AddListingProvider = ({ onSuccess, children }) => {
   const handleContactChange = field => e => {
     const value = e.target.value
 
+
+    console.log(value,"valuevaluevalue");
+    
+
     setContactFormData(prev => {
       // Start with a copy of the previous state
       const newState = { ...prev };
@@ -866,6 +877,13 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     nextHandle()
   }
 
+
+  const getTurnover = async () => {
+    const res = await gstTurnoverService.getAllGstTurnovers()
+    setTurnover(res.data)
+  }
+
+
   const handleSecurityChange = () => { }
 
   const value = {
@@ -876,6 +894,7 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     handleContactChange,
     companyFormData,
     contactFormData,
+    setUrlFormData,
     companyErrors,
     contactErrors,
     validateCompany,
@@ -902,7 +921,7 @@ export const AddListingProvider = ({ onSuccess, children }) => {
     keywordsErrors,
     validateKeywords,
     keywordsList,
-
+    turnover,
     // imageErrors,
     // handleBusinessImagesChange,
     // handleCoverImageChange,

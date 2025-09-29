@@ -154,6 +154,11 @@
                     },
                     {
                         "type": "item",
+                        "label": "Home Banners",
+                        "href": "/apps/product1/home-banner"
+                    },
+                    {
+                        "type": "item",
                         "label": "Business Legal Status",
                         "href": "/apps/listing/masters/business-legal"
                     },
@@ -176,6 +181,11 @@
                         "type": "item",
                         "label": "Business GST Turnover",
                         "href": "/apps/listing/masters/gst-turnover"
+                    },
+                    {
+                        "type": "item",
+                        "label": "Payment Option",
+                        "href": "/apps/payment"
                     }
                 ]
             }
@@ -214,11 +224,6 @@
                     },
                     {
                         "type": "item",
-                        "label": "Home Banners",
-                        "href": "/apps/product1/home-banner"
-                    },
-                    {
-                        "type": "item",
                         "label": "HSN Code",
                         "href": "/apps/product1/hsn-code"
                     },
@@ -227,7 +232,6 @@
                         "label": "Product Brand",
                         "href": "/apps/product1/product-brand"
                     }
-                  
                 ]
             },
             {
@@ -827,7 +831,8 @@
             "event_dashboard:view",
             "event_event_booking:view",
             "event_manageEvents:view",
-            "event_invoices:view"
+            "event_invoices:view",
+            "event_commission:view"
         ],
         "children": [
             {
@@ -868,6 +873,14 @@
                         "permissions": [
                             "event_masters:view"
                         ]
+                    },
+                    {
+                        "type": "item",
+                        "label": "Home Banner",
+                        "href": "/apps/event/banner",
+                        "permissions": [
+                            "event_masters:view"
+                        ]
                     }
                 ]
             },
@@ -899,7 +912,7 @@
                         "label": "Commission",
                         "href": "/apps/event/commission",
                         "permissions": [
-                            "event_manageEvents:view"
+                            "event_commission:view"
                         ]
                     }
                 ]
@@ -910,14 +923,6 @@
                 "href": "/apps/event/withdraw_requests",
                 "permissions": [
                     "event_withdraw_requests:view"
-                ]
-            },
-            {
-                "type": "item",
-                "label": "Home Banner",
-                "href": "/apps/event/banner",
-                "permissions": [
-                    "event_banner:view"
                 ]
             },
             {
@@ -1516,7 +1521,6 @@
                             "leave management_report:view"
                         ]
                     }
-                    
                 ]
             }
         ]
@@ -1795,6 +1799,11 @@
                         "type": "item",
                         "label": "Late Configuration",
                         "href": "/apps/attendance/late-config"
+                    },
+                    {
+                        "type": "item",
+                        "label": "Holiday",
+                        "href": "/apps/attendance/holiday"
                     }
                 ]
             },
@@ -1821,8 +1830,8 @@
             },
             {
                 "type": "item",
-                "label": "Attendance Entry",
-                "href": "/apps/attendance/attendance-entry"
+                "label": "Attendance",
+                "href": "/apps/attendance/attendanceEntry"
             }
         ]
     },

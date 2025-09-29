@@ -18,9 +18,6 @@ import { CircularProgress } from '@mui/material'
 
 const AdminEmailUpdate = ({ open, handleClose }) => {
   const { user, fetchUser } = useAuth()
-  console.log("user in admin", user?.firstName || '');
-  
-
 
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)

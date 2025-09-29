@@ -41,50 +41,50 @@ const OrdersDialog = ({ open, onClose, order }) => {
       <DialogTitle>Order Details</DialogTitle>
       <DialogContent dividers>
         <Grid container spacing={2}>
-  <Grid item xs={6}>
-    <Typography sx={{ fontWeight: 'bold' }}>Order ID</Typography>
-    <Typography>{order.orderId || ''}</Typography>
-  </Grid>
-  
-  <Grid item xs={6}>
-    <Typography  sx={{ fontWeight: 'bold' }}>User ID</Typography>
-    <Typography>{order.userId?.userId || ''}</Typography>
-  </Grid>
-  
-  <Grid item xs={6}>
-    <Typography  sx={{ fontWeight: 'bold' }}>Package</Typography>
-    <Typography>{order.choosePackage?.title || ''}</Typography>
-  </Grid>
-  
-  <Grid item xs={6}>
-    <Typography  sx={{ fontWeight: 'bold' }}>Transaction ID</Typography>
-    <Typography>{order.transactionId || ''}</Typography>
-  </Grid>
-  
-  <Grid item xs={6}>
-    <Typography  sx={{ fontWeight: 'bold' }}>Payment Gateway</Typography>
-    <Typography>{order.paymentGateway || ''}</Typography>
-  </Grid>
-  
-  <Grid item xs={6}>
-    <Typography  sx={{ fontWeight: 'bold' }}>Payment Date</Typography>
-    <Typography>{order.paymentDate ? new Date(order.paymentDate).toLocaleDateString() : ''}</Typography>
-  </Grid>
-  
-  <Grid item xs={6}>
-    <Typography  sx={{ fontWeight: 'bold' }}>Created By</Typography>
-    <Typography>{order.createdBy?.firstName ? `${order.createdBy.firstName} ${order.createdBy.lastName}` : ''}</Typography>
-  </Grid>
-  
-  <Grid item xs={6}>
-    <Typography  sx={{ fontWeight: 'bold' }}>Payment Status</Typography>
-    <Chip 
-      label={order.paymentStatus?.toUpperCase() || ''} 
-      color={statusColors[order.paymentStatus?.toUpperCase()] || 'default'} 
-      size="small" 
-    />
-  </Grid>
-</Grid>
+          <Grid item xs={6}>
+            <Typography sx={{ fontWeight: 'bold' }}>Order ID</Typography>
+            <Typography>{order.orderId || ''}</Typography>
+          </Grid>
+
+          <Grid item xs={6}>
+            <Typography sx={{ fontWeight: 'bold' }}>User ID</Typography>
+            <Typography>{order.userId?.userId || ''}</Typography>
+          </Grid>
+
+          <Grid item xs={6}>
+            <Typography sx={{ fontWeight: 'bold' }}>Package</Typography>
+            <Typography>{order.choosePackage?.title || ''}</Typography>
+          </Grid>
+
+          <Grid item xs={6}>
+            <Typography sx={{ fontWeight: 'bold' }}>Transaction ID</Typography>
+            <Typography>{order.transactionId || ''}</Typography>
+          </Grid>
+
+          <Grid item xs={6}>
+            <Typography sx={{ fontWeight: 'bold' }}>Payment Gateway</Typography>
+            <Typography>{order.paymentGateway || ''}</Typography>
+          </Grid>
+
+          <Grid item xs={6}>
+            <Typography sx={{ fontWeight: 'bold' }}>Payment Date</Typography>
+            <Typography>{order.paymentDate ? new Date(order.paymentDate).toLocaleDateString() : ''}</Typography>
+          </Grid>
+
+          <Grid item xs={6}>
+            <Typography sx={{ fontWeight: 'bold' }}>Created By</Typography>
+            <Typography>{order.createdBy?.firstName ? `${order.createdBy.firstName} ${order.createdBy.lastName}` : ''}</Typography>
+          </Grid>
+
+          <Grid item xs={6}>
+            <Typography sx={{ fontWeight: 'bold' }}>Payment Status</Typography>
+            <Chip
+              label={order.paymentStatus?.toUpperCase() || ''}
+              color={statusColors[order.paymentStatus?.toUpperCase()] || 'default'}
+              size="small"
+            />
+          </Grid>
+        </Grid>
 
         <Box mt={3} textAlign="right">
           <Button variant="contained" onClick={onClose}>Close</Button>
@@ -115,7 +115,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 const productStatusObj = {
   PENDING: { title: 'PENDING', color: 'warning' },
   COMPLETED: { title: 'COMPLETED', color: 'primary' },
-  ACTIVE: { title: 'ACTIVE', color: 'success' },
+  // ACTIVE: { title: 'ACTIVE', color: 'success' },
   FAILED: { title: 'FAILED', color: 'error' }
 };
 
@@ -175,10 +175,10 @@ const AllOrders = () => {
   const columns = useMemo(() => [
     columnHelper.accessor('orderId', { header: 'ORDER ID', cell: info => info.getValue() || 'N/A' }),
     columnHelper.accessor('userId', { header: 'USER ID', cell: info => info.getValue()?.userId || 'N/A' }),
-    columnHelper.accessor('choosePackage', { header: 'PACKAGE NAME', cell: info => info.getValue()?.title  }),
+    columnHelper.accessor('choosePackage', { header: 'PACKAGE NAME', cell: info => info.getValue()?.title }),
     columnHelper.accessor('paymentGateway', { header: 'PAYMENT GATEWAY', cell: info => info.getValue() }),
     columnHelper.accessor('transactionId', { header: 'TRANSACTION ID', cell: info => info.getValue() }),
-    columnHelper.accessor('paymentDate', { header: 'PAYMENT DATE', cell: info => info.getValue() ? new Date(info.getValue()).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' }) : '' }),
+    columnHelper.accessor('updatedAt', { header: 'PAYMENT DATE', cell: info => info.getValue() ? new Date(info.getValue()).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' }) : '' }),
     columnHelper.accessor('createdBy', { header: 'CREATED BY', cell: info => info.getValue()?.firstName ? `${info.getValue().firstName} ${info.getValue().lastName}` : 'N/A' }),
     columnHelper.accessor('paymentStatus', {
       header: 'PAYMENT STATUS',
@@ -195,32 +195,32 @@ const AllOrders = () => {
         const { paymentGateway, _id } = row.original;
         return (
           <Box display='flex' gap={1}>
-  {hasPermission("utsav_package_all_order:view") && (
-    <Button size='small' onClick={() => { setViewData(row.original); setViewOpen(true); }}>
-      <i className='tabler-eye' />
-    </Button>
-  )}
+            {hasPermission("utsav_package_all_order:view") && (
+              <Button size='small' onClick={() => { setViewData(row.original); setViewOpen(true); }}>
+                <i className='tabler-eye' />
+              </Button>
+            )}
 
-  {paymentGateway?.toLowerCase() === 'manual' && hasPermission("utsav_package_All_orders:edit") && (
-    <Button size='small' onClick={() => handleEdit(row.original)}>
-      <i className='tabler-edit' />
-    </Button>
-  )}
+            {paymentGateway?.toLowerCase() === 'manual' && hasPermission("utsav_package_All_orders:edit") && (
+              <Button size='small' onClick={() => handleEdit(row.original)}>
+                <i className='tabler-edit' />
+              </Button>
+            )}
 
-  {/* {hasPermission("utsav_package_All_orders:delete") && (
+            {/* {hasPermission("utsav_package_All_orders:delete") && (
     <Button size='small' color='error' onClick={() => handleDelete(_id)}>
       <i className='tabler-trash' />
     </Button> */}
 
 
-{hasPermission("utsav_package_All_orders:delete")&& (
-             <DeleteConfirmationDialog
-               itemName='Order list'
-               onConfirm={() =>  handleDelete(_id)}
-               icon={<i className='tabler-trash text-2xl text-error' />}
-             />
-           )} 
-</Box>
+            {hasPermission("utsav_package_All_orders:delete") && (
+              <DeleteConfirmationDialog
+                itemName='Order list'
+                onConfirm={() => handleDelete(_id)}
+                icon={<i className='tabler-trash text-2xl text-error' />}
+              />
+            )}
+          </Box>
 
         );
       }
@@ -299,7 +299,7 @@ const AllOrders = () => {
         }} 
         onClick={handleAdd}
       >
-        Add New
+        Create Order
       </Button>
     )}
   </Box>
