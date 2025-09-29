@@ -37,6 +37,7 @@ const initTimingFormData = {
 // Initial form data structures
 const initialFormData = {
   companyName: '',
+  gstNumber:"",
   establishYear: '',
   companyCeo: '',
   businessNature: '',
@@ -110,6 +111,7 @@ const initialFormData = {
 
 const initCompanyFormData = {
   companyName: '',
+  gstNumber:'',
   establishYear: '',
   companyCeo: '',
   businessNature: '',
@@ -437,6 +439,7 @@ export const AddListingProvider = ({ onSuccess, children }) => {
 
     const requiredFields = [
       'companyName',
+      'gstNumber',
       'establishYear',
       'companyCeo',
       'businessNature',
@@ -463,6 +466,10 @@ export const AddListingProvider = ({ onSuccess, children }) => {
 
     if (!companyFormData.companyName.trim()) {
       newErrors.companyName = 'company Name is required'
+      valid = false
+    }
+    if (!companyFormData.gstNumber.trim()) {
+      newErrors.gstNumber = 'GST Number is required'
       valid = false
     }
 
