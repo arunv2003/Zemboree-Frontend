@@ -287,8 +287,8 @@ const BuddhismManage = ({ handleAddEmployee }) => {
                   placeholder='Search Temple...'
                   className='max-sm:is-full'
                 />
-                {hasPermission('jainism_manage_temple:add') && <Button variant='contained' onClick={handleAddEmployee}>
-                  Add Jainism Temple
+                {hasPermission('spiritual_buddhism_manage_temple:add') && <Button variant='contained'onClick={() => router.push(`/en/apps/spritual/buddha/manage/create`)}>
+                  Add Buddhism Temple
                 </Button>}
               </div>
             </CardContent>

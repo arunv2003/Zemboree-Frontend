@@ -154,6 +154,11 @@
                     },
                     {
                         "type": "item",
+                        "label": "Home Banners",
+                        "href": "/apps/product1/home-banner"
+                    },
+                    {
+                        "type": "item",
                         "label": "Business Legal Status",
                         "href": "/apps/listing/masters/business-legal"
                     },
@@ -176,6 +181,11 @@
                         "type": "item",
                         "label": "Business GST Turnover",
                         "href": "/apps/listing/masters/gst-turnover"
+                    },
+                    {
+                        "type": "item",
+                        "label": "Payment Option",
+                        "href": "/apps/payment"
                     }
                 ]
             }
@@ -211,11 +221,6 @@
                         "type": "item",
                         "label": "Attributes",
                         "href": "/apps/product1/attribute"
-                    },
-                    {
-                        "type": "item",
-                        "label": "Home Banners",
-                        "href": "/apps/product1/home-banner"
                     },
                     {
                         "type": "item",
@@ -1471,7 +1476,8 @@
         "permissions": [
             "leave management_report:view",
             "leave management_leaveApplication:view",
-            "leave management_setup:view"
+            "leave management_setup:view",
+            "leave management_manageHoliday:view"
         ],
         "children": [
             {
@@ -1489,7 +1495,10 @@
                     {
                         "type": "item",
                         "label": "Manage Holiday",
-                        "href": "/apps/leave-management/manage-holiday"
+                        "href": "/apps/leave-management/manage-holiday",
+                        "permissions": [
+                            "leave management_manageHoliday:view"
+                        ]
                     }
                 ]
             },
@@ -1523,6 +1532,93 @@
             }
         ]
     },
+
+    {
+        "type": "submenu",
+        "label": "Core HR",
+        "icon": "tabler-user-check",
+        "permissions": [
+            "core HR_master:view",
+            "core HR_award:view",
+            "core HR_complaints:view",
+            "core HR_warning:view"
+        ],
+        "children": [
+            {
+                "type": "item",
+                "label": "Master",
+                "href": "/apps/core-hr/master",
+                "permissions": [
+                    "core HR_master:view"
+                ]
+            },
+            {
+                "type": "item",
+                "label": "Award",
+                "href": "/apps/core-hr/award",
+                "permissions": [
+                            "core HR_award:view"
+                ]
+                
+            },
+            {
+                "type": "item",
+                "label": "Complaints",
+                "href": "/apps/core-hr/complain",
+                "permissions": [
+                    "core HR_complaints:view"
+                ]
+            },
+            {
+                "type": "item",
+                "label": "Warning",
+                "href": "/apps/core-hr/warning",
+                "permissions": [
+                    "core HR_warning:view"
+                ]
+            }
+        ]
+    },
+
+    {
+        "type": "submenu",
+        "label": "Payroll",
+        "icon": "tabler-calendar-week",
+        "children": [
+            {
+                "type": "submenu",
+                "label": "Salary Components",
+                "children": [
+                    {
+                        "type": "item",
+                        "label": "Earning",
+                        "href": "/apps/payroll/salary-components/earning"
+                    },
+                    {
+                        "type": "item",
+                        "label": "Deduction",
+                        "href": "/apps/payroll/salary-components/deduction"
+                    },
+                    {
+                        "type": "item",
+                        "label": "Reimbursement",
+                        "href": "/apps/payroll/salary-components/reimbursement"
+                    }
+                ]
+            },
+            {
+                "type": "item",
+                "label": "Salary Setup",
+                "href" : "/apps/payroll/salary-setup"
+            },
+            {
+                "type": "item",
+                "label": "Generate Salary",
+                "href" : "/apps/payroll/generate-salary"
+            }
+        ]
+    },
+
     {
         "type": "submenu",
         "label": "Business Enquiry",

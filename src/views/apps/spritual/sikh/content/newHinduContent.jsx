@@ -117,11 +117,13 @@ const SikhContentNew = () => {
     }
 
     const categoryList = [
-        { value: "aarti_chalisa", label: "Aarti & Chalisa" },
-        { value: "dharmik_gyaan", label: "Dharmik & Gyaan" },
-        { value: "articles", label: "Articles" }
-    ]
+        { value: "nitnem", label: "Nitnem" },
+        { value: "sikh_guru", label: "Sikh Guru" },
+        { value: "guru_grant_sahib", label: "Guru Grant Sahib" },
+        { value: "guru_sakhi", label: "Guru Sakhi" },
 
+        // "nitnem" , "sikh_guru" , "guru_grant_sahib", "guru_sakhi"
+    ]
 
 
 

@@ -19,7 +19,7 @@ import FiberManualRecordOutlinedIcon from '@mui/icons-material/FiberManualRecord
 import { useAddListingFormContext } from '@/hooks/useAddListingForm'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import serviceAttributeService from '@/services/business/service/serviceAttribute.service'
-import serviceCategoryService from '@/services/business/service/serviceCategory.service'
+import PersonalizedURLCheck from "@/services/business/manageBusiness.service"
 import { Autocomplete } from '@mui/material'
 
 const FormLayoutsSeparator = ({ nextHandle }) => {
@@ -38,6 +38,8 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
     validateCompany,
     businessNature,
     legalStatus,
+    turnover,
+    setUrlFormData,
     employeeNumber,
     // category,
     categoryTree,
@@ -57,6 +59,20 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
       console.warn('nextHandle not available:', nextHandle)
     }
   }
+
+  const newPersonalizedURL = async (name) => {
+    const result = await PersonalizedURLCheck.checkPresonalizedURL(name)
+    setUrlFormData(prev => ({ ...prev, url: result.data }))
+  }
+
+  useEffect(() => {
+    if (companyFormData?.companyName) {
+      setTimeout(() => {
+        newPersonalizedURL(companyFormData?.companyName)
+      }, 2000)
+    }
+  }, [companyFormData])
+
   const buildCategoryOptions = (nodes = [], level = 0, path = []) => {
     const options = []
     nodes.forEach(node => {
@@ -248,21 +264,9 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                   ))}
               </CustomTextField>
             </Grid>
+
             <Grid size={{ xs: 12, sm: 6 }}>
-              {/* <CustomTextField
-                select
-                fullWidth
-                label={<>Business Category <span style={{ color: 'red' }}>*</span> </>}
-                value={companyFormData.businessCategory}
-                onChange={handleCategoryChange}
-                error={!!companyErrors.businessCategory}
-                helperText={companyErrors.businessCategory}
-              >
-                <MenuItem value='' disabled>Select Business Category</MenuItem>
-                {category && category.map((item) => (
-                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                ))}
-              </CustomTextField> */}
+
               <Autocomplete
                 fullWidth
                 size='small'
@@ -366,6 +370,46 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 onChange={handleCompanyChange('companyWebsite')}
               />
             </Grid>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <CustomTextField
+                select
+                fullWidth
+                label='Yearly Turnover'
+                value={companyFormData.gstTurnOver}
+                onChange={handleCompanyChange('gstTurnOver')}
+                error={!!companyErrors.gstTurnOver}
+                helperText={companyErrors.gstTurnOver}
+              >
+                <MenuItem value='' disabled>Select Yearly Turnover</MenuItem>
+                {turnover && turnover.map((item) => (
+                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                ))}
+              </CustomTextField>
+            </Grid>
+            <Grid size={{xs:12,md:6}}>
+              <CustomTextField
+                fullWidth
+                label={
+                  <>
+                    GST Number <span style={{ color: 'red' }}>*</span>{' '}
+                  </>
+                }
+                placeholder="Ex:27AAAPL1234C1Z1"
+                name="GST Number"
+                value={companyFormData.gstNumber}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  // allow only alphabets and numbers
+                  const sanitizedValue = value.replace(/[^a-zA-Z0-9]/g, '');
+                  handleCompanyChange('gstNumber')({
+                    target: { value: sanitizedValue },
+                  });
+                }}
+                error={!!companyErrors.gstNumber}
+                helperText={companyErrors.gstNumber || "Only letters and numbers are allowed"}
+              />
+            </Grid>
+
             <Grid size={{ xs: 12 }}>
               <CustomTextField
                 fullWidth
@@ -537,7 +581,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 disabled={contactFormData.isAlternateVerify}
               />
             </Grid>
-            
+
           </Grid>
         </CardContent>
         <Divider />

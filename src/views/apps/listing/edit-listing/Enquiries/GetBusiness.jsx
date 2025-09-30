@@ -11,6 +11,7 @@ import IconButton from '@mui/material/IconButton'
 import TablePagination from '@mui/material/TablePagination'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
+import BusinessEnquiry from "@/services/enquiry/businessEnquiry"
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -60,12 +61,32 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 
 const columnHelper = createColumnHelper()
 
+
+
+
 const MeetingTable = () => {
+
+    const Id = useParams()
+
+    const BusinessId = Id?.id
+
     const router = useRouter()
     const [rowSelection, setRowSelection] = useState({})
     const [data, setData] = useState([])
     const [globalFilter, setGlobalFilter] = useState('')
     const { lang: locale } = useParams()
+
+    const handleGetAllEnq = async () => {
+        const res = await BusinessEnquiry.getAllEnquiry(BusinessId)
+        console.log(res, "resresresres");
+
+        setData(res?.data)
+    }
+
+    useEffect(() => {
+        handleGetAllEnq()
+    }, [])
+
 
     const columns = useMemo(
         () => [
@@ -88,7 +109,7 @@ const MeetingTable = () => {
                 header: 'Name',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original.meeting || '-'}
+                        {row.original.userId?.firstName}{' '}{row.original.userId?.lastName}
                     </Typography>
                 )
             }),
@@ -96,7 +117,7 @@ const MeetingTable = () => {
                 header: 'User Id',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original.title || '-'}
+                        {row.original.userId?.userId || '-'}
                     </Typography>
                 )
             }),
@@ -104,7 +125,15 @@ const MeetingTable = () => {
                 header: 'User Mobile No.',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original.comment || '-'}
+                        {row.original.userId?.phone || '-'}
+                    </Typography>
+                )
+            }),
+            columnHelper.accessor('userEmail', {
+                header: 'User Email.',
+                cell: ({ row }) => (
+                    <Typography className='font-medium' color='text.primary'>
+                        {row.original.userId?.email || '-'}
                     </Typography>
                 )
             }),
@@ -112,7 +141,7 @@ const MeetingTable = () => {
                 header: 'Title',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original.rating ?? '-'}
+                        {row.original.serviceName ?? '-'}
                     </Typography>
                 )
             }),
@@ -120,7 +149,7 @@ const MeetingTable = () => {
                 header: 'Description',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original.createdAt ?? '-'}
+                        {row.original.details ?? '-'}
                     </Typography>
                 )
             }),
@@ -128,26 +157,20 @@ const MeetingTable = () => {
                 header: 'Business Category',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original.createdAt ?? '-'}
+                        {row.original.businessId?.companyInfo?.businessCategory ?? '-'}
                     </Typography>
                 )
             }),
-            columnHelper.accessor('subCategory', {
-                header: 'Business Sub Category',
-                cell: ({ row }) => (
-                    <Typography className='font-medium' color='text.primary'>
-                        {row.original.createdAt ?? '-'}
-                    </Typography>
-                )
-            }),
-            columnHelper.accessor('enquiryDate', {
+
+            columnHelper.accessor('createdAt', {
                 header: 'Date Of Enquiry',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original.createdAt ?? '-'}
+                        {row.original.createdAt ? new Date(row.original.createdAt).toLocaleDateString() : '-'}
                     </Typography>
                 )
             }),
+
             columnHelper.accessor('googleLocation', {
                 header: 'Google Location',
                 cell: ({ row }) => (

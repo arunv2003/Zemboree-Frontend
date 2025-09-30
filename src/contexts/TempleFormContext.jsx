@@ -4,8 +4,8 @@ import countryService from '@/services/location/country.services';
 import stateService from '@/services/location/state.services';
 import CityService from '@/services/location/city.service';
 import HinduService from '@/services/spritual/hinduService';
-import { get, set } from 'react-hook-form';
 import { useRouter } from 'next/navigation';
+import areaService from '@/services/location/area.services';
 
 
 // --- Initial State Definitions ---
@@ -125,6 +125,7 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
     const [countryList, setCountryList] = useState([])
     const [stateList, setStateList] = useState([])
     const [cityList, setCityList] = useState([])
+    const [areaList, setAreaList] = useState([])
 
     const [securityFormData, setSecurityFormData] = useState(initSecurityData)
     const [securityErrors, setSecurityErrors] = useState(getInitialErrors(initSecurityData))
@@ -159,6 +160,11 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
     const getCityByStateId = async (stateId) => {
         const result = await CityService.getCityById(stateId)
         setCityList(result.data)
+    }
+
+    const getAreaByCityId = async (cityId) => {
+        const result = await areaService.getAreaById(cityId)
+        setAreaList(result.data)
     }
 
     const handleChange = (field) => (e) => {
@@ -476,6 +482,7 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
         }
         if (data.location) {
             await getCityByStateId(data.location?.state?._id); // await to ensure city list is populated
+            await getAreaByCityId(data.location?.city?._id); // await to ensure area list is populated
         }
     }
 
@@ -575,9 +582,12 @@ export const TempleFormProvider = ({ children, onSuccess }) => {
         countryList,
         stateList,
         cityList,
+        
 
         getStatesbyId, // Expose if needed directly by components
         getCityByStateId, // Expose if needed directly by components
+        areaList,
+        getAreaByCityId, // Expose if needed directly by components
         validate, // Expose validation functions
 
         handleSubmit, // Expose the main submit handler
