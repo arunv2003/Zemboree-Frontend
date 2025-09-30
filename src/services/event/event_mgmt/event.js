@@ -39,7 +39,7 @@ const EventService = {
             return response.data;
 
         } catch (error) {
-            return error;
+            return error.response.data;
         }
     },
 
@@ -92,7 +92,7 @@ const EventService = {
         }
     },
 
-   
+
 
 
 }

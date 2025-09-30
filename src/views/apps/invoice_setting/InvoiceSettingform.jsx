@@ -25,7 +25,10 @@ const InvoiceSettingForm = ({ addInvoice, fetcheddata, updateSetting }) => {
         company_name: '',
         address: '',
         terms: '',
-        termsAndConditions: false,
+        signature: '',
+        company_gst_number: '',
+        company_pan_number: '',
+
     });
 
     console.log(data, "sss")
@@ -44,12 +47,15 @@ const InvoiceSettingForm = ({ addInvoice, fetcheddata, updateSetting }) => {
         if (!data.company_name) errors.company_name = 'Company Name is required'
         if (!data.address) errors.address = 'Address is required'
         if (!data.terms) errors.terms = 'Terms And Conditions are required'
-
+        if (!data.company_gst_number) errors.company_gst_number = 'Company GST Number is required'
+        if (!data.company_pan_number) errors.company_pan_number = 'Company PAN Number is required'
+        if (!data.signature) errors.signature = 'Signature is required'
         return errors
     }
 
     const onchangeimage = async (e) => {
         const { name, files } = e.target
+        console.log(name, "sss")
         if (files && files[0]) {
             const result = await ImageService.uploadImage({ image: files[0] })
             if (result.data.url) {
@@ -81,6 +87,17 @@ const InvoiceSettingForm = ({ addInvoice, fetcheddata, updateSetting }) => {
         setData(prev => ({
             ...prev,
             icon: '',
+        }));
+        // Clear icon error when removing image
+        if (formErrors.icon) {
+            setFormErrors(prev => ({ ...prev, icon: '' }))
+        }
+    };
+
+    const removeSignatureImage = () => {
+        setData(prev => ({
+            ...prev,
+            signature: '',
         }));
         // Clear icon error when removing image
         if (formErrors.icon) {
@@ -203,6 +220,68 @@ const InvoiceSettingForm = ({ addInvoice, fetcheddata, updateSetting }) => {
                                         </Avatar>
                                     )}
                                 </Box>
+
+                                <Box className="flex flex-col items-center my-2">
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        name='signature'
+                                        onChange={onchangeimage}
+                                        style={{ display: 'none' }}
+                                        id="signature-input"
+                                    />
+
+                                    <label htmlFor="signature-input" className="mb-3">
+                                        <Button
+                                            variant="contained"
+                                            component="span"
+                                            startIcon={<PhotoCamera />}
+                                            className="bg-primary hover:bg-primaryDark"
+                                        >
+                                            Upload Signature
+                                        </Button>
+                                    </label>
+
+                                    {formErrors.signature && (
+                                        <Typography variant="body2" color="error" className="text-sm mb-2">
+                                            {formErrors.signature}
+                                        </Typography>
+                                    )}
+
+                                    {data.signature ? (
+                                        <Box className="relative">
+                                            <Avatar
+                                                variant="rounded"
+                                                className="w-28 h-28 border-2 border-borderColor"
+                                            >
+                                                <img
+                                                    src={data.signature}
+                                                    alt="Company Logo"
+                                                    width={112}
+                                                    height={112}
+                                                    className="object-contain w-full h-full"
+                                                />
+                                            </Avatar>
+                                            <Button
+                                                onClick={removeSignatureImage}
+                                                color="error"
+                                                size="small"
+                                                className="absolute -top-2 -right-2 min-w-0 p-1 bg-paper shadow-md"
+                                            >
+                                                <Cancel fontSize="small" />
+                                            </Button>
+                                        </Box>
+                                    ) : (
+                                        <Avatar
+                                            variant="rounded"
+                                            className="w-28 h-28 bg-background border-2 border-dashed border-borderColor"
+                                        >
+                                            <Typography className="text-textSecondary text-center text-sm">
+                                                No Signature Selected
+                                            </Typography>
+                                        </Avatar>
+                                    )}
+                                </Box>
                             </Grid>
 
                             <Divider
@@ -237,7 +316,7 @@ const InvoiceSettingForm = ({ addInvoice, fetcheddata, updateSetting }) => {
                                         />
                                     </Grid>
 
-                                    <Grid item xs={12}>
+                                    <Grid item xs={12} >
                                         <TextField
                                             className='my-2'
                                             label="Address"
@@ -251,6 +330,37 @@ const InvoiceSettingForm = ({ addInvoice, fetcheddata, updateSetting }) => {
                                             size="small"
                                             error={!!formErrors.address}
                                             helperText={formErrors.address}
+                                            InputLabelProps={{ className: 'text-textSecondary' }}
+                                            InputProps={{ className: 'text-textPrimary' }}
+                                        />
+                                    </Grid>
+
+                                    <Grid item xs={12}>
+                                        <TextField
+                                            label="Company GST Number"
+                                            name="company_gst_number"
+                                            value={data.company_gst_number || ''}
+                                            onChange={handleChange}
+                                            fullWidth
+                                            variant="outlined"
+                                            size="small"
+                                            error={!!formErrors.company_gst_number}
+                                            helperText={formErrors.company_gst_number}
+                                            InputLabelProps={{ className: 'text-textSecondary' }}
+                                            InputProps={{ className: 'text-textPrimary' }}
+                                        />
+                                    </Grid>
+                                    <Grid item xs={12} className='my-2'>
+                                        <TextField
+                                            label="Company Pan Number"
+                                            name="company_pan_number"
+                                            value={data.company_pan_number || ''}
+                                            onChange={handleChange}
+                                            fullWidth
+                                            variant="outlined"
+                                            size="small"
+                                            error={!!formErrors.company_pan_number}
+                                            helperText={formErrors.company_pan_number}
                                             InputLabelProps={{ className: 'text-textSecondary' }}
                                             InputProps={{ className: 'text-textPrimary' }}
                                         />
@@ -286,7 +396,7 @@ const InvoiceSettingForm = ({ addInvoice, fetcheddata, updateSetting }) => {
                                     InputProps={{ className: 'text-textPrimary' }}
                                 />
 
-                                <FormControlLabel
+                                {/* <FormControlLabel
                                     control={
                                         <Checkbox
                                             name="termsAndConditions"
@@ -296,14 +406,14 @@ const InvoiceSettingForm = ({ addInvoice, fetcheddata, updateSetting }) => {
                                             size="small"
                                         />
                                     }
-                                    label={
-                                        <span className="text-sm text-textPrimary">
-                                            I confirm that the information provided is accurate and agree to the{' '}
-                                            <a href="#" className="text-primary hover:underline">terms and conditions</a>
-                                        </span>
-                                    }
+                                    // label={
+                                    //     <span className="text-sm text-textPrimary">
+                                    //         I confirm that the information provided is accurate and agree to the{' '}
+                                    //         <a href="#" className="text-primary hover:underline">terms and conditions</a>
+                                    //     </span>
+                                    // }
                                     className="mt-2"
-                                />
+                                /> */}
                             </Grid>
                         </Grid>
                     </CardContent>
@@ -323,7 +433,7 @@ const InvoiceSettingForm = ({ addInvoice, fetcheddata, updateSetting }) => {
                             className="bg-primary hover:bg-primaryDark text-sm text-white"
                             size="small"
                             onClick={handleSubmit}
-                            disabled={!data?.termsAndConditions}
+
                         >
                             Update Settings
                         </Button>
@@ -333,7 +443,7 @@ const InvoiceSettingForm = ({ addInvoice, fetcheddata, updateSetting }) => {
                             className="bg-primary hover:bg-primaryDark text-sm text-white"
                             size="small"
                             onClick={handleSubmit}
-                            disabled={!data?.termsAndConditions}
+                        // disabled={!data?.termsAndConditions}
                         >
                             Add Settings
                         </Button>

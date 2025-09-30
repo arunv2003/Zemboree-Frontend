@@ -77,6 +77,21 @@ const ArtistService = {
         }
     },
 
+    getLocalArtist: async () => {
+        const token = sessionStorage.getItem("user_token");
+        const headers = {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        };
+
+        try {
+            const response = await axios.get(`${BASE_URL}/event/getLocalArtist`, { headers });
+            return response.data;
+        } catch (error) {
+            return error;
+        }
+    },
+
 
 
 
