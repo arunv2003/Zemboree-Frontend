@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Box, Button, TablePagination, Tooltip } from '@mui/material'
+import { Box, Button, Tooltip } from '@mui/material'
 import {
   useReactTable,
   getCoreRowModel,
@@ -18,20 +18,17 @@ import styles from '@core/styles/table.module.css'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import DeleteConfirmationDialog from '../deleteConfirmation'
 import punchService from '@/services/attendance/punchInOut.service'
-
 import { toast } from 'react-toastify'
 import EditAttendanceDialog from '@/components/dialogs/attendance/attendance-update'
 
 const columnHelper = createColumnHelper()
 
-// Fuzzy search filter
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
   addMeta({ itemRank })
   return itemRank.passed
 }
 
-// Tooltip Cell for addresses
 const AddressCell = ({ value }) => (
   <Tooltip title={value || ''}>
     <span
@@ -50,23 +47,17 @@ const AddressCell = ({ value }) => (
   </Tooltip>
 )
 
-const AttendanceTable = () => {
-  const [data, setData] = useState([])
-  const [editOpen, setEditOpen] = useState(false) // 👈 controls dialog
+const AttendanceTable = ({data, setData}) => {
+  // const [data, setData] = useState([])
+  const [editOpen, setEditOpen] = useState(false)
   const [selectedAttendance, setSelectedAttendance] = useState(null)
 
-  // Fetch attendance data
-  useEffect(() => {
-    const getAttendance = async () => {
-      const res = await punchService.getEntry()
-      setData(res.data)
-    }
-    getAttendance()
-  }, [])
+
+
 
   const handleEdit = rowData => {
-    setSelectedAttendance(rowData) // set clicked row
-    setEditOpen(true) // open dialog
+    setSelectedAttendance(rowData)
+    setEditOpen(true)
   }
 
   const handleDelete = async _id => {
@@ -81,16 +72,19 @@ const AttendanceTable = () => {
   }
 
   const handleEditSave = updatedRecord => {
-    // Replace updated record in table data
-    setData(prev =>
-      prev.map(item => (item._id === updatedRecord._id ? updatedRecord : item))
-    )
+    setData(prev => prev.map(item => (item._id === updatedRecord._id ? updatedRecord : item)))
   }
 
   const columns = [
     columnHelper.accessor(row => new Date(row.date).toLocaleDateString(), { header: 'Date' }),
     columnHelper.accessor(
-      row => (row.punchIn?.time ? new Date(row.punchIn.time).toLocaleTimeString() : '-'),
+      row =>
+        row.punchIn?.time
+          ? new Date(row.punchIn.time).toLocaleTimeString([], {
+              hour: '2-digit',
+              minute: '2-digit'
+            })
+          : '-',
       { header: 'Clock In' }
     ),
     columnHelper.accessor(row => row.punchIn?.address || '-', {
@@ -98,7 +92,13 @@ const AttendanceTable = () => {
       cell: info => <AddressCell value={info.getValue()} />
     }),
     columnHelper.accessor(
-      row => (row.punchOut?.time ? new Date(row.punchOut.time).toLocaleTimeString() : '-'),
+      row =>
+        row.punchOut?.time
+          ? new Date(row.punchOut.time).toLocaleTimeString([], {
+              hour: '2-digit',
+              minute: '2-digit'
+            })
+          : '-',
       { header: 'Clock Out' }
     ),
     columnHelper.accessor(row => row.punchOut?.address || '-', {
@@ -182,22 +182,19 @@ const AttendanceTable = () => {
         </table>
       </div>
 
-      <TablePagination
-        component={() => <TablePaginationComponent table={table} />}
-        count={table.getFilteredRowModel().rows.length}
-        rowsPerPage={table.getState().pagination.pageSize}
-        page={table.getState().pagination.pageIndex}
-        onPageChange={(_, page) => table.setPageIndex(page)}
-      />
+        <TablePaginationComponent table={table} />
 
       {selectedAttendance && (
         <EditAttendanceDialog
           open={editOpen}
           onClose={() => setEditOpen(false)}
           onSave={handleEditSave}
-          attendance={selectedAttendance}
+          editData={selectedAttendance}
         />
+
+        
       )}
+      
     </Box>
   )
 }

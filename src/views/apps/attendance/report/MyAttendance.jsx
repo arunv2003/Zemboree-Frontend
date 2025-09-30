@@ -91,7 +91,6 @@ const AttendanceReport = () => {
     fetchEmpList()
   }, [])
 
-  // helper function to format date
   const formatDate = dateString => {
     if (!dateString) return ''
     const d = new Date(dateString)
@@ -101,33 +100,8 @@ const AttendanceReport = () => {
     return `${day}-${month}-${year}`
   }
 
-  // const fetchData = async (params = {}) => {
-  //   try {
-  //     const res = await punchService.getMyAttendance(params)
-
-  //     const records = (res?.data?.records || []).map(r => ({
-  //       userName: res?.data?.userName || '',
-  //       date: formatDate(r.date),
-  //       status: r.status,
-  //       clockIn: r.punchIn?.time ? new Date(r.punchIn.time).toLocaleTimeString() : null,
-  //       inLocation: r.punchIn?.address || null,
-  //       clockOut: r.punchOut?.time ? new Date(r.punchOut.time).toLocaleTimeString() : null,
-  //       outLocation: r.punchOut?.address || null,
-  //       late: r.late,
-  //       earlyLeave: r.earlyLeave ? 'Yes' : 'No',
-  //       workingTime: formatHours(r.hours)
-  //     }))
-
-  //     setData(records)
-  //     setSummary(res?.data?.summary || {})
-  //   } catch (err) { }
-  // }
-
-  // useEffect(() => {
-  //   fetchData()
-  // }, [])
-
-  const handleFilter = async () => {
+  
+const handleFilter = async () => {
     const id = employee || user?.userId?._id
     
     const data = {
