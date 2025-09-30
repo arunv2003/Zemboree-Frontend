@@ -860,8 +860,24 @@
                     },
                     {
                         "type": "item",
+                        "label": "Local Artist",
+                        "href": "/apps/event/masters/localartist",
+                        "permissions": [
+                            "event_masters:view"
+                        ]
+                    },
+                    {
+                        "type": "item",
                         "label": "Language",
                         "href": "/apps/event/masters/language",
+                        "permissions": [
+                            "event_masters:view"
+                        ]
+                    },
+                    {
+                        "type": "item",
+                        "label": "Event Commission Setup",
+                        "href": "/apps/event/masters/commission",
                         "permissions": [
                             "event_masters:view"
                         ]
@@ -909,7 +925,7 @@
                     },
                     {
                         "type": "item",
-                        "label": "Commission",
+                        "label": "Booking Fees",
                         "href": "/apps/event/commission",
                         "permissions": [
                             "event_commission:view"
@@ -958,15 +974,6 @@
                     "event_invoices:view"
                 ]
             }
-        ]
-    },
-    {
-        "type": "item",
-        "label": "Invoice Setting",
-        "iconComponent": "SettingsIcon",
-        "href": "/apps/invoice/setting",
-        "permissions": [
-            "invoice_setting:view"
         ]
     },
     {
@@ -1799,6 +1806,11 @@
                         "type": "item",
                         "label": "Late Configuration",
                         "href": "/apps/attendance/late-config"
+                    },
+                    {
+                        "type": "item",
+                        "label": "Holiday",
+                        "href": "/apps/attendance/holiday"
                     }
                      
                 ]

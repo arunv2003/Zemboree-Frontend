@@ -106,7 +106,8 @@ const Show = () => {
                                 <Info label="Sales" value="1122" />
                                 <Info label="Reference" value="" />
 
-                                <Info label="Venue" value={formData?.address} />
+                                <Info label="Venue" value={formData?.venue} />
+                                <Info label="Address" value={formData?.address} />
                                 <Info label="Tickets types" value={formData?.ticketType} />
                             </Stack>
                         </CardContent>
