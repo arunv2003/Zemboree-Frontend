@@ -20,13 +20,15 @@ import {
   Image,
   Brush,
   TableChart,
-  Map,
+  PrecisionManufacturing,
   Email,
 } from "@mui/icons-material";
 import { Grid } from "@mui/system";
 import DialogCloseButton from "@/components/dialogs/DialogCloseButton";
 import GSTForm from "@/components/dialogs/settings/premiumSettings/GstSettings_dialogs";
 import GSTToggle from "@/components/dialogs/settings/premiumSettings/GstSettings_dialogs";
+import SystemSupport from "@/components/dialogs/settings/commonSettings/SystemSupport";
+import AiSettings from "@/components/dialogs/settings/premiumSettings/AISetting";
 
 const settingsItems = [
     {
@@ -42,11 +44,11 @@ const settingsItems = [
         icon: <Mail className="text-gray-600" />,
     },
     {
-        id: 3,
-        title: "Languages",
-        description: "View and update your website languages",
-        icon: <Language className="text-gray-600" />,
-    },
+       id: 3,
+       title: "Artificial Intelligence",
+       description: "Leverage AI-powered solutions to automate processes, enhance decision-making, and deliver smarter, faster customer experiences.",
+       icon: <PrecisionManufacturing className="text-gray-600" />,
+     },
     {
         id: 4,
         title: "Cache",
@@ -128,7 +130,7 @@ export default function PremiumListingSettings() {
                         <Typography>Email Rules Configurations...</Typography>
                     )}
                     {selectedSetting?.id === 3 && (
-                        <Typography>Language Management Settings...</Typography>
+                       <AiSettings setSettingsModalOpen={setSettingsModalOpen} run={true}/>
                     )}
                 </CardContent>
             </Dialog>
