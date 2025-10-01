@@ -8,10 +8,8 @@ import DesignationService from '@/services/employee/Master/DesignationService'
 import EmployeeService from '@/services/employee/EmployeeService'
 import AddAttendanceDialog from './AddAttendanceDialog'
 import AttendanceTable from './AttendanceTable'
-import punchService from '@/services/attendance/punchInOut.service'
-
 import CustomTextField from '@core/components/mui/TextField'
-
+import punchService from '@/services/attendance/punchInOut.service'
 
 const AttendanceFilters = () => {
   const [branchList, setBranchList] = useState([])
@@ -21,6 +19,7 @@ const AttendanceFilters = () => {
 
   const [attendanceData, setAttendanceData] = useState([])
   const [addOpen, setAddOpen] = useState(false)
+  const [data, setData] = useState([])
 
   const [form, setForm] = useState({
     branch: '',
@@ -28,6 +27,15 @@ const AttendanceFilters = () => {
     designation: '',
     employee: ''
   })
+
+  const getAttendance = async () => {
+    const res = await punchService.getEntry()
+    setData(res.data)
+  }
+
+  useEffect(() => {
+    getAttendance()
+  }, [])
 
   useEffect(() => {
     BranchService.get().then(res => Array.isArray(res?.data) && setBranchList(res.data))
@@ -49,27 +57,37 @@ const AttendanceFilters = () => {
         }
         const res = await EmployeeService.getSearchEmployee(query)
         setEmployeeList(res?.data || [])
-      } catch (err) {}
+      } catch (err) { }
     } else {
       setEmployeeList([])
     }
   }
 
+  const handleClose = () => {
+    getAttendance(); 
+    setForm({
+      branch: '',
+      department: '',
+      designation: '',
+      employee: ''
+    }); setAddOpen(false)
+  }
+
   return (
     <>
       <Card>
-          <CardHeader
-    title={<Typography variant='h4'>Attendances</Typography>}
-    action={
-      <Button
-        variant='contained'
-        onClick={() => setAddOpen(true)}
-        disabled={!(form.branch && form.department && form.designation && form.employee)}
-      >
-        + Add New Attendance
-      </Button>
-    }
-  />
+        <CardHeader
+          title={<Typography variant='h4'>Attendances</Typography>}
+          action={
+            <Button
+              variant='contained'
+              onClick={() => setAddOpen(true)}
+              disabled={!(form.branch && form.department && form.designation && form.employee)}
+            >
+              + Add Attendance
+            </Button>
+          }
+        />
 
         <CardContent>
           <Grid container spacing={2}>
@@ -94,7 +112,14 @@ const AttendanceFilters = () => {
 
             {/* Branch */}
             <Grid item xs={12} md={3}>
-              <CustomTextField select fullWidth label='Branch' name='branch' value={form.branch} onChange={handleChange}>
+              <CustomTextField
+                select
+                fullWidth
+                label='Branch'
+                name='branch'
+                value={form.branch}
+                onChange={handleChange}
+              >
                 <MenuItem value=''>Select Branch</MenuItem>
                 {branchList.map(branch => (
                   <MenuItem key={branch._id} value={branch._id}>
@@ -144,15 +169,16 @@ const AttendanceFilters = () => {
             </Grid>
           </Grid>
         </CardContent>
-        <AttendanceTable data={attendanceData} />
+        <AttendanceTable data={data} setData={setData} />
       </Card>
 
       <AddAttendanceDialog
-  open={addOpen}
-  onClose={() => setAddOpen(false)}
-  onSave={() => setAddOpen(false)}
-  employeeId={form.employee}
-/>
+        open={addOpen}
+        onClose={() => setAddOpen(false)}
+        onSave={() => handleClose()}
+        employeeId={form.employee}
+
+      />
     </>
   )
 }
