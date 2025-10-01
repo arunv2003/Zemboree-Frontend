@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Box, Button, TablePagination } from '@mui/material'
+import { Box, Button, Tooltip } from '@mui/material'
 import {
   useReactTable,
   getCoreRowModel,
@@ -18,47 +18,93 @@ import styles from '@core/styles/table.module.css'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import DeleteConfirmationDialog from '../deleteConfirmation'
 import punchService from '@/services/attendance/punchInOut.service'
+import { toast } from 'react-toastify'
+import EditAttendanceDialog from '@/components/dialogs/attendance/attendance-update'
 
-// Column Helper
 const columnHelper = createColumnHelper()
 
-// Fuzzy filter
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
   addMeta({ itemRank })
   return itemRank.passed
 }
 
-const AttendanceTable = () => {
-  const [data, setData] = useState([])
+const AddressCell = ({ value }) => (
+  <Tooltip title={value || ''}>
+    <span
+      style={{
+        display: 'inline-block',
+        maxWidth: '150px',
+        whiteSpace: 'nowrap',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        verticalAlign: 'bottom',
+        cursor: 'pointer'
+      }}
+    >
+      {value}
+    </span>
+  </Tooltip>
+)
 
-  // 🔹 Fetch attendance data
-  const getAttendance = async () => {
-    const res = await punchService.getEntry()
-    console.log(res)
+const AttendanceTable = ({data, setData}) => {
+  // const [data, setData] = useState([])
+  const [editOpen, setEditOpen] = useState(false)
+  const [selectedAttendance, setSelectedAttendance] = useState(null)
+
+
+
+
+  const handleEdit = rowData => {
+    setSelectedAttendance(rowData)
+    setEditOpen(true)
   }
 
-  useEffect(() => {
-    getAttendance()
-  }, [])
-
-  const handleEdit = async rowData => {
-    console.log('Edit:', rowData)
-   
+  const handleDelete = async _id => {
+    if (!_id) return toast.error('Invalid attendance ID')
+    try {
+      const res = await punchService.deleteEntry(_id)
+      setData(prev => prev.filter(item => item._id !== _id))
+      toast.success(res.message || 'Record deleted successfully')
+    } catch (error) {
+      toast.error(error?.message || 'Failed to delete record')
+    }
   }
 
-  const handleDelete = async id => {
-    console.log('Delete:', id)
-    
-    await getAttendance()
+  const handleEditSave = updatedRecord => {
+    setData(prev => prev.map(item => (item._id === updatedRecord._id ? updatedRecord : item)))
   }
 
   const columns = [
-    columnHelper.accessor('date', { header: 'Date' }),
-    columnHelper.accessor('clockIn', { header: 'Clock In' }),
-    columnHelper.accessor('inLocation', { header: 'In Location' }),
-    columnHelper.accessor('clockOut', { header: 'Clock Out' }),
-    columnHelper.accessor('outLocation', { header: 'Out Location' }),
+    columnHelper.accessor(row => new Date(row.date).toLocaleDateString(), { header: 'Date' }),
+    columnHelper.accessor(
+      row =>
+        row.punchIn?.time
+          ? new Date(row.punchIn.time).toLocaleTimeString([], {
+              hour: '2-digit',
+              minute: '2-digit'
+            })
+          : '-',
+      { header: 'Clock In' }
+    ),
+    columnHelper.accessor(row => row.punchIn?.address || '-', {
+      header: 'In Location',
+      cell: info => <AddressCell value={info.getValue()} />
+    }),
+    columnHelper.accessor(
+      row =>
+        row.punchOut?.time
+          ? new Date(row.punchOut.time).toLocaleTimeString([], {
+              hour: '2-digit',
+              minute: '2-digit'
+            })
+          : '-',
+      { header: 'Clock Out' }
+    ),
+    columnHelper.accessor(row => row.punchOut?.address || '-', {
+      header: 'Out Location',
+      cell: info => <AddressCell value={info.getValue()} />
+    }),
     columnHelper.display({
       id: 'actions',
       header: 'Actions',
@@ -91,7 +137,6 @@ const AttendanceTable = () => {
 
   return (
     <Box>
-      {/* Table */}
       <div className='overflow-x-auto'>
         <table className={styles.table}>
           <thead>
@@ -137,14 +182,19 @@ const AttendanceTable = () => {
         </table>
       </div>
 
-      {/* Pagination */}
-      <TablePagination
-        component={() => <TablePaginationComponent table={table} />}
-        count={table.getFilteredRowModel().rows.length}
-        rowsPerPage={table.getState().pagination.pageSize}
-        page={table.getState().pagination.pageIndex}
-        onPageChange={(_, page) => table.setPageIndex(page)}
-      />
+        <TablePaginationComponent table={table} />
+
+      {selectedAttendance && (
+        <EditAttendanceDialog
+          open={editOpen}
+          onClose={() => setEditOpen(false)}
+          onSave={handleEditSave}
+          editData={selectedAttendance}
+        />
+
+        
+      )}
+      
     </Box>
   )
 }

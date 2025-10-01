@@ -2,18 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { Card, Button, Typography, Box, Grid, MenuItem, IconButton, Menu, Tooltip, CardContent } from '@mui/material'
-
 import TuneIcon from '@mui/icons-material/Tune'
-
-import {
-  useReactTable,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  flexRender,
-  createColumnHelper
-} from '@tanstack/react-table'
+import { useReactTable, getCoreRowModel, getFilteredRowModel, getPaginationRowModel, getSortedRowModel, flexRender, createColumnHelper } from '@tanstack/react-table'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
@@ -29,7 +19,6 @@ import EmployeeService from '@/services/employee/EmployeeService'
 import { useAuth } from '@/contexts/AuthContext'
 import dayjs from 'dayjs'
 
-const columnHelper = createColumnHelper()
 
 // Fuzzy search
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -37,7 +26,6 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
   addMeta({ itemRank })
   return itemRank.passed
 }
-
 // Debounced input
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
   const [value, setValue] = useState(initialValue)
@@ -50,7 +38,6 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
   }, [value])
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
-
 // Convert decimal hours -> HH:MM
 const formatHours = hours => {
   if (!hours || isNaN(hours)) return '00:00'
@@ -69,9 +56,6 @@ const AttendanceReport = () => {
   const [summary, setSummary] = useState({})
   const [empList, setEmpList] = useState([])
   const { user } = useAuth()
-
-  
-
   const [anchorEl, setAnchorEl] = useState(null)
   const openMenu = Boolean(anchorEl)
   const handleMenuOpen = event => setAnchorEl(event.currentTarget)
@@ -91,7 +75,6 @@ const AttendanceReport = () => {
     fetchEmpList()
   }, [])
 
-  // helper function to format date
   const formatDate = dateString => {
     if (!dateString) return ''
     const d = new Date(dateString)
@@ -101,41 +84,15 @@ const AttendanceReport = () => {
     return `${day}-${month}-${year}`
   }
 
-  // const fetchData = async (params = {}) => {
-  //   try {
-  //     const res = await punchService.getMyAttendance(params)
-
-  //     const records = (res?.data?.records || []).map(r => ({
-  //       userName: res?.data?.userName || '',
-  //       date: formatDate(r.date),
-  //       status: r.status,
-  //       clockIn: r.punchIn?.time ? new Date(r.punchIn.time).toLocaleTimeString() : null,
-  //       inLocation: r.punchIn?.address || null,
-  //       clockOut: r.punchOut?.time ? new Date(r.punchOut.time).toLocaleTimeString() : null,
-  //       outLocation: r.punchOut?.address || null,
-  //       late: r.late,
-  //       earlyLeave: r.earlyLeave ? 'Yes' : 'No',
-  //       workingTime: formatHours(r.hours)
-  //     }))
-
-  //     setData(records)
-  //     setSummary(res?.data?.summary || {})
-  //   } catch (err) { }
-  // }
-
-  // useEffect(() => {
-  //   fetchData()
-  // }, [])
-
   const handleFilter = async () => {
     const id = employee || user?.userId?._id
-    
+
     const data = {
       fromDate: fromDate,
       toDate: toDate
     }
     const result = await punchService.EmployAttendance(id, data)
-    
+
     setData(result?.data || [])
     setSummary(result?.data?.summary || {})
   }
@@ -148,122 +105,157 @@ const AttendanceReport = () => {
   }
 
   // Columns
- const columns = useMemo(() => {
-  const columnHelper = createColumnHelper();
+  const columns = useMemo(() => {
+    const columnHelper = createColumnHelper()
 
-  return [
-    columnHelper.accessor('employee_id', {
-      header: 'Employee Name',
-      cell: ({ row }) => (
-        <Typography  >
-          {row.original?.employee_id?.name || `${user?.firstName || ''} ${user?.lastName || ''}`.trim()}
-        </Typography>
-      ),
-    }),
+    return [
+      columnHelper.accessor('employee_id', {
+        header: 'Employee Name',
+        cell: ({ row, table }) => {
+          // Try to get the current row's name
+          const currentName = row.original?.employee_id?.name;
 
-    columnHelper.accessor('date', {
-      header: 'Date',
-      cell: ({ row }) => (
-        <Typography >
-          {dayjs(row.original.date).format('DD MMM YYYY')}
-        </Typography>
-      ),
-    }),
+          // If not found, look for the first available name in the table rows
+          const fallbackName = table
+            .getRowModel()
+            .rows
+            .map(r => r.original?.employee_id?.name)
+            .find(name => !!name); // first non-empty name
 
-    columnHelper.accessor('status', {
-      header: 'Status',
-      cell: ({ row }) => <Typography >{row.original.status}</Typography>,
-    }),
+          return (
+            <Typography>
+              {currentName || fallbackName || ''}
+            </Typography>
+          );
+        },
+      }),
 
-    columnHelper.accessor('punchIn', {
-      header: 'Clock In',
-      cell: ({ row }) => (
-        <Typography>
-          {dayjs(row.original.punchIn?.time).format('hh:mm A')}
-        </Typography>
-      ),
-    }),
+      columnHelper.accessor('date', {
+        header: 'Date',
+        cell: ({ row }) => <Typography>{dayjs(row.original.date).format('DD MMM YYYY')}</Typography>
+      }),
 
-    columnHelper.accessor('punchIn', {
-  header: 'In Location',
-  cell: ({ row }) => {
-    const value = row.original.punchIn?.address || '';
-    return (
-      <Tooltip title={value}>
-        <span
-          style={{
-            display: 'inline-block',
-            maxWidth: '150px', 
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            verticalAlign: 'bottom',
-            cursor: 'pointer',
-          }}
-        >
-          {value}
-        </span>
-      </Tooltip>
-    );
-  },
-}),
+      columnHelper.accessor('status', {
+        header: 'Status',
+        cell: ({ row }) => <Typography>{row.original.status}</Typography>
+      }),
 
-    columnHelper.accessor('punchOut', {
-      header: 'Clock Out',
-      cell: ({ row }) => (
-        <Typography>
-          {dayjs(row.original.punchOut?.time).format('hh:mm A')}
-        </Typography>
-      ),
-    }),
+      columnHelper.accessor('punchIn', {
+        header: 'Clock In',
+        cell: ({ row }) => {
+          const time = row.original?.punchIn?.time;
+          console.log(time, 'time');
 
-columnHelper.accessor('punchOut', {
-  header: 'Out Location',
-  cell: ({ row }) => {
-    const value = row.original.punchOut?.address || '';
-    return (
-      <Tooltip title={value}>
-        <span
-          style={{
-            display: 'inline-block',
-            maxWidth: '150px', 
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            verticalAlign: 'bottom',
-            cursor: 'pointer',
-          }}
-        >
-          {value}
-        </span>
-      </Tooltip>
-    );
-  },
-}),
+          return (
+            <Typography>
+              {time ? dayjs(time).format('hh:mm A') : 'N/A'}
+            </Typography>
+          );
+        }
+      }),
 
 
-    columnHelper.accessor('isLate', {
-      header: 'Late',
-      cell: ({ row }) => <Typography>{row.original.isLate ? 'Yes' : 'No'}</Typography>,
-    }),
 
-    columnHelper.accessor('notes', {
-      header: 'Early Leaving',
-      cell: ({ row }) => <Typography>{row.original.notes ? 'Yes' : 'No'}</Typography>,
-    }),
+      columnHelper.accessor('punchIn', {
+        header: 'In Location',
+        cell: ({ row }) => {
+          const value = row.original.punchIn?.address || ''
+          return (
+            <Tooltip title={value}>
+              <span
+                style={{
+                  display: 'inline-block',
+                  maxWidth: '150px',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  verticalAlign: 'bottom',
+                  cursor: 'pointer'
+                }}
+              >
+                {value}
+              </span>
+            </Tooltip>
+          )
+        }
+      }),
 
-    columnHelper.accessor('totalMinutes', {
-      header: 'Working Time',
-      cell: ({ row }) => {
-        const hours = Math.floor(row.original.totalMinutes / 60);
-        const minutes = row.original.totalMinutes % 60;
-        return <Typography>{`${hours}h ${minutes}m`}</Typography>;
-      },
-    }),
 
-  ];
-}, []);
+      columnHelper.accessor('punchOut', {
+        header: 'Clock Out',
+        cell: ({ row }) => {
+          const time = row.original?.punchOut?.time;
+          console.log(time, 'time');
 
+          return (
+            <Typography>
+              {time ? dayjs(time).format('hh:mm A') : 'N/A'}
+            </Typography>
+          );
+        }
+      }),
+
+      columnHelper.accessor('punchOut', {
+        header: 'Out Location',
+        cell: ({ row }) => {
+          const value = row.original.punchOut?.address || ''
+          return (
+            <Tooltip title={value}>
+              <span
+                style={{
+                  display: 'inline-block',
+                  maxWidth: '150px',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  verticalAlign: 'bottom',
+                  cursor: 'pointer'
+                }}
+              >
+                {value}
+              </span>
+            </Tooltip>
+          )
+        }
+      }),
+
+      columnHelper.accessor('isLate', {
+        header: 'Late',
+        cell: ({ row }) => <Typography>{row.original.isLate ? 'Yes' : 'No'}</Typography>
+      }),
+
+      columnHelper.accessor('notes', {
+        header: 'Early Leaving',
+        cell: ({ row }) => <Typography>{row.original.notes ? 'Yes' : 'No'}</Typography>
+      }),
+
+      // columnHelper.accessor('totalMinutes', {
+      //   header: 'Working Time',
+      //   cell: ({ row }) => {
+      //     const hours = Math.floor(row.original.totalMinutes / 60)
+      //     const minutes = row.original.totalMinutes % 60
+      //     return <Typography>{`${hours}h ${minutes}m`||"N/A"}</Typography>
+      //   }
+      // })
+      columnHelper.accessor('totalMinutes', {
+        header: 'Working Time',
+        cell: ({ row }) => {
+          const total = row.original.totalMinutes;
+
+          if (total == null) {
+            // if totalMinutes is null or undefined
+            return <Typography>00h:00m</Typography>;
+          }
+
+          const hours = Math.floor(total / 60);
+          const minutes = total % 60;
+
+          return <Typography>{`${hours}h ${minutes}m`}</Typography>;
+        }
+      }),
+
+    ]
+  }, [])
 
   const table = useReactTable({
     data,
@@ -301,22 +293,6 @@ columnHelper.accessor('punchOut', {
     XLSX.writeFile(workbook, 'Attendance_Report.xlsx')
   }
 
-  const handleImportExcel = e => {
-    handleMenuClose()
-    const file = e.target.files[0]
-    if (!file) return
-    const reader = new FileReader()
-    reader.onload = event => {
-      const data = new Uint8Array(event.target.result)
-      const workbook = XLSX.read(data, { type: 'array' })
-      const sheetName = workbook.SheetNames[0]
-      const worksheet = workbook.Sheets[sheetName]
-      const jsonData = XLSX.utils.sheet_to_json(worksheet)
-      setData(jsonData)
-    }
-    reader.readAsArrayBuffer(file)
-  }
-
   const handlePrint = async () => {
     handleMenuClose()
     const element = document.getElementById('attendance-report')
@@ -341,13 +317,16 @@ columnHelper.accessor('punchOut', {
         <Grid container spacing={2} alignItems='center'>
           {/* Employee */}
           <Grid item xs={12} sm={2}>
-            {user?.userType === "ADMIN" ? (
+            {user?.userType === 'ADMIN' ? (
               <CustomTextField
                 select
                 fullWidth
                 label='Employee'
                 value={employee}
-                onChange={e => setEmployee(e.target.value)}
+                onChange={e => {
+                  setEmployee(e.target.value);  // select ki value set ho
+                  setData("");                  // data blank ho jaye
+                }}
               >
                 {empList?.data?.map(emp => (
                   <MenuItem key={emp._id} value={emp._id}>
@@ -357,18 +336,18 @@ columnHelper.accessor('punchOut', {
               </CustomTextField>
             ) : (
               <CustomTextField
-
                 fullWidth
                 label='Employee'
                 value={employee || `${user?.firstName} ${user?.lastName}`}
                 disabled
-                onChange={e => setEmployee(user?._id)}
-              >
-
-              </CustomTextField>
+                onChange={e => {
+                  setEmployee(user?._id)
+                  setData("")  // yaha pe bhi blank karna
+                }}
+              />
             )}
-
           </Grid>
+
 
           {/* From Date */}
           <Grid item xs={12} sm={3}>
@@ -378,6 +357,9 @@ columnHelper.accessor('punchOut', {
               InputLabelProps={{ shrink: true }}
               value={fromDate}
               onChange={e => setFromDate(e.target.value)}
+               inputProps={{
+                max: new Date().toISOString().split('T')[0]
+              }}
               fullWidth
             />
           </Grid>
@@ -403,14 +385,14 @@ columnHelper.accessor('punchOut', {
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
               placeholder='Search...'
-              style={{ width: '100%' }}
+
             />
           </Grid>
 
           {/* Filter + Tune Icon (same line) */}
           <Grid item xs={12} sm={2} mt={5}>
             <Box display='flex' alignItems='center' gap={1}>
-              <Button variant='contained' fullWidth onClick={handleFilter}>
+              <Button variant='contained' onClick={handleFilter}>
                 Filter
               </Button>
               <IconButton onClick={handleMenuOpen}>
