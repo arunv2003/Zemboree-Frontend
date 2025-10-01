@@ -59,7 +59,7 @@ export default function HolidayDetail({ holidayData, getAllHolidays, setShowData
             </Typography>
 
             {/* Employee Info */}
-            <Grid container spacing={2} className="mb-4">
+            <Grid container spacing={3} className="mb-4">
                 {[
                     { label: 'Holiday Name', value: holidayData?.holidayName || '—' },
                     { label: 'Start Date', value: formatDate(holidayData?.startDate) },
@@ -74,12 +74,12 @@ export default function HolidayDetail({ holidayData, getAllHolidays, setShowData
                             </Grid>
                         )}
 
-                        <Grid size={{ xs: 12, md: 6 }}>
+                        <Grid size={{ xs: 6, md: 6 }}>
                             <Typography variant="h6" className="text-start">
                                 {item.label}
                             </Typography>
                         </Grid>
-                        <Grid size={{ xs: 12, md: 6 }}>
+                        <Grid size={{ xs: 6, md: 6 }}>
                             <Box
                                 sx={{
                                     whiteSpace: 'pre-wrap',

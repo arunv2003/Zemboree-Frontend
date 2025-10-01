@@ -153,17 +153,21 @@ const MosqueList = () => {
                 header: 'Mosque Name',
                 cell: ({ row }) => <Typography color='text.primary'>{row.original?.name || 'N/A'}</Typography>
             }),
-            columnHelper.accessor('area', {
-                header: 'Area',
-                cell: ({ row }) => <Typography color='text.primary'>{row.original?.area || 'N/A'}</Typography>
+            columnHelper.accessor('country', {
+                header: 'Country',
+                cell: ({ row }) => <Typography color='text.primary'>{row.original?.country?.name || 'N/A'}</Typography>
             }),
             columnHelper.accessor('state', {
                 header: 'State',
                 cell: ({ row }) => <Typography color='text.primary'>{row.original?.state?.name || 'N/A'}</Typography>
             }),
-            columnHelper.accessor('country', {
-                header: 'Country',
-                cell: ({ row }) => <Typography color='text.primary'>{row.original?.country?.name || 'N/A'}</Typography>
+            columnHelper.accessor('city', {
+                header: 'City',
+                cell: ({ row }) => <Typography color='text.primary'>{row.original?.city?.name || 'N/A'}</Typography>
+            }),
+            columnHelper.accessor('area', {
+                header: 'Area',
+                cell: ({ row }) => <Typography color='text.primary'>{row.original?.area?.name || 'N/A'}</Typography>
             }),
             columnHelper.accessor('createdAt', {
                 header: 'Created At',
@@ -177,7 +181,7 @@ const MosqueList = () => {
                 header: 'Actions',
                 cell: ({ row }) => (
                     <div className='flex gap-2'>
-                        <button onClick={() => { setEditValue(row.original); setViewOpen(true); }} className='tabler-eye text-xl cursor-pointer'></button>
+                        <button onClick={() => { setEditValue(row.original); setViewOpen(true); }} className='tabler-eye  text-xl cursor-pointer'></button>
                         {hasPermission('spiritual_islam_mosque:edit') && <button onClick={() => {
                             setEditValue(row.original)
                             setOpen(true)

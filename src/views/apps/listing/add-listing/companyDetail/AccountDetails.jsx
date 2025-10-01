@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -19,7 +19,8 @@ import FiberManualRecordOutlinedIcon from '@mui/icons-material/FiberManualRecord
 import { useAddListingFormContext } from '@/hooks/useAddListingForm'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import serviceAttributeService from '@/services/business/service/serviceAttribute.service'
-import serviceCategoryService from '@/services/business/service/serviceCategory.service'
+import PersonalizedURLCheck from "@/services/business/manageBusiness.service"
+import { Autocomplete } from '@mui/material'
 
 const FormLayoutsSeparator = ({ nextHandle }) => {
   const [subCategories, setSubCategories] = useState([])
@@ -37,6 +38,8 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
     validateCompany,
     businessNature,
     legalStatus,
+    turnover,
+    setUrlFormData,
     employeeNumber,
     // category,
     categoryTree,
@@ -56,6 +59,38 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
       console.warn('nextHandle not available:', nextHandle)
     }
   }
+
+  const newPersonalizedURL = async (name) => {
+    const result = await PersonalizedURLCheck.checkPresonalizedURL(name)
+    setUrlFormData(prev => ({ ...prev, url: result.data }))
+  }
+
+  useEffect(() => {
+    if (companyFormData?.companyName) {
+      setTimeout(() => {
+        newPersonalizedURL(companyFormData?.companyName)
+      }, 2000)
+    }
+  }, [companyFormData])
+
+  const buildCategoryOptions = (nodes = [], level = 0, path = []) => {
+    const options = []
+    nodes.forEach(node => {
+      const currentPath = [...path, node.name]
+      options.push({
+        value: node._id,
+        name: node.name,
+        level,
+        path: currentPath.join(' > '),
+        searchableText: currentPath.join(' ').toLowerCase()
+      })
+      if (node.children && node.children.length) {
+        options.push(...buildCategoryOptions(node.children, level + 1, currentPath))
+      }
+    })
+    return options
+  }
+  const categoryOptions = useMemo(() => buildCategoryOptions(categoryTree || []), [categoryTree])
 
   useEffect(() => {
     if (companyFormData.businessCategory) {
@@ -88,18 +123,18 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
     })
   }
 
-  // const fetchSubCategories = async categoryId => {
-  //   try {
-  //     setIsSubCategoriesLoading(true)
-  //     const res = await subCategoryService.getByCategoryId(categoryId)
-  //     setSubCategories(res.data)
-  //   } catch (error) {
-  //     console.error('Failed to fetch subcategories:', error)
-  //     setSubCategories([])
-  //   } finally {
-  //     setIsSubCategoriesLoading(false)
-  //   }
-  // }
+  const fetchSubCategories = async categoryId => {
+    try {
+      setIsSubCategoriesLoading(true)
+      const res = await subCategoryService.getByCategoryId(categoryId)
+      setSubCategories(res.data)
+    } catch (error) {
+      console.error('Failed to fetch subcategories:', error)
+      setSubCategories([])
+    } finally {
+      setIsSubCategoriesLoading(false)
+    }
+  }
 
   const fetchServiceAttributes = async (categoryId) => {
     try {
@@ -229,44 +264,52 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                   ))}
               </CustomTextField>
             </Grid>
+
             <Grid size={{ xs: 12, sm: 6 }}>
-              {/* <CustomTextField
-                select
-                fullWidth
-                label={<>Business Category <span style={{ color: 'red' }}>*</span> </>}
-                value={companyFormData.businessCategory}
-                onChange={handleCategoryChange}
-                error={!!companyErrors.businessCategory}
-                helperText={companyErrors.businessCategory}
-              >
-                <MenuItem value='' disabled>Select Business Category</MenuItem>
-                {category && category.map((item) => (
-                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                ))}
-              </CustomTextField> */}
-              <CustomTextField
-                select
+
+              <Autocomplete
                 fullWidth
                 size='small'
-                label={
-                  <>
-                    Business Category <span style={{ color: 'red' }}>*</span>{' '}
-                  </>
+                options={categoryOptions}
+                value={
+                  categoryOptions.find(o => o.value === companyFormData.businessCategory) || null
                 }
-                value={companyFormData.businessCategory}
-                onChange={handleCategoryChange}
-                // SelectProps={{ multiple: true }}
-                error={!!companyErrors.businessCategory}
-                helperText={companyErrors.businessCategory}
-                MenuProps={{
-                  PaperProps: {
-                    style: { maxHeight: 250, overflowY: 'auto' }
-                  }
+                onChange={(_, newValue) => {
+                  handleCategoryChange({ target: { value: newValue?.value || '' } })
                 }}
-              >
-                <MenuItem value=''>None</MenuItem>
-                {renderCategoryOptions(categoryTree)}
-              </CustomTextField>
+                isOptionEqualToValue={(option, value) => option.value === value.value}
+                getOptionLabel={option => option?.name || ''}
+                filterOptions={(options, { inputValue }) => {
+                  const q = inputValue.trim().toLowerCase()
+                  if (!q) return options
+                  return options.filter(opt => opt.searchableText.includes(q))
+                }}
+                ListboxProps={{
+                  style: { maxHeight: 250, overflowY: 'auto' }
+                }}
+                renderOption={(props, option) => (
+                  <li {...props} key={option.value}>
+                    <div style={{ display: 'flex', alignItems: 'center', paddingLeft: option.level * 12 }}>
+                      <FiberManualRecordOutlinedIcon style={{ fontSize: '0.6rem', marginRight: 4 }} />
+                      {option.name}
+                    </div>
+                  </li>
+                )}
+                renderInput={params => (
+                  <CustomTextField
+                    {...params}
+                    label={
+                      <>
+                        Business Category <span style={{ color: 'red' }}>*</span>{' '}
+                      </>
+                    }
+                    placeholder='Search & select category'
+                    error={!!companyErrors.businessCategory}
+                    helperText={companyErrors.businessCategory}
+                  />
+                )}
+                clearOnEscape
+              />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <CustomTextField
@@ -327,6 +370,46 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 onChange={handleCompanyChange('companyWebsite')}
               />
             </Grid>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <CustomTextField
+                select
+                fullWidth
+                label='Yearly Turnover'
+                value={companyFormData.gstTurnOver}
+                onChange={handleCompanyChange('gstTurnOver')}
+                error={!!companyErrors.gstTurnOver}
+                helperText={companyErrors.gstTurnOver}
+              >
+                <MenuItem value='' disabled>Select Yearly Turnover</MenuItem>
+                {turnover && turnover.map((item) => (
+                  <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                ))}
+              </CustomTextField>
+            </Grid>
+            <Grid size={{xs:12,md:6}}>
+              <CustomTextField
+                fullWidth
+                label={
+                  <>
+                    GST Number <span style={{ color: 'red' }}>*</span>{' '}
+                  </>
+                }
+                placeholder="Ex:27AAAPL1234C1Z1"
+                name="GST Number"
+                value={companyFormData.gstNumber}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  // allow only alphabets and numbers
+                  const sanitizedValue = value.replace(/[^a-zA-Z0-9]/g, '');
+                  handleCompanyChange('gstNumber')({
+                    target: { value: sanitizedValue },
+                  });
+                }}
+                error={!!companyErrors.gstNumber}
+                helperText={companyErrors.gstNumber || "Only letters and numbers are allowed"}
+              />
+            </Grid>
+
             <Grid size={{ xs: 12 }}>
               <CustomTextField
                 fullWidth
@@ -343,6 +426,56 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 error={!!companyErrors.aboutUs}
                 helperText={companyErrors.aboutUs}
               />
+            </Grid>
+
+
+            <Grid size={{ xs: 12 }}>
+              <Divider sx={{ my: 4 }} />
+              <Typography variant='body2' className='font-bold' sx={{ fontSize: '1rem', mb: 4 }}>
+                2. BUSINESS ATTRIBUTES
+              </Typography>
+
+              {isAttributesLoading ? (
+                <Typography>Loading attributes...</Typography>
+              ) : attributes.length > 0 ? (
+                <Grid container spacing={6}>
+                  {attributes.map((attribute) => {
+                    const value = companyFormData.attributes?.[attribute._id] || "";
+
+                    return (
+                      <Grid key={attribute._id} size={{ xs: 12, sm: 6 }}>
+                        <CustomTextField
+                          fullWidth
+                          select
+                          required={attribute.mandatory}
+                          label={
+                            <>
+                              {attribute.name}
+                              {attribute.mandatory && <span style={{ color: "red" }}>*</span>}
+                            </>
+                          }
+                          value={value}
+                          onChange={handleAttributeChange(attribute._id)}
+                          error={attribute.mandatory && !value} // agar empty h to error show karega
+                          helperText={
+                            attribute.mandatory && !value ? `select mandatory Attribute ${attribute.name}` : ""
+                          }
+                        >
+                          <MenuItem value="">Select {attribute.name}</MenuItem>
+                          {attribute.values?.map((value) => (
+                            <MenuItem key={value._id} value={value._id}>
+                              {value.text}
+                            </MenuItem>
+                          ))}
+                        </CustomTextField>
+                      </Grid>
+                    );
+                  })}
+                </Grid>
+
+              ) : (
+                <Typography>No attributes available for this category</Typography>
+              )}
             </Grid>
 
 
@@ -448,54 +581,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 disabled={contactFormData.isAlternateVerify}
               />
             </Grid>
-            <Grid size={{ xs: 12 }}>
-              <Divider sx={{ my: 4 }} />
-              <Typography variant='body2' className='font-bold' sx={{ fontSize: '1rem', mb: 4 }}>
-                2. BUSINESS ATTRIBUTES
-              </Typography>
 
-              {isAttributesLoading ? (
-                <Typography>Loading attributes...</Typography>
-              ) : attributes.length > 0 ? (
-                <Grid container spacing={6}>
-                  {attributes.map((attribute) => {
-                    const value = companyFormData.attributes?.[attribute._id] || "";
-
-                    return (
-                      <Grid key={attribute._id} size={{ xs: 12, sm: 6 }}>
-                        <CustomTextField
-                          fullWidth
-                          select
-                          required={attribute.mandatory} 
-                          label={
-                            <>
-                              {attribute.name}
-                              {attribute.mandatory && <span style={{ color: "red" }}>*</span>}
-                            </>
-                          }
-                          value={value}
-                          onChange={handleAttributeChange(attribute._id)}
-                          error={attribute.mandatory && !value} // agar empty h to error show karega
-                          helperText={
-                            attribute.mandatory && !value ? `select mandatory Attribute ${attribute.name}` : ""
-                          }
-                        >
-                          <MenuItem value="">Select {attribute.name}</MenuItem>
-                          {attribute.values?.map((value) => (
-                            <MenuItem key={value._id} value={value._id}>
-                              {value.text}
-                            </MenuItem>
-                          ))}
-                        </CustomTextField>
-                      </Grid>
-                    );
-                  })}
-                </Grid>
-
-              ) : (
-                <Typography>No attributes available for this category</Typography>
-              )}
-            </Grid>
           </Grid>
         </CardContent>
         <Divider />

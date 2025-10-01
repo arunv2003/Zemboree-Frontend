@@ -179,7 +179,9 @@ export const MODULES = [
     name: 'event', submodules: [
       // { name: 'dashboard', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'masters', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "manageEvents", permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "manageEvents", permissions: ['view', 'add', 'edit', 'delete', 'dots'] },
+      { name: "dots", permissions: ['view'] },
+      { name: "commission", permissions: ['view'] },
       { name: "withdraw_requests", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "event_approval", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "event_report", permissions: ['view', 'add', 'edit', 'delete'] },
@@ -192,10 +194,25 @@ export const MODULES = [
   // Leave Management
   {
     name: 'leave management', submodules: [
-      
+
       { name: 'setup', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "leaveApplication", permissions: ['view', 'add', 'edit', 'delete',"global_view"] },
+      { name: "leaveApplication", permissions: ['view', 'add', 'edit', 'delete', "global_view"] },
       { name: "report", permissions: ['view'] },
+      { name: 'manageHoliday', permissions: ['view', 'add', 'edit', 'delete'] },
+
+    ]
+  },
+
+
+  // Core HR
+  {
+    name: 'core HR', submodules: [
+      
+      { name: 'master', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: "award", permissions: ['view', 'add', 'edit', 'delete',"global_view"] },
+      { name: "complaints", permissions: ['view', 'add', 'edit', 'delete',"global_view"] },
+      { name: "warning", permissions: ['view', 'add', 'edit', 'delete',"global_view"] },
+
     ]
   },
 
@@ -228,6 +245,7 @@ export const MODULES = [
       { name: 'utsav_packages', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'discount_List', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'All_orders', permissions: ['view', 'edit', 'delete', 'global_view'] },
+      { name: 'order_status', permissions: ['edit'] },
       { name: 'members_list', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'approvel_list', permissions: ['view', 'edit', 'delete', 'global_view'] }
     ]
@@ -309,7 +327,13 @@ export const MODULES = [
     permissions: ['view', 'add', 'edit', 'global_view']
   },
 
- 
+  {
+    name: 'settings', submodules: [
+      { name: 'application_settings', permissions: ['view', 'edit'] },
+    ]
+  },
+
+
 
 
 

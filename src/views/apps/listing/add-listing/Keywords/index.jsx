@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Box,
   Button,
@@ -41,9 +41,14 @@ const KeywordManager = ({ nextHandle }) => {
     typeof keyword === 'string' ? keyword : keyword.name;
 
   // ---- API call ----
-  const searchKeywords = async () => {
+  const searchKeywords = async (search) => {
     if (!companyFormData?.businessCategory) {
       setError('Business category not selected');
+      return;
+    }
+
+    if (!search.trim()) {
+      setFilteredKeywords([]);
       return;
     }
 
@@ -51,12 +56,10 @@ const KeywordManager = ({ nextHandle }) => {
     setError(null);
 
     try {
-      const response = await serviceCategoryService.getkeywordSearch(
-        searchTerm.trim()
-      );
+      const response = await serviceCategoryService.getkeywordSearch(search.trim());
 
-      if (response.data) {
-        setFilteredKeywords(response.data || []);
+      if (response.data && response.data.length > 0) {
+        setFilteredKeywords(response.data);
       } else {
         setError('No results found');
         setFilteredKeywords([]);
@@ -70,16 +73,17 @@ const KeywordManager = ({ nextHandle }) => {
     }
   };
 
-  const handleSearch = (e) => {
-    e.preventDefault();
-    searchKeywords();
-  };
-
-  const handleKeyPress = (e) => {
-    if (e.key === 'Enter') {
-      handleSearch(e);
+  // ---- debounce searchTerm ----
+  useEffect(() => {
+    if (searchTerm.trim()) {
+      const delay = setTimeout(() => {
+        searchKeywords(searchTerm);
+      }, 500); // wait 500ms after typing
+      return () => clearTimeout(delay);
+    } else {
+      setFilteredKeywords([]);
     }
-  };
+  }, [searchTerm]);
 
   // ---- keyword toggle/remove ----
   const handleToggleKeyword = (keyword) => {
@@ -128,17 +132,7 @@ const KeywordManager = ({ nextHandle }) => {
             placeholder="Search keywords..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            onKeyPress={handleKeyPress}
-            disabled={isLoading || !companyFormData?.businessCategory}
           />
-          <Button
-            variant="contained"
-            onClick={handleSearch}
-            disabled={isLoading || !companyFormData?.businessCategory}
-            sx={{ minWidth: 120 }}
-          >
-            {isLoading ? <CircularProgress size={24} /> : 'Search'}
-          </Button>
         </Box>
 
         {/* Error Messages */}
@@ -155,7 +149,7 @@ const KeywordManager = ({ nextHandle }) => {
 
         <Grid container spacing={3}>
           {/* Available Keywords Column */}
-          <Grid size={{xs:12, md:12}}>
+          <Grid size={{ xs: 12, md: 12 }}>
             <Typography variant="subtitle1" fontWeight="medium" mb={1}>
               Available Keywords ({filteredKeywords.length})
             </Typography>
@@ -212,14 +206,14 @@ const KeywordManager = ({ nextHandle }) => {
                 >
                   {searchTerm
                     ? 'No matching keywords found'
-                    : 'Enter a keyword to search'}
+                    : 'Related keywords will appear here as you type'}
                 </Typography>
               )}
             </Box>
           </Grid>
 
           {/* Selected Keywords Column */}
-          <Grid size={{xs:12, md:12}}>
+          <Grid size={{ xs: 12, md: 12 }}>
             <Typography variant="subtitle1" fontWeight="medium" mb={1}>
               Selected Keywords ({keywordsFormData.keywords?.length || 0})
             </Typography>

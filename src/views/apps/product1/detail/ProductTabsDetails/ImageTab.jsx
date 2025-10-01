@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useEffect } from 'react'
 import {
     Card,
     CardHeader,
@@ -15,53 +15,55 @@ import {
 
 // ✅ Assuming you already created these custom components
 
-import ImageOptionUploader from '../fileUploadSingle'
 import FileUploaderMultiple from '../fileUploaderMultiple'
 import { useproductContext } from '@/contexts/productContext'
 
 
-const ImagesTab = ({thumbnailImage,productImages = [],handleThumbnailUpload,handleProductImagesUpload, }) => {
-    const { formData } = useproductContext()
-  
-    const hasVariants=Boolean(formData?.hasVariants)
-    
+const ImagesTab = ({ thumbnailImage, productImages = [], handleThumbnailUpload, handleProductImagesUpload }) => {
+    const { formData, handleFormChange } = useproductContext()
+
+    // Sync initial props into context so uploader can render them
+    // useEffect(() => {
+    //     if (Array.isArray(productImages)) {
+    //         handleFormChange('images', productImages)
+    //     }
+    //     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // }, [JSON.stringify(productImages)])
+
+    useEffect(() => {
+        if (thumbnailImage) {
+            handleFormChange('thumbnail', thumbnailImage)
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [thumbnailImage])
+
+    const hasVariants = Boolean(formData?.hasVariants)
+
     return (
         <>
             {!hasVariants && (
                 <Card>
-                    <CardHeader title="Product Images" />
+                    <CardHeader title="Product Images" subheader="Cover and Thumbnail are fixed. Drag others to reorder." />
                     <CardContent>
-                        <Grid container spacing={6} className="mb-6">
+                        <Grid container spacing={4} className="mb-4">
                             <Grid item xs={12}>
-                                <ImageOptionUploader
-                                    initialImageUrl={thumbnailImage}
-                                    onChange={() => handleThumbnailUpload}
-                                    label="Thumbnail image*"
-                                />
-                            </Grid>
-
-                            <Box
-                                sx={{
-                                    flexGrow: 1,
-                                    mt: 7,
-                                    border: '1px dashed #d28888ff',
-                                    borderRadius: 2,
-                                    p: 2,
-                                    alignItems: 'center',
-                                    justifyContent: 'top',
-                                    minHeight: '150px',
-                                    mb: 3,
-                                }}
-                            >
-                                <Grid item xs={12}>
+                                <Box
+                                    sx={{
+                                        border: '1px solid',
+                                        borderColor: 'divider',
+                                        borderRadius: 3,
+                                        p: 3,
+                                        backgroundColor: 'background.default'
+                                    }}
+                                >
                                     <FileUploaderMultiple
-                                        maxFiles={5}
+                                        maxFiles={6}
                                         acceptedFormats={['image/jpeg', 'image/png', 'image/webp']}
                                         onFileSelect={handleProductImagesUpload}
-                                        initialImages={productImages}
+                                        onThumbnailSelect={handleThumbnailUpload}
                                     />
-                                </Grid>
-                            </Box>
+                                </Box>
+                            </Grid>
                         </Grid>
                     </CardContent>
                 </Card>

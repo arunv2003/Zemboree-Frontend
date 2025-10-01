@@ -25,6 +25,7 @@ import ProductCategory from '@/services/product/productCategory'
 // Custom Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 import { useproductContext } from '@/contexts/productContext'
+import SlugCheck from '@/services/product/product1'
 
 const BasicInfoTab = () => {
   const { setCategoryName, categoryName, handleFormChange, formData } = useproductContext()
@@ -121,6 +122,27 @@ const BasicInfoTab = () => {
     setCategorySearchQuery('')
   }
 
+
+  const checkSlug = async (productName) => {
+    const businessId = formData.businessId
+    const data = {
+      productName: productName
+    }
+    const result = await SlugCheck.checkSlug(businessId, data)
+    handleFormChange('slug', result.data)
+  }
+  useEffect(() => {
+    if (formData.productName) {
+      const delayDebounceFn = setTimeout(() => {
+        checkSlug(formData.productName)
+      }, 2000)
+      return () => clearTimeout(delayDebounceFn)
+    }
+  }, [formData.productName])
+
+
+
+
   // Sync selected category from context
   useEffect(() => {
     if (categoryName && categoryName.length > 0) {
@@ -206,7 +228,9 @@ const BasicInfoTab = () => {
                 className="mb-2"
                 sx={{ boxShadow: 'none' }}
               />
-
+              <span className="text-red-500 italic">
+                Product Category is not editable after add
+              </span>
               {categorySearchQuery?.trim() === '' && categoryTree.length > 0 && (
                 <Paper
                   elevation={0}

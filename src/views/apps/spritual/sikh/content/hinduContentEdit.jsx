@@ -138,7 +138,7 @@ const SikhContentEdit = () => {
             return
         }
         // Submit the form data
-        await SikhLiveDarshanService.update(id, data);
+        await sikhContentService.update(id, data);
 
 
         console.log('Form submitted:', data)
@@ -146,9 +146,12 @@ const SikhContentEdit = () => {
     }
 
     const categoryList = [
-        { value: "aarti_chalisa", label: "Aarti & Chalisa" },
-        { value: "dharmik_gyaan", label: "Dharmik & Gyaan" },
-        { value: "articles", label: "Articles" }
+        { value: "nitnem", label: "Nitnem" },
+        { value: "sikh_guru", label: "Sikh Guru" },
+        { value: "guru_grant_sahib", label: "Guru Grant Sahib" },
+        { value: "guru_sakhi", label: "Guru Sakhi" },
+
+        // "nitnem" , "sikh_guru" , "guru_grant_sahib", "guru_sakhi"
     ]
 
 
@@ -157,7 +160,7 @@ const SikhContentEdit = () => {
             <div className='flex flex-col md:flex-row w-full justify-between items-center'>
                 <div>
                     <Typography variant='h4' className='mbe-1'>
-                        Add Content
+                        Edit Content
                     </Typography>
                 </div>
             </div>

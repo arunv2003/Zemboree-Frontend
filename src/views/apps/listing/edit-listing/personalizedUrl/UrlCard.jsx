@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Box, Button, Card, CardContent, FormHelperText, TextField, Typography, Alert, Chip } from '@mui/material'
 import { useUpdateListingFormContext } from '@/hooks/updateListingForm'
 import manageBusinessService from '@/services/business/manageBusiness.service'
@@ -22,16 +22,17 @@ const PersonalizedUrlForm = ({ nextHandle }) => {
     console.log('url Data:', urlFormData)
     // nextHandle()
   }
-
+  const [isDisabled, setIsDisabled] = useState(true)
   const [url, setUrl] = useState('')
   const [urlAvailable, setUrlAvailable] = useState(false)
   const [urlSaved, setUrlSaved] = useState(false)
   const [showWarning, setShowWarning] = useState(false)
   const [isChecking, setIsChecking] = useState(false)
   const [suggestions, setSuggestions] = useState([])
+  const typingTimeoutRef = useRef(null)
 
-  const handleCheckAvailability = async () => {
-    const urlToCheck = urlFormData.url?.trim()
+  const handleCheckAvailability = async (suggestionCheck = false, suggestionURL = "") => {
+    const urlToCheck = suggestionCheck ? suggestionURL?.trim() : urlFormData.url?.trim()
     if (urlToCheck && !isChecking) {
       try {
         setIsChecking(true)
@@ -51,7 +52,6 @@ const PersonalizedUrlForm = ({ nextHandle }) => {
           setShowWarning(response?.message)
           // Show suggestions if available
           setSuggestions(response.suggestions || [])
-          toast.error("URL Is Already Taken")
         }
       } catch (err) {
         console.error('Error checking URL availability:', err)
@@ -65,30 +65,33 @@ const PersonalizedUrlForm = ({ nextHandle }) => {
 
   const handleUrlInputChange = (e) => {
     handleUrlChange('url')(e)
-    // Clear suggestions when user starts typing
-    if (suggestions.length > 0) {
-      setSuggestions([])
-    }
-    // Clear previous availability states
     setUrlAvailable(false)
-    setUrlSaved(false)
     setShowWarning(false)
+
+    // clear previous timeout
+    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current)
+
+    // check availability after small delay to get suggestions
+    typingTimeoutRef.current = setTimeout(() => {
+      setIsDisabled(true) // disable input automatically after 2 seconds
+    }, 2000)
+
+    handleCheckAvailability(false, e.target.value)
   }
 
-  const handleSuggestionSelect = async (suggestion) => {
-    // Update the URL field with the selected suggestion
+    const handleSuggestionSelect = (suggestion) => {
     handleUrlChange('url')({ target: { value: suggestion } })
-
-    // Clear previous states
     setUrlAvailable(false)
-    setUrlSaved(false)
     setShowWarning(false)
     setSuggestions([])
+    setIsDisabled(true)
+  }
 
-    // Small delay to ensure state is updated before checking availability
-    setTimeout(() => {
-      handleCheckAvailability()
-    }, 100)
+  const handleEditClick = () => {
+    setIsDisabled(false)
+    if (urlFormData.url?.trim()) {
+      handleCheckAvailability(false, urlFormData.url)
+    }
   }
 
   return (
@@ -110,6 +113,7 @@ const PersonalizedUrlForm = ({ nextHandle }) => {
             name={url}
             value={urlFormData.url}
             onChange={handleUrlInputChange}
+            disabled={isDisabled || urlSaved}
             error={!!urlErrors.url}
             helperText={urlErrors.url}
           // disabled
@@ -118,10 +122,10 @@ const PersonalizedUrlForm = ({ nextHandle }) => {
             type='button'
             variant='contained'
             color='primary'
-            onClick={handleCheckAvailability}
+            onClick={handleEditClick}
             disabled={!urlFormData.url?.trim() || isChecking}
           >
-            {isChecking ? 'Checking...' : 'Check Availability'}
+            {isChecking ? 'Checking...' : 'Edit'}
           </Button>
         </Box>
 
@@ -139,7 +143,7 @@ const PersonalizedUrlForm = ({ nextHandle }) => {
 
         {showWarning && (
           <Alert severity='warning' sx={{ mb: 3 }}>
-            ⚠️ This URL is Already Taken, Please Check With Another Url .
+            This URL is Already Taken, Please Check With Another Url .
           </Alert>
         )}
 
@@ -178,11 +182,7 @@ const PersonalizedUrlForm = ({ nextHandle }) => {
           </Typography>
         )}
 
-        {/* <Box display='flex' gap={2}>
-          <Button variant='contained' color='primary' onClick={handleSubmit}>
-            Save
-          </Button>
-        </Box> */}
+        
       </CardContent>
     </Card>
   )

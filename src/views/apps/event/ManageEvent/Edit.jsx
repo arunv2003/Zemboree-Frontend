@@ -15,6 +15,8 @@ import {
     Paper,
     IconButton,
     Avatar,
+    LinearProgress,
+    CircularProgress,
 } from '@mui/material'
 import CustomTextField from '@core/components/mui/TextField'
 import dynamic from 'next/dynamic'
@@ -82,7 +84,6 @@ function Show() {
         facebook: '',
         contact_number: '',
         contact_email: '',
-        tax_percentage: '',
         commission_percentage: '',
         is_feature: '',
         attendees: '',
@@ -93,7 +94,7 @@ function Show() {
     const validateFields = (data) => {
         let errors = {}
         if (!data.dateType) errors.dateType = 'Date Type is required'
-        if (!data.area) errors.area = 'Area is required'
+        // if (!data.area) errors.area = 'Area is required'
         if (!data.address) errors.address = 'Address is required'
         if (!data.latitude) errors.latitude = 'Latitude is required'
         if (!data.longitude) errors.longitude = 'Longitude is required'
@@ -108,15 +109,16 @@ function Show() {
         if (!data.endDateTime) errors.endDateTime = 'End Date is required'
         if (!data.countdownStatus) errors.countdownStatus = 'Countdown Status is required'
         if (!data.languages) errors.languages = 'Languages is required'
-        if (!data.country) errors.country = 'Country is required'
-        if (!data.state) errors.state = 'State is required'
-        if (!data.city) errors.city = 'City is required'
-        if (!data.zip_code) errors.zip_code = 'Zip Code is required'
+        // if (!data.country) errors.country = 'Country is required'
+        // if (!data.state) errors.state = 'State is required'
+        // if (!data.city) errors.city = 'City is required'
+        // if (!data.zip_code) errors.zip_code = 'Zip Code is required'
         if (!data.description) errors.description = 'Description is required'
         if (!data.terms_and_conditions) errors.terms_and_conditions = 'Terms and Conditions is required'
         if (!data.contact_number) errors.contact_number = 'Contact Number is required'
         if (!data.contact_email) errors.contact_email = 'Contact Email is required'
-        if (!data.tax_percentage) errors.tax_percentage = 'Tax Percentage is required'
+        if (!data.is_feature) errors.is_feature = 'Is Feature is required'
+        if (!data.upcoming_event) errors.upcoming_event = 'Show In Upcoming Event is required'
 
         // if (!data.commission_percentage) errors.commission_percentage = 'Commission Percentage is required'
         return errors
@@ -198,6 +200,7 @@ function Show() {
             setFormErrors(prev => ({ ...prev, [name]: '' }))
         }
     }
+    const [loadingImage, setLoadingImage] = useState({ thumbnail: false, gallery_image: false })
     const handleImageChange = async e => {
         const files = e.target.files
         if (!files || files.length === 0) return
@@ -205,11 +208,13 @@ function Show() {
         try {
             // For thumbnail (single image)
             if (e.target.name === 'thumbnail') {
+                setLoadingImage(prev => ({ ...prev, thumbnail: true }))
                 const file = files[0]
                 setImageName(file.name)
                 const res = await Image.uploadImage({ image: file })
                 if (res.data.url) {
                     setFormData(prev => ({ ...prev, thumbnail: res.data.url }))
+                    setLoadingImage(prev => ({ ...prev, thumbnail: false }))
                     setThumbnail_public_id(res.data.public_id)
                     setFormErrors(prev => ({ ...prev, thumbnail: '' }))
                 }
@@ -217,7 +222,7 @@ function Show() {
             // For gallery images (multiple)
             else if (e.target.name === 'gallery_image') {
                 const newImages = []
-
+                setLoadingImage(prev => ({ ...prev, gallery_image: true }))
                 // Process each file sequentially
                 for (let i = 0; i < files.length; i++) {
                     const file = files[i]
@@ -228,14 +233,17 @@ function Show() {
                             name: file.name
                         })
                         setGallery_image_public_id(res.data.public_id)
+                        setLoadingImage(prev => ({ ...prev, gallery_image: false }))
                     }
                 }
 
                 if (newImages.length > 0) {
+                    setLoadingImage(prev => ({ ...prev, gallery_image: true }))
                     setFormData(prev => ({
                         ...prev,
                         gallery_image: [...prev.gallery_image, ...newImages]
                     }))
+                    setLoadingImage(prev => ({ ...prev, gallery_image: false }))
                     setFormErrors(prev => ({ ...prev, gallery_image: '' }))
                 }
             }
@@ -481,6 +489,10 @@ function Show() {
                                 />
                             </Box>
                         )}
+                        {loadingImage.thumbnail && <>
+                            <CircularProgress size={20} />
+                        </>
+                        }
                         {formErrors.thumbnail && (
                             <Typography variant='body2' className='text-red-500'>
                                 {formErrors.thumbnail}
@@ -531,7 +543,10 @@ function Show() {
                                 </div>
                             ))}
                         </div>
-
+                        {loadingImage.gallery_image && <>
+                            <CircularProgress size={20} />
+                        </>
+                        }
                         {formErrors.gallery_image && (
                             <Typography variant='body2' className='text-red-500'>
                                 {formErrors.gallery_image}
@@ -566,7 +581,7 @@ function Show() {
                     <Grid container spacing={2} mt={2}>
                         {formData.dateType === 'single' && (
                             <div className='flex flex-col gap-2 border-2 border-gray-300 p-4  rounded-md '>
-                                <FormControl fullWidth>
+                                {/* <FormControl fullWidth>
                                     <FormLabel>Countdown Status</FormLabel>
                                     <RadioGroup
                                         row
@@ -585,7 +600,7 @@ function Show() {
                                             label="INACTIVE"
                                         />
                                     </RadioGroup>
-                                </FormControl>
+                                </FormControl> */}
 
                                 <div className='flex justify-between gap-2'>
                                     <Grid item xs={12} lg={6}>
@@ -729,6 +744,20 @@ function Show() {
                         <MenuItem value='No'>No</MenuItem>
                     </CustomTextField>
 
+                    <CustomTextField
+                        select
+                        className='w-96'
+                        name='upcoming_event'
+                        label='Show In Upcoming Event'
+                        value={formData.upcoming_event || ''}
+                        onChange={handleInputChange}
+                        error={!!formErrors.upcoming_event}
+                        helperText={formErrors.upcoming_event}
+                    >
+                        <MenuItem value='Yes'>Yes</MenuItem>
+                        <MenuItem value='No'>No</MenuItem>
+                    </CustomTextField>
+
                     <Autocomplete
                         className="w-96"
                         freeSolo
@@ -796,7 +825,7 @@ function Show() {
 
                 </div>
 
-                <FormControl className='w-96 mx-2'>
+                {/* <FormControl className='w-96 mx-2'>
                     <FormLabel>Attendees</FormLabel>
                     <RadioGroup
                         row
@@ -815,7 +844,62 @@ function Show() {
                             label="Show"
                         />
                     </RadioGroup>
-                </FormControl>
+                </FormControl> */}
+
+
+                <div className='flex flex-row gap-2 flex-wrap '>
+
+                    <div className='border border-2-BackgroundPaper rounded p-2 w-96 mx-2'>
+
+                        <FormControl className='w-96  border-2'>
+                            <FormLabel>Attendees</FormLabel>
+                            <RadioGroup
+                                row
+                                value={formData.attendees}
+                                name="attendees"
+                                onChange={handleInputChange}
+                            >
+                                <FormControlLabel
+                                    value="hide"
+                                    control={<Radio />}
+                                    label="Hide"
+                                />
+                                <FormControlLabel
+                                    value="show"
+                                    control={<Radio />}
+                                    label="Show"
+                                />
+                            </RadioGroup>
+                        </FormControl>
+                    </div>
+
+                    {formData.dateType === 'single' && (
+
+                        <div className=' p-2 border border-2-BackgroundPaper rounded w-96'>
+                            <FormControl fullWidth>
+                                <FormLabel>Countdown Status</FormLabel>
+                                <RadioGroup
+                                    row
+                                    value={formData.countdownStatus || ''}
+                                    name="countdownStatus"
+                                    onChange={handleInputChange}
+                                >
+                                    <FormControlLabel
+                                        value="ACTIVE"
+                                        control={<Radio />}
+                                        label="Active"
+                                    />
+                                    <FormControlLabel
+                                        value="INACTIVE"
+                                        control={<Radio />}
+                                        label="InActive"
+                                    />
+                                </RadioGroup>
+                            </FormControl>
+                        </div>
+                    )}
+                </div>
+
 
                 <Typography variant="h5" className='ml-2' mb={3} fontWeight="bold">
                     Event Details
@@ -866,6 +950,20 @@ function Show() {
                             ))}
                         </CustomTextField>
 
+
+                        <CustomTextField
+                            required
+                            className='w-96'
+                            label="Venue"
+                            placeholder="Enter Venue"
+                            variant="outlined"
+                            value={formData.venue || ''}
+                            onChange={handleInputChange}
+                            name='venue'
+                            error={!!formErrors.venue}
+                            helperText={formErrors.venue}
+                        />
+
                     </div>
 
                     <div className='flex justify-between mx-2'>
@@ -882,130 +980,8 @@ function Show() {
                             helperText={formErrors.address}
                         />
 
-                        <CustomTextField
-                            select
-                            className='w-96'
-                            label="Country"
-                            value={formData.country || ''}
-                            onChange={e => {
-                                const selectedCountryId = e.target.value
-                                setFormData({ ...formData, country: selectedCountryId, state: '', city: '', area: '' })
-                                states(selectedCountryId)
-                            }}
-                            error={!!formErrors.country}
-                            helperText={formErrors.country}
-                        >
-                            <MenuItem value="" disabled>Select Country</MenuItem>
-                            {country.map((item) => (
-                                <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                            ))}
-                        </CustomTextField>
 
 
-                        <CustomTextField
-                            select
-                            className='w-96'
-                            label="State"
-                            value={formData.state || ''}
-                            onChange={e => {
-                                const selectedStateId = e.target.value
-                                setFormData({ ...formData, state: selectedStateId, city: '', area: '' })
-                                citys(selectedStateId)
-                            }}
-                            error={!!formErrors.state}
-                            helperText={formErrors.state}
-                            disabled={!formData.country}
-                        >
-                            <MenuItem value="" disabled>Select State</MenuItem>
-                            {state.map((item) => (
-                                <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
-                            ))}
-                        </CustomTextField>
-                    </div>
-
-                    <div className='flex mx-2 justify-between'>
-                        <CustomTextField
-                            select
-                            className='w-96'
-                            label="City"
-                            value={formData.city || ''}
-                            onChange={e => {
-                                const selectedCityId = e.target.value
-                                setFormData({ ...formData, city: selectedCityId, area: '' })
-                                area(selectedCityId)
-                            }}
-                            error={!!formErrors.city}
-                            helperText={formErrors.city}
-                            disabled={!formData.state}
-                        >
-                            <MenuItem value="" disabled>Select City</MenuItem>
-                            {allCitys.map((city) => (
-                                <MenuItem key={city._id} value={city._id}>{city.name}</MenuItem>
-                            ))}
-                        </CustomTextField>
-
-                        <CustomTextField
-                            select
-                            className='w-96'
-                            label='Area'
-                            value={formData.area || ''}
-                            onChange={e => setFormData({ ...formData, area: e.target.value })}
-                            error={!!formErrors.area}
-                            helperText={formErrors.area}
-                            disabled={!formData.city}
-                        >
-                            <MenuItem value="" disabled>Select Area</MenuItem>
-                            {allArea.map((area) => (
-                                <MenuItem key={area._id} value={area._id}>{area.name}</MenuItem>
-                            ))}
-                        </CustomTextField>
-
-                        <CustomTextField
-                            className='w-96 '
-                            label="Zip/Post Code"
-                            name='zip_code'
-                            value={formData.zip_code || ''}
-                            onChange={handleInputChange}
-                            error={!!formErrors.zip_code}
-
-                            helperText={formErrors.zip_code}
-                            placeholder="Enter Zip/Post Code"
-                            variant="outlined"
-
-                        />
-                    </div>
-
-                    <CustomTextField
-                        fullWidth
-                        name='description'
-                        className=' mx-2 mt-1'
-                        label="Description:"
-                        placeholder=" Description"
-                        multiline
-                        rows={6}
-                        variant="outlined"
-                        value={formData.description || ''}
-                        onChange={handleInputChange}
-                        error={!!formErrors.description}
-                        helperText={formErrors.description}
-                    />
-
-                    <CustomTextField
-                        fullWidth
-                        name='terms_and_conditions'
-                        className=' mx-2 mt-1 '
-                        label="Terms & Conditions:"
-                        placeholder=" Terms & Conditions"
-                        multiline
-                        rows={6}
-                        variant="outlined"
-                        value={formData.terms_and_conditions || ''}
-                        onChange={handleInputChange}
-                        error={!!formErrors.terms_and_conditions}
-                        helperText={formErrors.terms_and_conditions}
-                    />
-
-                    <div className='flex flex-row mt-2'>
 
                         <Autocomplete
                             multiple
@@ -1108,7 +1084,132 @@ function Show() {
                         />
 
 
+
+
+                        {/* 
+                        <CustomTextField
+                            select
+                            className='w-96'
+                            label="Country"
+                            value={formData.country || ''}
+                            onChange={e => {
+                                const selectedCountryId = e.target.value
+                                setFormData({ ...formData, country: selectedCountryId, state: '', city: '', area: '' })
+                                states(selectedCountryId)
+                            }}
+                            error={!!formErrors.country}
+                            helperText={formErrors.country}
+                        >
+                            <MenuItem value="" disabled>Select Country</MenuItem>
+                            {country.map((item) => (
+                                <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                            ))}
+                        </CustomTextField> */}
+
+                        {/* 
+                        <CustomTextField
+                            select
+                            className='w-96'
+                            label="State"
+                            value={formData.state || ''}
+                            onChange={e => {
+                                const selectedStateId = e.target.value
+                                setFormData({ ...formData, state: selectedStateId, city: '', area: '' })
+                                citys(selectedStateId)
+                            }}
+                            error={!!formErrors.state}
+                            helperText={formErrors.state}
+                            disabled={!formData.country}
+                        >
+                            <MenuItem value="" disabled>Select State</MenuItem>
+                            {state.map((item) => (
+                                <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>
+                            ))}
+                        </CustomTextField> */}
                     </div>
+
+                    <div className='flex mx-2 justify-between'>
+                        {/* <CustomTextField
+                            select
+                            className='w-96'
+                            label="City"
+                            value={formData.city || ''}
+                            onChange={e => {
+                                const selectedCityId = e.target.value
+                                setFormData({ ...formData, city: selectedCityId, area: '' })
+                                area(selectedCityId)
+                            }}
+                            error={!!formErrors.city}
+                            helperText={formErrors.city}
+                            disabled={!formData.state}
+                        >
+                            <MenuItem value="" disabled>Select City</MenuItem>
+                            {allCitys.map((city) => (
+                                <MenuItem key={city._id} value={city._id}>{city.name}</MenuItem>
+                            ))}
+                        </CustomTextField> */}
+
+                        {/* <CustomTextField
+                            select
+                            className='w-96'
+                            label='Area'
+                            value={formData.area || ''}
+                            onChange={e => setFormData({ ...formData, area: e.target.value })}
+                            error={!!formErrors.area}
+                            helperText={formErrors.area}
+                            disabled={!formData.city}
+                        >
+                            <MenuItem value="" disabled>Select Area</MenuItem>
+                            {allArea.map((area) => (
+                                <MenuItem key={area._id} value={area._id}>{area.name}</MenuItem>
+                            ))}
+                        </CustomTextField> */}
+
+                        {/* <CustomTextField
+                            className='w-96 '
+                            label="Zip/Post Code"
+                            name='zip_code'
+                            value={formData.zip_code || ''}
+                            onChange={handleInputChange}
+                            error={!!formErrors.zip_code}
+
+                            helperText={formErrors.zip_code}
+                            placeholder="Enter Zip/Post Code"
+                            variant="outlined"
+
+                        /> */}
+                    </div>
+
+                    <CustomTextField
+                        fullWidth
+                        name='description'
+                        className=' mx-2 mt-1'
+                        label="Description:"
+                        placeholder=" Description"
+                        multiline
+                        rows={6}
+                        variant="outlined"
+                        value={formData.description || ''}
+                        onChange={handleInputChange}
+                        error={!!formErrors.description}
+                        helperText={formErrors.description}
+                    />
+
+                    <CustomTextField
+                        fullWidth
+                        name='terms_and_conditions'
+                        className=' mx-2 mt-1 '
+                        label="Terms & Conditions:"
+                        placeholder=" Terms & Conditions"
+                        multiline
+                        rows={6}
+                        variant="outlined"
+                        value={formData.terms_and_conditions || ''}
+                        onChange={handleInputChange}
+                        error={!!formErrors.terms_and_conditions}
+                        helperText={formErrors.terms_and_conditions}
+                    />
+
 
                     <div className='flex flex-row gap-2'>
                         <CustomTextField
@@ -1171,82 +1272,59 @@ function Show() {
                         />
                     </div>
 
-                    <div className='flex flex-row gap-2'>
+                    <div className="flex flex-row gap-2">
                         <CustomTextField
-                            className='w-96 mx-2'
+                            className="flex-1 mx-2"
                             label="Contact Email"
-                            value={formData.contact_email || ''}
+                            value={formData.contact_email || ""}
                             onChange={handleInputChange}
-                            name='contact_email'
+                            name="contact_email"
                             placeholder="Enter Contact Email"
                             variant="outlined"
                             error={!!formErrors.contact_email}
                             helperText={formErrors.contact_email}
                         />
-                        <CustomTextField
-                            select
-                            className='w-96 mx-2'
-                            label="Tax %"
-                            value={formData.tax_percentage || ''}
-                            onChange={handleInputChange}
-                            name='tax_percentage'
-                            placeholder="Enter Tax %"
-                            variant="outlined"
-                            error={!!formErrors.tax_percentage}
-                            helperText={formErrors.tax_percentage}
-                        >
-                            <MenuItem value=''>Select Tax %</MenuItem>
-                            <MenuItem value='0'>No TAX</MenuItem>
-                            <MenuItem value='18'>18%</MenuItem>
-                        </CustomTextField>
 
-                        <CustomTextField
-                            className='w-96 mx-2'
-                            label="Commission %"
-                            value={formData.commission_percentage || ''}
-                            onChange={handleInputChange}
-                            name='commission_percentage'
-                            placeholder="Enter Commission %"
-                            variant="outlined"
-                            disabled={formData.tax_percentage === '0'}
-                        />
+                        {approval ? (
+                            <div className="flex mx-2 flex-1">
+                                <CustomTextField
+                                    select
+                                    className="w-full"
+                                    name="status"
+                                    label="Status"
+                                    value={formData.status || ""}
+                                    onChange={handleInputChange}
+                                    error={!!formErrors.status}
+                                    helperText={formErrors.status}
+                                >
+                                    <MenuItem value="ACTIVE">ACTIVE</MenuItem>
+                                    <MenuItem value="PENDING">PENDING</MenuItem>
+                                    <MenuItem value="EXPIRED">EXPIRED</MenuItem>
+                                    <MenuItem value="REJECTED">REJECTED</MenuItem>
+                                </CustomTextField>
+                            </div>
+                        ) : (
+                            <div className="flex mx-2 flex-1">
+                                <CustomTextField
+                                    select
+                                    className="w-full"
+                                    name="status"
+                                    label="Status"
+                                    value={formData.status || ""}
+                                    onChange={handleInputChange}
+                                    error={!!formErrors.status}
+                                    helperText={formErrors.status}
+                                    disabled
+                                >
+                                    <MenuItem value="PENDING">PENDING</MenuItem>
+                                </CustomTextField>
+                            </div>
+                        )}
                     </div>
+
 
                     {/* status */}
 
-                    {(approval) ? <div className='flex mx-2'>
-                        <CustomTextField
-                            select
-                            className='w-96'
-                            name='status'
-                            label='Status'
-                            value={formData.status || ''}
-                            onChange={handleInputChange}
-                            error={!!formErrors.status}
-                            helperText={formErrors.status}
-                        >
-                            <MenuItem value='ACTIVE'>ACTIVE</MenuItem>
-                            <MenuItem value='PENDING'>PENDING</MenuItem>
-                            <MenuItem value='EXPIRED'>EXPIRED</MenuItem>
-                            <MenuItem value='REJECTED'>REJECTED</MenuItem>
-                        </CustomTextField>
-                    </div> :
-                        <div className='flex mx-2'>
-                            <CustomTextField
-                                select
-                                className='w-96'
-                                name='status'
-                                label='Status'
-                                value={formData.status || ''}
-                                onChange={handleInputChange}
-                                error={!!formErrors.status}
-                                helperText={formErrors.status}
-                                disabled
-                            >
-                                <MenuItem value='PENDING'>PENDING</MenuItem>
-
-                            </CustomTextField>
-                        </div>}
 
 
                     <div className='flex mt-2'>

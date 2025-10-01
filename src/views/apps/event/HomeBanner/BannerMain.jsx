@@ -38,7 +38,8 @@ function BannerMain() {
         data,
         // Edit Api
         EditBanner,
-        DeleteBanner
+        DeleteBanner,
+        imageLoading
     } = useBannerContext();
 
     const [open, setOpen] = useState(false)
@@ -81,6 +82,7 @@ function BannerMain() {
                 // fetch banner 
                 FetchBanner={FetchBanner}
                 data={data}
+                imageLoading={imageLoading}
             />
 
 
@@ -111,6 +113,7 @@ function BannerMain() {
                 // Edit Api fun
                 EditBanner={EditBanner}
                 DeleteBanner={DeleteBanner}
+                imageLoading={imageLoading}
 
             />
         </div>

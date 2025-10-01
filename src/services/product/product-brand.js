@@ -71,7 +71,7 @@ const productService = {
             return response.data
         } catch (error) {
             console.error('Error adding bank:', error)
-            toast.success(error.response?.data?.message)
+            // toast.success(error.response?.data?.message)
             throw error
         }
     },
@@ -88,7 +88,7 @@ const productService = {
             return response.data
         } catch (error) {
             console.error('Error adding bank:', error)
-            toast.success(error.response?.data?.message)
+            // toast.success(error.response?.data?.message)
             throw error
         }
     }
