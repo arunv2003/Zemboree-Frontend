@@ -426,6 +426,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 error={!!companyErrors.aboutUs}
                 helperText={companyErrors.aboutUs}
               />
+              Ai Assistant
             </Grid>
 
 
