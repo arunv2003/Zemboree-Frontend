@@ -14,8 +14,6 @@ const salarySetupServices = {
             }
 
             const response = await axios.post(`${BASE_URL}/admin/payroll/createSalarySetup`, data, { headers })
-            console.log(response.data , "createSalarySetup")
-            toast.success(response.data.message)
             return response.data
         } catch (error) {
             console.error('Error adding reaction:', error)
@@ -33,7 +31,6 @@ const salarySetupServices = {
             }
 
             const response = await axios.get(`${BASE_URL}/admin/payroll/getAllSalarySetups`,  { headers })
-            console.log(response.data , "getAllSalarySetups")
             return response.data
         } catch (error) {
             console.error('Error adding reaction:', error)
@@ -49,7 +46,6 @@ const salarySetupServices = {
                 Authorization: `Bearer ${token}`
             }
             const response = await axios.put(`${BASE_URL}/admin/payroll/updateSalarySetup/${id}`, data,  { headers })
-            console.log(response.data , "updateSalarySetup")
             toast.success(response.data.message)
             return response.data
         } catch (error) {

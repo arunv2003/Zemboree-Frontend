@@ -1576,7 +1576,7 @@
     {
         "type": "submenu",
         "label": "Payroll",
-        "icon": "tabler-calendar-week",
+        "icon": "tabler-wallet",
         "children": [
             {
                 "type": "submenu",
