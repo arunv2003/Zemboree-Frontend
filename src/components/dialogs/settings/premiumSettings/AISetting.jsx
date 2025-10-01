@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
 import CustomTextField from "@/@core/components/mui/TextField";
-import { Button, ToggleButton, ToggleButtonGroup } from "@mui/material";
+import { Button, InputAdornment, ToggleButton, ToggleButtonGroup, Tooltip } from "@mui/material";
 import { Grid } from "@mui/system";
 import AIService from "@/services/ai.service/Artificial.service";
 import { toast } from "react-toastify";
+
 
 const AiSettings = ({ setSettingsModalOpen, run }) => {
   // default active gamini
@@ -11,7 +12,8 @@ const AiSettings = ({ setSettingsModalOpen, run }) => {
 
   const [gaminiData, setGaminiData] = useState({ apiAI: "", aiKey: "" });
   const [chatgptData, setChatgptData] = useState({ apiAI: "", aiKey: "" });
-
+  const [isEditable, setIsEditable] = useState(false);
+  const [isEditAPI, setIsEditisEditAPI] = useState(false);
   const isEditMode = false;
 
   const handleSubmit = async () => {
@@ -64,7 +66,7 @@ const AiSettings = ({ setSettingsModalOpen, run }) => {
   return (
     <Grid container spacing={3}>
       {/* Toggle to select which one is active */}
-      <Grid size={{ xs: 12, md: 12 }}>
+      <Grid item xs={12} md={12}>
         <ToggleButtonGroup
           value={activeProvider}
           exclusive
@@ -72,10 +74,38 @@ const AiSettings = ({ setSettingsModalOpen, run }) => {
             if (newProvider !== null) setActiveProvider(newProvider);
           }}
         >
-          <ToggleButton value="gamini">Gamini AI Active</ToggleButton>
-          <ToggleButton value="chatgpt">ChatGPT Active</ToggleButton>
+          <ToggleButton
+            value="gamini"
+            sx={{
+              '&.Mui-selected': {
+                backgroundColor: 'primary.main',
+                color: 'white',
+                '&:hover': {
+                  backgroundColor: 'primary.dark',
+                },
+              },
+            }}
+          >
+            Gamini AI Active
+          </ToggleButton>
+
+          <ToggleButton
+            value="chatgpt"
+            sx={{
+              '&.Mui-selected': {
+                backgroundColor: 'primary.main',
+                color: 'white',
+                '&:hover': {
+                  backgroundColor: 'primary.dark',
+                },
+              },
+            }}
+          >
+            ChatGPT Active
+          </ToggleButton>
         </ToggleButtonGroup>
       </Grid>
+
 
       {/* Gamini AI Section */}
       <Grid size={{ xs: 12, md: 12 }}>
@@ -89,9 +119,19 @@ const AiSettings = ({ setSettingsModalOpen, run }) => {
           onChange={(e) =>
             setGaminiData({ ...gaminiData, apiAI: e.target.value })
           }
-          disabled={isEditMode}
+          disabled={!isEditAPI}
+          InputProps={{
+            endAdornment: (
+              <InputAdornment position="end">
+                <Tooltip title={isEditAPI ? "Lock" : "Edit"} placement="top">
+                  <i className="tabler-edit text-xl cursor-pointer" onClick={() => setIsEditisEditAPI(!isEditAPI)} />
+                </Tooltip>
+              </InputAdornment>
+            ),
+          }}
         />
       </Grid>
+
       <Grid size={{ xs: 12, md: 12 }}>
         <CustomTextField
           fullWidth
@@ -100,9 +140,22 @@ const AiSettings = ({ setSettingsModalOpen, run }) => {
           onChange={(e) =>
             setGaminiData({ ...gaminiData, aiKey: e.target.value })
           }
-          disabled={isEditMode}
+          disabled={!isEditable} // controlled by state
+          InputProps={{
+            endAdornment: (
+              <InputAdornment position="end">
+                <Tooltip title={isEditable ? "Lock" : "Edit"} placement="top">
+                  <i
+                    className="tabler-edit text-xl cursor-pointer"
+                    onClick={() => setIsEditable(!isEditable)}
+                  />
+                </Tooltip>
+              </InputAdornment>
+            ),
+          }}
         />
       </Grid>
+
 
       {/* ChatGPT Section */}
       <Grid size={{ xs: 12, md: 12 }}>
@@ -117,6 +170,7 @@ const AiSettings = ({ setSettingsModalOpen, run }) => {
             setChatgptData({ ...chatgptData, apiAI: e.target.value })
           }
           disabled={isEditMode}
+
         />
       </Grid>
       <Grid size={{ xs: 12, md: 12 }}>
