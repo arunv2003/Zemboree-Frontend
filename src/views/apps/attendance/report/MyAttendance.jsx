@@ -1,9 +1,28 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Card, Button, Typography, Box, Grid, MenuItem, IconButton, Menu, Tooltip, CardContent } from '@mui/material'
+import {
+  Card,
+  Button,
+  Typography,
+  Box,
+  Grid,
+  MenuItem,
+  IconButton,
+  Menu,
+  Tooltip,
+  CardContent
+} from '@mui/material'
 import TuneIcon from '@mui/icons-material/Tune'
-import { useReactTable, getCoreRowModel, getFilteredRowModel, getPaginationRowModel, getSortedRowModel, flexRender, createColumnHelper } from '@tanstack/react-table'
+import {
+  useReactTable,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  flexRender,
+  createColumnHelper
+} from '@tanstack/react-table'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
@@ -19,13 +38,13 @@ import EmployeeService from '@/services/employee/EmployeeService'
 import { useAuth } from '@/contexts/AuthContext'
 import dayjs from 'dayjs'
 
-
 // Fuzzy search
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
   addMeta({ itemRank })
   return itemRank.passed
 }
+
 // Debounced input
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
   const [value, setValue] = useState(initialValue)
@@ -38,6 +57,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
   }, [value])
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
+
 // Convert decimal hours -> HH:MM
 const formatHours = hours => {
   if (!hours || isNaN(hours)) return '00:00'
@@ -61,47 +81,52 @@ const AttendanceReport = () => {
   const handleMenuOpen = event => setAnchorEl(event.currentTarget)
   const handleMenuClose = () => setAnchorEl(null)
 
-  const getShift = async () => {
-    const response = await workShiftService.getWorkShift()
-  }
-  getShift()
+  // fetch shifts (if required)
+  useEffect(() => {
+    const getShift = async () => {
+      await workShiftService.getWorkShift()
+    }
+    getShift()
+  }, [])
 
+  // fetch employee list
   const fetchEmpList = async () => {
     const response = await EmployeeService.getList()
-
     setEmpList(response)
   }
   useEffect(() => {
     fetchEmpList()
   }, [])
 
-  const formatDate = dateString => {
-    if (!dateString) return ''
-    const d = new Date(dateString)
-    const day = String(d.getDate()).padStart(2, '0')
-    const month = String(d.getMonth() + 1).padStart(2, '0')
-    const year = d.getFullYear()
-    return `${day}-${month}-${year}`
-  }
-
   const handleFilter = async () => {
     const id = employee || user?.userId?._id
 
-    const data = {
-      fromDate: fromDate,
-      toDate: toDate
+    const body = {
+      fromDate,
+      toDate
     }
-    const result = await punchService.EmployAttendance(id, data)
 
-    setData(result?.data || [])
-    setSummary(result?.data?.summary || {})
+    const result = await punchService.EmployAttendance(id, body)
+    const rows = result?.data || []
+
+    setData(rows)
+
+    // Build summary on frontend
+    const totalDays = rows.length
+    const presentDays = rows.filter(r => r.status === 'Present').length
+    const absentDays = rows.filter(r => r.status === 'Absent').length
+    const lateDays = rows.filter(r => r.isLate).length
+    const totalHours = rows.reduce((sum, r) => sum + (r.totalMinutes || 0) / 60, 0)
+
+    setSummary({ totalDays, presentDays, absentDays, lateDays, totalHours })
   }
 
   const handleReset = () => {
     setFromDate('')
     setToDate('')
     setEmployee('')
-    fetchData()
+    setData([])
+    setSummary({})
   }
 
   // Columns
@@ -112,50 +137,30 @@ const AttendanceReport = () => {
       columnHelper.accessor('employee_id', {
         header: 'Employee Name',
         cell: ({ row, table }) => {
-          // Try to get the current row's name
-          const currentName = row.original?.employee_id?.name;
-
-          // If not found, look for the first available name in the table rows
+          const currentName = row.original?.employee_id?.name
           const fallbackName = table
             .getRowModel()
-            .rows
-            .map(r => r.original?.employee_id?.name)
-            .find(name => !!name); // first non-empty name
+            .rows.map(r => r.original?.employee_id?.name)
+            .find(name => !!name)
 
-          return (
-            <Typography>
-              {currentName || fallbackName || ''}
-            </Typography>
-          );
-        },
+          return <Typography>{currentName || fallbackName || ''}</Typography>
+        }
       }),
-
       columnHelper.accessor('date', {
         header: 'Date',
         cell: ({ row }) => <Typography>{dayjs(row.original.date).format('DD MMM YYYY')}</Typography>
       }),
-
       columnHelper.accessor('status', {
         header: 'Status',
         cell: ({ row }) => <Typography>{row.original.status}</Typography>
       }),
-
       columnHelper.accessor('punchIn', {
         header: 'Clock In',
         cell: ({ row }) => {
-          const time = row.original?.punchIn?.time;
-          console.log(time, 'time');
-
-          return (
-            <Typography>
-              {time ? dayjs(time).format('hh:mm A') : 'N/A'}
-            </Typography>
-          );
+          const time = row.original?.punchIn?.time
+          return <Typography>{time ? dayjs(time).format('hh:mm A') : 'N/A'}</Typography>
         }
       }),
-
-
-
       columnHelper.accessor('punchIn', {
         header: 'In Location',
         cell: ({ row }) => {
@@ -179,22 +184,13 @@ const AttendanceReport = () => {
           )
         }
       }),
-
-
       columnHelper.accessor('punchOut', {
         header: 'Clock Out',
         cell: ({ row }) => {
-          const time = row.original?.punchOut?.time;
-          console.log(time, 'time');
-
-          return (
-            <Typography>
-              {time ? dayjs(time).format('hh:mm A') : 'N/A'}
-            </Typography>
-          );
+          const time = row.original?.punchOut?.time
+          return <Typography>{time ? dayjs(time).format('hh:mm A') : 'N/A'}</Typography>
         }
       }),
-
       columnHelper.accessor('punchOut', {
         header: 'Out Location',
         cell: ({ row }) => {
@@ -218,42 +214,24 @@ const AttendanceReport = () => {
           )
         }
       }),
-
       columnHelper.accessor('isLate', {
         header: 'Late',
         cell: ({ row }) => <Typography>{row.original.isLate ? 'Yes' : 'No'}</Typography>
       }),
-
       columnHelper.accessor('notes', {
         header: 'Early Leaving',
         cell: ({ row }) => <Typography>{row.original.notes ? 'Yes' : 'No'}</Typography>
       }),
-
-      // columnHelper.accessor('totalMinutes', {
-      //   header: 'Working Time',
-      //   cell: ({ row }) => {
-      //     const hours = Math.floor(row.original.totalMinutes / 60)
-      //     const minutes = row.original.totalMinutes % 60
-      //     return <Typography>{`${hours}h ${minutes}m`||"N/A"}</Typography>
-      //   }
-      // })
       columnHelper.accessor('totalMinutes', {
         header: 'Working Time',
         cell: ({ row }) => {
-          const total = row.original.totalMinutes;
-
-          if (total == null) {
-            // if totalMinutes is null or undefined
-            return <Typography>00h:00m</Typography>;
-          }
-
-          const hours = Math.floor(total / 60);
-          const minutes = total % 60;
-
-          return <Typography>{`${hours}h ${minutes}m`}</Typography>;
+          const total = row.original.totalMinutes
+          if (total == null) return <Typography>00h:00m</Typography>
+          const hours = Math.floor(total / 60)
+          const minutes = total % 60
+          return <Typography>{`${hours}h ${minutes}m`}</Typography>
         }
-      }),
-
+      })
     ]
   }, [])
 
@@ -270,7 +248,6 @@ const AttendanceReport = () => {
     getPaginationRowModel: getPaginationRowModel()
   })
 
-  // Export & print functions
   const handleDownloadPDF = async () => {
     handleMenuClose()
     const element = document.getElementById('attendance-report')
@@ -324,8 +301,8 @@ const AttendanceReport = () => {
                 label='Employee'
                 value={employee}
                 onChange={e => {
-                  setEmployee(e.target.value);  // select ki value set ho
-                  setData("");                  // data blank ho jaye
+                  setEmployee(e.target.value)
+                  setData([])
                 }}
               >
                 {empList?.data?.map(emp => (
@@ -342,12 +319,11 @@ const AttendanceReport = () => {
                 disabled
                 onChange={e => {
                   setEmployee(user?._id)
-                  setData("")  // yaha pe bhi blank karna
+                  setData([])
                 }}
               />
             )}
           </Grid>
-
 
           {/* From Date */}
           <Grid item xs={12} sm={3}>
@@ -357,7 +333,7 @@ const AttendanceReport = () => {
               InputLabelProps={{ shrink: true }}
               value={fromDate}
               onChange={e => setFromDate(e.target.value)}
-               inputProps={{
+              inputProps={{
                 max: new Date().toISOString().split('T')[0]
               }}
               fullWidth
@@ -385,11 +361,10 @@ const AttendanceReport = () => {
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
               placeholder='Search...'
-
             />
           </Grid>
 
-          {/* Filter + Tune Icon (same line) */}
+          {/* Filter + Tune Icon */}
           <Grid item xs={12} sm={2} mt={5}>
             <Box display='flex' alignItems='center' gap={1}>
               <Button variant='contained' onClick={handleFilter}>
@@ -411,7 +386,7 @@ const AttendanceReport = () => {
       </Box>
 
       {/* Table */}
-      <div className='overflow-x-auto'>
+      <div id='attendance-report' className='overflow-x-auto'>
         <table className={styles.table}>
           <thead>
             {table.getHeaderGroups().map(headerGroup => (
@@ -465,6 +440,7 @@ const AttendanceReport = () => {
           <Typography>Total Working days: {summary.totalDays || 0} Days</Typography>
           <Typography>Total Present: {summary.presentDays || 0} Days</Typography>
           <Typography>Total Absence: {summary.absentDays || 0} Days</Typography>
+          <Typography>Total Leave: {summary.leaveDays || 0} Days</Typography>
           <Typography>Total Late: {summary.lateDays || 0} Days</Typography>
           <Typography fontWeight='bold'>Total Hours: {formatHours(summary.totalHours || 0)}</Typography>
         </Box>
