@@ -1,8 +1,9 @@
-import SalarySetupPage from "@/views/apps/payroll/salarySetup"
+
+import SalarySetupTable from "@/views/apps/payroll/salarySetupTable"
 
 const SalarySetup = () => {
   return (
-    <SalarySetupPage />
+    <SalarySetupTable />
   )
 }
 
