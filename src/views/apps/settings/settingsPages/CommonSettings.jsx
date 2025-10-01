@@ -22,12 +22,14 @@ import {
   Email,
   Payment,
   Message,
+  PrecisionManufacturing
 } from "@mui/icons-material";
 import { Grid } from "@mui/system";
 import DialogCloseButton from "@/components/dialogs/DialogCloseButton";
 import SmsSettings from "@/components/dialogs/settings/commonSettings/SMS_Activation";
 import PaymentSettings from "@/components/dialogs/settings/commonSettings/PaymentGateway";
 import SystemSupport from "@/components/dialogs/settings/commonSettings/SystemSupport";
+
 
 
 const settingsItems = [
@@ -47,14 +49,15 @@ const settingsItems = [
 
   {
     id: 3,
-    title: "Customer System Support",
-    description: "Get dedicated support to manage customer inquiries and resolve system-related issues efficiently.",
-    icon: <Language className="text-gray-600" />,
+    title: "System Setting",
+    description: "Leverage AI-powered solutions to automate processes, enhance decision-making, and deliver smarter, faster customer experiences.",
+    icon: <PrecisionManufacturing className="text-gray-600" />,
   },
+
   {
     id: 4,
-    title: "Cache",
-    description: "Configure caching for optimized speed",
+    title: "Invoice Settings",
+    description: "Company Information",
     icon: <Cached className="text-gray-600" />,
   },
   {
@@ -168,13 +171,14 @@ export default function CommonSettings() {
         <CardContent>
           {selectedSetting?.id === 1 && <SmsSettings onClose={handleClose} />}
           {selectedSetting?.id === 2 && (
-           <PaymentSettings/>
+            <PaymentSettings />
           )}
           {selectedSetting?.id === 3 && (
-            <SystemSupport/>
+            "ssdsdd"
           )}
           {selectedSetting?.id === 4 && (
-            <Typography>Language Management Settings...</Typography>
+            // <InvoiceSettingForm/>
+            "saksaks"
           )}
           {selectedSetting?.id === 5 && (
             <Typography>Language Management Settings...</Typography>

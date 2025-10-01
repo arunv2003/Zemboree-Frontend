@@ -62,7 +62,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
 
   const newPersonalizedURL = async (name) => {
     const result = await PersonalizedURLCheck.checkPresonalizedURL(name)
-     setUrlFormData(prev => ({ ...prev, url: result.data }))
+    setUrlFormData(prev => ({ ...prev, url: result.data }))
   }
 
   useEffect(() => {
@@ -386,6 +386,30 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 ))}
               </CustomTextField>
             </Grid>
+            <Grid size={{xs:12,md:6}}>
+              <CustomTextField
+                fullWidth
+                label={
+                  <>
+                    GST Number <span style={{ color: 'red' }}>*</span>{' '}
+                  </>
+                }
+                placeholder="Ex:27AAAPL1234C1Z1"
+                name="GST Number"
+                value={companyFormData.gstNumber}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  // allow only alphabets and numbers
+                  const sanitizedValue = value.replace(/[^a-zA-Z0-9]/g, '');
+                  handleCompanyChange('gstNumber')({
+                    target: { value: sanitizedValue },
+                  });
+                }}
+                error={!!companyErrors.gstNumber}
+                helperText={companyErrors.gstNumber || "Only letters and numbers are allowed"}
+              />
+            </Grid>
+
             <Grid size={{ xs: 12 }}>
               <CustomTextField
                 fullWidth
@@ -402,6 +426,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 error={!!companyErrors.aboutUs}
                 helperText={companyErrors.aboutUs}
               />
+              Ai Assistant
             </Grid>
 
 

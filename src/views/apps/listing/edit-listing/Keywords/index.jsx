@@ -50,9 +50,17 @@ const KeywordManager = ({ nextHandle }) => {
         searchTerm.trim()
       );
 
-      if (response.data) {
-        setFilteredKeywords(response.data || []);
-        setCategoryInfo(response.data || null);
+      if (response?.data) {
+        // If API returns object: { name, parent, keywords }
+        if (Array.isArray(response.data)) {
+          setFilteredKeywords(response.data);
+        } else {
+          setFilteredKeywords(response.data.keywords || []);
+          setCategoryInfo({
+            name: response.data.name,
+            parent: response.data.parent
+          });
+        }
       } else {
         setError('No results found');
         setFilteredKeywords([]);
@@ -66,16 +74,15 @@ const KeywordManager = ({ nextHandle }) => {
     }
   };
 
-  const handleSearch = (e) => {
-    e.preventDefault();
-    searchKeywords();
-  };
+  // Debounce search when typing
+  useEffect(() => {
+    if (!searchTerm) return;
+    const delayDebounce = setTimeout(() => {
+      searchKeywords();
+    }, 500);
 
-  const handleKeyPress = (e) => {
-    if (e.key === 'Enter') {
-      handleSearch(e);
-    }
-  };
+    return () => clearTimeout(delayDebounce);
+  }, [searchTerm]);
 
   const handleToggleKeyword = (keyword) => {
     const currentKeywords = keywordsFormData.keywords || [];
@@ -85,8 +92,7 @@ const KeywordManager = ({ nextHandle }) => {
     handleKeywordsChange('keywords', newKeywords);
   };
 
-  const handleRemoveKeyword = (keyword, e) => {
-    e.stopPropagation();
+  const handleRemoveKeyword = (keyword) => {
     handleKeywordsChange(
       'keywords',
       (keywordsFormData.keywords || []).filter(k => k !== keyword)
@@ -137,17 +143,8 @@ const KeywordManager = ({ nextHandle }) => {
             placeholder="Search keywords..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            onKeyPress={handleKeyPress}
             disabled={isLoading || !companyFormData?.businessCategory}
           />
-          <Button
-            variant="contained"
-            onClick={handleSearch}
-            disabled={isLoading || !companyFormData?.businessCategory}
-            sx={{ minWidth: 120 }}
-          >
-            {isLoading ? <CircularProgress size={24} /> : 'Search'}
-          </Button>
         </Box>
 
         {/* Error Messages */}
@@ -182,9 +179,9 @@ const KeywordManager = ({ nextHandle }) => {
                 </Box>
               ) : filteredKeywords.length > 0 ? (
                 <List dense>
-                  {filteredKeywords.map((keyword) => (
+                  {filteredKeywords.map((keyword, i) => (
                     <ListItem
-                      key={keyword}
+                      key={`${keyword}-${i}`}
                       disablePadding
                       onClick={() => handleToggleKeyword(keyword)}
                       sx={{
@@ -243,11 +240,11 @@ const KeywordManager = ({ nextHandle }) => {
                   maxHeight: 280,
                   overflow: 'auto'
                 }}>
-                  {keywordsFormData.keywords.map((keyword) => (
+                  {keywordsFormData.keywords.map((keyword, i) => (
                     <Chip
-                      key={keyword}
+                      key={`${keyword}-${i}`}
                       label={keyword}
-                      onDelete={(e) => handleRemoveKeyword(keyword, e)}
+                      onDelete={() => handleRemoveKeyword(keyword)}
                       color="primary"
                       sx={{
                         '& .MuiChip-deleteIcon': {
@@ -275,19 +272,6 @@ const KeywordManager = ({ nextHandle }) => {
             </Box>
           </Grid>
         </Grid>
-
-        {/* Action Buttons */}
-        {/* <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, mt: 4 }}>
-          <Button
-            type="submit"
-            variant="contained"
-            color="primary"
-            disabled={isLoading}
-            sx={{ minWidth: 120 }}
-          >
-            {isLoading ? <CircularProgress size={24} /> : 'Next'}
-          </Button>
-        </Box> */}
       </CardContent>
     </Card>
   );
