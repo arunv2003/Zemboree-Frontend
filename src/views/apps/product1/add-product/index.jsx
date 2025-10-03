@@ -13,7 +13,7 @@ import TabPanel from '@mui/lab/TabPanel'
 import CustomTabList from '@core/components/mui/TabList'
 
 const AddProductPage = ({ tabContentList }) => {
-    const [activeTab, setActiveTab] = useState('addProduct')
+    const [activeTab, setActiveTab] = useState('pendingProduct')
 
     const handleChange = (event, value) => {
         setActiveTab(value)
