@@ -14,6 +14,7 @@ const PersonalizedUrlForm = ({ nextHandle }) => {
     validateUrl,
     urlErrors
   } = useUpdateListingFormContext()
+  
 
   const handleSubmit = (e) => {
     e.preventDefault()
