@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { toast } from 'react-toastify'
 
 const BASE_URL = process.env.NEXT_PUBLIC_URL
 
@@ -116,7 +117,7 @@ const productGroupService = {
             const response = await axios.delete(`${BASE_URL}/admin/product-group/${docid}`, { headers })
             return response.data
         } catch (error) {
-            console.error('Error dalete country:', error)
+            toast.error(error.response?.data?.message)
             throw error
         }
     }
