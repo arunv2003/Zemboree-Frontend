@@ -54,22 +54,7 @@ const businessStatusService = {
     }
   },
 
-  // getBusinessStatusById: async id => {
-  //   const token = sessionStorage.getItem('user_token')
-
-  //   try {
-  //     const headers = {
-  //       Authorization: `Bearer ${token}`,
-  //       'Content-Type': 'application/json'
-  //     }
-
-  //     const response = await axios.get(`${BASE_URL}/business-status/get-natureById/${id}`, { headers })
-  //     return response.data
-  //   } catch (error) {
-  //     console.error('Error getting business nature:', error)
-  //     throw error
-  //   }
-  // },
+  
 
   updateBusinessStatus: async (statusId, requestBody) => {
     const token = sessionStorage.getItem('user_token')
@@ -105,7 +90,23 @@ const businessStatusService = {
       console.error('Error delete business status:', error)
       throw error
     }
-  }
+  },
+  getBusinessDescription: async(data) => {
+    const token = sessionStorage.getItem('user_token')
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+
+      const response = await axios.post(`${BASE_URL}/admin-business/ai-description`,data, { headers })
+      return response.data
+    } catch (error) {
+      console.error('Error getting business nature:', error)
+      throw error
+    }
+  },
 }
 
 export default businessStatusService

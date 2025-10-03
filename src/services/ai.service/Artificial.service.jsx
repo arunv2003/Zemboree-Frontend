@@ -32,6 +32,7 @@ const AIService = {
             console.error(error);
         }
     },
+    
 
 }
 
