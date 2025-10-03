@@ -30,6 +30,10 @@ import SlugCheck from '@/services/product/product1'
 const BasicInfoTab = () => {
   const { setCategoryName, categoryName, handleFormChange, formData } = useproductContext()
 
+  console.log(categoryName, "categoryNamecategoryNamecategoryNamecategoryName");
+  console.log(formData, "formDataformDataformDataformDataformDataformData");
+
+
   const [categorySearchQuery, setCategorySearchQuery] = useState('')
   const [categorySearchResults, setCategorySearchResults] = useState([])
   const [selectedCategories, setSelectedCategories] = useState([])
@@ -93,6 +97,30 @@ const BasicInfoTab = () => {
   }
 
   const categoryTree = buildCategoryTree(allCategories)
+  // Sync categoryId from formData on load
+  useEffect(() => {
+    const fetchCategoryById = async () => {
+      if (formData.categoryId && !categoryName?.length) {
+        try {
+          const res = await ProductCategory.getCategoryById(formData.categoryId) 
+          const cat = res?.data
+          if (cat) {
+            const withBreadcrumb = {
+              ...cat,
+              breadcrumb: [...(cat.parents || []), cat.name].join(' → ')
+            }
+            setCategoryName([withBreadcrumb])   
+            setSelectedCategories([withBreadcrumb])
+            setCategorySearchQuery(withBreadcrumb.breadcrumb)
+          }
+        } catch (err) {
+          console.error("Error fetching category:", err)
+        }
+      }
+    }
+
+    fetchCategoryById()
+  }, [formData.categoryId])
 
   // Expand top-level categories
   useEffect(() => {
