@@ -19,13 +19,18 @@ import FiberManualRecordOutlinedIcon from '@mui/icons-material/FiberManualRecord
 import { useAddListingFormContext } from '@/hooks/useAddListingForm'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import serviceAttributeService from '@/services/business/service/serviceAttribute.service'
+import BusinessDescription from "@/services/business/businessStatus.service"
 import PersonalizedURLCheck from "@/services/business/manageBusiness.service"
-import { Autocomplete } from '@mui/material'
+import { Autocomplete, Box, Button, Dialog, DialogContent, DialogTitle, InputAdornment } from '@mui/material'
+import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 
 const FormLayoutsSeparator = ({ nextHandle }) => {
   const [subCategories, setSubCategories] = useState([])
+  const [prompt, setPrompt] = useState("");
+  const [EditModalOpen, setEditModalOpen] = useState(false)
   const [isAttributesLoading, setIsAttributesLoading] = useState(false)
   const [attributes, setAttributes] = useState([]);
+  const [loadingAI, setLoadingAI] = useState(false);
   // const [category, setCategory] = useState()
 
   const {
@@ -169,6 +174,53 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
     handleCompanyChange('businessCategory')(e)
     handleCompanyChange('businessSubCategory')({ target: { value: '' } })
   }
+
+  const handleAI = async () => {
+    setLoadingAI(true); // start loading
+    const rawData = { ...companyFormData };
+    const mappedData = {
+      ...rawData,
+      businessNature: businessNature?.find(x => x._id === rawData.businessNature)?.name || rawData.businessNature,
+      employeeNumber: employeeNumber?.find(x => x._id === rawData.employeeNumber)?.name || rawData.employeeNumber,
+      businessLegal: legalStatus?.find(x => x._id === rawData.businessLegal)?.name || rawData.businessLegal,
+      gstTurnOver: turnover?.find(x => x._id === rawData.gstTurnOver)?.name || rawData.gstTurnOver,
+      businessCategory: categoryTree ? findCategoryName(categoryTree, rawData.businessCategory) : rawData.businessCategory,
+    };
+
+    handleCompanyChange("aboutUs")({ target: { value: "Loading..." } });
+    const result = await BusinessDescription.getBusinessDescription(mappedData);
+    if (result?.description) {
+      handleCompanyChange("aboutUs")({ target: { value: result.description } });
+    }
+
+  };
+
+
+  // Helper: find category name recursively
+  const findCategoryName = (nodes, id) => {
+    for (const node of nodes) {
+      if (node._id === id) return node.name;
+      if (node.children && node.children.length) {
+        const childName = findCategoryName(node.children, id);
+        if (childName) return childName;
+      }
+    }
+    return id;
+  };
+
+
+  const handlePrompt = async () => {
+    setLoadingAI(true);
+    handleCompanyChange("aboutUs")({ target: { value: "Loading..." } });
+    setEditModalOpen(false)
+    const result = await BusinessDescription.getBusinessDescription({ prompt });
+    setPrompt("")
+    if (result?.description) {
+      handleCompanyChange("aboutUs")({ target: { value: result.description } });
+    }
+
+  }
+
 
   return (
     <Card>
@@ -386,7 +438,7 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
                 ))}
               </CustomTextField>
             </Grid>
-            <Grid size={{xs:12,md:6}}>
+            <Grid size={{ xs: 12, md: 6 }}>
               <CustomTextField
                 fullWidth
                 label={
@@ -411,22 +463,47 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
             </Grid>
 
             <Grid size={{ xs: 12 }}>
-              <CustomTextField
-                fullWidth
-                rows={4}
-                multiline
-                label={
-                  <>
-                    About Us <span style={{ color: 'red' }}>*</span>{' '}
-                  </>
-                }
-                placeholder='Write Something about Business and Services'
-                value={companyFormData.aboutUs}
-                onChange={handleCompanyChange('aboutUs')}
-                error={!!companyErrors.aboutUs}
-                helperText={companyErrors.aboutUs}
-              />
-              Ai Assistant
+              <Box>
+                {/* Full width CustomTextField */}
+                <CustomTextField
+                  fullWidth
+                  rows={6}
+                  multiline
+                  label={
+                    <>
+                      About Us <span style={{ color: 'red' }}>*</span>
+                    </>
+                  }
+                  placeholder="Write Something about Business and Services"
+                  value={companyFormData.aboutUs}
+                  onChange={handleCompanyChange('aboutUs')}
+                  error={!!companyErrors.aboutUs}
+                  helperText={companyErrors.aboutUs}
+                />
+                <Box mt={2} display="flex" justifyContent="flex-end" gap={2}>
+                  <Button
+                    variant="outlined"
+                    sx={{ borderRadius: 2, fontWeight: 500 }}
+                    disabled={
+                      !companyFormData?.companyName &&
+                      !companyFormData?.establishYear &&
+                      !companyFormData?.companyCeo &&
+                      !companyFormData?.businessNature
+                    }
+                    onClick={handleAI}
+                  >
+                    Ai Assistant
+                  </Button>
+                  <Button
+                    variant="outlined"
+                    sx={{ borderRadius: 2, fontWeight: 500 }}
+                    onClick={() => setEditModalOpen(true)}
+                  >
+                    Write Prompts
+                  </Button>
+                 
+                </Box>
+              </Box>
             </Grid>
 
 
@@ -587,6 +664,45 @@ const FormLayoutsSeparator = ({ nextHandle }) => {
         </CardContent>
         <Divider />
       </form>
+
+      <Dialog
+        fullWidth
+        open={EditModalOpen}
+        maxWidth="md"
+        scroll="body"
+        sx={{ "& .MuiDialog-paper": { overflow: "visible" } }}
+      >
+        <DialogCloseButton onClick={() => setEditModalOpen(false)} disableRipple>
+          <i className="tabler-x" />
+        </DialogCloseButton>
+        {/* 
+        <DialogTitle variant="h4" className="text-center">
+          Write Business Prompt
+        </DialogTitle> */}
+
+        <DialogContent className="flex flex-col gap-4">
+          <CustomTextField
+            fullWidth
+            rows={6}
+            multiline
+            placeholder="Write Business Prompt"
+            value={prompt}                  // bind value
+            onChange={(e) => setPrompt(e.target.value)} // update state
+            error={!!companyErrors.aboutUs}
+            helperText={companyErrors.aboutUs}
+          />
+
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={handlePrompt}
+            sx={{ alignSelf: "center" }}
+          >
+            Generate
+          </Button>
+        </DialogContent>
+      </Dialog>
+
     </Card>
   )
 }
