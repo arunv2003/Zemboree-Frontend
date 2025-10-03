@@ -29,7 +29,9 @@ import { toast } from 'react-toastify'
 const AddEditProductForm = ({ productId }) => {
     const router = useRouter()
     const [activeTab, setActiveTab] = useState('basic')
-    const { formData } = useproductContext()
+    const { formData ,fetchProduct} = useproductContext()
+
+    
 
     const tabOrder = ['basic', 'groupCategory', 'details', 'shipping', 'Manufacturing', 'seo']
     const currentTabIndex = tabOrder.indexOf(activeTab)

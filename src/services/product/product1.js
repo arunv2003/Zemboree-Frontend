@@ -59,12 +59,10 @@ const product1Service = {
 
     getProductById1: async (productId) => {
         const token = sessionStorage.getItem('user_token')
-
         try {
             const headers = {
                 Authorization: `Bearer ${token}`
             }
-
             const response = await axios.get(`${BASE_URL}/admin/product1/${productId}`, { headers })
             return response.data
         } catch (error) {
