@@ -13,7 +13,6 @@ import {
   Menu,
   MenuItem,
   IconButton,
-  TablePagination
 } from '@mui/material'
 import { jsPDF } from 'jspdf'
 import html2canvas from 'html2canvas'
@@ -30,8 +29,6 @@ import {
 } from '@tanstack/react-table'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import CustomTextField from '@/@core/components/mui/TextField'
-import ChevronRight from '@menu/svg/ChevronRight'
-import classnames from 'classnames'
 import styles from '@core/styles/table.module.css'
 import TablePaginationComponent from '@/components/TablePaginationComponent'
 import punchService from '@/services/attendance/punchInOut.service'
@@ -40,7 +37,6 @@ import DesignationService from '@/services/employee/Master/DesignationService'
 import EmployeeService from '@/services/employee/EmployeeService'
 import BranchService from '@/services/employee/Master/BranchService'
 import manageHolidaysServices from '@/services/leave-management/manageHolidays'
-import leaveManegmentService from '@/services/leave-management/leaveOpeningDetails'
 import { toast } from 'react-toastify'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -76,7 +72,6 @@ const getDaysInMonth = (year, month) => {
   return new Date(year, month + 1, 0).getDate()
 }
 
-// ✅ Employee ke liye personal stats calculate karne ka helper
 const calculateEmployeeStats = (emp, year, monthIndex) => {
   const daysInMonth = getDaysInMonth(year, monthIndex)
   let present = 0, absent = 0, leave = 0, holidays = 0, offDays = 0, halfDays = 0, lateDays = 0, workingDays = 0

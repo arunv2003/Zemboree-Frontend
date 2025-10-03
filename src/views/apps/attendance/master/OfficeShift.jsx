@@ -20,6 +20,7 @@ import styles from '@core/styles/table.module.css'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import DeleteConfirmationDialog from '../../deleteConfirmation'
 import { toast } from 'react-toastify'
+import { useAuth } from '@/contexts/AuthContext'
 
 const columnHelper = createColumnHelper()
 
@@ -51,6 +52,8 @@ const OfficeShift = () => {
   const [editOpen, setEditOpen] = useState(false)
   const [addOpen, setAddOpen] = useState(false)
   const [selectedShift, setSelectedShift] = useState(null)
+
+  const { hasPermission } = useAuth()
 
   const [newShift, setNewShift] = useState({
     shiftName: '',
@@ -124,14 +127,14 @@ const OfficeShift = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className='flex items-center gap-2'>
-            <Button size='small' onClick={() => handleEdit(row.original)}>
+            {hasPermission('attendance_master_shift:edit') && <Button size='small' onClick={() => handleEdit(row.original)}>
               <i className='tabler-edit' />
-            </Button>
-            <DeleteConfirmationDialog
+            </Button>}
+          {hasPermission('attendance_master_shift:delete') && <DeleteConfirmationDialog
               itemName='Office Shift'
               onConfirm={() => handleDelete(row.original._id)}
               icon={<i className='tabler-trash text-2xl text-error' />}
-            />
+            />}
           </div>
         )
       })
@@ -164,9 +167,9 @@ const OfficeShift = () => {
               placeholder='Search all columns...'
               sx={{ minWidth: 200, maxWidth: 300 }}
             />
-            <Button variant='contained' onClick={handleAddOpen}>
+           {hasPermission('attendance_master_shift:add') && <Button variant='contained' onClick={handleAddOpen}>
               Add Shift
-            </Button>
+            </Button>}
           </Box>
         }
       />

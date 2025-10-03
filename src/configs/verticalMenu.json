@@ -1800,7 +1800,10 @@
                     {
                         "type": "item",
                         "label": "Office Shift",
-                        "href": "/apps/attendance/office-shift"
+                        "href": "/apps/attendance/office-shift",
+                        "permissions": [
+                            "attendance_office_shift:view"
+                        ]
                     },
                     {
                         "type": "item",
