@@ -28,10 +28,12 @@ import { useproductContext } from '@/contexts/productContext'
 import SlugCheck from '@/services/product/product1'
 
 const BasicInfoTab = () => {
-  const { setCategoryName, categoryName, handleFormChange, formData } = useproductContext()
+  const { setCategoryName, categoryName, handleFormChange, formData,updateProductId } = useproductContext()
+  
+  
+// console.log(updateProductId,"productIdproductIdproductId");
 
-  console.log(categoryName, "categoryNamecategoryNamecategoryNamecategoryName");
-  console.log(formData, "formDataformDataformDataformDataformDataformData");
+
 
 
   const [categorySearchQuery, setCategorySearchQuery] = useState('')
@@ -97,7 +99,6 @@ const BasicInfoTab = () => {
   }
 
   const categoryTree = buildCategoryTree(allCategories)
-  // Sync categoryId from formData on load
   useEffect(() => {
     const fetchCategoryById = async () => {
       if (formData.categoryId && !categoryName?.length) {
@@ -136,11 +137,11 @@ const BasicInfoTab = () => {
   }
 
   const handleSelectCategory = (cat) => {
-    handleFormChange('categoryId', cat._id)   // Save ID
-    setCategoryName([cat])                     // Save full object in context
-    setSelectedCategories([cat])               // Update local selection
-    setCategorySearchQuery(cat.breadcrumb)    // Show in input
-    setCategorySearchResults([])              // Clear search results
+    handleFormChange('categoryId', cat._id)   
+    setCategoryName([cat])                    
+    setSelectedCategories([cat])               
+    setCategorySearchQuery(cat.breadcrumb)    
+    setCategorySearchResults([])             
   }
 
   const handleRemoveCategory = (id) => {
@@ -254,6 +255,7 @@ const BasicInfoTab = () => {
                 value={categorySearchQuery}
                 onChange={val => setCategorySearchQuery(val)}
                 className="mb-2"
+                disabled={updateProductId}
                 sx={{ boxShadow: 'none' }}
               />
               <span className="text-red-500 italic">
@@ -293,6 +295,7 @@ const BasicInfoTab = () => {
                       <Chip
                         key={cat._id}
                         label={cat.breadcrumb}
+                        disabled={updateProductId}
                         onDelete={() => handleRemoveCategory(cat._id)}
                         color="primary"
                         variant="outlined"
