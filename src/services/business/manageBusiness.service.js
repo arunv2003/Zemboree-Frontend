@@ -183,7 +183,52 @@ const manageBusinessService = {
             console.error('Error delete admin-business:', error)
             throw error
         }
-    }
+    },
+    addBusinessBankDetails: async (id,data) => {
+        const token = sessionStorage.getItem('user_token')
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+
+            const response = await axios.put(`${BASE_URL}/admin-business/add-bank/${id}`,data, { headers })
+            return response.data
+        } catch (error) {
+            console.error('Error delete admin-business:', error)
+            throw error
+        }
+    },
+    getBusinessBankDetails: async () => {
+        const token = sessionStorage.getItem('user_token')
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+
+            const response = await axios.get(`${BASE_URL}/admin-business/get-business-bankDetails`, { headers })
+            return response.data
+        } catch (error) {
+            console.error('Error delete admin-business:', error)
+            throw error
+        }
+    },
+    deleteBusinessBankDetails: async (id) => {
+        const token = sessionStorage.getItem('user_token')
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+
+            const response = await axios.delete(`${BASE_URL}/admin-business/delete-bank/${id}`, { headers })
+            return response.data
+        } catch (error) {
+            console.error('Error delete admin-business:', error)
+            throw error
+        }
+    },
 
 }
 

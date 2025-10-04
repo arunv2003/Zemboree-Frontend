@@ -72,11 +72,6 @@ const product1Service = {
     },
 
     updateProduct1: async (docid, requestBody) => {
-        console.log(docid, "dociddociddocid");
-
-        console.log(requestBody, "requestBodyrequestBodyrequestBody");
-
-
         const token = sessionStorage.getItem('user_token')
 
         try {
