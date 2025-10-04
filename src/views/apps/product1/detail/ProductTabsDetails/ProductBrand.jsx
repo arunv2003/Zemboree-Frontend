@@ -20,7 +20,7 @@ import RichTextEditor from './ProductDescription'
 import { useproductContext } from '@/contexts/productContext'
 
 const GroupCategoryTab = () => {
-  const { handleFormChange, formData } = useproductContext()
+  const { handleFormChange, formData ,updateProductId} = useproductContext()
   const Id = formData?.categoryId
 
   // local UI state
@@ -155,6 +155,7 @@ const GroupCategoryTab = () => {
                   <Select
                     labelId={`attr-label-${attribute._id}`}
                     value={selectedAttributes[attribute._id] ?? ''}
+                    disabled={updateProductId}
                     label={`${attribute.name}${attribute.mandatory ? ' *' : ''}`}
                     onChange={e => handleAttributeChange(attribute._id, e.target.value)}
                     displayEmpty
