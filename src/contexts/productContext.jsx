@@ -20,6 +20,7 @@ export const ProductFormProvider = ({ children }) => {
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState(null)
     const [categoryName, setCategoryName] = useState('')
+    const [updateProductId,setProductId]=useState()
 
     const [formData, setFormData] = useState({
         businessId: businessId,
@@ -83,12 +84,13 @@ export const ProductFormProvider = ({ children }) => {
 
 
     const fetchProduct = async (productId, businessId) => {
+         setProductId(productId)
         if (productId) {
             try {
                 setLoading(true)
                 const res = await product1Service.getProductById1(productId)
                 const product = res.data
-                console.log(product, "sasasasasasasasasasasas");
+               
 
                 if (product) {
                     const normalizedData = {
@@ -166,7 +168,8 @@ export const ProductFormProvider = ({ children }) => {
     }
 
 
-    console.log(formData, "asasasasasoikujyhtvrcxa");
+console.log(updateProductId,"updateProductIdupdateProductId");
+
 
 
     const value = {
@@ -176,6 +179,7 @@ export const ProductFormProvider = ({ children }) => {
         productData,
         setProductData,
         loading,
+        updateProductId,
         error,
         handleFormChange,
         formData,

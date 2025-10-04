@@ -72,6 +72,11 @@ const product1Service = {
     },
 
     updateProduct1: async (docid, requestBody) => {
+        console.log(docid, "dociddociddocid");
+
+        console.log(requestBody, "requestBodyrequestBodyrequestBody");
+
+
         const token = sessionStorage.getItem('user_token')
 
         try {
@@ -174,21 +179,21 @@ const product1Service = {
             throw error
         }
     },
-    checkSlug:async(businessId,data)=>{
+    checkSlug: async (businessId, data) => {
         console.log(businessId);
         console.log(data);
-        
+
         const token = sessionStorage.getItem('user_token')
         try {
-            const headers={
+            const headers = {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json'
             }
-            const response=await axios.post(`${BASE_URL}/admin/product1/check-slug/${businessId}`,data,{headers})
+            const response = await axios.post(`${BASE_URL}/admin/product1/check-slug/${businessId}`, data, { headers })
             return response.data
         } catch (error) {
-          console.error("error in slug check",error) 
-          throw error 
+            console.error("error in slug check", error)
+            throw error
         }
     }
 }
