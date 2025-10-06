@@ -65,43 +65,8 @@ const settingsItems = [
     title: "Optimize",
     description: "Minify HTML output, inline CSS, remove comments...",
     icon: <Build className="text-gray-600" />,
-  },
-  {
-    id: 6,
-    title: "Email",
-    description: "View and update your email settings",
-    icon: <Email className="text-gray-600" />,
-  },
-  {
-    id: 7,
-    title: "Media",
-    description: "View and update your media settings",
-    icon: <Image className="text-gray-600" />,
-  },
-  {
-    id: 8,
-    title: "Admin appearance",
-    description: "View and update logo, favicon, layout...",
-    icon: <Brush className="text-gray-600" />,
-  },
-  {
-    id: 9,
-    title: "Datatables",
-    description: "Settings for datatables",
-    icon: <TableChart className="text-gray-600" />,
-  },
-  {
-    id: 10,
-    title: "Sitemap",
-    description: "Manage sitemap configuration",
-    icon: <Map className="text-gray-600" />,
-  },
-  {
-    id: 10,
-    title: "GOOGLE API SETTINGS",
-    description: "Manage Google Api configuration",
-    icon: <Map className="text-gray-600" />,
-  },
+  }
+
 ];
 
 export default function CommonSettings() {
@@ -120,7 +85,8 @@ export default function CommonSettings() {
 
   return (
     <Card className="p-6">
-      <Typography className="text-xl font-semibold text-black mb-6">
+
+      <Typography className="text-xl font-semibold">
         Common Settings
       </Typography>
       <Divider />

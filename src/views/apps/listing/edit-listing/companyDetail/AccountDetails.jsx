@@ -41,6 +41,7 @@ const FormLayoutsSeparator = () => {
     businessNature,
     legalStatus,
     turnover,
+    gstNumbers,
     employeeNumber,
     category,
     setContactVerified,
@@ -56,7 +57,7 @@ const FormLayoutsSeparator = () => {
     if (!isValid) return
   }
 
-  console.log(handleAttributeChange, "handleAttributeChange handleAttributeChange handleAttributeChange");
+  console.log(gstNumbers, "handleAttributeChange handleAttributeChange handleAttributeChange");
 
 
   const handleCategoryChange = async (e) => {
@@ -342,7 +343,7 @@ const FormLayoutsSeparator = () => {
                 ))}
               </CustomTextField>
             </Grid>
-          <Grid size={{xs:12,md:6}}>
+            <Grid size={{ xs: 12, md: 6 }}>
               <CustomTextField
                 fullWidth
                 label={
@@ -352,7 +353,7 @@ const FormLayoutsSeparator = () => {
                 }
                 placeholder="Ex:27AAAPL1234C1Z1"
                 name="GST Number"
-                value={companyFormData.gstNumber}
+                value={companyFormData.gstNumber || gstNumbers?.gstNumber}
                 onChange={(e) => {
                   const value = e.target.value;
                   // allow only alphabets and numbers
@@ -381,57 +382,58 @@ const FormLayoutsSeparator = () => {
             </Grid>
 
 
-            <Grid size={{ xs: 12 }}>
-              <Divider sx={{ my: 4 }} />
-              <Typography variant='body2' className='font-bold' sx={{ fontSize: '1rem', mb: 4 }}>
-                2. BUSINESS ATTRIBUTES
-              </Typography>
+          
+              
+                <Divider sx={{ my: 4 }} />
+         
 
-              {isAttributesLoading ? (
-                <Typography>Loading attributes...</Typography>
-              ) : availableAttributes.length > 0 ? (
-                <Grid container spacing={6}>
-                  {availableAttributes.map(attribute => {
-                    const selectedValue = attributes[attribute._id] || '';
-                    const selectedValueObj = attribute.values.find(val => val._id === selectedValue);
+              <Grid size={{xs:12,md:12}}>
+                <Typography
+                  variant="body2"
+                  className="font-bold"
+                  sx={{ fontSize: '1rem'}}
+                >
+                  2. BUSINESS ATTRIBUTES
+                </Typography>
+              </Grid>
 
-                    return (
-                      <Grid key={attribute._id} size={{ xs: 12, sm: 6 }}>
-                        <CustomTextField
-                          select
-                          fullWidth
-                          label={attribute.name}
-                          value={selectedValue}
-                          onChange={handleAttributeChange(attribute._id)}
-                          error={!!companyErrors.attributes?.[attribute._id]}
-                          helperText={companyErrors.attributes?.[attribute._id]}
-                        >
-                          <MenuItem value='' disabled>
-                            Select {attribute.name}
-                          </MenuItem>
-                          {attribute.values.map(value => (
-                            <MenuItem
-                              key={value._id}
-                              value={value._id}
-                            >
-                              {value.text}
-                            </MenuItem>
-                          ))}
-                        </CustomTextField>
-                        {selectedValueObj && (
-                          <Typography variant='caption' color='textSecondary'>
-                            Selected: {selectedValueObj.name}
-                          </Typography>
-                        )}
-                      </Grid>
-                    );
-                  })}
-                </Grid>
-              ) : (
-                <Typography>No attributes available for this category</Typography>
-              )}
-            </Grid>
+              {availableAttributes.map(attribute => {
+                const selectedValue = attributes[attribute._id] || '';
+                const selectedValueObj = attribute.values.find(val => val._id === selectedValue);
+                const isError = attribute.mandatory && !selectedValue;
 
+                return (
+                  <Grid item key={attribute._id} size={{xs:12,md:6}}>
+                    <CustomTextField
+                      select
+                      fullWidth
+                      label={attribute.name}
+                      value={selectedValue}
+                      onChange={handleAttributeChange(attribute._id)}
+                      error={!!companyErrors.attributes?.[attribute._id] || isError}
+                      helperText={
+                        companyErrors.attributes?.[attribute._id] ||
+                        (isError ? 'This field is required' : '')
+                      }
+                    >
+                      <MenuItem value="" disabled>
+                        Select {attribute.name}
+                      </MenuItem>
+                      {attribute.values.map(value => (
+                        <MenuItem key={value._id} value={value._id}>
+                          {value.text}
+                        </MenuItem>
+                      ))}
+                    </CustomTextField>
+
+                    {selectedValueObj && (
+                      <Typography variant="caption" color="textSecondary">
+                        Selected: {selectedValueObj.text}
+                      </Typography>
+                    )}
+                  </Grid>
+                );
+              })}
 
             <Grid size={{ xs: 12 }}>
               <Divider />

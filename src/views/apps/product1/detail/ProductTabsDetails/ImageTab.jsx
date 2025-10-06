@@ -69,42 +69,7 @@ const ImagesTab = ({ thumbnailImage, productImages = [], handleThumbnailUpload, 
                 </Card>
             )}
 
-            {/* {attributeList.length > 0 && (
-                <Card>
-                    <CardHeader title="Related Attributes" />
-                    <CardContent>
-                        <Grid container spacing={3}>
-                            {attributeList.map((attribute) => (
-                                <Grid item xs={12} sm={6} key={attribute._id}>
-                                    <FormControl fullWidth>
-                                        <InputLabel>
-                                            {attribute.name}
-                                            {attribute.mandatory && ' *'}
-                                        </InputLabel>
-                                        <Select
-                                            value={selectedAttributes[attribute._id] || ''}
-                                            label={`${attribute.name}${attribute.mandatory ? ' *' : ''
-                                                }`}
-                                            onChange={(e) =>
-                                                handleAttributeChange(attribute._id, e.target.value)
-                                            }
-                                        >
-                                            {attribute.values.map((value) => (
-                                                <MenuItem
-                                                    key={value._id || value.text}
-                                                    value={value.text}
-                                                >
-                                                    {value.text}
-                                                </MenuItem>
-                                            ))}
-                                        </Select>
-                                    </FormControl>
-                                </Grid>
-                            ))}
-                        </Grid>
-                    </CardContent>
-                </Card>
-            )} */}
+            
         </>
     )
 }
