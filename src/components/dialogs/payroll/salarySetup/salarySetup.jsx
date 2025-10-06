@@ -321,7 +321,7 @@ const SalarySetupForm = ({ setModalOpen, getAllSalary, salaryData }) => {
           <Grid item xs={12} md={6}>
             <Autocomplete
               multiple
-              limitTags={1}
+              limitTags={2}
               disableCloseOnSelect
               options={earnings}
               getOptionLabel={(option) => option.earningName || ''}
@@ -387,7 +387,7 @@ const SalarySetupForm = ({ setModalOpen, getAllSalary, salaryData }) => {
           <Grid item xs={12} md={6}>
             <Autocomplete
               multiple
-              limitTags={1}
+              limitTags={2}
               disableCloseOnSelect
               options={deductions}
               getOptionLabel={(option) => option.deductionName || ''}

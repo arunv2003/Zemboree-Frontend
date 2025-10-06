@@ -25,18 +25,6 @@ const GenerateSalaryForm = ({ setModalOpen, getAllGenerateSalary }) => {
     }
   })
 
-  // Autofill if editing
-  // useEffect(() => {
-  //   if (generateSalaryData) {
-  //     reset({
-  //       employee: generateSalaryData.employee?._id || '',
-  //       monthYear: generateSalaryData.monthYear ? dayjs(generateSalaryData.monthYear) : dayjs()
-  //     })
-  //     setInputValue(generateSalaryData.employee?.name || '')
-  //     setSelectedDate(generateSalaryData.monthYear ? dayjs(generateSalaryData.monthYear) : dayjs())
-  //   }
-  // }, [generateSalaryData, reset])
-
   const fetchEmployees = async (search) => {
     if (search.length > 1) {
       try {
@@ -57,7 +45,7 @@ const GenerateSalaryForm = ({ setModalOpen, getAllGenerateSalary }) => {
   const handleEmployeeSearch = (value) => {
     setInputValue(value)
     fetchEmployees(value)
-    setValue('employee', '') // reset selected employee
+    setValue('employee', '')
   }
 
   const handleSelectEmployee = (employee) => {
@@ -79,8 +67,6 @@ const GenerateSalaryForm = ({ setModalOpen, getAllGenerateSalary }) => {
     }
 
     await generateSalaryServices.generateSalary(payload)
-
-    // Call your API service here
     getAllGenerateSalary()
     reset()
     setInputValue('')
@@ -89,9 +75,9 @@ const GenerateSalaryForm = ({ setModalOpen, getAllGenerateSalary }) => {
 
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
-    <Typography variant="h4" gutterBottom>
-          Generate Salary
-        </Typography>
+      <Typography variant="h4" gutterBottom>
+        Generate Salary
+      </Typography>
       <form onSubmit={handleSubmit(onSubmit)}>
         <Grid container spacing={8}>
           {/* Employee Input */}
