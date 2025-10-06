@@ -206,10 +206,9 @@ export const MODULES = [
   {
     name: 'attendance', submodules: [
       {name:"master_shift", permissions: ['view', 'add', 'edit', 'delete'] },
-      {name:"master_config", permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: 'punch', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: "attendanceReport", permissions: ['view', 'global_view'] },
-      {name: "dailyAttendance", permissions: ['view', 'global_view'] },
+      {name:"master_config", permissions: ['view', 'add', 'edit'] },
+      // { name: 'punch', permissions: ['view', 'add', 'edit', 'delete'] },
+      {name: "dailyAttendance", permissions: ['view','add', 'edit'] },
       {name: "myAttendance", permissions: ['view'] },     
       { name: "monthlyAttendance", permissions: ['view', 'global_view'] },
       

@@ -3,8 +3,9 @@
 import { useState, useEffect } from 'react'
 import { Button, Typography, Box, TextField, Card, MenuItem, Grid } from '@mui/material'
 import configService from '@/services/attendance/configration.service'
+import { useAuth } from '@/contexts/AuthContext'
 
-export default function WorkConfigurationForm() {
+const WorkConfigurationForm = () => {
   const [formData, setFormData] = useState({
     latesForHalfDay: '',
     lateStatus: 'Active',
@@ -12,6 +13,9 @@ export default function WorkConfigurationForm() {
     halfDayStatus: 'Active',
     sundayAbsent: 'Yes'
   })
+
+  
+  const { hasPermission } = useAuth()
   const [configExists, setConfigExists] = useState(false)
   const [loading, setLoading] = useState(true)
 
@@ -154,9 +158,11 @@ export default function WorkConfigurationForm() {
         </Grid>
 
         <Box display='flex' justifyContent='flex-end' sx={{ mb: 4 }}>
-          <Button variant='outlined' onClick={handleLateUpdate}>
-            Update
-          </Button>
+         { hasPermission('attendance_master_config:add') && (
+           <Button variant='outlined' onClick={handleLateUpdate}>
+             Update
+           </Button>
+         )}
         </Box>
 
         {/* Half Day Config */}
@@ -205,11 +211,16 @@ export default function WorkConfigurationForm() {
 
         {/* Save All Button */}
         <Box display='flex' justifyContent='flex-end'>
-          <Button variant='contained' onClick={handleSaveAll}>
-            Save All
-          </Button>
+         {hasPermission('attendance_master_config:add') && (
+           <Button variant='contained' onClick={handleSaveAll}>
+             Save All
+           </Button>
+         )}
         </Box>
       </Card>
     </Box>
   )
 }
+
+
+export default WorkConfigurationForm

@@ -1802,13 +1802,17 @@
                         "label": "Office Shift",
                         "href": "/apps/attendance/office-shift",
                         "permissions": [
-                            "attendance_office_shift:view"
+                            "attendance_master_shift:view"
                         ]
                     },
                     {
                         "type": "item",
                         "label": "Late Configuration",
-                        "href": "/apps/attendance/late-config"
+                        "href": "/apps/attendance/late-config",
+                        "permissions": [
+                            "attendance_master_config:view"
+                        ]
+                        
                     }
                      
                 ]

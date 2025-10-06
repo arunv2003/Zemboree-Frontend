@@ -36,7 +36,6 @@ import DepartmentService from '@/services/employee/Master/DepartmentService'
 import DesignationService from '@/services/employee/Master/DesignationService'
 import EmployeeService from '@/services/employee/EmployeeService'
 import BranchService from '@/services/employee/Master/BranchService'
-import manageHolidaysServices from '@/services/leave-management/manageHolidays'
 import { toast } from 'react-toastify'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -68,69 +67,13 @@ const getCurrentMonth = () => {
   const month = String(now.getMonth() + 1).padStart(2, '0')
   return `${year}-${month}`
 }
-const getDaysInMonth = (year, month) => {
-  return new Date(year, month + 1, 0).getDate()
-}
 
-const calculateEmployeeStats = (emp, year, monthIndex) => {
-  const daysInMonth = getDaysInMonth(year, monthIndex)
-  let present = 0, absent = 0, leave = 0, holidays = 0, offDays = 0, halfDays = 0, lateDays = 0, workingDays = 0
-
-  for (let day = 1; day <= daysInMonth; day++) {
-    const status = (emp[`day${day}`] || '').toString().toUpperCase()
-    switch (status) {
-      case 'P':
-      case 'PRESENT':
-        present++
-        workingDays++
-        break
-      case 'A':
-      case 'ABSENT':
-        absent++
-        workingDays++
-        break
-      case 'L':
-      case 'LEAVE':
-        leave++
-        workingDays++
-        break
-      case 'H':
-      case 'HOLIDAY':
-        holidays++
-        workingDays++
-        break
-      case 'O':
-      case 'OFF':
-        offDays++
-        workingDays++
-        break
-      case 'HD':
-      case 'HALFDAY':
-        halfDays++
-        workingDays++
-        break
-      case 'LATE':
-        lateDays++
-        present++
-        workingDays++
-        break
-      default:
-        // blank ya null day = no working
-        break
-    }
-  }
-
-  const payableDays = present + halfDays * 0.5 + leave + holidays + offDays
-
-  return { workingDays, present, absent, leave, holidays, offDays, halfDays, lateDays, payableDays }
-}
-
+const getDaysInMonth = (year, month) => new Date(year, month + 1, 0).getDate()
 
 const generateColumns = (year, month) => {
   const daysInMonth = getDaysInMonth(year, month)
   const cols = [columnHelper.accessor('name', { header: 'Employee', size: 200 })]
 
-  // 👉 Calendar columns
   for (let day = 1; day <= daysInMonth; day++) {
     cols.push(
       columnHelper.accessor(`day${day}`, {
@@ -159,22 +102,21 @@ const generateColumns = (year, month) => {
     )
   }
 
-  // 👉 Stats columns (calendar ke baad)
   const statColumns = [
     { key: 'workingDays', label: 'Total Working' },
     { key: 'present', label: 'Total Present' },
     { key: 'absent', label: 'Total Absent' },
     { key: 'leave', label: 'Total Leave' },
-    { key: 'holidays', label: 'Total Holidays' },
-    { key: 'offDays', label: 'Total Off' },
-    { key: 'halfDays', label: 'Total Half' },
-    { key: 'lateDays', label: 'Total Late' },
-    { key: 'payableDays', label: 'Total Payable' }
+    { key: 'holiday', label: 'Total Holidays' },
+    { key: 'off', label: 'Total Off' },
+    { key: 'half', label: 'Total Half' },
+    { key: 'late', label: 'Total Late' },
+    { key: 'payable', label: 'Total Payable' }
   ]
 
   statColumns.forEach(stat =>
     cols.push(
-      columnHelper.accessor(row => row.stats?.[stat.key] ?? 0, {
+      columnHelper.accessor(row => row?.[stat.key] ?? 0, {
         id: stat.key,
         header: stat.label,
         size: 80,
@@ -184,31 +126,6 @@ const generateColumns = (year, month) => {
   )
 
   return cols
-}
-
-// Apply holidays
-const applyHolidaysToMonthData = (data, holidayList, year, monthIndex) => {
-  const holidayDays = new Set()
-  holidayList.forEach(holiday => {
-    if (holiday.status !== 'ACTIVE') return
-    const start = new Date(holiday.startDate)
-    const end = new Date(holiday.endDate)
-    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-      if (d.getFullYear() === year && d.getMonth() === monthIndex) {
-        holidayDays.add(d.getDate())
-      }
-    }
-  })
-
-  return data.map(emp => {
-    const newEmp = { ...emp }
-    for (let day = 1; day <= getDaysInMonth(year, monthIndex); day++) {
-      if (holidayDays.has(day)) {
-        newEmp[`day${day}`] = 'H'
-      }
-    }
-    return newEmp
-  })
 }
 
 const MonthlyAttendanceInfo = () => {
@@ -222,7 +139,6 @@ const MonthlyAttendanceInfo = () => {
   const [employeeList, setEmployeeList] = useState([])
   const [form, setForm] = useState({ branch: '', department: '', designation: '', employee: '' })
   const [errors, setErrors] = useState({})
-  const [holidayList, setHolidayList] = useState([])
 
   const monthData = async (opts = {}) => {
     try {
@@ -242,15 +158,6 @@ const MonthlyAttendanceInfo = () => {
       let result = Array.isArray(res) ? res : res?.data ?? []
 
       if (result.length > 0) {
-        const [y, m] = [Number(qYear), Number(qMonth) - 1]
-        result = applyHolidaysToMonthData(result, holidayList, y, m)
-
-        // ✅ add per-employee stats
-        result = result.map(emp => ({
-          ...emp,
-          stats: calculateEmployeeStats(emp, y, m)
-        }))
-
         setData(result)
         toast.success('Data fetched successfully!')
       } else {
@@ -263,28 +170,16 @@ const MonthlyAttendanceInfo = () => {
     }
   }
 
-  useEffect(() => {
-    const fetchHolidays = async () => {
-      try {
-        const res = await manageHolidaysServices.getAllHolidays()
-        if (res?.success && Array.isArray(res.message)) setHolidayList(res.message)
-        else if (Array.isArray(res?.data)) setHolidayList(res.data)
-        else setHolidayList([])
-      } catch {
-        setHolidayList([])
-      }
-    }
-    fetchHolidays()
-  }, [])
-
-  useEffect(() => {
-    if (holidayList.length > 0) handleGetData()
-  }, [holidayList])
-
+  // Fetch dropdown data
   useEffect(() => {
     BranchService.get().then(res => Array.isArray(res?.data) && setBranchList(res.data))
     DepartmentService.get().then(res => Array.isArray(res?.data) && setDepartmentList(res.data))
     DesignationService.get().then(res => Array.isArray(res?.data) && setDesignationList(res.data))
+  }, [])
+
+  // Fetch attendance data on load
+  useEffect(() => {
+    handleGetData()
   }, [])
 
   const open = Boolean(anchorEl)
@@ -314,9 +209,8 @@ const MonthlyAttendanceInfo = () => {
       for (let day = 1; day <= getDaysInMonth(year, monthIndex - 1); day++) {
         newRow[`${day} ${getDayName(year, monthIndex - 1, day)}`] = row[`day${day}`] || '-'
       }
-      // add stats in export
-      Object.entries(row.stats || {}).forEach(([k, v]) => {
-        newRow[k] = v
+      Object.entries(row).forEach(([k, v]) => {
+        if (!newRow[k] && typeof v !== 'object') newRow[k] = v
       })
       return newRow
     })
@@ -330,7 +224,7 @@ const MonthlyAttendanceInfo = () => {
     const element = document.getElementById('monthly-attendance-table')
     if (!element) return
     try {
-      const canvas = await html2canvas(element, { scale: 2, useCORS: true, allowTaint: true, backgroundColor: '#ffffff' })
+      const canvas = await html2canvas(element, { scale: 2, useCORS: true, backgroundColor: '#ffffff' })
       const imgData = canvas.toDataURL('image/png')
       const pdf = new jsPDF('l', 'mm', 'a4')
       pdf.setFontSize(16)
@@ -411,11 +305,11 @@ const MonthlyAttendanceInfo = () => {
             </Grid>
           </Grid>
 
-          <Typography variant='body2' sx={{ mb: 2, p: 2, }}>
+          <Typography variant='body2' sx={{ mb: 2, p: 2 }}>
             <strong>Legend:</strong> Present = <span style={{ color: '#4caf50', fontWeight: 'bold' }}>P</span>, Absent = <span style={{ color: '#f44336', fontWeight: 'bold' }}>A</span>, Leave = <span style={{ color: '#ff9800', fontWeight: 'bold' }}>L</span>, Holiday = <span style={{ color: '#2196f3', fontWeight: 'bold' }}>H</span>, Off Day = <span style={{ color: '#9e9e9e', fontWeight: 'bold' }}>O</span>, Half Day = <span style={{ color: '#ffeb3b', fontWeight: 'bold' }}>HD</span>
           </Typography>
 
-          <div className='overflow-x-auto ' id='monthly-attendance-table'>
+          <div className='overflow-x-auto' id='monthly-attendance-table'>
             <table className={styles.table}>
               <thead>
                 {table.getHeaderGroups().map(headerGroup => (
