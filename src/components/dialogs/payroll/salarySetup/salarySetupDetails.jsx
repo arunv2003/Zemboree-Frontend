@@ -9,7 +9,6 @@ import {
 import { format } from 'date-fns';
 import Grid from '@mui/material/Grid';
 
-import LeaveManagementService from '@/services/leave-management/ApplyForLeave';
 
 // Helper function to safely format dates
 function formatDate(dateInput) {
@@ -23,7 +22,6 @@ function formatDate(dateInput) {
 export default function SalarySetupDetail({ salaryData }) {
   const [earning, setEarning] = useState([]);
   const [deduct, setDeduct] = useState([]);
-  console.log(salaryData, "salaryDatasalaryData");
 
   useEffect(() => {
     setEarning(salaryData?.earnings || []);
@@ -50,7 +48,6 @@ export default function SalarySetupDetail({ salaryData }) {
           { label: 'Monthly Final Salary', value: salaryData?.monthlyFinalSalary },
           { label: 'Final CTC', value: salaryData?.finalCTC },
           { label: 'Created At', value: formatDate(salaryData?.createdAt) },
-          { label: 'Updated At', value: formatDate(salaryData?.updatedAt) },
         ].map((item, index) => {
           // Format numbers with .00
           const displayValue =
