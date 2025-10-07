@@ -73,6 +73,8 @@ const BancDetailsTable = () => {
 
     const getBankDetail = async () => {
         const res = await BusinessBankDetails.getBusinessBankDetails()
+        console.log(res,"sasasasasasa");
+        
         setData(res.data)
     }
 
@@ -111,22 +113,22 @@ const BancDetailsTable = () => {
 
             columnHelper.accessor('bankName', {
                 header: 'Bank Name',
-                cell: ({ row }) => <Typography>{row.original.banckDetails?.banckName}</Typography>
+                cell: ({ row }) => <Typography>{row.original.bankDetails?.bankName?.name}</Typography>
             }),
 
             columnHelper.accessor('account Number', {
                 header: 'Bank Account No',
-                cell: ({ row }) => <Typography>{row.original.banckDetails?.accountNumber}</Typography>
+                cell: ({ row }) => <Typography>{row.original.bankDetails?.accountNumber}</Typography>
             }),
             columnHelper.accessor('account Number', {
                 header: 'Branch',
-                cell: ({ row }) => <Typography>{row.original.banckDetails?.branchName}</Typography>
+                cell: ({ row }) => <Typography>{row.original.bankDetails?.branchName}</Typography>
             }),
             columnHelper.accessor('companyName', {
                 header: 'IFSC Code',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original.banckDetails?.IFSCCode}
+                        {row.original.bankDetails?.IFSCCode}
                     </Typography>
                 )
             }),
@@ -199,16 +201,7 @@ const BancDetailsTable = () => {
                         <MenuItem value='25'>25</MenuItem>
                         <MenuItem value='50'>50</MenuItem>
                     </CustomTextField>
-                    <Button
-                        variant='contained'
-                        className='max-sm:is-full is-auto  text-white'
-                        onClick={() =>{
-                            setEditSelectedBanck("")
-                            setModalOpen(true)}
-                        }
-                    >
-                        Add Bank details
-                    </Button>
+                   
                 </div>
             </div>
 
