@@ -35,9 +35,9 @@ import { useAuth } from '@/contexts/AuthContext'
 import dayjs from 'dayjs'
 import { toast } from 'react-toastify'
 
-import earningServices from '@/services/payroll/earningServices'
 import GenerateSalaryForm from '@/components/dialogs/payroll/generateSalary/generateSalaryForm'
 import generateSalaryServices from '@/services/payroll/generateSalaryService'
+import GenerateSalaryEdit from '@/components/dialogs/payroll/generateSalary/generateSalaryEdit'
 
 // fuzzy filter
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -70,6 +70,7 @@ const GenerateSalaryTable = () => {
   const [data, setData] = useState([])
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
   const [ModalOpen, setModalOpen] = useState(false)
+  const [edtiModelOpen, setEditModalOpen] = useState(false)
   const [deleteId, setDeleteId] = useState(null)
   const [salaryData, setSalaryData] = useState()
   const { hasPermission } = useAuth()
@@ -83,6 +84,7 @@ const GenerateSalaryTable = () => {
   const getAllGenerateSalary = async () => {
     try {
       const res = await generateSalaryServices.getGenerateSalary()
+      console.log(res.data, "dndscdddddddddddd")
       setData(res.data)
     } catch (error) {
       toast.error('Failed to fetch earnings')
@@ -97,8 +99,8 @@ const GenerateSalaryTable = () => {
   const confirmDelete = async () => {
     if (deleteId) {
       try {
-        await earningServices.deleteEarning(deleteId)
-        getAllEarnings()
+        await generateSalaryServices.deleteGenerateSalary(deleteId)
+        getAllGenerateSalary()
       } catch (error) {
         toast.error('Delete failed')
       }
@@ -131,10 +133,11 @@ const GenerateSalaryTable = () => {
           <Typography>{row.original.employee?.name}</Typography>
         ),
       }),
-      columnHelper.accessor('payGrade', {
-        header: 'Pay Grade',
+
+       columnHelper.accessor('employee', {
+        header: 'Image',
         cell: ({ row }) => (
-          <Typography>{row.original.salarySetup?.designation?.name}</Typography>
+          <Typography>{row.original.employee?.name}</Typography>
         ),
       }),
       columnHelper.accessor('basicSalary', {
@@ -164,34 +167,57 @@ const GenerateSalaryTable = () => {
           />
         )
       }),
-
-
-      columnHelper.accessor('createdAt', {
-        header: 'Created At',
-        cell: ({ row }) => (
-          <Typography>{dayjs(row.original.createdAt).format('DD MMM YYYY')}</Typography>
-        ),
-      }),
       columnHelper.accessor('actions', {
         header: 'Actions',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-2'>
+        cell: ({ row }) => {
+          const status = row.original.status
 
-            {hasPermission('payroll_earning:delete') && (
-              <IconButton
-                onClick={() => {
-                  setDeleteId(row.original._id)
-                  setConfirmDeleteOpen(true)
-                }}
-              >
-                <Tooltip placement='top-end' title='Delete'>
-                  <i className='tabler-trash text-red-500 text-2xl cursor-pointer' />
-                </Tooltip>
-              </IconButton>
-            )}
-          </div>
-        ),
+          return (
+            <div className="flex items-center gap-2">
+              {status === 'LOCKED' ? (
+                // ✅ Show only Print Payslip
+                <IconButton
+                  onClick={() => {
+                    // your print logic here
+                    console.log('Print payslip for:', row.original)
+                  }}
+                >
+                  <Tooltip placement="top-end" title="Print Payslip">
+                    <i className="tabler-printer text-green-600 text-2xl cursor-pointer" />
+                  </Tooltip>
+                </IconButton>
+              ) : (
+                <>
+                  {/*  Edit button */}
+                  <IconButton
+                    onClick={() => {
+                      setSalaryData(row.original)
+                      setEditModalOpen(true)
+                    }}
+                  >
+                    <Tooltip placement="top-end" title="Edit">
+                      <i className="tabler-edit text-blue-600 text-2xl cursor-pointer" />
+                    </Tooltip>
+                  </IconButton>
+
+                  {/*  Delete button */}
+                  <IconButton
+                    onClick={() => {
+                      setDeleteId(row.original._id)
+                      setConfirmDeleteOpen(true)
+                    }}
+                  >
+                    <Tooltip placement="top-end" title="Delete">
+                      <i className="tabler-trash text-red-500 text-2xl cursor-pointer" />
+                    </Tooltip>
+                  </IconButton>
+                </>
+              )}
+            </div>
+          )
+        },
       }),
+
     ]
   }, [hasPermission])
 
@@ -221,7 +247,7 @@ const GenerateSalaryTable = () => {
         <DebouncedInput
           value={globalFilter ?? ''}
           onChange={value => setGlobalFilter(String(value))}
-          placeholder='Search Earning'
+          placeholder='Search'
           className='max-sm:is-full'
         />
         <div className='flex flex-wrap items-center gap-4'>
@@ -308,7 +334,7 @@ const GenerateSalaryTable = () => {
         }}
       />
 
-      {/* Add/Edit Dialog */}
+      {/* Add Dialog */}
       <Dialog
         fullWidth
         open={ModalOpen}
@@ -329,6 +355,21 @@ const GenerateSalaryTable = () => {
           />
         </DialogTitle>
       </Dialog>
+
+      {/* Edit Dialog */}
+      <Dialog open={edtiModelOpen} maxWidth="lg" scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
+        <DialogCloseButton onClick={() => setEditModalOpen(false)} disableRipple>
+          <i className='tabler-x' />
+        </DialogCloseButton>
+        <DialogTitle variant='h4' className='flex gap-2 flex-col text-center sm:pbs-16 sm:pbe-6 sm:pli-16'>
+          <GenerateSalaryEdit
+            getAllGenerateSalary={getAllGenerateSalary}
+            salaryData={salaryData}
+          />
+        </DialogTitle>
+      </Dialog>
+
+
 
       {/* Confirm Delete */}
       <Dialog open={confirmDeleteOpen} onClose={() => setConfirmDeleteOpen(false)} maxWidth='xs' fullWidth>

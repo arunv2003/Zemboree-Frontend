@@ -288,7 +288,7 @@ const SalarySetupTable = () => {
       <Dialog
         fullWidth
         open={modalOpen}
-        maxWidth='sm'
+        maxWidth='md'
         scroll='body'
         sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
       >
@@ -321,7 +321,7 @@ const SalarySetupTable = () => {
       </Dialog>
 
       {/* Salary Setup Details Dialog */}
-      <Dialog fullWidth open={showData} maxWidth='sm' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
+      <Dialog fullWidth open={showData} maxWidth='md' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
         <DialogCloseButton onClick={() => setShowData(false)} disableRipple>
           <i className='tabler-x' />
         </DialogCloseButton>

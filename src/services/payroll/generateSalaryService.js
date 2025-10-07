@@ -39,13 +39,13 @@ const generateSalaryServices = {
         }
     },
 
-    updateSalarySetup: async (id,data) => {
+    updateSalaryStatus: async (id,data) => {
         const token = sessionStorage.getItem('user_token')
         try {
             const headers = {
                 Authorization: `Bearer ${token}`
             }
-            const response = await axios.put(`${BASE_URL}/admin/payroll/updateSalarySetup/${id}`, data,  { headers })
+            const response = await axios.put(`${BASE_URL}/admin/payroll/updateSalaryStatus/${id}`, data,  { headers })
             toast.success(response.data.message)
             return response.data
         } catch (error) {
@@ -55,13 +55,13 @@ const generateSalaryServices = {
         }
     },
 
-    deleteSalarySetup: async (id) => {
+    deleteGenerateSalary: async (id) => {
         const token = sessionStorage.getItem('user_token')
         try {
             const headers = {
                 Authorization: `Bearer ${token}`
             }
-            const response = await axios.delete(`${BASE_URL}/admin/payroll/deleteSalarySetup/${id}`,   { headers })
+            const response = await axios.delete(`${BASE_URL}/admin/payroll/deleteGenerateSalary/${id}`,   { headers })
             return response.data
         } catch (error) {
             console.error('Error adding reaction:', error)
@@ -69,6 +69,25 @@ const generateSalaryServices = {
             throw error
         }
     },
+
+    getLockedSalary: async () => {
+        const token = sessionStorage.getItem('user_token')
+
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`
+            }
+
+            const response = await axios.get(`${BASE_URL}/admin/payroll/getLockedSalary`,  { headers })
+            return response.data
+        } catch (error) {
+            console.error('Error adding reaction:', error)
+            toast.error(error?.response?.data?.message || 'Failed to add reaction')
+            throw error
+        }
+    },
+
+
 
     
 }
