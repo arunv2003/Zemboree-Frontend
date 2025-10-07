@@ -357,8 +357,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         attributes: attributes,
     }
 
-    console.log(allData,"asasasasas");
-    
+
 
 
     useEffect(() => {
@@ -380,7 +379,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
     const getBusinessNature = async () => {
         const res = await businessNatureService.getBusinessNatures()
         console.log(res);
-        
+
         setBusinessNature(res.data)
     }
 
@@ -748,7 +747,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
                 if (res?.data?.url) {
                     uploadedItems.push({
                         url: res.data.url,
-                        status: "UPLOADED", 
+                        status: "UPLOADED",
                     });
                 } else {
                     // Handle case where URL might be missing in successful response
@@ -766,7 +765,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
             return newState;
         });
 
-        
+
     };
 
     const validatePassword = () => {
@@ -869,6 +868,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
 
     const handleUrlChange = field => e => {
         const value = e.target.value
+        
 
         setUrlFormData(prev => ({ ...prev, [field]: value }))
 
@@ -974,11 +974,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         const googleMapValid = validateGoogleMap()
 
         if (!companyValid || !urlValid || !locationValid || !timingValid || !keywordValid || !googleMapValid) return
-        // console.log('Company Data:', companyFormData)
-        // console.log('url Data:', urlFormData)
-        // console.log('location Data:', locationValid)
-        // console.log('timing Data:', timingFormData)
-        // console.log(' keyword:', keywordsFormData)
+        
 
         // console.log('image data:', imageData)
         console.log('google data:', googleMapData)
@@ -998,6 +994,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         companyErrors,
         contactErrors,
         validateCompany,
+        setUrlFormData,
 
         handleUrlChange,
         gstNumber,

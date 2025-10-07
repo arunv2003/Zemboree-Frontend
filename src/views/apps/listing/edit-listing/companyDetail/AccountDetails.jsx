@@ -18,7 +18,7 @@ import subCategoryService from '@/services/category/subCategory.service'
 import serviceAttributeService from '@/services/business/service/serviceAttribute.service'
 import FiberManualRecordOutlinedIcon from '@mui/icons-material/FiberManualRecordOutlined'
 import { useUpdateListingFormContext } from '@/hooks/updateListingForm'
-
+import PersonalizedURLCheck from "@/services/business/manageBusiness.service"
 // Components Imports
 import CustomTextField from '@core/components/mui/TextField'
 import OtpVerification from './OtpVerification'
@@ -47,7 +47,8 @@ const FormLayoutsSeparator = () => {
     setContactVerified,
     attributes,
     handleAttributeChange,
-    categoryTree
+    categoryTree,
+    setUrlFormData
   } = useUpdateListingFormContext()
 
   const handleSubmit = (e) => {
@@ -57,7 +58,7 @@ const FormLayoutsSeparator = () => {
     if (!isValid) return
   }
 
-  console.log(gstNumbers, "handleAttributeChange handleAttributeChange handleAttributeChange");
+
 
 
   const handleCategoryChange = async (e) => {
@@ -74,6 +75,20 @@ const FormLayoutsSeparator = () => {
     // Fetch attributes when category changes
     fetchAttributes(selectedCategoryId)
   }
+  const newPersonalizedURL = async (name) => {
+    const result = await PersonalizedURLCheck.checkPresonalizedURL(name)
+    console.log(result,"resultresultresult");
+    
+    setUrlFormData(prev => ({ ...prev, url: result.data }))
+  }
+
+  useEffect(() => {
+    if (companyFormData?.companyName) {
+      setTimeout(() => {
+        newPersonalizedURL(companyFormData?.companyName)
+      }, 2000)
+    }
+  }, [companyFormData])
 
   const fetchAttributes = async (categoryId) => {
     if (!categoryId) return;
@@ -382,58 +397,58 @@ const FormLayoutsSeparator = () => {
             </Grid>
 
 
-          
-              
-                <Divider sx={{ my: 4 }} />
-         
 
-              <Grid size={{xs:12,md:12}}>
-                <Typography
-                  variant="body2"
-                  className="font-bold"
-                  sx={{ fontSize: '1rem'}}
-                >
-                  2. BUSINESS ATTRIBUTES
-                </Typography>
-              </Grid>
 
-              {availableAttributes.map(attribute => {
-                const selectedValue = attributes[attribute._id] || '';
-                const selectedValueObj = attribute.values.find(val => val._id === selectedValue);
-                const isError = attribute.mandatory && !selectedValue;
+            <Divider sx={{ my: 4 }} />
 
-                return (
-                  <Grid item key={attribute._id} size={{xs:12,md:6}}>
-                    <CustomTextField
-                      select
-                      fullWidth
-                      label={attribute.name}
-                      value={selectedValue}
-                      onChange={handleAttributeChange(attribute._id)}
-                      error={!!companyErrors.attributes?.[attribute._id] || isError}
-                      helperText={
-                        companyErrors.attributes?.[attribute._id] ||
-                        (isError ? 'This field is required' : '')
-                      }
-                    >
-                      <MenuItem value="" disabled>
-                        Select {attribute.name}
+
+            <Grid size={{ xs: 12, md: 12 }}>
+              <Typography
+                variant="body2"
+                className="font-bold"
+                sx={{ fontSize: '1rem' }}
+              >
+                2. BUSINESS ATTRIBUTES
+              </Typography>
+            </Grid>
+
+            {availableAttributes.map(attribute => {
+              const selectedValue = attributes[attribute._id] || '';
+              const selectedValueObj = attribute.values.find(val => val._id === selectedValue);
+              const isError = attribute.mandatory && !selectedValue;
+
+              return (
+                <Grid item key={attribute._id} size={{ xs: 12, md: 6 }}>
+                  <CustomTextField
+                    select
+                    fullWidth
+                    label={attribute.name}
+                    value={selectedValue}
+                    onChange={handleAttributeChange(attribute._id)}
+                    error={!!companyErrors.attributes?.[attribute._id] || isError}
+                    helperText={
+                      companyErrors.attributes?.[attribute._id] ||
+                      (isError ? 'This field is required' : '')
+                    }
+                  >
+                    <MenuItem value="" disabled>
+                      Select {attribute.name}
+                    </MenuItem>
+                    {attribute.values.map(value => (
+                      <MenuItem key={value._id} value={value._id}>
+                        {value.text}
                       </MenuItem>
-                      {attribute.values.map(value => (
-                        <MenuItem key={value._id} value={value._id}>
-                          {value.text}
-                        </MenuItem>
-                      ))}
-                    </CustomTextField>
+                    ))}
+                  </CustomTextField>
 
-                    {selectedValueObj && (
-                      <Typography variant="caption" color="textSecondary">
-                        Selected: {selectedValueObj.text}
-                      </Typography>
-                    )}
-                  </Grid>
-                );
-              })}
+                  {selectedValueObj && (
+                    <Typography variant="caption" color="textSecondary">
+                      Selected: {selectedValueObj.text}
+                    </Typography>
+                  )}
+                </Grid>
+              );
+            })}
 
             <Grid size={{ xs: 12 }}>
               <Divider />
