@@ -25,9 +25,9 @@ const PreviewCard = ({ invoiceData }) => {
     });
   };
 
-
+  console.log(invoiceData, "invoiceData");
   // Calculate subtotal from ticket details
-  const subtotal = invoiceData?.ticketdetails?.reduce((sum, ticket) => sum + (ticket.amount), 0) || 0;
+  // const subtotal = invoiceData?.ticketdetails?.reduce((sum, ticket) => sum + (ticket.amount), 0) || 0;
 
   return (
     <Card className='previewCard'>
@@ -65,8 +65,8 @@ const PreviewCard = ({ invoiceData }) => {
                     Invoice To:
                   </Typography>
                   <div>
-                    <Typography>{`${invoiceData?.user?.firstName} ${invoiceData?.user?.lastName}`}</Typography>
-                    <Typography>{`Customer ID: ${invoiceData?.user?._id}`}</Typography>
+                    <Typography>{invoiceData?.user?.lastName ? `${invoiceData?.user?.firstName} ${invoiceData?.user?.lastName}` : `${invoiceData?.user?.firstName}`}</Typography>
+                    <Typography>{`Customer ID: ${invoiceData?.user?.userId}`}</Typography>
                   </div>
                 </div>
               </Grid>
@@ -77,7 +77,7 @@ const PreviewCard = ({ invoiceData }) => {
                   </Typography>
                   <div>
                     <Typography>{invoiceData?.eventid?.event_title}</Typography>
-                    <Typography>{`Payment ID: ${invoiceData?.razorpay_order_id}`}</Typography>
+                    <Typography>{`Payment ID: ${invoiceData?.transaction_id?.transactionid ? invoiceData?.transaction_id?.transactionid : 'N/A'}`}</Typography>
                   </div>
                 </div>
               </Grid>
@@ -99,19 +99,31 @@ const PreviewCard = ({ invoiceData }) => {
                   {invoiceData?.ticketdetails?.map((ticket, index) => (
                     <tr key={index}>
                       <td>
-                        <Typography color='text.primary'>{ticket._id?.ticket_name}</Typography>
+                        <Typography color='text.primary'>
+                          {ticket._id?.ticket_name || '—'}
+                        </Typography>
                       </td>
                       <td>
-                        <Typography color='text.primary'>{ticket._id?.description}</Typography>
+                        <Typography color='text.primary'>
+                          {ticket._id?.description || '—'}
+                        </Typography>
                       </td>
                       <td>
-                        <Typography color='text.primary'>{ticket.quantity}</Typography>
+                        <Typography color='text.primary'>
+                          {ticket.quantity || '—'}
+                        </Typography>
                       </td>
                       <td>
-                        <Typography color='text.primary'>₹{ticket?._id?.without_variation_price}</Typography>
+                        <Typography color='text.primary'>
+                          ₹{ticket?._id?.without_variation_price || 0}
+                        </Typography>
                       </td>
-                      <td> 
-                        <Typography color='text.primary'>₹{(ticket.amount).toFixed(2)}</Typography>
+                      <td>
+                        <Typography color='text.primary'>
+                          ₹{Number(ticket.amount || 0) +
+                            Number(ticket.gst || 0) +
+                            Number(ticket.commission_gst || 0)}
+                        </Typography>
                       </td>
                     </tr>
                   ))}
@@ -119,6 +131,7 @@ const PreviewCard = ({ invoiceData }) => {
               </table>
             </div>
           </Grid>
+
           <Grid size={{ xs: 12 }}>
             <div className='flex justify-between flex-col gap-y-4 sm:flex-row'>
               <div className='flex flex-col gap-1 order-2 sm:order-[unset]'>
@@ -129,20 +142,26 @@ const PreviewCard = ({ invoiceData }) => {
                 <div className='flex items-center justify-between'>
                   <Typography>Subtotal:</Typography>
                   <Typography className='font-medium' color='text.primary'>
-                    ₹{subtotal.toFixed(2)}
+                    ₹{invoiceData?.amount?.toFixed(2)}
                   </Typography>
                 </div>
                 <div className='flex items-center justify-between'>
-                  <Typography>Tax (GST):</Typography>
+                  <Typography>Commission:</Typography>
                   <Typography className='font-medium' color='text.primary'>
                     ₹{invoiceData?.gst?.toFixed(2)}
+                  </Typography>
+                </div>
+                <div className='flex items-center justify-between'>
+                  <Typography>Commission GST:</Typography>
+                  <Typography className='font-medium' color='text.primary'>
+                    ₹{invoiceData?.commission_gst?.toFixed(2)}
                   </Typography>
                 </div>
                 <Divider className='mlb-2' />
                 <div className='flex items-center justify-between'>
                   <Typography>Total:</Typography>
                   <Typography className='font-medium' color='text.primary'>
-                    ₹{invoiceData?.amount?.toFixed(2)}
+                    ₹{Number(invoiceData?.amount?.toFixed(2) || 0) + Number(invoiceData?.commission_gst?.toFixed(2) || 0) + Number(invoiceData?.gst?.toFixed(2) || 0)}
                   </Typography>
                 </div>
               </div>

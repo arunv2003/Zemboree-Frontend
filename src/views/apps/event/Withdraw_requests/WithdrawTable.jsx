@@ -67,7 +67,8 @@ function WithdrawTable({ handleClickOpen, getdata, data, getbank, getBankFun, Ed
             accountNo: row.accountNo,
             ifsc: row.ifsc,
             repeat_accountNo: row.accountNo,
-            withdrawid: row.withdrawid || ''
+            withdrawid: row.withdrawid || '',
+            eventid: row.eventid
 
         })
         setEditOpen(true)
@@ -230,6 +231,17 @@ function WithdrawTable({ handleClickOpen, getdata, data, getbank, getBankFun, Ed
     const filter = createFilterOptions();
 
 
+    const [vendorEvent, setVendorEvent] = useState([]);
+    const getvendorEvent = async () => {
+        // console.log(Adddata)
+        const res = await WithdrawService.vendorEvent(EditData?.organizer);
+        console.log(res, "vendorEVnt");
+        setVendorEvent(res.data || []);
+    }
+
+    useEffect(() => {
+        getvendorEvent();
+    }, [EditData.organizer])
 
 
 
@@ -314,6 +326,40 @@ function WithdrawTable({ handleClickOpen, getdata, data, getbank, getBankFun, Ed
                                 inputValue.length < 3
                                     ? "Type at least 3 characters to search"
                                     : "No Organizer/Vendor found"
+                            }
+                        />
+                    </div>
+
+                    <div className="mx-2 mt-4">
+                        <Autocomplete
+                            className="w-96"
+                            options={vendorEvent}
+                            getOptionLabel={(option) => option.event_title || ""}
+                            value={vendorEvent.find((ev) => ev._id === EditData.eventid) || null}
+                            onChange={(event, newValue) => {
+                                setEditData((prev) => ({
+                                    ...prev,
+                                    eventid: newValue?._id || "",
+                                }));
+                                setFormErrors((prev) => ({ ...prev, eventid: "" }));
+                            }}
+                            renderInput={(params) => (
+                                <CustomTextField
+                                    {...params}
+                                    className="w-96"
+                                    label="Select Event"
+                                    variant="outlined"
+                                    placeholder="Choose event"
+                                    error={!!formErrors.eventid}
+                                    helperText={formErrors.eventid}
+                                />
+                            )}
+                            noOptionsText={
+                                EditData.organizer
+                                    ? vendorEvent.length === 0
+                                        ? "No events found for this vendor"
+                                        : "No matching events"
+                                    : "Select a vendor first"
                             }
                         />
                     </div>
