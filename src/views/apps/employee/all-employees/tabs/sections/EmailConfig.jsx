@@ -22,9 +22,19 @@ const EmailConfigForm = ({ nextHandle, handleCancel }) => {
         showPassword: false,
         showConfirmPassword: false
     })
-
+    const handleSubmit = (e) => {
+        e.preventDefault()
+    setTabManagement(prev => ({
+      ...prev,
+      General: {
+        ...prev.General,
+        leave: true,
+      }
+    }))
+    nextHandle()
+    }
     return (
-        <Card sx={{ p: 4 }}>
+        <Card sx={{ p: 4 }} onSubmit={handleSubmit}>
             <Box component="form" noValidate>
                 <Typography variant="h5" sx={{ mb: 4 }}>
                     Email Configuration
@@ -140,7 +150,10 @@ const EmailConfigForm = ({ nextHandle, handleCancel }) => {
                 <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5 }}>
                     <Button className='m-2' onClick={() => { handleCancel(); resetForm() }} variant="outlined" color="primary">
                         Cancel
-                    </Button>    
+                    </Button>
+                    <Button className='m-2' type="submit" variant="contained" color="primary">
+                        Next
+                    </Button>
                 </Box>
             </Box>
         </Card>

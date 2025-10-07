@@ -133,13 +133,6 @@ const GenerateSalaryTable = () => {
           <Typography>{row.original.employee?.name}</Typography>
         ),
       }),
-
-       columnHelper.accessor('employee', {
-        header: 'Image',
-        cell: ({ row }) => (
-          <Typography>{row.original.employee?.name}</Typography>
-        ),
-      }),
       columnHelper.accessor('basicSalary', {
         header: 'Basic Salary',
         cell: ({ row }) => (

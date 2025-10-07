@@ -39,7 +39,7 @@ export default function GenerateSalaryEdit({ salaryData, getAllGenerateSalary })
 
   return (
     <Container maxWidth="md">
-      <Typography variant="h4" className="mb-4" gutterBottom>
+      <Typography variant="h4" className="mb-8" gutterBottom>
         Generate Salary
       </Typography>
 
@@ -147,7 +147,7 @@ export default function GenerateSalaryEdit({ salaryData, getAllGenerateSalary })
       </Grid>
 
       {/* Total Earning & Deduction */}
-      <Grid container spacing={2} className="mb-8">
+      <Grid container spacing={2} className="mb-10">
         <Grid item xs={6} md={3}>
           <Typography variant="h6" className="text-start">Total Earning Amount</Typography>
         </Grid>
@@ -160,6 +160,10 @@ export default function GenerateSalaryEdit({ salaryData, getAllGenerateSalary })
         <Grid item xs={6} md={3}>
           <Typography variant="body2" className="font-medium">{salaryData?.salarySetup?.totalDeductions ?? 0}</Typography>
         </Grid>
+      </Grid>
+
+      <Grid container className="mb-8">
+           <Typography variant="h6">Net Salary :    {salaryData?.netSalary ?? 0}</Typography>
       </Grid>
 
       {/* Status Checkbox */}
