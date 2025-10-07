@@ -2,8 +2,10 @@
 
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
-import { useSession } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
 import axios from "axios";
+import AuthService from "@/services/authService";
+import { toast } from "react-toastify";
 
 const SetUserCheck = ({ children }) => {
   const { data: session, status } = useSession();
@@ -21,6 +23,18 @@ const SetUserCheck = ({ children }) => {
   const isAuthenticated = useMemo(() => status === "authenticated", [status]);
   const isUnauthenticated = useMemo(() => status === "unauthenticated", [status]);
   const isOnLoginPage = useMemo(() => pathname === "/en/login", [pathname]);
+
+  const handleUserLogout = async () => {
+      try {
+        toast.error("Session expired. Please log in again.");
+        await signOut({ callbackUrl: '/en/login' });
+        await AuthService.logoutUser()
+        sessionStorage.removeItem("user_token")  
+      } catch (error) {
+        console.error(error)
+
+      }
+    }
 
   const shouldRedirectToLogin = useMemo(
     () => isUnauthenticated && !isOnLoginPage,
@@ -79,6 +93,18 @@ const SetUserCheck = ({ children }) => {
         return config;
       },
       (error) => Promise.reject(error)
+    );
+
+    // check for 401 response and logout user
+    axios.interceptors.response.use(
+      (response) => response,
+      async (error) => {
+        if (error.response && error.response.status === 401) {
+          // manageToken(null);
+          await handleUserLogout();
+        }
+        return Promise.reject(error);
+      }
     );
 
     interceptorRef.current = interceptor;
