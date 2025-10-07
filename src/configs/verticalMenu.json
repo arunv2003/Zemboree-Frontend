@@ -1616,7 +1616,12 @@
             {
                 "type": "item",
                 "label": "Generate Salary",
-                "href": "/apps/payroll/generate-salary"
+                "href" : "/apps/payroll/generate-salary"
+            },
+            {
+                "type": "item",
+                "label": "Payment History",
+                "href" : "/apps/payroll/payment-history"
             }
         ]
     },

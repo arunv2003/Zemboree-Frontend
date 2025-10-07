@@ -27,6 +27,11 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
         workingShiftList,
     } = useEmployeeFormContext();
 
+
+ 
+    
+    
+
     const handleNextButtonClick = (e) => {
 
         e.preventDefault()
@@ -252,8 +257,8 @@ const BasicEmployeeForm = ({ nextHandle, handleCancel }) => {
                             label="Gender"
                             value={formData.gender}
                             onChange={e => { handleChange('gender')(e) }}
-                            error={!!errors.state}
-                            helperText={errors.state}
+                            error={!!errors.gender}
+                            helperText={errors.gender}
                             slotProps={{
                                 select: {
                                     displayEmpty: true,
