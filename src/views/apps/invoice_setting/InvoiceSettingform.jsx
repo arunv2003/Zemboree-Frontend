@@ -20,6 +20,9 @@ import { toast } from 'react-toastify';
 
 const InvoiceSettingForm = ({ addInvoice, fetcheddata, updateSetting }) => {
 
+    console.log(addInvoice, fetcheddata, updateSetting);
+    
+
     const [data, setData] = useState({
         icon: "",
         company_name: '',

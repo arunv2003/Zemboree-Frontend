@@ -49,7 +49,6 @@ const initialFormData = {
     isPhoneVerify: false,
     isAlternateVerify: false,
     gstTurnOver: '',
-    // companyWebsite: '',
     aboutUs: '',
     // homeLandline: '',
     officeLandline: '',
@@ -220,7 +219,9 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
     const [contactErrors, setContactErrors] = useState(getInitialErrors(initialData || initContactFormData))
 
     const [urlFormData, setUrlFormData] = useState(initialData.urlFormData || initUrlFormData)
+    const [gstNumbers, setGSTNumber] = useState(initialData.urlFormData || initUrlFormData)
     const [urlErrors, setUrlErrors] = useState(getInitialErrors(initialData.urlFormData || initUrlFormData))
+    const [gstError, setgstErrors] = useState(getInitialErrors(initialData.urlFormData || initUrlFormData))
 
     const [locationFormData, setLocationFormData] = useState(initialData?.locationFormData || initLocationFormData)
     const [locationErrors, setLocationErrors] = useState(getInitialErrors(initialData.locationFormData || initLocationFormData))
@@ -338,6 +339,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
 
     const allData = {
         companyFormData,
+        gstNumbers,
         contactFormData,
         url: urlFormData.url,
         locationFormData,
@@ -354,6 +356,10 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         passwordData,
         attributes: attributes,
     }
+
+    console.log(allData,"asasasasas");
+    
+
 
     useEffect(() => {
         getBusinessNature()
@@ -373,7 +379,8 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
     // Start Getting data From services
     const getBusinessNature = async () => {
         const res = await businessNatureService.getBusinessNatures()
-
+        console.log(res);
+        
         setBusinessNature(res.data)
     }
 
@@ -511,7 +518,6 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
             'companyCeo',
             'businessNature',
             'businessCategory',
-            // 'businessSubCategory',
             'employeeNumber:'
         ]
 
@@ -740,12 +746,9 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
             try {
                 const res = await Image.uploadImage(formData);
                 if (res?.data?.url) {
-                    // Store the full object (or at least url and status)
-                    // Assuming your API returns something like { url: '...', public_id: '...' }
                     uploadedItems.push({
                         url: res.data.url,
-                        status: "UPLOADED", // Or "SUCCESS" or just omit if only URL is needed
-                        // Add other properties from res.data if desired, e.g., public_id
+                        status: "UPLOADED", 
                     });
                 } else {
                     // Handle case where URL might be missing in successful response
@@ -763,11 +766,7 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
             return newState;
         });
 
-        // IMPORTANT: Update setImageData with the objects containing URLs
-        // setImageData(prev => ({
-        //     ...prev,
-        //     businessImages: [...prev.businessImages, ...uploadedItems]
-        // }));
+        
     };
 
     const validatePassword = () => {
@@ -877,6 +876,15 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
             setUrlErrors(prev => ({ ...prev, [field]: '' }))
         }
     }
+    const gstNumber = field => e => {
+        const value = e.target.value
+
+        setGSTNumber(prev => ({ ...prev, [field]: value }))
+
+        if (urlErrors[field]) {
+            setgstErrors(prev => ({ ...prev, [field]: '' }))
+        }
+    }
 
     const handleLocationChange = (newData) => {
         setLocationFormData(prevData => {
@@ -966,11 +974,11 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         const googleMapValid = validateGoogleMap()
 
         if (!companyValid || !urlValid || !locationValid || !timingValid || !keywordValid || !googleMapValid) return
-        console.log('Company Data:', companyFormData)
-        console.log('url Data:', urlFormData)
-        console.log('location Data:', locationValid)
-        console.log('timing Data:', timingFormData)
-        console.log(' keyword:', keywordsFormData)
+        // console.log('Company Data:', companyFormData)
+        // console.log('url Data:', urlFormData)
+        // console.log('location Data:', locationValid)
+        // console.log('timing Data:', timingFormData)
+        // console.log(' keyword:', keywordsFormData)
 
         // console.log('image data:', imageData)
         console.log('google data:', googleMapData)
@@ -992,8 +1000,10 @@ export const UpdateListingProvider = ({ onSuccess, children, initialData }) => {
         validateCompany,
 
         handleUrlChange,
+        gstNumber,
         urlFormData,
         urlErrors,
+        gstNumbers,
         validateUrl,
 
         setContactVerified,

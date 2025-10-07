@@ -28,7 +28,13 @@ import { useproductContext } from '@/contexts/productContext'
 import SlugCheck from '@/services/product/product1'
 
 const BasicInfoTab = () => {
-  const { setCategoryName, categoryName, handleFormChange, formData } = useproductContext()
+  const { setCategoryName, categoryName, handleFormChange, formData,updateProductId } = useproductContext()
+  
+  
+// console.log(updateProductId,"productIdproductIdproductId");
+
+
+
 
   const [categorySearchQuery, setCategorySearchQuery] = useState('')
   const [categorySearchResults, setCategorySearchResults] = useState([])
@@ -93,6 +99,29 @@ const BasicInfoTab = () => {
   }
 
   const categoryTree = buildCategoryTree(allCategories)
+  useEffect(() => {
+    const fetchCategoryById = async () => {
+      if (formData.categoryId && !categoryName?.length) {
+        try {
+          const res = await ProductCategory.getCategoryById(formData.categoryId) 
+          const cat = res?.data
+          if (cat) {
+            const withBreadcrumb = {
+              ...cat,
+              breadcrumb: [...(cat.parents || []), cat.name].join(' → ')
+            }
+            setCategoryName([withBreadcrumb])   
+            setSelectedCategories([withBreadcrumb])
+            setCategorySearchQuery(withBreadcrumb.breadcrumb)
+          }
+        } catch (err) {
+          console.error("Error fetching category:", err)
+        }
+      }
+    }
+
+    fetchCategoryById()
+  }, [formData.categoryId])
 
   // Expand top-level categories
   useEffect(() => {
@@ -108,11 +137,11 @@ const BasicInfoTab = () => {
   }
 
   const handleSelectCategory = (cat) => {
-    handleFormChange('categoryId', cat._id)   // Save ID
-    setCategoryName([cat])                     // Save full object in context
-    setSelectedCategories([cat])               // Update local selection
-    setCategorySearchQuery(cat.breadcrumb)    // Show in input
-    setCategorySearchResults([])              // Clear search results
+    handleFormChange('categoryId', cat._id)   
+    setCategoryName([cat])                    
+    setSelectedCategories([cat])               
+    setCategorySearchQuery(cat.breadcrumb)    
+    setCategorySearchResults([])             
   }
 
   const handleRemoveCategory = (id) => {
@@ -226,6 +255,7 @@ const BasicInfoTab = () => {
                 value={categorySearchQuery}
                 onChange={val => setCategorySearchQuery(val)}
                 className="mb-2"
+                disabled={updateProductId}
                 sx={{ boxShadow: 'none' }}
               />
               <span className="text-red-500 italic">
@@ -265,6 +295,7 @@ const BasicInfoTab = () => {
                       <Chip
                         key={cat._id}
                         label={cat.breadcrumb}
+                        disabled={updateProductId}
                         onDelete={() => handleRemoveCategory(cat._id)}
                         color="primary"
                         variant="outlined"

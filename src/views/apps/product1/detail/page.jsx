@@ -27,9 +27,13 @@ import ProductAddAndUpdate from "@/services/product/product1"
 import { toast } from 'react-toastify'
 
 const AddEditProductForm = ({ productId }) => {
+  
+
     const router = useRouter()
     const [activeTab, setActiveTab] = useState('basic')
     const { formData } = useproductContext()
+
+
 
     const tabOrder = ['basic', 'groupCategory', 'details', 'shipping', 'Manufacturing', 'seo']
     const currentTabIndex = tabOrder.indexOf(activeTab)
@@ -140,10 +144,18 @@ const AddEditProductForm = ({ productId }) => {
     }
 
     const handleSubmit = async () => {
-        console.log(formData, 'form data in submit');
-        const result = await ProductAddAndUpdate.addProduct1(formData)
-        toast.success(result.data.businessId?._id ? 'Product created successfully' : 'Failed to create product')
-        router.push(`/en/apps/product1/add-product/${result.data.businessId?._id}`);
+        if (productId) {
+        
+            const result = await ProductAddAndUpdate.updateProduct1(productId,formData)
+
+            toast.success(result.data.businessId?._id ? 'Product created successfully' : 'Failed to create product')
+             router.push(`/en/apps/product1/add-product/${result.data.businessId?._id}`);
+        } else {
+            const result = await ProductAddAndUpdate.addProduct1(formData)
+
+            toast.success(result.data.businessId?._id ? 'Product created successfully' : 'Failed to create product')
+             router.push(`/en/apps/product1/add-product/${result.data.businessId?._id}`);
+        }
     }
 
     const isSubmitDisabled =
@@ -164,7 +176,7 @@ const AddEditProductForm = ({ productId }) => {
                     </TabList>
                 </Box>
 
-                <TabPanel value="basic" sx={{ p: 0}} className='flex gap-7 flex-col'>
+                <TabPanel value="basic" sx={{ p: 0 }} className='flex gap-7 flex-col'>
                     <ProductGroupSelection />
                     <BasicInfoTab />
                     <VariationsTab />
@@ -172,7 +184,7 @@ const AddEditProductForm = ({ productId }) => {
                     <ImagesTab />
                 </TabPanel>
 
-                <TabPanel value="groupCategory" sx={{ p: 0}} className='flex gap-7 flex-col'>
+                <TabPanel value="groupCategory" sx={{ p: 0 }} className='flex gap-7 flex-col'>
                     <GroupCategoryTab />
                 </TabPanel>
 

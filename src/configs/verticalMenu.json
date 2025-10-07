@@ -149,6 +149,11 @@
                     },
                     {
                         "type": "item",
+                        "label": "Add Bank Details",
+                        "href": "/apps/bankDetails"
+                    },
+                    {
+                        "type": "item",
                         "label": "Nature Of Business",
                         "href": "/apps/listing/masters/business-nature"
                     },
@@ -1532,7 +1537,6 @@
             }
         ]
     },
-
     {
         "type": "submenu",
         "label": "Core HR",
@@ -1557,9 +1561,8 @@
                 "label": "Award",
                 "href": "/apps/core-hr/award",
                 "permissions": [
-                            "core HR_award:view"
+                    "core HR_award:view"
                 ]
-                
             },
             {
                 "type": "item",
@@ -1579,11 +1582,10 @@
             }
         ]
     },
-
     {
         "type": "submenu",
         "label": "Payroll",
-        "icon": "tabler-calendar-week",
+        "icon": "tabler-wallet",
         "children": [
             {
                 "type": "submenu",
@@ -1609,16 +1611,20 @@
             {
                 "type": "item",
                 "label": "Salary Setup",
-                "href" : "/apps/payroll/salary-setup"
+                "href": "/apps/payroll/salary-setup"
             },
             {
                 "type": "item",
                 "label": "Generate Salary",
                 "href" : "/apps/payroll/generate-salary"
+            },
+            {
+                "type": "item",
+                "label": "Payment History",
+                "href" : "/apps/payroll/payment-history"
             }
         ]
     },
-
     {
         "type": "submenu",
         "label": "Business Enquiry",
@@ -1806,11 +1812,6 @@
                         "type": "item",
                         "label": "Late Configuration",
                         "href": "/apps/attendance/late-config"
-                    },
-                    {
-                        "type": "item",
-                        "label": "Holiday",
-                        "href": "/apps/attendance/holiday"
                     }
                 ]
             },
