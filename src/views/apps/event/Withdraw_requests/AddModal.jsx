@@ -33,14 +33,15 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, getbank }) => {
 
     const validateFields = data => {
         let errors = {}
-        if (!data.withdrawid) errors.withdrawid = 'Withdraw id is required'
+        // if (!data.withdrawid) errors.withdrawid = 'Withdraw id is required'
         if (!data.req_amount) errors.req_amount = 'Request amount is required'
+        if (!data.eventid) errors.eventid = 'Event id is required'
         if (!data.organizer) errors.organizer = 'Organizer is required'
         if (!data.status) errors.status = 'Status is required'
-        if (!data.bank) errors.bank = 'Bank Name is required'
-        if (!data.ifsc) errors.ifsc = 'IFSC Code is required'
-        if (!data.accountNo) errors.accountNo = 'Account No. is required'
-        if (!data.repeat_accountNo) errors.repeat_accountNo = 'Repeat Account No. is required'
+        // if (!data.bank) errors.bank = 'Bank Name is required'
+        // if (!data.ifsc) errors.ifsc = 'IFSC Code is required'
+        // if (!data.accountNo) errors.accountNo = 'Account No. is required'
+        // if (!data.repeat_accountNo) errors.repeat_accountNo = 'Repeat Account No. is required'
 
         return errors
     }
@@ -78,9 +79,9 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, getbank }) => {
     const handleSubmit = async () => {
         const errors = validateFields({ ...Adddata })
 
-        if (Adddata.accountNo !== Adddata.repeat_accountNo) {
-            errors.repeat_accountNo = 'Account No. Mismatched'
-        }
+        // if (Adddata.accountNo !== Adddata.repeat_accountNo) {
+        //     errors.repeat_accountNo = 'Account No. Mismatched'
+        // }
 
         if (Object.keys(errors).length > 0) {
             setFormErrors(errors)
@@ -92,12 +93,28 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, getbank }) => {
             if (response.success === true) {
                 toast.success(response.message)
                 handleClose()
-                getdata()
+                getdata();
+                return;
             }
+            toast.error(response.message || "Failed to Craete Withdraw Request");
         } catch (error) {
             toast.error('Failed to Add')
         }
     }
+
+
+
+    const [vendorEvent, setVendorEvent] = useState([]);
+    const getvendorEvent = async () => {
+        // console.log(Adddata)
+        const res = await WithdrawService.vendorEvent(Adddata?.organizer);
+        console.log(res, "vendorEVnt");
+        setVendorEvent(res.data || []);
+    }
+
+    useEffect(() => {
+        getvendorEvent();
+    }, [Adddata.organizer])
 
     return (
         <Dialog
@@ -180,8 +197,45 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, getbank }) => {
                     />
                 </div>
 
+
+
+                <div className="mx-2 mt-4">
+                    <Autocomplete
+                        className="w-96"
+                        options={vendorEvent}
+                        getOptionLabel={(option) => option.event_title || ""}
+                        value={vendorEvent.find((ev) => ev._id === Adddata.eventid) || null}
+                        onChange={(event, newValue) => {
+                            setAdddata((prev) => ({
+                                ...prev,
+                                eventid: newValue?._id || "",
+                            }));
+                            setFormErrors((prev) => ({ ...prev, eventid: "" }));
+                        }}
+                        renderInput={(params) => (
+                            <CustomTextField
+                                {...params}
+                                className="w-96"
+                                label="Select Event"
+                                variant="outlined"
+                                placeholder="Choose event"
+                                error={!!formErrors.eventid}
+                                helperText={formErrors.eventid}
+                            />
+                        )}
+                        noOptionsText={
+                            Adddata.organizer
+                                ? vendorEvent.length === 0
+                                    ? "No events found for this vendor"
+                                    : "No matching events"
+                                : "Select a vendor first"
+                        }
+                    />
+                </div>
+
+
                 {/* Bank Autocomplete */}
-                <div className='m-2'>
+                {/* <div className='m-2'>
                     <CustomAutocomplete
                         fullWidth
                         options={getbank.filter(bank => bank.status === 'ACTIVE')}
@@ -203,10 +257,10 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, getbank }) => {
                         }}
                     />
 
-                </div>
+                </div> */}
 
                 {/* Account No. */}
-                <div className='m-2'>
+                {/* <div className='m-2'>
                     <CustomTextField
                         className='w-96'
                         name='accountNo'
@@ -219,10 +273,10 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, getbank }) => {
                         error={!!formErrors.accountNo}
                         helperText={formErrors.accountNo}
                     />
-                </div>
+                </div> */}
 
                 {/* Repeat Account No. */}
-                <div className='m-2'>
+                {/* <div className='m-2'>
                     <CustomTextField
                         className='w-96'
                         name='repeat_accountNo'
@@ -248,10 +302,10 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, getbank }) => {
                                     : ''
                         }
                     />
-                </div>
+                </div> */}
 
                 {/* IFSC */}
-                <div className='m-2'>
+                {/* <div className='m-2'>
                     <CustomTextField
                         className='w-96'
                         name='ifsc'
@@ -264,7 +318,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, getbank }) => {
                         error={!!formErrors.ifsc}
                         helperText={formErrors.ifsc}
                     />
-                </div>
+                </div> */}
 
                 {/* Request Amount */}
                 <div className='m-2'>
@@ -283,7 +337,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, getbank }) => {
                 </div>
 
                 {/* Withdraw ID */}
-                <div className='m-2'>
+                {/* <div className='m-2'>
                     <CustomTextField
                         className='w-96'
                         name='withdrawid'
@@ -296,7 +350,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, getbank }) => {
                         error={!!formErrors.withdrawid}
                         helperText={formErrors.withdrawid}
                     />
-                </div>
+                </div> */}
 
                 {/* Status */}
                 <div className='m-2'>
@@ -320,11 +374,7 @@ const AddModal = ({ open, handleClose, handleClickOpen, getdata, getbank }) => {
                     <Button
                         onClick={handleSubmit}
                         variant='contained'
-                        disabled={
-                            Adddata.accountNo !== Adddata.repeat_accountNo ||
-                            !Adddata.accountNo ||
-                            !Adddata.repeat_accountNo
-                        }
+
                     >
                         Add
                     </Button>

@@ -21,9 +21,12 @@ function downloadFile(base64, filename, mimeType) {
 }
 
 
+
+
 // function renderTextWithLinks(text) {
 //     if (!text) return <div className="text-sm text-gray-500 italic">No content</div>;
 
+//     // Clean and normalize text
 //     let modifiedText = text
 //         .replace(/=3D/g, '=')
 //         .replace(/=E2=80=AF/g, ' ')
@@ -36,12 +39,8 @@ function downloadFile(base64, filename, mimeType) {
 //         .replace(/\n{3,}/g, '\n\n')
 //         .trim();
 
-//     const urlRegex = /(https?:\/\/[^\s"'<>()]+)/g;
-
-//     // Gmail-style quoted message detection (e.g., starts with "On ... wrote:")
-//     const quoteRegex = /On .*? wrote:/;
-
-//     // Try to detect and split quoted section
+//     // Gmail-style quote split
+//     const quoteRegex = /On\s.*?wrote:/s;
 //     const splitIndex = modifiedText.search(quoteRegex);
 
 //     let visibleText = modifiedText;
@@ -52,11 +51,25 @@ function downloadFile(base64, filename, mimeType) {
 //         quotedText = modifiedText.slice(splitIndex).trim();
 //     }
 
-//     const renderWithLinks = (textBlock) => {
-//         return textBlock.split('\n').map((line, index) => {
+//     // ✅ Remove consecutive duplicate lines (case insensitive)
+//     const removeDuplicateLines = (input) => {
+//         const lines = input.split('\n');
+//         const filtered = lines.filter((line, index, arr) => {
+//             return index === 0 || line.trim().toLowerCase() !== arr[index - 1].trim().toLowerCase();
+//         });
+//         return filtered.join('\n');
+//     };
+
+//     visibleText = removeDuplicateLines(visibleText);
+//     quotedText = removeDuplicateLines(quotedText);
+
+//     const urlRegex = /(https?:\/\/[^\s"'<>()]+)/g;
+
+//     const renderWithLinks = (textBlock) =>
+//         textBlock.split('\n').map((line, index) => {
 //             const parts = line.split(urlRegex);
 //             return (
-//                 <div key={index} className="mb-1">
+//                 <div key={index} className="mb-1 leading-relaxed break-words text-sm text-BackgroundPaper">
 //                     {parts.map((part, i) =>
 //                         urlRegex.test(part) ? (
 //                             <a
@@ -64,7 +77,7 @@ function downloadFile(base64, filename, mimeType) {
 //                                 href={part}
 //                                 target="_blank"
 //                                 rel="noopener noreferrer"
-//                                 className="break-words text-blue-600 underline hover:text-blue-800"
+//                                 className="text-blue-600 underline hover:text-blue-800"
 //                             >
 //                                 {part.replace(/[.,;!?]*$/, '')}
 //                             </a>
@@ -75,7 +88,6 @@ function downloadFile(base64, filename, mimeType) {
 //                 </div>
 //             );
 //         });
-//     };
 
 //     return (
 //         <div className="whitespace-pre-line">
@@ -83,18 +95,18 @@ function downloadFile(base64, filename, mimeType) {
 //             {quotedText && (
 //                 <details className="mt-2 text-sm text-gray-600 cursor-pointer">
 //                     <summary className="underline">Show quoted text</summary>
-//                     <div className="mt-2 pl-4 border-l border-gray-300">{renderWithLinks(quotedText)}</div>
+//                     <div className="mt-2 pl-4 border-l border-gray-300 text-gray-600">
+//                         {renderWithLinks(quotedText)}
+//                     </div>
 //                 </details>
 //             )}
 //         </div>
 //     );
 // }
 
-
 function renderTextWithLinks(text) {
     if (!text) return <div className="text-sm text-gray-500 italic">No content</div>;
 
-    // Clean and normalize text
     let modifiedText = text
         .replace(/=3D/g, '=')
         .replace(/=E2=80=AF/g, ' ')
@@ -103,42 +115,15 @@ function renderTextWithLinks(text) {
         .replace(/=\r\n/g, '')
         .replace(/<[^>]+>/g, '')
         .replace(/=+/g, '')
-        .replace(/\s{2,}/g, ' ')
-        .replace(/\n{3,}/g, '\n\n')
         .trim();
-
-    // Gmail-style quote split
-    const quoteRegex = /On\s.*?wrote:/s;
-    const splitIndex = modifiedText.search(quoteRegex);
-
-    let visibleText = modifiedText;
-    let quotedText = '';
-
-    if (splitIndex !== -1) {
-        visibleText = modifiedText.slice(0, splitIndex).trim();
-        quotedText = modifiedText.slice(splitIndex).trim();
-    }
-
-    // ✅ Remove consecutive duplicate lines (case insensitive)
-    const removeDuplicateLines = (input) => {
-        const lines = input.split('\n');
-        const filtered = lines.filter((line, index, arr) => {
-            return index === 0 || line.trim().toLowerCase() !== arr[index - 1].trim().toLowerCase();
-        });
-        return filtered.join('\n');
-    };
-
-    visibleText = removeDuplicateLines(visibleText);
-    quotedText = removeDuplicateLines(quotedText);
 
     const urlRegex = /(https?:\/\/[^\s"'<>()]+)/g;
 
-    const renderWithLinks = (textBlock) =>
-        textBlock.split('\n').map((line, index) => {
-            const parts = line.split(urlRegex);
-            return (
-                <div key={index} className="mb-1 leading-relaxed break-words text-sm text-BackgroundPaper">
-                    {parts.map((part, i) =>
+    return (
+        <div style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }} className="text-sm text-BackgroundPaper">
+            {modifiedText.split('\n').map((line, index) => (
+                <div key={index}>
+                    {line.split(urlRegex).map((part, i) =>
                         urlRegex.test(part) ? (
                             <a
                                 key={i}
@@ -154,20 +139,7 @@ function renderTextWithLinks(text) {
                         )
                     )}
                 </div>
-            );
-        });
-
-    return (
-        <div className="whitespace-pre-line">
-            {renderWithLinks(visibleText)}
-            {quotedText && (
-                <details className="mt-2 text-sm text-gray-600 cursor-pointer">
-                    <summary className="underline">Show quoted text</summary>
-                    <div className="mt-2 pl-4 border-l border-gray-300 text-gray-600">
-                        {renderWithLinks(quotedText)}
-                    </div>
-                </details>
-            )}
+            ))}
         </div>
     );
 }
@@ -299,54 +271,6 @@ function EmailDetail({
 
     const labelObj = GetallLabel.find(label => label.messageid === email?.messageId)
     const isStarred = labelObj?.hasStarred ?? false
-
-    // const handleReply = () => {
-
-    //     // console.log(req.user, "ddjdj")
-    //     handleClickOpen()
-    //     setisReply(true)
-    //     setisForward(false)
-
-    //     // Get existing references from the email being replied to
-    //     const existingReferences = email.references || []
-
-    //     // Add current message's ID if not already present
-    //     const newReferences = [...new Set([
-    //         ...existingReferences,
-    //         email.messageId
-    //     ])]
-
-    //     //     if (email.body) {
-    //     //         // Extract the original message content (after the last marker)
-    //     //         const originalMessage = email.body.split(/____original_message_____/).pop().trim();
-
-    //     //         setCompose({
-    //     //             to: email?.from,
-    //     //             subject: email.subject?.startsWith('Re:') ? email.subject : `Re: ${email.subject}`,
-    //     //             message: `${originalMessage}\n\n____original_message_____\n\n`,
-    //     //             inReplyTo: email?.messageId,
-    //     //             references: newReferences
-    //     //         })
-    //     //     }
-
-    //     if (email.body) {
-    //         let originalMessage;
-    //         if (email.body.includes('____original_message_____')) {
-    //             originalMessage = email.body.split(/____original_message_____/).pop().trim();
-    //         } else {
-    //             originalMessage = email.body.trim();
-    //         }
-
-    //         setCompose({
-    //             to: email?.from,
-    //             subject: email.subject?.startsWith('Re:') ? email.subject : `Re: ${email.subject}`,
-    //             inReplyTo: email?.messageId,
-    //             message: `${originalMessage}\n\n____original_message_____\n\n`,
-    //             references: [email?.messageId],
-
-    //         })
-    //     }
-    // }
 
 
 
