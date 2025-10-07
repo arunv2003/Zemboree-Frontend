@@ -38,7 +38,7 @@ const WithdrawService = {
             return response.data;
 
         } catch (error) {
-            return error;
+            return error.response.data;
         }
     },
 
@@ -88,6 +88,22 @@ const WithdrawService = {
 
         } catch (error) {
             return error;
+        }
+    },
+    vendorEvent: async (organizerid) => {
+        console.log(organizerid, "ddddd");
+        const token = sessionStorage.getItem("user_token");
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                //   'Content-Type': 'application/json',
+            };
+
+            const response = await axios.post(`${BASE_URL}/event-withdraw/vendor-event`, { organizerid }, { headers });
+            return response.data;
+
+        } catch (error) {
+            return error.response.data;
         }
     },
 
