@@ -208,9 +208,9 @@ export const MODULES = [
       {name:"master_shift", permissions: ['view', 'add', 'edit', 'delete'] },
       {name:"master_config", permissions: ['view', 'add', 'edit'] },
       // { name: 'punch', permissions: ['view', 'add', 'edit', 'delete'] },
-      {name: "dailyAttendance", permissions: ['view','add', 'edit'] },
-      {name: "myAttendance", permissions: ['view'] },     
-      { name: "monthlyAttendance", permissions: ['view', 'global_view'] },
+      {name: "daily_Attendance", permissions: ['view','add'] },
+      {name: "my_Attendance", permissions: ['view','add'] },
+      { name: "monthly_Attendance", permissions: ['view','add', 'global_view'] },
       
     ]
   },

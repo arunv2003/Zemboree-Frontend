@@ -1,18 +1,7 @@
 'use client'
 
 import { useEffect, useState, useMemo } from 'react'
-import {
-  Card,
-  CardHeader,
-  Typography,
-  Box,
-  Menu,
-  MenuItem,
-  IconButton,
-  Tooltip,
-  Grid,
-  Button
-} from '@mui/material'
+import { Card, CardHeader, Typography, Box, Menu, MenuItem, IconButton, Tooltip, Grid, Button } from '@mui/material'
 import { DatePicker } from '@mui/x-date-pickers/DatePicker'
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
@@ -39,6 +28,7 @@ import DepartmentService from '@/services/employee/Master/DepartmentService'
 import DesignationService from '@/services/employee/Master/DesignationService'
 import { toast } from 'react-toastify'
 import styles from '@core/styles/table.module.css'
+import { useAuth } from '@/contexts/AuthContext'
 
 // Column Helper
 const columnHelper = createColumnHelper()
@@ -65,7 +55,8 @@ const DailyAttendance = () => {
   const [globalFilter, setGlobalFilter] = useState('')
   const [data, setData] = useState([])
   const [filteredData, setFilteredData] = useState([])
-  const [selectedDate, setSelectedDate] = useState(dayjs()) // default to today
+  const [selectedDate, setSelectedDate] = useState(dayjs()) 
+  const { hasPermission } = useAuth()
 
   const [anchorEl, setAnchorEl] = useState(null)
   const open = Boolean(anchorEl)
@@ -125,7 +116,7 @@ const DailyAttendance = () => {
         setFilteredData(formattedData)
       })
       .catch(() => {
-        toast.error('Error fetching attendance data')
+        toast.error('Eattendance data not found')
         setData([])
         setFilteredData([])
       })
@@ -231,7 +222,6 @@ const DailyAttendance = () => {
         pdf.addImage(imgData, 'PNG', 10, 30, pdfWidth - 20, pdfHeight)
         pdf.save('attendance-report.pdf')
       })
-      .catch(error => console.error(error))
   }
 
   const handlePrint = () => window.print()
@@ -354,9 +344,11 @@ const DailyAttendance = () => {
               </CustomTextField>
             </Grid>
             <Grid item xs={12} sm={6} md={3} mt={4}>
-              <Button variant='contained' onClick={handleGetData}>
-                Get Data
-              </Button>
+              {hasPermission('attendance_daily_Attendance:add') && (
+                <Button variant='contained' color='primary' onClick={handleGetData}>
+                  Get Data
+                </Button>
+              )}
             </Grid>
           </Grid>
         </Box>
@@ -367,9 +359,7 @@ const DailyAttendance = () => {
               {table.getHeaderGroups().map(headerGroup => (
                 <tr key={headerGroup.id}>
                   {headerGroup.headers.map(header => (
-                    <th key={header.id}>
-                      {flexRender(header.column.columnDef.header, header.getContext())}
-                    </th>
+                    <th key={header.id}>{flexRender(header.column.columnDef.header, header.getContext())}</th>
                   ))}
                 </tr>
               ))}
@@ -378,9 +368,7 @@ const DailyAttendance = () => {
               {table.getRowModel().rows.map(row => (
                 <tr key={row.id}>
                   {row.getVisibleCells().map(cell => (
-                    <td key={cell.id}>
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </td>
+                    <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                   ))}
                 </tr>
               ))}

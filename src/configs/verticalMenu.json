@@ -1824,17 +1824,26 @@
                     {
                         "type": "item",
                         "label": "Daily Attendance",
-                        "href": "/apps/attendance/daily-attendance"
+                        "href": "/apps/attendance/daily-attendance",
+                        "permissions": [
+                            "attendance_daily_Attendance:view"
+                        ]
                     },
                     {
                         "type": "item",
                         "label": "Monthly Attendance",
-                        "href": "/apps/attendance/month-attendance"
+                        "href": "/apps/attendance/month-attendance",
+                        "permissions": [
+                            "attendance_monthly_Attendance:view"
+                        ]
                     },
                     {
                         "type": "item",
                         "label": "My Attendance",
-                        "href": "/apps/attendance/my-attendance"
+                        "href": "/apps/attendance/my-attendance",
+                        "permissions": [
+                            "attendance_my_Attendance:view"
+                        ]
                     }
                 ]
             },

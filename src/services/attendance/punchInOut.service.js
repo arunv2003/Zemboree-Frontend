@@ -50,12 +50,13 @@ const punchService = {
   }
 },
 
-  dailyAttendance: async () => {
+  dailyAttendance: async (data) => {
+    
     try {
       const headers = {
         'Content-Type': 'application/json'
       }
-      const response = await axios.get(`${BASE_URL}/admin/attendance/daily`, { headers })
+      const response = await axios.get(`${BASE_URL}/admin/attendance/daily`, { headers , params:data } ,)
       return response.data
     } catch (error) {}
   },

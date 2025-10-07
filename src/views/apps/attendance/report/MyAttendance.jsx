@@ -80,6 +80,8 @@ const AttendanceReport = () => {
   const openMenu = Boolean(anchorEl)
   const handleMenuOpen = event => setAnchorEl(event.currentTarget)
   const handleMenuClose = () => setAnchorEl(null)
+  const { hasPermission } = useAuth()
+
 
   // fetch shifts (if required)
   useEffect(() => {
@@ -367,9 +369,9 @@ const AttendanceReport = () => {
           {/* Filter + Tune Icon */}
           <Grid item xs={12} sm={2} mt={5}>
             <Box display='flex' alignItems='center' gap={1}>
-              <Button variant='contained' onClick={handleFilter}>
+            { hasPermission('attendance_my_Attendance:add') && <Button variant='contained' onClick={handleFilter}>
                 Filter
-              </Button>
+              </Button>}
               <IconButton onClick={handleMenuOpen}>
                 <TuneIcon />
               </IconButton>

@@ -37,6 +37,7 @@ import DesignationService from '@/services/employee/Master/DesignationService'
 import EmployeeService from '@/services/employee/EmployeeService'
 import BranchService from '@/services/employee/Master/BranchService'
 import { toast } from 'react-toastify'
+import { useAuth } from '@/contexts/AuthContext'
 
 const fuzzyFilter = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
@@ -139,6 +140,7 @@ const MonthlyAttendanceInfo = () => {
   const [employeeList, setEmployeeList] = useState([])
   const [form, setForm] = useState({ branch: '', department: '', designation: '', employee: '' })
   const [errors, setErrors] = useState({})
+  const { hasPermission } = useAuth()
 
   const monthData = async (opts = {}) => {
     try {
@@ -300,9 +302,9 @@ const MonthlyAttendanceInfo = () => {
                 {designationList.map(des => <MenuItem key={des._id} value={des._id}>{des.name}</MenuItem>)}
               </CustomTextField>
             </Grid>
-            <Grid item xs={12} mt={5} sm={6} md={3} sx={{ display: 'flex', alignItems: 'center' }}>
+           { hasPermission('attendance_monthly_Attendance:add') && <Grid item xs={12} mt={5} sm={6} md={3} sx={{ display: 'flex', alignItems: 'center' }}>
               <Button variant='contained' onClick={handleGetData}>Get Data</Button>
-            </Grid>
+            </Grid>}
           </Grid>
 
           <Typography variant='body2' sx={{ mb: 2, p: 2 }}>
