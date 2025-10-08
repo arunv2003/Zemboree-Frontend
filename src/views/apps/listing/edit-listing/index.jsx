@@ -23,6 +23,8 @@ const EditListing = ({ tabContentList }) => {
   const params = useParams()
   const businessId = params?.id
 
+  
+
   const [activeTab, setActiveTab] = useState('companyDetail')
   const [followUpSubTab, setFollowUpSubTab] = useState('meeting')
 
