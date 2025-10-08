@@ -224,7 +224,7 @@ const AttendanceReport = () => {
         header: 'Early Leaving',
         cell: ({ row }) => <Typography>{row.original.notes ? 'Yes' : 'No'}</Typography>
       }),
-      columnHelper.accessor('totalMinutes', {
+      columnHelper.accessor('totalMinutes', { 
         header: 'Working Time',
         cell: ({ row }) => {
           const total = row.original.totalMinutes

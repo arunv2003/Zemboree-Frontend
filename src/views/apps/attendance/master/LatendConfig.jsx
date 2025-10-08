@@ -23,7 +23,6 @@ const WorkConfigurationForm = () => {
     setFormData(prev => ({ ...prev, [field]: value }))
   }
 
-  // Fetch existing config on mount
   useEffect(() => {
     const fetchConfig = async () => {
       try {
@@ -47,7 +46,6 @@ const WorkConfigurationForm = () => {
     fetchConfig()
   }, [])
 
-  // Update only Late Config
   const handleLateUpdate = async () => {
     try {
       const payload = {
@@ -58,7 +56,7 @@ const WorkConfigurationForm = () => {
 
       const ress = configExists ? await configService.updateConfig(payload) : await configService.addConfig(payload)
 
-      const updatedConfig = ress.data // ✅ fix
+      const updatedConfig = ress.data 
 
       setFormData(prev => ({
         ...prev,
@@ -81,7 +79,7 @@ const WorkConfigurationForm = () => {
 
       const ress = configExists ? await configService.updateConfig(payload) : await configService.addConfig(payload)
 
-      const savedConfig = ress.data // ✅ fix
+      const savedConfig = ress.data 
 
       setFormData({
         latesForHalfDay: savedConfig.latesForHalfDay || '',
@@ -150,7 +148,7 @@ const WorkConfigurationForm = () => {
 
             <Grid item xs={12} sm={2} sx={{ display: 'flex', alignItems: 'center' }}>
               {hasPermission('attendance_master_config:add') && (
-                <Button variant='outlined' onClick={handleLateUpdate} sx={{ ml: 1 }}>
+                <Button variant='contained' onClick={handleLateUpdate} sx={{ ml: 1 }}>
                   Update
                 </Button>
               )}
