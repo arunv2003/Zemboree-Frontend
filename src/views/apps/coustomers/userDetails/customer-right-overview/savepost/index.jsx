@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
     Card,
     Tooltip
@@ -14,19 +14,44 @@ import {
 } from '@tanstack/react-table'
 
 import styles from '@core/styles/table.module.css'
+import SavePost from "@/services/customers/createService"
 import { title } from 'valibot'
 
 const columnHelper = createColumnHelper()
 
-const Savepost = () => {
-    const [data, setData] = useState([
-        {
-            title: "ccccc",
-            postId:"111222",
-            presentid: "1234567654",
-            date: "10/09/8004", 
+const Savepost = ({selectedUser}) => {
+    const [data, setData] = useState([])
+        
+      const [loading, setLoading] = useState(false)
+
+
+      const getBusinessFollowed = async (id) => {
+        try {
+          setLoading(true)
+          const result = await SavePost.getSavePost(id)
+          console.log(result);
+          
+          const formatted = result?.data?.map((item) => ({
+            date: new Date(item?.postId?.createdAt).toLocaleDateString(),
+             postId:item?.postId?.pollsId||item?.postId?.postId,
+            title: item.postId?.chooseTypeId?.companyInfo?.companyName || "N/A",
+            presentid: item?.postId?.chooseTypeId.vendorId || "N/A",
+          
+          })) || []
+          setData(formatted)
+        } catch (error) {
+          console.error("Error fetching followed businesses:", error)
+        } finally {
+          setLoading(false)
         }
-    ])
+      }
+    
+  useEffect(() => {
+    if (selectedUser) {
+      getBusinessFollowed(selectedUser)
+    }
+  }, [selectedUser])
+
 
     const columns = [
         columnHelper.accessor('title', {
