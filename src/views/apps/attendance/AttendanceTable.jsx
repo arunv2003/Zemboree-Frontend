@@ -20,6 +20,7 @@ import DeleteConfirmationDialog from '../deleteConfirmation'
 import punchService from '@/services/attendance/punchInOut.service'
 import { toast } from 'react-toastify'
 import EditAttendanceDialog from '@/components/dialogs/attendance/attendance-update'
+import { useAuth } from '@/contexts/AuthContext'
 
 const columnHelper = createColumnHelper()
 
@@ -51,6 +52,7 @@ const AttendanceTable = ({data, setData}) => {
   // const [data, setData] = useState([])
   const [editOpen, setEditOpen] = useState(false)
   const [selectedAttendance, setSelectedAttendance] = useState(null)
+  const { hasPermission } = useAuth()
 
 
 
@@ -110,14 +112,18 @@ const AttendanceTable = ({data, setData}) => {
       header: 'Actions',
       cell: ({ row }) => (
         <div className='flex items-center gap-2'>
-          <Button size='small' onClick={() => handleEdit(row.original)}>
-            <i className='tabler-edit' />
-          </Button>
-          <DeleteConfirmationDialog
-            itemName='Attendance Record'
-            onConfirm={() => handleDelete(row.original._id)}
-            icon={<i className='tabler-trash text-2xl text-error' />}
-          />
+         {hasPermission('attendance_attendance_filter:edit') && (
+           <Button size='small' onClick={() => handleEdit(row.original)}>
+             <i className='tabler-edit' />
+           </Button>
+         )}
+         {hasPermission('attendance_attendance_filter:delete') && (
+           <DeleteConfirmationDialog
+             itemName='Attendance Record'
+             onConfirm={() => handleDelete(row.original._id)}
+             icon={<i className='tabler-trash text-2xl text-error' />}
+           />
+         )}
         </div>
       )
     })

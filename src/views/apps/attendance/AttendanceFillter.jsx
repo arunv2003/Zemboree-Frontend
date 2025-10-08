@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
-import { Grid, TextField, MenuItem, CardHeader, Typography, Button, Card, CardContent } from '@mui/material'
+import { Grid,  MenuItem, CardHeader, Typography, Button, Card, CardContent } from '@mui/material'
 import BranchService from '@/services/employee/Master/BranchService'
 import DepartmentService from '@/services/employee/Master/DepartmentService'
 import DesignationService from '@/services/employee/Master/DesignationService'
@@ -10,12 +10,14 @@ import AddAttendanceDialog from './AddAttendanceDialog'
 import AttendanceTable from './AttendanceTable'
 import CustomTextField from '@core/components/mui/TextField'
 import punchService from '@/services/attendance/punchInOut.service'
+import { useAuth } from '@/contexts/AuthContext'
 
 const AttendanceFilters = () => {
   const [branchList, setBranchList] = useState([])
   const [departmentList, setDepartmentList] = useState([])
   const [designationList, setDesignationList] = useState([])
   const [employeeList, setEmployeeList] = useState([])
+    const { hasPermission } = useAuth()
 
   const [attendanceData, setAttendanceData] = useState([])
   const [addOpen, setAddOpen] = useState(false)
@@ -79,13 +81,15 @@ const AttendanceFilters = () => {
         <CardHeader
           title={<Typography variant='h4'>Attendances</Typography>}
           action={
-            <Button
-              variant='contained'
-              onClick={() => setAddOpen(true)}
-              disabled={!(form.branch && form.department && form.designation && form.employee)}
-            >
-              + Add Attendance
-            </Button>
+            hasPermission('attendance_attendance_filter:add') && (
+              <Button
+                variant='contained'
+                onClick={() => setAddOpen(true)}
+                disabled={!(form.branch && form.department && form.designation && form.employee)}
+              >
+                + Add Attendance
+              </Button>
+            )
           }
         />
 
@@ -177,7 +181,6 @@ const AttendanceFilters = () => {
         onClose={() => setAddOpen(false)}
         onSave={() => handleClose()}
         employeeId={form.employee}
-
       />
     </>
   )

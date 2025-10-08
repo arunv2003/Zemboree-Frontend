@@ -1850,7 +1850,11 @@
             {
                 "type": "item",
                 "label": "Attendance",
-                "href": "/apps/attendance/attendanceEntry"
+                "href": "/apps/attendance/attendanceEntry",
+                "permissions": [
+                    "attendance_attendance_filter:view"
+                ]
+
             }
         ]
     },

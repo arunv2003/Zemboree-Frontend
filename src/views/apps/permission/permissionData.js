@@ -211,6 +211,7 @@ export const MODULES = [
       {name: "daily_Attendance", permissions: ['view','add'] },
       {name: "my_Attendance", permissions: ['view','add'] },
       { name: "monthly_Attendance", permissions: ['view','add', 'global_view'] },
+      { name: "attendance_filter", permissions: ['view', 'add', 'edit', 'delete'] },
       
     ]
   },
