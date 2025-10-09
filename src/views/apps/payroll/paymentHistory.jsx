@@ -11,16 +11,20 @@ import {
     DialogTitle,
     Tooltip,
     Chip,
+    Stack,
 } from '@mui/material'
 
 import {
-    createColumnHelper,
-    flexRender,
-    getCoreRowModel,
-    useReactTable,
-    getFilteredRowModel,
-    getPaginationRowModel,
-    getSortedRowModel,
+  createColumnHelper,
+  flexRender,
+  getCoreRowModel,
+  useReactTable,
+  getFilteredRowModel,
+  getFacetedRowModel,
+  getFacetedUniqueValues,
+  getFacetedMinMaxValues,
+  getPaginationRowModel,
+  getSortedRowModel
 } from '@tanstack/react-table'
 
 import { rankItem } from '@tanstack/match-sorter-utils'
@@ -34,6 +38,7 @@ import tableStyles from '@core/styles/table.module.css'
 import { useAuth } from '@/contexts/AuthContext'
 import dayjs from 'dayjs'
 import { toast } from 'react-toastify'
+import Switch from '@mui/material/Switch';
 
 import GenerateSalaryForm from '@/components/dialogs/payroll/generateSalary/generateSalaryForm'
 import generateSalaryServices from '@/services/payroll/generateSalaryService'
@@ -46,7 +51,6 @@ const fuzzyFilter = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 
-// debounce search
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
     const [value, setValue] = useState(initialValue)
 
@@ -58,6 +62,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
         const timeout = setTimeout(() => {
             onChange(value)
         }, debounce)
+
         return () => clearTimeout(timeout)
     }, [value])
 
@@ -67,7 +72,8 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 const LockedSalaryTable = () => {
     const [globalFilter, setGlobalFilter] = useState('')
     const [rowSelection, setRowSelection] = useState({})
-    const [data, setData] = useState([])
+    const [allData, setAllData] = useState([]) // store unfiltered data
+    const [data, setData] = useState([]) // filtered data
     const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
     const [ModalOpen, setModalOpen] = useState(false)
     const [edtiModelOpen, setEditModalOpen] = useState(false)
@@ -75,16 +81,20 @@ const LockedSalaryTable = () => {
     const [salaryData, setSalaryData] = useState()
     const { hasPermission } = useAuth()
 
+    const [month, setMonth] = useState('');
+
+
     const statusObj = {
-        LOCKED: { title: 'LOCKED', color: 'success' },
-        UNLOCKED: { title: 'UNLOCKED', color: 'warning' },
+        PAID: { title: 'PAID', color: 'success' },
+        UNPAID: { title: 'UNPAID', color: 'warning' },
     }
 
-    // get all earnings
+    // fetch locked salary data
     const getAllGenerateSalary = async () => {
         try {
             const res = await generateSalaryServices.getLockedSalary()
             console.log(res.data, "lockedSalary")
+            setAllData(res.data)
             setData(res.data)
         } catch (error) {
             toast.error('Failed to fetch earnings')
@@ -114,19 +124,23 @@ const LockedSalaryTable = () => {
         setModalOpen(true)
     }
 
+    const handleToggleStatus = async (id, currentStatus) => {
+        const newStatus = currentStatus === 'PAID' ? 'UNPAID' : 'PAID';
+
+        try {
+            const response = await generateSalaryServices.updatePaymentStatus(id, { paymentStatus: newStatus });
+        } catch (error) {
+            console.error('Error updating status:', error);
+            toast.error(error?.response?.data?.message || 'Failed to update status');
+        }
+
+        getAllGenerateSalary();
+    };
+
     // columns
     const columns = useMemo(() => {
         const columnHelper = createColumnHelper()
         return [
-            columnHelper.accessor('department', {
-                header: 'Department',
-                cell: ({ row }) => (
-                    <Typography>
-                        {row.original.salarySetup?.department?.name}
-                    </Typography>
-
-                ),
-            }),
             columnHelper.accessor('employee', {
                 header: 'Employee Name',
                 cell: ({ row }) => (
@@ -139,35 +153,48 @@ const LockedSalaryTable = () => {
                     <Typography>{row.original.employee?.employee_id}</Typography>
                 ),
             }),
-            columnHelper.accessor('basicSalary', {
-                header: 'Basic Salary',
+            columnHelper.accessor('department', {
+                header: 'Department',
                 cell: ({ row }) => (
-                    <Typography>{row.original.salarySetup?.basicSalary}</Typography>
+                    <Typography>
+                        {row.original.salarySetup?.department?.name}
+                    </Typography>
+
                 ),
             }),
-            columnHelper.accessor('totalEarning', {
-                header: 'Total Allowance',
+            columnHelper.accessor('netSalary', {
+                header: 'Net Salary',
                 cell: ({ row }) => (
-                    <Typography>{row.original.salarySetup?.totalEarnings}</Typography>
-                ),
-            }),
-            columnHelper.accessor('totalDeduction', {
-                header: 'Total Deduction',
-                cell: ({ row }) => (
-                    <Typography>{row.original.salarySetup?.totalDeductions}</Typography>
+                    <Typography variant="body2">
+                        ₹{Number(row.original.netSalary).toLocaleString('en-IN')}
+                    </Typography>
+
                 ),
             }),
             columnHelper.accessor('status', {
-                header: 'Status',
-                cell: ({ row }) => (
-                    <Chip
-                        label={statusObj[row.original.status].title}
-                        variant='tonal'
-                        color={statusObj[row.original.status].color}
-                        size='small'
-                    />
-                )
+                header: 'Payment Status',
+                cell: ({ row, table }) => {
+                    const currentStatus = row.original.paymentStatus;
+
+                    return (
+                        <Stack direction="row" spacing={1} alignItems="center">
+                            <Switch
+                                checked={currentStatus === 'PAID'}
+                                onChange={() => handleToggleStatus(row.original._id, currentStatus)}
+                                size="small"
+                            />
+
+                            <Chip
+                                label={statusObj[currentStatus].title}
+                                variant="tonal"
+                                color={statusObj[currentStatus].color}
+                                size="small"
+                            />
+                        </Stack>
+                    );
+                },
             }),
+
             columnHelper.accessor('actions', {
                 header: 'Actions',
                 cell: ({ row }) => {
@@ -199,41 +226,100 @@ const LockedSalaryTable = () => {
         getFilteredRowModel: getFilteredRowModel(),
         getSortedRowModel: getSortedRowModel(),
         getPaginationRowModel: getPaginationRowModel(),
-    })
+        getFacetedRowModel: getFacetedRowModel(),
+        getFacetedUniqueValues: getFacetedUniqueValues(),
+        getFacetedMinMaxValues: getFacetedMinMaxValues()
+      })
+
+    // filter when month changes
+    useEffect(() => {
+        if (!month) {
+            setData(allData);
+            return;
+        }
+
+        // Normalize user input (remove spaces, lowercase)
+        const input = month.trim().toLowerCase();
+
+        // Try to interpret as number or month name
+        let monthNumber = parseInt(input, 10);
+
+        if (isNaN(monthNumber)) {
+            // Convert text like "oct" or "october" to number (1-12)
+            const parsedMonth = dayjs(input, ['MMMM', 'MMM'], true);
+            if (parsedMonth.isValid()) {
+                monthNumber = parsedMonth.month() + 1; // dayjs months are 0-indexed
+            } else {
+                // Try manually matching
+                const monthMap = {
+                    jan: 1, january: 1,
+                    feb: 2, february: 2,
+                    mar: 3, march: 3,
+                    apr: 4, april: 4,
+                    may: 5,
+                    jun: 6, june: 6,
+                    jul: 7, july: 7,
+                    aug: 8, august: 8,
+                    sep: 9, sept: 9, september: 9,
+                    oct: 10, october: 10,
+                    nov: 11, november: 11,
+                    dec: 12, december: 12
+                };
+                monthNumber = monthMap[input] || null;
+            }
+        }
+
+        if (!monthNumber) {
+            setData(allData);
+            return;
+        }
+
+        const filtered = allData.filter(item => String(item.month) === String(monthNumber));
+        setData(filtered);
+    }, [month, allData]);
+
 
     return (
         <Card>
             <Typography variant='h3' className='px-7 py-2'>
-                Locked Salary
+                Payment History
             </Typography>
 
-            <div className='flex flex-wrap justify-between gap-4 p-6'>
-                <DebouncedInput
-                    value={globalFilter ?? ''}
-                    onChange={value => setGlobalFilter(String(value))}
-                    placeholder='Search'
-                    className='max-sm:is-full'
-                />
-                <div className='flex flex-wrap items-center gap-4'>
+            <div className='grid grid-cols-12 gap-4 p-6 items-center'>
+                <div className='col-span-2' />  {/* Left spacer */}
+
+                <div className='col-span-3'>
+                    <DebouncedInput
+                        value={globalFilter ?? ''}
+                        onChange={value => setGlobalFilter(String(value))}
+                        fullWidth
+                        placeholder='Search '
+                        className='max-sm:is-full'
+                    />
+                </div>
+
+                <div className='col-span-3'>
                     <CustomTextField
+                        fullWidth
+                        placeholder='Enter month'
+                        value={month}
+                        onChange={e => setMonth(e.target.value)}
+                    />
+                </div>
+
+
+                <div className='col-span-2'>
+                    <CustomTextField
+                        fullWidth
                         select
                         value={table.getState().pagination.pageSize}
                         onChange={e => table.setPageSize(Number(e.target.value))}
-                        className='is-[70px]'
+
                     >
                         <MenuItem value='10'>10</MenuItem>
                         <MenuItem value='25'>25</MenuItem>
                         <MenuItem value='50'>50</MenuItem>
                     </CustomTextField>
-                    {/* {hasPermission('payroll_earning:add') && (
-            <Button
-              variant='contained'
-              className='text-white'
-              onClick={handleAdd}
-            >
-              Generate Salay
-            </Button>
-          )} */}
                 </div>
             </div>
 
