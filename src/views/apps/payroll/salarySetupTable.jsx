@@ -137,14 +137,14 @@ const SalarySetupTable = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-2'>
 
-            <IconButton onClick={() => {
+            {/* <IconButton onClick={() => {
               setSalaryData(row.original)
               setShowData(true)
             }}>
               <Tooltip placement="top-end" title="View">
                 <i className='tabler-eye text-green-500' />
               </Tooltip>
-            </IconButton>
+            </IconButton> */}
             {hasPermission('payroll_earning:edit') && (
               <IconButton
                 onClick={() => {
