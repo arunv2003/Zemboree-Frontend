@@ -43,20 +43,20 @@ const CompanyCard = ({ data }) => {
                 >
                     <CardMedia
                         component='img'
-                        image={company?.coverImage?.url || company?.basicDetails?.vender?.coverImage?.url || company?.basicDetails?.vendor?.coverImage?.url || ''}
+                        image={company?.coverImage?.url || company?.basicDetails?.vendor?.coverImage?.url || company?.basicDetails?.vendor?.coverImage?.url || ''}
                         alt={company?.companyInfo?.companyName || 'Company Image'}
                         className='w-full sm:w-44 h-48 sm:h-auto object-contain rounded shadow-sm'
                     />
 
                     <CardContent className='flex-1 p-0 flex flex-col justify-between'>
                         <Typography variant='h6' className='font-bold'>
-                            {company?.companyInfo?.companyName || company?.basicDetails?.vender?.companyInfo?.companyName || company?.basicDetails?.vendor?.companyInfo?.companyName || 'Company Name'}
+                            {company?.companyInfo?.companyName || company?.basicDetails?.vendor?.companyInfo?.companyName || company?.basicDetails?.vendor?.companyInfo?.companyName || 'Company Name'}
                         </Typography>
                         <Typography variant='body1'>
-                            Company Id: {company?.vendorId || company?.basicDetails?.vender?.vendorId || company?.basicDetails?.vendor?.vendorId || 'N/A'}
+                            Company Id: {company?.vendorId || company?.basicDetails?.vendor?.vendorId || company?.basicDetails?.vendor?.vendorId || 'N/A'}
                         </Typography>
                         <Typography variant='body2'>
-                            CEO: {company?.companyInfo?.companyCeo || company?.basicDetails?.vender?.companyInfo?.companyCeo || company?.basicDetails?.vendor?.companyInfo?.companyCeo || 'N/A'}
+                            CEO: {company?.companyInfo?.companyCeo || company?.basicDetails?.vendor?.companyInfo?.companyCeo || company?.basicDetails?.vendor?.companyInfo?.companyCeo || 'N/A'}
                         </Typography>
                         <Box className='flex items-center gap-1 mt-2'>
                             <Chip
@@ -75,12 +75,12 @@ const CompanyCard = ({ data }) => {
                             </Typography>
                         </Box>
                         {(
-                            (company?.googleLocation?.latitude && company?.googleLocation?.longitude || company?.basicDetails?.vender?.googleLocation?.latitude) ||
-                            (company?.basicDetails?.vendor?.googleLocation?.latitude && company?.basicDetails?.vendor?.googleLocation?.longitude || company?.basicDetails?.vender?.googleLocation?.longitude)
+                            (company?.googleLocation?.latitude && company?.googleLocation?.longitude || company?.basicDetails?.vendor?.googleLocation?.latitude) ||
+                            (company?.basicDetails?.vendor?.googleLocation?.latitude && company?.basicDetails?.vendor?.googleLocation?.longitude || company?.basicDetails?.vendor?.googleLocation?.longitude)
                         ) && (
                                 <a
-                                    href={`https://www.google.com/maps?q=${company?.googleLocation?.latitude || company?.basicDetails?.vendor?.googleLocation?.latitude || company?.basicDetails?.vender?.googleLocation?.latitude
-                                        },${company?.googleLocation?.longitude || company?.basicDetails?.vendor?.googleLocation?.longitude || company?.basicDetails?.vender?.googleLocation?.longitude
+                                    href={`https://www.google.com/maps?q=${company?.googleLocation?.latitude || company?.basicDetails?.vendor?.googleLocation?.latitude || company?.basicDetails?.vendor?.googleLocation?.latitude
+                                        },${company?.googleLocation?.longitude || company?.basicDetails?.vendor?.googleLocation?.longitude || company?.basicDetails?.vendor?.googleLocation?.longitude
                                         }`}
                                     target="_blank"
                                     rel="noopener noreferrer"
@@ -91,7 +91,7 @@ const CompanyCard = ({ data }) => {
                                     >
                                         <LocationOnIcon fontSize="small" />  km •{" "}
                                         {company?.locationInfo?.address ||
-                                            company?.basicDetails?.vendor?.locationInfo?.address || company?.basicDetails?.vender?.locationInfo?.address}
+                                            company?.basicDetails?.vendor?.locationInfo?.address || company?.basicDetails?.vendor?.locationInfo?.address}
                                         {" • "}
                                         {/* {company?.vendorEstablishYear} Years */}
                                     </Typography>
@@ -108,7 +108,7 @@ const CompanyCard = ({ data }) => {
                             {/* Phone Button */}
                             <Button variant="contained" color="success">
                                 {company?.contactInfo?.phoneNo ||
-                                    company?.basicDetails?.vender?.contactInfo?.phoneNo ||
+                                    company?.basicDetails?.vendor?.contactInfo?.phoneNo ||
                                     company?.basicDetails?.vendor?.contactInfo?.phoneNo ||
                                     "N/A"}
                             </Button>
@@ -120,7 +120,7 @@ const CompanyCard = ({ data }) => {
                                 startIcon={<WhatsAppIcon />}
                             >
                                 {company?.contactInfo?.phoneNo ||
-                                    company?.basicDetails?.vender?.contactInfo?.phoneNo ||
+                                    company?.basicDetails?.vendor?.contactInfo?.phoneNo ||
                                     company?.basicDetails?.vendor?.contactInfo?.phoneNo ||
                                     "N/A"}
                             </Button>

@@ -23,7 +23,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
         perDayPrice: data.perDayPrice || '',
         publishDate: format(data.publishDate || new Date(), 'yyyy-MM'),
         validity: data.validity || '',
-        vender: data.vender || null,
+        vendor: data.vendor || null,
         companyName: data.companyName || '',
         phoneNo: data.phoneNo || '',
         email: data.email || '',
@@ -31,7 +31,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
         businessStatus: data.businessStatus || ''
     })
 
-    const [showInfo, setShowInfo] = useState(!!data.vender)
+    const [showInfo, setShowInfo] = useState(!!data.vendor)
     const [errors, setErrors] = useState({
         vendorId: '',
         FixedListing: '',
@@ -47,7 +47,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
     // Memoize debouncedSearch to prevent re-creation on every render
     const debouncedSearch = useCallback(
         debounce(async (value) => {
-            if (formData.vender && value === formData.vendorId) {
+            if (formData.vendor && value === formData.vendorId) {
                 return;
             }
 
@@ -72,17 +72,17 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
                 setShowDropdown(false)
             }
         }, 500),
-        [formData.vender, formData.vendorId]
+        [formData.vendor, formData.vendorId]
     );
 
     // Effect for triggering search based on formData.vendorId (for user input)
     useEffect(() => {
-        if (!formData.vender || (formData.vender && formData.vendorId !== data.vendorId)) {
+        if (!formData.vendor || (formData.vendor && formData.vendorId !== data.vendorId)) {
             debouncedSearch(formData.vendorId);
-        } else if (formData.vender && data.vendorId && !showInfo) {
+        } else if (formData.vendor && data.vendorId && !showInfo) {
             setShowInfo(true);
         }
-    }, [formData.vendorId, formData.vender, data.vendorId, debouncedSearch, showInfo]);
+    }, [formData.vendorId, formData.vendor, data.vendorId, debouncedSearch, showInfo]);
 
     useEffect(() => {
         const fetchVendorKeywords = async () => {
@@ -95,7 +95,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
                 if (selectedItem) {
                     setFormData(prev => ({
                         ...prev,
-                        vender: selectedItem._id,
+                        vendor: selectedItem._id,
                         companyName: selectedItem?.companyInfo?.companyName || '',
                         phoneNo: selectedItem?.contactInfo?.phoneNo || '',
                         email: selectedItem?.contactInfo?.email || '',
@@ -158,10 +158,10 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
     const handleChange = (field, value) => {
         setFormData(prev => ({ ...prev, [field]: value }))
 
-        if (field === 'vendorId' && formData.vender && value !== formData.vendorId) {
+        if (field === 'vendorId' && formData.vendor && value !== formData.vendorId) {
             setFormData(prev => ({
                 ...prev,
-                vender: null, // Clear the selected vender ID
+                vendor: null, // Clear the selected vendor ID
                 // Optionally clear other display info if you want it to disappear immediately
                 companyName: '',
                 phoneNo: '',
@@ -226,7 +226,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
         setFormData(prev => ({
             ...prev,
             vendorId: item.vendorId,
-            vender: item?._id,
+            vendor: item?._id,
             companyName: item?.companyInfo?.companyName || '',
             phoneNo: item?.contactInfo?.phoneNo || '',
             email: item?.contactInfo?.email || '',
@@ -266,12 +266,12 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
                                 const value = e.target.value;
                                 handleChange('vendorId', value);
 
-                                if (value.length > 2 && (!formData.vender || value !== data.vendorId)) {
+                                if (value.length > 2 && (!formData.vendor || value !== data.vendorId)) {
                                     debouncedSearch(value);
                                 } else if (value.length <= 2) {
                                     setSearchResults([]);
                                     setShowDropdown(false);
-                                } else if (formData.vender && value === data.vendorId) {
+                                } else if (formData.vendor && value === data.vendorId) {
                                     setShowDropdown(false);
                                 }
                             }}
@@ -279,13 +279,13 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
                             helperText={errors.vendorId}
                             inputRef={searchRef}
                             InputProps={{
-                                endAdornment: formData.vender && (
+                                endAdornment: formData.vendor && (
                                     <IconButton
                                         onClick={() => {
                                             setFormData(prev => ({
                                                 ...prev,
                                                 vendorId: '',
-                                                vender: null,
+                                                vendor: null,
                                                 companyName: '',
                                                 phoneNo: '',
                                                 email: '',
