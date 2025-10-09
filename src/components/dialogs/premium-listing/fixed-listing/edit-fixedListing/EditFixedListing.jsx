@@ -23,7 +23,7 @@ export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedP
             validity: '',
             publishDate: "",
             perDayPrice: "",
-            vender: "",
+            vendor: "",
             FixedListing: ""
         },
         status: "PENDING",
@@ -62,7 +62,7 @@ export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedP
                 vendorId: FixedPosation.basicDetails?.vendorId || '',
                 validity: FixedPosation.basicDetails?.validity || '',
                 publishDate: FixedPosation.basicDetails?.publishDate || '',
-                vender: FixedPosation.basicDetails?.vender || '',
+                vendor: FixedPosation.basicDetails?.vendor || '',
                 perDayPrice: FixedPosation.basicDetails?.perDayPrice || '',
                 FixedListing: FixedPosation.basicDetails?.FixedListing || ''
             },
@@ -233,7 +233,7 @@ export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedP
             const paidListingId = FixedPosation?._id;
 
        
-            if (formData?.basicDetails?.vender) {
+            if (formData?.basicDetails?.vendor) {
                      console.log(formData, "formDataformDataformData");
                 const result = await FixedListingService.updateFixedListing(paidListingId, formData);
                 setModalOpen(false);

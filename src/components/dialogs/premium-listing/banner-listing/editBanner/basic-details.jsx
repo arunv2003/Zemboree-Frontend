@@ -66,7 +66,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
 
     const debouncedSearch = useCallback(
         debounce(async (value) => {
-            if (formData.vender && value === formData.vendorId) {
+            if (formData.vendor && value === formData.vendorId) {
                 return;
             }
 
@@ -91,7 +91,7 @@ const BasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextClick,
                 setShowDropdown(false)
             }
         }, 500),
-        [formData.vender, formData.vendorId]
+        [formData.vendor, formData.vendorId]
     );
 
     // This useEffect will run when formData.vendorId is available and not empty

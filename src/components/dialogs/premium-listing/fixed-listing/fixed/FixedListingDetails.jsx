@@ -72,7 +72,7 @@ const FixedListingDetail = ({ FixedListing }) => {
                     },
                     {
                         label: "Company Name:",
-                        value: FixedListingData?.basicDetails?.vender?.companyInfo?.companyName || "N/A",
+                        value: FixedListingData?.basicDetails?.vendor?.companyInfo?.companyName || "N/A",
                     },
                     {
                         label: "Publish Date:",
