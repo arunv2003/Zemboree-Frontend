@@ -1813,6 +1813,15 @@
                             "attendance_master_config:view"
                         ]
                         
+                    },
+                     {
+                        "type": "item",
+                        "label": "Office Policy",
+                        "href": "/apps/attendance/office-policy",
+                        "permissions": [
+                            "attendance_master_office_policy:view"
+                        ]
+                        
                     }
                      
                 ]
