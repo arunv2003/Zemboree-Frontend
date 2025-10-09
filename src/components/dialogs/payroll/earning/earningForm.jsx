@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import {
   Button,
   Grid,
@@ -9,15 +9,13 @@ import {
   MenuItem,
   Checkbox,
   FormControlLabel,
-  IconButton,
-  Typography
+  Typography,
+  Box
 } from '@mui/material'
 import { useForm, Controller } from 'react-hook-form'
 import CustomTextField from '@core/components/mui/TextField'
 import { toast } from 'react-toastify'
 import earningServices from '@/services/payroll/earningServices'
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
-import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight'
 
 const months = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -25,13 +23,12 @@ const months = [
 ]
 
 const EarningForm = ({ setModalOpen, getAllEarnings, earningData }) => {
-  const [showMonthPicker, setShowMonthPicker] = useState(false)
-
   const {
     control,
     reset,
     handleSubmit,
     watch,
+    setValue,
     formState: { errors }
   } = useForm({
     defaultValues: {
@@ -44,19 +41,19 @@ const EarningForm = ({ setModalOpen, getAllEarnings, earningData }) => {
   })
 
   const earningTypeValue = watch('earningType')
+  const monthFieldValue = watch('monthField') || []
 
- useEffect(() => {
-  if (earningData) {
-    reset({
-      earningName: earningData?.earningName || '',
-      earningType: earningData?.earningType || 'Percentage on Basic',
-      allowanceType: earningData?.allowanceType || 'Taxable',
-      value: earningData?.value || '',   
-      monthField: earningData?.monthField || []
-    })
-  }
-}, [earningData, reset])
-
+  useEffect(() => {
+    if (earningData) {
+      reset({
+        earningName: earningData?.earningName || '',
+        earningType: earningData?.earningType || 'Percentage on Basic',
+        allowanceType: earningData?.allowanceType || 'Taxable',
+        value: earningData?.value || '',
+        monthField: earningData?.monthField || []
+      })
+    }
+  }, [earningData, reset])
 
   const onSubmit = async (data) => {
     try {
@@ -65,7 +62,7 @@ const EarningForm = ({ setModalOpen, getAllEarnings, earningData }) => {
         earningType: data.earningType,
         allowanceType: data.allowanceType,
         value: data.value,
-        monthField: data.monthField // array of selected months
+        monthField: data.monthField
       }
 
       if (earningData?._id) {
@@ -79,6 +76,18 @@ const EarningForm = ({ setModalOpen, getAllEarnings, earningData }) => {
       setModalOpen(false)
     } catch (error) {
       toast.error('Something went wrong.')
+    }
+  }
+
+  const allSelected = monthFieldValue.length === months.length
+  const isIndeterminate =
+    monthFieldValue.length > 0 && monthFieldValue.length < months.length
+
+  const handleSelectAll = (checked) => {
+    if (checked) {
+      setValue('monthField', [...months])
+    } else {
+      setValue('monthField', [])
     }
   }
 
@@ -99,9 +108,7 @@ const EarningForm = ({ setModalOpen, getAllEarnings, earningData }) => {
                   label="Earning Name"
                   placeholder="Enter earning name"
                   error={!!errors.earningName}
-                  helperText={
-                    errors.earningName && 'This field is required.'
-                  }
+                  helperText={errors.earningName && 'This field is required.'}
                 />
               )}
             />
@@ -122,12 +129,8 @@ const EarningForm = ({ setModalOpen, getAllEarnings, earningData }) => {
                   error={!!errors.earningType}
                   InputProps={{ sx: { textAlign: 'left' } }}
                 >
-                  <MenuItem value="" disabled>
-                    Select Earning Type
-                  </MenuItem>
-                  <MenuItem value="Percentage on Basic">
-                    Percentage on Basic
-                  </MenuItem>
+                  <MenuItem value="" disabled>Select Earning Type</MenuItem>
+                  <MenuItem value="Percentage on Basic">Percentage on Basic</MenuItem>
                   <MenuItem value="Fixed Value">Fixed Value</MenuItem>
                   <MenuItem value="Any Value">Any Value</MenuItem>
                 </CustomTextField>
@@ -135,7 +138,7 @@ const EarningForm = ({ setModalOpen, getAllEarnings, earningData }) => {
             />
           </Grid>
 
-          {/* Value Input – only for Percentage on Basic & Fixed Value */}
+          {/* Value Input */}
           {earningTypeValue !== 'Any Value' && (
             <Grid item xs={12}>
               <Controller
@@ -146,27 +149,15 @@ const EarningForm = ({ setModalOpen, getAllEarnings, earningData }) => {
                   <CustomTextField
                     {...field}
                     fullWidth
-                    label={
-                      earningTypeValue === 'Fixed Value'
-                        ? 'Fixed Value'
-                        : 'Percentage (%)'
-                    }
-                    placeholder={
-                      earningTypeValue === 'Fixed Value'
-                        ? 'Enter fixed value'
-                        : 'Enter percentage'
-                    }
+                    label={earningTypeValue === 'Fixed Value' ? 'Fixed Value' : 'Percentage (%)'}
+                    placeholder={earningTypeValue === 'Fixed Value' ? 'Enter fixed value' : 'Enter percentage'}
                     value={field.value || ''}
                     onChange={(e) => {
                       const val = e.target.value
-                      if (/^\d*\.?\d*$/.test(val)) {
-                        field.onChange(val)
-                      }
+                      if (/^\d*\.?\d*$/.test(val)) field.onChange(val)
                     }}
                     error={!!errors.value}
-                    helperText={
-                      errors.value && 'This field is required.'
-                    }
+                    helperText={errors.value && 'This field is required.'}
                   />
                 )}
               />
@@ -188,9 +179,7 @@ const EarningForm = ({ setModalOpen, getAllEarnings, earningData }) => {
                   error={!!errors.allowanceType}
                   InputProps={{ sx: { textAlign: 'left' } }}
                 >
-                  <MenuItem value="" disabled>
-                    Select Allowance Type
-                  </MenuItem>
+                  <MenuItem value="" disabled>Select Allowance Type</MenuItem>
                   <MenuItem value="Taxable">Taxable</MenuItem>
                   <MenuItem value="Non-Taxable">Non-Taxable</MenuItem>
                 </CustomTextField>
@@ -198,81 +187,66 @@ const EarningForm = ({ setModalOpen, getAllEarnings, earningData }) => {
             />
           </Grid>
 
-          {/* Month Picker Toggle */}
-          <Grid
-            item
-            xs={12}
-            display="flex"
-            justifyContent="flex-start"
-            alignItems="center"
-          >
-            <Button
-              onClick={() => setShowMonthPicker((prev) => !prev)}
-              endIcon={
-                showMonthPicker ? (
-                  <KeyboardArrowDownIcon />
-                ) : (
-                  <KeyboardArrowRightIcon />
-                )
-              }
-              sx={{ textTransform: 'none' }}
-            >
-              <Typography variant="subtitle1">
-                Allowance Period
-              </Typography>
-            </Button>
-          </Grid>
+          {/* Month Multi-Select – always visible */}
+          <Grid item xs={12}>
+            <Typography variant="h6" sx={{ textAlign: 'left', mb: "8px" }} gutterbottom>Allowance Period</Typography>
 
-          {/* Month Multi-Select */}
-          {showMonthPicker && (
-            <Grid item xs={12}>
-              <Controller
-                name="monthField"
-                control={control}
-                render={({ field }) => (
-                  <Grid container>
-                    {months.map((month, idx) => (
-                      <Grid item xs={2} key={idx}>
-                        <FormControlLabel
-                          control={
-                            <Checkbox
-                              value={month}
-                              checked={field.value?.includes(month)}
-                              onChange={() => {
-                                const newValue = field.value?.includes(
-                                  month
-                                )
-                                  ? field.value.filter(
-                                      (m) => m !== month
-                                    )
-                                  : [...(field.value || []), month]
-                                field.onChange(newValue)
-                              }}
-                              size="small"
-                            />
-                          }
-                          label={month.substring(0, 3)}
-                        />
-                      </Grid>
-                    ))}
-                  </Grid>
-                )}
+            {/* Select All checkbox */}
+            <Box display="flex" justifyContent="flex-start">
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    indeterminate={false} // 🔹 Always normal checkbox
+                    checked={allSelected}
+                    onChange={(e) => handleSelectAll(e.target.checked)}
+                  />
+                }
+                label="Select All"
+                sx={{
+                  textAlign: 'left',
+                  '& .MuiFormControlLabel-label': { fontWeight: 500 },
+                }}
               />
-            </Grid>
-          )}
+            </Box>
+
+
+
+            {/* Month list */}
+            <Controller
+              name="monthField"
+              control={control}
+              render={({ field }) => (
+                <Grid container>
+                  {months.map((month, idx) => (
+                    <Grid item xs={3} sm={2} md={2} key={idx}>
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            value={month}
+                            checked={field.value?.includes(month)}
+                            onChange={() => {
+                              const newValue = field.value?.includes(month)
+                                ? field.value.filter((m) => m !== month)
+                                : [...(field.value || []), month]
+                              field.onChange(newValue)
+                            }}
+                            size="small"
+                          />
+                        }
+                        label={month.substring(0, 3)}
+                      />
+                    </Grid>
+                  ))}
+                </Grid>
+              )}
+            />
+          </Grid>
         </Grid>
       </DialogContent>
 
       <DialogActions>
-        <Button type="submit" variant="contained">
-          Save
-        </Button>
-        <Button
-          onClick={() => setModalOpen(false)}
-          variant="outlined"
-        >
-          Cancel
-        </Button>
+        <Button type="submit" variant="contained">Save</Button>
+        <Button onClick={() => setModalOpen(false)} variant="outlined">Cancel</Button>
       </DialogActions>
     </form>
   )

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import {
   Button,
   Grid,
@@ -9,14 +9,13 @@ import {
   MenuItem,
   Checkbox,
   FormControlLabel,
-  Typography
+  Typography,
+  Box
 } from '@mui/material'
 import { useForm, Controller } from 'react-hook-form'
 import CustomTextField from '@core/components/mui/TextField'
 import { toast } from 'react-toastify'
 import deductionServices from '@/services/payroll/deductionServices'
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
-import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight'
 
 const months = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -24,13 +23,12 @@ const months = [
 ]
 
 const DeductionForm = ({ setModalOpen, getAllDeduction, deductionData }) => {
-  const [showMonthPicker, setShowMonthPicker] = useState(false)
-
   const {
     control,
     reset,
     handleSubmit,
     watch,
+    setValue,
     formState: { errors }
   } = useForm({
     defaultValues: {
@@ -43,19 +41,26 @@ const DeductionForm = ({ setModalOpen, getAllDeduction, deductionData }) => {
   })
 
   const deductionTypeValue = watch('deductionType')
+  const monthFieldValue = watch('monthField') || []
 
-  // Autofill edit mode
+  // Edit Mode
   useEffect(() => {
     if (deductionData) {
       reset({
         deductionName: deductionData?.deductionName || '',
         deductionType: deductionData?.deductionType || 'Percentage on Basic',
         allowanceType: deductionData?.allowanceType || 'Taxable',
-        value: deductionData?.value || '',   // ✅ only one field now
+        value: deductionData?.value || '',
         monthField: deductionData?.monthField || []
       })
     }
   }, [deductionData, reset])
+
+  const allSelected = monthFieldValue.length === months.length
+
+  const handleSelectAll = (checked) => {
+    setValue('monthField', checked ? [...months] : [])
+  }
 
   const onSubmit = async (data) => {
     try {
@@ -119,6 +124,7 @@ const DeductionForm = ({ setModalOpen, getAllDeduction, deductionData }) => {
                   error={!!errors.deductionType}
                   InputProps={{ sx: { textAlign: 'left' } }}
                 >
+                  <MenuItem value="" disabled>Select Deduction Type</MenuItem>
                   <MenuItem value="Percentage on Basic">Percentage on Basic</MenuItem>
                   <MenuItem value="Fixed Value">Fixed Value</MenuItem>
                   <MenuItem value="Any Value">Any Value</MenuItem>
@@ -127,7 +133,7 @@ const DeductionForm = ({ setModalOpen, getAllDeduction, deductionData }) => {
             />
           </Grid>
 
-          {/* Value Input – required only if NOT "Any Value" */}
+          {/* Value Input */}
           {deductionTypeValue !== 'Any Value' && (
             <Grid item xs={12}>
               <Controller
@@ -170,6 +176,7 @@ const DeductionForm = ({ setModalOpen, getAllDeduction, deductionData }) => {
                   error={!!errors.allowanceType}
                   InputProps={{ sx: { textAlign: 'left' } }}
                 >
+                  <MenuItem value="" disabled>Select Allowance Type</MenuItem>
                   <MenuItem value="Taxable">Taxable</MenuItem>
                   <MenuItem value="Non-Taxable">Non-Taxable</MenuItem>
                 </CustomTextField>
@@ -177,60 +184,65 @@ const DeductionForm = ({ setModalOpen, getAllDeduction, deductionData }) => {
             />
           </Grid>
 
-          {/* Month Picker Toggle */}
-          <Grid item xs={12} display="flex" alignItems="center">
-            <Button
-              onClick={() => setShowMonthPicker((prev) => !prev)}
-              endIcon={showMonthPicker ? <KeyboardArrowDownIcon /> : <KeyboardArrowRightIcon />}
-              sx={{ textTransform: 'none' }}
-            >
-              <Typography variant="subtitle1">Allowance Period</Typography>
-            </Button>
-          </Grid>
+          {/* Allowance Period (same as earning form) */}
+          <Grid item xs={12}>
+            <Typography variant="h6" sx={{ textAlign: 'left', mb: '8px' }}>
+              Allowance Period
+            </Typography>
 
-          {/* Month Multi-Select */}
-          {showMonthPicker && (
-            <Grid item xs={12}>
-              <Controller
-                name="monthField"
-                control={control}
-                render={({ field }) => (
-                  <Grid container>
-                    {months.map((month, idx) => (
-                      <Grid item xs={2} key={idx}>
-                        <FormControlLabel
-                          control={
-                            <Checkbox
-                              value={month}
-                              checked={field.value?.includes(month)}
-                              onChange={() => {
-                                const newValue = field.value?.includes(month)
-                                  ? field.value.filter((m) => m !== month)
-                                  : [...(field.value || []), month]
-                                field.onChange(newValue)
-                              }}
-                              size="small"
-                            />
-                          }
-                          label={month.substring(0, 3)}
-                        />
-                      </Grid>
-                    ))}
-                  </Grid>
-                )}
+            {/* Select All */}
+            <Box display="flex" justifyContent="flex-start">
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={allSelected}
+                    onChange={(e) => handleSelectAll(e.target.checked)}
+                  />
+                }
+                label="Select All"
+                sx={{
+                  textAlign: 'left',
+                  '& .MuiFormControlLabel-label': { fontWeight: 500 },
+                }}
               />
-            </Grid>
-          )}
+            </Box>
+
+            {/* Month List */}
+            <Controller
+              name="monthField"
+              control={control}
+              render={({ field }) => (
+                <Grid container>
+                  {months.map((month, idx) => (
+                    <Grid item xs={3} sm={2} md={2} key={idx}>
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            size="small"
+                            value={month}
+                            checked={field.value?.includes(month)}
+                            onChange={() => {
+                              const newValue = field.value?.includes(month)
+                                ? field.value.filter((m) => m !== month)
+                                : [...(field.value || []), month]
+                              field.onChange(newValue)
+                            }}
+                          />
+                        }
+                        label={month.substring(0, 3)}
+                      />
+                    </Grid>
+                  ))}
+                </Grid>
+              )}
+            />
+          </Grid>
         </Grid>
       </DialogContent>
 
       <DialogActions>
-        <Button type="submit" variant="contained">
-          Save
-        </Button>
-        <Button onClick={() => setModalOpen(false)} variant="outlined">
-          Cancel
-        </Button>
+        <Button type="submit" variant="contained">Save</Button>
+        <Button onClick={() => setModalOpen(false)} variant="outlined">Cancel</Button>
       </DialogActions>
     </form>
   )
