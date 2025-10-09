@@ -293,7 +293,7 @@ const CreatePost = ({ onsuccess, getData }) => {
     const { chooseType, description, chooseTypeId, locution, locutionkm, status } = formData
 
     if (!chooseType) newErrors.chooseType = 'User Type is required'
-    // if (!chooseTypeId) newErrors.chooseTypeId = 'User Type Id required'
+    if (!chooseTypeId) newErrors.chooseTypeId = 'User Type Id required'
     if (!description) newErrors.description = 'Description is required'
     if (!locution) newErrors.locution = 'Location is required'
     if (!status) newErrors.status = 'Status is required'
@@ -512,6 +512,8 @@ const CreatePost = ({ onsuccess, getData }) => {
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 disabled={!!formData.chooseTypeId}
+                error={!!errors.chooseTypeId}
+                helperText={errors.chooseTypeId}
               />
 
               {/* Search Results */}
