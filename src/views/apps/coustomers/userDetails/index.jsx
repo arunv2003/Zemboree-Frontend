@@ -62,8 +62,8 @@ const CustomerDetails = ({ customerData, customerId, selectedUser }) => {
     security: <SecurityTab />,
     addressBilling: <AddressBillingTab  selectedUser={Id}/>,
     notifications: <NotificationsTab />,
-    follow: <FollowTab />,
-    savepost:<SavePostTab/>
+    follow: <FollowTab  selectedUser={Id}/>,
+    savepost:<SavePostTab selectedUser={Id}/>
   })
 
 
