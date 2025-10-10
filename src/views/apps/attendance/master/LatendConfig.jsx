@@ -46,27 +46,8 @@ const WorkConfigurationForm = () => {
     fetchConfig()
   }, [])
 
-  const handleLateUpdate = async () => {
-    try {
-      const payload = {
-        slNo: 1,
-        latesForHalfDay: formData.latesForHalfDay,
-        lateStatus: formData.lateStatus
-      }
 
-      const ress = configExists ? await configService.updateConfig(payload) : await configService.addConfig(payload)
-
-      const updatedConfig = ress.data 
-
-      setFormData(prev => ({
-        ...prev,
-        latesForHalfDay: updatedConfig.latesForHalfDay || prev.latesForHalfDay,
-        lateStatus: updatedConfig.lateStatus || prev.lateStatus
-      }))
-
-      setConfigExists(true)
-    } catch (error) { }
-  }
+  // Here I Am removing Update Config Functionality
 
   // Save all configs
   const handleSaveAll = async () => {
@@ -145,14 +126,6 @@ const WorkConfigurationForm = () => {
                 <MenuItem value='Inactive'>Inactive</MenuItem>
               </TextField>
             </Grid>
-
-            <Grid item xs={12} sm={2} sx={{ display: 'flex', alignItems: 'center' }}>
-              {hasPermission('attendance_master_config:add') && (
-                <Button variant='contained' onClick={handleLateUpdate} sx={{ ml: 1 }}>
-                  Update
-                </Button>
-              )}
-            </Grid>
           </Grid>
         </Card>
 
@@ -190,7 +163,7 @@ const WorkConfigurationForm = () => {
         {/* Sunday Card */}
         <Card sx={{ p: 3 }}>
           <Typography variant='h6' gutterBottom>
-            Sunday Config
+            Sandwich Config
           </Typography>
 
           <Grid container spacing={2}>
