@@ -95,14 +95,20 @@ const AttendanceTable = () => {
   }
 
   const columns = [
-    columnHelper.accessor(row => new Date(row.date).toLocaleDateString(), { header: 'Date' }),
+    columnHelper.accessor(row => {
+      const d = new Date(row.date);
+      const day = String(d.getDate()).padStart(2, '0');
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const year = String(d.getFullYear()).slice(-2);
+      return `${day}/${month}/${year}`;
+    }, { header: 'Date' }),
     columnHelper.accessor(
       row =>
         row.punchIn?.time
           ? new Date(row.punchIn.time).toLocaleTimeString([], {
-              hour: '2-digit',
-              minute: '2-digit'
-            })
+            hour: '2-digit',
+            minute: '2-digit'
+          })
           : '-',
       { header: 'Clock In' }
     ),
@@ -114,9 +120,9 @@ const AttendanceTable = () => {
       row =>
         row.punchOut?.time
           ? new Date(row.punchOut.time).toLocaleTimeString([], {
-              hour: '2-digit',
-              minute: '2-digit'
-            })
+            hour: '2-digit',
+            minute: '2-digit'
+          })
           : '-',
       { header: 'Clock Out' }
     ),
