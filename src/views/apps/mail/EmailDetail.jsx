@@ -23,90 +23,10 @@ function downloadFile(base64, filename, mimeType) {
 
 
 
-// function renderTextWithLinks(text) {
-//     if (!text) return <div className="text-sm text-gray-500 italic">No content</div>;
-
-//     // Clean and normalize text
-//     let modifiedText = text
-//         .replace(/=3D/g, '=')
-//         .replace(/=E2=80=AF/g, ' ')
-//         .replace(/=C2=A0/g, ' ')
-//         .replace(/=20/g, ' ')
-//         .replace(/=\r\n/g, '')
-//         .replace(/<[^>]+>/g, '')
-//         .replace(/=+/g, '')
-//         .replace(/\s{2,}/g, ' ')
-//         .replace(/\n{3,}/g, '\n\n')
-//         .trim();
-
-//     // Gmail-style quote split
-//     const quoteRegex = /On\s.*?wrote:/s;
-//     const splitIndex = modifiedText.search(quoteRegex);
-
-//     let visibleText = modifiedText;
-//     let quotedText = '';
-
-//     if (splitIndex !== -1) {
-//         visibleText = modifiedText.slice(0, splitIndex).trim();
-//         quotedText = modifiedText.slice(splitIndex).trim();
-//     }
-
-//     // ✅ Remove consecutive duplicate lines (case insensitive)
-//     const removeDuplicateLines = (input) => {
-//         const lines = input.split('\n');
-//         const filtered = lines.filter((line, index, arr) => {
-//             return index === 0 || line.trim().toLowerCase() !== arr[index - 1].trim().toLowerCase();
-//         });
-//         return filtered.join('\n');
-//     };
-
-//     visibleText = removeDuplicateLines(visibleText);
-//     quotedText = removeDuplicateLines(quotedText);
-
-//     const urlRegex = /(https?:\/\/[^\s"'<>()]+)/g;
-
-//     const renderWithLinks = (textBlock) =>
-//         textBlock.split('\n').map((line, index) => {
-//             const parts = line.split(urlRegex);
-//             return (
-//                 <div key={index} className="mb-1 leading-relaxed break-words text-sm text-BackgroundPaper">
-//                     {parts.map((part, i) =>
-//                         urlRegex.test(part) ? (
-//                             <a
-//                                 key={i}
-//                                 href={part}
-//                                 target="_blank"
-//                                 rel="noopener noreferrer"
-//                                 className="text-blue-600 underline hover:text-blue-800"
-//                             >
-//                                 {part.replace(/[.,;!?]*$/, '')}
-//                             </a>
-//                         ) : (
-//                             <span key={i}>{part}</span>
-//                         )
-//                     )}
-//                 </div>
-//             );
-//         });
-
-//     return (
-//         <div className="whitespace-pre-line">
-//             {renderWithLinks(visibleText)}
-//             {quotedText && (
-//                 <details className="mt-2 text-sm text-gray-600 cursor-pointer">
-//                     <summary className="underline">Show quoted text</summary>
-//                     <div className="mt-2 pl-4 border-l border-gray-300 text-gray-600">
-//                         {renderWithLinks(quotedText)}
-//                     </div>
-//                 </details>
-//             )}
-//         </div>
-//     );
-// }
-
 function renderTextWithLinks(text) {
     if (!text) return <div className="text-sm text-gray-500 italic">No content</div>;
 
+    // Clean and normalize text
     let modifiedText = text
         .replace(/=3D/g, '=')
         .replace(/=E2=80=AF/g, ' ')
@@ -115,15 +35,42 @@ function renderTextWithLinks(text) {
         .replace(/=\r\n/g, '')
         .replace(/<[^>]+>/g, '')
         .replace(/=+/g, '')
+        .replace(/\s{2,}/g, ' ')
+        .replace(/\n{3,}/g, '\n\n')
         .trim();
+
+    // Gmail-style quote split
+    const quoteRegex = /On\s.*?wrote:/s;
+    const splitIndex = modifiedText.search(quoteRegex);
+
+    let visibleText = modifiedText;
+    let quotedText = '';
+
+    if (splitIndex !== -1) {
+        visibleText = modifiedText.slice(0, splitIndex).trim();
+        quotedText = modifiedText.slice(splitIndex).trim();
+    }
+ 
+    // ✅ Remove consecutive duplicate lines (case insensitive)
+    const removeDuplicateLines = (input) => {
+        const lines = input.split('\n');
+        const filtered = lines.filter((line, index, arr) => {
+            return index === 0 || line.trim().toLowerCase() !== arr[index - 1].trim().toLowerCase();
+        });
+        return filtered.join('\n');
+    };
+
+    visibleText = removeDuplicateLines(visibleText);
+    quotedText = removeDuplicateLines(quotedText);
 
     const urlRegex = /(https?:\/\/[^\s"'<>()]+)/g;
 
-    return (
-        <div style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }} className="text-sm text-BackgroundPaper">
-            {modifiedText.split('\n').map((line, index) => (
-                <div key={index}>
-                    {line.split(urlRegex).map((part, i) =>
+    const renderWithLinks = (textBlock) =>
+        textBlock.split('\n').map((line, index) => {
+            const parts = line.split(urlRegex);
+            return (
+                <div key={index} className="mb-1 leading-relaxed break-words text-sm text-BackgroundPaper">
+                    {parts.map((part, i) =>
                         urlRegex.test(part) ? (
                             <a
                                 key={i}
@@ -139,10 +86,102 @@ function renderTextWithLinks(text) {
                         )
                     )}
                 </div>
-            ))}
+            );
+        });
+
+    return (
+        <div className="whitespace-pre-line">
+            {renderWithLinks(visibleText)}
+            {quotedText && (
+                <details className="mt-2 text-sm text-gray-600 cursor-pointer">
+                    <summary className="underline">Show quoted text</summary>
+                    <div className="mt-2 pl-4 border-l border-gray-300 text-gray-600">
+                        {renderWithLinks(quotedText)}
+                    </div>
+                </details>
+            )}
         </div>
     );
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// function renderTextWithLinks(text) {
+//     if (!text) return <div className="text-sm text-gray-500 italic">No content</div>;
+
+//     let modifiedText = text
+//         .replace(/=3D/g, '=')
+//         .replace(/=E2=80=AF/g, ' ')
+//         .replace(/=C2=A0/g, ' ')
+//         .replace(/=20/g, ' ')
+//         .replace(/=\r\n/g, '')
+//         .replace(/<[^>]+>/g, '')
+//         .replace(/=+/g, '')
+//         .trim();
+
+//     const urlRegex = /(https?:\/\/[^\s"'<>()]+)/g;
+
+//     return (
+//         <div style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }} className="text-sm text-BackgroundPaper">
+//             {modifiedText.split('\n').map((line, index) => (
+//                 <div key={index}>
+//                     {line.split(urlRegex).map((part, i) =>
+//                         urlRegex.test(part) ? (
+//                             <a
+//                                 key={i}
+//                                 href={part}
+//                                 target="_blank"
+//                                 rel="noopener noreferrer"
+//                                 className="text-blue-600 underline hover:text-blue-800"
+//                             >
+//                                 {part.replace(/[.,;!?]*$/, '')}
+//                             </a>
+//                         ) : (
+//                             <span key={i}>{part}</span>
+//                         )
+//                     )}
+//                 </div>
+//             ))}
+//         </div>
+//     );
+// }
 
 
 function EmailDetail({

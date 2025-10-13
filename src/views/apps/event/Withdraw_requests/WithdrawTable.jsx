@@ -150,7 +150,7 @@ function WithdrawTable({ handleClickOpen, getdata, data, getbank, getBankFun, Ed
 
         setEditData(prev => {
             const updatedData = { ...prev, [name]: value };
-
+ 
             // const accountNo = name === 'accountNo' ? value : updatedData.accountNo;
             // const repeat_accountNo = name === 'repeat_accountNo' ? value : updatedData.repeat_accountNo;
 
