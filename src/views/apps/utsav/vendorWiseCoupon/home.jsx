@@ -7,9 +7,9 @@ function home() {
 
     const [vendordata, setvendordata] = useState([]);
     const getvendor = async () => {
-        const getvender = await VendorWiseCouponRoute.getVendorCoupons();
-        console.log(getvender);
-        setvendordata(getvender.data)
+        const getvendor = await VendorWiseCouponRoute.getVendorCoupons();
+        console.log(getvendor);
+        setvendordata(getvendor.data)
 
     }
 

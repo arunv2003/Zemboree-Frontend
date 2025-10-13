@@ -243,7 +243,7 @@ export const AddListingProvider = ({ onSuccess, children }) => {
   const [categoryTree, setCategoryTree] = useState([])
 
 
-  console.log(urlFormData, "keywordsFormDatakeywordsFormDatakeywordsFormData");
+
   const allData = {
     companyFormData,
     contactFormData,
@@ -264,7 +264,7 @@ export const AddListingProvider = ({ onSuccess, children }) => {
   }
 
   console.log(allData, "allDataallDataallData");
-
+  console.log(urlFormData, "keywordsFormDatakeywordsFormDatakeywordsFormData");
 
   useEffect(() => {
     getBusinessNature()

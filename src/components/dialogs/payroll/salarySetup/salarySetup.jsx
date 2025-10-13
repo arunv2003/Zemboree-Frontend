@@ -141,7 +141,7 @@ const SalarySetupForm = ({ setModalOpen, getAllSalary, salaryData }) => {
   // Calculate totals
   const totalEarnings = formValues.earnings.reduce((sum, id) => {
     const e = earnings.find(earn => earn._id === id)
-    if (!e) return sum
+    if (!e || !e.monthField || e.monthField.length < 12) return sum
     const isPercentage = e.earningType === 'Percentage on Basic'
     const actualValue = isPercentage
       ? (Number(formValues.basicSalary) * Number(e.value)) / 100
@@ -151,7 +151,7 @@ const SalarySetupForm = ({ setModalOpen, getAllSalary, salaryData }) => {
 
   const totalDeductions = formValues.deductions.reduce((sum, id) => {
     const d = deductions.find(ded => ded._id === id)
-    if (!d) return sum
+    if (!d || !d.monthField || d.monthField.length < 12) return sum
     const isPercentage = d.deductionType === 'Percentage on Basic'
     const actualValue = isPercentage
       ? (Number(formValues.basicSalary) * Number(d.value)) / 100
@@ -161,7 +161,32 @@ const SalarySetupForm = ({ setModalOpen, getAllSalary, salaryData }) => {
 
   const monthlyFinalSalary =
     Number(formValues.basicSalary || 0) + totalEarnings - totalDeductions
-  const finalCTC = monthlyFinalSalary * 12
+
+
+  // For FinalCTC 
+  const totalEarning = formValues.earnings.reduce((sum, id) => {
+    const e = earnings.find(earn => earn._id === id)
+    if (!e || e.monthField.length === 12) return sum
+    const isPercentage = e.earningType === 'Percentage on Basic'
+    const actualValue = isPercentage
+      ? (Number(formValues.basicSalary) * Number(e.value)) / 100
+      : Number(e.value)
+    return sum + actualValue
+  }, 0)
+
+  const totalDeduction = formValues.deductions.reduce((sum, id) => {
+    const d = deductions.find(ded => ded._id === id)
+    if (!d || d.monthField.length === 12) return sum
+    const isPercentage = d.deductionType === 'Percentage on Basic'
+    const actualValue = isPercentage
+      ? (Number(formValues.basicSalary) * Number(d.value)) / 100
+      : Number(d.value)
+    return sum + actualValue
+  }, 0)
+
+console.log(totalEarning, totalDeduction  )
+ 
+  const finalCTC = (monthlyFinalSalary * 12) + totalEarning - totalDeduction
 
   const onSubmit = async (data) => {
     if (!data.employee || !data.basicSalary) {

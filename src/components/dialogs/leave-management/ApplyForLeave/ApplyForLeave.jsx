@@ -107,20 +107,22 @@ const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) =>
   }, [totalLeave, leftleave])
 
   const getLeaveTypes = async () => {
-    try {
-      const res = await LeaveType.getLeaveType()
-      setLeaveType(res.data)
-    } catch (error) {
-      console.error('Failed to fetch leave types:', error)
-      toast.error('Failed to load leave types.')
-    }
+  try {
+    const res = await LeaveType.getLeaveType()
+    setLeaveType(res.data)
+  } catch (error) {
+    console.error('Failed to fetch leave types:', error)
+    toast.error('Failed to load leave types.')
   }
+}
+
 
   const handleEmployeeSearch = async (value) => {
     setInputValue(value)
     if (value.length > 2) {
       try {
         const res = await EmployeeService.getEmployeeDetailsByMobile(value)
+        // console.log(res.data, "employeeeeeeeeeeeee")
         setEmployees(res.data)
         setShowDropdown(true)
       } catch (error) {
@@ -153,15 +155,32 @@ const ApplyForLeaveForm = ({ setModalOpen, EditSelectedLeaveType, getLeave }) =>
   }, [selectedEmployee, selectedLeaveType])
 
   const handleSelectEmployee = (employee) => {
-    setValue('employee', employee._id)
-    setInputValue(employee.name)
-    setShowDropdown(false)
-    getLeftLeave(employee._id)
-  }
+  setValue('employee', employee._id)
+  setInputValue(employee.name)
+  setShowDropdown(false)
+
+  // Store allowed leave IDs
+  setLeaveType((prev) => {
+    if (Array.isArray(prev)) {
+      return prev.filter(l => employee.leave?.includes(l._id))
+    }
+    return prev
+  })
+
+  getLeftLeave(employee._id)
+}
+
 
   useEffect(() => {
     getLeaveTypes()
   }, [])
+
+  useEffect(() => {
+  if (!selectedEmployee) {
+    getLeaveTypes()
+  }
+}, [selectedEmployee])
+
 
   useEffect(() => {
     if (startDate && endDate) {

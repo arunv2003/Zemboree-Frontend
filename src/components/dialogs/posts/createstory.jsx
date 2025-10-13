@@ -147,10 +147,10 @@ const CreateStory = ({ onsuccess, getData }) => {
 
   // --- Validate Form ---
   const validateForm = () => {
-    const { chooseType, locution, status, locutionkm } = formData
+    const { chooseType, locution, status, locutionkm,chooseTypeId } = formData
     const newErrors = {}
     if (!chooseType) newErrors.chooseType = 'User Type is required'
-
+    if(!chooseTypeId) newErrors.chooseTypeId="Search Choose Type id"
     if (!locution) newErrors.locution = 'Location is required'
     if (!status) newErrors.status = 'Status is required'
     if (!locutionkm) newErrors.locutionkm = 'Visibility KM is required'
@@ -161,8 +161,6 @@ const CreateStory = ({ onsuccess, getData }) => {
   // --- Submit ---
   const handleSubmit = async () => {
     if (!validateForm()) return
-    console.log(formData,"sssssss");
-    
     try {
       const result = await CreateStorys.createStory(formData)
       toast.success(result.message)
@@ -275,6 +273,8 @@ const CreateStory = ({ onsuccess, getData }) => {
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 disabled={!!formData.chooseTypeId}
+                error={!!errors.chooseTypeId}
+                helperText={errors.chooseTypeId}
               />
               {results.length > 0 && !vendorDetail && (
                 <Paper sx={{ mt: 1, maxHeight: 250, overflow: 'auto' }}>

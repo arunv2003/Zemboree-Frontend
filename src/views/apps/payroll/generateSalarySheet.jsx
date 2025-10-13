@@ -70,7 +70,7 @@ const GenerateSalaryTable = () => {
   const [data, setData] = useState([])
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
   const [ModalOpen, setModalOpen] = useState(false)
-  const [edtiModelOpen, setEditModalOpen] = useState(false)
+  const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteId, setDeleteId] = useState(null)
   const [salaryData, setSalaryData] = useState()
   const { hasPermission } = useAuth()
@@ -133,25 +133,21 @@ const GenerateSalaryTable = () => {
           <Typography>{row.original.employee?.name}</Typography>
         ),
       }),
-
-       columnHelper.accessor('employee', {
-        header: 'Image',
-        cell: ({ row }) => (
-          <Typography>{row.original.employee?.name}</Typography>
-        ),
-      }),
       columnHelper.accessor('basicSalary', {
         header: 'Basic Salary',
-        cell: ({ row }) => (
-          <Typography>{row.original.salarySetup?.basicSalary}</Typography>
-        ),
+        cell: ({ row }) => {
+          const basic = row.original.salarySetupSnapshot?.basicSalary ?? row.original.salarySetup?.basicSalary ?? 0;
+          return <Typography>{basic}</Typography>;
+        },
       }),
+
       columnHelper.accessor('grossSalary', {
         header: 'Gross Salary',
         cell: ({ row }) => {
-          const basicSalary = row.original.salarySetup?.basicSalary || 0;
-          const totalEarnings = row.original.salarySetup?.totalEarnings || 0;
-          const grossSalary = basicSalary + totalEarnings;
+          const ss = row.original.salarySetupSnapshot;
+          const basic = Number(ss?.basicSalary ?? row.original.salarySetup?.basicSalary ?? 0);
+          const totalEarnings = ss?.totalEarnings ?? row.original.salarySetup?.totalEarnings ?? 0;
+          const grossSalary = basic + Number(totalEarnings);
           return <Typography>{grossSalary}</Typography>;
         },
       }),
@@ -240,7 +236,7 @@ const GenerateSalaryTable = () => {
   return (
     <Card>
       <Typography variant='h3' className='px-7 py-2'>
-        Payment Info
+        Generate Salary Sheet
       </Typography>
 
       <div className='flex flex-wrap justify-between gap-4 p-6'>
@@ -262,12 +258,8 @@ const GenerateSalaryTable = () => {
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
           {hasPermission('payroll_earning:add') && (
-            <Button
-              variant='contained'
-              className='text-white'
-              onClick={handleAdd}
-            >
-              Generate Salay
+            <Button variant='contained' className='text-white' onClick={handleAdd}>
+              Generate Salary
             </Button>
           )}
         </div>
@@ -357,7 +349,7 @@ const GenerateSalaryTable = () => {
       </Dialog>
 
       {/* Edit Dialog */}
-      <Dialog open={edtiModelOpen} maxWidth="lg" scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
+      <Dialog open={editModalOpen} maxWidth="lg" scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
         <DialogCloseButton onClick={() => setEditModalOpen(false)} disableRipple>
           <i className='tabler-x' />
         </DialogCloseButton>
@@ -365,6 +357,8 @@ const GenerateSalaryTable = () => {
           <GenerateSalaryEdit
             getAllGenerateSalary={getAllGenerateSalary}
             salaryData={salaryData}
+            setSalaryData={setSalaryData}
+            setEditModalOpen={setEditModalOpen}
           />
         </DialogTitle>
       </Dialog>

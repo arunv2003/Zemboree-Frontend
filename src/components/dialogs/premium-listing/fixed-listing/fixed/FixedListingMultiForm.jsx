@@ -22,7 +22,7 @@ export default function FixedMultiTabForm({ setModalOpen, getFixedListing }) {
       publishDate: '',
       image: '',
       expireDate: '',
-      vender:""
+      vendor:""
     },
     status: 'PENDING',
 

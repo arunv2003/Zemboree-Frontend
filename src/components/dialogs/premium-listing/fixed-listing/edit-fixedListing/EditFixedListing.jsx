@@ -12,7 +12,6 @@ import EditBasicDetail from './EditFixedBasicDetail';
 
 export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedPosation }) {
     const fixedListingId = FixedPosation?._id;
-    console.log(FixedPosation, "FixedPosationFixedPosation");
 
 
     const [tabIndex, setTabIndex] = useState(0);
@@ -24,6 +23,7 @@ export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedP
             validity: '',
             publishDate: "",
             perDayPrice: "",
+            vendor: "",
             FixedListing: ""
         },
         status: "PENDING",
@@ -51,57 +51,57 @@ export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedP
         state: null,   // Initialize as null or appropriate default for state object
         selectedAreas: [], // This seems redundant if city is an object, consider consolidating
         selectedCity: '', // This also seems redundant, ensure clear purpose
-        selectedState: '' // This also seems redundant, ensure clear purpose
+        selectedState: ''
     });
 
     // --- EFFECT TO INITIALIZE FORMDATA FROM FixedPosation PROP ---
     useEffect(() => {
-        if (FixedPosation) {
-            setFormData({
-                basicDetails: {
-                    vendorId: FixedPosation.basicDetails?.vendorId || '',
-                    validity: FixedPosation.basicDetails?.validity || '',
-                    publishDate: FixedPosation.basicDetails?.publishDate || '',
-                    vender: FixedPosation.basicDetails?.vender || '',
-                    perDayPrice: FixedPosation.basicDetails?.perDayPrice || '',
-                    FixedListing: FixedPosation.basicDetails?.FixedListing || ''
-                },
-                status: FixedPosation.status || "PENDING", // Use FixedPosation.status directly
-                keywords: {
-                    keywords: FixedPosation.location?.keywords?.map(kw => // Corrected path to keywords
-                        kw.keyName,
-                    ) || []
-                },
-                location: {
-                    country: FixedPosation.location?.country?.name || '',
-                    selectedCity: FixedPosation.location?.city?.name || '',
-                    selectedState: FixedPosation.location?.state?.name || '',
-                    // Flatten areas if they are nested under keywords, otherwise access directly
-                    area: FixedPosation.location?.area?.map(a => ({ _id: a._id, name: a.name })) || []
-                },
-                amount: {
-                    TAX18: FixedPosation.amount?.TAX18 || '',
-                    Subtotal: FixedPosation.amount?.Subtotal || '',
-                    RoundOFF: FixedPosation.amount?.RoundOFF || '',
-                    EstimateTotal: FixedPosation.amount?.EstimateTotal || '',
-                    TAXPER: FixedPosation.amount?.TAXPER ||""
-                },
-            });
 
-            // Initialize location state separately as it seems to be used by LocationSelection
-            setLocation({
-                country: FixedPosation.location?.country || null,
-                city: FixedPosation.location?.city || null,
-                state: FixedPosation.location?.state || null,
-                keywords: FixedPosation.location?.keywords || [],
+        setFormData({
+            basicDetails: {
+                vendorId: FixedPosation.basicDetails?.vendorId || '',
+                validity: FixedPosation.basicDetails?.validity || '',
+                publishDate: FixedPosation.basicDetails?.publishDate || '',
+                vendor: FixedPosation.basicDetails?.vendor || '',
+                perDayPrice: FixedPosation.basicDetails?.perDayPrice || '',
+                FixedListing: FixedPosation.basicDetails?.FixedListing || ''
+            },
+            status: FixedPosation.status || "PENDING", // Use FixedPosation.status directly
+            keywords: {
+                keywords: FixedPosation.location?.keywords?.map(kw => // Corrected path to keywords
+                    kw.keyName,
+                ) || []
+            },
+            location: {
+                country: FixedPosation.location?.country?.name || '',
+                selectedCity: FixedPosation.location?.city?.name || '',
+                selectedState: FixedPosation.location?.state?.name || '',
+                // Flatten areas if they are nested under keywords, otherwise access directly
+                area: FixedPosation.location?.area?.map(a => ({ _id: a._id, name: a.name })) || []
+            },
+            amount: {
+                TAX18: FixedPosation.amount?.TAX18 || '',
+                Subtotal: FixedPosation.amount?.Subtotal || '',
+                RoundOFF: FixedPosation.amount?.RoundOFF || '',
+                EstimateTotal: FixedPosation.amount?.EstimateTotal || '',
+                TAXPER: FixedPosation.amount?.TAXPER || ""
+            },
+        });
 
-            });
+        // Initialize location state separately as it seems to be used by LocationSelection
+        setLocation({
+            country: FixedPosation.location?.country || null,
+            city: FixedPosation.location?.city || null,
+            state: FixedPosation.location?.state || null,
+            keywords: FixedPosation.location?.keywords || [],
 
-            setBusinessKeyword(FixedPosation.keywords?.keywords?.map(kw => ({
-                name: kw.keyName,
-            })) || []);
+        });
 
-        }
+        setBusinessKeyword(FixedPosation.keywords?.keywords?.map(kw => ({
+            name: kw.keyName,
+        })) || []);
+
+
     }, [FixedPosation]);
 
 
@@ -231,22 +231,24 @@ export default function EditMultiTabForm({ setModalOpen, getFixedListing, FixedP
 
 
             const paidListingId = FixedPosation?._id;
-            try {
+
+       
+            if (formData?.basicDetails?.vendor) {
+                     console.log(formData, "formDataformDataformData");
                 const result = await FixedListingService.updateFixedListing(paidListingId, formData);
                 setModalOpen(false);
                 toast.success(result?.message || "Fixed Listing updated successfully!");
                 getFixedListing();
-            } catch (error) {
-                console.error("Error updating fixed listing:", error);
-                toast.error(error.message || "Failed to update fixed listing.");
             }
+
+
+
         }
     };
 
 
 
-    console.log(formData.amount,"formData.amountformData.amountformData.amount");
-    
+
 
 
     return (
