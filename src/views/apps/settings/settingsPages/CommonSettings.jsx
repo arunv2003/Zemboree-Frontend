@@ -28,7 +28,7 @@ import DialogCloseButton from "@/components/dialogs/DialogCloseButton";
 import SmsSettings from "@/components/dialogs/settings/commonSettings/SMS_Activation";
 import PaymentSettings from "@/components/dialogs/settings/commonSettings/PaymentGateway";
 import SystemSupport from "@/components/dialogs/settings/commonSettings/SystemSupport";
-import TotalLate from "../../attendance/master/WarningReport";
+// import TotalLate from "../../attendance/master/WarningReport";
 
 
 const settingsItems = [
@@ -171,9 +171,9 @@ export default function CommonSettings() {
           {selectedSetting?.id === 2 && (
            <PaymentSettings/>
           )}
-          {selectedSetting?.id === 3 && (
+          {/* {selectedSetting?.id === 3 && (
             <TotalLate/>
-          )}
+          )} */}
           {selectedSetting?.id === 4 && (
             <Typography>Language Management Settings...</Typography>
           )}
