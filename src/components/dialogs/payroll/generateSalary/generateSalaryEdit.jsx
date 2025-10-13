@@ -135,38 +135,36 @@ export default function GenerateSalaryEdit({ salaryData, getAllGenerateSalary, s
 
 
   // Save updated earnings/deductions
- const handleSave = async () => {
-  const existingEarningIds = salaryData?.salarySetupSnapshot?.earnings?.map(e => e.earning._id.toString()) || [];
-  const existingDeductionIds = salaryData?.salarySetupSnapshot?.deductions?.map(d => d.deduction._id.toString()) || [];
+  const handleSave = async () => {
+    const existingEarningIds =
+      salaryData?.salarySetupSnapshot?.earnings?.map(e => e.earning._id.toString()) || [];
+    const existingDeductionIds =
+      salaryData?.salarySetupSnapshot?.deductions?.map(d => d.deduction._id.toString()) || [];
 
-  const existingMonthlyEarnings = (salaryData?.MonthlyAdditions || []).map(String);
-  const existingMonthlyDeductions = (salaryData?.MonthlyDeductions || []).map(String);
+    // monthly = only those selected that are not part of snapshot
+    const monthlyEarning = selectedEarnings.filter(
+      id => !existingEarningIds.includes(id)
+    );
+    const monthlyDeduction = selectedDeductions.filter(
+      id => !existingDeductionIds.includes(id)
+    );
 
-  const monthlyEE = selectedEarnings.filter(
-    id => !existingEarningIds.includes(id) && !existingMonthlyEarnings.includes(id)
-  );
+    const body = {
+      monthlyEarning,
+      monthlyDeduction,
+      generatedSalary_id: salaryData?._id,
+      netSalary: Number(netSalary),
+    };
 
-  const monthlyDD = selectedDeductions.filter(
-    id => !existingDeductionIds.includes(id) && !existingMonthlyDeductions.includes(id)
-  );
-
-  const body = {
-    monthlyEarning: monthlyEE,
-    monthlyDeduction: monthlyDD,
-    generatedSalary_id: salaryData?._id,
-    netSalary: Number(netSalary)
+    try {
+      await generateSalaryServices.updateGenerateSalary(salaryData._id, body);
+      setEditModalOpen(false);
+      getAllGenerateSalary?.();
+    } catch (error) {
+      console.error("Error updating salary:", error);
+    }
   };
 
-  console.log(body, "sssssssssssssssssssssss")
-
-  try {
-    await generateSalaryServices.updateGenerateSalary(salaryData._id, body);
-    setEditModalOpen(false);
-    getAllGenerateSalary?.();
-  } catch (error) {
-    console.error("Error updating salary:", error);
-  }
-};
 
 
   return (
@@ -230,15 +228,32 @@ export default function GenerateSalaryEdit({ salaryData, getAllGenerateSalary, s
             getOptionLabel={(option) => option.earningName || ''}
             value={allEarnings.filter(e => selectedEarnings.includes(e._id.toString()))}
             onChange={(event, newValue) => setSelectedEarnings(newValue.map(n => n._id.toString()))}
-            renderOption={(props, option, { selected }) => (
-              <li {...props}>
-                <Checkbox checked={selected} style={{ marginRight: 8 }} />
-                {option.earningName}
-              </li>
+            renderOption={(props, option, { selected }) => {
+              const matched = salaryData?.salarySetup?.earnings?.find(
+                e => e.earning?._id?.toString() === option._id?.toString()
+              );
+
+              const basic = Number(salaryData?.salarySetupSnapshot?.basicSalary || 0);
+              const isPercentage = option.earningType === 'Percentage on Basic';
+              const displayValue = isPercentage
+                ? (basic * Number(option.value || matched?.value || 0)) / 100
+                : Number(option.value || matched?.value || 0);
+
+              return (
+                <li {...props} style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <Checkbox checked={selected} style={{ marginRight: 8 }} />
+                  <span>{option.earningName}</span>
+                  <span style={{ fontWeight: 500 }}>₹{displayValue.toFixed(2)}</span>
+                </li>
+              );
+            }}
+
+            renderInput={(params) => (
+              <CustomTextField {...params} label="Earnings" placeholder="Search earnings" />
             )}
-            renderInput={(params) => <CustomTextField {...params} label="Earnings" placeholder="Search earnings" />}
           />
         </Grid>
+
 
         <Grid item xs={12} md={6}>
           <Autocomplete
@@ -247,29 +262,50 @@ export default function GenerateSalaryEdit({ salaryData, getAllGenerateSalary, s
             disableCloseOnSelect
             options={allDeductions}
             getOptionLabel={(option) => option.deductionName || ''}
-            value={allDeductions.filter(d => selectedDeductions.includes(d._id.toString()))}
-            onChange={(event, newValue) => setSelectedDeductions(newValue.map(n => n._id.toString()))}
-            renderOption={(props, option, { selected }) => (
-              <li {...props}>
-                <Checkbox checked={selected} style={{ marginRight: 8 }} />
-                {option.deductionName}
-              </li>
+            value={allDeductions.filter(d =>
+              selectedDeductions.includes(d._id.toString())
             )}
-            renderInput={(params) => <CustomTextField {...params} label="Deductions" placeholder="Search deductions" />}
+            onChange={(event, newValue) =>
+              setSelectedDeductions(newValue.map(n => n._id.toString()))
+            }
+            renderOption={(props, option, { selected }) => {
+              // basic salary for percentage calculations
+              const basic = Number(salaryData?.salarySetupSnapshot?.basicSalary || 0);
+
+              // check if deduction type is percentage
+              const isPercentage = option.deductionType === 'Percentage on Basic';
+
+              // calculate the display value
+              const displayValue = isPercentage
+                ? (basic * Number(option.value || 0)) / 100
+                : Number(option.value || 0);
+
+              return (
+                <li {...props} style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <Checkbox checked={selected} style={{ marginRight: 8 }} />
+                  <span>{option.deductionName}</span>
+                  <span style={{ fontWeight: 500 }}>₹{displayValue.toFixed(2)}</span>
+                </li>
+              );
+            }}
+            renderInput={(params) => (
+              <CustomTextField {...params} label="Deductions" placeholder="Search deductions" />
+            )}
           />
         </Grid>
+
       </Grid>
 
       {/* Totals */}
       <Grid container spacing={2} className="mb-10">
         <Grid item xs={6} md={3}><Typography variant="h6" sx={{ textAlign: "left" }}>Total Earning Amount</Typography></Grid>
-        <Grid item xs={6} md={3}><Typography variant="body2" className="font-medium">{totalEarnings.toFixed(2)}</Typography></Grid>
+        <Grid item xs={6} md={3}><Typography variant="body2" className="font-medium">₹{totalEarnings.toFixed(2)}</Typography></Grid>
         <Grid item xs={6} md={3}><Typography variant="h6" sx={{ textAlign: "left" }}>Total Deduction Amount</Typography></Grid>
-        <Grid item xs={6} md={3}><Typography variant="body2" className="font-medium">{totalDeductions.toFixed(2)}</Typography></Grid>
+        <Grid item xs={6} md={3}><Typography variant="body2" className="font-medium">₹{totalDeductions.toFixed(2)}</Typography></Grid>
       </Grid>
 
       <Grid container className="mb-8">
-        <Typography variant="h6">Net Salary : {netSalary ?? 0}</Typography>
+        <Typography variant="h6">Net Salary : ₹{netSalary ?? 0}</Typography>
       </Grid>
 
       {/* Status Checkbox */}
