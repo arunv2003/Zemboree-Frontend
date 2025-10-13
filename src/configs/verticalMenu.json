@@ -906,6 +906,14 @@
                 ]
             },
             {
+                "type": "item",
+                "label": "Scanner-App User",
+                "href": "/apps/event/vendor-user",
+                "permissions": [
+                    "event_masters:view"
+                ]
+            },
+            {
                 "type": "submenu",
                 "label": "Manage Event",
                 "permissions": [
@@ -1616,12 +1624,12 @@
             {
                 "type": "item",
                 "label": "Generate Salary",
-                "href" : "/apps/payroll/generate-salary"
+                "href": "/apps/payroll/generate-salary"
             },
             {
                 "type": "item",
                 "label": "Payment History",
-                "href" : "/apps/payroll/payment-history"
+                "href": "/apps/payroll/payment-history"
             }
         ]
     },
