@@ -263,10 +263,10 @@ function Commission({ handleClickOpen }) {
                                         <div className='font-medium'>{row?.organizer?.companyInfo?.companyName}</div>
                                     </TableCell>
                                     <TableCell className='p-2'>{row?.event_title}</TableCell>
-                                    <TableCell className='p-2'>{row?.commission_percentage}%</TableCell>
-                                    <TableCell className='p-2'>₹ {row?.totalsellsAmount}</TableCell>
+                                    <TableCell className='p-2'>{row?.commission_percentage} {row?.commission_type === "PERCENTAGE" ? ' %' : ''}</TableCell>
+                                    <TableCell className='p-2'>₹{row?.totalsellsAmount}</TableCell>
                                     <TableCell className='p-2'>
-                                        ₹ {Intl.NumberFormat('en-IN', { minimumFractionDigits: 2 }).format(row?.totalsellsAmount * row?.commission_percentage / 100)}
+                                        ₹ {Number(row?.AllOrganizerAmount || 0) + Number(row?.gst || 0)}
 
                                     </TableCell>
                                 </TableRow>

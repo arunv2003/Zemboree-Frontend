@@ -606,29 +606,118 @@ export const MailProvider = ({ children }) => {
 
     // fetch sent mails
 
+    // const [pagesNo, setpagesNo] = useState(1);
+    // const [limits, setlimits] = useState(10);
+    // const [sentloading, setsentloading] = useState(false);
+    // const [cachedPages, setCachedPages] = useState({});
+
+    // const SentMails = async (type) => {
+
+    //     if (cachedPages[pagesNo]) {
+    //         console.log("Loaded from cache:", pagesNo);
+    //         setSentMails(cachedPages[pagesNo]);
+    //         return;
+    //     }
+    //     const token = sessionStorage.getItem("user_token");
+    //     const headers = {
+    //         Authorization: `Bearer ${token}`,
+    //         'Content-Type': 'application/json',
+    //     };
+
+    //     try {
+    //         setsentloading(true);
+    //         const response = await axios.get(`${BASE_URL}/mail/folders/${type}?pageNo=${pagesNo}&limit=${limits}`, { headers });
+    //         const pageData = response.data.Paginatedmsg || [];
+    //         console.log(response.data, "sent")
+    //         // ✅ store in cache
+    //         setCachedPages((prev) => ({
+    //             ...prev,
+    //             [pagesNo]: pageData,
+    //         }));
+    //         return response.data;
+    //     } catch (error) {
+    //         return error;
+    //     } finally {
+    //         setsentloading(false);
+    //     }
+
+    // }
+
+
     const [pagesNo, setpagesNo] = useState(1);
     const [limits, setlimits] = useState(10);
     const [sentloading, setsentloading] = useState(false);
+    const [cachedPages, setCachedPages] = useState({});
+    const [TrashcachedPages, setTrashCachedPages] = useState({});
+    const [DraftcachedPages, setDraftCachedPages] = useState({});
+    // const [sentMails, setSentMails] = useState([]); // ✅ define state to store data
 
     const SentMails = async (type) => {
+        // ✅ Check cache first
+        if (cachedPages[pagesNo] && type === "sent") {
+            console.log("Loaded from cache:", pagesNo);
+            // setSentMails(cachedPages[pagesNo]);
+            return cachedPages[pagesNo];
+        }
+        if (TrashcachedPages[pagesNo] && type === "trash") {
+            console.log("Loaded from cache:", pagesNo);
+            return TrashcachedPages[pagesNo];
+        }
+        if (DraftcachedPages[pagesNo] && type === "draft") {
+            console.log("Loaded from cache:", pagesNo);
+            return DraftcachedPages[pagesNo];
+        }
 
         const token = sessionStorage.getItem("user_token");
         const headers = {
             Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
         };
 
         try {
             setsentloading(true);
-            const response = await axios.get(`${BASE_URL}/mail/folders/${type}?pageNo=${pagesNo}&limit=${limits}`, { headers });
+            const response = await axios.get(
+                `${BASE_URL}/mail/folders/${type}?pageNo=${pagesNo}&limit=${limits}`,
+                { headers }
+            );
+
+            const pageData = response.data || [];
+            console.log("Fetched from API:", response.data);
+
+            // ✅ store in cache
+            if (type === 'sent') {
+                setCachedPages((prev) => ({
+                    ...prev,
+                    [pagesNo]: pageData,
+                }));
+
+            }
+
+            if (type === "trash") {
+                setTrashCachedPages((prev) => ({
+                    ...prev,
+                    [pagesNo]: pageData,
+                }));
+            }
+            if (type === "draft") {
+                setDraftCachedPages((prev) => ({
+                    ...prev,
+                    [pagesNo]: pageData,
+                }));
+            }
+
+            // ✅ update UI data
+            // setSentMails(pageData);
+
             return response.data;
         } catch (error) {
+            console.error("Error fetching mails:", error);
             return error;
         } finally {
             setsentloading(false);
         }
+    };
 
-    }
 
     // Move to Trash
     const MoveTrash = async (data) => {
