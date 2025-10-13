@@ -15,6 +15,7 @@ const generateSalaryServices = {
 
             const response = await axios.post(`${BASE_URL}/admin/payroll/generateSalary`, data, { headers })
             console.log(response.data , "generateSalaryjbdnnm")
+            toast.success(response.data.message)
             return response.data
         } catch (error) {
             console.error('Error adding reaction:', error)
@@ -94,6 +95,7 @@ const generateSalaryServices = {
                 Authorization: `Bearer ${token}`
             }
             const response = await axios.delete(`${BASE_URL}/admin/payroll/deleteGenerateSalary/${id}`,   { headers })
+            toast.success(response.data.message)
             return response.data
         } catch (error) {
             console.error('Error adding reaction:', error)
