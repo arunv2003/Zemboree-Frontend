@@ -79,6 +79,7 @@ const generateColumns = (year, month) => {
               case 'H': return '#2196f3'
               case 'O': return '#9e9e9e'
               case 'HD': return '#ffeb3b'
+              case 'LT': return '#ff5722'
               default: return '#9e9e9e'
             }
           }
@@ -368,7 +369,8 @@ const handleExportPDF = async () => {
 
           {/* Legend */}
           <Typography variant='body2' sx={{ mb: 2, p: 2 }}>
-            <strong>Legend:</strong> Present = <span style={{ color: '#4caf50', fontWeight: 'bold' }}>P</span>, Absent = <span style={{ color: '#f44336', fontWeight: 'bold' }}>A</span>, Leave = <span style={{ color: '#ff9800', fontWeight: 'bold' }}>L</span>, Holiday = <span style={{ color: '#2196f3', fontWeight: 'bold' }}>H</span>, Off Day = <span style={{ color: '#9e9e9e', fontWeight: 'bold' }}>O</span>, Half Day = <span style={{ color: '#ffeb3b', fontWeight: 'bold' }}>HD</span>
+            <strong>Legend:</strong> Present = <span style={{ color: '#4caf50', fontWeight: 'bold' }}>P</span>, Absent = <span style={{ color: '#f44336', fontWeight: 'bold' }}>A</span>, Leave = <span style={{ color: '#ff9800', fontWeight: 'bold' }}>L</span>, Holiday = <span style={{ color: '#2196f3', fontWeight: 'bold' }}>H</span>, Off Day = <span style={{ color: '#9e9e9e', fontWeight: 'bold' }}>O</span>, Half Day = <span style={{ color: '#ffeb3b', fontWeight: 'bold' }}>HD</span>  
+            
           </Typography>
 
           {/* Table */}
