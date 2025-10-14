@@ -412,12 +412,75 @@ export const MailProvider = ({ children }) => {
     const fetchData = async () => {
         try {
             // Check if we have cached data for this page
+
             if (pageCache[page] && pageCache[page].emails) {
                 console.log(`Using cached data for page ${page}`);
                 setMails(pageCache[page].emails);
                 setcopyAlldata(pageCache[page].emails);
                 return;
             }
+
+            setMails([]);
+
+            // Determine the correct pagelastUid for current page
+            let currentPagelastUid = '';
+
+            if (page === 1) {
+                // For page 1, always start fresh (no pagelastUid)
+                currentPagelastUid = '';
+            } else {
+                // For pages > 1, we need to build the UID chain sequentially
+                // await buildUidChain(page);
+                currentPagelastUid = pageCache[page]?.startUid || '';
+            }
+
+            const response = await GetMail(page, currentPagelastUid);
+
+            if (response.success == false) {
+                toast.error(response?.message);
+                return;
+            }
+
+            const emailData = response?.data?.messages || [];
+            const sortedEmails = emailData.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            setMails(sortedEmails);
+            setcopyAlldata(sortedEmails);
+            setTotal(response?.data?.pagination?.totalMessages);
+
+            // Cache the page data with proper UIDs
+            const nextCursorUid = response?.data?.nextCursorUid;
+            setPageCache(prev => ({
+                ...prev,
+                [page]: {
+                    emails: sortedEmails,
+                    startUid: currentPagelastUid, // UID used to fetch this page
+                    nextUid: nextCursorUid, // UID for next page
+                    timestamp: Date.now() // For cache invalidation if needed
+                }
+            }));
+
+            // Store the startUid for next page
+            if (nextCursorUid) {
+                setPageCache(prev => ({
+                    ...prev,
+                    [page + 1]: {
+                        ...prev[page + 1],
+                        startUid: nextCursorUid
+                    }
+                }));
+            }
+
+            console.log(`Page ${page} loaded and cached with startUid: ${currentPagelastUid}, nextUid: ${nextCursorUid}`);
+            console.log('Page Cache:', pageCache);
+
+        } catch (error) {
+            console.error('Error fetching mails:', error);
+        }
+    }
+    const refreshInbox = async () => {
+        try {
+            // Check if we have cached data for this page
 
             setMails([]);
 
@@ -1053,7 +1116,7 @@ export const MailProvider = ({ children }) => {
         draftMails, setDraftMails,
         trashMails, setTrashMails,
         setPage, limit, total, page, pageloading,
-        setpagesNo, limits, sentloading, pagesNo
+        setpagesNo, limits, sentloading, pagesNo,refreshInbox
 
     }
 

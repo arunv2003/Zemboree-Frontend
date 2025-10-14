@@ -910,7 +910,7 @@
                 "label": "Scanner-App User",
                 "href": "/apps/event/vendor-user",
                 "permissions": [
-                    "event_masters:view"
+                    "event_scanner_app_user:view"
                 ]
             },
             {
