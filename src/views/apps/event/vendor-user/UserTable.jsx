@@ -13,13 +13,14 @@ import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import { toast } from 'react-toastify'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { useScannerContext } from '@/services/event/scannerUser/ScannerContext'
+import { useAuth } from '@/contexts/AuthContext'
 
 const rowsPerPageOptions = [5, 10, 25, 50]
 
 function UserTable({ handleClickOpen, open, getUserFun, users }) {
     const { getUser, updateUser, deleteUser } = useScannerContext()
 
-
+    const { hasPermission } = useAuth();
 
     const [EditData, setEditData] = useState({
         name: '',
@@ -231,7 +232,9 @@ function UserTable({ handleClickOpen, open, getUserFun, users }) {
                                     ))}
                                 </Select>
                             </FormControl>
-                            <Button variant='contained' onClick={handleClickOpen}>Add User</Button>
+                            {hasPermission('event_scanner_app_user:add') &&
+                                <Button variant='contained' onClick={handleClickOpen}>Add User</Button>
+                            }
                         </div>
                     </div>
                 </div>
@@ -267,7 +270,8 @@ function UserTable({ handleClickOpen, open, getUserFun, users }) {
                                 <TableCell>{user?.username}</TableCell>
                                 <TableCell>
                                     {/* <Pencil onClick={() => handleEditOpen(user)} className='text-blue-500 cursor-pointer hover:scale-110 transition mx-2' /> */}
-                                    <Trash2 onClick={() => handleDelete(user._id)} className='text-red-500 cursor-pointer hover:scale-110 transition' />
+                                    {hasPermission('event_scanner_app_user:delete') && <Trash2 onClick={() => handleDelete(user._id)} className='text-red-500 cursor-pointer hover:scale-110 transition' />}
+                                    {/* <Trash2 onClick={() => handleDelete(user._id)} className='text-red-500 cursor-pointer hover:scale-110 transition' /> */}
                                 </TableCell>
                             </TableRow>
                         ))}

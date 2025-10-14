@@ -1,5 +1,6 @@
 'use client'
 
+import RefreshIcon from "@mui/icons-material/Refresh";
 import {
     Avatar,
     Box,
@@ -21,6 +22,7 @@ import { toast } from 'react-toastify'
 import RestoreFromTrashIcon from '@mui/icons-material/RestoreFromTrash'
 import CustomTextField from '@/@core/components/mui/TextField'
 import PaginationRounded from '../announce/list/pagination'
+import { useMail } from "@/services/mail/MailService";
 
 
 const Dot = ({ color }) => (
@@ -48,6 +50,7 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
     const [isMounted, setIsMounted] = useState(false)
     const [loading, setLoading] = useState(false)
 
+const {refreshInbox} = useMail();
     // Add state to track if each folder has been fetched
     const [fetchedFolders, setFetchedFolders] = useState({
         inbox: false,
@@ -458,6 +461,8 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
 
     return (
         <div className='flex flex-row relative h-screen overflow-hidden'>
+
+
             {/* Mobile Sidebar */}
             <div className={`md:hidden absolute left-0 top-0 h-full z-20 transition-all duration-300 ease-in-out ${mobileOpen ? 'w-64' : 'w-0 overflow-hidden'}`}>
                 {mobileOpen && (
@@ -792,23 +797,38 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
 
 
 
+
                                         <div className='flex flex-row items-center border-b py-1'>
                                             {/* Select All Mails */}
-                                            <Tooltip title="Select All">
-                                                <Checkbox
-                                                    className='ml-5'
-                                                    checked={allSelected || false}
-                                                    indeterminate={CheckedId.length > 0 && !allSelected}
-                                                    onChange={(e) => {
-                                                        e.stopPropagation();
-                                                        if (e.target.checked) {
-                                                            setCheckedId(filteredMails.map(mail => ({ uid: mail.uid })));
-                                                        } else {
-                                                            setCheckedId([]);
-                                                        }
-                                                    }}
-                                                />
-                                            </Tooltip>
+                                            <div className="flex justify-between">
+
+                                                <Tooltip title="Select All">
+                                                    <Checkbox
+                                                        className='ml-5'
+                                                        checked={allSelected || false}
+                                                        indeterminate={CheckedId.length > 0 && !allSelected}
+                                                        onChange={(e) => {
+                                                            e.stopPropagation();
+                                                            if (e.target.checked) {
+                                                                setCheckedId(filteredMails.map(mail => ({ uid: mail.uid })));
+                                                            } else {
+                                                                setCheckedId([]);
+                                                            }
+                                                        }}
+                                                    />
+                                                </Tooltip>
+
+                                                {InInbox && <span className='flex justify-end mx-4'>
+                                                    <IconButton
+                                                        color="primary"
+                                                        onClick={refreshInbox}
+                                                        title="Refresh"
+                                                    >
+                                                        <RefreshIcon />
+                                                    </IconButton>
+                                                </span>}
+
+                                            </div>
 
                                             {/* If some emails are selected, show trash/delete icons */}
                                             {CheckedId.length > 0 && (

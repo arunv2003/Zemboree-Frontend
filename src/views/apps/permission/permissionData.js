@@ -187,6 +187,7 @@ export const MODULES = [
       { name: "event_report", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: "banner", permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'invoices', permissions: ['view', 'add', 'edit', 'delete'] },
+      {name:'scanner_app_user',permissions:['view','add','edit','delete']},
 
     ]
   },
