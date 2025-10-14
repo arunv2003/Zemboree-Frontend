@@ -23,7 +23,8 @@ import {
   TextField,
   Chip,
   Pagination,
-  Avatar
+  Avatar,
+  Select
 } from '@mui/material'
 import tableStyles from '@core/styles/table.module.css'
 import { Square, CheckSquare, Eye, Pencil, Trash2 } from 'lucide-react'
@@ -482,7 +483,8 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
   };
 
 
-
+  const [currentPageCategory, setCurrentPageCategory] = useState(1);
+  const [itemsPerPageCategory, setItemsPerPageCategory] = useState(5);
   return (
     <>
       <Dialog
@@ -934,23 +936,45 @@ function Tabtable({ handleClickOpen, getVoucherdata, fetchData, SetgetVoucherdat
               <div></div>
 
               <div className='flex justify-end m-2 '>
-                <div>
-                  {hasPermission("utsav_master:add") &&
-                    <Button
-                      variant='contained'
-                      className='max-sm:is-full is-auto'
-                      onClick={handleCategoryOpen}
-                      startIcon={<i className='tabler-plus' />}
+
+
+                {/* Rows per page */}
+                <div className="flex items-center justify-between">
+                  <div>
+                    <span>Rows per page: </span>
+                    <Select
+                      className='mx-2'
+                      value={itemsPerPageCategory}
+                      onChange={(e) => { setItemsPerPageCategory(parseInt(e.target.value)); setCurrentPageCategory(1); }}
+                      size="small"
                     >
-                      Add Coupon Category
-                    </Button>
-                  }
+                      <MenuItem value={5}>5</MenuItem>
+                      <MenuItem value={10}>10</MenuItem>
+                      <MenuItem value={25}>25</MenuItem>
+                      <MenuItem value={50}>50</MenuItem>
+                    </Select>
+                  </div>
+
+                  <div>
+                    {hasPermission("utsav_master:add") &&
+                      <Button
+                        variant='contained'
+                        className='max-sm:is-full is-auto'
+                        onClick={handleCategoryOpen}
+                        startIcon={<i className='tabler-plus' />}
+                      >
+                        Add Coupon Category
+                      </Button>
+                    }
+                  </div>
                 </div>
+
+
               </div>
             </div>
 
 
-            <Tab3 categorydata={categorydata} getcategorydata={getcategorydata} statusStyles={statusStyles} />
+            <Tab3 categorydata={categorydata} getcategorydata={getcategorydata} statusStyles={statusStyles} itemsPerPage={itemsPerPageCategory} currentPage={currentPageCategory} setCurrentPage={setCurrentPageCategory} setItemsPerPage={setItemsPerPageCategory} />
 
           </TabPanel>
         </TabContext>

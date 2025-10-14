@@ -18,11 +18,11 @@ import { useAuth } from '@/contexts/AuthContext';
 // Drag and Drop
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 
-function Tab3({ categorydata, statusStyles, getcategorydata }) {
+function Tab3({ categorydata, statusStyles, getcategorydata, itemsPerPage, setItemsPerPage, setCurrentPage, currentPage }) {
   const { hasPermission } = useAuth();
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(5);
+  // const [currentPage, setCurrentPage] = useState(1);
+  // const [itemsPerPage, setItemsPerPage] = useState(5);
   const [sortConfig, setSortConfig] = useState({ key: 'sort_id', direction: 'asc' });
 
   const [currentWebThumbnail, setCurrentWebThumbnail] = useState('');
@@ -261,7 +261,7 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
       </Dialog>
 
       {/* Rows per page */}
-      <div className="flex items-center justify-between p-4">
+      {/* <div className="flex items-center justify-between p-4">
         <div>
           <span>Rows per page: </span>
           <Select
@@ -275,7 +275,7 @@ function Tab3({ categorydata, statusStyles, getcategorydata }) {
             <MenuItem value={50}>50</MenuItem>
           </Select>
         </div>
-      </div>
+      </div> */}
 
       {/* Drag and Drop Table */}
       <DragDropContext onDragEnd={onDragEnd}>
