@@ -15,16 +15,16 @@ import {
 } from '@mui/material'
 
 import {
-  createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-  getFilteredRowModel,
-  getFacetedRowModel,
-  getFacetedUniqueValues,
-  getFacetedMinMaxValues,
-  getPaginationRowModel,
-  getSortedRowModel
+    createColumnHelper,
+    flexRender,
+    getCoreRowModel,
+    useReactTable,
+    getFilteredRowModel,
+    getFacetedRowModel,
+    getFacetedUniqueValues,
+    getFacetedMinMaxValues,
+    getPaginationRowModel,
+    getSortedRowModel
 } from '@tanstack/react-table'
 
 import { rankItem } from '@tanstack/match-sorter-utils'
@@ -138,6 +138,7 @@ const LockedSalaryTable = () => {
     };
 
     // columns
+    // columns
     const columns = useMemo(() => {
         const columnHelper = createColumnHelper()
         return [
@@ -159,7 +160,6 @@ const LockedSalaryTable = () => {
                     <Typography>
                         {row.original.salarySetup?.department?.name}
                     </Typography>
-
                 ),
             }),
             columnHelper.accessor('netSalary', {
@@ -168,29 +168,22 @@ const LockedSalaryTable = () => {
                     <Typography variant="body2">
                         ₹{Number(row.original.netSalary).toLocaleString('en-IN')}
                     </Typography>
-
                 ),
             }),
-            columnHelper.accessor('status', {
+
+            // ✅ FIXED: define currentStatus properly here
+            columnHelper.accessor('paymentStatus', {
                 header: 'Payment Status',
-                cell: ({ row, table }) => {
+                cell: ({ row }) => {
                     const currentStatus = row.original.paymentStatus;
 
                     return (
-                        <Stack direction="row" spacing={1} alignItems="center">
-                            <Switch
-                                checked={currentStatus === 'PAID'}
-                                onChange={() => handleToggleStatus(row.original._id, currentStatus)}
-                                size="small"
-                            />
-
-                            <Chip
-                                label={statusObj[currentStatus].title}
-                                variant="tonal"
-                                color={statusObj[currentStatus].color}
-                                size="small"
-                            />
-                        </Stack>
+                        <Chip
+                            label={statusObj[currentStatus]?.title || 'UNKNOWN'}
+                            variant="tonal"
+                            color={statusObj[currentStatus]?.color || 'default'}
+                            size="small"
+                        />
                     );
                 },
             }),
@@ -198,19 +191,28 @@ const LockedSalaryTable = () => {
             columnHelper.accessor('actions', {
                 header: 'Actions',
                 cell: ({ row }) => {
-                    const status = row.original.status
+                    const currentStatus = row.original.paymentStatus;
+
+                    // If already PAID, don’t show the button
+                    if (currentStatus === 'PAID') return null;
 
                     return (
-
-                        <div>
-
+                        <div className='flex items-center gap-2'>
+                            <Tooltip title="Pay" placement="top-end">
+                                <IconButton
+                                    onClick={() => handleToggleStatus(row.original._id, currentStatus)}
+                                >
+                                    <i className='tabler-cash text-green-500 text-2xl cursor-pointer' />
+                                </IconButton>
+                            </Tooltip>
                         </div>
-                    )
+                    );
                 },
             }),
 
         ]
     }, [hasPermission])
+
 
     const table = useReactTable({
         data,
@@ -229,7 +231,7 @@ const LockedSalaryTable = () => {
         getFacetedRowModel: getFacetedRowModel(),
         getFacetedUniqueValues: getFacetedUniqueValues(),
         getFacetedMinMaxValues: getFacetedMinMaxValues()
-      })
+    })
 
     // filter when month changes
     useEffect(() => {
