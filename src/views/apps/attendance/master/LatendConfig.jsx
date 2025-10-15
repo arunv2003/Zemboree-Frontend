@@ -46,7 +46,6 @@ const WorkConfigurationForm = () => {
     fetchConfig()
   }, [])
 
-
   // Here I Am removing Update Config Functionality
 
   // Save all configs
@@ -60,7 +59,7 @@ const WorkConfigurationForm = () => {
 
       const ress = configExists ? await configService.updateConfig(payload) : await configService.addConfig(payload)
 
-      const savedConfig = ress.data 
+      const savedConfig = ress.data
 
       setFormData({
         latesForHalfDay: savedConfig.latesForHalfDay || '',
@@ -71,15 +70,7 @@ const WorkConfigurationForm = () => {
       })
 
       setConfigExists(true)
-    } catch (error) { }
-  }
-
-  if (loading) {
-    return (
-      <Box sx={{ p: 4, display: 'flex', justifyContent: 'center' }}>
-        <Typography>Loading...</Typography>
-      </Box>
-    )
+    } catch (error) {}
   }
 
   return (
@@ -88,20 +79,17 @@ const WorkConfigurationForm = () => {
         Work Configuration
       </Typography>
 
-     
       <Stack spacing={3} sx={{ mb: 2 }}>
         {/* Late Config Card */}
         <Card sx={{ p: 3 }}>
-          <Typography variant='h6' gutterBottom>
+          <Typography variant='h4' gutterBottom>
             Late Config
           </Typography>
 
           <Grid container spacing={2} sx={{ mb: 1, alignItems: 'center' }}>
-
             <Grid item xs={12} sm={4}>
               <TextField fullWidth label='Day Record' value='1 Day Record is Half Day' disabled />
             </Grid>
-
 
             <Grid item xs={12} sm={4}>
               <TextField
@@ -111,8 +99,6 @@ const WorkConfigurationForm = () => {
                 onChange={e => handleChange('latesForHalfDay', e.target.value)}
               />
             </Grid>
-
-
 
             <Grid item xs={12} sm={4}>
               <TextField
@@ -131,7 +117,7 @@ const WorkConfigurationForm = () => {
 
         {/* Half Day Card */}
         <Card sx={{ p: 3 }}>
-          <Typography variant='h6' gutterBottom>
+          <Typography variant='h4' gutterBottom>
             Half Day Config
           </Typography>
 
@@ -162,7 +148,7 @@ const WorkConfigurationForm = () => {
 
         {/* Sunday Card */}
         <Card sx={{ p: 3 }}>
-          <Typography variant='h6' gutterBottom>
+          <Typography variant='h4' gutterBottom>
             Sandwich Config
           </Typography>
 
