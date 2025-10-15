@@ -85,12 +85,14 @@ const bannerService = {
             const response = await axios.put(`${BASE_URL}/admin/banner/approve/${bannerId}`, data, { headers })
             return response.data
         } catch (error) {
-            toast.error(error?.response?.data?.message || 'Failed to add post');
+            // toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
     },
 
     proposalGenerate: async (bannerId, data) => {
+        console.log(bannerId, "bannerIdbannerId");
+
         try {
             const headers = {
                 Authorization: `Bearer ${token}`,
@@ -110,7 +112,7 @@ const bannerService = {
             const response = await axios.get(`${BASE_URL}/admin/banner/get-proposal`, { headers })
             return response.data
         } catch (error) {
-            toast.error(error?.response?.data?.message || 'Failed to add post');
+            // toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
     },
@@ -122,7 +124,7 @@ const bannerService = {
             const response = await axios.put(`${BASE_URL}/admin/banner/invoice/${bannerId}`, data, { headers })
             return response.data
         } catch (error) {
-            toast.error(error?.response?.data?.message || 'Failed to add post');
+            // toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
     },
@@ -134,7 +136,19 @@ const bannerService = {
             const response = await axios.get(`${BASE_URL}/admin/banner/banner-invoiced`, { headers })
             return response.data
         } catch (error) {
-            toast.error(error?.response?.data?.message || 'Failed to add post');
+            // toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
+    getAllproposalDetailsById: async (id) => {
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+            };
+            const response = await axios.get(`${BASE_URL}/admin/banner/get-proposalDetails/${id}`, { headers })
+            return response.data
+        } catch (error) {
+            // toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
     },
@@ -147,7 +161,7 @@ const bannerService = {
             const response = await axios.get(`${BASE_URL}/admin/banner/banner-approve`, { headers })
             return response.data
         } catch (error) {
-            toast.error(error?.response?.data?.message || 'Failed to add post');
+            // toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
     },
@@ -159,7 +173,7 @@ const bannerService = {
             const response = await axios.get(`${BASE_URL}/admin/banner/details/${bannerId}`, { headers })
             return response.data
         } catch (error) {
-            toast.error(error?.response?.data?.message || 'Failed to add post');
+            // toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
     },
@@ -171,7 +185,19 @@ const bannerService = {
             const response = await axios.post(`${BASE_URL}/admin/banner/send-mail`, data, { headers })
             return response.data
         } catch (error) {
-            toast.error(error?.response?.data?.message || 'Failed to add post');
+            // toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
+    CompanyDetails:async()=>{
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+            };
+            const response = await axios.get(`${BASE_URL}/invoice-setting/get-invoice`, { headers })
+            return response.data
+        } catch (error) {
+            // toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
     }

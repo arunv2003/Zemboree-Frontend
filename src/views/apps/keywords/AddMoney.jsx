@@ -170,7 +170,7 @@ const KeywordPricingForms = ({ selectedKeyword, setModalOpen }) => {
       areaName: row.area,
       positionPrices: row.positionPrices
     }));
-
+  
     const result = await Keyword.updatePrice(keywordId, formData);
     toast.success(result?.message);
     setModalOpen(false);

@@ -58,24 +58,24 @@ const EditFixedListingInvoice = ({ data, formData, getPrice, fixedListingId, set
     GetGSTPrice();
   }, []);
 
-  const handleToggle = async () => {
-    setIsChecked(!isChecked);
-    const data = {
-      status: "PROPOSAL",
-      proposalDate: new Date().toISOString(),
-    };
-    const result = await FixedListing.sendProposal(fixedListingId, data);
-    toast.success(result.message);
-    setModalOpen(false);
-    getFixedListing();
-    // remove getPaidListing() unless passed as prop
-  };
+  // const handleToggle = async () => {
+  //   setIsChecked(!isChecked);
+  //   const data = {
+  //     status: "PROPOSAL",
+  //     proposalDate: new Date().toISOString(),
+  //   };
+  //   const result = await FixedListing.sendProposal(fixedListingId, data);
+  //   toast.success(result.message);
+  //   setModalOpen(false);
+  //   getFixedListing();
+  //   // remove getPaidListing() unless passed as prop
+  // };
 
-  useEffect(() => {
-    if (formData?.status === "PROPOSAL") {
-      setIsChecked(true);
-    }
-  }, [formData?.status]);
+  // useEffect(() => {
+  //   if (formData?.status === "PROPOSAL") {
+  //     setIsChecked(true);
+  //   }
+  // }, [formData?.status]);
 
   return (
     <div className="p-4 max-w-4xl mx-auto">
@@ -130,7 +130,7 @@ const EditFixedListingInvoice = ({ data, formData, getPrice, fixedListingId, set
 
           <Divider className="my-4" />
 
-          <Grid container spacing={2} justifyContent="flex-end">
+          {/* <Grid container spacing={2} justifyContent="flex-end">
             <Grid>
               <Button
                 variant={isChecked ? "contained" : "outlined"}
@@ -146,7 +146,7 @@ const EditFixedListingInvoice = ({ data, formData, getPrice, fixedListingId, set
                 {isChecked ? "Invoice Ready" : "Generate Invoice"}
               </Button>
             </Grid>
-          </Grid>
+          </Grid> */}
         </CardContent>
       </Card>
     </div>

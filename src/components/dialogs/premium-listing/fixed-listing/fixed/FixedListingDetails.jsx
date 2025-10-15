@@ -1,12 +1,17 @@
-import { Box, Card, CardContent, CardMedia, Divider, Typography } from "@mui/material"
+import { Box, Button, Card, CardContent, CardMedia, Divider, InputAdornment, MenuItem, TextField, Typography } from "@mui/material"
 import { Grid } from "@mui/system"
 import FixedListingDetails from "@/services/premium-listing/fixedListing.service"
 import { useEffect, useState } from "react";
 import dayjs from 'dayjs'
+import { toast } from "react-toastify";
+import CustomTextField from "@/@core/components/mui/TextField";
 
-const FixedListingDetail = ({ FixedListing }) => {
+const FixedListingDetail = ({ FixedListing, getFixedListing, setModelDetail }) => {
 
-
+    const [discount, setDiscount] = useState(0);
+    const [clientNote, setClientNote] = useState("");
+    const [discountType, setDiscountType] = useState("%");
+    const [terms, setTerms] = useState("");
     const [FixedListingData, setFixedListingData] = useState()
     useEffect(() => {
         setFixedListingData(FixedListing)
@@ -16,7 +21,10 @@ const FixedListingDetail = ({ FixedListing }) => {
     const getSingleFixedListing = async (FixedListing) => {
         const result = await FixedListingDetails.getSingleFixedListing(FixedListing)
         console.log(result?.data?.basicDetails?.perDayPrice, 'resultresult');
-
+        setDiscountType(result?.data?.discountType || "%")
+        setDiscount(result?.data?.descount || "")
+        setTerms(result?.data?.termsAndConditions || "")
+        setClientNote(result?.data?.clientNote || "")
         setFixedListingData(result.data || [])
     }
     useEffect(() => {
@@ -24,6 +32,25 @@ const FixedListingDetail = ({ FixedListing }) => {
             getSingleFixedListing(FixedListing);
         }
     }, [FixedListing])
+
+    // console.log(FixedListingData, "FixedListingDataFixedListingData");
+
+
+    const handleProposal = async () => {
+        const data = {
+            status: "PROPOSAL",
+            proposalDate: new Date().toISOString(),
+            descount: discount,
+            clientNote: clientNote,
+            termsAndConditions: terms,
+            discountType: discountType
+        };
+        const result = await FixedListingDetails.sendProposal(FixedListing, data);
+        toast.success(result.message);
+        getFixedListing()
+        setModelDetail(false)
+    }
+
 
     const allAreaNames = [];
     if (FixedListingData?.location?.keywords) {
@@ -105,16 +132,16 @@ const FixedListingDetail = ({ FixedListing }) => {
             {/* Table Header */}
             <Grid container className="bg-gray-100 border-b border-gray-300  px-3 font-semibold">
                 <div className="w-60 py-3 px-2  border-gray-300 text-start">
-                    <Typography className="text-sm text-gray-800">Area</Typography>
+                    <Typography className="text-sm text-gray-800 font-bold">Area</Typography>
                 </div>
-                <div className="w-40 py-3 px-2 text-start border-gray-300">
-                    <Typography className="text-sm text-gray-800">Position</Typography>
+                <div className="w-40 py-3 px-2 text-start border-gray-300 ">
+                    <Typography className="text-sm text-gray-800 font-bold">Position</Typography>
                 </div>
                 <div className="w-40 py-3 px-2 text-start  border-gray-300">
-                    <Typography className="text-sm text-gray-800">Price</Typography>
+                    <Typography className="text-sm text-gray-800 font-bold">Price</Typography>
                 </div>
                 <div className="w-40 py-3 px-2  text-start">
-                    <Typography className="text-sm text-gray-800">Keyword</Typography>
+                    <Typography className="text-sm text-gray-800 font-bold">Keyword</Typography>
                 </div>
 
             </Grid>
@@ -128,24 +155,24 @@ const FixedListingDetail = ({ FixedListing }) => {
                     >
                         {/* Area */}
                         <div className="w-60 py-4 px-2  border-gray-200 text-start">
-                            <Typography className="text-sm text-gray-700">
+                            <Typography className="text-sm ">
                                 {areaItem?.areaId?.name || "N/A"}
                             </Typography>
                         </div>
                         {/* Position */}
                         <div className="w-40 py-4 px-2  text-start">
-                            <Typography className="text-sm text-gray-700">
+                            <Typography className="text-sm ">
                                 {areaItem?.position || "N/A"}
                             </Typography>
                         </div>
                         <div className="w-40 py-4 px-2  text-start">
-                            <Typography className="text-sm text-gray-700">
+                            <Typography className="text-sm ">
                                 ₹  {areaItem?.budget || "00.00"}
                             </Typography>
                         </div>
                         {/* Keyword */}
                         <div className="w-40 py-4 px-2  border-gray-200 text-start">
-                            <Typography className="text-sm text-gray-700">
+                            <Typography className="text-sm ">
                                 {keyword?.keyName || "N/A"}
                             </Typography>
                         </div>
@@ -155,15 +182,12 @@ const FixedListingDetail = ({ FixedListing }) => {
                 ))
             )}
 
-
-
-
             <Typography variant="h5" className="my-6 text-center  font-bold">
                 Amount
             </Typography>
             <Grid container spacing={2}>
                 {[
-                    { label: FixedListingData?.basicDetails?.FixedListing , value: FixedListingData?.basicDetails?.perDayPrice},
+                    { label: FixedListingData?.basicDetails?.FixedListing, value: FixedListingData?.basicDetails?.perDayPrice },
                     { label: "Fixed Posation Sub Total", value: (FixedListingData?.amount?.Subtotal) - (FixedListingData?.basicDetails?.perDayPrice) || "N/A" },
                     { label: "Total Amount", value: FixedListingData?.amount?.Subtotal || "N/A" },
                     { label: "TAX 18 %", value: FixedListingData?.amount?.TAX18 || "N/A" },
@@ -184,7 +208,97 @@ const FixedListingDetail = ({ FixedListing }) => {
                     </Grid>
                 ))}
             </Grid>
+            <Grid container spacing={2}>
+                <Grid size={{ xs: 12, md: 6 }}>
+                    <CustomTextField
+                        fullWidth
+                        label="Discount"
+                        variant="outlined"
+                        value={discount}
+                        disabled={FixedListingData?.status !== "PENDING"}
+                        onChange={(e) => {
+                            const rawVal = e.target.value;
+                            const digitsOnly = rawVal.replace(/\D/g, '');
+                            setDiscount(digitsOnly);
+                        }}
+                        InputProps={{
+                            endAdornment: (
+                                <InputAdornment position="end" sx={{ m: 0 }}>
+                                    <TextField
+                                        select
+                                        value={discountType}
+                                        disabled={FixedListingData?.status !== "PENDING"}
+                                        onChange={(e) => setDiscountType(e.target.value)}
+                                        variant="standard"
+                                        size="small"
+                                        sx={{
+                                            width: 70,
+                                            '& .MuiInputBase-root': {
+                                                border: 'none',
+                                                background: 'transparent',
+                                                fontSize: '14px',
+                                            },
+                                            '& .MuiInputBase-input': {
+                                                padding: 0,
+                                                textAlign: 'center',
+                                            },
+                                            '& .MuiInput-underline:before, & .MuiInput-underline:after': {
+                                                borderBottom: 'none',
+                                            },
+                                            '& fieldset': {
+                                                border: 'none',
+                                            },
+                                        }}
+                                    >
+                                        <MenuItem value="%">%</MenuItem>
+                                        <MenuItem value="fixed">Fixed</MenuItem>
+                                    </TextField>
+                                </InputAdornment>
+                            ),
+                        }}
+                    />
+                </Grid>
 
+
+
+                <Grid size={{ xs: 12, md: 12 }}>
+                    <CustomTextField
+                        fullWidth
+                        multiline
+                        rows={3}
+                        label="Client Note"
+                        variant="outlined"
+                        value={clientNote}
+                        disabled={FixedListingData?.status !== "PENDING"}
+                        onChange={(e) => setClientNote(e.target.value)}
+                    />
+                </Grid>
+
+                <Grid size={{ xs: 12, md: 12 }}>
+                    <CustomTextField
+                        fullWidth
+                        multiline
+                        rows={3}
+                        label="Terms & Conditions"
+                        variant="outlined"
+                        value={terms}
+                        disabled={FixedListingData?.status !== "PENDING"}
+                        onChange={(e) => setTerms(e.target.value)}
+                    />
+                </Grid>
+            </Grid>
+
+            {FixedListingData?.status === "PENDING" &&
+                <Grid className="mt-2">
+                    <Button
+                        variant="contained"
+                        color="primary"
+                        onClick={handleProposal}
+                    >
+                        Convert To Proposal
+                    </Button>
+                </Grid>
+            }
         </Box>
     )
 }
