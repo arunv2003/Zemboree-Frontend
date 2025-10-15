@@ -3,7 +3,7 @@
 import { ProtectedRoute } from '@/utils/ProtectedRoute'
 import React from 'react'
 import Mailpage from '@/views/apps/mail/Mailpage.jsx'
-import { MailProvider } from '@/services/mail/MailService'
+import { MailProvider } from '@/contexts/mail/MailService'
 
 function Page() {
     return (

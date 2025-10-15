@@ -117,105 +117,116 @@ const GenerateSalaryTable = () => {
   // columns
   const columns = useMemo(() => {
     const columnHelper = createColumnHelper()
+
     return [
-      columnHelper.accessor('month', {
+      // S.No
+      // columnHelper.accessor((row, index) => index + 1, {
+      //   id: 'serialNo',
+      //   header: 'S.No',
+      //   cell: info => <Typography>{info.getValue()}</Typography>,
+      //   enableGlobalFilter: false, // don’t search this
+      // }),
+
+      // Month
+      columnHelper.accessor(row => dayjs(`${row.year}-${row.month}-01`).format('MMM YYYY'), {
+        id: 'month',
         header: 'Month',
-        cell: ({ row }) => (
-          <Typography>
-            {dayjs(`${row.original.year}-${row.original.month}-01`).format('MMM YYYY')}
-          </Typography>
-
-        ),
+        cell: info => <Typography>{info.getValue()}</Typography>,
       }),
-      columnHelper.accessor('employee', {
+
+      // Employee Name
+      columnHelper.accessor(row => row.employee?.name || '', {
+        id: 'employeeName',
         header: 'Employee Name',
-        cell: ({ row }) => (
-          <Typography>{row.original.employee?.name}</Typography>
-        ),
+        cell: info => <Typography>{info.getValue()}</Typography>,
       }),
-      columnHelper.accessor('basicSalary', {
+
+      // Basic Salary
+      columnHelper.accessor(row => `${row.salarySetupSnapshot?.basicSalary ?? row.salarySetup?.basicSalary ?? 0}`, {
+        id: 'basicSalary',
         header: 'Basic Salary',
-        cell: ({ row }) => {
-          const basic = row.original.salarySetupSnapshot?.basicSalary ?? row.original.salarySetup?.basicSalary ?? 0;
-          return <Typography>{basic}</Typography>;
-        },
+        cell: info => <Typography>{info.getValue()}</Typography>,
       }),
 
-      columnHelper.accessor('grossSalary', {
+      // Gross Salary
+      columnHelper.accessor(row => {
+        const ss = row.salarySetupSnapshot
+        const basic = Number(ss?.basicSalary ?? row.salarySetup?.basicSalary ?? 0)
+        const totalEarnings = ss?.totalEarnings ?? row.salarySetup?.totalEarnings ?? 0
+        const grossSalary = basic + Number(totalEarnings)
+        return `${grossSalary}`
+      }, {
+        id: 'grossSalary',
         header: 'Gross Salary',
-        cell: ({ row }) => {
-          const ss = row.original.salarySetupSnapshot;
-          const basic = Number(ss?.basicSalary ?? row.original.salarySetup?.basicSalary ?? 0);
-          const totalEarnings = ss?.totalEarnings ?? row.original.salarySetup?.totalEarnings ?? 0;
-          const grossSalary = basic + Number(totalEarnings);
-          return <Typography>{grossSalary}</Typography>;
-        },
+        cell: info => <Typography>{info.getValue()}</Typography>,
       }),
 
+      // Status
       columnHelper.accessor('status', {
         header: 'Status',
         cell: ({ row }) => (
           <Chip
-            label={statusObj[row.original.status].title}
+            label={row.original.status}
             variant='tonal'
             color={statusObj[row.original.status].color}
             size='small'
           />
         )
       }),
-      columnHelper.accessor('actions', {
-        header: 'Actions',
-        cell: ({ row }) => {
-          const status = row.original.status
 
+      // Actions
+      columnHelper.display({
+        id: 'actions',
+        header: 'Actions',
+        enableGlobalFilter: false, // don’t search this column
+        cell: ({ row }) => {
+          const { status } = row.original;
           return (
             <div className="flex items-center gap-2">
               {status === 'LOCKED' ? (
-                // ✅ Show only Print Payslip
-                <IconButton
-                  onClick={() => {
-                    // your print logic here
-                    console.log('Print payslip for:', row.original)
-                  }}
-                >
+                <IconButton onClick={() => console.log('Print payslip for:', row.original)}>
                   <Tooltip placement="top-end" title="Print Payslip">
                     <i className="tabler-printer text-green-600 text-2xl cursor-pointer" />
                   </Tooltip>
                 </IconButton>
               ) : (
                 <>
-                  {/*  Edit button */}
-                  <IconButton
-                    onClick={() => {
-                      setSalaryData(row.original)
-                      setEditModalOpen(true)
-                    }}
-                  >
-                    <Tooltip placement="top-end" title="Edit">
-                      <i className="tabler-edit text-blue-600 text-2xl cursor-pointer" />
-                    </Tooltip>
-                  </IconButton>
-
-                  {/*  Delete button */}
-                  <IconButton
-                    onClick={() => {
-                      setDeleteId(row.original._id)
-                      setConfirmDeleteOpen(true)
-                    }}
-                  >
-                    <Tooltip placement="top-end" title="Delete">
-                      <i className="tabler-trash text-red-500 text-2xl cursor-pointer" />
-                    </Tooltip>
-                  </IconButton>
+                  {hasPermission('payroll_generateSalary:edit') && (
+                    <IconButton
+                      onClick={() => {
+                        setSalaryData(row.original)
+                        setEditModalOpen(true)
+                      }}
+                    >
+                      <Tooltip placement="top-end" title="Edit">
+                        <i className="tabler-edit text-blue-600 text-2xl cursor-pointer" />
+                      </Tooltip>
+                    </IconButton>
+                  )}
+                  {hasPermission('payroll_generateSalary:delete') && (
+                    <IconButton
+                      onClick={() => {
+                        setDeleteId(row.original._id)
+                        setConfirmDeleteOpen(true)
+                      }}
+                    >
+                      <Tooltip placement="top-end" title="Delete">
+                        <i className="tabler-trash text-red-500 text-2xl cursor-pointer" />
+                      </Tooltip>
+                    </IconButton>
+                  )}
                 </>
               )}
             </div>
-          )
-        },
-      }),
+          );
+        }
 
+      }),
     ]
   }, [hasPermission])
+
+
+
 
   const table = useReactTable({
     data,
@@ -257,7 +268,7 @@ const GenerateSalaryTable = () => {
             <MenuItem value='25'>25</MenuItem>
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
-          {hasPermission('payroll_earning:add') && (
+          {hasPermission('payroll_generateSalary:add') && (
             <Button variant='contained' className='text-white' onClick={handleAdd}>
               Generate Salary
             </Button>

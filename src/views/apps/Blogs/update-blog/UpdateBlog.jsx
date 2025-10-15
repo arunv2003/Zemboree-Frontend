@@ -35,7 +35,7 @@ import blogService from '@/services/blog/blogservice'
 import blogTagService from '@/services/blog/blogTagService'
 import blogCategoryService from '@/services/blog/blogCategoryservice'
 import Image from '@/services/imageService'
-import GeminiService from '@/services/mail/GeminiService'
+import GeminiService from '@/contexts/mail/GeminiService'
 
 import '@/libs/styles/tiptapEditor.css'
 import CustomTextField from '@/@core/components/mui/TextField'

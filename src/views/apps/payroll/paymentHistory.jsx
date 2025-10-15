@@ -11,25 +11,23 @@ import {
     DialogTitle,
     Tooltip,
     Chip,
-    Stack,
 } from '@mui/material'
 
 import {
-  createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-  getFilteredRowModel,
-  getFacetedRowModel,
-  getFacetedUniqueValues,
-  getFacetedMinMaxValues,
-  getPaginationRowModel,
-  getSortedRowModel
+    createColumnHelper,
+    flexRender,
+    getCoreRowModel,
+    useReactTable,
+    getFilteredRowModel,
+    getFacetedRowModel,
+    getFacetedUniqueValues,
+    getFacetedMinMaxValues,
+    getPaginationRowModel,
+    getSortedRowModel
 } from '@tanstack/react-table'
 
 import { rankItem } from '@tanstack/match-sorter-utils'
 import classnames from 'classnames'
-import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import CustomTextField from '@core/components/mui/TextField'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import TablePagination from '@mui/material/TablePagination'
@@ -38,13 +36,13 @@ import tableStyles from '@core/styles/table.module.css'
 import { useAuth } from '@/contexts/AuthContext'
 import dayjs from 'dayjs'
 import { toast } from 'react-toastify'
-import Switch from '@mui/material/Switch';
 
 import GenerateSalaryForm from '@/components/dialogs/payroll/generateSalary/generateSalaryForm'
 import generateSalaryServices from '@/services/payroll/generateSalaryService'
 import GenerateSalaryEdit from '@/components/dialogs/payroll/generateSalary/generateSalaryEdit'
+import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 
-// fuzzy filter
+// Fuzzy filter for global search
 const fuzzyFilter = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value)
     addMeta({ itemRank })
@@ -72,32 +70,32 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 const LockedSalaryTable = () => {
     const [globalFilter, setGlobalFilter] = useState('')
     const [rowSelection, setRowSelection] = useState({})
-    const [allData, setAllData] = useState([]) // store unfiltered data
-    const [data, setData] = useState([]) // filtered data
-    const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
+    const [allData, setAllData] = useState([])
+    const [data, setData] = useState([])
     const [ModalOpen, setModalOpen] = useState(false)
-    const [edtiModelOpen, setEditModalOpen] = useState(false)
-    const [deleteId, setDeleteId] = useState(null)
+    const [editModalOpen, setEditModalOpen] = useState(false)
     const [salaryData, setSalaryData] = useState()
     const { hasPermission } = useAuth()
+    const [month, setMonth] = useState('')
 
-    const [month, setMonth] = useState('');
-
+    // Pay confirmation states
+    const [confirmPayOpen, setConfirmPayOpen] = useState(false)
+    const [selectedPayId, setSelectedPayId] = useState(null)
+    const [selectedPayStatus, setSelectedPayStatus] = useState(null)
 
     const statusObj = {
         PAID: { title: 'PAID', color: 'success' },
         UNPAID: { title: 'UNPAID', color: 'warning' },
     }
 
-    // fetch locked salary data
+    // Fetch locked salary data
     const getAllGenerateSalary = async () => {
         try {
             const res = await generateSalaryServices.getLockedSalary()
-            console.log(res.data, "lockedSalary")
             setAllData(res.data)
             setData(res.data)
         } catch (error) {
-            toast.error('Failed to fetch earnings')
+            toast.error('Failed to fetch salaries')
         }
     }
 
@@ -105,62 +103,55 @@ const LockedSalaryTable = () => {
         getAllGenerateSalary()
     }, [])
 
-    // delete
-    const confirmDelete = async () => {
-        if (deleteId) {
-            try {
-                await generateSalaryServices.deleteGenerateSalary(deleteId)
-                getAllGenerateSalary()
-            } catch (error) {
-                toast.error('Delete failed')
-            }
-            setConfirmDeleteOpen(false)
-            setDeleteId(null)
-        }
-    }
-
     const handleAdd = () => {
         setSalaryData(null)
         setModalOpen(true)
     }
 
     const handleToggleStatus = async (id, currentStatus) => {
-        const newStatus = currentStatus === 'PAID' ? 'UNPAID' : 'PAID';
+        const newStatus = currentStatus === 'PAID' ? 'UNPAID' : 'PAID'
 
         try {
-            const response = await generateSalaryServices.updatePaymentStatus(id, { paymentStatus: newStatus });
+            await generateSalaryServices.updatePaymentStatus(id, { paymentStatus: newStatus })
         } catch (error) {
-            console.error('Error updating status:', error);
-            toast.error(error?.response?.data?.message || 'Failed to update status');
+            console.error('Error updating status:', error)
+            toast.error(error?.response?.data?.message || 'Failed to update status')
         }
 
-        getAllGenerateSalary();
-    };
+        getAllGenerateSalary()
+    }
 
-    // columns
+    // Handle Pay button click → open confirmation
+    const handlePayClick = (id, currentStatus) => {
+        setSelectedPayId(id)
+        setSelectedPayStatus(currentStatus)
+        setConfirmPayOpen(true)
+    }
+
+    const confirmPay = async () => {
+        if (selectedPayId && selectedPayStatus) {
+            await handleToggleStatus(selectedPayId, selectedPayStatus)
+            setConfirmPayOpen(false)
+            setSelectedPayId(null)
+            setSelectedPayStatus(null)
+        }
+    }
+
+    // Columns
     const columns = useMemo(() => {
         const columnHelper = createColumnHelper()
         return [
             columnHelper.accessor('employee', {
                 header: 'Employee Name',
-                cell: ({ row }) => (
-                    <Typography>{row.original.employee?.name}</Typography>
-                ),
+                cell: ({ row }) => <Typography>{row.original.employee?.name}</Typography>,
             }),
             columnHelper.accessor('employee_id', {
                 header: 'Emp Id',
-                cell: ({ row }) => (
-                    <Typography>{row.original.employee?.employee_id}</Typography>
-                ),
+                cell: ({ row }) => <Typography>{row.original.employee?.employee_id}</Typography>,
             }),
             columnHelper.accessor('department', {
                 header: 'Department',
-                cell: ({ row }) => (
-                    <Typography>
-                        {row.original.salarySetup?.department?.name}
-                    </Typography>
-
-                ),
+                cell: ({ row }) => <Typography>{row.original.salarySetup?.department?.name}</Typography>,
             }),
             columnHelper.accessor('netSalary', {
                 header: 'Net Salary',
@@ -168,50 +159,45 @@ const LockedSalaryTable = () => {
                     <Typography variant="body2">
                         ₹{Number(row.original.netSalary).toLocaleString('en-IN')}
                     </Typography>
-
                 ),
             }),
-            columnHelper.accessor('status', {
+            columnHelper.accessor('paymentStatus', {
                 header: 'Payment Status',
-                cell: ({ row, table }) => {
-                    const currentStatus = row.original.paymentStatus;
-
+                cell: ({ row }) => {
+                    const currentStatus = row.original.paymentStatus
                     return (
-                        <Stack direction="row" spacing={1} alignItems="center">
-                            <Switch
-                                checked={currentStatus === 'PAID'}
-                                onChange={() => handleToggleStatus(row.original._id, currentStatus)}
-                                size="small"
-                            />
-
-                            <Chip
-                                label={statusObj[currentStatus].title}
-                                variant="tonal"
-                                color={statusObj[currentStatus].color}
-                                size="small"
-                            />
-                        </Stack>
-                    );
+                        <Chip
+                            label={statusObj[currentStatus]?.title || 'UNKNOWN'}
+                            variant="tonal"
+                            color={statusObj[currentStatus]?.color || 'default'}
+                            size="small"
+                        />
+                    )
                 },
             }),
-
             columnHelper.accessor('actions', {
                 header: 'Actions',
                 cell: ({ row }) => {
-                    const status = row.original.status
+                    const currentStatus = row.original.paymentStatus
+                    if (currentStatus === 'PAID') return null
 
                     return (
-
-                        <div>
-
+                        <div className='flex items-center gap-2'>
+                            <Tooltip title="Pay" placement="top-end">
+                                <IconButton
+                                    onClick={() => handlePayClick(row.original._id, currentStatus)}
+                                >
+                                    <i className='tabler-cash text-green-500 text-2xl cursor-pointer' />
+                                </IconButton>
+                            </Tooltip>
                         </div>
                     )
                 },
             }),
-
         ]
     }, [hasPermission])
 
+    // Table instance
     const table = useReactTable({
         data,
         columns,
@@ -229,28 +215,22 @@ const LockedSalaryTable = () => {
         getFacetedRowModel: getFacetedRowModel(),
         getFacetedUniqueValues: getFacetedUniqueValues(),
         getFacetedMinMaxValues: getFacetedMinMaxValues()
-      })
+    })
 
-    // filter when month changes
+    // Filter by month
     useEffect(() => {
         if (!month) {
-            setData(allData);
-            return;
+            setData(allData)
+            return
         }
 
-        // Normalize user input (remove spaces, lowercase)
-        const input = month.trim().toLowerCase();
-
-        // Try to interpret as number or month name
-        let monthNumber = parseInt(input, 10);
+        const input = month.trim().toLowerCase()
+        let monthNumber = parseInt(input, 10)
 
         if (isNaN(monthNumber)) {
-            // Convert text like "oct" or "october" to number (1-12)
-            const parsedMonth = dayjs(input, ['MMMM', 'MMM'], true);
-            if (parsedMonth.isValid()) {
-                monthNumber = parsedMonth.month() + 1; // dayjs months are 0-indexed
-            } else {
-                // Try manually matching
+            const parsedMonth = dayjs(input, ['MMMM', 'MMM'], true)
+            if (parsedMonth.isValid()) monthNumber = parsedMonth.month() + 1
+            else {
                 const monthMap = {
                     jan: 1, january: 1,
                     feb: 2, february: 2,
@@ -264,20 +244,19 @@ const LockedSalaryTable = () => {
                     oct: 10, october: 10,
                     nov: 11, november: 11,
                     dec: 12, december: 12
-                };
-                monthNumber = monthMap[input] || null;
+                }
+                monthNumber = monthMap[input] || null
             }
         }
 
         if (!monthNumber) {
-            setData(allData);
-            return;
+            setData(allData)
+            return
         }
 
-        const filtered = allData.filter(item => String(item.month) === String(monthNumber));
-        setData(filtered);
-    }, [month, allData]);
-
+        const filtered = allData.filter(item => String(item.month) === String(monthNumber))
+        setData(filtered)
+    }, [month, allData])
 
     return (
         <Card>
@@ -285,19 +264,17 @@ const LockedSalaryTable = () => {
                 Payment History
             </Typography>
 
+            {/* Filters */}
             <div className='grid grid-cols-12 gap-4 p-6 items-center'>
-                <div className='col-span-2' />  {/* Left spacer */}
-
+                <div className='col-span-2' />
                 <div className='col-span-3'>
                     <DebouncedInput
                         value={globalFilter ?? ''}
                         onChange={value => setGlobalFilter(String(value))}
                         fullWidth
                         placeholder='Search '
-                        className='max-sm:is-full'
                     />
                 </div>
-
                 <div className='col-span-3'>
                     <CustomTextField
                         fullWidth
@@ -306,15 +283,12 @@ const LockedSalaryTable = () => {
                         onChange={e => setMonth(e.target.value)}
                     />
                 </div>
-
-
                 <div className='col-span-2'>
                     <CustomTextField
                         fullWidth
                         select
                         value={table.getState().pagination.pageSize}
                         onChange={e => table.setPageSize(Number(e.target.value))}
-
                     >
                         <MenuItem value='10'>10</MenuItem>
                         <MenuItem value='25'>25</MenuItem>
@@ -323,6 +297,7 @@ const LockedSalaryTable = () => {
                 </div>
             </div>
 
+            {/* Table */}
             <div className='overflow-x-auto'>
                 <table className={tableStyles.table}>
                     <thead>
@@ -339,12 +314,8 @@ const LockedSalaryTable = () => {
                                                 onClick={header.column.getToggleSortingHandler()}
                                             >
                                                 {flexRender(header.column.columnDef.header, header.getContext())}
-                                                {header.column.getIsSorted() === 'asc' && (
-                                                    <i className='tabler-chevron-up text-xl' />
-                                                )}
-                                                {header.column.getIsSorted() === 'desc' && (
-                                                    <i className='tabler-chevron-down text-xl' />
-                                                )}
+                                                {header.column.getIsSorted() === 'asc' && <i className='tabler-chevron-up text-xl' />}
+                                                {header.column.getIsSorted() === 'desc' && <i className='tabler-chevron-down text-xl' />}
                                             </div>
                                         )}
                                     </th>
@@ -374,17 +345,16 @@ const LockedSalaryTable = () => {
                 </table>
             </div>
 
+            {/* Pagination */}
             <TablePagination
                 component={() => <TablePaginationComponent table={table} />}
                 count={table.getFilteredRowModel().rows.length}
                 rowsPerPage={table.getState().pagination.pageSize}
                 page={table.getState().pagination.pageIndex}
-                onPageChange={(_, page) => {
-                    table.setPageIndex(page)
-                }}
+                onPageChange={(_, page) => table.setPageIndex(page)}
             />
 
-            {/* Add Dialog */}
+            {/* Add Salary Dialog */}
             <Dialog
                 fullWidth
                 open={ModalOpen}
@@ -395,10 +365,7 @@ const LockedSalaryTable = () => {
                 <DialogCloseButton onClick={() => setModalOpen(false)} disableRipple>
                     <i className='tabler-x' />
                 </DialogCloseButton>
-                <DialogTitle
-                    variant='h4'
-                    className='flex gap-2 flex-col text-center sm:pbs-16 sm:pbe-6 sm:pli-16'
-                >
+                <DialogTitle variant='h4' className='flex gap-2 flex-col text-center'>
                     <GenerateSalaryForm
                         setModalOpen={setModalOpen}
                         getAllGenerateSalary={getAllGenerateSalary}
@@ -406,12 +373,12 @@ const LockedSalaryTable = () => {
                 </DialogTitle>
             </Dialog>
 
-            {/* Edit Dialog */}
-            <Dialog open={edtiModelOpen} maxWidth="lg" scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
+            {/* Edit Salary Dialog */}
+            <Dialog open={editModalOpen} maxWidth="lg" scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
                 <DialogCloseButton onClick={() => setEditModalOpen(false)} disableRipple>
                     <i className='tabler-x' />
                 </DialogCloseButton>
-                <DialogTitle variant='h4' className='flex gap-2 flex-col text-center sm:pbs-16 sm:pbe-6 sm:pli-16'>
+                <DialogTitle variant='h4' className='flex gap-2 flex-col text-center'>
                     <GenerateSalaryEdit
                         getAllGenerateSalary={getAllGenerateSalary}
                         salaryData={salaryData}
@@ -419,23 +386,18 @@ const LockedSalaryTable = () => {
                 </DialogTitle>
             </Dialog>
 
-
-
-            {/* Confirm Delete */}
-            <Dialog open={confirmDeleteOpen} onClose={() => setConfirmDeleteOpen(false)} maxWidth='xs' fullWidth>
-                <DialogTitle>Confirm Delete</DialogTitle>
+            {/* Pay Confirmation Dialog */}
+            <Dialog open={confirmPayOpen} onClose={() => setConfirmPayOpen(false)} maxWidth="xs" fullWidth>
+                <DialogTitle>Confirm Payment</DialogTitle>
                 <div className='px-6 pb-4'>
-                    <Typography>Are you sure you want to delete?</Typography>
+                    <Typography>Are you sure  ?</Typography>
                     <div className='flex justify-end gap-2 mt-4'>
-                        <Button variant='outlined' onClick={() => setConfirmDeleteOpen(false)}>
-                            Cancel
-                        </Button>
-                        <Button variant='contained' color='error' onClick={confirmDelete}>
-                            Confirm
-                        </Button>
+                        <Button variant='outlined' onClick={() => setConfirmPayOpen(false)}>Cancel</Button>
+                        <Button variant='contained' color='success' onClick={confirmPay}>Confirm</Button>
                     </div>
                 </div>
             </Dialog>
+
         </Card>
     )
 }

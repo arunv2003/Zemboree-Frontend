@@ -78,6 +78,22 @@ const categoryRoute = {
             console.error(error);
         }
     },
+    updateOrder: async (data) => {
+        const token = sessionStorage.getItem("user_token");
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                //   'Content-Type': 'application/json',
+            };
+
+            const response = await axios.post(`${BASE_URL}/utsav-category/update-order`, data, { headers });
+            // console.log(response.data);
+            return response.data
+        } catch (error) {
+            console.error(error);
+            return error.response.data;
+        }
+    },
 
     getdatabyid: async (id) => {
         const token = sessionStorage.getItem("user_token");
