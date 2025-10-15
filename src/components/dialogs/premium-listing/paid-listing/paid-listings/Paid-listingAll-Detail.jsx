@@ -34,6 +34,8 @@ const PaidListingDetail = ({ paidListingId, setModelDetail, getPaidListing }) =>
         }
     }, [paidListingId])
 
+ 
+    
     const handleProposal = async () => {
         const data = {
             status: "PROPOSAL",
