@@ -31,12 +31,11 @@ export default function GenerateSalaryView({ salaryData, getAllGenerateSalary, s
   const earningsList = snapshot.earnings || []
   const deductionsList = snapshot.deductions || []
 
-  // ✅ Initialize editable earnings & deductions
+  // Initialize editable earnings & deductions
   const [earningValues, setEarningValues] = useState(() =>
     Object.fromEntries(
       earningsList.map(e => [
         e.earning._id,
-        // 🔥 Use stored value directly, not percentage
         Number(e.value ?? 0)
       ])
     )
@@ -68,7 +67,7 @@ export default function GenerateSalaryView({ salaryData, getAllGenerateSalary, s
   }, [salaryData])
 
 
-  // ✅ Totals recalculated automatically when values change
+  // Totals recalculated automatically when values change
   const totalEarnings = useMemo(
     () => Object.values(earningValues).reduce((a, b) => a + Number(b || 0), 0),
     [earningValues]
@@ -79,13 +78,13 @@ export default function GenerateSalaryView({ salaryData, getAllGenerateSalary, s
     [deductionValues]
   )
 
-  // ✅ Salary calculations
+  //  Salary calculations
   const attendance = salaryData?.attendanceSummary || {}
   const monthSalary = basic + totalEarnings - totalDeductions
   const netPerDay = attendance?.workingDays ? monthSalary / attendance.workingDays : 0
   const netSalary = (netPerDay * Number(attendance?.payable || 0)).toFixed(2)
 
-  // ✅ Lock control
+  //  Lock control
   const isInitiallyLocked = salaryData?.status === 'LOCKED'
   const [checked, setChecked] = useState(isInitiallyLocked)
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -113,7 +112,7 @@ export default function GenerateSalaryView({ salaryData, getAllGenerateSalary, s
     setDialogOpen(false)
   }
 
-  // ✅ Save updated salary details
+  //  Save updated salary details
   const handleSaveChanges = async () => {
     try {
       const updatedPayload = {
@@ -184,10 +183,7 @@ export default function GenerateSalaryView({ salaryData, getAllGenerateSalary, s
         ))}
       </Grid>
 
-<Divider sx={{ my: 4, backgroundColor: 'text.primary' }} />
-
-
-
+      <Divider sx={{ my: 4, backgroundColor: 'text.primary' }} />
 
       {/* Earnings & Deductions */}
       <Grid container spacing={4} className='mb-10'>
@@ -200,16 +196,20 @@ export default function GenerateSalaryView({ salaryData, getAllGenerateSalary, s
             {earningsList.map(e => (
               <React.Fragment key={e.earning._id}>
                 <Grid item xs={6}>
-                  <Typography  sx={{ textAlign: 'left' }}>{e.earning.earningName}</Typography>
+                  <Typography sx={{ textAlign: 'left' }}>{e.earning.earningName}</Typography>
                 </Grid>
                 <Grid item xs={6}>
                   <CustomTextField
                     size='small'
                     type='number'
-                    value={earningValues[e.earning._id] || 0}
-                    onChange={evt =>
-                      setEarningValues(prev => ({ ...prev, [e.earning._id]: Number(evt.target.value) }))
-                    }
+                    value={earningValues[e.earning._id] ?? ''}
+                    onChange={evt => {
+                      const val = evt.target.value
+                      setEarningValues(prev => ({
+                        ...prev,
+                        [e.earning._id]: val === '' ? '' : Number(val)
+                      }))
+                    }}
                     fullWidth
                     disabled={checked}
                   />
@@ -217,14 +217,6 @@ export default function GenerateSalaryView({ salaryData, getAllGenerateSalary, s
                 </Grid>
               </React.Fragment>
             ))}
-            <Grid item xs={6}>
-              <Typography variant='h5' sx={{ fontWeight: 600, textAlign: 'left', my : 6 }}>
-                Total Earnings
-              </Typography>
-            </Grid>
-            <Grid item xs={6}>
-              <Typography variant='h6' sx={{ fontWeight: 600, my : 6 }}>₹{totalEarnings.toFixed(2)}</Typography>
-            </Grid>
           </Grid>
         </Grid>
 
@@ -243,13 +235,14 @@ export default function GenerateSalaryView({ salaryData, getAllGenerateSalary, s
                   <CustomTextField
                     size='small'
                     type='number'
-                    value={deductionValues[d.deduction._id] || 0}
-                    onChange={evt =>
+                    value={deductionValues[d.deduction._id] ?? ''}
+                    onChange={evt => {
+                      const val = evt.target.value
                       setDeductionValues(prev => ({
                         ...prev,
-                        [d.deduction._id]: Number(evt.target.value)
+                        [d.deduction._id]: val === '' ? '' : Number(val)
                       }))
-                    }
+                    }}
                     fullWidth
                     disabled={checked}
                   />
@@ -257,19 +250,32 @@ export default function GenerateSalaryView({ salaryData, getAllGenerateSalary, s
                 </Grid>
               </React.Fragment>
             ))}
-            <Grid item xs={6}>
-              <Typography variant='h5' sx={{ fontWeight: 600, textAlign: 'left',my : 6 }}>
-                Total Deductions
-              </Typography>
-            </Grid>
-            <Grid item xs={6}>
-              <Typography variant='h6' sx={{ fontWeight: 600 ,my: 6}}>₹{totalDeductions.toFixed(2)}</Typography>
-            </Grid>
           </Grid>
         </Grid>
       </Grid>
+      <Divider sx={{ backgroundColor: 'text.primary', my: 6 }} />
 
-      
+      <Grid container spacing={4} className='mb-10'>
+        <Grid item xs={6} md={3}>
+          <Typography variant='h5' sx={{ fontWeight: 600, textAlign: 'left' }}>
+            Total Earnings
+          </Typography>
+        </Grid>
+        <Grid item xs={6} md={3}>
+          <Typography variant='h6' sx={{ fontWeight: 600 }}>₹{totalEarnings.toFixed(2)}</Typography>
+        </Grid>
+
+        <Grid item xs={6} md={3}>
+          <Typography variant='h5' sx={{ fontWeight: 600, textAlign: 'left' }}>
+            Total Deductions
+          </Typography>
+        </Grid>
+        <Grid item xs={6} md={3}>
+          <Typography variant='h6' sx={{ fontWeight: 600 }}>₹{totalDeductions.toFixed(2)}</Typography>
+        </Grid>
+      </Grid>
+
+
 
       {/* Net Salary */}
       <Grid container className='mb-8'>
