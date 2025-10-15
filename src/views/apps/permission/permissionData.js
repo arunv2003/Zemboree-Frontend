@@ -229,7 +229,7 @@ export const MODULES = [
       { name: 'reimbursement', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'salarySetup', permissions: ['view', 'add', 'edit', 'delete'] },
       { name: 'generateSalary', permissions: ['view', 'add', 'edit', 'delete'] },
-      { name: 'paymentHistory', permissions: ['view'] },
+      { name: 'paymentHistory', permissions: ['view', 'edit'] },
 
     ]
   },
