@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { ComposeModal } from "./Compose"
 import EmailPage from "./Email"
-import { useMail } from "@/services/mail/MailService"
+import { useMail } from "@/contexts/mail/MailService"
 import { Inbox } from "lucide-react"
 
 
@@ -21,7 +21,7 @@ function Mailpage() {
         , InTrash, setInTrash, InInbox, setInbox, InDraft, setInDraft, InSend, setInSent, Starred, setStarred, inboxMails, setInboxMails,
         sentMails, setSentMails,
         draftMails, setDraftMails,
-        trashMails, setTrashMails, limit, total, page, setPage, pageloading, setpagesNo, limits, sentloading,pagesNo } = useMail();
+        trashMails, setTrashMails, limit, total, page, setPage, pageloading, setpagesNo, limits, sentloading, pagesNo } = useMail();
 
 
     console.log(GetallLabel, "mailpage")

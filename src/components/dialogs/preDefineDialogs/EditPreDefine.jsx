@@ -1,13 +1,13 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { 
-  Box, 
-  Button, 
-  Card, 
-  CardHeader, 
-  Divider, 
-  IconButton, 
+import {
+  Box,
+  Button,
+  Card,
+  CardHeader,
+  Divider,
+  IconButton,
   Tooltip,
   Dialog,
   DialogTitle,
@@ -19,7 +19,7 @@ import {
 import CloseIcon from '@mui/icons-material/Close'
 import { toast } from 'react-toastify'
 import predefinedService from '@/services/custmore-care-ticket/predefinedService'
-import GeminiService from '@/services/mail/GeminiService'
+import GeminiService from '@/contexts/mail/GeminiService'
 import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Underline from '@tiptap/extension-underline'
@@ -160,7 +160,7 @@ const EditPreDefine = ({ data, setOpenPreDefine, fetchReplies }) => {
       </IconButton>
 
       <Typography variant='h4' sx={{ mb: 3 }}>Edit Predefined Reply</Typography>
-      
+
       <Box
         sx={{
           border: '1px solid #e0e0e0',
@@ -172,7 +172,7 @@ const EditPreDefine = ({ data, setOpenPreDefine, fetchReplies }) => {
       >
         <EditorToolbar editor={editor} />
         <Divider />
-        
+
         {/* AI Bot Button - Same position as in add component */}
         <Box sx={{ position: 'absolute', top: 8, right: 16, zIndex: 1 }}>
           <Tooltip title='Use AI to generate message'>
@@ -205,7 +205,7 @@ const EditPreDefine = ({ data, setOpenPreDefine, fetchReplies }) => {
           onClick={handleSubmit}
           variant='contained'
           disabled={loading}
-         
+
         >
           {loading ? 'Saving...' : 'Save'}
         </Button>
