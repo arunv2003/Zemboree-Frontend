@@ -227,10 +227,9 @@ const DailyAttendance = () => {
 
       <Card>
         <CardHeader title={<Typography variant='h4'>Daily Attendance</Typography>} />
-
         <Box sx={{ p: 3 }}>
           <Grid container spacing={2} alignItems='center'>
-            <Grid item xs={6} sm={3}>
+            <Grid item xs={6} sm={2}>
               <CustomTextField
                 select
                 fullWidth
@@ -248,7 +247,7 @@ const DailyAttendance = () => {
               </CustomTextField>
             </Grid>
 
-            <Grid item xs={6} sm={3}>
+            <Grid item xs={6} sm={2}>
               <CustomTextField
                 select
                 fullWidth
@@ -284,8 +283,8 @@ const DailyAttendance = () => {
               </CustomTextField>
             </Grid>
 
-            <Grid item xs={12} mt={5} md={4}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <Grid item xs={12} mt={5}  md={6}>
+              <Box display='flex' alignItems='center' gap={1}>
                 <DatePicker
                   label='Select Date'
                   value={selectedDate}

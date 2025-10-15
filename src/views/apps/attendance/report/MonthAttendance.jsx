@@ -73,20 +73,26 @@ const generateColumns = (year, month) => {
           const value = info.getValue()
           const getStatusColor = status => {
             switch (status) {
-              case 'P': return '#4caf50'
-              case 'A': return '#f44336'
-              case 'L': return '#ff9800'
-              case 'H': return '#2196f3'
-              case 'O': return '#9e9e9e'
-              case 'HD': return '#ffeb3b'
-              case 'LT': return '#ff5722'
-              default: return '#9e9e9e'
+              case 'P':
+                return '#4caf50'
+              case 'A':
+                return '#f44336'
+              case 'L':
+                return '#ff9800'
+              case 'H':
+                return '#2196f3'
+              case 'O':
+                return '#9e9e9e'
+              case 'HD':
+                return '#ffeb3b'
+              case 'LT':
+                return '#ff5722'
+              default:
+                return '#9e9e9e'
             }
           }
           return (
-            <span style={{ color: getStatusColor(value), fontWeight: 'bold', fontSize: '12px' }}>
-              {value || '-'}
-            </span>
+            <span style={{ color: getStatusColor(value), fontWeight: 'bold', fontSize: '12px' }}>{value || '-'}</span>
           )
         }
       })
@@ -146,7 +152,7 @@ const MonthlyAttendanceInfo = () => {
       }
 
       const res = await punchService.monthAttendance(query)
-      let result = Array.isArray(res) ? res : res?.data ?? []
+      let result = Array.isArray(res) ? res : (res?.data ?? [])
 
       if (result.length > 0) {
         setData(result)
@@ -201,74 +207,71 @@ const MonthlyAttendanceInfo = () => {
     XLSX.writeFile(wb, `monthly_attendance_${month}.xlsx`)
   }
 
-const handleExportPDF = async () => {
-  const element = document.getElementById('monthly-attendance-table')
-  if (!element) return
+  const handleExportPDF = async () => {
+    const element = document.getElementById('monthly-attendance-table')
+    if (!element) return
 
-  try {
-    
-    const clonedElement = element.cloneNode(true)
-    clonedElement.style.maxHeight = 'none'
-    clonedElement.style.overflow = 'visible'
-    clonedElement.style.height = 'auto'
-    clonedElement.style.width = '100%'
-    clonedElement.style.background = '#fff'
-    clonedElement.style.fontSize = '10px'
+    try {
+      const clonedElement = element.cloneNode(true)
+      clonedElement.style.maxHeight = 'none'
+      clonedElement.style.overflow = 'visible'
+      clonedElement.style.height = 'auto'
+      clonedElement.style.width = '100%'
+      clonedElement.style.background = '#fff'
+      clonedElement.style.fontSize = '10px'
 
-    const container = document.createElement('div')
-    container.style.position = 'absolute'
-    container.style.top = '-9999px'
-    container.appendChild(clonedElement)
-    document.body.appendChild(container)
+      const container = document.createElement('div')
+      container.style.position = 'absolute'
+      container.style.top = '-9999px'
+      container.appendChild(clonedElement)
+      document.body.appendChild(container)
 
-  
-    const canvas = await html2canvas(clonedElement, {
-      scale: 2,
-      useCORS: true,
-      backgroundColor: '#ffffff',
-      scrollY: -window.scrollY, 
-      windowWidth: document.body.scrollWidth,
-      windowHeight: document.body.scrollHeight
-    })
+      const canvas = await html2canvas(clonedElement, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        scrollY: -window.scrollY,
+        windowWidth: document.body.scrollWidth,
+        windowHeight: document.body.scrollHeight
+      })
 
-    document.body.removeChild(container)
+      document.body.removeChild(container)
 
-    const imgData = canvas.toDataURL('image/png')
-    const pdf = new jsPDF('l', 'mm', 'a4')
-    const pdfWidth = pdf.internal.pageSize.getWidth() - 20
-    const pdfHeight = (canvas.height * pdfWidth) / canvas.width
+      const imgData = canvas.toDataURL('image/png')
+      const pdf = new jsPDF('l', 'mm', 'a4')
+      const pdfWidth = pdf.internal.pageSize.getWidth() - 20
+      const pdfHeight = (canvas.height * pdfWidth) / canvas.width
 
-    let heightLeft = pdfHeight
-    let position = 40
+      let heightLeft = pdfHeight
+      let position = 40
 
-    pdf.setFontSize(16)
-    pdf.text('Monthly Attendance Report', 10, 20)
-    pdf.setFontSize(12)
-    pdf.text(
-      `Month: ${new Date(year, monthIndex - 1).toLocaleDateString('en-US', {
-        month: 'long',
-        year: 'numeric'
-      })}`,
-      10,
-      30
-    )
+      pdf.setFontSize(16)
+      pdf.text('Monthly Attendance Report', 10, 20)
+      pdf.setFontSize(12)
+      pdf.text(
+        `Month: ${new Date(year, monthIndex - 1).toLocaleDateString('en-US', {
+          month: 'long',
+          year: 'numeric'
+        })}`,
+        10,
+        30
+      )
 
-    pdf.addImage(imgData, 'PNG', 10, position, pdfWidth, pdfHeight)
-    heightLeft -= pdf.internal.pageSize.getHeight()
-
-    while (heightLeft > 0) {
-      position = heightLeft - pdfHeight + 40
-      pdf.addPage()
       pdf.addImage(imgData, 'PNG', 10, position, pdfWidth, pdfHeight)
       heightLeft -= pdf.internal.pageSize.getHeight()
+
+      while (heightLeft > 0) {
+        position = heightLeft - pdfHeight + 40
+        pdf.addPage()
+        pdf.addImage(imgData, 'PNG', 10, position, pdfWidth, pdfHeight)
+        heightLeft -= pdf.internal.pageSize.getHeight()
+      }
+
+      pdf.save(`monthly_attendance_${month}.pdf`)
+    } catch (err) {
+      console.error('PDF Export Error:', err)
     }
-
-    pdf.save(`monthly_attendance_${month}.pdf`)
-  } catch (err) {
-    console.error('PDF Export Error:', err)
   }
-}
-
 
   const handleChange = async e => {
     const { name, value } = e.target
@@ -313,109 +316,173 @@ const handleExportPDF = async () => {
   }
 
   return (
-    <Box>
-      <Card>
-        <CardHeader title={<Typography variant='h4'>Monthly Attendance</Typography>} />
-        <CardContent>
-          {/* Filters */}
-          <Grid container spacing={2} alignItems='center' sx={{ mb: 2 }}>
-            <Grid item xs={12} md={3}>
-              <CustomTextField select fullWidth label='Department' name='department' value={form.department} onChange={handleChange}>
-                <MenuItem value=''>Select Department</MenuItem>
-                {departmentList.map(dep => (
-                  <MenuItem key={dep._id} value={dep._id}>{dep.name}</MenuItem>
-                ))}
-              </CustomTextField>
-            </Grid>
+    <Card>
+  {/* Header */}
+  <CardContent>
+    <Typography variant='h4'>Monthly Attendance</Typography>
+  </CardContent>
 
-            <Grid item xs={12} md={3}>
-              <CustomTextField select fullWidth label='Designation' name='designation' value={form.designation} onChange={handleChange}>
-                <MenuItem value=''>Select Designation</MenuItem>
-                {designationList.map(des => (
-                  <MenuItem key={des._id} value={des._id}>{des.name}</MenuItem>
-                ))}
-              </CustomTextField>
-            </Grid>
+  {/* Top Row: Export Icons */}
+  <Box display='flex' justifyContent='flex-end'>
+    <Tooltip title='Print Report'>
+      <IconButton size='small' onClick={handlePrint}>
+        <i className='tabler-printer' />
+      </IconButton>
+    </Tooltip>
 
-            <Grid item xs={12} md={6}>
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
-                <CustomTextField select label='Branch' name='branch' value={form.branch} onChange={handleChange} sx={{ minWidth: 200 }}>
-                  <MenuItem value=''>Select Branch</MenuItem>
-                  {branchList.map(branch => (
-                    <MenuItem key={branch._id} value={branch._id}>{branch.name}</MenuItem>
-                  ))}
-                </CustomTextField>
+    <Tooltip title='Export to PDF'>
+      <IconButton size='small' onClick={handleExportPDF}>
+        <i className='tabler-file-type-pdf' />
+      </IconButton>
+    </Tooltip>
 
-                <TextField type='month' value={month} onChange={e => setMonth(e.target.value)} InputLabelProps={{ shrink: true }} size='small' sx={{ mt: 4 }} />
+    <Tooltip title='Export to Excel'>
+      <IconButton size='small' onClick={handleExportExcel}>
+        <i className='tabler-file-type-xls' />
+      </IconButton>
+    </Tooltip>
+  </Box>
 
-                {hasPermission('attendance_monthly_Attendance:add') && (
-                  <Button variant='contained' color='primary' onClick={handleGetData} sx={{ mt: 4 }}>Get Data</Button>
-                )}
+  {/* Filters Row */}
+  <Box p={2}>
+    <Grid container spacing={2} alignItems='center'>
+      {/* Department */}
+      <Grid item xs={12} sm={3}>
+        <CustomTextField
+          select
+          fullWidth
+          label='Department'
+          name='department'
+          value={form.department}
+          onChange={handleChange}
+        >
+          <MenuItem value=''>Select Department</MenuItem>
+          {departmentList.map(dep => (
+            <MenuItem key={dep._id} value={dep._id}>
+              {dep.name}
+            </MenuItem>
+          ))}
+        </CustomTextField>
+      </Grid>
 
-                <Tooltip title='Print Report'>
-                  <IconButton size='small' onClick={handlePrint}><i className='tabler-printer' /></IconButton>
-                </Tooltip>
+      {/* Designation */}
+      <Grid item xs={12} sm={3}>
+        <CustomTextField
+          select
+          fullWidth
+          label='Designation'
+          name='designation'
+          value={form.designation}
+          onChange={handleChange}
+        >
+          <MenuItem value=''>Select Designation</MenuItem>
+          {designationList.map(des => (
+            <MenuItem key={des._id} value={des._id}>
+              {des.name}
+            </MenuItem>
+          ))}
+        </CustomTextField>
+      </Grid>
 
-                <Tooltip title='Export to PDF'>
-                  <IconButton size='small' onClick={handleExportPDF}><i className='tabler-file-type-pdf' /></IconButton>
-                </Tooltip>
+      {/* Branch */}
+      <Grid item xs={12} sm={3}>
+        <CustomTextField
+          select
+          fullWidth
+          label='Branch'
+          name='branch'
+          value={form.branch}
+          onChange={handleChange}
+        >
+          <MenuItem value=''>Select Branch</MenuItem>
+          {branchList.map(branch => (
+            <MenuItem key={branch._id} value={branch._id}>
+              {branch.name}
+            </MenuItem>
+          ))}
+        </CustomTextField>
+      </Grid>
 
-                <Tooltip title='Export to Excel'>
-                  <IconButton size='small' onClick={handleExportExcel}><i className='tabler-file-type-xls' /></IconButton>
-                </Tooltip>
-              </Box>
-            </Grid>
-          </Grid>
+      {/* Month + Get Data */}
+      <Grid item xs={12} sm={3}>
+        <Box display='flex' alignItems='center' gap={1}>
+          <CustomTextField
+            type='month'
+            label='Select Month'
+            value={month}
+            onChange={e => setMonth(e.target.value)}
+            InputLabelProps={{ shrink: true }}
+            size='small'
+            fullWidth
+          />
+          {hasPermission('attendance_monthly_Attendance:add') && (
+            <Button
+              variant='contained'
+              onClick={handleGetData}
+              sx={{ height: '40px', whiteSpace: 'nowrap', mt: 5 }}
+            >
+              Get Data
+            </Button>
+          )}
+        </Box>
+      </Grid>
+    </Grid>
+  </Box>
 
-          {/* Legend */}
-          <Typography variant='body2' sx={{ mb: 2, p: 2 }}>
-            <strong>Legend:</strong> Present = <span style={{ color: '#4caf50', fontWeight: 'bold' }}>P</span>, Absent = <span style={{ color: '#f44336', fontWeight: 'bold' }}>A</span>, Leave = <span style={{ color: '#ff9800', fontWeight: 'bold' }}>L</span>, Holiday = <span style={{ color: '#2196f3', fontWeight: 'bold' }}>H</span>, Off Day = <span style={{ color: '#9e9e9e', fontWeight: 'bold' }}>O</span>, Half Day = <span style={{ color: '#ffeb3b', fontWeight: 'bold' }}>HD</span>  
-            
-          </Typography>
+  {/* Legend */}
+  <Typography variant='body2' sx={{ mb: 2, p: 2 }}>
+    <strong>Legend:</strong> Present = <span style={{ color: '#4caf50', fontWeight: 'bold' }}>P</span>, Absent =
+    <span style={{ color: '#f44336', fontWeight: 'bold' }}>A</span>, Leave =
+    <span style={{ color: '#ff9800', fontWeight: 'bold' }}>L</span>, Holiday =
+    <span style={{ color: '#2196f3', fontWeight: 'bold' }}>H</span>, Off Day =
+    <span style={{ color: '#9e9e9e', fontWeight: 'bold' }}>O</span>, Half Day =
+    <span style={{ color: '#ffeb3b', fontWeight: 'bold' }}>HD</span>
+  </Typography>
 
-          {/* Table */}
-          <div className='overflow-x-auto' id='monthly-attendance-table'>
-            <table className={styles.table}>
-              <thead>
-                {table.getHeaderGroups().map(headerGroup => (
-                  <tr key={headerGroup.id}>
-                    {headerGroup.headers.map(header => (
-                      <th key={header.id} style={{ minWidth: header.column.columnDef.size }}>
-                        {flexRender(header.column.columnDef.header, header.getContext())}
-                      </th>
-                    ))}
-                  </tr>
-                ))}
-              </thead>
-              <tbody>
-                {table.getRowModel().rows.map(row => (
-                  <tr key={row.id}>
-                    {row.getVisibleCells().map(cell => (
-                      <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+  {/* Table */}
+  <CardContent>
+    <div className='overflow-x-auto' id='monthly-attendance-table'>
+      <table className={styles.table}>
+        <thead>
+          {table.getHeaderGroups().map(headerGroup => (
+            <tr key={headerGroup.id}>
+              {headerGroup.headers.map(header => (
+                <th key={header.id} style={{ minWidth: header.column.columnDef.size }}>
+                  {flexRender(header.column.columnDef.header, header.getContext())}
+                </th>
+              ))}
+            </tr>
+          ))}
+        </thead>
+        <tbody>
+          {table.getRowModel().rows.map(row => (
+            <tr key={row.id}>
+              {row.getVisibleCells().map(cell => (
+                <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
 
-          <TablePaginationComponent table={table} />
-        </CardContent>
-      </Card>
+    <TablePaginationComponent table={table} />
+  </CardContent>
 
-      {/* Print-specific styles */}
-      <style>
-        {`
-        @media print {
-          body { margin: 0; padding: 0; }
-          #monthly-attendance-table { width: 100%; overflow: visible; font-size: 10px; }
-          table { width: 100%; border-collapse: collapse; page-break-inside: auto; }
-          th, td { border: 1px solid #000; padding: 2px 4px; text-align: center; font-size: 10px; }
-          @page { size: landscape; margin: 10mm; }
-        }
-        `}
-      </style>
-    </Box>
+  {/* Print Styles */}
+  <style>
+    {`
+      @media print {
+        body { margin: 0; padding: 0; }
+        #monthly-attendance-table { width: 100%; overflow: visible; font-size: 10px; }
+        table { width: 100%; border-collapse: collapse; page-break-inside: auto; }
+        th, td { border: 1px solid #000; padding: 2px 4px; text-align: center; font-size: 10px; }
+        @page { size: landscape; margin: 10mm; }
+      }
+    `}
+  </style>
+</Card>
+
   )
 }
 
