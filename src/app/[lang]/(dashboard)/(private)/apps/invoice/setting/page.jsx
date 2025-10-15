@@ -1,6 +1,6 @@
 'use client'
 
-import { InvoiceSettingProvider } from '@/services/invoiceSetting/SettingContextService'
+import { InvoiceSettingProvider } from '@/contexts/invoiceSetting/SettingContextService'
 import { ProtectedRoute } from '@/utils/ProtectedRoute'
 import Index from '@/views/apps/invoice_setting/index.jsx'
 

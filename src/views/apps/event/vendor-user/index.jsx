@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react'
 import UserTable from './UserTable'
 import AddUserModal from './addUserModel' // 👈 Capitalized import
-import { useScannerContext } from '@/services/event/scannerUser/ScannerContext'
+import { useScannerContext } from '@/contexts/scannerUser/ScannerContext'
 
 function Index() {
     const { getUser } = useScannerContext()
@@ -20,7 +20,7 @@ function Index() {
     useEffect(() => {
         getUserFun()
     }, [])
-    
+
     return (
         <div>
             <AddUserModal open={open} handleClose={handleClose} handleClickOpen={handleClickOpen} getUserFun={getUserFun} />

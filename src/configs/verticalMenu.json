@@ -910,7 +910,7 @@
                 "label": "Scanner-App User",
                 "href": "/apps/event/vendor-user",
                 "permissions": [
-                    "event_masters:view"
+                    "event_scanner_app_user:view"
                 ]
             },
             {
@@ -999,7 +999,8 @@
             "utsav_vendor_wise_utsav:view",
             "utsav_approval:view",
             "utsav_banner:view",
-            "utsav_promotional_banner:view"
+            "utsav_promotional_banner:view",
+            "utsav_issue_report:view"
         ],
         "children": [
             {
@@ -1032,6 +1033,14 @@
                 "href": "/apps/utsav/approval",
                 "permissions": [
                     "utsav_approval:view"
+                ]
+            },
+            {
+                "type": "item",
+                "label": "Utsav Report",
+                "href": "/apps/utsav/issueReport",
+                "permissions": [
+                    "utsav_issue_report:view"
                 ]
             },
             {

@@ -10,7 +10,7 @@ import { Autocomplete, Avatar, CircularProgress, Popover, TextField, Tooltip } f
 import { toast } from 'react-toastify'
 import { useEffect, useState } from 'react'
 import Image from '../../../services/imageService'
-import GeminiService from '@/services/mail/GeminiService'
+import GeminiService from '@/contexts/mail/GeminiService'
 import { BotIcon } from 'lucide-react'
 import CloseIcon from '@mui/icons-material/Close';
 
