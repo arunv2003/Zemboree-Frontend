@@ -34,8 +34,16 @@ const PaidListingDetail = ({ paidListingId, setModelDetail, getPaidListing }) =>
         }
     }, [paidListingId])
 
- 
-    
+ const total = PaidData?.amount?.EstimateTotal || 0;
+    let totalWithDiscount = total;
+
+    if (discount && discountType === "%") {
+        totalWithDiscount = total - (discount / 100) * total;
+    } else if (discount && discountType === "fixed") {
+        totalWithDiscount = total - discount;
+    }
+
+
     const handleProposal = async () => {
         const data = {
             status: "PROPOSAL",
@@ -43,7 +51,8 @@ const PaidListingDetail = ({ paidListingId, setModelDetail, getPaidListing }) =>
             descount: discount,
             clientNote: clientNote,
             termsAndConditions: terms,
-            discountType: discountType
+            discountType: discountType,
+            totalwithDescount:totalWithDiscount.toFixed(2)
         };
         const result = await ProposalGeneratePaidListing.generateproposal(paidListingId, data);
         toast.success(result.message);
@@ -150,11 +159,11 @@ const PaidListingDetail = ({ paidListingId, setModelDetail, getPaidListing }) =>
 
                     </Card>
                 </Grid>
-
+                
             </Grid>
 
-
-            <Typography variant="h5" className="mb-6 text-center  font-bold">
+<Divider/>
+            <Typography variant="h5" className="mb-6 text-center   font-bold">
                 Keywords
             </Typography>
             <Grid container spacing={4}>
@@ -172,7 +181,7 @@ const PaidListingDetail = ({ paidListingId, setModelDetail, getPaidListing }) =>
 
 
             </Grid>
-
+<Divider/>
             <Typography variant="h5" className="mb-6 text-center  font-bold">
                 Location
             </Typography>
@@ -241,6 +250,7 @@ const PaidListingDetail = ({ paidListingId, setModelDetail, getPaidListing }) =>
                 </Grid>
 
             </Grid>
+            <Divider/>
             <Typography variant="h5" className="mb-6 text-center  font-bold">
                 Amount
             </Typography>
@@ -303,6 +313,7 @@ const PaidListingDetail = ({ paidListingId, setModelDetail, getPaidListing }) =>
                                 </Typography>
                             </CardContent>
                         </Box>
+                        <Divider/>
                         <Grid container spacing={2}>
                             <Grid size={{ xs: 12, md: 6 }}>
                                 <CustomTextField
@@ -310,7 +321,7 @@ const PaidListingDetail = ({ paidListingId, setModelDetail, getPaidListing }) =>
                                     label="Discount"
                                     variant="outlined"
                                     value={discount}
-                                     disabled={PaidData?.status !== "PENDING"}
+                                    disabled={PaidData?.status !== "PENDING"}
                                     onChange={(e) => {
                                         const rawVal = e.target.value;
                                         const digitsOnly = rawVal.replace(/\D/g, '');
@@ -322,7 +333,7 @@ const PaidListingDetail = ({ paidListingId, setModelDetail, getPaidListing }) =>
                                                 <TextField
                                                     select
                                                     value={discountType}
-                                                     disabled={PaidData?.status !== "PENDING"}
+                                                    disabled={PaidData?.status !== "PENDING"}
                                                     onChange={(e) => setDiscountType(e.target.value)}
                                                     variant="standard"
                                                     size="small"
@@ -353,6 +364,12 @@ const PaidListingDetail = ({ paidListingId, setModelDetail, getPaidListing }) =>
                                     }}
                                 />
                             </Grid>
+                            <Grid size={{ xs: 12, md: 6 }}>
+                                <Typography className="mt-3">
+                                   New total Price : ₹ {totalWithDiscount.toFixed(2)}
+                                </Typography>
+                            </Grid>
+
                             <Grid size={{ xs: 12, md: 12 }}>
                                 <CustomTextField
                                     fullWidth
@@ -370,7 +387,7 @@ const PaidListingDetail = ({ paidListingId, setModelDetail, getPaidListing }) =>
                                 <CustomTextField
                                     fullWidth
                                     multiline
-                                       disabled={PaidData?.status !== "PENDING"}
+                                    disabled={PaidData?.status !== "PENDING"}
                                     rows={3}
                                     label="Terms & Conditions"
                                     variant="outlined"
