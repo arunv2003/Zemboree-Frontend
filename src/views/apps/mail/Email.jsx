@@ -22,7 +22,7 @@ import { toast } from 'react-toastify'
 import RestoreFromTrashIcon from '@mui/icons-material/RestoreFromTrash'
 import CustomTextField from '@/@core/components/mui/TextField'
 import PaginationRounded from '../announce/list/pagination'
-import { useMail } from "@/services/mail/MailService";
+import { useMail } from "@/contexts/mail/MailService";
 
 
 const Dot = ({ color }) => (
@@ -50,7 +50,7 @@ function Email({ handleClickOpen, fetchAllLabels, setCompose, DeleteLabelbyMsgId
     const [isMounted, setIsMounted] = useState(false)
     const [loading, setLoading] = useState(false)
 
-const {refreshInbox} = useMail();
+    const { refreshInbox } = useMail();
     // Add state to track if each folder has been fetched
     const [fetchedFolders, setFetchedFolders] = useState({
         inbox: false,

@@ -12,7 +12,7 @@ import { Pencil, Trash2, Search } from 'lucide-react'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import { toast } from 'react-toastify'
 import CustomTextField from '@/@core/components/mui/TextField'
-import { useScannerContext } from '@/services/event/scannerUser/ScannerContext'
+import { useScannerContext } from '@/contexts/scannerUser/ScannerContext'
 import { useAuth } from '@/contexts/AuthContext'
 
 const rowsPerPageOptions = [5, 10, 25, 50]

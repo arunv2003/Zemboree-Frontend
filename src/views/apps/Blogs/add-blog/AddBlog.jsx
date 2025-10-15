@@ -36,7 +36,7 @@ import blogService from '@/services/blog/blogservice'
 import blogTagService from '@/services/blog/blogTagService'
 import blogCategoryService from '@/services/blog/blogCategoryservice'
 import Image from '@/services/imageService'
-import GeminiService from '@/services/mail/GeminiService'
+import GeminiService from '@/contexts/mail/GeminiService'
 
 import '@/libs/styles/tiptapEditor.css'
 
@@ -204,35 +204,35 @@ const AddBlog = ({ data }) => {
   }
 
   const generateAIContent = async () => {
-  if (!query.trim()) return toast.error('Please enter a prompt.')
+    if (!query.trim()) return toast.error('Please enter a prompt.')
 
-  try {
-    setLoading(true)
-    const response = await GeminiService.GetGemini(query)
+    try {
+      setLoading(true)
+      const response = await GeminiService.GetGemini(query)
 
-    // safely extract text
-    const text = response?.candidates?.[0]?.content?.parts?.[0]?.text || ''
+      // safely extract text
+      const text = response?.candidates?.[0]?.content?.parts?.[0]?.text || ''
 
-    if (!text) {
-      toast.error('AI returned empty response')
-      return
+      if (!text) {
+        toast.error('AI returned empty response')
+        return
+      }
+
+      const formatted = `<p>${text
+        .trim()
+        .replace(/\n\s*\n/g, '</p><p>')
+        .replace(/\n/g, '<br />')}</p>`
+
+      editor?.commands.setContent(formatted)
+      toast.success('AI content generated')
+      handleCloseAi()
+    } catch (err) {
+      console.error(err)
+      toast.error('Failed to generate content')
+    } finally {
+      setLoading(false)
     }
-
-    const formatted = `<p>${text
-      .trim()
-      .replace(/\n\s*\n/g, '</p><p>')
-      .replace(/\n/g, '<br />')}</p>`
-
-    editor?.commands.setContent(formatted)
-    toast.success('AI content generated')
-    handleCloseAi()
-  } catch (err) {
-    console.error(err)
-    toast.error('Failed to generate content')
-  } finally {
-    setLoading(false)
   }
-}
 
 
   const onSubmit = async data => {
@@ -331,10 +331,10 @@ const AddBlog = ({ data }) => {
                   }
                 }}
                 renderInput={params => (
-                  <CustomTextField 
-                    {...params} 
-                    fullWidth 
-                    label='Product Keywords' 
+                  <CustomTextField
+                    {...params}
+                    fullWidth
+                    label='Product Keywords'
                     placeholder='Add keywords separated by commas'
                   />
                 )}
@@ -352,10 +352,10 @@ const AddBlog = ({ data }) => {
                     value={field.value}
                     onChange={(_, val) => field.onChange(val)}
                     renderInput={params => (
-                      <CustomTextField 
-                        {...params} 
-                        label='Blog Tags' 
-                        fullWidth 
+                      <CustomTextField
+                        {...params}
+                        label='Blog Tags'
+                        fullWidth
                         placeholder='Select tags'
                       />
                     )}
@@ -398,9 +398,9 @@ const AddBlog = ({ data }) => {
                   <img
                     src={formData.image || originalImage}
                     alt='Blog Preview'
-                    style={{ 
-                      maxWidth: '100%', 
-                      height: 180, 
+                    style={{
+                      maxWidth: '100%',
+                      height: 180,
                       borderRadius: 8,
                       objectFit: 'cover',
                       border: '1px solid #e0e0e0'
@@ -414,7 +414,7 @@ const AddBlog = ({ data }) => {
                 accept='image/*'
                 onChange={handleFileUpload}
                 disabled={imageLoader}
-                style={{ 
+                style={{
                   width: '100%',
                   padding: '8px',
                   border: '1px solid #e0e0e0',
@@ -482,10 +482,10 @@ const AddBlog = ({ data }) => {
                   }
                 }}
                 renderInput={params => (
-                  <CustomTextField 
-                    {...params} 
-                    fullWidth 
-                    label='SEO Keywords' 
+                  <CustomTextField
+                    {...params}
+                    fullWidth
+                    label='SEO Keywords'
                     placeholder='Add SEO keywords separated by commas'
                   />
                 )}
@@ -497,7 +497,7 @@ const AddBlog = ({ data }) => {
               <Controller
                 name='metaTitle'
                 control={control}
-                rules={{ 
+                rules={{
                   required: 'Meta title is required',
                   maxLength: { value: 60, message: 'Meta title should be under 60 characters' }
                 }}
@@ -519,7 +519,7 @@ const AddBlog = ({ data }) => {
               <Controller
                 name='metaDescription'
                 control={control}
-                rules={{ 
+                rules={{
                   required: 'Meta description is required',
                   maxLength: { value: 160, message: 'Meta description should be under 160 characters' }
                 }}
@@ -544,11 +544,11 @@ const AddBlog = ({ data }) => {
                 name='status'
                 control={control}
                 render={({ field }) => (
-                  <CustomTextField 
-                    {...field} 
-                    select 
+                  <CustomTextField
+                    {...field}
+                    select
                     fullWidth
-                    label='Publication Status' 
+                    label='Publication Status'
                     disabled={true}
                   >
                     <MenuItem value='PENDING'>Pending Review</MenuItem>
@@ -563,15 +563,15 @@ const AddBlog = ({ data }) => {
             <Grid item xs={12}>
               <Divider sx={{ my: 2 }} />
               <Box display='flex' gap={2} justifyContent='flex-end'>
-                <Button 
-                  variant='outlined' 
+                <Button
+                  variant='outlined'
                   onClick={() => router.push('/en/apps/blogs/blog-list')}
                 >
                   Cancel
                 </Button>
-                <Button 
-                  variant='contained' 
-                  type='submit' 
+                <Button
+                  variant='contained'
+                  type='submit'
                   disabled={!isValid || imageLoader || !formData.image}
                   size='large'
                 >
@@ -607,9 +607,9 @@ const AddBlog = ({ data }) => {
           <Button onClick={handleCloseAi} variant='outlined'>
             Cancel
           </Button>
-          <Button 
-            onClick={generateAIContent} 
-            disabled={loading || !query.trim()} 
+          <Button
+            onClick={generateAIContent}
+            disabled={loading || !query.trim()}
             variant='contained'
             startIcon={loading ? <CircularProgress size={16} /> : null}
           >

@@ -9,7 +9,7 @@ import { toast } from 'react-toastify'
 import DialogCloseButton from '@components/dialogs/DialogCloseButton'
 import CustomTextField from '@/@core/components/mui/TextField'
 import BannerRoute from '@/services/utsav/banner/bannerServices'
-import { useScannerContext } from '@/services/event/scannerUser/ScannerContext'
+import { useScannerContext } from '@/contexts/scannerUser/ScannerContext'
 // import userService from '@/services/userService' // <-- replace with your API service
 
 const AddUserModal = ({ open, handleClose, getUserFun }) => {

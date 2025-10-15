@@ -2,7 +2,7 @@
 
 import React from 'react'
 import Index from "@/views/apps/event/vendor-user/index"
-import { ScannerProvider } from "@/services/event/scannerUser/ScannerContext"  // ✅ use curly braces
+import { ScannerProvider } from "@/contexts/scannerUser/ScannerContext"  // ✅ use curly braces
 import { ProtectedRoute } from '@/utils/ProtectedRoute'
 
 function Page() {

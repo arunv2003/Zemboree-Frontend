@@ -3,7 +3,7 @@
 import axios from 'axios';
 import React, { useContext, useEffect, useState } from 'react'
 import { createContext } from "react"
-import WithdrawService from '../event_mgmt/WithdrawService';
+import WithdrawService from '../../services/event/event_mgmt/WithdrawService';
 const BASE_URL = process.env.NEXT_PUBLIC_URL;
 
 const ScannerContext = createContext();

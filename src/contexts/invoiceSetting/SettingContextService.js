@@ -51,12 +51,12 @@ export function InvoiceSettingProvider({ children }) {
             )
             return response.data
         } catch (error) {
-            return error
+            return error.response.data
         }
     }
 
 
-    const deleteSetting=async(id)=>{
+    const deleteSetting = async (id) => {
         const token = sessionStorage.getItem('user_token')
         const headers = {
             Authorization: `Bearer ${token}`,
@@ -70,7 +70,7 @@ export function InvoiceSettingProvider({ children }) {
             )
             return response.data
         } catch (error) {
-            return error
+            return error.response.data
         }
     }
 
@@ -89,7 +89,7 @@ export function InvoiceSettingProvider({ children }) {
             )
             return response.data
         } catch (error) {
-            return error
+            return error.response.data
         }
     }
 
