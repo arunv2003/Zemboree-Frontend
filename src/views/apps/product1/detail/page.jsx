@@ -33,6 +33,7 @@ const AddEditProductForm = ({ productId }) => {
     const [activeTab, setActiveTab] = useState('basic')
     const { formData } = useproductContext()
 
+console.log(formData,"formDataformDataformDataformData");
 
 
     const tabOrder = ['basic', 'groupCategory', 'details', 'shipping', 'Manufacturing', 'seo']
@@ -56,7 +57,7 @@ const AddEditProductForm = ({ productId }) => {
                     }
                 } else {
                     const variantFieldsFilled = formData.variants?.length > 0 && formData.productVariations?.length > 0;
-                    const basicFieldsFilled = ['businessId', 'categoryId', 'productName', 'thumbnail', 'images'].every(field => {
+                    const basicFieldsFilled = ['businessId', 'categoryId', 'productName'].every(field => {
                         const value = formData[field];
                         return value !== '' && value !== undefined && (!Array.isArray(value) || value.length > 0);
                     });

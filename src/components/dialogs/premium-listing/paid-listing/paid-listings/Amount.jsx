@@ -139,7 +139,7 @@ const EditPaidListingInvoice = ({ formData, getPrice, handlePreviousClick }) => 
 
                     <Divider className="my-4" />
 
-                    <Grid container spacing={2} justifyContent="flex-end">
+                    {/* <Grid container spacing={2} justifyContent="flex-end">
                         <Grid item>
                             <Button
                                 variant={isChecked ? 'contained' : 'outlined'}
@@ -155,7 +155,7 @@ const EditPaidListingInvoice = ({ formData, getPrice, handlePreviousClick }) => 
                                 {isChecked ? 'Invoice Ready' : 'Generate Invoice'}
                             </Button>
                         </Grid>
-                    </Grid>
+                    </Grid> */}
                 </CardContent>
             </Card>
         </div>

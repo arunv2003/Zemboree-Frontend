@@ -72,13 +72,12 @@ const fixedListing = {
         }
     },
     sendProposal:async(fixedListingId ,data)=>{
-        console.log(fixedListingId,data);
-        
+  
        try {
             const response = await axios.put(`${BASE_URL}/admin/fixed-listing/send-proposal/${fixedListingId}`, data, { headers })
             return response.data
         } catch (error) {
-            toast.error(error?.response?.data?.message || 'Failed to add post');
+            // toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }  
     },
@@ -89,7 +88,7 @@ const fixedListing = {
             const response = await axios.put(`${BASE_URL}/admin/fixed-listing/gen-invoice/${fixedListingId}`, data, { headers })
             return response.data
         } catch (error) {
-            toast.error(error?.response?.data?.message || 'Failed to add post');
+            // toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }  
     },

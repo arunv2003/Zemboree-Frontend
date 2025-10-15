@@ -20,7 +20,7 @@ export const ProductFormProvider = ({ children }) => {
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState(null)
     const [categoryName, setCategoryName] = useState('')
-    const [updateProductId,setProductId]=useState()
+    const [updateProductId, setProductId] = useState()
 
     const [formData, setFormData] = useState({
         businessId: businessId,
@@ -57,7 +57,7 @@ export const ProductFormProvider = ({ children }) => {
         slug: '',
         returnPolicy: '',
     })
-//countryOfOrigin
+    //countryOfOrigin
     useEffect(() => {
         if (formData.hasVariants) {
             // If variants enabled, clear price-related fields
@@ -66,9 +66,12 @@ export const ProductFormProvider = ({ children }) => {
                 price: '',
                 happeningPrice: '',
                 sku: '',
-                quantity: ''
+                quantity: '',
+                thumbnail: '',
+                images: []
             }));
-        } else {
+        }
+        else {
             // If variants disabled, clear variant arrays
             setFormData(prev => ({
                 ...prev,
@@ -84,13 +87,13 @@ export const ProductFormProvider = ({ children }) => {
 
 
     const fetchProduct = async (productId, businessId) => {
-         setProductId(productId)
+        setProductId(productId)
         if (productId) {
             try {
                 setLoading(true)
                 const res = await product1Service.getProductById1(productId)
                 const product = res.data
-               
+
 
                 if (product) {
                     const normalizedData = {
@@ -120,15 +123,15 @@ export const ProductFormProvider = ({ children }) => {
                         width: product?.width || '',
                         packageWeight: product?.Weight || '',
                         shipingPrice: product?.shipingPrice || '',
-                        returnType: product?.returnType||'',
-                        replacement: product?.replacement||'',
-                        returnPolicy:product?.returnPolicy|| "",
-                        countryOfOrigin:product?.countryOfOrigin||'',
-                        manufacturerDetails:product?.manufacturerDetails||'',
-                        packerDetails:product?.packerDetails||"",
-                        metaTitle:product?.metaTitle||'',
-                        metadescription:product?.metadescription||'',
-                        
+                        returnType: product?.returnType || '',
+                        replacement: product?.replacement || '',
+                        returnPolicy: product?.returnPolicy || "",
+                        countryOfOrigin: product?.countryOfOrigin || '',
+                        manufacturerDetails: product?.manufacturerDetails || '',
+                        packerDetails: product?.packerDetails || "",
+                        metaTitle: product?.metaTitle || '',
+                        metadescription: product?.metadescription || '',
+
                     }
                     setCategoryName(product?.categoryId)
 
@@ -166,6 +169,7 @@ export const ProductFormProvider = ({ children }) => {
             })
         }
     }
+
 
 
 

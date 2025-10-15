@@ -129,7 +129,7 @@ const BannerListingInvoice = ({ formData, getPrice }) => {
 
           <Divider className="my-4" />
 
-          <Grid container spacing={2} justifyContent="flex-end">
+          {/* <Grid container spacing={2} justifyContent="flex-end">
             <Grid item>
               <Button
                 variant={isChecked ? 'contained' : 'outlined'}
@@ -145,7 +145,7 @@ const BannerListingInvoice = ({ formData, getPrice }) => {
                 {isChecked ? 'Proposal Ready' : 'Proposal Invoice'}
               </Button>
             </Grid>
-          </Grid>
+          </Grid> */}
         </CardContent>
       </Card>
     </div>

@@ -1,18 +1,29 @@
-import { Box, Card, CardContent, CardMedia, Divider, Typography } from "@mui/material"
+import { Box, Button, Card, CardContent, CardMedia, Divider, InputAdornment, MenuItem, TextField, Typography } from "@mui/material"
 import { Grid } from "@mui/system"
 import Image from "next/image";
 import Paid from "@/services/premium-listing/paidListing.service"
 import { useEffect, useState } from "react";
 import dayjs from 'dayjs'
+import ProposalGeneratePaidListing from "@/services/premium-listing/paidListing.service";
+import { toast } from "react-toastify";
+import CustomTextField from "@/@core/components/mui/TextField";
+const PaidListingDetail = ({ paidListingId, setModelDetail, getPaidListing }) => {
 
-const PaidListingDetail = ({ paidListingId }) => {
+    const [discount, setDiscount] = useState(0);
+    const [clientNote, setClientNote] = useState("");
+    const [discountType, setDiscountType] = useState("%");
+    const [terms, setTerms] = useState("");
+
     const [PaidData, setPaidDataData] = useState()
-    useEffect(()=>{
+    useEffect(() => {
         setPaidDataData(paidListingId)
-    },[paidListingId])
+    }, [paidListingId])
     const getSingleBanner = async (paidListingId) => {
-        const result = await Paid.getSinglePaidListing(paidListingId) ;
-        // console.log(result)
+        const result = await Paid.getSinglePaidListing(paidListingId);
+        setDiscountType(result?.data?.discountType || "%")
+        setDiscount(result?.data?.descount || "")
+        setTerms(result?.data?.termsAndConditions || "")
+        setClientNote(result?.data?.clientNote || "")
         setPaidDataData(result.data || [])
     }
     useEffect(() => {
@@ -22,6 +33,24 @@ const PaidListingDetail = ({ paidListingId }) => {
 
         }
     }, [paidListingId])
+
+ 
+    
+    const handleProposal = async () => {
+        const data = {
+            status: "PROPOSAL",
+            proposalDate: new Date().toISOString(),
+            descount: discount,
+            clientNote: clientNote,
+            termsAndConditions: terms,
+            discountType: discountType
+        };
+        const result = await ProposalGeneratePaidListing.generateproposal(paidListingId, data);
+        toast.success(result.message);
+        getPaidListing()
+        setModelDetail(false);
+    }
+
 
     return (
         <Box className="">
@@ -129,22 +158,18 @@ const PaidListingDetail = ({ paidListingId }) => {
                 Keywords
             </Typography>
             <Grid container spacing={4}>
-                <Grid size={{ xs: 12, md: 12 }} md={4}>
-                    <Card className="shadow-none ">
-                        <Box className="flex flex-col md:flex-row gap-2 mt-2">
-                            {
-                                PaidData?.keywords?.map((keyword, index) => (
-                                    <CardContent key={index} className="flex flex-col gap-2 md:flex-row  p-4 text-start">
-                                        <Typography variant="body2" color="text.secondary">
-                                            {index + 1 + "."} {keyword || "N/A"}
-                                        </Typography>
-                                    </CardContent>
-                                ))
-                            }
-                        </Box>
-
-                    </Card>
+                <Grid container spacing={2}>
+                    {PaidData?.keywords?.map((keyword, index) => (
+                        <Grid item xs={12} sm={6} md={4} key={index}>
+                            <CardContent className="p-2 text-start">
+                                <Typography variant="body2" color="text.secondary">
+                                    {index + 1}. {keyword || "N/A"}
+                                </Typography>
+                            </CardContent>
+                        </Grid>
+                    ))}
                 </Grid>
+
 
             </Grid>
 
@@ -165,7 +190,7 @@ const PaidListingDetail = ({ paidListingId }) => {
                                     {"Country :"}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
-                                     {PaidData?.location?.country?.name || "N/A"}
+                                    {PaidData?.location?.country?.name || "N/A"}
                                 </Typography>
                             </CardContent>
                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
@@ -178,7 +203,7 @@ const PaidListingDetail = ({ paidListingId }) => {
                                     {"State :"}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
-                                     {PaidData?.location?.state?.name || "N/A"}
+                                    {PaidData?.location?.state?.name || "N/A"}
                                 </Typography>
                             </CardContent>
                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
@@ -191,13 +216,13 @@ const PaidListingDetail = ({ paidListingId }) => {
                                     {"City :"}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
-                                     {PaidData?.location?.city?.name || "N/A"}
+                                    {PaidData?.location?.city?.name || "N/A"}
                                 </Typography>
                             </CardContent>
-                           
+
                         </Box>
                         <Box>
-                             <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
+                            <CardContent className="flex flex-col gap-2 md:flex-row flex-1 p-4 text-start">
                                 <Typography
                                     gutterBottom
                                     variant="h6"
@@ -207,7 +232,7 @@ const PaidListingDetail = ({ paidListingId }) => {
                                     {"Area :"}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
-                                     {PaidData?.location?.area.map((area) => area.name).join(' , ') || "N/A"}
+                                    {PaidData?.location?.area.map((area) => area.name).join(' , ') || "N/A"}
                                 </Typography>
                             </CardContent>
                         </Box>
@@ -278,8 +303,92 @@ const PaidListingDetail = ({ paidListingId }) => {
                                 </Typography>
                             </CardContent>
                         </Box>
+                        <Grid container spacing={2}>
+                            <Grid size={{ xs: 12, md: 6 }}>
+                                <CustomTextField
+                                    fullWidth
+                                    label="Discount"
+                                    variant="outlined"
+                                    value={discount}
+                                     disabled={PaidData?.status !== "PENDING"}
+                                    onChange={(e) => {
+                                        const rawVal = e.target.value;
+                                        const digitsOnly = rawVal.replace(/\D/g, '');
+                                        setDiscount(digitsOnly);
+                                    }}
+                                    InputProps={{
+                                        endAdornment: (
+                                            <InputAdornment position="end" sx={{ m: 0 }}>
+                                                <TextField
+                                                    select
+                                                    value={discountType}
+                                                     disabled={PaidData?.status !== "PENDING"}
+                                                    onChange={(e) => setDiscountType(e.target.value)}
+                                                    variant="standard"
+                                                    size="small"
+                                                    sx={{
+                                                        width: 70,
+                                                        '& .MuiInputBase-root': {
+                                                            border: 'none',
+                                                            background: 'transparent',
+                                                            fontSize: '14px',
+                                                        },
+                                                        '& .MuiInputBase-input': {
+                                                            padding: 0,
+                                                            textAlign: 'center',
+                                                        },
+                                                        '& .MuiInput-underline:before, & .MuiInput-underline:after': {
+                                                            borderBottom: 'none',
+                                                        },
+                                                        '& fieldset': {
+                                                            border: 'none',
+                                                        },
+                                                    }}
+                                                >
+                                                    <MenuItem value="%">%</MenuItem>
+                                                    <MenuItem value="fixed">Fixed</MenuItem>
+                                                </TextField>
+                                            </InputAdornment>
+                                        ),
+                                    }}
+                                />
+                            </Grid>
+                            <Grid size={{ xs: 12, md: 12 }}>
+                                <CustomTextField
+                                    fullWidth
+                                    multiline
+                                    rows={3}
+                                    disabled={PaidData?.status !== "PENDING"}
+                                    label="Client Note"
+                                    variant="outlined"
+                                    value={clientNote}
+                                    onChange={(e) => setClientNote(e.target.value)}
+                                />
+                            </Grid>
 
-
+                            <Grid size={{ xs: 12, md: 12 }}>
+                                <CustomTextField
+                                    fullWidth
+                                    multiline
+                                       disabled={PaidData?.status !== "PENDING"}
+                                    rows={3}
+                                    label="Terms & Conditions"
+                                    variant="outlined"
+                                    value={terms}
+                                    onChange={(e) => setTerms(e.target.value)}
+                                />
+                            </Grid>
+                        </Grid>
+                        {PaidData?.status === "PENDING" &&
+                            <Grid item className="mt-3">
+                                <Button
+                                    variant="contained"
+                                    color="primary"
+                                    onClick={handleProposal}
+                                >
+                                    Convert To Proposal
+                                </Button>
+                            </Grid>}
                     </Card>
                 </Grid>
 

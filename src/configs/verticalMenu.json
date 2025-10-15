@@ -1466,19 +1466,34 @@
                 ]
             },
             {
-                "type": "item",
-                "label": "Proposal",
-                "href": "/apps/premium-listing/banner-listing/proposal",
-                "permissions": [
-                    "premium_proposal:view"
-                ]
-            },
-            {
-                "type": "item",
-                "label": "Invoice",
-                "href": "/apps/premium-listing/banner-listing/banner-invoice",
-                "permissions": [
-                    "premium_invoice:view"
+                "type": "submenu",
+                "label": "Invoice/Proposal",
+                "children": [
+                    {
+                        "type": "item",
+                        "label": "Proposal List",
+                        "href": "/apps/listingInvoice/list"
+                    },
+                    {
+                        "type": "item",
+                        "label": "Invoice List",
+                        "href": "/apps/listingInvoice/invoice-list"
+                    },
+                    {
+                        "type": "item",
+                        "label": "Preview",
+                        "href": "/apps/listingInvoice/preview"
+                    },
+                    {
+                        "type": "item",
+                        "label": "Edit",
+                        "href": "/apps/listingInvoice/edit"
+                    },
+                    {
+                        "type": "item",
+                        "label": "add",
+                        "href": "/apps/listingInvoice/add"
+                    }
                 ]
             },
             {

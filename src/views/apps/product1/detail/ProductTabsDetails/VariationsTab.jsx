@@ -111,25 +111,33 @@ const VariationsTab = () => {
       )
     )
   }
-
   const generateVariants = () => {
     const variations = formData.productVariations
     if (!variations.length) return
 
+    // helper to create cartesian product
     const cartesian = (a, b) =>
       [].concat(...a.map(d => b.map(e => [].concat(d, e))))
 
+    // collect all variation options with their type
     const optionSets = variations.map(v =>
       v.options.map(o => ({
         name: `${v.name}: ${o.label}`,
-        value: o.value
+        value: o.value,
+        type: v.type
       }))
     )
 
+    // get all possible combinations of variations
     let combos = optionSets.reduce((a, b) => cartesian(a, b), [[]])
 
+    // create new variant objects
     const newVariants = combos.map((combo, index) => {
       const name = combo.map(c => c.name).join(" / ")
+
+      // find image option (if any) to set as thumbnail
+      const imageOption = combo.find(c => c.type === "image" && c.value)
+
       return {
         id: Date.now() + index,
         name,
@@ -137,13 +145,15 @@ const VariationsTab = () => {
         happeningPrice: "",
         sku: "",
         quantity: "",
-        image: "",
-        images: []
+        thumbnail: imageOption ? imageOption.value : "", // ✅ only thumbnail updated
+        images: [] // 👈 keep empty
       }
     })
 
+    // update formData.variants
     handleFormChange("variants", newVariants)
   }
+
 
   const handleRemoveVariant = id => {
     handleFormChange(
@@ -158,6 +168,8 @@ const VariationsTab = () => {
 
   const handleSaveVariant = () => {
     const { variant, index } = editVariantDialog
+    console.log("vv",  variant);
+    
     handleFormChange(
       "variants",
       formData.variants.map((v, i) => (i === index ? variant : v))
@@ -285,6 +297,7 @@ const VariationsTab = () => {
                   <Grid size={{ xs: 12, md: 4 }}>
                     <Button
                       variant="outlined"
+                      className="mt-5"
                       color="error"
                       onClick={() => handleRemoveOption(variation.id, option.id)}
                       disabled={variation.options.length <= 1}
@@ -439,23 +452,12 @@ const VariationsTab = () => {
 
                   </Grid>
 
-                  <Grid size={{ xs: 12, md: 12 }}>
-                    <ImageOptionUploader
-                      initialImageUrl={editVariantDialog.variant.image}
-                      onChange={url =>
-                        setEditVariantDialog(prev => ({
-                          ...prev,
-                          variant: { ...prev.variant, image: url }
-                        }))
-                      }
-                      label="Thumbnail Image"
-                    />
-                  </Grid>
+                  
 
                   <Grid size={{ xs: 12, md: 12 }}>
                     <Box sx={{ border: "1px dashed #ccc", p: 2, borderRadius: 2 }}>
                       <FileUploaderMultiple
-                        maxFiles={5}
+                        maxFiles={6}
                         acceptedFormats={["image/jpeg", "image/png", "image/webp"]}
                         onFileSelect={urls =>
                           setEditVariantDialog(prev => ({
@@ -464,6 +466,7 @@ const VariationsTab = () => {
                           }))
                         }
                         initialImages={editVariantDialog.variant?.images || []}
+                        thumbnailImage = {editVariantDialog.variant.thumbnail}
                       />
                     </Box>
                   </Grid>

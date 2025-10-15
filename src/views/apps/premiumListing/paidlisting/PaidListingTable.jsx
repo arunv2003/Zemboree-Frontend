@@ -440,7 +440,7 @@ const PaidListingTable = () => {
                     <i className='tabler-x' />
                 </DialogCloseButton >
                 <DialogTitle variant='h4' className='flex gap-2 flex-col text-center '>
-                    <PaidListingDetail paidListingId={paidListingId} />
+                    <PaidListingDetail paidListingId={paidListingId} setModelDetail={setModelDetail} getPaidListing={getBanner} />
                 </DialogTitle>
             </Dialog>
 

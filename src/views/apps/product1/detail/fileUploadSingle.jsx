@@ -10,10 +10,6 @@ import { useproductContext } from '@/contexts/productContext'
 
 const ImageOptionUploader = ({ initialImageUrl, onChange, label = 'Image', required = true }) => {
   const { handleFormChange, formData } = useproductContext()
-
-  console.log(formData, "formData in image uploader");
-  
-
   const [fileName, setFileName] = useState('')
   const [imageUrl, setImageUrl] = useState(initialImageUrl || formData?.thumbnail || '')
   const fileInputRef = useRef(null)
@@ -34,7 +30,7 @@ const ImageOptionUploader = ({ initialImageUrl, onChange, label = 'Image', requi
       setImageUrl(formData?.thumbnail || '')
       setFileName('')
     }
-  }, [initialImageUrl,formData?.thumbnail])
+  }, [initialImageUrl, formData?.thumbnail])
 
   const handleFileUpload = async (e) => {
     try {
@@ -54,8 +50,9 @@ const ImageOptionUploader = ({ initialImageUrl, onChange, label = 'Image', requi
         setFileName(selectedFile.name)
         setImageUrl(res.data.url)
 
-        // ✅ update context + parent
-        handleFormChange('thumbnail', res.data.url)
+        if (!formData.hasVariants) {
+          handleFormChange('thumbnail', res.data.url)
+        }
         onChange?.(res.data.url)
       } else {
         throw new Error('Image URL not received')
