@@ -36,7 +36,7 @@ import { toast } from 'react-toastify'
 
 import SalarySetupForm from '@/components/dialogs/payroll/salarySetup/salarySetup'
 import salarySetupServices from '@/services/payroll/salarySetupServices'
-import SalarySetupDetail from '@/components/dialogs/payroll/salarySetup/salarySetupDetails'
+// import SalarySetupDetail from '@/components/dialogs/payroll/salarySetup/salarySetupDetails'
 
 // Fuzzy filter
 const fuzzyFilter = (row, columnId, value, addMeta) => {
@@ -145,7 +145,7 @@ const SalarySetupTable = () => {
                 <i className='tabler-eye text-green-500' />
               </Tooltip>
             </IconButton> */}
-            {hasPermission('payroll_earning:edit') && (
+            {hasPermission('payroll_salarySetup:edit') && (
               <IconButton
                 onClick={() => {
                   setSalaryData(row.original)
@@ -158,7 +158,7 @@ const SalarySetupTable = () => {
               </IconButton>
             )}
 
-            {hasPermission('payroll_earning:delete') && (
+            {hasPermission('payroll_salarySetup:delete') && (
               <IconButton
                 onClick={() => {
                   setDeleteId(row.original._id)
@@ -217,7 +217,7 @@ const SalarySetupTable = () => {
             <MenuItem value={25}>25</MenuItem>
             <MenuItem value={50}>50</MenuItem>
           </CustomTextField>
-          {hasPermission('payroll_earning:add') && (
+          {hasPermission('payroll_salarySetup:add') && (
             <Button
               variant='contained'
               className='text-white'
@@ -321,7 +321,7 @@ const SalarySetupTable = () => {
       </Dialog>
 
       {/* Salary Setup Details Dialog */}
-      <Dialog fullWidth open={showData} maxWidth='md' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
+      {/* <Dialog fullWidth open={showData} maxWidth='md' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
         <DialogCloseButton onClick={() => setShowData(false)} disableRipple>
           <i className='tabler-x' />
         </DialogCloseButton>
@@ -330,7 +330,7 @@ const SalarySetupTable = () => {
             salaryData={salaryData}
           />
         </DialogTitle>
-      </Dialog>
+      </Dialog> */}
     </Card>
   )
 }

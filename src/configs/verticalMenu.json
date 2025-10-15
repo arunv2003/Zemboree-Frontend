@@ -1603,6 +1603,14 @@
         "type": "submenu",
         "label": "Payroll",
         "icon": "tabler-wallet",
+        "permissions": [
+            "payroll_earning:view",
+            "payroll_deduction:view",
+            "payroll_reimbursement:view",
+            "payroll_salarySetup:view",
+            "payroll_generateSalary:view",
+            "payroll_paymentHistory:view"
+        ],
         "children": [
             {
                 "type": "submenu",
@@ -1611,34 +1619,52 @@
                     {
                         "type": "item",
                         "label": "Earning",
-                        "href": "/apps/payroll/salary-components/earning"
+                        "href": "/apps/payroll/salary-components/earning",
+                        "permissions": [
+                            "payroll_earning:view"
+                        ]
                     },
                     {
                         "type": "item",
                         "label": "Deduction",
-                        "href": "/apps/payroll/salary-components/deduction"
+                        "href": "/apps/payroll/salary-components/deduction",
+                        "permissions": [
+                            "payroll_deduction:view"
+                        ]
                     },
                     {
                         "type": "item",
                         "label": "Reimbursement",
-                        "href": "/apps/payroll/salary-components/reimbursement"
+                        "href": "/apps/payroll/salary-components/reimbursement",
+                        "permissions": [
+                            "payroll_reimbursement:view"
+                        ]
                     }
                 ]
             },
             {
                 "type": "item",
                 "label": "Salary Setup",
-                "href": "/apps/payroll/salary-setup"
+                "href": "/apps/payroll/salary-setup",
+                "permissions": [
+                    "payroll_salarySetup:view"
+                ]
             },
             {
                 "type": "item",
                 "label": "Generate Salary",
-                "href": "/apps/payroll/generate-salary"
+                "href": "/apps/payroll/generate-salary",
+                "permissions": [
+                    "payroll_generateSalary:view"
+                ]
             },
             {
                 "type": "item",
                 "label": "Payment History",
-                "href": "/apps/payroll/payment-history"
+                "href": "/apps/payroll/payment-history",
+                "permissions": [
+                    "payroll_paymentHistory:view"
+                ]
             }
         ]
     },
