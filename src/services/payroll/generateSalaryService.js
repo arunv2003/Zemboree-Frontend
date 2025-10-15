@@ -48,7 +48,6 @@ const generateSalaryServices = {
             }
             const response = await axios.put(`${BASE_URL}/admin/payroll/updateGenerateSalary/${id}`, data,  { headers })
             toast.success(response.data.message)
-            console.log(response.data, "responsedatadataaaaaaaaaaaaaaaaaaa")
             return response.data
         } catch (error) {
             console.error('Error adding reaction:', error)

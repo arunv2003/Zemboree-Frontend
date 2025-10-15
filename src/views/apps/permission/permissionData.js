@@ -218,6 +218,22 @@ export const MODULES = [
 
 
 
+  // Payroll
+  {
+    name: 'payroll', submodules: [
+      
+      { name: 'earning', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'deduction', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'reimbursement', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'salarySetup', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'generateSalary', permissions: ['view', 'add', 'edit', 'delete'] },
+      { name: 'paymentHistory', permissions: ['view'] },
+
+    ]
+  },
+
+
+
 
 
   // follow up module
