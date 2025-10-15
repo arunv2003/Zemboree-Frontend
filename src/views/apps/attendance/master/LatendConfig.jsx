@@ -103,7 +103,7 @@ const WorkConfigurationForm = () => {
             </Grid>
 
 
-            <Grid item xs={12} sm={3}>
+            <Grid item xs={12} sm={4}>
               <TextField
                 fullWidth
                 label='Late in one month'
@@ -114,7 +114,7 @@ const WorkConfigurationForm = () => {
 
 
 
-            <Grid item xs={12} sm={3}>
+            <Grid item xs={12} sm={4}>
               <TextField
                 select
                 fullWidth
