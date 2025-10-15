@@ -51,6 +51,11 @@ const FormLayoutsSeparator = () => {
     setUrlFormData
   } = useUpdateListingFormContext()
 
+  console.log(gstNumbers,"gstNumbersgstNumbers");
+  console.log(companyFormData,"companyFormDatacompanyFormData");
+  
+
+
   const handleSubmit = (e) => {
     e.preventDefault()
     const isValid = validateCompany()
@@ -58,6 +63,7 @@ const FormLayoutsSeparator = () => {
     if (!isValid) return
   }
 
+console.log(companyFormData,"companyFormDatacompanyFormData");
 
 
 
@@ -77,7 +83,7 @@ const FormLayoutsSeparator = () => {
   }
   const newPersonalizedURL = async (name) => {
     const result = await PersonalizedURLCheck.checkPresonalizedURL(name)
-    console.log(result,"resultresultresult");
+    // console.log(result,"resultresultresult");
     
     setUrlFormData(prev => ({ ...prev, url: result.data }))
   }
@@ -368,7 +374,7 @@ const FormLayoutsSeparator = () => {
                 }
                 placeholder="Ex:27AAAPL1234C1Z1"
                 name="GST Number"
-                value={companyFormData.gstNumber || gstNumbers?.gstNumber}
+                value={companyFormData.gstNumber || gstNumbers?.companyInfo?.gstNumber}
                 onChange={(e) => {
                   const value = e.target.value;
                   // allow only alphabets and numbers

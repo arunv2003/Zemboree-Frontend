@@ -34,7 +34,13 @@ const FixedListingDetail = ({ FixedListing, getFixedListing, setModelDetail }) =
     }, [FixedListing])
 
     // console.log(FixedListingData, "FixedListingDataFixedListingData");
-
+    const totalEstimate = FixedListingData?.amount?.EstimateTotal || 0;
+    const totalWithDiscount =
+        discountType === "%"
+            ? totalEstimate - (discount / 100) * totalEstimate
+            : discountType === "fixed"
+                ? totalEstimate - discount
+                : totalEstimate;
 
     const handleProposal = async () => {
         const data = {
@@ -43,7 +49,8 @@ const FixedListingDetail = ({ FixedListing, getFixedListing, setModelDetail }) =
             descount: discount,
             clientNote: clientNote,
             termsAndConditions: terms,
-            discountType: discountType
+            discountType: discountType,
+            totalwithDescount: totalWithDiscount
         };
         const result = await FixedListingDetails.sendProposal(FixedListing, data);
         toast.success(result.message);
@@ -189,10 +196,10 @@ const FixedListingDetail = ({ FixedListing, getFixedListing, setModelDetail }) =
                 {[
                     { label: FixedListingData?.basicDetails?.FixedListing, value: FixedListingData?.basicDetails?.perDayPrice },
                     { label: "Fixed Posation Sub Total", value: (FixedListingData?.amount?.Subtotal) - (FixedListingData?.basicDetails?.perDayPrice) || "N/A" },
-                    { label: "Total Amount", value: FixedListingData?.amount?.Subtotal || "N/A" },
+                    { label: "SubTotal ", value: FixedListingData?.amount?.Subtotal || "N/A" },
                     { label: "TAX 18 %", value: FixedListingData?.amount?.TAX18 || "N/A" },
                     { label: "Round OFF", value: `0.${FixedListingData?.amount?.RoundOFF}` },
-                    { label: "Grand Total Amount", value: FixedListingData?.amount?.EstimateTotal }
+                    { label: "Total Amount", value: FixedListingData?.amount?.EstimateTotal }
                 ].map((item, idx) => (
                     <Grid item xs={12} md={6} lg={4} key={idx}>
                         <Card className="shadow-none h-full">
@@ -208,6 +215,7 @@ const FixedListingDetail = ({ FixedListing, getFixedListing, setModelDetail }) =
                     </Grid>
                 ))}
             </Grid>
+            <Divider />
             <Grid container spacing={2}>
                 <Grid size={{ xs: 12, md: 6 }}>
                     <CustomTextField
@@ -257,6 +265,11 @@ const FixedListingDetail = ({ FixedListing, getFixedListing, setModelDetail }) =
                             ),
                         }}
                     />
+                </Grid>
+                <Grid size={{ xs: 12, md: 6 }}>
+                    <Typography className="mt-3">
+                        New total Price : ₹ {totalWithDiscount.toFixed(2)}
+                    </Typography>
                 </Grid>
 
 

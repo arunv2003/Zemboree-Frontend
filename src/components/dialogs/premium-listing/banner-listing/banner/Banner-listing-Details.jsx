@@ -53,7 +53,14 @@ const BannerListingDetail = ({ banner, closeModel, getBanner }) => {
         }
     }, [banner])
 
+    const total = bannerData?.amount?.EstimateTotal || 0;
+    let totalWithDiscount = total;
 
+    if (discount && discountType === "%") {
+        totalWithDiscount = total - (discount / 100) * total;
+    } else if (discount && discountType === "fixed") {
+        totalWithDiscount = total - discount;
+    }
 
 
     const handleInvoice = async () => {
@@ -63,7 +70,8 @@ const BannerListingDetail = ({ banner, closeModel, getBanner }) => {
             descount: discount,
             clientNote: clientNote,
             termsAndConditions: terms,
-            discountType: discountType
+            discountType: discountType,
+            totalwithDescount: totalWithDiscount.toFixed(2)
         };
         console.log(data, "datadata");
 
@@ -378,13 +386,14 @@ const BannerListingDetail = ({ banner, closeModel, getBanner }) => {
                                 </Typography>
                             </CardContent>
                         </Box>
+    <Divider />
                         <Grid container spacing={2}>
                             <Grid size={{ xs: 12, md: 6 }}>
                                 <CustomTextField
                                     fullWidth
                                     label="Discount"
                                     variant="outlined"
-                                     disabled={bannerData?.status !== "PENDING"}
+                                    disabled={bannerData?.status !== "PENDING"}
                                     value={discount}
                                     onChange={(e) => {
                                         const rawVal = e.target.value;
@@ -397,7 +406,7 @@ const BannerListingDetail = ({ banner, closeModel, getBanner }) => {
                                                 <TextField
                                                     select
                                                     value={discountType}
-                                                     disabled={bannerData?.status !== "PENDING"}
+                                                    disabled={bannerData?.status !== "PENDING"}
                                                     onChange={(e) => setDiscountType(e.target.value)}
                                                     variant="standard"
                                                     size="small"
@@ -428,14 +437,18 @@ const BannerListingDetail = ({ banner, closeModel, getBanner }) => {
                                     }}
                                 />
                             </Grid>
-
-
+                        
+                            <Grid size={{ xs: 12, md: 6 }}>
+                                <Typography className="mt-3">
+                                    New total Price : ₹ {totalWithDiscount.toFixed(2)}
+                                </Typography>
+                            </Grid>
 
                             <Grid size={{ xs: 12, md: 12 }}>
                                 <CustomTextField
                                     fullWidth
                                     multiline
-                                     disabled={bannerData?.status !== "PENDING"}
+                                    disabled={bannerData?.status !== "PENDING"}
                                     rows={3}
                                     label="Client Note"
                                     variant="outlined"
@@ -449,7 +462,7 @@ const BannerListingDetail = ({ banner, closeModel, getBanner }) => {
                                     fullWidth
                                     multiline
                                     rows={3}
-                                     disabled={bannerData?.status !== "PENDING"}
+                                    disabled={bannerData?.status !== "PENDING"}
                                     label="Terms & Conditions"
                                     variant="outlined"
                                     value={terms}
