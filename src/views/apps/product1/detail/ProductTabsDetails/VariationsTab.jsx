@@ -147,7 +147,7 @@ const VariationsTab = () => {
         price: "",
         happeningPrice: "",
         sku: "",
-        default: index === 0, // Set first variant as default
+        isDefault: index === 0, // Set first variant as default
         quantity: "",
         thumbnail: imageOption ? imageOption.value : "",
         images: []
@@ -183,7 +183,7 @@ const VariationsTab = () => {
       "variants",
       formData.variants.map(variant => ({
         ...variant,
-        default: variant.id === variantId
+        isDefault: variant.id === variantId
       }))
     )
   }
@@ -280,17 +280,17 @@ const VariationsTab = () => {
 
   // Get default variant
   const getDefaultVariant = () => {
-    return formData.variants?.find(v => v.default === true) || formData.variants?.[0]
+    return formData.variants?.find(v => v.isDefault === true) || formData.variants?.[0]
   }
 
   useEffect(() => {
     // Ensure at least one variant is set as default
-    if (formData.variants?.length > 0 && !formData.variants.some(v => v.default === true)) {
+    if (formData.variants?.length > 0 && !formData.variants.some(v => v.isDefault === true)) {
       handleFormChange(
         "variants",
         formData.variants.map((v, index) => ({
           ...v,
-          default: index === 0
+          isDefault: index === 0
         }))
       )
     }
@@ -502,7 +502,7 @@ const VariationsTab = () => {
                     {formData.variants.map(v => (
                       <MenuItem key={v.id} value={v.id}>
                         {v.name}
-                        {v.default && " (Default)"}
+                        {v.isDefault && " (Default)"}
                       </MenuItem>
                     ))}
                   </CustomTextField>
@@ -666,7 +666,7 @@ const VariationsTab = () => {
 
                         <TableCell>
                           <Switch
-                            checked={variant.default === true}
+                            checked={variant.isDefault === true}
                             onChange={() => handleDefaultVariantChange(variant.id)}
                             color="primary"
                           />
