@@ -12,7 +12,8 @@ import {
   FormControl,
   FormControlLabel,
   FormLabel,
-  Checkbox
+  Checkbox,
+  MenuItem
 } from '@mui/material'
 import {
   useReactTable,
@@ -62,6 +63,7 @@ const OfficePolicy = () => {
   const [group, setGroup] = useState('')
   const [weeklyOff, setWeeklyOff] = useState([])
   const [data, setData] = useState([])
+  const [dayOptions, setDayOptions] = useState({})
 
   const [selectedPolicy, setSelectedPolicy] = useState(null)
   const [editOpen, setEditOpen] = useState(false)
@@ -110,22 +112,21 @@ const OfficePolicy = () => {
   }
 
   // Open Edit Dialog
-  const handleEditClick = (policy) => {
+  const handleEditClick = policy => {
     setSelectedPolicy(policy)
     setEditOpen(true)
   }
 
- const handleUpdatePolicy = async (updatedData) => {
-  try {
-    await officePolicyService.updatePolicy(selectedPolicy._id, updatedData)
-    toast.success('Policy updated successfully')
-    setEditOpen(false)
-    fetchPolicies()
-  } catch (error) {
-    toast.error(error?.response?.data?.message || 'Failed to update policy')
+  const handleUpdatePolicy = async updatedData => {
+    try {
+      await officePolicyService.updatePolicy(selectedPolicy._id, updatedData)
+      toast.success('Policy updated successfully')
+      setEditOpen(false)
+      fetchPolicies()
+    } catch (error) {
+      toast.error(error?.response?.data?.message || 'Failed to update policy')
+    }
   }
-}
-
 
   // Table columns
   const columns = useMemo(
@@ -239,19 +240,25 @@ const OfficePolicy = () => {
       </div>
 
       {/* Add Policy Dialog */}
-      <Dialog open={addOpen} onClose={() => setAddOpen(false)} fullWidth maxWidth='sm' 
-       PaperProps={{ sx: { overflow: 'visible' } }}>
+      <Dialog
+        open={addOpen}
+        onClose={() => setAddOpen(false)}
+        fullWidth
+        maxWidth='sm'
+        PaperProps={{ sx: { overflow: 'visible' } }}
+      >
         <DialogCloseButton onClick={() => setAddOpen(false)}>
           <i className='tabler-x' />
         </DialogCloseButton>
 
-        <Box p={4} display='flex' flexDirection='column' gap={3}>
-          <Typography variant='h4'>Add New Policy</Typography>
+        <Box p={4}>
+          <Typography marginBottom={4} variant='h4'>
+            Add New Policy
+          </Typography>
 
           <TextField label='Group' fullWidth value={group} onChange={e => setGroup(e.target.value)} />
-
-          <FormControl fullWidth>
-            <FormLabel>Weekly Off</FormLabel>
+          <FormControl fullWidth sx={{ mt: 2 }}>
+            <FormLabel sx={{ fontWeight: 'bold' }}>Weekly Off</FormLabel>
             <Box display='flex' flexDirection='column' gap={1} mt={1}>
               {weekDays.map(day => (
                 <Box
@@ -261,7 +268,8 @@ const OfficePolicy = () => {
                   justifyContent='space-between'
                   sx={{ border: '1px solid #e0e0e0', borderRadius: 1, p: 1.5 }}
                 >
-                  <Typography>{day}</Typography>
+                  <Typography sx={{ width: '30%' }}>{day}</Typography>
+
                   <FormControlLabel
                     control={
                       <Checkbox
@@ -276,13 +284,32 @@ const OfficePolicy = () => {
                       />
                     }
                     label='Closed'
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: '30%'
+                    }}
                   />
+
+                  <TextField
+                    select
+                    label='Type'
+                    size='small'
+                    sx={{ width: '30%' }}
+                    value={dayOptions[day] || `All ${day}`}
+                    onChange={e => setDayOptions({ ...dayOptions, [day]: e.target.value })}
+                  >
+                    <MenuItem value={`All ${day}`}>All {day}</MenuItem>
+                    <MenuItem value={`First and Third ${day}`}>First and Third {day}</MenuItem>
+                    <MenuItem value={`Second and Fourth ${day}`}>Second and Fourth {day}</MenuItem>
+                  </TextField>
                 </Box>
               ))}
             </Box>
           </FormControl>
 
-          <Box display='flex' justifyContent='flex-end'>
+          <Box display='flex' justifyContent='flex-end' marginTop={2}>
             <Button variant='contained' onClick={() => createPolicy({ group, weeklyOff })}>
               Save
             </Button>
