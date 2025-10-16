@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import {
   Dialog,
   Box,
@@ -17,28 +17,52 @@ import DialogCloseButton from '../DialogCloseButton'
 
 const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
-const EditPolicyDialog = ({ open, onClose, initialData, onSave }) => {
-  const [group, setGroup] = useState('')
-  const [weeklyOff, setWeeklyOff] = useState([])
-  const [dayOptions, setDayOptions] = useState({})
+const EditPolicyDialog = ({ open, onClose, initialData, weeklyOff, setWeeklyOff, dayOptions, setDayOptions, group, setGroup, onSave }) => {
+  
+ useEffect(() => {
+  if (!open || !initialData) return
 
-  useEffect(() => {
-    if (initialData) {
-      setGroup(initialData.group || '')
-      const selectedDays = Object.entries(initialData.weeklyOff || {})
-        .filter(([_, value]) => value === true)
-        .map(([day]) => day.charAt(0).toUpperCase() + day.slice(1))
-      setWeeklyOff(selectedDays)
-    }
-  }, [initialData])
+  // Group
+  setGroup(initialData.group || '')
 
-  const handleSave = () => {
-    const formattedWeeklyOff = weekDays.reduce((acc, day) => {
-      acc[day.toLowerCase()] = weeklyOff.includes(day)
-      return acc
-    }, {})
+  const w = initialData.weeklyOff
+  const days = []
+  const options = {}
 
-    onSave({ group, weeklyOff: formattedWeeklyOff })
+  if (w && typeof w === 'object') {
+    Object.entries(w).forEach(([key, info]) => {
+      const day =
+        key.charAt(0).toUpperCase() + key.slice(1).toLowerCase() // normalize casing
+
+      if (info?.isClosed) {
+        days.push(day)
+
+        // Detect correct dropdown value
+        let opt = `All ${day}`
+        if (
+          info.type?.toLowerCase().includes('1st') ||
+          info.type?.toLowerCase().includes('first')
+        )
+          opt = `First and Third ${day}`
+        else if (
+          info.type?.toLowerCase().includes('2nd') ||
+          info.type?.toLowerCase().includes('second')
+        )
+          opt = `Second and Fourth ${day}`
+
+        options[day] = opt
+      }
+    })
+  }
+
+  setWeeklyOff(days)
+  setDayOptions(options)
+}, [initialData, open])
+
+
+  const handleCheckboxChange = (day, checked) => {
+    if (checked) setWeeklyOff(prev => [...prev, day])
+    else setWeeklyOff(prev => prev.filter(d => d !== day))
   }
 
   return (
@@ -47,13 +71,7 @@ const EditPolicyDialog = ({ open, onClose, initialData, onSave }) => {
       onClose={onClose}
       fullWidth
       maxWidth='sm'
-      PaperProps={{
-        sx: {
-          overflow: 'visible',
-          borderRadius: 3,
-          p: 0
-        }
-      }}
+      PaperProps={{ sx: { overflow: 'visible', borderRadius: 3 } }}
     >
       <DialogCloseButton onClick={onClose}>
         <i className='tabler-x' />
@@ -64,7 +82,12 @@ const EditPolicyDialog = ({ open, onClose, initialData, onSave }) => {
           Edit Policy
         </Typography>
 
-        <TextField label='Group' fullWidth value={group} onChange={e => setGroup(e.target.value)} />
+        <TextField
+          label='Group'
+          fullWidth
+          value={group}
+          onChange={e => setGroup(e.target.value)}
+        />
 
         <FormControl fullWidth sx={{ mt: 3 }}>
           <FormLabel sx={{ fontWeight: 'bold' }}>Weekly Off</FormLabel>
@@ -75,10 +98,7 @@ const EditPolicyDialog = ({ open, onClose, initialData, onSave }) => {
                 display='flex'
                 alignItems='center'
                 justifyContent='space-between'
-                sx={{
-                  border: '1px solid #e0e0e0',
-                  p: 1.5
-                }}
+                sx={{ border: '1px solid #e0e0e0', p: 1.5, borderRadius: 1 }}
               >
                 <Typography sx={{ width: '30%' }}>{day}</Typography>
 
@@ -86,22 +106,11 @@ const EditPolicyDialog = ({ open, onClose, initialData, onSave }) => {
                   control={
                     <Checkbox
                       checked={weeklyOff.includes(day)}
-                      onChange={e => {
-                        if (e.target.checked) {
-                          setWeeklyOff([...weeklyOff, day])
-                        } else {
-                          setWeeklyOff(weeklyOff.filter(d => d !== day))
-                        }
-                      }}
+                      onChange={e => handleCheckboxChange(day, e.target.checked)}
                     />
                   }
                   label='Closed'
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: '30%'
-                  }}
+                  sx={{ width: '30%' }}
                 />
 
                 <TextField
@@ -111,6 +120,7 @@ const EditPolicyDialog = ({ open, onClose, initialData, onSave }) => {
                   sx={{ width: '30%' }}
                   value={dayOptions[day] || `All ${day}`}
                   onChange={e => setDayOptions({ ...dayOptions, [day]: e.target.value })}
+                  disabled={!weeklyOff.includes(day)}
                 >
                   <MenuItem value={`All ${day}`}>All {day}</MenuItem>
                   <MenuItem value={`First and Third ${day}`}>First and Third {day}</MenuItem>
@@ -122,7 +132,7 @@ const EditPolicyDialog = ({ open, onClose, initialData, onSave }) => {
         </FormControl>
 
         <Box display='flex' justifyContent='flex-end' marginTop={3}>
-          <Button variant='contained' onClick={handleSave}>
+          <Button variant='contained' onClick={onSave}>
             Update
           </Button>
         </Box>

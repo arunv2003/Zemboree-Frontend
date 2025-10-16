@@ -64,13 +64,12 @@ const OfficePolicy = () => {
   const [weeklyOff, setWeeklyOff] = useState([])
   const [data, setData] = useState([])
   const [dayOptions, setDayOptions] = useState({})
-
   const [selectedPolicy, setSelectedPolicy] = useState(null)
   const [editOpen, setEditOpen] = useState(false)
 
   const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
-  // Fetch policies
+  // Fetch all policies
   const fetchPolicies = async () => {
     setIsLoading(true)
     try {
@@ -86,17 +85,31 @@ const OfficePolicy = () => {
     fetchPolicies()
   }, [])
 
+  // ✅ Transform frontend weeklyOff + dayOptions to backend format
+  const transformWeeklyOff = () => {
+    const result = {}
+    weekDays.forEach(day => {
+      const lower = day.toLowerCase()
+      const isClosed = weeklyOff.includes(day)
+      const type = isClosed ? (dayOptions[day] || `All ${day}`) : 'None'
+      result[lower] = { isClosed, type }
+    })
+    return result
+  }
+
   // Create Policy
-  const createPolicy = async ({ group, weeklyOff }) => {
+  const createPolicy = async () => {
     try {
-      await officePolicyService.addPolicy({ group, weeklyOff })
+      const transformedWeeklyOff = transformWeeklyOff()
+      await officePolicyService.addPolicy({ group, weeklyOff: transformedWeeklyOff })
       setAddOpen(false)
       setGroup('')
       setWeeklyOff([])
+      setDayOptions({})
       toast.success('Policy added successfully')
       fetchPolicies()
     } catch (err) {
-      toast.error('Failed to add policy')
+      toast.error(err?.response?.data?.message || 'Failed to add policy')
     }
   }
 
@@ -111,17 +124,45 @@ const OfficePolicy = () => {
     }
   }
 
-  // Open Edit Dialog
-  const handleEditClick = policy => {
-    setSelectedPolicy(policy)
-    setEditOpen(true)
+  // ✅ Open Edit Dialog (supports both array & object formats)
+ const handleEditClick = (policy) => {
+  setSelectedPolicy(policy)
+  setGroup(policy.group || '')
+
+  const days = []
+  const options = {}
+
+  // Supports both formats
+  if (policy.weeklyOff && typeof policy.weeklyOff === 'object') {
+    Object.entries(policy.weeklyOff).forEach(([day, val]) => {
+      const formattedDay = day.charAt(0).toUpperCase() + day.slice(1)
+      if (val.isClosed) {
+        days.push(formattedDay)
+        let label = `All ${formattedDay}`
+        if (val.type === '1st & 3rd') label = `First and Third ${formattedDay}`
+        else if (val.type === '2nd & 4th') label = `Second and Fourth ${formattedDay}`
+        options[formattedDay] = label
+      }
+    })
   }
 
-  const handleUpdatePolicy = async updatedData => {
+  setWeeklyOff(days)
+  setDayOptions(options)
+  setEditOpen(true)
+}
+
+
+  // ✅ Update Policy
+  const handleUpdatePolicy = async () => {
     try {
-      await officePolicyService.updatePolicy(selectedPolicy._id, updatedData)
+      const transformedWeeklyOff = transformWeeklyOff()
+      await officePolicyService.updatePolicy(selectedPolicy._id, { group, weeklyOff: transformedWeeklyOff })
       toast.success('Policy updated successfully')
       setEditOpen(false)
+      setSelectedPolicy(null)
+      setGroup('')
+      setWeeklyOff([])
+      setDayOptions({})
       fetchPolicies()
     } catch (error) {
       toast.error(error?.response?.data?.message || 'Failed to update policy')
@@ -135,11 +176,27 @@ const OfficePolicy = () => {
       columnHelper.accessor('weeklyOff', {
         header: 'Weekly Off',
         cell: info => {
-          const weeklyOff = info.getValue()
-          const trueDays = Object.entries(weeklyOff)
-            .filter(([_, value]) => value === true)
-            .map(([key]) => key.charAt(0).toUpperCase() + key.slice(1))
-          return trueDays.length > 0 ? trueDays.join(', ') : '—'
+          const w = info.getValue()
+          if (Array.isArray(w)) {
+            // Old format
+            return w
+              .map(d => {
+                let type = ''
+                if (d.weeks.includes(1) && d.weeks.includes(3)) type = 'First & Third'
+                else if (d.weeks.includes(2) && d.weeks.includes(4)) type = 'Second & Fourth'
+                else type = 'All'
+                return `${type} ${d.day}`
+              })
+              .join(', ')
+          } else if (w && typeof w === 'object') {
+            // ✅ New format
+            return Object.entries(w)
+              .filter(([, val]) => val.isClosed)
+              .map(([day, val]) => val.type)
+              .join(', ')
+          } else {
+            return '—'
+          }
         }
       }),
       columnHelper.display({
@@ -194,6 +251,7 @@ const OfficePolicy = () => {
         }
       />
 
+      {/* Table */}
       <div>
         <table className={styles.table}>
           <thead>
@@ -257,6 +315,7 @@ const OfficePolicy = () => {
           </Typography>
 
           <TextField label='Group' fullWidth value={group} onChange={e => setGroup(e.target.value)} />
+
           <FormControl fullWidth sx={{ mt: 2 }}>
             <FormLabel sx={{ fontWeight: 'bold' }}>Weekly Off</FormLabel>
             <Box display='flex' flexDirection='column' gap={1} mt={1}>
@@ -284,12 +343,7 @@ const OfficePolicy = () => {
                       />
                     }
                     label='Closed'
-                    sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      width: '30%'
-                    }}
+                    sx={{ width: '30%' }}
                   />
 
                   <TextField
@@ -299,6 +353,7 @@ const OfficePolicy = () => {
                     sx={{ width: '30%' }}
                     value={dayOptions[day] || `All ${day}`}
                     onChange={e => setDayOptions({ ...dayOptions, [day]: e.target.value })}
+                    disabled={!weeklyOff.includes(day)} // disable when not closed
                   >
                     <MenuItem value={`All ${day}`}>All {day}</MenuItem>
                     <MenuItem value={`First and Third ${day}`}>First and Third {day}</MenuItem>
@@ -310,7 +365,7 @@ const OfficePolicy = () => {
           </FormControl>
 
           <Box display='flex' justifyContent='flex-end' marginTop={2}>
-            <Button variant='contained' onClick={() => createPolicy({ group, weeklyOff })}>
+            <Button variant='contained' onClick={createPolicy}>
               Save
             </Button>
           </Box>
@@ -322,6 +377,12 @@ const OfficePolicy = () => {
         open={editOpen}
         onClose={() => setEditOpen(false)}
         initialData={selectedPolicy}
+        weeklyOff={weeklyOff}
+        dayOptions={dayOptions}
+        setWeeklyOff={setWeeklyOff}
+        setDayOptions={setDayOptions}
+        group={group}
+        setGroup={setGroup}
         onSave={handleUpdatePolicy}
       />
 
