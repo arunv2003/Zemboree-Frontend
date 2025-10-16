@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import {
   Box,
   Button,
@@ -16,6 +16,7 @@ import {
   IconButton,
   MenuItem,
   Paper,
+  Switch,
   Table,
   TableBody,
   TableCell,
@@ -39,6 +40,13 @@ const VariationsTab = () => {
     open: false,
     variant: null,
     index: -1
+  })
+
+  const [bulkEditState, setBulkEditState] = useState({
+    selectedVariation: "",
+    selectedOptions: [],
+    bulkUpdateField: "", // New field to track which field to update
+    bulkUpdateValue: "" // New field to track the value to set
   })
 
   // --- Variation Handlers ---
@@ -111,15 +119,14 @@ const VariationsTab = () => {
       )
     )
   }
+
   const generateVariants = () => {
     const variations = formData.productVariations
     if (!variations.length) return
 
-    // helper to create cartesian product
     const cartesian = (a, b) =>
       [].concat(...a.map(d => b.map(e => [].concat(d, e))))
 
-    // collect all variation options with their type
     const optionSets = variations.map(v =>
       v.options.map(o => ({
         name: `${v.name}: ${o.label}`,
@@ -128,14 +135,10 @@ const VariationsTab = () => {
       }))
     )
 
-    // get all possible combinations of variations
     let combos = optionSets.reduce((a, b) => cartesian(a, b), [[]])
 
-    // create new variant objects
     const newVariants = combos.map((combo, index) => {
       const name = combo.map(c => c.name).join(" / ")
-
-      // find image option (if any) to set as thumbnail
       const imageOption = combo.find(c => c.type === "image" && c.value)
 
       return {
@@ -144,16 +147,15 @@ const VariationsTab = () => {
         price: "",
         happeningPrice: "",
         sku: "",
+        isDefault: index === 0, // Set first variant as default
         quantity: "",
-        thumbnail: imageOption ? imageOption.value : "", // ✅ only thumbnail updated
-        images: [] // 👈 keep empty
+        thumbnail: imageOption ? imageOption.value : "",
+        images: []
       }
     })
 
-    // update formData.variants
     handleFormChange("variants", newVariants)
   }
-
 
   const handleRemoveVariant = id => {
     handleFormChange(
@@ -168,14 +170,134 @@ const VariationsTab = () => {
 
   const handleSaveVariant = () => {
     const { variant, index } = editVariantDialog
-    console.log("vv",  variant);
-    
     handleFormChange(
       "variants",
       formData.variants.map((v, i) => (i === index ? variant : v))
     )
     setEditVariantDialog({ open: false, variant: null, index: -1 })
   }
+
+  // Handle default variant change
+  const handleDefaultVariantChange = (variantId) => {
+    handleFormChange(
+      "variants",
+      formData.variants.map(variant => ({
+        ...variant,
+        isDefault: variant.id === variantId
+      }))
+    )
+  }
+
+  // Get selected variation object
+  const getSelectedVariation = () => {
+    return formData.productVariations?.find(v => v.name === bulkEditState.selectedVariation)
+  }
+
+  // Handle bulk edit variation change
+  const handleBulkEditVariationChange = (variationName) => {
+    setBulkEditState({
+      selectedVariation: variationName,
+      selectedOptions: [],
+      bulkUpdateField: "",
+      bulkUpdateValue: ""
+    })
+  }
+
+  // Handle bulk edit option toggle
+  const handleBulkEditOptionToggle = (optionLabel) => {
+    setBulkEditState(prev => {
+      const newSelectedOptions = prev.selectedOptions.includes(optionLabel)
+        ? prev.selectedOptions.filter(opt => opt !== optionLabel)
+        : [...prev.selectedOptions, optionLabel]
+
+      return {
+        ...prev,
+        selectedOptions: newSelectedOptions
+      }
+    })
+  }
+
+  // Handle select all options for bulk edit
+  const handleSelectAllOptions = () => {
+    const variation = getSelectedVariation()
+    if (variation) {
+      const allOptionLabels = variation.options.map(opt => opt.label)
+      setBulkEditState(prev => ({
+        ...prev,
+        selectedOptions: prev.selectedOptions.length === allOptionLabels.length ? [] : allOptionLabels
+      }))
+    }
+  }
+
+  // Handle bulk update field change
+  const handleBulkUpdateFieldChange = (field) => {
+    setBulkEditState(prev => ({
+      ...prev,
+      bulkUpdateField: field,
+      bulkUpdateValue: ""
+    }))
+  }
+
+  // Handle bulk update value change
+  const handleBulkUpdateValueChange = (value) => {
+    setBulkEditState(prev => ({
+      ...prev,
+      bulkUpdateValue: value
+    }))
+  }
+
+  // Apply bulk update to selected variants
+  const handleApplyBulkUpdate = () => {
+    if (!bulkEditState.bulkUpdateField || bulkEditState.bulkUpdateValue === "") {
+      return
+    }
+
+    const updatedVariants = formData.variants.map(variant => {
+      // Check if this variant should be updated
+      const shouldUpdate = bulkEditState.selectedVariation === "all" || 
+        bulkEditState.selectedOptions.some(option => 
+          variant.name.includes(`${bulkEditState.selectedVariation}: ${option}`)
+        )
+
+      if (shouldUpdate) {
+        return {
+          ...variant,
+          [bulkEditState.bulkUpdateField]: bulkEditState.bulkUpdateValue
+        }
+      }
+      return variant
+    })
+
+    handleFormChange("variants", updatedVariants)
+    
+    // Reset bulk update fields
+    setBulkEditState(prev => ({
+      ...prev,
+      bulkUpdateField: "",
+      bulkUpdateValue: ""
+    }))
+  }
+
+  // Get default variant
+  const getDefaultVariant = () => {
+    return formData.variants?.find(v => v.isDefault === true) || formData.variants?.[0]
+  }
+
+  useEffect(() => {
+    // Ensure at least one variant is set as default
+    if (formData.variants?.length > 0 && !formData.variants.some(v => v.isDefault === true)) {
+      handleFormChange(
+        "variants",
+        formData.variants.map((v, index) => ({
+          ...v,
+          isDefault: index === 0
+        }))
+      )
+    }
+  }, [formData.variants])
+
+  const selectedVariation = getSelectedVariation()
+  const defaultVariant = getDefaultVariant()
 
   return (
     <Card>
@@ -192,11 +314,16 @@ const VariationsTab = () => {
               checked={formData.hasVariants}
               onChange={e => {
                 const checked = e.target.checked
-
                 handleFormChange("hasVariants", checked)
                 if (!checked) {
                   handleFormChange("productVariations", [])
                   handleFormChange("variants", [])
+                  setBulkEditState({ 
+                    selectedVariation: "", 
+                    selectedOptions: [],
+                    bulkUpdateField: "",
+                    bulkUpdateValue: ""
+                  })
                 }
               }}
             />
@@ -209,9 +336,19 @@ const VariationsTab = () => {
 
       {formData.hasVariants && (
         <CardContent>
+          {/* =========================
+              Default Variant + Bulk Edit
+          ========================== */}
+          {/* {formData.variants?.length > 0 && (
+            
+          )} */}
+
           {/* Variations Builder */}
           {(formData.productVariations || []).map(variation => (
-            <Paper key={`var_${variation.id}`} sx={{ p: 3, mt: 4, position: "relative" }}>
+            <Paper
+              key={`var_${variation.id}`}
+              sx={{ p: 3, mt: 4, position: "relative" }}
+            >
               <IconButton
                 aria-label="remove variation"
                 onClick={() => handleRemoveVariation(variation.id)}
@@ -221,7 +358,7 @@ const VariationsTab = () => {
               </IconButton>
 
               <Grid container spacing={3}>
-                <Grid size={{ xs: 12, md: 6 }}>
+                <Grid size={{xs:12,md:4}}>
                   <CustomTextField
                     fullWidth
                     label="Name*"
@@ -231,7 +368,7 @@ const VariationsTab = () => {
                     }
                   />
                 </Grid>
-                <Grid size={{ xs: 12, md: 6 }}>
+                <Grid size={{xs:12,md:4}}>
                   <CustomTextField
                     select
                     fullWidth
@@ -253,8 +390,13 @@ const VariationsTab = () => {
               </Typography>
 
               {(variation.options || []).map((option, optIndex) => (
-                <Grid container spacing={2} key={`opt_${option.id}`} sx={{ mb: 1 }}>
-                  <Grid size={{ xs: 12, md: 4 }}>
+                <Grid
+                  container
+                  spacing={2}
+                  key={`opt_${option.id}`}
+                  sx={{ mb: 1 }}
+                >
+                  <Grid size={{xs:12,md:4}}>
                     <CustomTextField
                       fullWidth
                       label="Label*"
@@ -271,11 +413,16 @@ const VariationsTab = () => {
                   </Grid>
 
                   {variation.type === "color" && (
-                    <Grid size={{ xs: 12, md: 4 }}>
+                    <Grid size={{xs:12,md:4}}>
                       <ColorOptionPicker
                         initialColor={option.value}
                         onChange={color =>
-                          handleOptionChange(variation.id, option.id, "value", color)
+                          handleOptionChange(
+                            variation.id,
+                            option.id,
+                            "value",
+                            color
+                          )
                         }
                         label={`Option ${optIndex + 1} Color`}
                       />
@@ -283,23 +430,30 @@ const VariationsTab = () => {
                   )}
 
                   {variation.type === "image" && (
-                    <Grid xs={12} md={4}>
+                    <Grid item xs={12} md={4}>
                       <ImageOptionUploader
                         initialImageUrl={option.value}
                         onChange={url =>
-                          handleOptionChange(variation.id, option.id, "value", url)
+                          handleOptionChange(
+                            variation.id,
+                            option.id,
+                            "value",
+                            url
+                          )
                         }
                         label={`Option ${optIndex + 1} Image`}
                       />
                     </Grid>
                   )}
 
-                  <Grid size={{ xs: 12, md: 4 }}>
+                  <Grid item xs={12} md={4}>
                     <Button
                       variant="outlined"
                       className="mt-5"
                       color="error"
-                      onClick={() => handleRemoveOption(variation.id, option.id)}
+                      onClick={() =>
+                        handleRemoveOption(variation.id, option.id)
+                      }
                       disabled={variation.options.length <= 1}
                     >
                       Remove
@@ -331,6 +485,163 @@ const VariationsTab = () => {
           {formData.variants.length > 0 && (
             <Box sx={{ mt: 4 }}>
               <Typography variant="h6">Product Variants</Typography>
+              <Box sx={{ mb: 4 }}>
+              <Grid container spacing={3}>
+                {/* Default Variant */}
+                <Grid size={{xs:12,md:6}}>
+                  <Typography variant="subtitle2" sx={{ mb: 1 }}>
+                    Default Variant
+                  </Typography>
+                  <CustomTextField
+                    select
+                    fullWidth
+                    value={defaultVariant?.id || ""}
+                    onChange={e => handleDefaultVariantChange(e.target.value)}
+                  >
+                    <MenuItem value="">Please Select</MenuItem>
+                    {formData.variants.map(v => (
+                      <MenuItem key={v.id} value={v.id}>
+                        {v.name}
+                        {v.isDefault && " (Default)"}
+                      </MenuItem>
+                    ))}
+                  </CustomTextField>
+                </Grid>
+
+                {/* Bulk Edit */}
+                <Grid size={{xs:12,md:6}}>
+                  <Typography variant="subtitle2" sx={{ mb: 1 }}>
+                    Bulk Edit
+                  </Typography>
+                  <CustomTextField
+                    select
+                    fullWidth
+                    value={bulkEditState.selectedVariation}
+                    onChange={e => handleBulkEditVariationChange(e.target.value)}
+                  >
+                    <MenuItem value="">Please Select</MenuItem>
+                    <MenuItem value="all">All Variants</MenuItem>
+                    {formData.productVariations?.map(v => (
+                      <MenuItem key={v.id} value={v.name}>
+                        {v.name}
+                      </MenuItem>
+                    ))}
+                  </CustomTextField>
+                </Grid>
+
+                {/* Bulk Update Field Selection - Shows when bulk edit is selected */}
+                {(bulkEditState.selectedVariation === "all" || 
+                  (selectedVariation && bulkEditState.selectedOptions.length > 0)) && (
+                  <Grid size={{xs:12,md:6}}>
+                    <Paper sx={{ p: 3, border: "1px solid #e0e0e0", mt: 2 }}>
+                      <Typography variant="h6" sx={{ mb: 2 }}>
+                        Bulk Update
+                      </Typography>
+                      <Grid container spacing={2} alignItems="center">
+                        <Grid size={{xs:12,md:6}}>
+                          <CustomTextField
+                            select
+                            fullWidth
+                            label="Field Type"
+                            value={bulkEditState.bulkUpdateField}
+                            onChange={e => handleBulkUpdateFieldChange(e.target.value)}
+                          >
+                            <MenuItem value="">Please Select</MenuItem>
+                            <MenuItem value="price">Price</MenuItem>
+                            <MenuItem value="happeningPrice">Special Price</MenuItem>
+                            <MenuItem value="sku">SKU</MenuItem>
+                            <MenuItem value="quantity">Stock Availability</MenuItem>
+                          </CustomTextField>
+                        </Grid>
+                        
+                        {/* Dynamic input field based on selected field type */}
+                        {bulkEditState.bulkUpdateField && (
+                          <Grid size={{xs:12,md:6}}>
+                            <CustomTextField
+                              fullWidth
+                              label={`Update ${bulkEditState.bulkUpdateField}`}
+                              value={bulkEditState.bulkUpdateValue}
+                              onChange={e => handleBulkUpdateValueChange(e.target.value)}
+                              type={bulkEditState.bulkUpdateField.includes("price") || 
+                                    bulkEditState.bulkUpdateField === "quantity" ? "number" : "text"}
+                            />
+                          </Grid>
+                        )}
+                        
+                        {bulkEditState.bulkUpdateField && bulkEditState.bulkUpdateValue !== "" && (
+                          <Grid item xs={12} md={4}>
+                            <Button 
+                              variant="contained" 
+                              onClick={handleApplyBulkUpdate}
+                              fullWidth
+                            >
+                              Apply Update
+                            </Button>
+                          </Grid>
+                        )}
+                      </Grid>
+                    </Paper>
+                  </Grid>
+                )}
+
+                {/* Bulk Edit - Options Selection */}
+                {selectedVariation && bulkEditState.selectedVariation !== "all" && (
+                  <Grid size={{xs:12,md:6}}>
+                    <Paper sx={{ p: 3, border: "1px solid #e0e0e0" }}>
+                      <Typography variant="subtitle2" sx={{ mb: 2 }}>
+                        Select Options for {selectedVariation.name}
+                      </Typography>
+
+                      {/* Select All Option */}
+                      <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
+                        <Checkbox
+                          checked={
+                            selectedVariation.options.length > 0 &&
+                            bulkEditState.selectedOptions.length === selectedVariation.options.length
+                          }
+                          indeterminate={
+                            bulkEditState.selectedOptions.length > 0 &&
+                            bulkEditState.selectedOptions.length < selectedVariation.options.length
+                          }
+                          onChange={handleSelectAllOptions}
+                        />
+                        <Typography variant="body2">
+                          Select All {selectedVariation.name} Options
+                        </Typography>
+                      </Box>
+
+                      <Divider sx={{ mb: 2 }} />
+
+                      {/* Individual Options */}
+                      <Grid container spacing={2}>
+                        {selectedVariation.options.map((option, index) => (
+                          <Grid item xs={12} sm={6} md={4} key={option.id}>
+                            <Box sx={{ display: "flex", alignItems: "center" }}>
+                              <Checkbox
+                                checked={bulkEditState.selectedOptions.includes(option.label)}
+                                onChange={() => handleBulkEditOptionToggle(option.label)}
+                              />
+                              <Typography variant="body2">
+                                {option.label}
+                              </Typography>
+                            </Box>
+                          </Grid>
+                        ))}
+                      </Grid>
+
+                      {/* Selected Options Summary */}
+                      {/* {bulkEditState.selectedOptions.length > 0 && (
+                        <Box sx={{ mt: 2, p: 1, bgcolor: "grey.900", borderRadius: 1 }}>
+                          <Typography variant="caption" color="text.secondary">
+                            Selected: {bulkEditState.selectedOptions.join(", ")}
+                          </Typography>
+                        </Box>
+                      )} */}
+                    </Paper>
+                  </Grid>
+                )}
+              </Grid>
+            </Box>
               <TableContainer component={Paper}>
                 <Table>
                   <TableHead>
@@ -340,6 +651,7 @@ const VariationsTab = () => {
                       <TableCell>Happening Price</TableCell>
                       <TableCell>SKU</TableCell>
                       <TableCell>Stock</TableCell>
+                      <TableCell>Default</TableCell>
                       <TableCell>Actions</TableCell>
                     </TableRow>
                   </TableHead>
@@ -351,11 +663,24 @@ const VariationsTab = () => {
                         <TableCell>{variant.happeningPrice}</TableCell>
                         <TableCell>{variant.sku}</TableCell>
                         <TableCell>{variant.quantity}</TableCell>
+
                         <TableCell>
-                          <IconButton onClick={() => handleEditVariant(variant, index)}>
+                          <Switch
+                            checked={variant.isDefault === true}
+                            onChange={() => handleDefaultVariantChange(variant.id)}
+                            color="primary"
+                          />
+                        </TableCell>
+
+                        <TableCell>
+                          <IconButton
+                            onClick={() => handleEditVariant(variant, index)}
+                          >
                             <i className="tabler-edit" />
                           </IconButton>
-                          <IconButton onClick={() => handleRemoveVariant(variant.id)}>
+                          <IconButton
+                            onClick={() => handleRemoveVariant(variant.id)}
+                          >
                             <i className="tabler-trash" />
                           </IconButton>
                         </TableCell>
@@ -370,59 +695,60 @@ const VariationsTab = () => {
           {/* Edit Variant Dialog */}
           <Dialog
             open={editVariantDialog.open}
-            onClose={() => setEditVariantDialog({ open: false, variant: null, index: -1 })}
+            onClose={() =>
+              setEditVariantDialog({ open: false, variant: null, index: -1 })
+            }
             maxWidth="md"
             fullWidth
           >
-            <DialogTitle>Variant Detailst</DialogTitle>
+
+            <DialogTitle>Variant Details</DialogTitle>
             <DialogContent>
               {editVariantDialog.variant && (
                 <Grid container spacing={3} sx={{ mt: 1 }}>
-                  <Grid size={{ xs: 12, md: 12 }}>
-                    <Typography variant="h6">{editVariantDialog.variant.name}</Typography>
+                  <Grid size={{xs:12,md:12}}>
+                    <Typography variant="h6">
+                      {editVariantDialog.variant.name}
+                    </Typography>
                   </Grid>
 
-                  <Grid size={{ xs: 12, md: 6 }}>
+                  <Grid size={{xs:12,md:6}}>
                     <CustomTextField
                       fullWidth
                       label="Original MRP"
                       value={editVariantDialog.variant.price}
                       onChange={e => {
-                        const value = e.target.value.replace(/\D/g, '');
+                        const value = e.target.value.replace(/\D/g, "")
                         setEditVariantDialog(prev => ({
                           ...prev,
                           variant: { ...prev.variant, price: value }
-                        }));
+                        }))
                       }}
                     />
                   </Grid>
 
-                  <Grid size={{ xs: 12, md: 6 }}>
+                  <Grid size={{xs:12,md:6}}>
                     <CustomTextField
                       fullWidth
                       label="Zamboree Price"
                       value={editVariantDialog.variant.happeningPrice}
                       onChange={e => {
-                        let value = e.target.value.replace(/\D/g, '');
-                        const originalPrice = Number(editVariantDialog.variant.price || 0);
-
-                        // Ensure Zamboree Price does not exceed Original MRP
+                        let value = e.target.value.replace(/\D/g, "")
+                        const originalPrice = Number(
+                          editVariantDialog.variant.price || 0
+                        )
                         if (Number(value) > originalPrice) {
-                          value = originalPrice.toString();
+                          value = originalPrice.toString()
                         }
-
                         setEditVariantDialog(prev => ({
                           ...prev,
                           variant: { ...prev.variant, happeningPrice: value }
-                        }));
+                        }))
                       }}
                     />
                   </Grid>
 
-
-
-
-                  <Grid size={{ xs: 12, md: 6 }}>
+                  <Grid size={{xs:12,md:6}}>
                     <CustomTextField
                       fullWidth
                       label="SKU"
@@ -436,37 +762,42 @@ const VariationsTab = () => {
                     />
                   </Grid>
 
-                  <Grid size={{ xs: 12, md: 6 }}>
+                  <Grid size={{xs:12,md:6}}>
                     <CustomTextField
                       fullWidth
                       label="Available Stock"
                       value={editVariantDialog.variant.quantity}
                       onChange={e => {
-                        const value = e.target.value.replace(/\D/g, '');
+                        const value = e.target.value.replace(/\D/g, "")
                         setEditVariantDialog(prev => ({
                           ...prev,
                           variant: { ...prev.variant, quantity: value }
-                        }));
+                        }))
                       }}
                     />
-
                   </Grid>
 
-                  
-
-                  <Grid size={{ xs: 12, md: 12 }}>
-                    <Box sx={{ border: "1px dashed #ccc", p: 2, borderRadius: 2 }}>
+                  <Grid size={{xs:12,md:12}}>
+                    <Box
+                      sx={{ border: "1px dashed #ccc", p: 2, borderRadius: 2 }}
+                    >
                       <FileUploaderMultiple
                         maxFiles={6}
-                        acceptedFormats={["image/jpeg", "image/png", "image/webp"]}
+                        acceptedFormats={[
+                          "image/jpeg",
+                          "image/png",
+                          "image/webp"
+                        ]}
                         onFileSelect={urls =>
                           setEditVariantDialog(prev => ({
                             ...prev,
                             variant: { ...prev.variant, images: urls }
                           }))
                         }
-                        initialImages={editVariantDialog.variant?.images || []}
-                        thumbnailImage = {editVariantDialog.variant.thumbnail}
+                        initialImages={
+                          editVariantDialog.variant?.images || []
+                        }
+                        thumbnailImage={editVariantDialog.variant.thumbnail}
                       />
                     </Box>
                   </Grid>
@@ -475,7 +806,15 @@ const VariationsTab = () => {
             </DialogContent>
 
             <DialogActions>
-              <Button onClick={() => setEditVariantDialog({ open: false, variant: null, index: -1 })}>
+              <Button
+                onClick={() =>
+                  setEditVariantDialog({
+                    open: false,
+                    variant: null,
+                    index: -1
+                  })
+                }
+              >
                 Cancel
               </Button>
               <Button variant="contained" onClick={handleSaveVariant}>
