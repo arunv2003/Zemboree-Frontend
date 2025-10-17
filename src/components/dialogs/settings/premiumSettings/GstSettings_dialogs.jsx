@@ -77,23 +77,20 @@ export default function GSTOptions({ setSettingsModalOpen }) {
                       },
                     },
                     "&:not(.Mui-selected)": {
-                      bgcolor: "grey.100",
-                      color: "text.primary",
-                      "&:hover": {
-                        bgcolor: "grey.200",
-                      },
+                      bgcolor: "gray.400",
+                      color: "white",
                     },
                   }}
                 >
                   <div className="flex flex-col items-start">
-                    <span className="font-bold text-base">{option.label}</span>
+                    <span className="font-bold  ">{option.label}</span>
                     <span className="text-sm opacity-80">{option.desc}</span>
                   </div>
                 </ToggleButton>
               ))}
             </ToggleButtonGroup>
 
-            <Typography className="mt-6 text-center text-gray-600">
+            <Typography className="mt-6 text-center ">
               Selected GST:{" "}
               <span className="font-bold text-gray-800">{gst}%</span>
             </Typography>

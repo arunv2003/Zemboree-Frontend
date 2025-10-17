@@ -1,349 +1,334 @@
 'use client'
 
-import React, { useEffect, useState } from 'react';
-import { Box, Container, Grid, Typography, Button, Dialog, DialogTitle, Autocomplete, Checkbox, DialogActions } from '@mui/material';
-import { format } from 'date-fns';
-import generateSalaryServices from '@/services/payroll/generateSalaryService';
-import CustomTextField from '@/@core/components/mui/TextField';
-import EarningService from '@/services/payroll/earningServices';
-import DeductionService from '@/services/payroll/deductionServices';
+import React, { useState, useMemo, useEffect } from 'react'
+import {
+  Box,
+  Container,
+  Grid,
+  Typography,
+  Button,
+  Dialog,
+  DialogTitle,
+  DialogActions,
+  Divider
+} from '@mui/material'
+import { format } from 'date-fns'
+import generateSalaryServices from '@/services/payroll/generateSalaryService'
+import CustomTextField from '@/@core/components/mui/TextField'
+import { toast } from 'react-toastify'
 
-
+// Utility for safe date formatting
 function formatDate(dateInput) {
-  if (!dateInput) return '—';
-  const date = new Date(dateInput);
-  if (isNaN(date)) return 'Invalid date';
-  return format(date, 'dd MMM yyyy');
+  if (!dateInput) return '—'
+  const date = new Date(dateInput)
+  if (isNaN(date)) return 'Invalid date'
+  return format(date, 'dd MMM yyyy')
 }
 
-export default function GenerateSalaryEdit({ salaryData, getAllGenerateSalary, setEditModalOpen }) {
+export default function GenerateSalaryView({ salaryData, getAllGenerateSalary, setEditModalOpen }) {
+  const snapshot = salaryData.salarySetupSnapshot || {}
+  const basic = Number(snapshot.basicSalary || 0)
+  const earningsList = snapshot.earnings || []
+  const deductionsList = snapshot.deductions || []
 
-  console.log(salaryData, "salaryDataSalaryDataahbkhbcsjnbn")
+  // Initialize editable earnings & deductions
+  const [earningValues, setEarningValues] = useState(() =>
+    Object.fromEntries(
+      earningsList.map(e => [
+        e.earning._id,
+        Number(e.value ?? 0)
+      ])
+    )
+  )
 
-  const salarySetupid = salaryData?.salarySetup?._id
+  const [deductionValues, setDeductionValues] = useState(() =>
+    Object.fromEntries(
+      deductionsList.map(d => [
+        d.deduction._id,
+        Number(d.value ?? 0)
+      ])
+    )
+  )
 
 
-  const isInitiallyLocked = salaryData?.status === 'LOCKED';
-  const [checked, setChecked] = useState(isInitiallyLocked);
-  const [dialogOpen, setDialogOpen] = useState(false);
-
-  const [allEarnings, setAllEarnings] = useState([]);
-  const [allDeductions, setAllDeductions] = useState([]);
-  const [selectedEarnings, setSelectedEarnings] = useState([]);
-  const [selectedDeductions, setSelectedDeductions] = useState([]);
-
-
-  console.log("Seleted ded", selectedDeductions);
-  console.log("Seleted ear", selectedEarnings);
-
-
-  // Fetch all master earnings and deductions
   useEffect(() => {
-    const fetchData = async () => {
-      const earnRes = await EarningService.getAllEarnings();
-      const dedRes = await DeductionService.getAllDeduction();
+    const snapshot = salaryData.salarySetupSnapshot || {}
 
-      setAllEarnings(earnRes.data);
-      setAllDeductions(dedRes.data);
+    const newEarnings = Object.fromEntries(
+      (snapshot.earnings || []).map(e => [e.earning._id, Number(e.value ?? 0)])
+    )
 
+    const newDeductions = Object.fromEntries(
+      (snapshot.deductions || []).map(d => [d.deduction._id, Number(d.value ?? 0)])
+    )
 
-      // ---- MERGE salarySetup + MonthlyAdditions ----
-      // Instead of salarySetup
-      const assignedEarnings = salaryData?.salarySetupSnapshot?.earnings?.map(e => e.earning._id.toString()) || [];
-
-
-      const monthlyEarnings = salaryData?.MonthlyAdditions || [];
-      const combinedEarnings = Array.from(new Set([...assignedEarnings, ...monthlyEarnings]));
-
-      // ---- MERGE salarySetup + MonthlyDeductions ----
-      const assignedDeductions = salaryData?.salarySetupSnapshot?.deductions?.map(d => d.deduction._id.toString()) || [];
-      const monthlyDeductions = salaryData?.MonthlyDeductions || [];
-      const combinedDeductions = Array.from(new Set([...assignedDeductions, ...monthlyDeductions]));
-
-      // Preselect all merged IDs
-      setSelectedEarnings(combinedEarnings);
-      setSelectedDeductions(combinedDeductions);
-    };
-    fetchData();
-  }, [salaryData]);
+    setEarningValues(newEarnings)
+    setDeductionValues(newDeductions)
+  }, [salaryData])
 
 
-  // Handle checkbox click
+  // Totals recalculated automatically when values change
+  const totalEarnings = useMemo(
+    () => Object.values(earningValues).reduce((a, b) => a + Number(b || 0), 0),
+    [earningValues]
+  )
+
+  const totalDeductions = useMemo(
+    () => Object.values(deductionValues).reduce((a, b) => a + Number(b || 0), 0),
+    [deductionValues]
+  )
+
+  //  Salary calculations
+  const attendance = salaryData?.attendanceSummary || {}
+  const monthSalary = basic + totalEarnings - totalDeductions
+  const netPerDay = attendance?.workingDays ? monthSalary / attendance.workingDays : 0
+  const netSalary = (netPerDay * Number(attendance?.payable || 0)).toFixed(2)
+
+  //  Lock control
+  const isInitiallyLocked = salaryData?.status === 'LOCKED'
+  const [checked, setChecked] = useState(isInitiallyLocked)
+  const [dialogOpen, setDialogOpen] = useState(false)
+
   const handleCheckboxChange = () => {
-    if (checked) return; // ignore if already locked
-    setDialogOpen(true);
-  };
+    if (checked) return
+    setDialogOpen(true)
+  }
 
-  // Confirm lock
   const confirmLock = async () => {
     try {
-      await generateSalaryServices.updateSalaryStatus(salaryData._id, { status: 'LOCKED' });
-      setChecked(true);
-      setDialogOpen(false);
+      await generateSalaryServices.updateSalaryStatus(salaryData._id, { status: 'LOCKED' })
+      setChecked(true)
+      setDialogOpen(false)
       setEditModalOpen(false)
-      getAllGenerateSalary?.();
+      getAllGenerateSalary?.()
     } catch (error) {
-      console.error(error);
+      console.error(error)
+      toast.error('Failed to lock salary')
     }
-  };
+  }
 
-  // Cancel lock
   const cancelLock = () => {
-    setChecked(false);
-    setDialogOpen(false);
-  };
+    setChecked(false)
+    setDialogOpen(false)
+  }
 
-  // Calculate totals dynamically
-  const snapshot = salaryData.salarySetupSnapshot;
-  const basic = Number(snapshot.basicSalary || 0);
-  const earnings = snapshot.earnings || [];
-  const deductions = snapshot.deductions || [];
-
-
-  const totalEarnings = selectedEarnings.reduce((sum, id) => {
-    const e = allEarnings.find(earn => earn._id.toString() === id);
-    if (!e) return sum;
-
-    // Use snapshot if available
-    const basic = Number(snapshot.basicSalary || 0);
-    const isPercentage = e.earningType === 'Percentage on Basic';
-    const value = isPercentage ? (basic * Number(e.value)) / 100 : Number(e.value);
-
-    return sum + value;
-  }, 0);
-
-  const totalDeductions = selectedDeductions.reduce((sum, id) => {
-    const d = allDeductions.find(ded => ded._id.toString() === id);
-    if (!d) return sum;
-
-    const basic = Number(snapshot.basicSalary || 0);
-    const isPercentage = d.deductionType === 'Percentage on Basic';
-    const value = isPercentage ? (basic * Number(d.value)) / 100 : Number(d.value);
-
-    return sum + value;
-  }, 0);
-
-  const monthSalary = Number(snapshot.basicSalary || 0) + totalEarnings - totalDeductions;
-
-  const netPerDay = salaryData?.attendanceSummary?.workingDays
-    ? monthSalary / salaryData.attendanceSummary.workingDays
-    : 0;
-  const netSalary = (netPerDay * Number(salaryData?.attendanceSummary?.payable)).toFixed(2);
-
-
-
-
-
-  // Save updated earnings/deductions
-  const handleSave = async () => {
-    const existingEarningIds =
-      salaryData?.salarySetupSnapshot?.earnings?.map(e => e.earning._id.toString()) || [];
-    const existingDeductionIds =
-      salaryData?.salarySetupSnapshot?.deductions?.map(d => d.deduction._id.toString()) || [];
-
-    // monthly = only those selected that are not part of snapshot
-    const monthlyEarning = selectedEarnings.filter(
-      id => !existingEarningIds.includes(id)
-    );
-    const monthlyDeduction = selectedDeductions.filter(
-      id => !existingDeductionIds.includes(id)
-    );
-
-    const body = {
-      monthlyEarning,
-      monthlyDeduction,
-      generatedSalary_id: salaryData?._id,
-      netSalary: Number(netSalary),
-    };
-
+  //  Save updated salary details
+  const handleSaveChanges = async () => {
     try {
-      await generateSalaryServices.updateGenerateSalary(salaryData._id, body);
-      setEditModalOpen(false);
-      getAllGenerateSalary?.();
+      const updatedPayload = {
+        earnings: earningsList.map(e => ({
+          earningId: e.earning._id,
+          value: earningValues[e.earning._id],
+        })),
+        deductions: deductionsList.map(d => ({
+          deductionId: d.deduction._id,
+          value: deductionValues[d.deduction._id],
+        })),
+        netSalary: Number(netSalary),
+      }
+
+      await generateSalaryServices.updateGenerateSalary(salaryData._id, updatedPayload)
+      await getAllGenerateSalary?.()
+      setEditModalOpen(false)
     } catch (error) {
-      console.error("Error updating salary:", error);
+      console.error('Update error:', error)
+      toast.error('Failed to update salary details')
     }
-  };
-
-
+  }
 
   return (
-    <Container maxWidth="md">
-      <Typography variant="h4" className="mb-8" gutterBottom>
+    <Container maxWidth='md'>
+      <Typography variant='h4' className='mb-6'>
         Generate Salary
       </Typography>
 
-      {/* Employee & Salary Details */}
-      <Grid container spacing={4} className="mb-4">
+      {/* Employee & Salary Info */}
+      <Grid container spacing={2} className='mb-4'>
         {[
           { label: 'Employee Name', value: salaryData?.employee?.name },
           { label: 'Branch', value: salaryData?.salarySetup?.branch?.name },
-          { label: 'Employee Id', value: salaryData?.employee?.employee_id },
+          { label: 'Employee ID', value: salaryData?.employee?.employee_id },
           { label: 'Department', value: salaryData?.salarySetup?.department?.name },
-          { label: 'Basic Salary', value: salaryData?.salarySetupSnapshot?.basicSalary ?? 0 },
-
+          { label: 'Basic Salary', value: basic },
           { label: 'Designation', value: salaryData?.salarySetup?.designation?.name },
           {
             label: 'Month',
             value:
               salaryData?.month && salaryData?.year
                 ? format(new Date(salaryData.year, salaryData.month - 1, 1), 'MMM yyyy')
-                : '—',
+                : '—'
           },
           { label: 'Created At', value: formatDate(salaryData?.createdAt) },
-          { label: 'Total Working Days', value: salaryData?.attendanceSummary?.workingDays },
-          { label: 'Total Present Days', value: salaryData?.attendanceSummary?.present },
-          { label: 'Total Holidays', value: salaryData?.attendanceSummary?.holiday },
-          { label: 'Total Leaves', value: salaryData?.attendanceSummary?.leave },
-          { label: 'Total Late Days', value: salaryData?.attendanceSummary?.late },
-          { label: 'Total Payable Days', value: salaryData?.attendanceSummary?.payable },
-        ].map((item, index) => {
-          const displayValue =
-            item.label === 'Basic Salary' && typeof item.value === 'number'
-              ? item.value.toFixed(2)
-              : item.value ?? '—';
-          return (
-            <React.Fragment key={index}>
-              <Grid item xs={6} md={3}>
-                <Typography variant="h6" className="text-start">{item.label}</Typography>
-              </Grid>
-              <Grid item xs={6} md={3}>
-                <Box sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', maxHeight: '200px', overflowY: 'auto' }}>
-                  <Typography variant="body2" className="font-medium">{displayValue}</Typography>
-                </Box>
-              </Grid>
-            </React.Fragment>
-          );
-        })}
+          { label: 'Total Working Days', value: attendance?.workingDays },
+          { label: 'Total Present Days', value: attendance?.present },
+          { label: 'Total Holidays', value: attendance?.holiday },
+          { label: 'Total Leaves', value: attendance?.leave },
+          { label: 'Total Late Days', value: attendance?.late },
+          { label: 'Total Payable Days', value: attendance?.payable }
+        ].map((item, index) => (
+          <React.Fragment key={index}>
+            <Grid item xs={6} md={3}>
+              <Typography variant='h6' sx={{ textAlign: 'left' }}>
+                {item.label}
+              </Typography>
+            </Grid>
+            <Grid item xs={6} md={3}>
+              <Typography variant='body2' className='font-medium'>
+                {item.label === 'Basic Salary'
+                  ? (item.value ? Number(item.value).toFixed(2) : '0.00')
+                  : item.value ?? '—'}
+              </Typography>
+            </Grid>
+          </React.Fragment>
+        ))}
       </Grid>
+
+      <Divider sx={{ my: 4, backgroundColor: 'text.primary' }} />
 
       {/* Earnings & Deductions */}
-      <Grid container spacing={2} className="mb-4">
+      <Grid container spacing={4} className='mb-10'>
+        {/* Earnings */}
         <Grid item xs={12} md={6}>
-          <Autocomplete
-            multiple
-            limitTags={2}
-            disableCloseOnSelect
-            options={allEarnings}
-            getOptionLabel={(option) => option.earningName || ''}
-            value={allEarnings.filter(e => selectedEarnings.includes(e._id.toString()))}
-            onChange={(event, newValue) => setSelectedEarnings(newValue.map(n => n._id.toString()))}
-            renderOption={(props, option, { selected }) => {
-              const matched = salaryData?.salarySetup?.earnings?.find(
-                e => e.earning?._id?.toString() === option._id?.toString()
-              );
+          <Typography variant='h4' sx={{ mb: 2, textAlign: 'left' }}>
+            Earnings
+          </Typography>
+          <Grid container spacing={1}>
+            {earningsList.map(e => (
+              <React.Fragment key={e.earning._id}>
+                <Grid item xs={6}>
+                  <Typography sx={{ textAlign: 'left' }}>{e.earning.earningName}</Typography>
+                </Grid>
+                <Grid item xs={6}>
+                  <CustomTextField
+                    size='small'
+                    type='number'
+                    value={earningValues[e.earning._id] ?? ''}
+                    onChange={evt => {
+                      const val = evt.target.value
+                      setEarningValues(prev => ({
+                        ...prev,
+                        [e.earning._id]: val === '' ? '' : Number(val)
+                      }))
+                    }}
+                    fullWidth
+                    disabled={checked}
+                  />
 
-              const basic = Number(salaryData?.salarySetupSnapshot?.basicSalary || 0);
-              const isPercentage = option.earningType === 'Percentage on Basic';
-              const displayValue = isPercentage
-                ? (basic * Number(option.value || matched?.value || 0)) / 100
-                : Number(option.value || matched?.value || 0);
-
-              return (
-                <li {...props} style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <Checkbox checked={selected} style={{ marginRight: 8 }} />
-                  <span>{option.earningName}</span>
-                  <span style={{ fontWeight: 500 }}>₹{displayValue.toFixed(2)}</span>
-                </li>
-              );
-            }}
-
-            renderInput={(params) => (
-              <CustomTextField {...params} label="Earnings" placeholder="Search earnings" />
-            )}
-          />
+                </Grid>
+              </React.Fragment>
+            ))}
+          </Grid>
         </Grid>
 
-
+        {/* Deductions */}
         <Grid item xs={12} md={6}>
-          <Autocomplete
-            multiple
-            limitTags={2}
-            disableCloseOnSelect
-            options={allDeductions}
-            getOptionLabel={(option) => option.deductionName || ''}
-            value={allDeductions.filter(d =>
-              selectedDeductions.includes(d._id.toString())
-            )}
-            onChange={(event, newValue) =>
-              setSelectedDeductions(newValue.map(n => n._id.toString()))
-            }
-            renderOption={(props, option, { selected }) => {
-              // basic salary for percentage calculations
-              const basic = Number(salaryData?.salarySetupSnapshot?.basicSalary || 0);
+          <Typography variant='h4' sx={{ mb: 2, textAlign: 'left' }}>
+            Deductions
+          </Typography>
+          <Grid container spacing={1}>
+            {deductionsList.map(d => (
+              <React.Fragment key={d.deduction._id}>
+                <Grid item xs={6}>
+                  <Typography sx={{ textAlign: 'left' }}>{d.deduction.deductionName}</Typography>
+                </Grid>
+                <Grid item xs={6}>
+                  <CustomTextField
+                    size='small'
+                    type='number'
+                    value={deductionValues[d.deduction._id] ?? ''}
+                    onChange={evt => {
+                      const val = evt.target.value
+                      setDeductionValues(prev => ({
+                        ...prev,
+                        [d.deduction._id]: val === '' ? '' : Number(val)
+                      }))
+                    }}
+                    fullWidth
+                    disabled={checked}
+                  />
 
-              // check if deduction type is percentage
-              const isPercentage = option.deductionType === 'Percentage on Basic';
+                </Grid>
+              </React.Fragment>
+            ))}
+          </Grid>
+        </Grid>
+      </Grid>
+      <Divider sx={{ backgroundColor: 'text.primary', my: 6 }} />
 
-              // calculate the display value
-              const displayValue = isPercentage
-                ? (basic * Number(option.value || 0)) / 100
-                : Number(option.value || 0);
-
-              return (
-                <li {...props} style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <Checkbox checked={selected} style={{ marginRight: 8 }} />
-                  <span>{option.deductionName}</span>
-                  <span style={{ fontWeight: 500 }}>₹{displayValue.toFixed(2)}</span>
-                </li>
-              );
-            }}
-            renderInput={(params) => (
-              <CustomTextField {...params} label="Deductions" placeholder="Search deductions" />
-            )}
-          />
+      <Grid container spacing={4} className='mb-10'>
+        <Grid item xs={6} md={3}>
+          <Typography variant='h5' sx={{ fontWeight: 600, textAlign: 'left' }}>
+            Total Earnings
+          </Typography>
+        </Grid>
+        <Grid item xs={6} md={3}>
+          <Typography variant='h6' sx={{ fontWeight: 600 }}>₹{totalEarnings.toFixed(2)}</Typography>
         </Grid>
 
+        <Grid item xs={6} md={3}>
+          <Typography variant='h5' sx={{ fontWeight: 600, textAlign: 'left' }}>
+            Total Deductions
+          </Typography>
+        </Grid>
+        <Grid item xs={6} md={3}>
+          <Typography variant='h6' sx={{ fontWeight: 600 }}>₹{totalDeductions.toFixed(2)}</Typography>
+        </Grid>
       </Grid>
 
-      {/* Totals */}
-      <Grid container spacing={2} className="mb-10">
-        <Grid item xs={6} md={3}><Typography variant="h6" sx={{ textAlign: "left" }}>Total Earning Amount</Typography></Grid>
-        <Grid item xs={6} md={3}><Typography variant="body2" className="font-medium">₹{totalEarnings.toFixed(2)}</Typography></Grid>
-        <Grid item xs={6} md={3}><Typography variant="h6" sx={{ textAlign: "left" }}>Total Deduction Amount</Typography></Grid>
-        <Grid item xs={6} md={3}><Typography variant="body2" className="font-medium">₹{totalDeductions.toFixed(2)}</Typography></Grid>
+
+
+      {/* Net Salary */}
+      <Grid container className='mb-8'>
+        <Typography variant='h5'>Net Salary: ₹{netSalary}</Typography>
       </Grid>
 
-      <Grid container className="mb-8">
-        <Typography variant="h6">Net Salary : ₹{netSalary ?? 0}</Typography>
-      </Grid>
-
-      {/* Status Checkbox */}
-      <Grid container spacing={2} alignItems="center" className="mb-4">
-        <Grid item xs={12} sm={5}>
-          <label style={{
-            display: 'flex', alignItems: 'center',
+      {/* Lock Checkbox */}
+      <Box className='flex gap-3 mb-4'>
+        <label
+          style={{
+            display: 'flex',
+            alignItems: 'center',
             cursor: checked ? 'not-allowed' : 'pointer',
-            fontSize: '0.875rem', width: '100%', opacity: checked ? 0.6 : 1,
-          }}>
-            <span>Is Salary Locked</span>
-            <input
-              type="checkbox"
-              checked={checked}
-              disabled={checked}
-              onChange={handleCheckboxChange}
-              style={{ transform: 'scale(1.5)', marginLeft: '10px' }}
-            />
-          </label>
-        </Grid>
-      </Grid>
+            fontSize: '1.3rem',
+            opacity: checked ? 0.6 : 1
+          }}
+        >
+          <span>Is Salary Locked</span>
+          <input
+            type='checkbox'
+            checked={checked}
+            disabled={checked}
+            onChange={handleCheckboxChange}
+            style={{ transform: 'scale(1.5)', marginLeft: '10px' }}
+          />
+        </label>
+      </Box>
 
       {/* Confirm Lock Dialog */}
-      <Dialog open={dialogOpen} onClose={cancelLock} maxWidth="xs" fullWidth>
+      <Dialog open={dialogOpen} onClose={cancelLock} maxWidth='xs' fullWidth>
         <DialogTitle>Confirm Lock</DialogTitle>
-        <div className="px-6 pb-4">
+        <Box className='px-6 pb-4'>
           <Typography>Are you sure you want to lock this salary?</Typography>
-          <div className="flex justify-end gap-2 mt-4">
-            <Button variant="outlined" onClick={cancelLock}>Cancel</Button>
-            <Button variant="contained" color="error" onClick={confirmLock}>Confirm</Button>
-          </div>
-        </div>
+          <Box className='flex justify-end gap-2 mt-4'>
+            <Button variant='outlined' onClick={cancelLock}>
+              Cancel
+            </Button>
+            <Button variant='contained' color='success' onClick={confirmLock}>
+              Confirm
+            </Button>
+          </Box>
+        </Box>
       </Dialog>
 
+      {/* Action Buttons */}
       <DialogActions>
-        <Button onClick={handleSave} variant="contained" disabled={checked}>Save</Button>
-        <Button onClick={() => setEditModalOpen(false)} variant="outlined">Cancel</Button>
+        <Button variant='contained' color='primary' onClick={handleSaveChanges} disabled={checked}>
+          Save
+        </Button>
+        <Button onClick={() => setEditModalOpen(false)} variant='outlined'>
+          Close
+        </Button>
       </DialogActions>
     </Container>
-  );
+  )
 }

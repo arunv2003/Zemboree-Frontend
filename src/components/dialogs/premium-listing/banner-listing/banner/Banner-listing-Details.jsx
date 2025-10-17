@@ -1,4 +1,4 @@
-import { Box, Button, Card, CardContent, CardMedia, Divider, Typography } from "@mui/material"
+import { Box, Button, Card, CardContent, CardMedia, Divider, InputAdornment, MenuItem, TextField, Typography } from "@mui/material"
 import { Grid } from "@mui/system"
 import Image from "next/image";
 import BannerListing from "@/services/premium-listing/banner.service"
@@ -8,16 +8,25 @@ import { useEffect, useState } from "react";
 import FixedListing from "@/services/premium-listing/fixedListing.service"
 import dayjs from 'dayjs'
 import { toast } from "react-toastify";
-
+import ProposalGenerateBanner from "@/services/premium-listing/banner.service";
+import CustomTextField from "@/@core/components/mui/TextField";
 const BannerListingDetail = ({ banner, closeModel, getBanner }) => {
-    
+
     const [bannerData, setBannerData] = useState()
     useEffect(() => {
         setBannerData(banner)
     }, [banner])
-
+    const [discount, setDiscount] = useState(0);
+    const [clientNote, setClientNote] = useState("");
+    const [discountType, setDiscountType] = useState("%");
+    const [terms, setTerms] = useState("");
     const getSingleBanner = async (id) => {
         const result = await BannerListing.getSingleBanner(id)
+        console.log(result, "resultresult");
+        setDiscountType(result?.data?.discountType || "%")
+        setDiscount(result?.data?.descount || "")
+        setTerms(result?.data?.termsAndConditions || "")
+        setClientNote(result?.data?.clientNote || "")
         setBannerData(result?.data || [])
     }
     const getPaidListing = async (id) => {
@@ -30,7 +39,7 @@ const BannerListingDetail = ({ banner, closeModel, getBanner }) => {
     }
 
 
-    useEffect(() => { 
+    useEffect(() => {
         const Id = banner?._id
         if (banner?.basicDetails?.order) {
             getPaidListing(Id);
@@ -44,40 +53,34 @@ const BannerListingDetail = ({ banner, closeModel, getBanner }) => {
         }
     }, [banner])
 
+    const total = bannerData?.amount?.EstimateTotal || 0;
+    let totalWithDiscount = total;
 
+    if (discount && discountType === "%") {
+        totalWithDiscount = total - (discount / 100) * total;
+    } else if (discount && discountType === "fixed") {
+        totalWithDiscount = total - discount;
+    }
 
 
     const handleInvoice = async () => {
-        const Id = banner?._id
         const data = {
-            status: "INVOICED",
-            invoiceDate: new Date().toISOString()
-        }
-        if (banner?.basicDetails?.order) {
-            const result = await PaidListing.generateInvoiced(Id, data)
-            toast.success(result.message)
-            getPaidListing(Id)
-            getBanner()
-            closeModel(false)
-            return;
-        }
-        else if (banner?.location?.keywords) {
-            const result = await FixedListing.InvoiceGen(Id, data)
-            toast.success(result.message)
-            getPaidListing(Id)
-            getBanner()
-            closeModel(false)
-            return;
-        }
-        else {
-            const result = await GenerateInvoiceBanner.invoiceGenerate(Id, data)
-            toast.success(result.message)
-            getBanner()
-            closeModel(false)
-        }
+            status: "PROPOSAL",
+            proposalDate: new Date().toISOString(),
+            descount: discount,
+            clientNote: clientNote,
+            termsAndConditions: terms,
+            discountType: discountType,
+            totalwithDescount: totalWithDiscount.toFixed(2)
+        };
+        console.log(data, "datadata");
+
+        const result = await ProposalGenerateBanner.proposalGenerate(banner, data);
+        toast.success(result.message)
+        getBanner()
+        closeModel(false)
 
     }
-
 
 
     return (
@@ -383,19 +386,102 @@ const BannerListingDetail = ({ banner, closeModel, getBanner }) => {
                                 </Typography>
                             </CardContent>
                         </Box>
-                        {bannerData?.status === "PROPOSAL" && (
-                            <Grid item>
+    <Divider />
+                        <Grid container spacing={2}>
+                            <Grid size={{ xs: 12, md: 6 }}>
+                                <CustomTextField
+                                    fullWidth
+                                    label="Discount"
+                                    variant="outlined"
+                                    disabled={bannerData?.status !== "PENDING"}
+                                    value={discount}
+                                    onChange={(e) => {
+                                        const rawVal = e.target.value;
+                                        const digitsOnly = rawVal.replace(/\D/g, '');
+                                        setDiscount(digitsOnly);
+                                    }}
+                                    InputProps={{
+                                        endAdornment: (
+                                            <InputAdornment position="end" sx={{ m: 0 }}>
+                                                <TextField
+                                                    select
+                                                    value={discountType}
+                                                    disabled={bannerData?.status !== "PENDING"}
+                                                    onChange={(e) => setDiscountType(e.target.value)}
+                                                    variant="standard"
+                                                    size="small"
+                                                    sx={{
+                                                        width: 70,
+                                                        '& .MuiInputBase-root': {
+                                                            border: 'none',
+                                                            background: 'transparent',
+                                                            fontSize: '14px',
+                                                        },
+                                                        '& .MuiInputBase-input': {
+                                                            padding: 0,
+                                                            textAlign: 'center',
+                                                        },
+                                                        '& .MuiInput-underline:before, & .MuiInput-underline:after': {
+                                                            borderBottom: 'none',
+                                                        },
+                                                        '& fieldset': {
+                                                            border: 'none',
+                                                        },
+                                                    }}
+                                                >
+                                                    <MenuItem value="%">%</MenuItem>
+                                                    <MenuItem value="fixed">Fixed</MenuItem>
+                                                </TextField>
+                                            </InputAdornment>
+                                        ),
+                                    }}
+                                />
+                            </Grid>
+                        
+                            <Grid size={{ xs: 12, md: 6 }}>
+                                <Typography className="mt-3">
+                                    New total Price : ₹ {totalWithDiscount.toFixed(2)}
+                                </Typography>
+                            </Grid>
+
+                            <Grid size={{ xs: 12, md: 12 }}>
+                                <CustomTextField
+                                    fullWidth
+                                    multiline
+                                    disabled={bannerData?.status !== "PENDING"}
+                                    rows={3}
+                                    label="Client Note"
+                                    variant="outlined"
+                                    value={clientNote}
+                                    onChange={(e) => setClientNote(e.target.value)}
+                                />
+                            </Grid>
+
+                            <Grid size={{ xs: 12, md: 12 }}>
+                                <CustomTextField
+                                    fullWidth
+                                    multiline
+                                    rows={3}
+                                    disabled={bannerData?.status !== "PENDING"}
+                                    label="Terms & Conditions"
+                                    variant="outlined"
+                                    value={terms}
+                                    onChange={(e) => setTerms(e.target.value)}
+                                />
+                            </Grid>
+                        </Grid>
+
+                        {bannerData?.status === "PENDING" && (
+                            <Grid className="mt-3">
                                 <Button
                                     variant="contained"
                                     color="primary"
                                     onClick={handleInvoice}
                                 >
-                                    Convert To Invoice
+                                    Convert To Proposal
                                 </Button>
                             </Grid>
                         )}
-
-
                     </Card>
                 </Grid>
 

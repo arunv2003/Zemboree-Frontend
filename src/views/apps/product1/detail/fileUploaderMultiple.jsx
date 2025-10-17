@@ -16,10 +16,12 @@ import ImageService from '@/services/imageService'
 import { useproductContext } from '@/contexts/productContext'
 
 const FileUploaderMultiple = ({
-  onFileSelect, // optional callback for product images array (excludes thumbnail)
-  onThumbnailSelect, // optional callback for thumbnail url
+  onFileSelect,
+  onThumbnailSelect,
   maxFiles = 6,
+  initialImages,
   acceptedFormats = ['image/jpeg', 'image/png', 'image/webp'],
+  thumbnailImage
 }) => {
   const { handleFormChange, formData } = useproductContext()
   const [files, setFiles] = useState(Array(maxFiles).fill(null))
@@ -29,8 +31,32 @@ const FileUploaderMultiple = ({
   const [pendingSlotIndex, setPendingSlotIndex] = useState(null)
 
 
-  console.log(formData, "formDataformData");
 
+
+  console.log(formData?.thumbnail, "initialImagesinitialImages");
+
+
+
+  // useEffect(() => {
+  //   if (!formData.hasVariants) {
+  //   }
+ // handleFormChange('thumbnail', thumbnailImage)
+  //   handleFormChange("images", initialImages)
+  // }, [])
+  useEffect(() => {
+      handleFormChange('thumbnail', thumbnailImage||formData?.thumbnail)
+  if (initialImages && Array.isArray(initialImages)) {
+    const normalizedImages = initialImages.map(img => {
+      if (typeof img === "string") return img.trim();
+      if (img && typeof img === "object" && img.url) return img.url.trim();
+
+      return null;
+    }).filter(Boolean); 
+
+    handleFormChange("images", normalizedImages);
+  }
+}, [initialImages,thumbnailImage,formData?.thumbnail]);
+  
 
 
   // Reserved positions
@@ -45,7 +71,10 @@ const FileUploaderMultiple = ({
     if (typeof onFileSelect === 'function') {
       onFileSelect(urls)
     }
-    handleFormChange('images', urls)
+    if (!formData?.hasVariants) {
+      handleFormChange('images', urls)
+    }
+
   }
 
   const updateThumbnail = (url) => {
@@ -53,20 +82,22 @@ const FileUploaderMultiple = ({
     if (typeof onThumbnailSelect === 'function') {
       onThumbnailSelect(url)
     }
-    handleFormChange('thumbnail', url)
+    if (!formData?.hasVariants) {
+      handleFormChange('thumbnail', url)
+    }
+
   }
 
-  // 🔹 Initialize with formData.images and formData.thumbnail
   useEffect(() => {
     const imageList = Array.isArray(formData?.images) ? formData.images : []
     const thumb = formData?.thumbnail || ''
 
     const updatedFiles = Array(maxFiles).fill(null)
 
-    // Place Cover and other product images skipping thumbnail slot
+
     imageList.forEach((imageUrl, index) => {
       if (index >= maxFiles) return
-      const targetIndex = index === 0 ? COVER_INDEX : index + 1 // shift by 1 to skip thumbnail slot
+      const targetIndex = index === 0 ? COVER_INDEX : index + 1
       if (targetIndex < maxFiles) {
         updatedFiles[targetIndex] = {
           url: imageUrl,
@@ -77,7 +108,6 @@ const FileUploaderMultiple = ({
       }
     })
 
-    // Place Thumbnail at fixed slot if present
     if (thumb) {
       updatedFiles[THUMBNAIL_INDEX] = {
         url: thumb,
@@ -89,7 +119,7 @@ const FileUploaderMultiple = ({
 
     setFiles(updatedFiles)
     setCoverImageIndex(COVER_INDEX)
-  }, [formData?.images, formData?.thumbnail, maxFiles])
+  }, [formData?.images, formData?.thumbnail, maxFiles, formData.variants])
 
   const uploadImageToServer = async (file) => {
     try {
@@ -301,7 +331,7 @@ const FileUploaderMultiple = ({
         }
       })
 
-      setFiles([...updatedFiles]) // show spinners immediately
+      setFiles([...updatedFiles])
 
       // Upload in parallel
       await Promise.all(

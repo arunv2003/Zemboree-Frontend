@@ -47,6 +47,9 @@ const PaidBasicDetail = ({ onsuccess, besicFormData, getKeyKeyword, handleNextCl
         getKeyKeyword(keyword)
     }, [keyword, getKeyKeyword])
 
+            //              const result = await ProposalGeneratePaidListing.generateproposal(PaidListingId, data);
+            //   toast.success(result.message);
+            //   getPaidListing();
    
     useEffect(() => {
         const fetchVendorDetails = async () => {

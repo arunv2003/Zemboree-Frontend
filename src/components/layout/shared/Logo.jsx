@@ -39,6 +39,8 @@ const Logo = ({ color }) => {
   // Hooks
   const { isHovered, transitionDuration, isBreakpointReached } = useVerticalNav()
   const { settings } = useSettings()
+ 
+  
 
   // Vars
   const { layout } = settings
@@ -62,11 +64,11 @@ const Logo = ({ color }) => {
     <div className='flex items-center'>
       {/* <VuexyLogo className='text-2xl text-primary' /> */}
       <img
-        src={logoImage.src}
+        src={settings.data?.icon||logoImage.src}
         alt='Vuexy Logo'
-        width={34}
-        height={38}
-        className='text-2xl text-primary'
+        width={60}
+        height={60}
+        className='text-2xl text-primary rounded-2xl'
       />
       <LogoText
         color={color}
@@ -76,10 +78,11 @@ const Logo = ({ color }) => {
         transitionDuration={transitionDuration}
         isBreakpointReached={isBreakpointReached}
       >
-        {themeConfig.templateName}
+        {settings.data?.company_name ||themeConfig.templateName   }
       </LogoText>
     </div>
   )
 }
 
 export default Logo
+//company_name

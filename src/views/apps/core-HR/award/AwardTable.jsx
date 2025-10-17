@@ -289,7 +289,7 @@ const AwardTable = () => {
       <Dialog open={confirmDeleteOpen} onClose={() => setConfirmDeleteOpen(false)} maxWidth="xs" fullWidth>
         <DialogTitle>Confirm Delete</DialogTitle>
         <div className="px-6 pb-4">
-          <Typography>Are you sure you want to delete</Typography>
+          <Typography>Are you sure you want to delete ?</Typography>
           <div className="flex justify-end gap-2 mt-4">
             <Button variant="outlined" onClick={() => setConfirmDeleteOpen(false)}>
               Cancel

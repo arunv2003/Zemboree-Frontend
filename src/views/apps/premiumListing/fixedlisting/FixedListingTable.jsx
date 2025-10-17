@@ -431,7 +431,7 @@ const FixedListingTable = () => {
                     <i className='tabler-x' />
                 </DialogCloseButton >
                 <DialogTitle variant='h4' className='flex gap-2 flex-col text-center '>
-                    <FixedListingDetail FixedListing={id} />
+                    <FixedListingDetail FixedListing={id} getFixedListing={getFixedListing} setModelDetail={setModelDetail} />
                 </DialogTitle>
             </Dialog>
 
