@@ -74,7 +74,7 @@ const LeaveOpeningDetailsTable = () => {
     const columns = useMemo(() => {
         const columnHelper = createColumnHelper()
         return [
-            columnHelper.accessor('department', {
+            columnHelper.accessor('employee.department.name', {
                 header: 'Department',
                 cell: ({ row }) =>
                 (
@@ -84,7 +84,7 @@ const LeaveOpeningDetailsTable = () => {
                 ),
 
             }),
-            columnHelper.accessor('employee name', {
+            columnHelper.accessor('employee.name', {
                 header: 'Employee Name',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
@@ -92,7 +92,7 @@ const LeaveOpeningDetailsTable = () => {
                     </Typography>
                 )
             }),
-            columnHelper.accessor('emp. no', {
+            columnHelper.accessor('employee.employee_id', {
                 header: 'Emp. No',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
@@ -101,7 +101,7 @@ const LeaveOpeningDetailsTable = () => {
                 ),
 
             }),
-            columnHelper.accessor('allowleave', {
+            columnHelper.accessor('leaveType.allowLeave', {
                 header: 'Allow Leave',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
@@ -111,7 +111,7 @@ const LeaveOpeningDetailsTable = () => {
 
             }),
 
-            columnHelper.accessor('usedleave', {
+            columnHelper.accessor('totalLeave', {
                 header: 'Used Leave',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
