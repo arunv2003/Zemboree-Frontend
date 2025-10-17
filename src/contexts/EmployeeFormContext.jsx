@@ -111,7 +111,9 @@ export const EmployeeFormProvider = ({ children, onSuccess  }) => {
     const [designationList, setDesignationList] = useState([])
     const [departmentList, setDepartmentList] = useState([])
     const [branchList, setBranchList] = useState([])
+    const [officePolicy, setOfficePolicy] = useState([])
     const [workingShiftList, setWorkingShiftList] = useState([]) // Added working shift list
+  
     const [reportingToList, setReportingToList] = useState([]) // Added reporting to list
 
     const [roleList, setRoleList] = useState([])
@@ -470,6 +472,7 @@ export const EmployeeFormProvider = ({ children, onSuccess  }) => {
         seteditEmployeeId(data._id)
 
         console.log('Received Data:', data.working_shift);
+console.log(data,"datadata");
 
         setFormData({
             firstName: data.name.split(' ')[0] || '',
@@ -492,6 +495,7 @@ export const EmployeeFormProvider = ({ children, onSuccess  }) => {
             reportingto: data.reportingto[0]?._id || '', // Added reportingto field
             branch: data.branch?._id || '',
             working_shift: data.working_shift?._id || '',
+            officePolicy:data.weeklyOff
         })
         setSecurityFormData({
             username: data.email || '',
@@ -572,10 +576,12 @@ export const EmployeeFormProvider = ({ children, onSuccess  }) => {
             bankDetails: bankFormData,
             email_configuration: emailConfig,
         }
-        console.log('Employee Data:', employeeData)
+        // console.log('Employee Data:', employeeData)
         try {
             if (isEditMode) {
                 // Update employee logic here
+                // console.log(employeeData,"employeeDataemployeeData");
+                
                 const response = await EmployeeService.updateEmployee(editEmployeeId, employeeData)
                 console.log('Employee updated successfully:', response)
 
@@ -605,6 +611,7 @@ export const EmployeeFormProvider = ({ children, onSuccess  }) => {
 
     // --- Context Value ---
     const value = {
+        officePolicy,
         formData,
         errors,
         handleChange,

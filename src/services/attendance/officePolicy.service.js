@@ -27,7 +27,7 @@ const officePolicyService = {
     } catch (error) {}
   },
 
-  policyGet: async () => {
+  policysGet: async () => {
     try {
       const headers = {
         'Content-Type': 'application/json'
