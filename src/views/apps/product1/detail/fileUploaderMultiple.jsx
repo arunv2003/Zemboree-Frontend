@@ -16,8 +16,8 @@ import ImageService from '@/services/imageService'
 import { useproductContext } from '@/contexts/productContext'
 
 const FileUploaderMultiple = ({
-  onFileSelect, 
-  onThumbnailSelect, 
+  onFileSelect,
+  onThumbnailSelect,
   maxFiles = 6,
   initialImages,
   acceptedFormats = ['image/jpeg', 'image/png', 'image/webp'],
@@ -30,18 +30,33 @@ const FileUploaderMultiple = ({
   const [currentMenuIndex, setCurrentMenuIndex] = useState(null)
   const [pendingSlotIndex, setPendingSlotIndex] = useState(null)
 
-  console.log("thumbiam" ,  thumbnailImage);
-  console.log("imagesss" ,  initialImages);
-  
 
-console.log(formData,"formDataformData");
 
-useEffect(() => {
-   if (!formData.hasVariants) {
+
+  console.log(formData?.thumbnail, "initialImagesinitialImages");
+
+
+
+  // useEffect(() => {
+  //   if (!formData.hasVariants) {
+  //   }
+ // handleFormChange('thumbnail', thumbnailImage)
+  //   handleFormChange("images", initialImages)
+  // }, [])
+  useEffect(() => {
+      handleFormChange('thumbnail', thumbnailImage||formData?.thumbnail)
+  if (initialImages && Array.isArray(initialImages)) {
+    const normalizedImages = initialImages.map(img => {
+      if (typeof img === "string") return img.trim();
+      if (img && typeof img === "object" && img.url) return img.url.trim();
+
+      return null;
+    }).filter(Boolean); 
+
+    handleFormChange("images", normalizedImages);
   }
-  handleFormChange('thumbnail', thumbnailImage)
-   handleFormChange("images" ,initialImages)
-}, [])
+}, [initialImages,thumbnailImage,formData?.thumbnail]);
+  
 
 
   // Reserved positions
@@ -82,7 +97,7 @@ useEffect(() => {
 
     imageList.forEach((imageUrl, index) => {
       if (index >= maxFiles) return
-      const targetIndex = index === 0 ? COVER_INDEX : index + 1 
+      const targetIndex = index === 0 ? COVER_INDEX : index + 1
       if (targetIndex < maxFiles) {
         updatedFiles[targetIndex] = {
           url: imageUrl,
@@ -316,7 +331,7 @@ useEffect(() => {
         }
       })
 
-      setFiles([...updatedFiles]) 
+      setFiles([...updatedFiles])
 
       // Upload in parallel
       await Promise.all(
