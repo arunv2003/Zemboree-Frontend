@@ -32,10 +32,6 @@ const AddEditProductForm = ({ productId }) => {
     const router = useRouter()
     const [activeTab, setActiveTab] = useState('basic')
     const { formData } = useproductContext()
-
-console.log(formData,"formDataformDataformDataformData");
-
-
     const tabOrder = ['basic', 'groupCategory', 'details', 'shipping', 'Manufacturing', 'seo']
     const currentTabIndex = tabOrder.indexOf(activeTab)
     const isFirstTab = currentTabIndex === 0
@@ -152,6 +148,8 @@ console.log(formData,"formDataformDataformDataformData");
             toast.success(result.data.businessId?._id ? 'Product created successfully' : 'Failed to create product')
              router.push(`/en/apps/product1/add-product/${result.data.businessId?._id}`);
         } else {
+            console.log(formData,"Sasasasas");
+            
             const result = await ProductAddAndUpdate.addProduct1(formData)
 
             toast.success(result.data.businessId?._id ? 'Product created successfully' : 'Failed to create product')

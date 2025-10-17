@@ -781,6 +781,7 @@ const VariationsTab = () => {
                     <Box
                       sx={{ border: "1px dashed #ccc", p: 2, borderRadius: 2 }}
                     >
+                      
                       <FileUploaderMultiple
                         maxFiles={6}
                         acceptedFormats={[
@@ -797,7 +798,7 @@ const VariationsTab = () => {
                         initialImages={
                           editVariantDialog.variant?.images || []
                         }
-                        thumbnailImage={editVariantDialog.variant.thumbnail}
+                        thumbnailImage={editVariantDialog.variant.thumbnail||editVariantDialog.thumbnail}
                       />
                     </Box>
                   </Grid>
