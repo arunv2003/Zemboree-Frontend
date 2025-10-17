@@ -129,7 +129,7 @@ const ApplyForLeaveTable = () => {
   const columns = useMemo(() => {
     const columnHelper = createColumnHelper()
     return [
-      columnHelper.accessor('employee name', {
+      columnHelper.accessor('employee.name', {
         header: 'Employee Name',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
@@ -137,7 +137,7 @@ const ApplyForLeaveTable = () => {
           </Typography>
         )
       }),
-      columnHelper.accessor('emp. no', {
+      columnHelper.accessor('employee.employee_id', {
         header: 'Emp. No',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
@@ -146,7 +146,7 @@ const ApplyForLeaveTable = () => {
         ),
 
       }),
-      columnHelper.accessor('leave type', {
+      columnHelper.accessor('leaveType.name', {
         header: 'Leave Type',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
@@ -163,7 +163,7 @@ const ApplyForLeaveTable = () => {
           </Typography>
         ),
       }),
-      columnHelper.accessor('leave', {
+      columnHelper.accessor('totalLeave', {
         header: 'Apply Days',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>

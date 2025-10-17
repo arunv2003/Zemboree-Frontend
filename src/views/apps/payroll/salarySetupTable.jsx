@@ -108,7 +108,7 @@ const SalarySetupTable = () => {
   const columns = useMemo(() => {
     const columnHelper = createColumnHelper()
     return [
-      columnHelper.accessor('empName', {
+      columnHelper.accessor('employee.name', {
         header: 'Employee Name',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
@@ -128,7 +128,7 @@ const SalarySetupTable = () => {
         header: 'Total Deduction',
         cell: ({ row }) => <Typography>{row.original.totalDeductions}</Typography>,
       }),
-      columnHelper.accessor('monthlySalary', {
+      columnHelper.accessor('monthlyFinalSalary', {
         header: 'Final Monthly Salary',
         cell: ({ row }) => <Typography>{row.original.monthlyFinalSalary}</Typography>,
       }),
