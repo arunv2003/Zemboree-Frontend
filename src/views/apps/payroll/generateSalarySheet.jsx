@@ -84,7 +84,6 @@ const GenerateSalaryTable = () => {
   const getAllGenerateSalary = async () => {
     try {
       const res = await generateSalaryServices.getGenerateSalary()
-      console.log(res.data, "dndscdddddddddddd")
       setData(res.data)
     } catch (error) {
       toast.error('Failed to fetch earnings')
@@ -224,9 +223,6 @@ const GenerateSalaryTable = () => {
       }),
     ]
   }, [hasPermission])
-
-
-
 
   const table = useReactTable({
     data,
@@ -373,8 +369,6 @@ const GenerateSalaryTable = () => {
           />
         </DialogTitle>
       </Dialog>
-
-
 
       {/* Confirm Delete */}
       <Dialog open={confirmDeleteOpen} onClose={() => setConfirmDeleteOpen(false)} maxWidth='xs' fullWidth>
