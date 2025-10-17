@@ -75,6 +75,8 @@ export const ProductFormProvider = ({ children }) => {
             // If variants disabled, clear variant arrays
             setFormData(prev => ({
                 ...prev,
+                images: [],
+                // thumbnail: '',
                 variants: [],
                 productVariations: []
             }));
