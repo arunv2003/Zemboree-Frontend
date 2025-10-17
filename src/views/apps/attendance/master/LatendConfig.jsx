@@ -1,15 +1,15 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Button, Typography, Box, TextField, Card, MenuItem, Stack } from '@mui/material'
+import { Button, Typography, Box, TextField, Card, MenuItem, Stack, Grid, InputAdornment } from '@mui/material'
 import configService from '@/services/attendance/configration.service'
 import { useAuth } from '@/contexts/AuthContext'
-import { Grid } from '@mui/material'
 
 const WorkConfigurationForm = () => {
   const [formData, setFormData] = useState({
     latesForHalfDay: '',
     lateStatus: 'Active',
+    BufferTimeLimit: '',
     minWorkingHoursForHalfDay: '',
     halfDayStatus: 'Active',
     sundayAbsent: 'Yes'
@@ -23,6 +23,7 @@ const WorkConfigurationForm = () => {
     setFormData(prev => ({ ...prev, [field]: value }))
   }
 
+  // Fetch existing configuration
   useEffect(() => {
     const fetchConfig = async () => {
       try {
@@ -32,6 +33,7 @@ const WorkConfigurationForm = () => {
           setFormData({
             latesForHalfDay: existingConfig.latesForHalfDay || '',
             lateStatus: existingConfig.lateStatus || 'Active',
+            BufferTimeLimit: existingConfig.BufferTimeLimit || '', // <-- fixed
             minWorkingHoursForHalfDay: existingConfig.minWorkingHoursForHalfDay || '',
             halfDayStatus: existingConfig.halfDayStatus || 'Active',
             sundayAbsent: existingConfig.sundayAbsent || 'Yes'
@@ -39,6 +41,7 @@ const WorkConfigurationForm = () => {
           setConfigExists(true)
         }
       } catch (error) {
+        console.error(error)
       } finally {
         setLoading(false)
       }
@@ -46,9 +49,7 @@ const WorkConfigurationForm = () => {
     fetchConfig()
   }, [])
 
-  // Here I Am removing Update Config Functionality
-
-  // Save all configs
+  // Save or update configuration
   const handleSaveAll = async () => {
     try {
       const payload = {
@@ -57,21 +58,28 @@ const WorkConfigurationForm = () => {
         halfDayRecord: '1 Day Record is Half Day'
       }
 
-      const ress = configExists ? await configService.updateConfig(payload) : await configService.addConfig(payload)
+      const ress = configExists
+        ? await configService.updateConfig(payload)
+        : await configService.addConfig(payload)
 
       const savedConfig = ress.data
 
       setFormData({
         latesForHalfDay: savedConfig.latesForHalfDay || '',
         lateStatus: savedConfig.lateStatus || 'Active',
+        BufferTimeLimit: savedConfig.BufferTimeLimit || '', // <-- fixed
         minWorkingHoursForHalfDay: savedConfig.minWorkingHoursForHalfDay || '',
         halfDayStatus: savedConfig.halfDayStatus || 'Active',
         sundayAbsent: savedConfig.sundayAbsent || 'Yes'
       })
 
       setConfigExists(true)
-    } catch (error) {}
+    } catch (error) {
+      console.error(error)
+    }
   }
+
+  if (loading) return <Typography>Loading...</Typography>
 
   return (
     <Card sx={{ p: 4 }}>
@@ -87,20 +95,47 @@ const WorkConfigurationForm = () => {
           </Typography>
 
           <Grid container spacing={2} sx={{ mb: 1, alignItems: 'center' }}>
-            <Grid item xs={12} sm={4}>
+            <Grid item xs={6} sm={3}>
               <TextField fullWidth label='Day Record' value='1 Day Record is Half Day' disabled />
             </Grid>
 
-            <Grid item xs={12} sm={4}>
+            <Grid item xs={6} sm={3}>
               <TextField
                 fullWidth
-                label='Late in one month'
+                label="Buffer Day Limit"
                 value={formData.latesForHalfDay}
                 onChange={e => handleChange('latesForHalfDay', e.target.value)}
+                InputProps={{
+                  endAdornment: (
+                    <InputAdornment position="end" sx={{ height: '100%', m: 0, alignItems: 'stretch' }}>
+                      <Box sx={{ borderLeft: '1px solid #ccc', px: 1, display: 'flex', alignItems: 'center', height: '100%', color: 'text.secondary' }}>
+                        Day
+                      </Box>
+                    </InputAdornment>
+                  ),
+                }}
               />
             </Grid>
 
-            <Grid item xs={12} sm={4}>
+            <Grid item xs={6} sm={3}>
+              <TextField
+                fullWidth
+                label="Buffer Time Limit"
+                value={formData.BufferTimeLimit}
+                onChange={e => handleChange('BufferTimeLimit', e.target.value)}
+                InputProps={{
+                  endAdornment: (
+                    <InputAdornment position="end" sx={{ height: '100%', m: 0, alignItems: 'stretch' }}>
+                      <Box sx={{ borderLeft: '2px solid #ccc', px: 1, display: 'flex', alignItems: 'center', height: '100%', color: 'text.secondary' }}>
+                        Minutes
+                      </Box>
+                    </InputAdornment>
+                  ),
+                }}
+              />
+            </Grid>
+
+            <Grid item xs={4} sm={3}>
               <TextField
                 select
                 fullWidth

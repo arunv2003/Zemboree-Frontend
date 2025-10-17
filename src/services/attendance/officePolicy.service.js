@@ -27,6 +27,16 @@ const officePolicyService = {
     } catch (error) {}
   },
 
+  policyGet: async () => {
+    try {
+      const headers = {
+        'Content-Type': 'application/json'
+      }
+      const response = await axios.get(`${BASE_URL}/admin/attendance/getpolicies`, { headers })
+      return response.data
+    } catch (error) {}
+  },
+
    updatePolicy: async (id, data) => {
   try {
     const headers = { 'Content-Type': 'application/json' }
