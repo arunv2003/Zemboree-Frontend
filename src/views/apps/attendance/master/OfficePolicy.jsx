@@ -13,7 +13,7 @@ import {
   FormControlLabel,
   FormLabel,
   Checkbox,
-  MenuItem
+  MenuItem,
 } from '@mui/material'
 import {
   useReactTable,
@@ -22,7 +22,7 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   flexRender,
-  createColumnHelper
+  createColumnHelper,
 } from '@tanstack/react-table'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import classnames from 'classnames'
@@ -85,7 +85,7 @@ const OfficePolicy = () => {
     fetchPolicies()
   }, [])
 
-  // ✅ Transform frontend weeklyOff + dayOptions to backend format
+  // Transform frontend weeklyOff + dayOptions to backend format
   const transformWeeklyOff = () => {
     const result = {}
     weekDays.forEach(day => {
@@ -102,15 +102,21 @@ const OfficePolicy = () => {
     try {
       const transformedWeeklyOff = transformWeeklyOff()
       await officePolicyService.addPolicy({ group, weeklyOff: transformedWeeklyOff })
-      setAddOpen(false)
-      setGroup('')
-      setWeeklyOff([])
-      setDayOptions({})
       toast.success('Policy added successfully')
+      setAddOpen(false)
+      resetForm()
       fetchPolicies()
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Failed to add policy')
     }
+  }
+
+  // Reset Add/Edit Form
+  const resetForm = () => {
+    setGroup('')
+    setWeeklyOff([])
+    setDayOptions({})
+    setSelectedPolicy(null)
   }
 
   // Delete Policy
@@ -124,45 +130,46 @@ const OfficePolicy = () => {
     }
   }
 
-  // ✅ Open Edit Dialog (supports both array & object formats)
- const handleEditClick = (policy) => {
-  setSelectedPolicy(policy)
-  setGroup(policy.group || '')
-
-  const days = []
-  const options = {}
-
-  // Supports both formats
-  if (policy.weeklyOff && typeof policy.weeklyOff === 'object') {
-    Object.entries(policy.weeklyOff).forEach(([day, val]) => {
-      const formattedDay = day.charAt(0).toUpperCase() + day.slice(1)
-      if (val.isClosed) {
-        days.push(formattedDay)
-        let label = `All ${formattedDay}`
-        if (val.type === '1st & 3rd') label = `First and Third ${formattedDay}`
-        else if (val.type === '2nd & 4th') label = `Second and Fourth ${formattedDay}`
-        options[formattedDay] = label
-      }
-    })
+  // Open Add Dialog (always clean)
+  const handleAddOpen = () => {
+    resetForm()
+    setAddOpen(true)
   }
 
-  setWeeklyOff(days)
-  setDayOptions(options)
-  setEditOpen(true)
-}
+  // Open Edit Dialog
+  const handleEditClick = policy => {
+    setSelectedPolicy(policy)
+    setGroup(policy.group || '')
 
+    const days = []
+    const options = {}
 
-  // ✅ Update Policy
+    if (policy.weeklyOff && typeof policy.weeklyOff === 'object') {
+      Object.entries(policy.weeklyOff).forEach(([day, val]) => {
+        const formattedDay = day.charAt(0).toUpperCase() + day.slice(1)
+        if (val.isClosed) {
+          days.push(formattedDay)
+          let label = `All ${formattedDay}`
+          if (val.type === '1st & 3rd') label = `First and Third ${formattedDay}`
+          else if (val.type === '2nd & 4th') label = `Second and Fourth ${formattedDay}`
+          options[formattedDay] = label
+        }
+      })
+    }
+
+    setWeeklyOff(days)
+    setDayOptions(options)
+    setEditOpen(true)
+  }
+
+  // Update Policy
   const handleUpdatePolicy = async () => {
     try {
       const transformedWeeklyOff = transformWeeklyOff()
       await officePolicyService.updatePolicy(selectedPolicy._id, { group, weeklyOff: transformedWeeklyOff })
       toast.success('Policy updated successfully')
       setEditOpen(false)
-      setSelectedPolicy(null)
-      setGroup('')
-      setWeeklyOff([])
-      setDayOptions({})
+      resetForm()
       fetchPolicies()
     } catch (error) {
       toast.error(error?.response?.data?.message || 'Failed to update policy')
@@ -177,19 +184,7 @@ const OfficePolicy = () => {
         header: 'Weekly Off',
         cell: info => {
           const w = info.getValue()
-          if (Array.isArray(w)) {
-            // Old format
-            return w
-              .map(d => {
-                let type = ''
-                if (d.weeks.includes(1) && d.weeks.includes(3)) type = 'First & Third'
-                else if (d.weeks.includes(2) && d.weeks.includes(4)) type = 'Second & Fourth'
-                else type = 'All'
-                return `${type} ${d.day}`
-              })
-              .join(', ')
-          } else if (w && typeof w === 'object') {
-            // ✅ New format
+          if (w && typeof w === 'object') {
             return Object.entries(w)
               .filter(([, val]) => val.isClosed)
               .map(([day, val]) => val.type)
@@ -197,13 +192,13 @@ const OfficePolicy = () => {
           } else {
             return '—'
           }
-        }
+        },
       }),
       columnHelper.display({
         id: 'actions',
         header: 'Actions',
         cell: ({ row }) => (
-          <div className='flex items-center gap-2'>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <Button size='small' onClick={() => handleEditClick(row.original)}>
               <i className='tabler-edit' />
             </Button>
@@ -212,9 +207,9 @@ const OfficePolicy = () => {
               onConfirm={() => handleDelete(row.original._id)}
               icon={<i className='tabler-trash text-2xl text-error' />}
             />
-          </div>
-        )
-      })
+          </Box>
+        ),
+      }),
     ],
     []
   )
@@ -229,49 +224,37 @@ const OfficePolicy = () => {
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel()
+    getPaginationRowModel: getPaginationRowModel(),
   })
 
   return (
-    <Card>
+    <Card sx={{ overflowX: 'auto' }}>
       <CardHeader
-        title={<Typography variant='h4'>Office Policy</Typography>}
+        title={<Typography variant='h4'>Policy</Typography>}
         action={
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
+          <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
               placeholder='Search all columns...'
-              sx={{ minWidth: 200, maxWidth: 300 }}
+              sx={{ width: { xs: '70%', sm: 200 } }}
             />
-            <Button variant='contained' onClick={() => setAddOpen(true)}>
+            <Button variant='contained' onClick={handleAddOpen}>
               Add Policy
             </Button>
           </Box>
         }
       />
 
-      {/* Table */}
-      <div>
-        <table className={styles.table}>
+      {/* Responsive Table */}
+      <Box sx={{ width: '100%', overflowX: 'auto' }}>
+        <table className={styles.table} style={{ minWidth: 600, width: '100%' }}>
           <thead>
             {table.getHeaderGroups().map(headerGroup => (
               <tr key={headerGroup.id}>
                 {headerGroup.headers.map(header => (
                   <th key={header.id}>
-                    {header.isPlaceholder ? null : (
-                      <div
-                        className={classnames({
-                          'flex items-center': header.column.getIsSorted(),
-                          'cursor-pointer select-none': header.column.getCanSort()
-                        })}
-                        onClick={header.column.getToggleSortingHandler()}
-                      >
-                        {flexRender(header.column.columnDef.header, header.getContext())}
-                        {header.column.getIsSorted() === 'asc' && <ChevronRight className='-rotate-90' />}
-                        {header.column.getIsSorted() === 'desc' && <ChevronRight className='rotate-90' />}
-                      </div>
-                    )}
+                    {flexRender(header.column.columnDef.header, header.getContext())}
                   </th>
                 ))}
               </tr>
@@ -295,7 +278,7 @@ const OfficePolicy = () => {
             )}
           </tbody>
         </table>
-      </div>
+      </Box>
 
       {/* Add Policy Dialog */}
       <Dialog
@@ -323,37 +306,35 @@ const OfficePolicy = () => {
                 <Box
                   key={day}
                   display='flex'
-                  alignItems='center'
+                  flexDirection={{ xs: 'column', sm: 'row' }}
+                  alignItems={{ xs: 'flex-start', sm: 'center' }}
                   justifyContent='space-between'
                   sx={{ border: '1px solid #e0e0e0', borderRadius: 1, p: 1.5 }}
                 >
-                  <Typography sx={{ width: '30%' }}>{day}</Typography>
+                  <Typography sx={{ width: { sm: '30%', xs: '100%' } }}>{day}</Typography>
 
                   <FormControlLabel
                     control={
                       <Checkbox
                         checked={weeklyOff.includes(day)}
                         onChange={e => {
-                          if (e.target.checked) {
-                            setWeeklyOff([...weeklyOff, day])
-                          } else {
-                            setWeeklyOff(weeklyOff.filter(d => d !== day))
-                          }
+                          if (e.target.checked) setWeeklyOff([...weeklyOff, day])
+                          else setWeeklyOff(weeklyOff.filter(d => d !== day))
                         }}
                       />
                     }
                     label='Closed'
-                    sx={{ width: '30%' }}
+                    sx={{ width: { sm: '30%', xs: '100%' } }}
                   />
 
                   <TextField
                     select
                     label='Type'
                     size='small'
-                    sx={{ width: '30%' }}
+                    sx={{ width: { sm: '30%', xs: '100%' } }}
                     value={dayOptions[day] || `All ${day}`}
                     onChange={e => setDayOptions({ ...dayOptions, [day]: e.target.value })}
-                    disabled={!weeklyOff.includes(day)} // disable when not closed
+                    disabled={!weeklyOff.includes(day)}
                   >
                     <MenuItem value={`All ${day}`}>All {day}</MenuItem>
                     <MenuItem value={`First and Third ${day}`}>First and Third {day}</MenuItem>
