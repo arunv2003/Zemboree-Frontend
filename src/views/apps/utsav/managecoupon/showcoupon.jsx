@@ -170,9 +170,26 @@ function Showcoupon() {
                       <p className='m-2'>
                         <span className='font-bold mx-2'>Voucher Type:</span> {showcoupon.vouchertype?.vouchertype}
                       </p>
-                      <p className='m-2'>
-                        <span className='font-bold mx-2'>Description:</span> {showcoupon.description}
-                      </p>
+
+
+                      <div className="m-2 mx-4">
+                        <span className="font-bold">Heading:</span>
+                        <ol className="list-decimal list-inside ml-6">
+                          {showcoupon.description?.map((step, idx) => (
+                            <div key={idx}>
+                              {/* <li key={idx}>{step?.title}</li> */}
+                              <h2>{step?.title}</h2>
+                              {step?.desc.map((item, i) => {
+                                return (
+                                  <li key={i} className='list-disc'>{item}</li>
+                                )
+                              })}
+
+
+                            </div>
+                          ))}
+                        </ol>
+                      </div>
                       <p className='m-2'>
                         <span className='font-bold mx-2'>Days Valid:</span>
                         {(() => {
@@ -237,9 +254,15 @@ function Showcoupon() {
 
 
 
-                      <p className='m-2'>
-                        <span className='font-bold mx-2'>Terms And Conditions:</span> {showcoupon.terms}
-                      </p>
+                      <div className="m-2 mx-4">
+                        <span className="font-bold">Terms and Conditions:</span>
+                        <ol className="list-decimal list-inside ml-6">
+                          {showcoupon.terms?.map((step, idx) => (
+                            <li key={idx}>{step}</li>
+                          ))}
+                        </ol>
+                      </div>
+
                     </Typography>
                   </TabPanel>
 
