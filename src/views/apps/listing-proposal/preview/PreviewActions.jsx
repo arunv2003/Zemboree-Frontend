@@ -3,9 +3,6 @@ import { useState, useRef } from 'react'
 import { useReactToPrint } from 'react-to-print'
 import { jsPDF } from 'jspdf'
 import html2canvas from 'html2canvas'
-
-// Next Imports
-import Link from 'next/link'
 import { useParams } from 'next/navigation'
 
 // MUI Imports
@@ -17,12 +14,9 @@ import BannerInvoice from "@/services/premium-listing/banner.service"
 import AddPaymentDrawer from '@views/apps/invoice/shared/AddPaymentDrawer'
 import SendInvoiceDrawer from '@views/apps/invoice/shared/SendInvoiceDrawer'
 
-// Util Imports
-import { getLocalizedUrl } from '@/utils/i18n'
-import { toast } from 'react-toastify'
+
 import { Dialog, DialogTitle } from '@mui/material'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
-import CreateInvoiceCard from '@/components/dialogs/premium-listing/InvoiceGanerate/InvoiceGenerate.dialogs'
 import EstimatePage from '@/components/dialogs/premium-listing/InvoiceGanerate/InvoiceGenerate.dialogs'
 
 const PreviewActions = ({ id, onButtonClick, componentRef, invoiceData ,Getdatabyid}) => {
