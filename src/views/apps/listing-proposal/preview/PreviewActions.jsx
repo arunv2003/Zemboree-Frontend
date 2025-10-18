@@ -12,23 +12,23 @@ import { useParams } from 'next/navigation'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
-import FixedListing from "@/services/premium-listing/fixedListing.service"
-import BannerListing from "@/services/premium-listing/banner.service"
-import PaidListing from "@/services/premium-listing/paidListing.service"
+import BannerInvoice from "@/services/premium-listing/banner.service"
+
 import AddPaymentDrawer from '@views/apps/invoice/shared/AddPaymentDrawer'
 import SendInvoiceDrawer from '@views/apps/invoice/shared/SendInvoiceDrawer'
 
 // Util Imports
 import { getLocalizedUrl } from '@/utils/i18n'
 import { toast } from 'react-toastify'
+import { Dialog, DialogTitle } from '@mui/material'
+import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
+import CreateInvoiceCard from '@/components/dialogs/premium-listing/InvoiceGanerate/InvoiceGenerate.dialogs'
+import EstimatePage from '@/components/dialogs/premium-listing/InvoiceGanerate/InvoiceGenerate.dialogs'
 
-const PreviewActions = ({ id, onButtonClick, componentRef, invoiceData }) => {
-
-
-
-
-  // States
+const PreviewActions = ({ id, onButtonClick, componentRef, invoiceData ,Getdatabyid}) => {
+  const [invoiceId, setInvoiceId] = useState('')
   const [paymentDrawerOpen, setPaymentDrawerOpen] = useState(false)
+  const [EditModalOpen, setEditModalOpen] = useState(false)
   const [sendDrawerOpen, setSendDrawerOpen] = useState(false)
 
   // Hooks
@@ -54,25 +54,9 @@ const PreviewActions = ({ id, onButtonClick, componentRef, invoiceData }) => {
   }
 
   const handleInvoice = async () => {
-    console.log(invoiceData, "invoiceDatainvoiceData");
-    const ListingType = invoiceData.type
-    const Id = invoiceData?._id
-    const formData = {
-      status: "INVOICED",
-      invoiceDate: new Date().toISOString()
-    }
-
-    if (ListingType === "Banner") {
-      const result = await BannerListing.invoiceGenerate(Id, formData)
-      toast.success(result.message)
-    } else if (ListingType === "PaidListing") {
-      const result = await PaidListing.generateInvoiced(Id, formData)
-      toast.success(result.message)
-    } else {
-      const result = await FixedListing.InvoiceGen(Id, formData)
-      toast.success(result.message)
-    }
-
+    setEditModalOpen(true)
+    const InvoiceId = await BannerInvoice.getInvoiceId()
+    setInvoiceId(InvoiceId?.data)
   }
 
   return (
@@ -102,16 +86,7 @@ const PreviewActions = ({ id, onButtonClick, componentRef, invoiceData }) => {
             <Button fullWidth color='secondary' variant='tonal' className='capitalize' onClick={onButtonClick}>
               Print
             </Button>
-            {/* <Button
-              fullWidth
-              component={Link}
-              color='secondary'
-              variant='tonal'
-              className='capitalize'
-              href={getLocalizedUrl(`/apps/invoice/edit/${id}`, locale)}
-            >
-              Edit
-            </Button> */}
+
           </div>
           <Button
             fullWidth
@@ -125,8 +100,17 @@ const PreviewActions = ({ id, onButtonClick, componentRef, invoiceData }) => {
           </Button>
         </CardContent>
       </Card>
+
       <AddPaymentDrawer open={paymentDrawerOpen} handleClose={() => setPaymentDrawerOpen(false)} />
       <SendInvoiceDrawer open={sendDrawerOpen} handleClose={() => setSendDrawerOpen(false)} />
+      <Dialog fullWidth open={EditModalOpen} maxWidth='lg' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
+        <DialogCloseButton onClick={() => setEditModalOpen(false)} disableRipple>
+          <i className='tabler-x' />
+        </DialogCloseButton>
+        <DialogTitle variant='h4' className='flex gap-2 flex-col text-center   '>
+          <EstimatePage invoiceData={invoiceData} invoiceId={invoiceId} setEditModalOpen={setEditModalOpen} Getdatabyid={Getdatabyid}/>
+        </DialogTitle>
+      </Dialog>
     </>
   )
 }

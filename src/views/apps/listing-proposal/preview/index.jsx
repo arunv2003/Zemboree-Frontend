@@ -10,7 +10,7 @@ import Grid from '@mui/material/Grid2'
 import PreviewActions from './PreviewActions'
 import PreviewCard from './PreviewCard'
 
-const Preview = ({ invoiceData, id }) => {
+const Preview = ({ invoiceData, id ,Getdatabyid}) => {
   // Create ref for PDF generation
   const componentRef = useRef()
 
@@ -32,6 +32,7 @@ const Preview = ({ invoiceData, id }) => {
           onButtonClick={handleButtonClick}
           componentRef={componentRef}
           invoiceData={invoiceData}
+          Getdatabyid={Getdatabyid}
         />
       </Grid>
     </Grid>

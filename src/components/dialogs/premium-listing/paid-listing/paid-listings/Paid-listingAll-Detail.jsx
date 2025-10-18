@@ -5,15 +5,18 @@ import Paid from "@/services/premium-listing/paidListing.service"
 import { useEffect, useState } from "react";
 import dayjs from 'dayjs'
 import ProposalGeneratePaidListing from "@/services/premium-listing/paidListing.service";
+import companyData from "@/services/premium-listing/banner.service"
 import { toast } from "react-toastify";
 import CustomTextField from "@/@core/components/mui/TextField";
 const PaidListingDetail = ({ paidListingId, setModelDetail, getPaidListing }) => {
 
     const [discount, setDiscount] = useState(0);
     const [clientNote, setClientNote] = useState("");
+     const [condition, setCondition] = useState("")
     const [discountType, setDiscountType] = useState("%");
-    const [terms, setTerms] = useState("");
-
+    const [terms, setTerms] = useState([]);
+    const [company, setCompany] = useState([])
+    const [clientNoteArray, setClientNoteArray] = useState([]);
     const [PaidData, setPaidDataData] = useState()
     useEffect(() => {
         setPaidDataData(paidListingId)
@@ -22,9 +25,20 @@ const PaidListingDetail = ({ paidListingId, setModelDetail, getPaidListing }) =>
         const result = await Paid.getSinglePaidListing(paidListingId);
         setDiscountType(result?.data?.discountType || "%")
         setDiscount(result?.data?.descount || "")
-        setTerms(result?.data?.termsAndConditions || "")
-        setClientNote(result?.data?.clientNote || "")
+        setCondition(
+            (result?.data?.termsAndConditions || [])
+                .map((item, index) => `${index + 1}. ${item}`)
+                .join('\n')
+        );
+        setClientNote(
+            (result?.data?.clientNote || [])
+                .map((item, index) => `${index + 1}. ${item}`)
+                .join('\n')
+        );
         setPaidDataData(result.data || [])
+        if (!result?.data?.termsAndConditions.length > 0) {
+            OurCopmanyDeta()
+        }
     }
     useEffect(() => {
         if (paidListingId) {
@@ -33,8 +47,46 @@ const PaidListingDetail = ({ paidListingId, setModelDetail, getPaidListing }) =>
 
         }
     }, [paidListingId])
+    const handleClientNoteChange = (e) => {
+        const value = e.target.value;
+        setClientNote(value);
+        const linesArray = value
+            .split("\n")
+            .map(line => line.trim())
+            .filter(line => line !== "");
 
- const total = PaidData?.amount?.EstimateTotal || 0;
+        setClientNoteArray(linesArray);
+    };
+
+    const handleCondition = (e) => {
+        const value = e.target.value;
+        const linesArray = value
+            .split("\n")
+            .map(line => line.trim())
+            .filter(line => line !== "");
+
+        if (linesArray.length > terms.length) {
+            const newLines = linesArray.slice(terms.length);
+            setTerms([...terms, ...newLines]);
+        } else {
+            setTerms(linesArray);
+        }
+        setCondition(value);
+    };
+   useEffect(() => {
+        const termsArray = Array.isArray(company?.proposal_terms)
+            ? company.proposal_terms
+            : [];
+        setTerms(termsArray);
+        setCondition(termsArray.join("\n"));
+    }, [company]);
+    const OurCopmanyDeta = async () => {
+        const result = await companyData.CompanyDetails()
+        setCompany(result?.data[0])
+    }
+
+
+    const total = PaidData?.amount?.EstimateTotal || 0;
     let totalWithDiscount = total;
 
     if (discount && discountType === "%") {
@@ -49,11 +101,13 @@ const PaidListingDetail = ({ paidListingId, setModelDetail, getPaidListing }) =>
             status: "PROPOSAL",
             proposalDate: new Date().toISOString(),
             descount: discount,
-            clientNote: clientNote,
+            clientNote: clientNoteArray,
             termsAndConditions: terms,
             discountType: discountType,
-            totalwithDescount:totalWithDiscount.toFixed(2)
+            totalwithDescount: totalWithDiscount.toFixed(2)
         };
+        console.log(data, "datadata");
+
         const result = await ProposalGeneratePaidListing.generateproposal(paidListingId, data);
         toast.success(result.message);
         getPaidListing()
@@ -159,10 +213,10 @@ const PaidListingDetail = ({ paidListingId, setModelDetail, getPaidListing }) =>
 
                     </Card>
                 </Grid>
-                
+
             </Grid>
 
-<Divider/>
+            <Divider />
             <Typography variant="h5" className="mb-6 text-center   font-bold">
                 Keywords
             </Typography>
@@ -181,7 +235,7 @@ const PaidListingDetail = ({ paidListingId, setModelDetail, getPaidListing }) =>
 
 
             </Grid>
-<Divider/>
+            <Divider />
             <Typography variant="h5" className="mb-6 text-center  font-bold">
                 Location
             </Typography>
@@ -250,7 +304,7 @@ const PaidListingDetail = ({ paidListingId, setModelDetail, getPaidListing }) =>
                 </Grid>
 
             </Grid>
-            <Divider/>
+            <Divider />
             <Typography variant="h5" className="mb-6 text-center  font-bold">
                 Amount
             </Typography>
@@ -313,7 +367,7 @@ const PaidListingDetail = ({ paidListingId, setModelDetail, getPaidListing }) =>
                                 </Typography>
                             </CardContent>
                         </Box>
-                        <Divider/>
+                        <Divider />
                         <Grid container spacing={2}>
                             <Grid size={{ xs: 12, md: 6 }}>
                                 <CustomTextField
@@ -366,7 +420,7 @@ const PaidListingDetail = ({ paidListingId, setModelDetail, getPaidListing }) =>
                             </Grid>
                             <Grid size={{ xs: 12, md: 6 }}>
                                 <Typography className="mt-3">
-                                   New total Price : ₹ {totalWithDiscount.toFixed(2)}
+                                    New total Price : ₹ {totalWithDiscount.toFixed(2)}
                                 </Typography>
                             </Grid>
 
@@ -374,25 +428,24 @@ const PaidListingDetail = ({ paidListingId, setModelDetail, getPaidListing }) =>
                                 <CustomTextField
                                     fullWidth
                                     multiline
-                                    rows={3}
                                     disabled={PaidData?.status !== "PENDING"}
+                                    rows={3}
                                     label="Client Note"
                                     variant="outlined"
                                     value={clientNote}
-                                    onChange={(e) => setClientNote(e.target.value)}
+                                    onChange={handleClientNoteChange}
                                 />
                             </Grid>
-
                             <Grid size={{ xs: 12, md: 12 }}>
                                 <CustomTextField
                                     fullWidth
                                     multiline
-                                    disabled={PaidData?.status !== "PENDING"}
                                     rows={3}
+                                    disabled={PaidData?.status !== "PENDING"}
                                     label="Terms & Conditions"
                                     variant="outlined"
-                                    value={terms}
-                                    onChange={(e) => setTerms(e.target.value)}
+                                    value={condition}
+                                    onChange={handleCondition}
                                 />
                             </Grid>
                         </Grid>
