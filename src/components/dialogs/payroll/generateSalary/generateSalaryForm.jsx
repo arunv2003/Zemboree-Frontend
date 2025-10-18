@@ -132,8 +132,7 @@ const GenerateSalaryForm = ({ setModalOpen, getAllGenerateSalary }) => {
       setDesignationId('')
       setModalOpen(false)
     } catch (err) {
-      console.error(err)
-      toast.error('Failed to generate salary')
+      console.error(err, 'Failed to generate salary')
     }
   }
   return (
