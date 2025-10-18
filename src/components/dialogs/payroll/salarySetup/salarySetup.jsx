@@ -103,7 +103,7 @@ const SalarySetupForm = ({ setModalOpen, getAllSalary, salaryData }) => {
 
   // Employee search
   const handleEmployeeSearch = async (value) => {
-    setInputValue(prev => ({ ...prev, employee: value }))  
+    setInputValue(prev => ({ ...prev, employee: value }))
     if (value.length > 2) {
       try {
         const res = await EmployeeService.getEmployeeDetailsByMobile(value)
@@ -184,8 +184,8 @@ const SalarySetupForm = ({ setModalOpen, getAllSalary, salaryData }) => {
     return sum + actualValue
   }, 0)
 
-console.log(totalEarning, totalDeduction  )
- 
+  console.log(totalEarning, totalDeduction)
+
   const finalCTC = (monthlyFinalSalary * 12) + totalEarning - totalDeduction
 
   const onSubmit = async (data) => {
@@ -221,12 +221,13 @@ console.log(totalEarning, totalDeduction  )
         await salarySetupServices.updateSalarySetup(salaryData._id, payload)
       } else {
         await salarySetupServices.createSalarySetup(payload)
+
       }
-      
+
       getAllSalary()
       setModalOpen(false)
     } catch (err) {
-      toast.error('Submission failed!')
+      console.log(err, 'Submission failed!')
     }
   }
 
@@ -479,7 +480,7 @@ console.log(totalEarning, totalDeduction  )
           <Grid item xs={12}>
             <Paper sx={{ boxShadow: 'none' }}>
               <Stack direction="column" spacing={2}>
-                <Stack direction="row"  alignItems="center">
+                <Stack direction="row" alignItems="center">
                   <Typography>
                     Monthly Final Salary
                   </Typography>
@@ -487,7 +488,7 @@ console.log(totalEarning, totalDeduction  )
                     {monthlyFinalSalary.toFixed(2)}
                   </Typography>
                 </Stack>
-                <Stack direction="row"  alignItems="center">
+                <Stack direction="row" alignItems="center">
                   <Typography >
                     Final CTC (Yearly)
                   </Typography>
