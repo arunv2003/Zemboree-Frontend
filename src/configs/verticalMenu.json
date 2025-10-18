@@ -99,6 +99,22 @@
                 ]
             },
             {
+                "type": "item",
+                "label": "Packages",
+                "href": "/apps/listing/packages",
+                "permissions": [
+                    "listing_packages:view"
+                ]
+            },
+            {
+                "type": "item",
+                "label": "Packages Trasansaction",
+                "href": "/apps/listing/packages/transaction",
+                "permissions": [
+                    "listing_packages_transaction:view"
+                ]
+            },
+            {
                 "type": "submenu",
                 "label": "Masters",
                 "permissions": [

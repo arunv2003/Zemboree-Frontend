@@ -108,7 +108,7 @@ const ComplainTable = () => {
   const columns = useMemo(() => {
     const columnHelper = createColumnHelper()
     return [
-      columnHelper.accessor('complaintFrom', {
+      columnHelper.accessor('complaintFrom.name', {
         header: 'Complaint From',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
@@ -116,7 +116,7 @@ const ComplainTable = () => {
           </Typography>
         )
       }),
-      columnHelper.accessor('complaintAgainst', {
+      columnHelper.accessor('complaintAgainst.name', {
         header: 'Complaint Against',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
@@ -125,7 +125,7 @@ const ComplainTable = () => {
         ),
 
       }),
-      columnHelper.accessor('complainType', {
+      columnHelper.accessor('complainType.name', {
         header: 'Complain Type',
         cell: ({ row }) => (
           <Typography className='font-medium' color='text.primary'>
@@ -133,7 +133,7 @@ const ComplainTable = () => {
           </Typography>
         ),
       }),
-      columnHelper.accessor('complaintDate', {
+      columnHelper.accessor('createdAt', {
         header: 'Complaint Date',
         cell: ({ row }) => (
           <Typography>

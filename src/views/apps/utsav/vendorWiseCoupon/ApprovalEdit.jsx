@@ -9,7 +9,7 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import Button from '@mui/material/Button'
 
 
-import { Avatar, Checkbox, CircularProgress, FormControl, FormGroup, FormLabel, Grid, InputAdornment, MenuItem, TextField } from '@mui/material'
+import { Avatar, Card, Checkbox, CircularProgress, FormControl, FormGroup, FormLabel, Grid, InputAdornment, MenuItem, TextField, Typography } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 // import Grid from '@mui/material/Grid2'
@@ -31,8 +31,24 @@ import ImageService from '@/services/imageService'
 const ApprovalEdit = () => {
     const [voucherTypes, setVoucherTypes] = useState([])
     const [categoryTypes, setcategoryTypes] = useState([])
-    const [addcoupondata, setaddcoupondata] = useState({ vouchertype: '', category: '', images: [{ webimage: '', thumbnailimage: '', mobimage: '' }] })
+    const [addcoupondata, setaddcoupondata] = useState({
+        vouchertype: '',
+        category: '',
+        images: [{ webimage: '', thumbnailimage: '', mobimage: '' }],
+        description: [{ title: '', desc: [''] }],
+        terms: [],
+        status: "PENDING",
+        // discountType: '',
+        // fixedvalue: '',
+        // percentage: '',
+        how_to_redeem: [],
+        country: '',
+        state: '',
+        city: '',
+        area: '',
+    })
     const [fields, setFields] = useState([''])
+    const [termsfields, settermFields] = useState([''])
 
     // handle
 
@@ -65,16 +81,91 @@ const ApprovalEdit = () => {
         }))
     }
 
+    // 
+
+
+
+    // handle fields
+    const handleTermAddField = () => {
+        settermFields([...termsfields, ''])
+    }
+
+    const handleTermsRemoveField = index => {
+        const newFields = [...termsfields]
+        console.log(index, "indx")
+        // newFields.pop(index)
+        newFields.splice(index, 1)
+        settermFields(newFields)
+    }
+
+    const handleTermChange = (index, event) => {
+        const newFields = [...termsfields]
+        newFields[index] = event.target.value
+        settermFields(newFields)
+        setaddcoupondata(prev => ({
+            ...prev,
+            terms: newFields
+        }))
+    }
+
+
+
+    // description 
+    // 🟢 Handle Title Change
+    const handleDescriptionTitleChange = (blockIndex, e) => {
+        const updated = [...addcoupondata.description]
+        updated[blockIndex].title = e.target.value
+        setaddcoupondata(prev => ({ ...prev, description: updated }))
+    }
+
+    // 🔵 Handle Desc Line Change
+    const handleDescriptionDescChange = (blockIndex, descIndex, e) => {
+        const updated = [...addcoupondata.description]
+        updated[blockIndex].desc[descIndex] = e.target.value
+        setaddcoupondata(prev => ({ ...prev, description: updated }))
+    }
+
+    // ➕ Add New Desc Line
+    const handleAddDescLine = (blockIndex) => {
+        const updated = [...addcoupondata.description]
+        updated[blockIndex].desc.push('')
+        setaddcoupondata(prev => ({ ...prev, description: updated }))
+    }
+
+    // ❌ Remove Desc Line
+    const handleRemoveDescLine = (blockIndex, descIndex) => {
+        const updated = [...addcoupondata.description]
+        updated[blockIndex].desc.splice(descIndex, 1)
+        setaddcoupondata(prev => ({ ...prev, description: updated }))
+    }
+
+    // ➕ Add Entire Description Block
+    const handleAddDescriptionBlock = () => {
+        setaddcoupondata(prev => ({
+            ...prev,
+            description: [...prev.description, { title: '', desc: [''] }]
+        }))
+    }
+
+    // ❌ Remove Entire Description Block
+    const handleRemoveDescriptionBlock = (blockIndex) => {
+        const updated = [...addcoupondata.description]
+        updated.splice(blockIndex, 1)
+        setaddcoupondata(prev => ({ ...prev, description: updated }))
+    }
+
+
+
     // discount
 
-    const [discountType, setDiscountType] = useState(addcoupondata.discountType || '')
-    const [fixedValue, setFixedValue] = useState('')
-    const [percentage, setPercentage] = useState('')
+    // const [discountType, setDiscountType] = useState(addcoupondata.discountType || '')
+    // const [fixedValue, setFixedValue] = useState('')
+    // const [percentage, setPercentage] = useState('')
 
-    const handleChangediscount = event => {
-        setDiscountType(event.target.value)
-    }
-    //
+    // const handleChangediscount = event => {
+    //     setDiscountType(event.target.value)
+    // }
+    // //
 
     const [date, setDate] = useState(new Date())
 
@@ -121,20 +212,20 @@ const ApprovalEdit = () => {
         let errors = {}
 
         // Validate discount fields conditionally
-        if (data.discountType === 'fixed') {
-            if (!data.fixedvalue) {
-                errors.fixedvalue = 'Fixed value is required'
-            }
-        } else if (data.discountType === 'percentage') {
-            if (!data.percentage) {
-                errors.percentage = 'Percentage is required'
-            }
-        }
+        // if (data.discountType === 'fixed') {
+        //     if (!data.fixedvalue) {
+        //         errors.fixedvalue = 'Fixed value is required'
+        //     }
+        // } else if (data.discountType === 'percentage') {
+        //     if (!data.percentage) {
+        //         errors.percentage = 'Percentage is required'
+        //     }
+        // }
 
         // Validate remaining common fields
         if (!data.vouchertype) errors.vouchertype = 'Voucher Type is required'
         if (!data.status) errors.status = 'Status is required'
-        if (!data.description) errors.description = 'Deal Description is required'
+        if (!data.description[0]) errors.description = 'Deal Description is required'
         if (!data.title) errors.title = 'Title is required'
         if (!data.category) errors.category = 'Category is required'
         if (!data.expiryDate) errors.expiryDate = 'Expiry Date is required'
@@ -146,7 +237,7 @@ const ApprovalEdit = () => {
         if (!data.how_to_redeem || !Array.isArray(data.how_to_redeem) || data.how_to_redeem.some(item => !item.trim())) {
             errors.how_to_redeem = 'All How to Redeem steps must be filled'
         }
-        if (!data.terms) errors.terms = 'Terms & Conditions are required'
+        if (!data.terms[0]) errors.terms = 'Terms & Conditions are required'
         if (!data.subtitle) errors.subtitle = 'Subtitle is required'
         if (!data.images[0].webimage) {
             errors.webimage = 'Web Image is required'
@@ -187,6 +278,7 @@ const ApprovalEdit = () => {
             })
 
             setFields(data.how_to_redeem ?? [''])
+            settermFields(data.terms ?? [''])
 
             // fetch dependent dropdowns
             if (data.country?._id) states(data.country._id)
@@ -220,15 +312,15 @@ const ApprovalEdit = () => {
 
 
 
-    useEffect(() => {
-        if (addcoupondata.fixedvalue) {
-            setDiscountType('fixed');
-        } else if (addcoupondata.percentage) {
-            setDiscountType('percentage');
-        } else {
-            setDiscountType(''); // Reset if none
-        }
-    }, [addcoupondata.fixedvalue, addcoupondata.percentage]);
+    // useEffect(() => {
+    //     if (addcoupondata.fixedvalue) {
+    //         setDiscountType('fixed');
+    //     } else if (addcoupondata.percentage) {
+    //         setDiscountType('percentage');
+    //     } else {
+    //         setDiscountType(''); // Reset if none
+    //     }
+    // }, [addcoupondata.fixedvalue, addcoupondata.percentage]);
 
 
     // img
@@ -480,7 +572,7 @@ const ApprovalEdit = () => {
 
 
 
-
+                {/* 
                 <div className='flex flex-col m-2'>
                     <div className='m-2'>
                         <TextField
@@ -496,8 +588,83 @@ const ApprovalEdit = () => {
                             helperText={formErrors.description}
                         />
                     </div>
-                </div>
+                </div> */}
             </div>
+
+            <div className='my-4 mx-2 flex-col '>
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    {addcoupondata.description.map((block, blockIndex) => (
+                        <Card key={blockIndex} variant='outlined' sx={{ p: 2 }}>
+                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 2 }}>
+                                <Typography variant='h6'>
+                                    Heading  {blockIndex + 1}
+                                </Typography>
+                                <IconButton
+                                    onClick={() => handleRemoveDescriptionBlock(blockIndex)}
+                                    color='error'
+                                    disabled={addcoupondata.description.length === 1}
+                                >
+                                    <Trash2 size={20} />
+                                </IconButton>
+                            </Box>
+
+                            {/* 🟢 Title */}
+                            <TextField
+                                fullWidth
+                                label='Title'
+                                value={block.title}
+                                onChange={e => handleDescriptionTitleChange(blockIndex, e)}
+                                sx={{ mt: 2, mx: 2, padding: 1 }}
+                                error={!!formErrors?.[`description_${blockIndex}_title`]}
+                                helperText={formErrors?.[`description_${blockIndex}_title`]}
+                            />
+
+                            {/* 🔵 Desc Lines */}
+                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mt: 2 }}>
+                                {block.desc.map((line, descIndex) => (
+                                    <Box key={descIndex} sx={{ display: 'flex', alignItems: 'center', gap: 1, padding: 1, mx: 2 }}>
+                                        <TextField
+                                            fullWidth
+                                            label={`Heading ${descIndex + 1}`}
+                                            value={line}
+                                            onChange={e => handleDescriptionDescChange(blockIndex, descIndex, e)}
+                                            error={!!formErrors?.[`description_${blockIndex}_desc_${descIndex}`]}
+                                            helperText={formErrors?.[`description_${blockIndex}_desc_${descIndex}`]}
+                                        />
+                                        <IconButton
+                                            onClick={() => handleRemoveDescLine(blockIndex, descIndex)}
+                                            color='error'
+                                            disabled={block.desc.length === 1}
+                                        >
+                                            <Trash2 size={20} />
+                                        </IconButton>
+                                    </Box>
+                                ))}
+                                <IconButton
+                                    onClick={() => handleAddDescLine(blockIndex)}
+                                    color='primary'
+                                    sx={{ alignSelf: 'flex-start' }}
+                                >
+                                    <Plus size={20} />
+                                </IconButton>
+                            </Box>
+                        </Card>
+                    ))}
+
+                    {/* ➕ Add New Description Block */}
+                    <Button
+                        variant='outlined'
+                        color='primary'
+                        startIcon={<Plus />}
+                        onClick={handleAddDescriptionBlock}
+                        sx={{ alignSelf: 'flex-start' }}
+                    >
+                        Add Heading Block
+                    </Button>
+                </Box>
+            </div>
+
+
 
             {/* validity */}
             <div className='shadow p-6 m-2'>
@@ -671,7 +838,7 @@ const ApprovalEdit = () => {
                 </div>
                 {/* terms and condition */}
 
-                <div className='flex flex-col m-2'>
+                {/* <div className='flex flex-col m-2'>
                     <div className='m-2'>
                         <TextField
                             fullWidth
@@ -686,12 +853,48 @@ const ApprovalEdit = () => {
                             helperText={formErrors.terms}
                         />
                     </div>
-                </div>
+                </div> */}
             </div>
+
+
+
+            <div className='shadow p-2 m-2'>
+
+                <h2 className='m-3'>Terms and Condition</h2>
+                <div className='m-4 flex-col'>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                        {termsfields.map((value, index) => (
+                            <Box key={index} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                <TextField
+                                    fullWidth
+                                    label={`Terms And Conditions ${index + 1}`}
+                                    value={value}
+                                    onChange={e => handleTermChange(index, e)}
+                                    error={!!formErrors.terms}
+                                    helperText={formErrors.terms}
+                                />
+                                <IconButton
+                                    onClick={() => handleTermsRemoveField(index)}
+                                    aria-label='delete'
+                                    color='error'
+                                    disabled={termsfields.length === 1}
+                                >
+                                    <Trash2 size={20} />
+                                </IconButton>
+                            </Box>
+                        ))}
+                        <IconButton onClick={handleTermAddField} aria-label='add' color='primary' sx={{ alignSelf: 'flex-start' }}>
+                            <Plus size={20} />
+                        </IconButton>
+                    </Box>
+                </div>
+
+            </div>
+
 
             {/* Discount Information */}
 
-            <div className='shadow p-6 m-2'>
+            {/* <div className='shadow p-6 m-2'>
                 <div className='m-4'>
                     <h2>Discount Information</h2>
                 </div>
@@ -783,7 +986,7 @@ const ApprovalEdit = () => {
                         </Grid>
                     </Grid>
                 </FormControl>
-            </div>
+            </div> */}
 
             {/*  */}
 
