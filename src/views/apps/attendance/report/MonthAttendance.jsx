@@ -437,7 +437,7 @@ const MonthlyAttendanceInfo = () => {
         Leave = <span style={{ color: '#ff9800', fontWeight: 'bold' }}>L</span>,
         Holiday = <span style={{ color: '#2196f3', fontWeight: 'bold' }}>H</span>,
         Off Day =<span style={{ color: '#9e9e9e', fontWeight: 'bold' }}>O</span>,
-        Half Day =<span style={{ color: '#ffeb3b', fontWeight: 'bold' }}>HD</span>
+        Half Day =<span style={{ color: '#ffeb3b', fontWeight: 'bold' }}>HD</span>,
         Late Day =<span style={{ color: '#9e9eb6c', fontWeight: 'bold' }}>LT</span>
       </Typography>
 
