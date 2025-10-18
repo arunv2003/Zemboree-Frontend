@@ -25,9 +25,7 @@ import {
   createColumnHelper,
 } from '@tanstack/react-table'
 import { rankItem } from '@tanstack/match-sorter-utils'
-import classnames from 'classnames'
 import CustomTextField from '@core/components/mui/TextField'
-import ChevronRight from '@menu/svg/ChevronRight'
 import styles from '@core/styles/table.module.css'
 import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
 import DeleteConfirmationDialog from '../../deleteConfirmation'
@@ -76,7 +74,7 @@ const OfficePolicy = () => {
       const res = await officePolicyService.getPolicy()
       if (res.data) setData(res.data)
     } catch (err) {
-      console.error(err)
+     
     }
     setIsLoading(false)
   }
@@ -85,19 +83,28 @@ const OfficePolicy = () => {
     fetchPolicies()
   }, [])
 
-  // Transform frontend weeklyOff + dayOptions to backend format
   const transformWeeklyOff = () => {
     const result = {}
     weekDays.forEach(day => {
       const lower = day.toLowerCase()
       const isClosed = weeklyOff.includes(day)
-      const type = isClosed ? (dayOptions[day] || `All ${day}`) : 'None'
-      result[lower] = { isClosed, type }
+
+      let pattern = 'None'
+      let days = []
+
+      if (isClosed) {
+        const option = dayOptions[day] || `All ${day}`
+        if (option.includes('All')) pattern = 'All'
+        else if (option.includes('First and Third')) pattern = '1st & 3rd'
+        else if (option.includes('Second and Fourth')) pattern = '2nd & 4th'
+        days = [day]
+      }
+
+      result[lower] = { isClosed, pattern, days }
     })
     return result
   }
 
-  // Create Policy
   const createPolicy = async () => {
     try {
       const transformedWeeklyOff = transformWeeklyOff()
@@ -111,7 +118,7 @@ const OfficePolicy = () => {
     }
   }
 
-  // Reset Add/Edit Form
+ 
   const resetForm = () => {
     setGroup('')
     setWeeklyOff([])
@@ -130,13 +137,12 @@ const OfficePolicy = () => {
     }
   }
 
-  // Open Add Dialog (always clean)
+  // Open Add Dialog
   const handleAddOpen = () => {
     resetForm()
     setAddOpen(true)
   }
 
-  // Open Edit Dialog
   const handleEditClick = policy => {
     setSelectedPolicy(policy)
     setGroup(policy.group || '')
@@ -150,8 +156,8 @@ const OfficePolicy = () => {
         if (val.isClosed) {
           days.push(formattedDay)
           let label = `All ${formattedDay}`
-          if (val.type === '1st & 3rd') label = `First and Third ${formattedDay}`
-          else if (val.type === '2nd & 4th') label = `Second and Fourth ${formattedDay}`
+          if (val.pattern === '1st & 3rd') label = `First and Third ${formattedDay}`
+          else if (val.pattern === '2nd & 4th') label = `Second and Fourth ${formattedDay}`
           options[formattedDay] = label
         }
       })
@@ -187,7 +193,7 @@ const OfficePolicy = () => {
           if (w && typeof w === 'object') {
             return Object.entries(w)
               .filter(([, val]) => val.isClosed)
-              .map(([day, val]) => val.type)
+              .map(([day, val]) => `${val.pattern} (${val.days.join(', ')})`)
               .join(', ')
           } else {
             return '—'
@@ -230,7 +236,7 @@ const OfficePolicy = () => {
   return (
     <Card sx={{ overflowX: 'auto' }}>
       <CardHeader
-        title={<Typography variant='h4'>Policy</Typography>}
+        title={<Typography variant='h4'>Office Policy</Typography>}
         action={
           <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
             <DebouncedInput
@@ -246,7 +252,7 @@ const OfficePolicy = () => {
         }
       />
 
-      {/* Responsive Table */}
+      {/* Table */}
       <Box sx={{ width: '100%', overflowX: 'auto' }}>
         <table className={styles.table} style={{ minWidth: 600, width: '100%' }}>
           <thead>
@@ -329,7 +335,7 @@ const OfficePolicy = () => {
 
                   <TextField
                     select
-                    label='Type'
+                    label='Pattern'
                     size='small'
                     sx={{ width: { sm: '30%', xs: '100%' } }}
                     value={dayOptions[day] || `All ${day}`}
@@ -353,7 +359,7 @@ const OfficePolicy = () => {
         </Box>
       </Dialog>
 
-      {/* Edit Policy Dialog */}
+      {/* Edit Dialog */}
       <EditPolicyDialog
         open={editOpen}
         onClose={() => setEditOpen(false)}

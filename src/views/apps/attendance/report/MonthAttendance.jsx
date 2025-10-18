@@ -288,7 +288,7 @@ const MonthlyAttendanceInfo = () => {
         }
         const res = await EmployeeService.getSearchEmployee(query)
         setEmployeeList(res?.data || [])
-      } catch {}
+      } catch { }
     } else {
       setEmployeeList([])
     }
@@ -317,161 +317,163 @@ const MonthlyAttendanceInfo = () => {
 
   return (
     <Card>
-  {/* Header */}
-  <CardContent>
-    <Typography variant='h4'>Monthly Attendance</Typography>
-  </CardContent>
+      {/* Header */}
+      <CardContent>
+        <Typography variant='h4'>Monthly Attendance</Typography>
+      </CardContent>
 
-  {/* Top Row: Export Icons */}
-  <Box display='flex' justifyContent='flex-end'>
-    <Tooltip title='Print Report'>
-      <IconButton size='small' onClick={handlePrint}>
-        <i className='tabler-printer' />
-      </IconButton>
-    </Tooltip>
+      {/* Top Row: Export Icons */}
+      <Box display='flex' justifyContent='flex-end'>
+        <Tooltip title='Print Report'>
+          <IconButton size='small' onClick={handlePrint}>
+            <i className='tabler-printer' />
+          </IconButton>
+        </Tooltip>
 
-    <Tooltip title='Export to PDF'>
-      <IconButton size='small' onClick={handleExportPDF}>
-        <i className='tabler-file-type-pdf' />
-      </IconButton>
-    </Tooltip>
+        <Tooltip title='Export to PDF'>
+          <IconButton size='small' onClick={handleExportPDF}>
+            <i className='tabler-file-type-pdf' />
+          </IconButton>
+        </Tooltip>
 
-    <Tooltip title='Export to Excel'>
-      <IconButton size='small' onClick={handleExportExcel}>
-        <i className='tabler-file-type-xls' />
-      </IconButton>
-    </Tooltip>
-  </Box>
+        <Tooltip title='Export to Excel'>
+          <IconButton size='small' onClick={handleExportExcel}>
+            <i className='tabler-file-type-xls' />
+          </IconButton>
+        </Tooltip>
+      </Box>
 
-  {/* Filters Row */}
-  <Box p={2}>
-    <Grid container spacing={2} alignItems='center'>
-      {/* Department */}
-      <Grid item xs={12} sm={3}>
-        <CustomTextField
-          select
-          fullWidth
-          label='Department'
-          name='department'
-          value={form.department}
-          onChange={handleChange}
-        >
-          <MenuItem value=''>Select Department</MenuItem>
-          {departmentList.map(dep => (
-            <MenuItem key={dep._id} value={dep._id}>
-              {dep.name}
-            </MenuItem>
-          ))}
-        </CustomTextField>
-      </Grid>
-
-      {/* Designation */}
-      <Grid item xs={12} sm={3}>
-        <CustomTextField
-          select
-          fullWidth
-          label='Designation'
-          name='designation'
-          value={form.designation}
-          onChange={handleChange}
-        >
-          <MenuItem value=''>Select Designation</MenuItem>
-          {designationList.map(des => (
-            <MenuItem key={des._id} value={des._id}>
-              {des.name}
-            </MenuItem>
-          ))}
-        </CustomTextField>
-      </Grid>
-
-      {/* Branch */}
-      <Grid item xs={12} sm={3}>
-        <CustomTextField
-          select
-          fullWidth
-          label='Branch'
-          name='branch'
-          value={form.branch}
-          onChange={handleChange}
-        >
-          <MenuItem value=''>Select Branch</MenuItem>
-          {branchList.map(branch => (
-            <MenuItem key={branch._id} value={branch._id}>
-              {branch.name}
-            </MenuItem>
-          ))}
-        </CustomTextField>
-      </Grid>
-
-      {/* Month + Get Data */}
-      <Grid item xs={12} sm={3}>
-        <Box display='flex' alignItems='center' gap={1}>
-          <CustomTextField
-            type='month'
-            label='Select Month'
-            value={month}
-            onChange={e => setMonth(e.target.value)}
-            InputLabelProps={{ shrink: true }}
-            size='small'
-            fullWidth
-          />
-          {hasPermission('attendance_monthly_Attendance:add') && (
-            <Button
-              variant='contained'
-              onClick={handleGetData}
-              sx={{ height: '40px', whiteSpace: 'nowrap', mt: 5 }}
+      {/* Filters Row */}
+      <Box p={2}>
+        <Grid container spacing={2} alignItems='center'>
+          {/* Department */}
+          <Grid item xs={12} sm={3}>
+            <CustomTextField
+              select
+              fullWidth
+              label='Department'
+              name='department'
+              value={form.department}
+              onChange={handleChange}
             >
-              Get Data
-            </Button>
-          )}
-        </Box>
-      </Grid>
-    </Grid>
-  </Box>
-
-  {/* Legend */}
-  <Typography variant='body2' sx={{ mb: 2, p: 2 }}>
-    <strong>Legend:</strong> Present = <span style={{ color: '#4caf50', fontWeight: 'bold' }}>P</span>, Absent =
-    <span style={{ color: '#f44336', fontWeight: 'bold' }}>A</span>, Leave =
-    <span style={{ color: '#ff9800', fontWeight: 'bold' }}>L</span>, Holiday =
-    <span style={{ color: '#2196f3', fontWeight: 'bold' }}>H</span>, Off Day =
-    <span style={{ color: '#9e9e9e', fontWeight: 'bold' }}>O</span>, Half Day =
-    <span style={{ color: '#ffeb3b', fontWeight: 'bold' }}>HD</span>
-  </Typography>
-
-  {/* Table */}
-  <CardContent>
-    <div className='overflow-x-auto' id='monthly-attendance-table'>
-      <table className={styles.table}>
-        <thead>
-          {table.getHeaderGroups().map(headerGroup => (
-            <tr key={headerGroup.id}>
-              {headerGroup.headers.map(header => (
-                <th key={header.id} style={{ minWidth: header.column.columnDef.size }}>
-                  {flexRender(header.column.columnDef.header, header.getContext())}
-                </th>
+              <MenuItem value=''>Select Department</MenuItem>
+              {departmentList.map(dep => (
+                <MenuItem key={dep._id} value={dep._id}>
+                  {dep.name}
+                </MenuItem>
               ))}
-            </tr>
-          ))}
-        </thead>
-        <tbody>
-          {table.getRowModel().rows.map(row => (
-            <tr key={row.id}>
-              {row.getVisibleCells().map(cell => (
-                <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+            </CustomTextField>
+          </Grid>
+
+          {/* Designation */}
+          <Grid item xs={12} sm={3}>
+            <CustomTextField
+              select
+              fullWidth
+              label='Designation'
+              name='designation'
+              value={form.designation}
+              onChange={handleChange}
+            >
+              <MenuItem value=''>Select Designation</MenuItem>
+              {designationList.map(des => (
+                <MenuItem key={des._id} value={des._id}>
+                  {des.name}
+                </MenuItem>
               ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+            </CustomTextField>
+          </Grid>
 
-    <TablePaginationComponent table={table} />
-  </CardContent>
+          {/* Branch */}
+          <Grid item xs={12} sm={3}>
+            <CustomTextField
+              select
+              fullWidth
+              label='Branch'
+              name='branch'
+              value={form.branch}
+              onChange={handleChange}
+            >
+              <MenuItem value=''>Select Branch</MenuItem>
+              {branchList.map(branch => (
+                <MenuItem key={branch._id} value={branch._id}>
+                  {branch.name}
+                </MenuItem>
+              ))}
+            </CustomTextField>
+          </Grid>
 
-  {/* Print Styles */}
-  <style>
-    {`
+          {/* Month + Get Data */}
+          <Grid item xs={12} sm={3}>
+            <Box display='flex' alignItems='center' gap={1}>
+              <CustomTextField
+                type='month'
+                label='Select Month'
+                value={month}
+                onChange={e => setMonth(e.target.value)}
+                InputLabelProps={{ shrink: true }}
+                size='small'
+                fullWidth
+              />
+              {hasPermission('attendance_monthly_Attendance:add') && (
+                <Button
+                  variant='contained'
+                  onClick={handleGetData}
+                  sx={{ height: '40px', whiteSpace: 'nowrap', mt: 5 }}
+                >
+                  Get Data
+                </Button>
+              )}
+            </Box>
+          </Grid>
+        </Grid>
+      </Box>
+
+      {/* Legend */}
+      <Typography variant='body2' sx={{ mb: 2, p: 2 }}>
+        <strong>Legend:</strong>
+        Present = <span style={{ color: '#4caf50', fontWeight: 'bold' }}>P</span>,
+        Absent = <span style={{ color: '#f44336', fontWeight: 'bold' }}>A</span>,
+        Leave = <span style={{ color: '#ff9800', fontWeight: 'bold' }}>L</span>,
+        Holiday = <span style={{ color: '#2196f3', fontWeight: 'bold' }}>H</span>,
+        Off Day =<span style={{ color: '#9e9e9e', fontWeight: 'bold' }}>O</span>,
+        Half Day =<span style={{ color: '#ffeb3b', fontWeight: 'bold' }}>HD</span>
+        Late Day =<span style={{ color: '#9e9eb6c', fontWeight: 'bold' }}>LT</span>
+      </Typography>
+
+      {/* Table */}
+      <CardContent>
+        <div className='overflow-x-auto' id='monthly-attendance-table'>
+          <table className={styles.table}>
+            <thead>
+              {table.getHeaderGroups().map(headerGroup => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map(header => (
+                    <th key={header.id} style={{ minWidth: header.column.columnDef.size }}>
+                      {flexRender(header.column.columnDef.header, header.getContext())}
+                    </th>
+                  ))}
+                </tr>
+              ))}
+            </thead>
+            <tbody>
+              {table.getRowModel().rows.map(row => (
+                <tr key={row.id}>
+                  {row.getVisibleCells().map(cell => (
+                    <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <TablePaginationComponent table={table} />
+      </CardContent>
+
+      {/* Print Styles */}
+      <style>
+        {`
       @media print {
         body { margin: 0; padding: 0; }
         #monthly-attendance-table { width: 100%; overflow: visible; font-size: 10px; }
@@ -480,8 +482,8 @@ const MonthlyAttendanceInfo = () => {
         @page { size: landscape; margin: 10mm; }
       }
     `}
-  </style>
-</Card>
+      </style>
+    </Card>
 
   )
 }

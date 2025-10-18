@@ -19,33 +19,34 @@ const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Satur
 
 const EditPolicyDialog = ({ open, onClose, initialData, weeklyOff, setWeeklyOff, dayOptions, setDayOptions, group, setGroup, onSave }) => {
   
-  useEffect(() => {
-    if (!open || !initialData) return
+useEffect(() => {
+  if (!open || !initialData) return;
 
-    setGroup(initialData.group || '')
+  setGroup(initialData.group || '');
 
-    const w = initialData.weeklyOff
-    const days = []
-    const options = {}
+  const weeklyData = initialData.weeklyOff || {};
+  const days = [];
+  const options = {};
 
-    if (w && typeof w === 'object') {
-      Object.entries(w).forEach(([key, info]) => {
-        const day = key.charAt(0).toUpperCase() + key.slice(1).toLowerCase()
-        if (info?.isClosed) {
-          days.push(day)
-          let opt = `All ${day}`
-          if (info.type?.toLowerCase().includes('1st') || info.type?.toLowerCase().includes('first'))
-            opt = `First and Third ${day}`
-          else if (info.type?.toLowerCase().includes('2nd') || info.type?.toLowerCase().includes('second'))
-            opt = `Second and Fourth ${day}`
-          options[day] = opt
-        }
-      })
+  weekDays.forEach(day => {
+    const lower = day.toLowerCase();
+    const info = weeklyData[lower];
+
+    if (info?.isClosed) {
+      days.push(day);
+
+      let label = `All ${day}`;
+      if (info.pattern === '1st & 3rd') label = `First and Third ${day}`;
+      else if (info.pattern === '2nd & 4th') label = `Second and Fourth ${day}`;
+
+      options[day] = label;
     }
+  });
 
-    setWeeklyOff(days)
-    setDayOptions(options)
-  }, [initialData, open])
+  setWeeklyOff(days);
+  setDayOptions(options);
+}, [initialData, open]);
+
 
   const handleCheckboxChange = (day, checked) => {
     if (checked) setWeeklyOff(prev => [...prev, day])
