@@ -3,7 +3,7 @@ import { useState, useRef } from 'react'
 import { useReactToPrint } from 'react-to-print'
 import { jsPDF } from 'jspdf'
 import html2canvas from 'html2canvas'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -24,7 +24,7 @@ const PreviewActions = ({ id, onButtonClick, componentRef, invoiceData ,Getdatab
   const [paymentDrawerOpen, setPaymentDrawerOpen] = useState(false)
   const [EditModalOpen, setEditModalOpen] = useState(false)
   const [sendDrawerOpen, setSendDrawerOpen] = useState(false)
-
+  
   // Hooks
   const { lang: locale } = useParams()
 
@@ -51,6 +51,7 @@ const PreviewActions = ({ id, onButtonClick, componentRef, invoiceData ,Getdatab
     setEditModalOpen(true)
     const InvoiceId = await BannerInvoice.getInvoiceId()
     setInvoiceId(InvoiceId?.data)
+    
   }
 
   return (

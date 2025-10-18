@@ -6,8 +6,9 @@ import BannerListing from "@/services/premium-listing/banner.service"
 import PaidListing from "@/services/premium-listing/paidListing.service"
 import FixedListing from "@/services/premium-listing/fixedListing.service"
 import { toast } from 'react-toastify';
+import { useRouter } from 'next/navigation';
 export default function EstimatePage({ invoiceData, invoiceId,setEditModalOpen ,Getdatabyid}) {
-
+ const router =useRouter()
 console.log(invoiceData,"invoiceDatainvoiceData");
 
     const [BusinessInfo, setBusinessInfo] = useState({
@@ -103,7 +104,7 @@ console.log(invoiceData,"invoiceDatainvoiceData");
             Getdatabyid()
             setEditModalOpen(false);
         }
-        
+        router.push("/en/apps/listingInvoice/list")
     }
 
 
