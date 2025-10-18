@@ -108,7 +108,7 @@
             },
             {
                 "type": "item",
-                "label": "Packages Trasansaction",
+                "label": "Packages Transaction",
                 "href": "/apps/listing/packages/transaction",
                 "permissions": [
                     "listing_packages_transaction:view"

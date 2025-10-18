@@ -14,6 +14,7 @@ const salarySetupServices = {
             }
 
             const response = await axios.post(`${BASE_URL}/admin/payroll/createSalarySetup`, data, { headers })
+            toast.success(response.data.message)
             return response.data
         } catch (error) {
             console.error('Error adding reaction:', error)

@@ -14,7 +14,6 @@ const generateSalaryServices = {
             }
 
             const response = await axios.post(`${BASE_URL}/admin/payroll/generateSalary`, data, { headers })
-            console.log(response.data , "generateSalaryjbdnnm")
             toast.success(response.data.message)
             return response.data
         } catch (error) {

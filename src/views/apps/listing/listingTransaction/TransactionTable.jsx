@@ -119,7 +119,7 @@ export default function ListingTransactionTable() {
                         </TableCell>
 
                         <TableCell>Package ID</TableCell>
-                        <TableCell>Paid Via</TableCell>
+                        {/* <TableCell>Paid Via</TableCell> */}
                         <TableCell>
                             <TableSortLabel
                                 active={orderBy === 'price'}
@@ -133,7 +133,7 @@ export default function ListingTransactionTable() {
                         <TableCell>Transaction ID</TableCell>
                         {/* <TableCell>Order Status</TableCell> */}
                         <TableCell>Status</TableCell>
-                        <TableCell>User</TableCell>
+                        <TableCell>Company Name</TableCell>
                         <TableCell>Date</TableCell>
                         <TableCell>Action</TableCell>
                     </TableRow>
@@ -142,13 +142,13 @@ export default function ListingTransactionTable() {
                 <TableBody>
                     {paginatedData.map((row) => (
                         <TableRow key={row._id} className="border-b">
-                            <TableCell>{row.orderId}</TableCell>
+                            <TableCell>{row?.orderId}</TableCell>
                             <TableCell>
-                                {row.packageId || '-'}
+                                {row?.packageId?.title || '-'}
                             </TableCell>
-                            <TableCell>{row.paid_via}</TableCell>
-                            <TableCell>₹{row?.price}</TableCell>
-                            <TableCell>{row.payment_id === "0" ? '-' : row.payment_id}</TableCell>
+                            {/* <TableCell>{row.paid_via}</TableCell> */}
+                            <TableCell>₹{row?.packageId?.price}</TableCell>
+                            <TableCell>{row?.payment_id === "0" ? '-' : row?.payment_id}</TableCell>
 
                             {/* <TableCell>
                                 <Chip
@@ -168,7 +168,7 @@ export default function ListingTransactionTable() {
                             </TableCell>
 
                             <TableCell>
-                                {row.user?.name || row.user?.email || '-'}
+                                {row.user?.companyInfo?.companyName || row.user?.email || '-'}
                             </TableCell>
 
                             <TableCell>
