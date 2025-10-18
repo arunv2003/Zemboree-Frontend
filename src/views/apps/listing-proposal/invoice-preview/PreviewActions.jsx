@@ -21,15 +21,17 @@ import SendInvoiceDrawer from '@views/apps/invoice/shared/SendInvoiceDrawer'
 // Util Imports
 import { getLocalizedUrl } from '@/utils/i18n'
 import { toast } from 'react-toastify'
+import { Dialog, DialogTitle } from '@mui/material'
+import DialogCloseButton from '@/components/dialogs/DialogCloseButton'
+import PaymentForm from '@/components/dialogs/premium-listing/InvoiceGanerate/add-premiumPayment.dialogs'
 
 const PreviewActions = ({ id, onButtonClick, componentRef, invoiceData }) => {
-
-
 
 
   // States
   const [paymentDrawerOpen, setPaymentDrawerOpen] = useState(false)
   const [sendDrawerOpen, setSendDrawerOpen] = useState(false)
+  const [EditModalOpen, setEditModalOpen] = useState(false)
 
   // Hooks
   const { lang: locale } = useParams()
@@ -54,24 +56,8 @@ const PreviewActions = ({ id, onButtonClick, componentRef, invoiceData }) => {
   }
 
   const handleInvoice = async () => {
-    console.log(invoiceData, "invoiceDatainvoiceData");
-    const ListingType = invoiceData.type
-    const Id = invoiceData?._id
-    const formData = {
-      status: "INVOICED",
-      invoiceDate: new Date().toISOString()
-    }
-
-    if (ListingType === "Banner") {
-      const result = await BannerListing.invoiceGenerate(Id, formData)
-      toast.success(result.message)
-    } else if (ListingType === "PaidListing") {
-      const result = await PaidListing.generateInvoiced(Id, formData)
-      toast.success(result.message)
-    } else {
-      const result = await FixedListing.InvoiceGen(Id, formData)
-      toast.success(result.message)
-    }
+    console.log("jashajsasas");
+    setEditModalOpen(true)
 
   }
 
@@ -102,24 +88,14 @@ const PreviewActions = ({ id, onButtonClick, componentRef, invoiceData }) => {
             <Button fullWidth color='secondary' variant='tonal' className='capitalize' onClick={onButtonClick}>
               Print
             </Button>
-            {/* <Button
-              fullWidth
-              component={Link}
-              color='secondary'
-              variant='tonal'
-              className='capitalize'
-              href={getLocalizedUrl(`/apps/invoice/edit/${id}`, locale)}
-            >
-              Edit
-            </Button> */}
           </div>
           <Button
             fullWidth
             color='success'
             variant='contained'
             className='capitalize'
-            // onClick={handleInvoice}
-          // startIcon={<i className='tabler-currency-dollar' />}
+            onClick={handleInvoice}
+
           >
             Convert In Paid
           </Button>
@@ -127,6 +103,14 @@ const PreviewActions = ({ id, onButtonClick, componentRef, invoiceData }) => {
       </Card>
       <AddPaymentDrawer open={paymentDrawerOpen} handleClose={() => setPaymentDrawerOpen(false)} />
       <SendInvoiceDrawer open={sendDrawerOpen} handleClose={() => setSendDrawerOpen(false)} />
+      <Dialog fullWidth open={EditModalOpen} maxWidth='md' scroll='body' sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
+        <DialogCloseButton onClick={() => setEditModalOpen(false)} disableRipple>
+          <i className='tabler-x' />
+        </DialogCloseButton>
+        <DialogTitle variant='h4' className='flex gap-2 flex-col text-center   '>
+          <PaymentForm setEditModalOpen={setEditModalOpen} invoiceData={invoiceData} />
+        </DialogTitle>
+      </Dialog>
     </>
   )
 }

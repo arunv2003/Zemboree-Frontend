@@ -189,6 +189,20 @@ const bannerService = {
             throw error;
         }
     },
+    addPaymentInvoice: async (invoiceId, data) => {
+        console.log(data,"datadata");
+        
+         const headers = {
+                Authorization: `Bearer ${token}`,
+            };
+        try {
+            const response = await axios.put(`${BASE_URL}/admin/banner/add-payement/${invoiceId}`, data, { headers })
+            return response.data
+        } catch (error) {
+            // toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
     sendMail: async (data) => {
         try {
             const headers = {
@@ -201,7 +215,7 @@ const bannerService = {
             throw error;
         }
     },
-    CompanyDetails:async()=>{
+    CompanyDetails: async () => {
         try {
             const headers = {
                 Authorization: `Bearer ${token}`,

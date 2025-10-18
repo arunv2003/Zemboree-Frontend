@@ -56,8 +56,7 @@ const PreviewCard = ({ invoiceData }) => {
                     <Typography color='text.primary'>{`Phone📞: ${data?.contact_no}`}</Typography>
                     <Typography color='text.primary'>{`Email✉️: ${data?.email}`}</Typography>
                     <Typography color='text.primary'>{`GST No.🧾: ${data?.company_gst_number}`}</Typography>
-                    {/* <Typography color='text.primary'>123 Event Street, Venue City</Typography>
-                    <Typography color='text.primary'>+1 (234) 567 8901</Typography> */}
+                   
                   </div>
                 </div>
                 <div className='flex flex-col gap-6'>
@@ -125,9 +124,6 @@ const PreviewCard = ({ invoiceData }) => {
                   <tr>
                     <th className='!bg-transparent'>Package</th>
                     <th className='!bg-transparent'>Validity</th>
-                    {/* <th className='!bg-transparent'>Phone No</th> */}
-                    {/* <th className='!bg-transparent'>Price</th>
-                    <th className='!bg-transparent'>GST</th> */}
                     <th className='!bg-transparent'>Total</th>
                   </tr>
                 </thead>
@@ -151,21 +147,7 @@ const PreviewCard = ({ invoiceData }) => {
                       </Typography>
 
                     </td>
-                    {/* <td>
-                      <Typography color='text.primary'>
-                        {invoiceData?.basicDetails?.vendor?.contactInfo.phoneNo || '—'}
-                      </Typography>
-                    </td> */}
-                    {/* <td>
-                      <Typography color='text.primary'>
-                        ₹ {invoiceData?.amount?.Subtotal}
-                      </Typography>
-                    </td>
-                    <td>
-                      <Typography color='text.primary'>
-                        ₹ {invoiceData?.amount?.TAX18}
-                      </Typography>
-                    </td> */}
+                 
                     <td>
                       <Typography color='text.primary'>
                         ₹ {invoiceData?.amount?.EstimateTotal}
@@ -251,26 +233,7 @@ const PreviewCard = ({ invoiceData }) => {
           <Grid size={{ xs: 12 }}>
             <Divider className='border-dashed' />
           </Grid>
-          {/* <Grid size={{ xs: 12 }}>
-            <Typography>
-              <Typography component="span" className="font-medium" color="text.primary">
-                Terms & Conditions:
-              </Typography>
-                {Array.isArray(data?.terms) && data.terms.length > 0 ? (
-                  <ul>
-                    {data.terms.map((term, index) => (
-                      <li key={index}>
-                        <Typography component="span" color="text.primary">
-                          {term}
-                        </Typography>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <Typography color="text.secondary">No terms available.</Typography>
-                )}
-            </Typography>
-          </Grid> */}
+         
           <Grid size={{ xs: 12 }}>
             <Typography>
               <Typography component="span" className="font-medium" color="text.primary">
