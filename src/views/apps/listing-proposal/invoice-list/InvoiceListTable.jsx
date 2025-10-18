@@ -169,7 +169,7 @@ const InvoiceListTable = ({ invoiceData, deleteInvoice }) => {
           <Chip
             variant='tonal'
             label={row.original?.status}
-            color={row.original.status === 'PROPOSAL' ? 'success' : 'warning'}
+            color={row.original.status === 'PAID' ? 'success' : 'warning'}
             size='small'
           />
         )
