@@ -26,8 +26,13 @@ const PreviewCard = ({ invoiceData }) => {
     });
   };
 
+  // console.log(invoiceData, "Hellooo");
+
+
   const OurCopmanyDeta = async () => {
     const result = await companyData.CompanyDetails()
+    console.log(result, "resultresult");
+
     setData(result?.data[0])
   }
   useEffect(() => {
@@ -47,8 +52,10 @@ const PreviewCard = ({ invoiceData }) => {
                     <Logo />
                   </div>
                   <div>
-                    <Typography color='text.primary'>{`Address: ${data?.address}`}</Typography>
-                    <Typography color='text.primary'>{`Terms✅: ${data?.terms}`}</Typography>
+                    <Typography color='text.primary'>{`Address🏢: ${data?.address}`}</Typography>
+                    <Typography color='text.primary'>{`Phone📞: ${data?.contact_no}`}</Typography>
+                    <Typography color='text.primary'>{`Email✉️: ${data?.email}`}</Typography>
+                    <Typography color='text.primary'>{`GST No.🧾: ${data?.company_gst_number}`}</Typography>
                     {/* <Typography color='text.primary'>123 Event Street, Venue City</Typography>
                     <Typography color='text.primary'>+1 (234) 567 8901</Typography> */}
                   </div>
@@ -58,7 +65,20 @@ const PreviewCard = ({ invoiceData }) => {
                   <div className='flex flex-col gap-1'>
                     <Typography color='text.primary'>{`Date Issued: ${formatDate(invoiceData?.invoiceDate)}`}</Typography>
                     <Typography color='text.primary'>{`Status: ${invoiceData?.status}`}</Typography>
-                    {/* <Typography color='text.primary'>{`Order ID: ${invoiceData?.orderid}`}</Typography> */}
+                    <Typography
+                      sx={{
+                        color: 'white',
+                        px: 1,            // horizontal padding
+                        py: 0.5,          // vertical padding
+                        borderRadius: 1,
+                        width: 'fit-content',
+                        // border: '1px solid',
+                        backgroundColor: invoiceData?.status === "PAID" ? 'success.main' : 'error.main'
+                      }}
+                    >
+                      {invoiceData?.status === "PAID" ? "Paid" : "Unpaid"}
+                    </Typography>
+
                   </div>
                 </div>
               </div>
@@ -73,6 +93,8 @@ const PreviewCard = ({ invoiceData }) => {
                   </Typography>
                   <div>
                     <Typography>{invoiceData?.basicDetails && `${invoiceData?.basicDetails?.vendor?.companyInfo?.companyName}`}</Typography>
+                    <Typography>{invoiceData?.basicDetails && `Phone📞:${invoiceData?.basicDetails?.vendor?.contactInfo?.phoneNo}`}</Typography>
+                    <Typography>{invoiceData?.basicDetails?.invoiceData?.basicDetails?.vendor?.contactInfo?.email && `Email✉️:${invoiceData?.basicDetails?.vendor?.contactInfo?.email}`}</Typography>
                     <Typography>{`Business ID: ${invoiceData?.basicDetails?.vendor?.vendorId}`}</Typography>
                   </div>
                 </div>
@@ -189,19 +211,98 @@ const PreviewCard = ({ invoiceData }) => {
                     ₹ {invoiceData?.amount?.EstimateTotal}
                   </Typography>
                 </div>
+                <Divider className='mlb-2' />
+                <div className='flex items-center justify-between'>
+                  <Typography>Discount:</Typography>
+                  <Typography className="font-medium" color="text.primary">
+                    {invoiceData?.discountType === '%'
+                      ? `${invoiceData?.descount}%`
+                      : invoiceData?.discountType === 'fixed'
+                        ? `₹ ${invoiceData?.descount}`
+                        : invoiceData?.discount
+                    }
+                  </Typography>
+
+                </div>
+                <Divider className='mlb-2' />
+                <div className='flex items-center justify-between'>
+                  <Typography>Grand Total:</Typography>
+                  <Typography className='font-medium' color='text.primary'>
+                    ₹ {(() => {
+                      const value = invoiceData?.amount?.totalPriceWithDiscount ?? 0;
+                      const decimal = value % 1;
+
+                      let rounded;
+                      if (decimal <= 0.4) {
+                        rounded = Math.floor(value);
+                      } else {
+                        rounded = Math.ceil(value);
+                      }
+
+                      return rounded.toFixed(2); // 2 digits after decimal
+                    })()}
+                  </Typography>
+                </div>
+
+
               </div>
             </div>
           </Grid>
           <Grid size={{ xs: 12 }}>
             <Divider className='border-dashed' />
           </Grid>
+          {/* <Grid size={{ xs: 12 }}>
+            <Typography>
+              <Typography component="span" className="font-medium" color="text.primary">
+                Terms & Conditions:
+              </Typography>
+                {Array.isArray(data?.terms) && data.terms.length > 0 ? (
+                  <ul>
+                    {data.terms.map((term, index) => (
+                      <li key={index}>
+                        <Typography component="span" color="text.primary">
+                          {term}
+                        </Typography>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <Typography color="text.secondary">No terms available.</Typography>
+                )}
+            </Typography>
+          </Grid> */}
           <Grid size={{ xs: 12 }}>
             <Typography>
-              <Typography component='span' className='font-medium' color='text.primary'>
-                Note:
-              </Typography>{' '}
-              This is an automated invoice for your event tickets. Your tickets will be sent to your registered email address.
-              For any issues, please contact our support team with your invoice number.
+              <Typography component="span" className="font-medium" color="text.primary">
+                Terms & Conditions:
+              </Typography>
+              <ul style={{ margin: '4px 0 0 16px', padding: 0 }}>
+                {invoiceData?.termsAndConditions?.map((term, index) => (
+                  <li key={index} style={{ marginBottom: '4px' }}>
+                    <Typography component="span" color="text.primary">
+                      {term}
+                    </Typography>
+                  </li>
+                ))}
+              </ul>
+
+            </Typography>
+          </Grid>
+          <Grid size={{ xs: 12 }}>
+            <Typography>
+              <Typography component="span" className="font-medium" color="text.primary">
+                Client Notes:
+              </Typography>
+
+              <ul style={{ margin: '4px 0 0 16px', padding: 0 }}>
+                {invoiceData?.clientNote?.map((note, index) => (
+                  <li key={index} style={{ marginBottom: '4px' }}>
+                    <Typography component="span" color="text.primary">
+                      {note}
+                    </Typography>
+                  </li>
+                ))}
+              </ul>
             </Typography>
           </Grid>
         </Grid>

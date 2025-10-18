@@ -5,27 +5,40 @@ import { useEffect, useState } from "react";
 import dayjs from 'dayjs'
 import { toast } from "react-toastify";
 import CustomTextField from "@/@core/components/mui/TextField";
-
+import companyData from "@/services/premium-listing/banner.service"
 const FixedListingDetail = ({ FixedListing, getFixedListing, setModelDetail }) => {
 
     const [discount, setDiscount] = useState(0);
     const [clientNote, setClientNote] = useState("");
     const [discountType, setDiscountType] = useState("%");
-    const [terms, setTerms] = useState("");
+    const [terms, setTerms] = useState([]);
+    const [clientNoteArray, setClientNoteArray] = useState([]);
+    const [condition, setCondition] = useState("")
+
     const [FixedListingData, setFixedListingData] = useState()
+    const [company, setCompany] = useState([])
     useEffect(() => {
         setFixedListingData(FixedListing)
     }, [FixedListing])
-
-
     const getSingleFixedListing = async (FixedListing) => {
         const result = await FixedListingDetails.getSingleFixedListing(FixedListing)
-        console.log(result?.data?.basicDetails?.perDayPrice, 'resultresult');
+        // console.log(result, 'resultresult');
         setDiscountType(result?.data?.discountType || "%")
         setDiscount(result?.data?.descount || "")
-        setTerms(result?.data?.termsAndConditions || "")
-        setClientNote(result?.data?.clientNote || "")
+        setCondition(
+            (result?.data?.termsAndConditions || [])
+                .map((item, index) => `${index + 1}. ${item}`)
+                .join('\n')
+        );
+        setClientNote(
+            (result?.data?.clientNote || [])
+                .map((item, index) => `${index + 1}. ${item}`)
+                .join('\n')
+        );
         setFixedListingData(result.data || [])
+        if (!result?.data?.termsAndConditions?.length) {
+            OurCopmanyDeta();
+        }
     }
     useEffect(() => {
         if (FixedListing) {
@@ -33,7 +46,43 @@ const FixedListingDetail = ({ FixedListing, getFixedListing, setModelDetail }) =
         }
     }, [FixedListing])
 
-    // console.log(FixedListingData, "FixedListingDataFixedListingData");
+    const OurCopmanyDeta = async () => {
+        const result = await companyData.CompanyDetails()
+        setCompany(result?.data[0])
+    }
+    const handleClientNoteChange = (e) => {
+        const value = e.target.value;
+        setClientNote(value);
+        const linesArray = value
+            .split("\n")
+            .map(line => line.trim())
+            .filter(line => line !== "");
+
+        setClientNoteArray(linesArray);
+    };
+
+    const handleCondition = (e) => {
+        const value = e.target.value;
+        const linesArray = value
+            .split("\n")
+            .map(line => line.trim())
+            .filter(line => line !== "");
+
+        if (linesArray.length > terms.length) {
+            const newLines = linesArray.slice(terms.length);
+            setTerms([...terms, ...newLines]);
+        } else {
+            setTerms(linesArray);
+        }
+        setCondition(value);
+    };
+    useEffect(() => {
+        const termsArray = Array.isArray(company?.proposal_terms)
+            ? company.proposal_terms
+            : [];
+        setTerms(termsArray);
+        setCondition(termsArray.join("\n"));
+    }, [company]);
     const totalEstimate = FixedListingData?.amount?.EstimateTotal || 0;
     const totalWithDiscount =
         discountType === "%"
@@ -47,11 +96,13 @@ const FixedListingDetail = ({ FixedListing, getFixedListing, setModelDetail }) =
             status: "PROPOSAL",
             proposalDate: new Date().toISOString(),
             descount: discount,
-            clientNote: clientNote,
+            clientNote: clientNoteArray,
             termsAndConditions: terms,
             discountType: discountType,
             totalwithDescount: totalWithDiscount
         };
+        console.log(data, "datadata");
+
         const result = await FixedListingDetails.sendProposal(FixedListing, data);
         toast.success(result.message);
         getFixedListing()
@@ -274,29 +325,31 @@ const FixedListingDetail = ({ FixedListing, getFixedListing, setModelDetail }) =
 
 
 
-                <Grid size={{ xs: 12, md: 12 }}>
-                    <CustomTextField
-                        fullWidth
-                        multiline
-                        rows={3}
-                        label="Client Note"
-                        variant="outlined"
-                        value={clientNote}
-                        disabled={FixedListingData?.status !== "PENDING"}
-                        onChange={(e) => setClientNote(e.target.value)}
-                    />
-                </Grid>
+
+
 
                 <Grid size={{ xs: 12, md: 12 }}>
                     <CustomTextField
                         fullWidth
                         multiline
+                        disabled={FixedListingData?.status !== "PENDING"}
                         rows={3}
+                        label="Client Note"
+                        variant="outlined"
+                        value={clientNote}
+                        onChange={handleClientNoteChange}
+                    />
+                </Grid>
+                <Grid size={{ xs: 12, md: 12 }}>
+                    <CustomTextField
+                        fullWidth
+                        multiline
+                        rows={3}
+                        disabled={FixedListingData?.status !== "PENDING"}
                         label="Terms & Conditions"
                         variant="outlined"
-                        value={terms}
-                        disabled={FixedListingData?.status !== "PENDING"}
-                        onChange={(e) => setTerms(e.target.value)}
+                        value={condition}
+                        onChange={handleCondition}
                     />
                 </Grid>
             </Grid>
