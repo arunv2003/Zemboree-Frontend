@@ -221,7 +221,6 @@ console.log(totalEarning, totalDeduction  )
         await salarySetupServices.updateSalarySetup(salaryData._id, payload)
       } else {
         await salarySetupServices.createSalarySetup(payload)
-        toast.success('Salary setup submitted!')
       }
       
       getAllSalary()
