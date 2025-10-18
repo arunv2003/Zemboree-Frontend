@@ -1,6 +1,6 @@
 'use client'
 import React, { useState, useEffect } from 'react'
-import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Avatar, Chip } from '@mui/material'
+import { TableRow, Table, TableContainer, TableHead, TableCell, TableSortLabel, TableBody, Typography, Button, FormControl, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Avatar, Chip, CircularProgress } from '@mui/material'
 import tableStyles from '@core/styles/table.module.css'
 import PaginationRounded from '../../../announce/list/pagination'
 import { Pencil, Trash2 } from 'lucide-react'
@@ -38,18 +38,21 @@ function CategoryTable({ handleClickOpen, GetCategoryFun, quizType }) {
     const [EditData, setEditData] = useState({
         _id: '',
         categoryname: '',
-        serialNumber: '',
+        icon: '',
         image: '',
         status: ''
     })
     const [currentPage, setCurrentPage] = useState(1)
     const [rowsPerPage, setRowsPerPage] = useState(10)
     const [Editopen, setEditOpen] = useState(false)
-    const [orderBy, setOrderBy] = useState('id')
+    const [orderBy, setOrderBy] = useState('sort_id')
     const [order, setOrder] = useState('asc')
     const [rows, setRows] = useState([])
     const [formErrors, setFormErrors] = useState({})
-    const [imageName, setImageName] = useState('')
+    const [imageName, setImageName] = useState({
+        icon: '',
+        image: ''
+    })
     const handleEditOpen = () => setEditOpen(true)
     useEffect(() => {
         setIsClient(true)
@@ -84,7 +87,7 @@ function CategoryTable({ handleClickOpen, GetCategoryFun, quizType }) {
         let errors = {}
         if (!data.categoryname) errors.categoryname = 'Category Name is required'
         if (!data.image) errors.image = 'Image is required'
-        if (!data.serialNumber) errors.serialNumber = 'Serial Number is required'
+        if (!data.icon) errors.icon = 'Icon is required'
         if (!data.status) errors.status = 'Status is required'
         return errors
     }
@@ -100,18 +103,34 @@ function CategoryTable({ handleClickOpen, GetCategoryFun, quizType }) {
         }
     }
 
+    const [isLoading, setIsLoading] = useState({
+        icon: false,
+        image: false
+    })
     const handleImageChange = async (e) => {
         if (!e.target.files || e.target.files.length === 0) return
         const file = e.target.files[0]
-        setImageName(file.name)
+        setIsLoading(prev => ({
+            ...prev,
+            [e.target.name]: true
+        }))
+        setImageName({
+            ...imageName,
+            [e.target.name]: file.name
+        })
         try {
             const result = await Image.uploadImage({ image: file })
             if (result.data?.url) {
                 setEditData(prev => ({
                     ...prev,
-                    image: result.data.url
+                    [e.target.name]: result.data.url
                 }))
             }
+            setIsLoading(prev => ({
+                ...prev,
+                [e.target.name]: false
+            }))
+
         } catch (error) {
             toast.error('Failed to upload image')
         }
@@ -128,7 +147,7 @@ function CategoryTable({ handleClickOpen, GetCategoryFun, quizType }) {
         setEditData({
             _id: row?._id,
             categoryname: row?.categoryname,
-            serialNumber: row?.serialNumber,
+            icon: row?.icon,
             image: row?.image,
             status: row?.status
         })
@@ -224,10 +243,10 @@ function CategoryTable({ handleClickOpen, GetCategoryFun, quizType }) {
                 PaperProps={{ sx: { overflow: 'visible' } }}
             >
                 <DialogTitle id='customized-dialog-title'>
-                   
-                        <Typography variant='h5' component='span'>
-                            Edit Category
-                        </Typography>
+
+                    <Typography variant='h5' component='span'>
+                        Edit Category
+                    </Typography>
 
                     <DialogCloseButton onClick={handleEditClose} disableRipple>
                         <i className='tabler-x' />
@@ -262,12 +281,17 @@ function CategoryTable({ handleClickOpen, GetCategoryFun, quizType }) {
                                     hidden
                                     name='image'
                                     onChange={handleImageChange}
-                                    key={imageName ? 'file-selected' : 'file-empty'}
+                                    key={imageName.image ? 'file-selected' : 'file-empty'}
                                 />
                             </Button>
+                            {isLoading.image && (
+                                <Typography variant='body2' className='mt-2 text-green-700'>
+                                    < CircularProgress size={20} className='mr-2' />
+                                </Typography>
+                            )}
                             {EditData.image && (
                                 <div className='mt-2 text-green-700'>
-                                    Selected: <Avatar src={EditData.image} /> {imageName}
+                                    Selected: <Avatar src={EditData.image} /> {imageName.image}
                                 </div>
                             )}
                             {formErrors.image && (
@@ -277,8 +301,44 @@ function CategoryTable({ handleClickOpen, GetCategoryFun, quizType }) {
                             )}
                         </div>
                     </div>
-
                     <div className='m-2'>
+                        <label htmlFor='icon' className='text-sm'>
+                            Icon
+                        </label>
+                        <div>
+                            <Button
+                                variant='outlined'
+                                component='label'
+                                className='w-96'
+                            >
+                                Upload File
+                                <input
+                                    type='file'
+                                    hidden
+                                    name='icon'
+                                    onChange={handleImageChange}
+                                    key={imageName.icon ? 'file-selected' : 'file-empty'}
+                                />
+                            </Button>
+                            {isLoading.icon && (
+                                <Typography variant='body2' className='mt-2 text-green-700'>
+                                    < CircularProgress size={20} className='mr-2' />
+                                </Typography>
+                            )}
+                            {EditData.icon && (
+                                <div className='mt-2 text-green-700'>
+                                    Selected: <Avatar src={EditData.icon} /> {imageName.icon}
+                                </div>
+                            )}
+                            {formErrors.icon && (
+                                <Typography variant='body2' color="error">
+                                    {formErrors.icon}
+                                </Typography>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* <div className='m-2'>
                         <CustomTextField
                             className='w-96'
                             name='serialNumber'
@@ -289,7 +349,7 @@ function CategoryTable({ handleClickOpen, GetCategoryFun, quizType }) {
                             error={!!formErrors.serialNumber}
                             helperText={formErrors.serialNumber}
                         />
-                    </div>
+                    </div> */}
 
                     <div className='m-2'>
                         <CustomTextField
@@ -354,6 +414,15 @@ function CategoryTable({ handleClickOpen, GetCategoryFun, quizType }) {
                                             <TableCell className='p-2'></TableCell>
                                             <TableCell className='p-2'>
                                                 <TableSortLabel
+                                                    active={orderBy === 'sort_id'}
+                                                    direction={orderBy === 'sort_id' ? order : 'asc'}
+                                                    onClick={() => handleRequestSort('sort_id')}
+                                                >
+                                                    Sort ID
+                                                </TableSortLabel>
+                                            </TableCell>
+                                            <TableCell className='p-2'>
+                                                <TableSortLabel
                                                     active={orderBy === 'name'}
                                                     direction={orderBy === 'name' ? order : 'asc'}
                                                     onClick={() => handleRequestSort('name')}
@@ -372,15 +441,7 @@ function CategoryTable({ handleClickOpen, GetCategoryFun, quizType }) {
                                             </TableCell>
                                             <TableCell className='p-2'>Icon</TableCell>
                                             <TableCell className='p-2'>Image</TableCell>
-                                            <TableCell className='p-2'>
-                                                <TableSortLabel
-                                                    active={orderBy === 'serialNumber'}
-                                                    direction={orderBy === 'serialNumber' ? order : 'asc'}
-                                                    onClick={() => handleRequestSort('serialNumber')}
-                                                >
-                                                    Serial Number
-                                                </TableSortLabel>
-                                            </TableCell>
+
                                             <TableCell className='p-2'>
                                                 <TableSortLabel
                                                     active={orderBy === 'status'}
@@ -406,11 +467,12 @@ function CategoryTable({ handleClickOpen, GetCategoryFun, quizType }) {
                                                         <TableCell className='p-2 cursor-grab' {...provided.dragHandleProps}>
                                                             <i className='tabler-grip-vertical text-gray-400 text-xl' />
                                                         </TableCell>
+                                                        <TableCell className='p-2'>{row?.sort_id}</TableCell>
                                                         <TableCell className='p-2'>{row?.categoryname}</TableCell>
-                                                        <TableCell className='p-2'>{row?.eventcount}</TableCell>
-                                                        <TableCell className='p-2'>{row.coins}</TableCell>
+                                                        <TableCell className='p-2'>{row?.eventCount}</TableCell>
+                                                        <TableCell className='p-2'><Avatar src={row?.icon} alt='' /></TableCell>
                                                         <TableCell className='p-2'><Avatar src={row?.image} alt='' /></TableCell>
-                                                        <TableCell className='p-2'>{row?.serialNumber}</TableCell>
+                                                        {/* <TableCell className='p-2'>{row?.serialNumber}</TableCell> */}
                                                         <TableCell className='p-2'>
                                                             <Chip label={row.status} color={statusStyles[row?.status]} variant='tonal' />
                                                         </TableCell>
