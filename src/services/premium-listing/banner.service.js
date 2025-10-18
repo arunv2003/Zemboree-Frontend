@@ -91,7 +91,7 @@ const bannerService = {
     },
 
     proposalGenerate: async (bannerId, data) => {
-        console.log(bannerId, "bannerIdbannerId");
+
 
         try {
             const headers = {
@@ -101,6 +101,18 @@ const bannerService = {
             return response.data
         } catch (error) {
             toast.error(error?.response?.data?.message || 'Failed to add post');
+            throw error;
+        }
+    },
+    getInvoiceId: async () => {
+        try {
+            const headers = {
+                Authorization: `Bearer ${token}`,
+            };
+            const response = await axios.get(`${BASE_URL}/admin/banner/get-invoice`, { headers })
+            return response.data
+        } catch (error) {
+            // toast.error(error?.response?.data?.message || 'Failed to add post');
             throw error;
         }
     },

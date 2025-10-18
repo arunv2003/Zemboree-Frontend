@@ -7,19 +7,9 @@ import React, { useEffect, useState } from 'react'
 function page() {
 
   const { id } = useParams();
-  console.log(id, "iiiiiiiiiiiiiiiiii");
-
   const [data, setdata] = useState([]);
-
-
-
-
-
-
   const Getdatabyid = async () => {
     const res = await AllproposalDetailsById.getAllproposalDetailsById(id);
-    console.log(res.data,"sasasasas");
-    
     setdata(res.data || {});
   }
 
@@ -31,8 +21,7 @@ function page() {
 
   return (
     <div>
-      {data ? <Preview invoiceData={data} id={data?.invoiceid} /> : null}
-
+      {data ? <Preview invoiceData={data} id={data?.invoiceid} Getdatabyid={Getdatabyid}/> : null}
     </div>
   )
 }
