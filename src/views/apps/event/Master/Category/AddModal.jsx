@@ -12,7 +12,7 @@ import DialogActions from '@mui/material/DialogActions'
 
 import DialogCloseButton from '@components/dialogs/DialogCloseButton'
 import CustomTextField from '@/@core/components/mui/TextField'
-import { MenuItem } from '@mui/material'
+import { CircularProgress, MenuItem } from '@mui/material'
 import Image from "@/services/imageService"
 import { toast } from 'react-toastify'
 import EventCategory from '@/services/event/masters/categoryService'
@@ -25,6 +25,7 @@ const AddModal = ({ open, handleClose, getdata }) => {
 
     const [Adddata, setAdddata] = useState({
         image: '',
+        icon: '',
         categoryname: '',
         serialNumber: '',
         status: 'INACTIVE'
@@ -33,13 +34,16 @@ const AddModal = ({ open, handleClose, getdata }) => {
 
     const { hasPermission } = useAuth();
     const [formErrors, setFormErrors] = useState({})
-    const [imageName, setImageName] = useState('');
+    const [imageName, setImageName] = useState({
+        image: '',
+        icon: ''
+    });
 
     const validateFields = (data) => {
         let errors = {}
         if (!data.categoryname) errors.categoryname = 'Category Name is required'
         if (!data.image) errors.image = 'Image is required'
-        if (!data.serialNumber) errors.serialNumber = 'Serial Number is required'
+        if (!data.icon) errors.icon = 'Icon is required'
         if (!data.status) errors.status = 'Status is required'
 
         return errors
@@ -70,7 +74,8 @@ const AddModal = ({ open, handleClose, getdata }) => {
             image: '',
             categoryname: '',
             status: 'INACTIVE',
-            serialNumber: ''
+            icon: '',
+
         }))
 
         setFormErrors({})
@@ -78,14 +83,29 @@ const AddModal = ({ open, handleClose, getdata }) => {
     // console.log(Adddata)
 
     // image upload handler
+    const [isloading, setIsloading] = useState({
+        image: false,
+        icon: false
+    });
     const onchangeimage = async (e) => {
         const { name, files } = e.target
-        setImageName(files[0].name);
+        setIsloading(prev => ({
+            ...prev,
+            [name]: true
+        }))
+        setImageName(prev => ({
+            ...prev,
+            [name]: files[0]?.name
+        }));
         const result = await Image.uploadImage({ image: files[0] })
         if (result.data.url) {
             setAdddata(prev => ({
                 ...prev,
                 [name]: result.data.url
+            }))
+            setIsloading(prev => ({
+                ...prev,
+                [name]: false
             }))
             if (formErrors[name]) {
                 setFormErrors(prev => ({ ...prev, [name]: '' }))
@@ -158,7 +178,7 @@ const AddModal = ({ open, handleClose, getdata }) => {
 
 
                     <div className='m-2'>
-                        <label htmlFor='icon' className='text-sm'>
+                        <label htmlFor='image' className='text-sm'>
                             Image
                         </label>
                         <div>
@@ -172,14 +192,20 @@ const AddModal = ({ open, handleClose, getdata }) => {
                                 <input
                                     type='file'
                                     hidden
+                                    id='image'
                                     name='image'
                                     onChange={onchangeimage}
-                                    key={imageName ? 'file-selected' : 'file-empty'} // Add key to force re-render
+                                    key={imageName.image ? 'file-selected' : 'file-empty'} // Add key to force re-render
                                 />
                             </Button>
+                            {isloading.image && (
+                                <Typography variant='body2' className='mt-2 text-green-700'>
+                                    < CircularProgress size={20} className='mr-2' />
+                                </Typography>
+                            )}
                             {Adddata.image && (
                                 <Typography variant='body2' className='mt-2 text-green-700'>
-                                    Selected: {imageName}
+                                    Selected: {imageName.image}
                                 </Typography>
                             )}
                             {formErrors.image && (
@@ -190,8 +216,47 @@ const AddModal = ({ open, handleClose, getdata }) => {
                         </div>
                     </div>
 
-
                     <div className='m-2'>
+                        <label htmlFor='icon' className='text-sm'>
+                            Icon
+                        </label>
+                        <div>
+                            <Button
+                                variant='outlined'
+                                component='label'
+                                className='w-96'
+
+                            >
+                                Upload File
+                                <input
+                                    type='file'
+                                    hidden
+                                    name='icon'
+                                    id='icon'
+                                    onChange={onchangeimage}
+                                    key={imageName.icon ? 'file-selected' : 'file-empty'} // Add key to force re-render
+                                />
+                            </Button>
+                            {isloading.icon && (
+                                <Typography variant='body2' className='mt-2 text-green-700'>
+                                    < CircularProgress size={20} className='mr-2' />
+                                </Typography>
+                            )}
+                            {Adddata.icon && (
+                                <Typography variant='body2' className='mt-2 text-green-700'>
+                                    Selected: {imageName.icon}
+                                </Typography>
+                            )}
+                            {formErrors.icon && (
+                                <Typography variant='body2' color="error">
+                                    {formErrors.icon}
+                                </Typography>
+                            )}
+                        </div>
+                    </div>
+
+
+                    {/* <div className='m-2'>
                         <CustomTextField
                             className='w-96'
                             name='serialNumber'
@@ -206,7 +271,7 @@ const AddModal = ({ open, handleClose, getdata }) => {
                             error={!!formErrors.serialNumber}
                             helperText={formErrors.serialNumber}
                         />
-                    </div>
+                    </div> */}
 
 
                     <div className='m-2'>
